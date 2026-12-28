@@ -21,7 +21,7 @@ The other names the engines still know (page, form, data-source, action, route, 
 
 1. **Start from the model.** If one model can carry it, it goes into that model's sections. A screen is the last choice, and the pull request says why one model cannot carry it.
 2. **Improve lightly, reuse, and only then create (owner 2026-12-18).** For each need, first find the closest existing engine part, section, input or component. Improve it lightly (a generic, backwards-compatible input or setting, with its test) so that it fits, and reuse it. Create a new engine part or component only when nothing close exists, and say in the pull request which existing parts were considered. Never write module C#. Never fork a near fit.
-3. **No calls into module C#.** New definitions use no `operation.invoke`, `operation`, `operation-options`, `operation-file`, `function.call`, `computed` or `computed-options` pointing at a module. The module-code lock refuses them, and its message names the pattern to use.
+3. **No calls into module C#.** New definitions use no `operation.invoke`, `operation`, `operation-options`, `function.call`, `computed` or `computed-options` pointing at a module. The module-code lock refuses them, and its message names the pattern to use.
 4. **No new old-style members.** New work adds no `pages`, `forms`, `sources` or `actions` member to a model or module (one that has to stand there is written short, section 2a). It fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access` (section 2a says how an entry is written). SCRUM-1328 turned every old page and form of a model into such an entry. A `sources` or `actions` member stays only when a page or form outside the model also uses it, or when code asks for it by name; `tools/unify/old-members.md` lists each one with its reason. A page or form that comes back as a member (an edit by its old key) is turned again by `python tools/unify/readable.py --convert <module>`.
 5. **Wire before you build.** An engine input counts only when a shipped definition uses it in the same train. An input with no user is not merged.
 6. **Done means deleted and used.** A module job is done when its C# folder, contracts, seeders, texts and menu code are gone and its pages work in a running main on a converted database.
@@ -89,7 +89,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 | Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
 | Flows still in the old stage shape | 32 of 46. Done with SCRUM-1399: 0 | `ShippedApprovalFlowsTests` refuses a new one |
 | Definitions that call module C# | about 1,400 calls | they go to zero, module by module |
-| Component templates and layouts the product brings along | 15 files (`PEMS.Application/Definitions/Registered/{kind}/{key}.json`, embedded) | nothing: data since SCRUM-1454; a stored definition of the same key wins |
+| Component templates and layouts the product brings along | 15 files beside the four kinds. Done with SCRUM-1485: 0 | members of the module `admin` (`components`, `layouts`), changed and upgraded like every other member |
 | Old `Definitions` table read as a fallback by the store | 1 fallback | removed when no row is read from it |
 
 The order is the module order of the plan. A module is not "partly fixed": all its rows above go to zero in one train.
@@ -326,6 +326,7 @@ with its route and permission unchanged.
 | `help` | old help-article payloads, by old key |
 | `settings` | module settings (SCRUM-1250 wave 2f: the groups and what reads them stand in `ModuleSettings.cs`: `context`, `topbarLinks`, `linkTargets`, `codeMatchers`, `numberingTypes`, `permissionMatrix`, `documentTargets`, `paletteActions`, see guideline 15) |
 | `routes` | old route payloads, by old key, plus legacy redirects |
+| `layouts` | the page layouts (which regions a page has and where), by key; the product keeps its six in the module `admin`, beside the components every module uses (`components`) |
 | `seed` | old reference-data whose targets are not one model, by old key |
 | `pages`, `forms`, `sources`, `actions`, `components` | old payloads shared across models of the module, by old key |
 
@@ -334,7 +335,7 @@ the platform permission sets.
 
 ## 6. Members, heads and `origin`
 
-- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `components`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
+- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `components`, `layouts`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
   old key. Each entry is the old document without `kind` and `key` (and without `appKey` when it equals the container's):
   `{ "version", "title", "description", "payload" }`. The old kind of a member is its section: pages page, forms form, sources data-source,
   actions action, permissions permission-set, help help-article, routes route, seed reference-data.

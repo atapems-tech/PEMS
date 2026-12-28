@@ -33,7 +33,7 @@ NEW_KINDS = ["module", "model", "flow", "screen"]
 
 # The member sections: old documents kept whole (envelope without kind and key), by old key.
 MEMBER_KIND = {"pages": "page", "forms": "form", "sources": "data-source", "actions": "action", "permissions": "permission-set",
-               "routes": "route", "seed": "reference-data", "components": "component"}
+               "routes": "route", "seed": "reference-data", "components": "component", "layouts": "layout"}
 HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"}
 SECTION_ORDER = {
     "model": ["model", "shared", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search",
@@ -42,7 +42,7 @@ SECTION_ORDER = {
     "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
     "screen": ["screen", "shared", "menu", "pages", "forms", "sources", "actions", "components"],
     "module": ["module", "shared", "contents", "access", "menu", "permissions", "settings", "routes",
-               "seed", "pages", "forms", "sources", "actions", "components"],
+               "seed", "pages", "forms", "sources", "actions", "components", "layouts"],
 }
 
 # Old payload property -> (section, property in the section; None = the whole section). Extensible: an unknown property stops the run, so a
@@ -284,7 +284,8 @@ def regions_of(node) -> set[str]:
     return ({node["region"]} if isinstance(node.get("region"), str) else set()).union(*map(regions_of, node.values()))
 
 
-LAYOUTS = {f.stem: regions_of(json.loads(f.read_text(encoding="utf-8"))) for f in (ROOT / CATALOG / "Registered" / "layout").glob("*.json")}
+ADMIN = json.loads((ROOT / DEFS / "module/core/admin.json").read_text(encoding="utf-8"))["payload"]
+LAYOUTS = {key: regions_of(layout["payload"]) for key, layout in ADMIN["layouts"].items()}
 BUTTON = set(json.loads((ROOT / CATALOG / "definition-catalog.json").read_text(encoding="utf-8"))["definitions"]["rowButton"]["properties"])
 
 

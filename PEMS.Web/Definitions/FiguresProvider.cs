@@ -18,8 +18,6 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     public static readonly string[] Roots = ["figures", "param", "user", "site"];
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled);
     private static readonly Regex Placeholder = new(@"\{([A-Za-z][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
-    private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:figures"), FigureInputs = CatalogInputs.Of("figures.figure"),
-        RowInputs = CatalogInputs.Of("figures.row");
     private static readonly AsyncLocal<int> Depth = new();   // figures over figures are allowed, one that reads itself ends here
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -30,7 +28,6 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
         var names = new HashSet<string>(StringComparer.Ordinal);
 
         if (parameters is null) { errors.Required("/figures", "figures is required."); return; }
-        errors.ExpectOnly(parameters, Parameters, "", "an input here");
         IReadsUnderPermission.Check(parameters, errors);
         if (parameters["figures"] is null && parameters["rows"] is not null) { }   // a fixed list
         else if (parameters["figures"] is not JsonObject { Count: > 0 and <= MaxFigures } figures)
@@ -42,7 +39,6 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
                 names.Add(name);
                 if (!Name.IsMatch(name) || node is not JsonObject figure)
                     { errors.WrongType(at, "A figure is a name (letters, digits) and an object."); continue; }
-                errors.ExpectOnly(figure, FigureInputs, at, "an input here");
                 if (figure["expr"] is { } expr)
                 {
                     Expression(expr, at + "/expr");
@@ -78,7 +74,6 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
         if (node is not JsonArray { Count: > 0 and <= MaxRows } rows) { errors.WrongType(place, $"rows is a list of 1 to {MaxRows} rows."); return errors; }
         foreach (var (row, at) in errors.EachObject(rows, place, "A row is an object of columns and when."))
         {
-            errors.ExpectOnly(row, RowInputs, at, "an input here");
             if (row["when"] is { } when) Expression(when, at + "/when");
             if (row["columns"] is not JsonObject { Count: > 0 and <= MaxColumns } columns || columns.Any(c => !Name.IsMatch(c.Key)))
                 { errors.WrongType(at + "/columns", $"columns is an object of 1 to {MaxColumns} columns."); continue; }

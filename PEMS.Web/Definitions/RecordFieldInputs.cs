@@ -81,24 +81,21 @@ public static class FieldNormalize
                 "numberingWhen is a list of 1 to 5 { when: { field: value }, numbering } on a numbered text field; a numbering there is a composed pattern "
                 + "over fields of the model.");
         if (f["numberingScope"] is { } numberingScope)
-        {
             if (type != "text" || Str(f["numbering"]) is not { } pattern || !RecordNumbering.ModelPattern.IsMatch(pattern)
                 || NumberingScope(numberingScope) is not { } counted)
                 errors.WrongType(at + "/numberingScope",
                     "numberingScope is a list of 1 to 4 other fields of the model, on a text field whose numbering ends with {seq:N}.");
-            else
-                foreach (var name in counted.Where(s => !fields.OfType<JsonObject>().Any(o => Str(o["slug"]) == s) || s == Str(f["slug"])))
-                    errors.UnknownField(at + "/numberingScope", $"'{name}' is not another field of the model.");
-        }
+            else CheckOthers(counted, at + "/numberingScope");
         if (f["default"] is JsonObject def)
-        {
-            var scope = NextScope(def);
-            if (type is not ("number" or "decimal") || scope is null || def.Count != 1)
+            if (type is not ("number" or "decimal") || NextScope(def) is not { } scope || def.Count != 1)
                 errors.WrongType(at + "/default",
                     "An object default is { \"next\": { \"scope\": [ fields ] } } on a number or decimal field: the next order number in the scope.");
-            else
-                foreach (var name in scope.Where(s => !fields.OfType<JsonObject>().Any(o => Str(o["slug"]) == s) || s == Str(f["slug"])))
-                    errors.UnknownField(at + "/default/next/scope", $"'{name}' is not another field of the model.");
+            else CheckOthers(scope, at + "/default/next/scope");
+
+        void CheckOthers(IEnumerable<string> names, string place)
+        {
+            foreach (var name in names.Where(s => !fields.OfType<JsonObject>().Any(o => Str(o["slug"]) == s) || s == Str(f["slug"])))
+                errors.UnknownField(place, $"'{name}' is not another field of the model.");
         }
     }
 

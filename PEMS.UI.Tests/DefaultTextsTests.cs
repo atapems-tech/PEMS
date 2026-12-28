@@ -97,6 +97,22 @@ public sealed class DefaultTextsTests
         finally { DefaultTexts.Change(new Dictionary<string, TranslatableText>()); }
     }
 
+    [Fact]
+    public void The_standard_header_of_a_column_and_label_of_a_row_action_are_changed_like_every_text()
+    {
+        Assert.Contains("columns.status", DefaultTexts.Keys);
+        try
+        {
+            DefaultTexts.Change(new Dictionary<string, TranslatableText> { ["columns.failureMode"] = TranslatableText.Of(("en", "Defect")), ["rowActions.down"] = TranslatableText.Of(("en", "Lower")) });
+            var header = DefaultTexts.ColumnHeader("failureMode", null)!;
+            Assert.Equal(("Defect", DefaultTexts.In(DefaultTexts.Shipped("columns.failureMode")!, "fa")), (header.Texts["en"], header.Texts["fa"]));
+            Assert.Equal("Lower", DefaultTexts.RowActionLabel("down")!.Texts["en"]);
+        }
+        finally { DefaultTexts.Change(new Dictionary<string, TranslatableText>()); }
+        Assert.Null(DefaultTexts.ColumnHeader(null, null));
+        Assert.Null(DefaultTexts.RowActionLabel("no-such-action"));
+    }
+
     /// <summary>SCRUM-1279: every key the engines ask for (<c>DefaultTexts.Text/Format/Find</c>, <c>ChangeSetText.Of</c>, the action conventions' <c>Std</c>) is in the resource.
     /// A key built from a prefix and a value (<c>changeSet.status.*</c>, <c>migrator.action.*</c>, ...) is checked for every value of its constants
     /// or enum by <c>PEMS.Tests.Definitions.DefaultTextPrefixKeysTests</c>, which sees the types of PEMS.Web.</summary>

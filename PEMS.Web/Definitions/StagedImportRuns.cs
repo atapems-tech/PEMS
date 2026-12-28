@@ -63,7 +63,6 @@ public static class StagedImportRuns
             if (p["lookups"] is JsonObject lookups && lookups.ContainsKey(field)) errors.Overlap(at, "A field is found by find or by lookups, not by both.");
             if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !IsNames(w)))
                 errors.WrongType(at + "/by", $"by lists 1 to {MaxWays} ways, each a map of a column of the file to a column of the source.");
-            if (spec["value"] is { } value && string.IsNullOrWhiteSpace(Str(value))) errors.WrongType(at + "/value", "value names a column of the source.");
             if (spec["messages"] is { } messages && (messages is not JsonObject texts || texts.Any(t => !FoundTexts.Contains(t.Key) || !IsText(t.Value))))
                 errors.WrongType(at + "/messages", "messages is { blank, none, many }, each { fa, en }.");
             else foreach (var text in spec["messages"] as JsonObject ?? []) RefusalTexts.Check(text.Value, at + "/messages/" + text.Key, ["values"], errors);
@@ -128,7 +127,7 @@ public static class StagedImportRuns
             var hits = rows.Where(r => asked.All(a => Key(r.GetValueOrDefault(a.Column)) == a.Text)).Take(2).ToList();
             return hits.Count switch
             {
-                1 => (EntityJson.Show(RecordValues.Shown(hits[0].GetValueOrDefault(Str(spec["value"]) ?? "id"))), null),
+                1 => (EntityJson.Show(RecordValues.Shown(hits[0].GetValueOrDefault("id"))), null),
                 0 => (null, Said("none") ?? EngineText("stagedImport.noRowTheseValues")),
                 _ => (null, Said("many") ?? EngineText("stagedImport.moreThanOneRowThese")),
             };

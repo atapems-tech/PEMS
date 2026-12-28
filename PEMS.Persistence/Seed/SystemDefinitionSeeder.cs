@@ -8,7 +8,7 @@ using PEMS.Persistence.Definitions;
 
 namespace PEMS.Persistence.Seed;
 
-/// <summary>SCRUM-579 (ADR-0014 cutover): the definitions that ship with the product (<c>definitions-system</c> next to the application, from
+/// <summary>The definitions that ship with the product (<c>definitions-system</c> next to the application, from
 /// <c>Definitions/System</c>) are written into the definition tables as System definitions once per content, as the first part of the install: a fresh
 /// install gets them, an upgrade gets the new versions of the ones nobody changed. After this the engines read the database only; the files are not an owner,
 /// they are the package this seeder installs. Idempotent.</summary>
@@ -43,7 +43,7 @@ public static class SystemDefinitionSeeder
         foreach (var member in moved.Left)
             log?.LogWarning("Customized definition not carried, the product's is served: {Member} The customized version stays in the history.", member);
         await ArchiveOldAsync(services.GetRequiredService<IDefinitionShipper>(), package, containers, log, ct);
-        services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
+        services.GetService<ModuleSwitch>()?.Changed();   // the module definitions may have changed; the appliers that follow read the switch again
         // What a stored row holds that nothing reads is told once per install, never a refusal to run
         if (log is not null && services.GetService<PEMS.Persistence.Context.PEMSDbContext>() is { } db)
         {
@@ -79,7 +79,7 @@ public static class SystemDefinitionSeeder
         if (archived > 0) log?.LogInformation("Old definition rows archived, now served from their model, flow, screen or module: {Count}.", archived);
         foreach (var key in archivedCustomized)
             log?.LogWarning("Customized definition archived, its container now serves it: {Definition}. Its customized version stays in the history.", key);
-        // SCRUM-1318 follow-up: the containers an earlier version shipped and this one does not (the shared screens of core) are archived once other
+        // the containers an earlier version shipped and this one does not (the shared screens of core) are archived once other
         // containers serve all they hold
         var keptUnshipped = new List<string>();
         var unshipped = await shipper.ArchiveUnshippedAsync(containers, ct, keptUnshipped);

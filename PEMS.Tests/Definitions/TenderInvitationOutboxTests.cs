@@ -288,7 +288,6 @@ public sealed class TenderInvitationOutboxTests
         var step = new RecordNoteStep(null!);
         Assert.All(notes, n => Assert.Empty(step.ValidateParameters(n["parameters"]!.AsObject())));
         Assert.Contains(step.ValidateParameters(new JsonObject { ["recordType"] = "core.tender", ["text"] = "x" }), e => e.Pointer == "/action");
-        Assert.Contains(step.ValidateParameters(new JsonObject { ["recordType"] = "core.tender", ["action"] = "A", ["text"] = "x", ["max"] = 0 }), e => e.Pointer == "/max");
         Assert.Equal("Queued: 2\nSkipped (no email): 1", RecordAuditNote.Text(notes[0]["parameters"]!["text"]!.GetValue<string>(), new Dictionary<string, string?> { ["queued"] = "2", ["skipped"] = "1" }, 1000));
     }
 

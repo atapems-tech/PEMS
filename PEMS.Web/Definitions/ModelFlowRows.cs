@@ -32,30 +32,8 @@ public static class ModelFlowRows
         errors.ExpectOnly(rows, Properties, "/rows", "a property of rows");
         foreach (var name in new[] { "scope", "field" })
             if (!RecordSql.IsName(Str(rows[name]))) Bad("/" + name, name + " is the slug of a field of the model.");
-        static bool Match(JsonNode? n) => n is JsonObject { Count: > 0 } m && m.All(e => RecordSql.IsName(e.Key) && RecordSql.IsName(Str(e.Value)));
-        static bool Pick(JsonNode? n) => n is JsonObject { Count: > 0 } m && m.All(e => RecordSql.IsName(e.Key) && e.Value is JsonValue);
-        if (rows["statuses"] is not JsonObject st) Bad("/statuses", "statuses is { model, match, title, active, order, initial, final }.");
-        else
-        {
-            errors.ExpectOnly(st, StatusProperties, "/rows/statuses", "a property of statuses");
-            if (!RecordSql.IsModelKey(Str(st["model"]), out _, out _)) Bad("/statuses/model", "model is the address of the model of the status rows.");
-            if (!Match(st["match"])) Bad("/statuses/match", "match is { field of the status row: field of the record }.");
-            if (!RecordSql.IsName(Str(st["title"]))) Bad("/statuses/title", "title is the field with the title of a status row.");
-            foreach (var name in new[] { "active", "order" })
-                if (st[name] is { } f && !RecordSql.IsName(Str(f))) Bad("/statuses/" + name, name + " is the slug of a field of the status row.");
-            if (!Pick(st["initial"]))
-                Bad("/statuses/initial", "initial is { field: value }: the rows a new record may start in (the first active one by order).");
-            if (st["final"] is { } final && !Pick(final)) Bad("/statuses/final", "final is { field: value }: the rows that close a record.");
-        }
-        if (rows["transitions"] is not JsonObject tr) Bad("/transitions", "transitions is { model, match, from, to }.");
-        else
-        {
-            errors.ExpectOnly(tr, TransitionProperties, "/rows/transitions", "a property of transitions");
-            if (!RecordSql.IsModelKey(Str(tr["model"]), out _, out _)) Bad("/transitions/model", "model is the address of the model of the transition rows.");
-            if (!Match(tr["match"])) Bad("/transitions/match", "match is { field of the transition row: field of the record }.");
-            foreach (var name in new[] { "from", "to" })
-                if (!RecordSql.IsName(Str(tr[name]))) Bad("/transitions/" + name, name + " is the lookup of the transition row to a status row.");
-        }
+        CheckStatuses(rows["statuses"], errors);
+        CheckTransitions(rows["transitions"], errors);
         if (rows["mirror"] is { } mirror
             && (mirror is not JsonObject mo || mo.Count != 3 || !RecordSql.IsName(Str(mo["field"])) || !RecordSql.IsName(Str(mo["by"]))
             || mo["values"] is not JsonObject { Count: > 0 } mv || mv.Any(e => Str(e.Value) is not { Length: > 0 })))
@@ -71,16 +49,49 @@ public static class ModelFlowRows
                 || o.Any(p => !CatalogInputs.Of("flow.rows.effect").Contains(p.Key)) || (o["value"] is not null && o["value"] is not JsonValue))))
                 Bad("/" + name, name + " lists set-field effects: { kind: set-field, field, value } (now, user, a value, or null to clear).");
         if (rows["gate"] is { } gate && !RecordSql.IsName(Str(gate))) Bad("/gate", "gate is the name of a row gate of the model.");
-        // a rows-driven flow is plain: no vote, responsible status, timer or cut-over
-        if (root["timers"] is not null) errors.Add(new("/timers", "not-allowed", "Def_Err_NotAllowed", "A flow with rows has no timers."));
-        if (root["legacy"] is not null) errors.Add(new("/legacy", "not-allowed", "Def_Err_NotAllowed", "A flow with rows has no legacy cut-over."));
-        var i = 0;
-        foreach (var s in Objects(root["statuses"]))
-        {
-            foreach (var name in new[] { "vote", "responsible" })
-                if (s[name] is not null) errors.Add(new($"/statuses/{i}/{name}", "not-allowed", "Def_Err_NotAllowed", $"A flow with rows has no {name}."));
-            i++;
-        }
+        CheckPlain(root, errors);
+    }
+
+    private static bool IsMatch(JsonNode? n) => n is JsonObject { Count: > 0 } m && m.All(e => RecordSql.IsName(e.Key) && RecordSql.IsName(Str(e.Value)));
+
+    private static bool IsPick(JsonNode? n) => n is JsonObject { Count: > 0 } m && m.All(e => RecordSql.IsName(e.Key) && e.Value is JsonValue);
+
+    private static void CheckStatuses(JsonNode? node, List<DefinitionFieldError> errors)
+    {
+        const string root = "/rows/statuses";
+        if (node is not JsonObject st) { errors.WrongType(root, "statuses is { model, match, title, active, order, initial, final }."); return; }
+        errors.ExpectOnly(st, StatusProperties, root, "a property of statuses");
+        if (!RecordSql.IsModelKey(Str(st["model"]), out _, out _)) errors.WrongType(root + "/model", "model is the address of the model of the status rows.");
+        if (!IsMatch(st["match"])) errors.WrongType(root + "/match", "match is { field of the status row: field of the record }.");
+        if (!RecordSql.IsName(Str(st["title"]))) errors.WrongType(root + "/title", "title is the field with the title of a status row.");
+        foreach (var name in new[] { "active", "order" })
+            errors.Expect(st[name], f => RecordSql.IsName(Str(f)), $"{root}/{name}", name + " is the slug of a field of the status row.");
+        if (!IsPick(st["initial"]))
+            errors.WrongType(root + "/initial", "initial is { field: value }: the rows a new record may start in (the first active one by order).");
+        errors.Expect(st["final"], IsPick, root + "/final", "final is { field: value }: the rows that close a record.");
+    }
+
+    private static void CheckTransitions(JsonNode? node, List<DefinitionFieldError> errors)
+    {
+        const string root = "/rows/transitions";
+        if (node is not JsonObject tr) { errors.WrongType(root, "transitions is { model, match, from, to }."); return; }
+        errors.ExpectOnly(tr, TransitionProperties, root, "a property of transitions");
+        if (!RecordSql.IsModelKey(Str(tr["model"]), out _, out _))
+            errors.WrongType(root + "/model", "model is the address of the model of the transition rows.");
+        if (!IsMatch(tr["match"])) errors.WrongType(root + "/match", "match is { field of the transition row: field of the record }.");
+        foreach (var name in new[] { "from", "to" })
+            if (!RecordSql.IsName(Str(tr[name]))) errors.WrongType($"{root}/{name}", name + " is the lookup of the transition row to a status row.");
+    }
+
+    // a rows-driven flow is plain: no vote, responsible status, timer or cut-over
+    private static void CheckPlain(JsonObject flow, List<DefinitionFieldError> errors)
+    {
+        void Not(string at, string message) => errors.Add(new(at, "not-allowed", "Def_Err_NotAllowed", message));
+        if (flow["timers"] is not null) Not("/timers", "A flow with rows has no timers.");
+        if (flow["legacy"] is not null) Not("/legacy", "A flow with rows has no legacy cut-over.");
+        foreach (var (s, i) in Objects(flow["statuses"]).Select((status, at) => (status, at)))
+            foreach (var name in new[] { "vote", "responsible" }.Where(n => s[n] is not null))
+                Not($"/statuses/{i}/{name}", $"A flow with rows has no {name}.");
     }
 
     /// <summary>The rows part that drives <paramref name="row"/>: the flow has one and the record's scope field is not empty; null = the flow's fixed
@@ -237,20 +248,29 @@ public static class ModelFlowRows
                 set + ModelAdoptions.Stamp(type, Param(PEMS.Application.Common.ActorName.Resolve(invocation.UserName))),
                 $"{RecordSql.Column(type, "id")} = {Param(id)} AND {still}", parameters, changes, invocation.UserName, ct);
             if (moved == 0) return ActionOutcome.Refused(RefusalTexts.Stale);
-            var before = new Dictionary<string, object?>(row, StringComparer.Ordinal);
-            foreach (var (name, value) in changes) row[name] = value;
-            if (await RecordWrites.AfterStatusMoveAsync(services, db, type, before, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
-            await ModelFlows.WriteHistoryAsync(db, type, id, transition.Slug, current, transition.To, comment, null, invocation.UserName,
-                await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct), ct);
-            // the notifications linked to a record that is closed are resolved; the effects of "notify" tell the people the step concerns
-            if (rows["resolve"] is JsonArray && changes.Count > 0 && resolved.Flow.Status(transition.To) is { Final: true }
-                && !(resolved.Flow.Status(current) is { Final: true }))
-                await RecordNotify.ResolveAsync(services, id, EntityJson.Names(rows["resolve"]));
-            foreach (var told in Objects(rows["notify"]))
-                if (await RecordNotify.SendAsync(services, db, type, id, before, row, told, type.Key, invocation, ct) is { } untold) return untold;
+            if (await ToldAsync(services, db, resolved.Flow, rows, type, id, row, changes, (transition, current, comment), invocation, ct) is { } untold)
+                return untold;
             return ActionOutcome.Done(null, null,
                 new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture),
                 ["status"] = toId.Value.ToString(CultureInfo.InvariantCulture) });
         }, ct);
+    }
+
+    // what follows a step: the computed fields, its line in the history, and the notifications: the linked ones of a record that is closed are resolved, the
+    // effects of "notify" tell the people the step concerns
+    private static async Task<ActionOutcome?> ToldAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, JsonObject rows, RecordType type, int id,
+        Dictionary<string, object?> row, IReadOnlyDictionary<string, object?> changes, (FlowTransition Step, string From, string? Comment) move,
+        ActionInvocation invocation, CancellationToken ct)
+    {
+        var before = new Dictionary<string, object?>(row, StringComparer.Ordinal);
+        foreach (var (name, value) in changes) row[name] = value;
+        if (await RecordWrites.AfterStatusMoveAsync(services, db, type, before, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
+        await ModelFlows.WriteHistoryAsync(db, type, id, move.Step.Slug, move.From, move.Step.To, move.Comment, null, invocation.UserName,
+            await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct), ct);
+        if (rows["resolve"] is JsonArray && changes.Count > 0 && flow.Status(move.Step.To) is { Final: true } && flow.Status(move.From) is not { Final: true })
+            await RecordNotify.ResolveAsync(services, id, EntityJson.Names(rows["resolve"]));
+        foreach (var told in Objects(rows["notify"]))
+            if (await RecordNotify.SendAsync(services, db, type, id, before, row, told, type.Key, invocation, ct) is { } untold) return untold;
+        return null;
     }
 }

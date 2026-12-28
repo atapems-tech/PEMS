@@ -227,7 +227,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
             (order.Status, order.OriginatingOrganization, order.OriginatingDisciplineId, order.OriginatingRequestedById));
         Assert.Null(order.ResponsibleDisciplineId);
         Assert.Equal((true, "created", Creator.EmployeeId), (Book.Started(OrderModel, id), StepOf(id), Book.Initiator(OrderModel, id)));
-        Assert.Equal("Open", (await Ctx.WorkOrderStatusHistories.AsNoTracking().SingleAsync(h => h.WorkOrderId == id)).ToStatus);
+        Assert.Equal("Open", (await Ctx.Set<WorkOrderStatusHistory>().AsNoTracking().SingleAsync(h => h.WorkOrderId == id)).ToStatus);
     }
 
     [Fact]
@@ -285,8 +285,8 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
         Assert.Equal((OrganizationDomains.Maintenance, (int?)Mech), (order.ResponsibleOrganization, order.ResponsibleDisciplineId));
         // one row for each change of the status, none for a step within one status
         Assert.Equal(["Open", "Assigned", "InProgress", "Completed", "Closed"],
-            await Ctx.WorkOrderStatusHistories.AsNoTracking().Where(h => h.WorkOrderId == id).OrderBy(h => h.WorkOrderStatusHistoryId).Select(h => h.ToStatus).ToListAsync());
-        Assert.Equal(1, await Ctx.MaintenanceHistories.CountAsync(h => h.WorkOrderId == id));
+            await Ctx.Set<WorkOrderStatusHistory>().AsNoTracking().Where(h => h.WorkOrderId == id).OrderBy(h => h.WorkOrderStatusHistoryId).Select(h => h.ToStatus).ToListAsync());
+        Assert.Equal(1, await Ctx.Set<MaintenanceHistory>().CountAsync(h => h.WorkOrderId == id));
     }
 
     [Fact]
@@ -352,7 +352,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
         Assert.False(ok);
         Assert.Contains("comment is required", error);
         await Do(id, "hold", DisciplineHead, "waiting for the seal");
-        var last = await Ctx.WorkOrderStatusHistories.AsNoTracking().Where(h => h.WorkOrderId == id).OrderByDescending(h => h.WorkOrderStatusHistoryId).FirstAsync();
+        var last = await Ctx.Set<WorkOrderStatusHistory>().AsNoTracking().Where(h => h.WorkOrderId == id).OrderByDescending(h => h.WorkOrderStatusHistoryId).FirstAsync();
         Assert.Equal(("InProgress", "OnHold", "waiting for the seal", DisciplineHead.EmployeeId), (last.FromStatus, last.ToStatus, last.Reason, last.ChangedById));
     }
 
@@ -360,13 +360,13 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
     public async Task A_refused_step_changes_nothing()
     {
         var id = await CreateAsync();
-        var rows = await Ctx.WorkOrderStatusHistories.CountAsync();
+        var rows = await Ctx.Set<WorkOrderStatusHistory>().CountAsync();
         await Fail(id, "submit-planning", Executor);
         await Fail(id, "submit-planning", new WorkOrderActor(999999, [PlanningExpert]));               // an employee who does not exist
         await Fail(id, "submit-planning", new WorkOrderActor(Creator.EmployeeId, ["SomethingForged"]));
         await Fail(id, "complete-planning", Planner);                                                  // not at this step yet
         await Fail(id, "drop-database", Creator);
-        Assert.Equal(("Open", "created", rows, 1), ((await Wo(id)).Status, StepOf(id), await Ctx.WorkOrderStatusHistories.CountAsync(), Book.Of(OrderModel, id).Count));
+        Assert.Equal(("Open", "created", rows, 1), ((await Wo(id)).Status, StepOf(id), await Ctx.Set<WorkOrderStatusHistory>().CountAsync(), Book.Of(OrderModel, id).Count));
     }
 
     [Fact]
@@ -457,7 +457,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
         await Do(id, "legacy-close", Manager);
         await Do(id, "legacy-reopen", Manager, "wrong hours");
         Assert.Equal(["Assigned", "InProgress", "OnHold", "InProgress", "Completed", "Closed", "Completed"],
-            await Ctx.WorkOrderStatusHistories.AsNoTracking().Where(h => h.WorkOrderId == id).OrderBy(h => h.WorkOrderStatusHistoryId).Select(h => h.ToStatus).ToListAsync());
+            await Ctx.Set<WorkOrderStatusHistory>().AsNoTracking().Where(h => h.WorkOrderId == id).OrderBy(h => h.WorkOrderStatusHistoryId).Select(h => h.ToStatus).ToListAsync());
         Assert.Null((await Wo(id)).OriginatingOrganization);            // nothing of the flow is filled in afterwards
 
         var rejected = await OldOrderAsync("Open", DateTime.Now.AddDays(-30)); await Do(rejected, "legacy-reject", Manager);

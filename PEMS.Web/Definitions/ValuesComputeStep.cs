@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 // value).
 
 public sealed class ValuesComputeStep(IConfiguration? configuration = null, IServiceScopeFactory? scopes = null,
-    IEmailSender? mail = null) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.compute")), IActionHandler, IStepResultKeys
+    IEmailSender? mail = null) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "values.compute";
     public const int MaxValues = 30, MaxRefusals = 30, MaxExpression = 2000;
@@ -48,26 +48,8 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        // texts in two languages, returned in the language of the user; a step with texts needs no values
-        var hasTexts = false;
-        if (parameters?["texts"] is { } textsNode)
-        {
-            if (textsNode is not JsonObject { Count: > 0 } texts || texts.Count > MaxValues)
-                errors.WrongType("/texts", $"texts is an object of 1 to {MaxValues} names, each with a text {{ fa, en }}.");
-            else
-            {
-                hasTexts = true;
-                foreach (var (name, text) in texts)
-                {
-                    if (!RecordSql.IsName(name)) errors.InvalidName($"/texts/{name}", "A text has a name of letters and digits.");
-                    else if (parameters["values"] is JsonObject named && named.ContainsKey(name))
-                        errors.Duplicate($"/texts/{name}", $"'{name}' is a value and a text.");
-                    if (text is not JsonObject) errors.WrongType($"/texts/{name}", "A text is { fa, en }.");
-                    else DataSourceDefinitionKind.CheckLabel(text, $"/texts/{name}", errors);
-                }
-            }
-        }
-        if ((hasTexts || parameters?["refuse"] is JsonArray { Count: > 0 }) && parameters?["values"] is null) { }
+        CheckTexts(parameters, errors);
+        if ((parameters?["texts"] is JsonObject { Count: > 0 } || parameters?["refuse"] is JsonArray { Count: > 0 }) && parameters?["values"] is null) { }
         else if (parameters?["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxValues)
             errors.Required("/values", $"values is an object of 1 to {MaxValues} names, each with an expression over values.");
         else
@@ -77,18 +59,31 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
                 Expression(node, $"/values/{name}", errors);
             }
         if (parameters?["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, "/message", errors);
-        if (parameters?["refuse"] is { } refuseNode)
+        if (parameters?["refuse"] is not { } refuseNode) return;
+        if (refuseNode is not JsonArray { Count: > 0 } refuse || refuse.Count > MaxRefusals || refuse.Any(r => r is not JsonObject))
+            { errors.WrongType("/refuse", $"refuse is a list of 1 to {MaxRefusals} objects with when and message."); return; }
+        for (var i = 0; i < refuse.Count; i++)
         {
-            if (refuseNode is not JsonArray { Count: > 0 } refuse || refuse.Count > MaxRefusals || refuse.Any(r => r is not JsonObject))
-                errors.WrongType("/refuse", $"refuse is a list of 1 to {MaxRefusals} objects with when and message.");
-            else
-                for (var i = 0; i < refuse.Count; i++)
-                {
-                    var rule = (JsonObject)refuse[i]!;
-                    Expression(rule["when"], $"/refuse/{i}/when", errors);
-                    if (rule["message"] is null) errors.Required($"/refuse/{i}/message", "A refusal has a message.");
-                    else RefusalTexts.Check(rule["message"], $"/refuse/{i}/message", Roots, errors);
-                }
+            var rule = (JsonObject)refuse[i]!;
+            Expression(rule["when"], $"/refuse/{i}/when", errors);
+            if (rule["message"] is null) errors.Required($"/refuse/{i}/message", "A refusal has a message.");
+            else RefusalTexts.Check(rule["message"], $"/refuse/{i}/message", Roots, errors);
+        }
+    }
+
+    // texts in two languages, returned in the language of the user; a step with texts needs no values
+    private static void CheckTexts(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        if (parameters?["texts"] is not { } node) return;
+        if (node is not JsonObject { Count: > 0 } texts || texts.Count > MaxValues)
+            { errors.WrongType("/texts", $"texts is an object of 1 to {MaxValues} names, each with a text {{ fa, en }}."); return; }
+        foreach (var (name, text) in texts)
+        {
+            if (!RecordSql.IsName(name)) errors.InvalidName($"/texts/{name}", "A text has a name of letters and digits.");
+            else if (parameters["values"] is JsonObject named && named.ContainsKey(name))
+                errors.Duplicate($"/texts/{name}", $"'{name}' is a value and a text.");
+            if (text is not JsonObject) errors.WrongType($"/texts/{name}", "A text is { fa, en }.");
+            else DataSourceDefinitionKind.CheckLabel(text, $"/texts/{name}", errors);
         }
     }
 

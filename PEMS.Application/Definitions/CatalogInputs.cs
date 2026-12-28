@@ -40,6 +40,10 @@ public sealed class CatalogInputs : IReadOnlyCollection<string>
     /// <summary>The names in <paramref name="node"/> the catalog does not declare for this part, in the node's order.</summary>
     public IEnumerable<string> Unknown(JsonObject node) => node.Select(p => p.Key).Where(k => !_byName.ContainsKey(k));
 
+    /// <summary>An error for each of them; <paramref name="what"/> names what it is not ("a property of a page").</summary>
+    public IEnumerable<DefinitionFieldError> Refused(JsonObject? node, string at, string what = "a property here")
+        => Unknown(node ?? []).Select(name => DefinitionFieldError.Unknown($"{at}/{name}", $"'{name}' is not {what}."));
+
     public IEnumerator<string> GetEnumerator() => _names.GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

@@ -13,26 +13,23 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
     IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "file.upload-each";
-    public const int DefaultFiles = 50, MaxFiles = 200;
-    private static readonly string[] Own = ["steps", "maxFiles"];
+    public const int MaxFiles = 50;
     private readonly FileUploadAction _one = new(guard, scopes);
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["count"];
 
     private static JsonObject Upload(JsonObject? parameters)
-        => new((parameters ?? []).Where(p => !Own.Contains(p.Key)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
+        => new((parameters ?? []).Where(p => p.Key != "steps").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
     // the transaction is the caller's
     private static JsonObject Steps(JsonObject? parameters) => new() { ["steps"] = parameters?["steps"]?.DeepClone(), ["transaction"] = false };
 
     private StepsAction? Runner => services is null ? null : new StepsAction(services, null!);
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = _one.ValidateParameters(Upload(parameters)).ToList();
+        errors.AddRange(_one.OwnErrors(Upload(parameters)));
         if (parameters?["steps"] is not JsonArray { Count: > 0 }) errors.Required("/steps", "steps is the list of steps that run for each file.");
         else if (Runner is { } runner) errors.AddRange(runner.ValidateParameters(Steps(parameters)));
-        errors.ExpectRange(parameters?["maxFiles"], 1, MaxFiles, "/maxFiles", $"maxFiles is a whole number from 1 to {MaxFiles}.");
-        return errors;
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => Runner is not { } runner
@@ -44,9 +41,7 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
         if (Runner is not { } runner) return ActionOutcome.NotSetUp;
         var field = Str(p?["field"]) ?? "";
         var files = invocation.Files?.Where(f => f.Field == field).ToList() ?? [];
-        var most = WholeNumber(p?["maxFiles"]) ?? DefaultFiles;
-        if (files.Count > most)
-            return ActionOutcome.Refused(field, EngineText("file.chooseAtMostFilesAt", most));
+        if (files.Count > MaxFiles) return ActionOutcome.Refused(field, EngineText("file.chooseAtMostFilesAt", MaxFiles));
         // required
         if (files.Count == 0 && await _one.ExecuteAsync(invocation with { Parameters = Upload(p), Files = [] }, ct) is { Ok: false } none) return none;
         foreach (var file in files)

@@ -35,7 +35,7 @@ internal static class MatchedRows
 /// <summary>A source over one model that compares its rows with one typed text: the checks, the read right and the rows are the same, <see cref="Fields"/> and
 /// <see cref="Matches"/> are its own.</summary>
 public abstract class TypedTextSource(IServiceScopeFactory scopes, string key)
-    : DefinitionHandler(key, CatalogInputs.Of("source:" + key)), IGridDataProvider, IAccessGate<GridDataRequest>
+    : DefinitionHandler(key), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     /// <summary>The parameters that name a field, and whether each is required.</summary>
     protected abstract IReadOnlyDictionary<string, bool> Fields { get; }
@@ -61,7 +61,6 @@ public abstract class TypedTextSource(IServiceScopeFactory scopes, string key)
                 errors.Required("/" + name, $"{name} names a field of the model.");
         if (parameters["text"] is { } text && !(Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
             errors.WrongType("/text", "text names the request parameter that carries the typed text (letters and digits).");
-        errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");
         CheckMore(parameters, errors);
     }
 

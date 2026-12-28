@@ -18,10 +18,8 @@ internal static class AccessSteps
 {
     public const string ResourceIdValue = "resourceId";
 
-    public static void Named(JsonObject? parameters, CatalogInputs known, List<DefinitionFieldError> errors)
+    public static void Named(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        foreach (var key in (parameters ?? []).Select(p => p.Key).Where(k => !known.Contains(k)))
-            errors.Add(new("/" + key, "unknown-parameter", "Def_Err_UnknownField", $"'{key}' is not a setting of this step ({string.Join(", ", known)})."));
         foreach (var name in new[] { "resource", "action" })
             if (Str(parameters?[name]) is not { Length: > 0 and <= 100 } text || !text.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
                 errors.Required("/" + name, $"{name} is the {name} name of the access decision (letters and digits, at most 100).");
@@ -45,13 +43,10 @@ internal static class AccessSteps
 public sealed class AccessCheckAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "access.check";
-    private static readonly CatalogInputs Known = CatalogInputs.Of("action:access.check");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        AccessSteps.Named(parameters, Known, errors);
-        if (parameters?["mode"] is { } mode && Str(mode) is not ("sod" or "strict"))
-            errors.WrongType("/mode", "mode is sod (only a separation-of-duties refusal stops the step) or strict (anything but an explicit allow stops it).");
+        AccessSteps.Named(parameters, errors);
         foreach (var name in new[] { "sod", "denied" })
             if (parameters?[name] is { } text && !IsInBoth(text)) errors.WrongType("/" + name, name + " is a text in fa and en.");
     }
@@ -107,11 +102,10 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : DefinitionH
 public sealed class AccessRecordAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "access.record";
-    private static readonly CatalogInputs Known = CatalogInputs.Of("action:access.record");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        AccessSteps.Named(parameters, Known, errors);
+        AccessSteps.Named(parameters, errors);
         if (parameters?["reason"] is { } reason && Str(reason) is not { Length: > 0 and <= 500 })
             errors.WrongType("/reason", "reason is the text kept with the event (at most 500 characters).");
     }

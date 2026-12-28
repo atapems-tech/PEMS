@@ -65,52 +65,55 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
         errors.ExpectOnly(o, LegacyProperties, "/legacy");
         if (Str(o["recordType"]) is not { } rt || !RecordSql.TypeKey.IsMatch(rt))
             errors.Required("/legacy/recordType", "recordType is the key of the record type the model was converted from.");
-        if (o["columns"] is { } cols)
+        if (o["columns"] is { } columns) CheckColumns(columns, fieldTypes, errors);
+        if (o["views"] is { } views) CheckViews(views, fieldTypes, errors);
+        if (o["choices"] is { } choices) CheckChoices(choices, fieldTypes, errors);
+    }
+
+    private static void CheckColumns(JsonNode node, IReadOnlyDictionary<string, string?> fieldTypes, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject map) { errors.WrongType("/legacy/columns", "columns maps an old field name to a field slug of the model."); return; }
+        var targets = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (old, slug) in map)
         {
-            if (cols is not JsonObject map) errors.WrongType("/legacy/columns", "columns maps an old field name to a field slug of the model.");
-            else
-            {
-                var targets = new HashSet<string>(StringComparer.Ordinal);
-                foreach (var (old, slug) in map)
-                {
-                    var at = "/legacy/columns/" + old;
-                    if (!RecordSql.FieldName.IsMatch(old) || IsSystem(old))
-                        errors.InvalidName(at, $"'{old}' is not a field name of a record type (system columns are renamed by themselves).");
-                    if (Str(slug) is not { } s || !fieldTypes.ContainsKey(s)) errors.UnknownField(at, "A column is renamed to a field slug of the model.");
-                    else if (!targets.Add(s)) errors.Duplicate(at, $"Two columns are renamed to '{s}'.");
-                }
-            }
+            var at = "/legacy/columns/" + old;
+            if (!RecordSql.FieldName.IsMatch(old) || IsSystem(old))
+                errors.InvalidName(at, $"'{old}' is not a field name of a record type (system columns are renamed by themselves).");
+            if (Str(slug) is not { } s || !fieldTypes.ContainsKey(s)) errors.UnknownField(at, "A column is renamed to a field slug of the model.");
+            else if (!targets.Add(s)) errors.Duplicate(at, $"Two columns are renamed to '{s}'.");
         }
-        if (o["views"] is { } vs)
+    }
+
+    private static void CheckViews(JsonNode node, IReadOnlyDictionary<string, string?> fieldTypes, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonArray views) { errors.WrongType("/legacy/views", "views is a list of { key, columns }."); return; }
+        foreach (var (v, at) in errors.EachObject(views, "/legacy/views", "A view move is { key, columns }."))
         {
-            if (vs is not JsonArray views) errors.WrongType("/legacy/views", "views is a list of { key, columns }.");
-            else foreach (var (v, at) in errors.EachObject(views, "/legacy/views", "A view move is { key, columns }."))
-            {
-                errors.ExpectOnly(v, ViewProperties, at);
-                if (Str(v["key"]) is not { } key || !ViewsKey.IsMatch(key)) errors.Required(at + "/key", "key is the views key of the old list.");
-                if (v["columns"] is null) continue;
-                if (v["columns"] is not JsonObject map)
-                    { errors.WrongType(at + "/columns", "columns maps an old grid column key to a field slug of the model."); continue; }
-                foreach (var (old, slug) in map)
-                    if (!GridKey.IsMatch(old) || Str(slug) is not { } s || !fieldTypes.ContainsKey(s))
-                        errors.UnknownField(at + "/columns/" + old, "A grid column key is mapped to a field slug of the model.");
-            }
+            errors.ExpectOnly(v, ViewProperties, at);
+            if (Str(v["key"]) is not { } key || !ViewsKey.IsMatch(key)) errors.Required(at + "/key", "key is the views key of the old list.");
+            if (v["columns"] is null) continue;
+            if (v["columns"] is not JsonObject map)
+                { errors.WrongType(at + "/columns", "columns maps an old grid column key to a field slug of the model."); continue; }
+            foreach (var (old, slug) in map)
+                if (!GridKey.IsMatch(old) || Str(slug) is not { } s || !fieldTypes.ContainsKey(s))
+                    errors.UnknownField(at + "/columns/" + old, "A grid column key is mapped to a field slug of the model.");
         }
-        if (o["choices"] is { } ch)
+    }
+
+    private static void CheckChoices(JsonNode node, IReadOnlyDictionary<string, string?> fieldTypes, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonArray list) { errors.WrongType("/legacy/choices", "choices is a list."); return; }
+        foreach (var (c, at) in errors.EachObject(list, "/legacy/choices", "A choice fill is { column, field, recordType, value }."))
         {
-            if (ch is not JsonArray list) { errors.WrongType("/legacy/choices", "choices is a list."); return; }
-            foreach (var (c, at) in errors.EachObject(list, "/legacy/choices", "A choice fill is { column, field, recordType, value }."))
-            {
-                errors.ExpectOnly(c, ChoiceProperties, at);
-                if (Str(c["column"]) is not { } col || !RecordSql.FieldName.IsMatch(col))
-                    errors.Required(at + "/column", "column is the old field that held the id of a value list row.");
-                if (Str(c["field"]) is not { } f || !fieldTypes.TryGetValue(f, out var type) || type != "choice")
-                    errors.UnknownField(at + "/field", "field is a choice field of the model.");
-                if (Str(c["recordType"]) is not { } source || !RecordSql.TypeKey.IsMatch(source))
-                    errors.Required(at + "/recordType", "recordType is the record type of the value list.");
-                if (Str(c["value"]) is not { } v || !RecordSql.FieldName.IsMatch(v))
-                    errors.Required(at + "/value", "value is the field of the value list row whose text, in lower case, is the choice slug.");
-            }
+            errors.ExpectOnly(c, ChoiceProperties, at);
+            if (Str(c["column"]) is not { } col || !RecordSql.FieldName.IsMatch(col))
+                errors.Required(at + "/column", "column is the old field that held the id of a value list row.");
+            if (Str(c["field"]) is not { } f || !fieldTypes.TryGetValue(f, out var type) || type != "choice")
+                errors.UnknownField(at + "/field", "field is a choice field of the model.");
+            if (Str(c["recordType"]) is not { } source || !RecordSql.TypeKey.IsMatch(source))
+                errors.Required(at + "/recordType", "recordType is the record type of the value list.");
+            if (Str(c["value"]) is not { } v || !RecordSql.FieldName.IsMatch(v))
+                errors.Required(at + "/value", "value is the field of the value list row whose text, in lower case, is the choice slug.");
         }
     }
 }

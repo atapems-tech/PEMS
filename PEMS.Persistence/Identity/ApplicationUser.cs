@@ -34,6 +34,6 @@ public class ApplicationUser : IdentityUser<int>
     public DateTime? TemporaryPasswordExpiresAt { get; set; }
 
     /// <summary>بعد از ریست حساب مدیر، passkeyها و کلید authenticator پاک شده‌اند و کاربر باید MFA را دوباره ثبت کند. اجبار واقعی ثبت‌نام در ورود با MFA
-    /// (SCRUM-188 /) اعمال می‌شود؛ تا آن زمان این پرچم فقط وضعیت را نگه می‌دارد.</summary>
+    /// اعمال می‌شود؛ تا آن زمان این پرچم فقط وضعیت را نگه می‌دارد.</summary>
     public bool MfaEnrollmentRequired { get; set; }
 }

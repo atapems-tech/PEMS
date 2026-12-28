@@ -134,12 +134,18 @@ public sealed class ChangeSetCheckGridProvider(IServiceScopeFactory scopes) : De
     }
 }
 
-/// <summary>The handlers of the change sets: <c>change-set.ready</c>, <c>.send-back</c>, <c>.publish</c>, <c>.undo</c>, <c>.rename</c> (posted <c>id</c>;
-/// rename also <c>name</c> and <c>description</c>).</summary>
-public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler
+/// <summary>A step on the change set of the posted <c>id</c>; with <paramref name="ownerOnly"/> it is for the owner of the set and for who may approve.</summary>
+public abstract class ChangeSetAction(IServiceScopeFactory scopes, string key, bool ownerOnly = false) : DefinitionHandler(key), IActionHandler
 {
     public const string Ready = "change-set.ready", SendBack = "change-set.send-back", Publish = "change-set.publish", Undo = "change-set.undo",
         Rename = "change-set.rename";
+
+    protected sealed record Step(PEMSDbContext Db, ChangeSetService Change, int Id, string Actor, IReadOnlyDictionary<string, string?> Values)
+    {
+        public string Detail => $"/p/change-set?id={Id}";
+    }
+
+    protected abstract Task<ActionOutcome> RunAsync(Step step, CancellationToken ct);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -150,29 +156,48 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : D
         var db = services.GetRequiredService<PEMSDbContext>();
         var set = await ChangeSetTables.ReadyAsync(db, ct) ? await ChangeSetTables.GetAsync(db, id, ct) : null;
         if (set is null) return ActionOutcome.Refused("id", EngineText("changeSet.changeSetDoesNotExist"));
-        var change = services.GetRequiredService<ChangeSetService>();
-        var detail = $"/p/change-set?id={id}";
-
-        if (Key is Ready or SendBack or Rename && !string.Equals(set.Owner, actor, StringComparison.OrdinalIgnoreCase)
+        if (ownerOnly && !string.Equals(set.Owner, actor, StringComparison.OrdinalIgnoreCase)
             && !await services.GetRequiredService<IPermissionService>().HasPermissionAsync(invocation.Roles, "Definitions", "Approve"))
             return ActionOutcome.Refused(EngineText("changeSet.onlyWhoOwnsChangeSet", set.Owner));
+        return await RunAsync(new(db, services.GetRequiredService<ChangeSetService>(), id, actor, invocation.Values), ct);
+    }
+}
 
-        switch (Key)
-        {
-            case Ready: return ChangeSetRows.Outcome(await change.MarkReadyAsync(id, actor, ct));
-            case SendBack: return ChangeSetRows.Outcome(await change.SendBackAsync(id, actor, ct));
-            case Publish: return ChangeSetRows.Outcome(await change.PublishAsync(id, actor, ct), detail);
-            case Undo: return ChangeSetRows.Outcome(await change.UndoAsync(id, actor, ct), detail);
-            case Rename:
-                var name = invocation.Values.GetValueOrDefault("name")?.Trim();
-                if (string.IsNullOrEmpty(name) || name.Length > 200)
-                    return ActionOutcome.Refused("name", EngineText("changeSet.writeNameUpCharacters"));
-                var description = invocation.Values.GetValueOrDefault("description")?.Trim();
-                return await ChangeSetTables.RenameAsync(db, id, name, string.IsNullOrEmpty(description) ? null : description, actor, ct)
-                    ? ActionOutcome.Done(EngineText("changeSet.changeSetRenamed"), detail)
-                    : ActionOutcome.Refused(EngineText("changeSet.onlyOpenOrReadyChange"));
-            default: return ChangeSetRows.NoSet;
-        }
+public sealed class ChangeSetReadyAction(IServiceScopeFactory scopes) : ChangeSetAction(scopes, Ready, ownerOnly: true)
+{
+    protected override async Task<ActionOutcome> RunAsync(Step step, CancellationToken ct)
+        => ChangeSetRows.Outcome(await step.Change.MarkReadyAsync(step.Id, step.Actor, ct));
+}
+
+public sealed class ChangeSetSendBackAction(IServiceScopeFactory scopes) : ChangeSetAction(scopes, SendBack, ownerOnly: true)
+{
+    protected override async Task<ActionOutcome> RunAsync(Step step, CancellationToken ct)
+        => ChangeSetRows.Outcome(await step.Change.SendBackAsync(step.Id, step.Actor, ct));
+}
+
+public sealed class ChangeSetPublishAction(IServiceScopeFactory scopes) : ChangeSetAction(scopes, Publish)
+{
+    protected override async Task<ActionOutcome> RunAsync(Step step, CancellationToken ct)
+        => ChangeSetRows.Outcome(await step.Change.PublishAsync(step.Id, step.Actor, ct), step.Detail);
+}
+
+public sealed class ChangeSetUndoAction(IServiceScopeFactory scopes) : ChangeSetAction(scopes, Undo)
+{
+    protected override async Task<ActionOutcome> RunAsync(Step step, CancellationToken ct)
+        => ChangeSetRows.Outcome(await step.Change.UndoAsync(step.Id, step.Actor, ct), step.Detail);
+}
+
+/// <summary>Takes the posted <c>name</c> and <c>description</c>.</summary>
+public sealed class ChangeSetRenameAction(IServiceScopeFactory scopes) : ChangeSetAction(scopes, Rename, ownerOnly: true)
+{
+    protected override async Task<ActionOutcome> RunAsync(Step step, CancellationToken ct)
+    {
+        var name = step.Values.GetValueOrDefault("name")?.Trim();
+        if (string.IsNullOrEmpty(name) || name.Length > 200) return ActionOutcome.Refused("name", EngineText("changeSet.writeNameUpCharacters"));
+        var description = step.Values.GetValueOrDefault("description")?.Trim();
+        return await ChangeSetTables.RenameAsync(step.Db, step.Id, name, string.IsNullOrEmpty(description) ? null : description, step.Actor, ct)
+            ? ActionOutcome.Done(EngineText("changeSet.changeSetRenamed"), step.Detail)
+            : ActionOutcome.Refused(EngineText("changeSet.onlyOpenOrReadyChange"));
     }
 }
 

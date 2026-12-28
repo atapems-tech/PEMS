@@ -63,7 +63,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var actionKey = chosen ?? form.ActionKey;
         if (string.IsNullOrEmpty(actionKey))
             return await Show(key, loaded, posted, validation.Errors, [TranslatableText.Of(("en", "This form has no action."), ("fa", "این فرم کنشی ندارد."))]);
-        var actionValues = FormEngine.ActionValues(form, validation.Values);   // SCRUM-845 (F-g): a template picker only reopens the form
+        var actionValues = FormEngine.ActionValues(form, validation.Values);   // a template picker only reopens the form
         var result = await actions.RunAsync(actionKey, ActionHostController.Invocation(Request, id is null ? actionValues
             : new Dictionary<string, string?>(actionValues) { ["id"] = id }, loaded.Context.Roles, loaded.Context.UserName), "core", ct);
         switch (result.Status)
@@ -127,7 +127,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         if (result.Status == PipelineStatus.NotFound) return new Loaded(NotFound(), null, context, new Dictionary<string, IReadOnlyList<FieldOption>>(), null);
         if (result.Status == PipelineStatus.Forbidden) return new Loaded(Forbid(), null, context, new Dictionary<string, IReadOnlyList<FieldOption>>(), null);
 
-        HostDiagnostics.Report(log, HttpContext.TraceIdentifier, "form", key, result.Timings, result.Counts, budgets);   // SCRUM-577
+        HostDiagnostics.Report(log, HttpContext.TraceIdentifier, "form", key, result.Timings, result.Counts, budgets);
         var form = result.Resolved!.Payload.Deserialize<FormDefinition>(Strict)!;
         var options = result.Resolved.Hydrated.TryGetValue(FormOptionsHydrator.OptionsKey, out var o)
             && o is IReadOnlyDictionary<string, IReadOnlyList<FieldOption>> map ? map : new Dictionary<string, IReadOnlyList<FieldOption>>();

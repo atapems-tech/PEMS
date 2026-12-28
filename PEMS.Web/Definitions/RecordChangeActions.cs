@@ -59,12 +59,12 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
 
     public static readonly IReadOnlyList<string> Modes = ["create", "update"];
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters is null) return _create.ValidateParameters(parameters);
+        if (parameters is null) { errors.AddRange(_create.OwnErrors(parameters)); return; }
         var shared = (JsonObject)parameters.DeepClone();
         foreach (var mode in Modes) shared.Remove(mode);
-        var errors = _create.ValidateParameters(shared).ToList();
+        errors.AddRange(_create.OwnErrors(shared));
         RecordUpserts.Check(parameters, errors);   // key, onExisting, remove
         foreach (var mode in Modes)
         {
@@ -81,7 +81,6 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
                     break;
             }
         }
-        return errors;
     }
 
     private readonly RecordDeleteAction _delete = new(scopes);
@@ -103,7 +102,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
                 var mode = Str(invocation.Parameters!["onExisting"]) ?? "update";
                 if (mode == "keep")
                     return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = existing.ToString(CultureInfo.InvariantCulture) });
-                if (mode == "refuse") return ActionOutcome.Refused(RecordUpserts.ExistsMessage(invocation.Parameters));
+                if (mode == "refuse") return ActionOutcome.Refused(RefusalTexts.Exists);
                 invocation = invocation with { Values = new Dictionary<string, string?>(invocation.Values,
                     StringComparer.Ordinal) { ["id"] = existing.ToString(CultureInfo.InvariantCulture) } };
                 update = true;
@@ -150,12 +149,10 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
     protected override bool NeedsMap => false;
     protected override bool FindsRow => true;   // "permission", as record.update has it
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
-        errors.Expect(parameters?["deactivate"], IsYesNo, "/deactivate", "deactivate is true or false.");
+        base.Check(parameters, errors);
         RecordCascade.Check(parameters, errors);
-        return errors;
     }
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
@@ -222,11 +219,10 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
     protected override bool NeedsMap => false;
     protected override bool FindsRow => true;   // the step may name the permission the row is found under
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
+        base.Check(parameters, errors);
         if (parameters?["field"] is { } f && !RecordSql.IsName(Str(f))) errors.InvalidName("/field", "field is a bool field (isActive when omitted).");
-        return errors;
     }
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,

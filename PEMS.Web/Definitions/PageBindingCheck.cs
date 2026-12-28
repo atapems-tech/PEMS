@@ -156,15 +156,6 @@ internal static class PageBindingCheck
             }
             else errors.WrongType(at + "/showWhen", "showWhen is an expression (text) over record.");
         }
-        // "empty" sets inputs when the source has no row (a fa/en text, or a plain value), e.g. { "value": { "en": "No employee is linked.", "fa": ... } }
-        if (rec["empty"] is { } emptyNode)
-        {
-            if (emptyNode is not JsonObject emptyInputs || emptyInputs.Count == 0)
-                errors.WrongType(at + "/empty", "empty is an object: input name -> a fa/en text or a value, used when there is no row.");
-            else foreach (var (inputName, inputValue) in emptyInputs)
-                if (inputValue is JsonObject) DataSourceDefinitionKind.CheckLabel(inputValue, at + "/empty/" + inputName, errors);
-                else if (inputValue is not JsonValue) errors.WrongType(at + "/empty/" + inputName, "An empty input is a fa/en text or a value.");
-        }
         errors.ExpectOnly(rec, CatalogInputs.Of("binding.record"), at, "a property of a record binding");
     }
 

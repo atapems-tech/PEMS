@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
-using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -13,10 +12,10 @@ namespace PEMS.Web.Definitions;
 // "display-order" ], which row wins when several match: rows with the value first, then fields ("-field" = descending) "fields": { "code": "code", "title":
 // "title" }, JSON name to field (a text field with a Persian twin reads in the reader's language) "add": { "url": "/docs/article?code={code|url}",
 // "languageCode": "$language" }, JSON name to a text with {field} ({field|url} escaped), or "$language" "lists": { "related": { "linkedFrom": "related",
-// "where": { "is-published": true }, "fields": { "code": "code", "title": "title" }, "limit": 20 } }, "flags": { "hasVisual": { "recordType": "help.visual",
+// "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } }, "flags": { "hasVisual": { "recordType": "help.visual",
 // "parent": "article", "where": { "is-published": true } } }, "found": "found" } } It is served by GET /x/{key} (the file host).
 
-public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IDataSourceProvider,
+public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IFileSource,
     IAccessGate<DataSourceRequest>
 {
     /// <summary>The gate the surface asks: the read right of the model the parameters name (the read itself checks it again with the row access).</summary>
@@ -24,13 +23,9 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         : RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
     public const string ProviderKey = "record-object";
-    public const int MaxNames = 30, MaxLists = 5, MaxListRows = 200, DefaultListRows = 50;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-object");
+    public const int MaxNames = 30, MaxLists = 5, MaxListRows = 50;
     private static readonly Regex JsonName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)(\|url)?\}", RegexOptions.Compiled);
-
-    /// <summary>An object source has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
     private static void CheckMap(JsonNode? node, string at, bool required, List<DefinitionFieldError> errors)
     {
@@ -43,7 +38,6 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     {
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-object");
         CheckMap(parameters["fields"], "/fields", true, errors);
         if (parameters["where"] is not JsonObject where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where picks the record. " + RecordFilter.WhereShape);
@@ -61,33 +55,29 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             errors.WrongType("/add", "add is an object: a JSON name to a text with {field} slots ({field|url} escaped), or \"$language\".");
         if (parameters["found"] is { } found && (Str(found) is not { } foundName || !JsonName.IsMatch(foundName)))
             errors.WrongType("/found", "found is the JSON name of the yes/no answer (found when left out).");
-        if (parameters["lists"] is { } lists)
+        Each(parameters["lists"], "lists", (list, at) =>
         {
-            if (lists is not JsonObject named || named.Count is 0 or > MaxLists) errors.WrongType("/lists", $"lists is an object of 1 to {MaxLists} lists.");
-            else foreach (var (name, node) in named)
-            {
-                var at = "/lists/" + name;
-                if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(Str(list["linkedFrom"]))
-                    || CatalogInputs.Of("source:record-object.list").Unknown(list).Any()
-                    || list["where"] is { } lw && !RecordFilter.IsWhere(lw) || list["limit"] is { } limit
-                        && WholeNumber(limit) is not (>= 1 and <= MaxListRows))
-                { errors.WrongType(at, $"A list is {{ linkedFrom (a link-list field of the record), where, fields, limit (1 to {MaxListRows}) }}."); continue; }
-                CheckMap(list["fields"], at + "/fields", true, errors);
-            }
-        }
-        if (parameters["flags"] is { } flags)
-        {
-            if (flags is not JsonObject named || named.Count is 0 or > MaxLists) errors.WrongType("/flags", $"flags is an object of 1 to {MaxLists} flags.");
-            else foreach (var (name, node) in named)
-                if (!JsonName.IsMatch(name) || node is not JsonObject flag || !RecordSql.IsTypeKey(Str(flag["recordType"]))
-                    || !RecordSql.IsName(Str(flag["parent"]))
-                    || CatalogInputs.Of("source:record-object.flag").Unknown(flag).Any() || flag["where"] is { } fw && !RecordFilter.IsWhere(fw))
-                    errors.WrongType("/flags/" + name, "A flag is { recordType, parent, where }: a row of the child model points to the record.");
-        }
+            if (!RecordSql.IsName(Str(list["linkedFrom"])) || CatalogInputs.Of("source:record-object.list").Unknown(list).Any()
+                || list["where"] is { } lw && !RecordFilter.IsWhere(lw)) return false;
+            CheckMap(list["fields"], at + "/fields", true, errors);
+            return true;
+        }, "A list is { linkedFrom (a link-list field of the record), where, fields }.");
+        Each(parameters["flags"], "flags", (flag, _) => RecordSql.IsTypeKey(Str(flag["recordType"])) && RecordSql.IsName(Str(flag["parent"]))
+            && !CatalogInputs.Of("source:record-object.flag").Unknown(flag).Any() && (flag["where"] is not { } fw || RecordFilter.IsWhere(fw)),
+            "A flag is { recordType, parent, where }: a row of the child model points to the record.");
         var all = new[] { "fields", "add", "lists", "flags" }.SelectMany(k => (parameters[k] as JsonObject)?.Select(p => p.Key) ?? [])
             .Append(Str(parameters["found"]) ?? "found").ToList();
         if (all.Count != all.Distinct(StringComparer.Ordinal).Count())
             errors.Duplicate("/fields", "A JSON name is used once among fields, add, lists, flags and found.");
+
+        void Each(JsonNode? given, string key, Func<JsonObject, string, bool> fits, string shape)
+        {
+            if (given is null) return;
+            if (given is not JsonObject named || named.Count is 0 or > MaxLists)
+                { errors.WrongType("/" + key, $"{key} is an object of 1 to {MaxLists} {key}."); return; }
+            foreach (var (name, node) in named)
+                if (!JsonName.IsMatch(name) || node is not JsonObject one || !fits(one, $"/{key}/{name}")) errors.WrongType($"/{key}/{name}", shape);
+        }
     }
 
     /// <summary>The ORDER BY of the pick: rows with a <c>first</c> value before the others, then the sort fields, then the id.</summary>
@@ -152,8 +142,11 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         return await RecordDb.RowsAsync(db, sql, parameters, ["id", .. names.Where(n => n != "id")], ct);
     }
 
-    /// <summary>The object of the request; null when the reader may not read the model (the host answers 403).</summary>
-    internal static async Task<JsonObject?> ReadAsync(IServiceProvider services, JsonObject p, DataSourceRequest request, CancellationToken ct)
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+        => await ReadAsync(services, parameters, request, ct) is { } record ? new() { Json = record } : FileReply.Refused;
+
+    /// <summary>The object of the request; null when the reader may not read the model.</summary>
+    private static async Task<JsonObject?> ReadAsync(IServiceProvider services, JsonObject p, DataSourceRequest request, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct))
@@ -177,26 +170,8 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         foreach (var (name, value) in Mapped(map, row).ToList()) result[name] = value?.DeepClone();
         foreach (var (name, template) in added) result[name] = Added(Str(template) ?? "", row, request.Culture);
 
-        foreach (var (name, node) in p["lists"] as JsonObject ?? [])
-        {
-            var list = (JsonObject)node!;
-            var items = new JsonArray();
-            // the rows a link-list field of the record points to: rows of this model, under their own row access and the list's where
-            var where = new JsonObject(((list["where"] as JsonObject)?.Select(w => KeyValuePair.Create(w.Key, w.Value?.DeepClone())) ?? [])
-                .Where(w => w.Key != "id"))
-            {
-                ["id"] = new JsonObject { [RecordWhere.LinkedFrom] = new JsonObject { ["model"] = type.Key, ["field"] = Str(list["linkedFrom"]),
-                    ["id"] = "param:record-object-id" } },
-            };
-            var listMap = list["fields"] as JsonObject ?? [];
-            var listNames = listMap.Select(m => Str(m.Value) ?? "").Where(n => n == "id" || RecordFields.Of(type, n) is not null)
-                .Distinct(StringComparer.Ordinal).ToList();
-            var top = WholeNumber(list["limit"]) ?? DefaultListRows;
-            foreach (var linked in await RowsAsync(services, db, type, where, n => n == "record-object-id" ? id.ToString(CultureInfo.InvariantCulture)
-                : Query(n), _ => RecordSql.Column(type, "id") + " ASC", top, listNames, request, ct))
-                items.Add(Mapped(listMap, linked));
-            result[name] = items;
-        }
+        foreach (var (name, list) in p["lists"] as JsonObject ?? [])
+            result[name] = await ListAsync(services, db, type, id, (JsonObject)list!, Query, request, ct);
         foreach (var (name, node) in p["flags"] as JsonObject ?? [])
         {
             var flag = (JsonObject)node!;
@@ -206,6 +181,26 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
                 && await HasAsync(services, db, child, parent.Name, id, flag["where"] as JsonObject, Query, request, ct);
         }
         return result;
+    }
+
+    // the rows a link-list field of the record points to: rows of this model, under their own row access and the list's where
+    private static async Task<JsonArray> ListAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, JsonObject list,
+        Func<string, string?> query, DataSourceRequest request, CancellationToken ct)
+    {
+        var items = new JsonArray();
+        var where = new JsonObject(((list["where"] as JsonObject)?.Select(w => KeyValuePair.Create(w.Key, w.Value?.DeepClone())) ?? [])
+            .Where(w => w.Key != "id"))
+        {
+            ["id"] = new JsonObject { [RecordWhere.LinkedFrom] = new JsonObject { ["model"] = type.Key, ["field"] = Str(list["linkedFrom"]),
+                ["id"] = "param:record-object-id" } },
+        };
+        var listMap = list["fields"] as JsonObject ?? [];
+        var listNames = listMap.Select(m => Str(m.Value) ?? "").Where(n => n == "id" || RecordFields.Of(type, n) is not null)
+            .Distinct(StringComparer.Ordinal).ToList();
+        foreach (var linked in await RowsAsync(services, db, type, where, n => n == "record-object-id" ? id.ToString(CultureInfo.InvariantCulture)
+            : query(n), _ => RecordSql.Column(type, "id") + " ASC", MaxListRows, listNames, request, ct))
+            items.Add(Mapped(listMap, linked));
+        return items;
     }
 
     private static async Task<bool> HasAsync(IServiceProvider services, PEMSDbContext db, RecordType child, string parent, int id, JsonObject? asked,

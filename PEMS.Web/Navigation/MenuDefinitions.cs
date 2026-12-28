@@ -60,7 +60,7 @@ public sealed class MenuDefinitionKind : IDefinitionKind
         else if (!keys.Add(key)) errors.Duplicate($"{at}/key", $"The key '{key}' is used twice.");
         if (item["parent"] is { } parent && (Str(parent) is not { } pk || !KeyShape.IsMatch(pk) || pk == key))
             errors.Add(new($"{at}/parent", "invalid-key", "Def_Err_Key", "The submenu is the key of another item."));
-        if (!(item["order"] is JsonValue ov && ov.TryGetValue<int>(out var order) && order is >= 0 and <= 100000))
+        if (WholeNumber(item["order"]) is not (>= 0 and <= 100000))
             errors.OutOfRange($"{at}/order", "order is a whole number from 0 to 100000.");
 
         var kind = Str(item["kind"]);
@@ -88,7 +88,7 @@ public sealed class MenuDefinitionKind : IDefinitionKind
         if (item["icon"] is { } icon && !NavigationMenuService.IsValidIcon(Str(icon)))
             errors.Add(new($"{at}/icon", "invalid-icon", "Def_Err_Type", "icon is a Bootstrap icon name such as bi-box."));
         foreach (var flag in new[] { "newTab", "hidden" })
-            if (item[flag] is { } f && !(f is JsonValue v && v.TryGetValue<bool>(out _))) errors.WrongType($"{at}/{flag}", $"{flag} is true or false.");
+            errors.Expect(item[flag], IsYesNo, $"{at}/{flag}", $"{flag} is true or false.");
     }
 
     private static void CheckCondition(JsonObject item, string at, List<DefinitionFieldError> errors)
@@ -177,15 +177,13 @@ public static class MenuDefinitions
         var (key, en) = (Str(item["key"])!, title?.Texts.GetValueOrDefault("en"));
         return new NavigationMenuItemDefinition(
             Key: key, ParentKey: Str(item["parent"]), Kind: kind,
-            SortOrder: item["order"] is JsonValue ov && ov.TryGetValue<int>(out var order) ? order : 0,
+            SortOrder: WholeNumber(item["order"]) ?? 0,
             TitleKey: Str(item["titleKey"]) ?? en ?? key,
             Icon: Str(item["icon"]), VisibilityRule: kind == NavigationMenuItemKinds.Link ? Condition(item) : NavigationVisibilityRules.Always,
             ExternalPath: TargetOf(item) is { } target ? Address(target) : null,
-            OpenInNewTab: Is(item["newTab"]), BadgeKey: Str(item["badge"]), HiddenByDefault: Is(item["hidden"]),
+            OpenInNewTab: On(item["newTab"]), BadgeKey: Str(item["badge"]), HiddenByDefault: On(item["hidden"]),
             TitleEn: en, TitleFa: title?.Texts.GetValueOrDefault("fa"));
     }
-
-    private static bool Is(JsonNode? flag) => flag is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 }
 
 /// <summary>Writes the items of every published <c>menu</c> definition into the sidebar (the ownership rule of

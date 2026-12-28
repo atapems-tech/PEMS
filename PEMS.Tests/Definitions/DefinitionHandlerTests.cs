@@ -4,12 +4,12 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1445: the common frame of the handlers and providers: the key, any signed-in user by default, and a parameter the catalog does not declare refused before the values are checked.</summary>
+/// <summary>SCRUM-1445: the common frame of the handlers and providers: the key, any signed-in user by default, and what the catalog says of a parameter after the handler's own check.</summary>
 public sealed class DefinitionHandlerTests
 {
     private sealed class Plain() : DefinitionHandler("plain");
 
-    private sealed class WithInputs() : DefinitionHandler("notification.mark", CatalogInputs.Of("action:notification.mark"))
+    private sealed class WithInputs() : DefinitionHandler("flow-statuses")
     {
         protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors) => errors.Add(new("/value", "own", "Def_Err_Type", "own check"));
     }
@@ -25,11 +25,10 @@ public sealed class DefinitionHandlerTests
     }
 
     [Fact]
-    public void An_undeclared_parameter_is_refused_before_the_own_check()
+    public void What_the_handler_asks_comes_first_then_what_the_catalog_says()
     {
-        var errors = new WithInputs().ValidateParameters(new JsonObject { ["bogus"] = 1 });
-        Assert.Equal(new[] { "/bogus", "/value" }, errors.Select(e => e.Pointer));
-        Assert.Equal("'bogus' is not a parameter of notification.mark.", errors[0].Message);
+        var errors = new WithInputs().ValidateParameters(new JsonObject { ["bogus"] = 1, ["responsible"] = "yes" });
+        Assert.Equal(new[] { ("/value", "own"), ("/bogus", "unknown-property"), ("/responsible", "wrong-type") }, errors.Select(e => (e.Pointer, e.Code)));
         Assert.Equal("own", Assert.Single(new WithInputs().ValidateParameters(null)).Code);
     }
 }

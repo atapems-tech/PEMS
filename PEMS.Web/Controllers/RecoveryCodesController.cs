@@ -21,7 +21,7 @@ public class RecoveryCodesController : Controller
     private readonly IAdminRecoveryCodeService _codes;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IStringLocalizer<SharedResource> _localizer;
-    private readonly CodePages _pages;   // SCRUM-1370: AcceptedPages/account-recovery.json
+    private readonly CodePages _pages;   // AcceptedPages/account-recovery.json
 
     public RecoveryCodesController(IAdminRecoveryCodeService codes,
         UserManager<ApplicationUser> userManager, IStringLocalizer<SharedResource> localizer, CodePages pages)

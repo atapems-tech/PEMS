@@ -21,7 +21,7 @@ public sealed class LostPartsTests
 
     private static async Task<IReadOnlyList<DefinitionFieldError>> FindAsync(JsonObject payload, JsonObject? published = null, JsonObject? elsewhere = null)
         => await LostParts.FindAsync("module", "shop", payload, published,
-            (kind, key) => Task.FromResult(kind == "layout" ? RegisteredDefinitions.Get(kind, key)?.PayloadJson
+            (kind, key) => Task.FromResult(kind == "layout" ? TestSupport.ShippedDefinitions.Find(kind, key)?.PayloadJson
                 : elsewhere?[kind + "s"]?[key]?["payload"]?.ToJsonString()));
 
     [Theory]

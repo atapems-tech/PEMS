@@ -104,14 +104,7 @@ public static class RecordNumbers
         JsonObject? require, CancellationToken ct, string? userName, string? field, int? self)
     {
         if (NumberTokens.Parse(pattern, out _) is not { } parts) return (null, NotSetUp);
-        var values = await ValuesAsync(services, db, type, row, parts, ct);
-        var requiredPaths = (require ?? []).Select(r => r.Key).ToList();
-        var unread = requiredPaths.Where(p => !values.ContainsKey(p)).ToList();
-        if (unread.Count > 0)   // a required path the pattern itself does not read (a lookup that must be set: "mr")
-            foreach (var (path, value) in await ValuesAsync(services, db, type, row, unread.Select(p => new NumberPart("field", p)).ToList(), ct))
-                values[path] = value;
-        foreach (var (path, text) in require ?? [])
-            if (values.GetValueOrDefault(path) is null or "") return (null, text?.Deserialize<TranslatableText>(PemsJson.Options) ?? Empty(path));
+        if (await MissingAsync(services, db, type, row, values, require ?? [], ct) is { } missing) return (null, missing);
 
         var resolved = new Dictionary<NumberPart, string>();
         if (await FindCodesAsync(services, parts, values, resolved, ct) is { } noCode) return (null, noCode);
@@ -134,19 +127,13 @@ public static class RecordNumbers
             scopes[part] = scope;
         }
         if (counterParts.Count > 0 && services.GetService<INumberingService>() is null) return (null, NotSetUp);
+        // A number typed by hand or made outside the counter may be taken in the numbered field (its unique scope): the counters are lifted once to the
+        // highest number there is, then the next one is taken
         var raised = false;
         for (var attempt = 0; attempt < 4; attempt++)
         {
-            foreach (var part in counterParts)
-            {
-                var counters = services.GetRequiredService<INumberingService>();
-                try { resolved[part] = NumberTokens.Counter(part, await counters.GetNextValueAsync(part.Text, scopes[part])); }
-                catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or FormatException) { return (null,
-                    NotSetUp); }
-            }
+            if (!await CountAsync(services, scopes, resolved)) return (null, NotSetUp);
             var number = NumberTokens.Compose(parts, Clock.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p));
-            // A number typed by hand or made outside the counter may be taken in the numbered field (its unique scope): the counters are lifted once to the
-            // highest number there is, then the next one is taken
             if (field is null || counterParts.Count == 0 || !await TakenAsync(db, type, field, number, self, userName, ct)) return (number, null);
             if (raised) continue;
             raised = true;
@@ -156,6 +143,31 @@ public static class RecordNumbers
                     await ExistingMaxAsync(db, type, field, parts, part, Clock.Now, id, values, resolved, ct));
         }
         return (null, NotSetUp);
+    }
+
+    // the message of the first required path that is empty; a path the pattern itself does not read (a lookup that must be set: "mr") is read into values
+    private static async Task<TranslatableText?> MissingAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+        IReadOnlyDictionary<string, object?> row, Dictionary<string, string> values, JsonObject require, CancellationToken ct)
+    {
+        var unread = require.Select(r => r.Key).Where(p => !values.ContainsKey(p)).ToList();
+        if (unread.Count > 0)
+            foreach (var (path, value) in await ValuesAsync(services, db, type, row, unread.Select(p => new NumberPart("field", p)).ToList(), ct))
+                values[path] = value;
+        foreach (var (path, text) in require)
+            if (values.GetValueOrDefault(path) is null or "") return text?.Deserialize<TranslatableText>(PemsJson.Options) ?? Empty(path);
+        return null;
+    }
+
+    // the next value of every counter; false when a counter is not set up
+    private static async Task<bool> CountAsync(IServiceProvider services, Dictionary<NumberPart, string> scopes, Dictionary<NumberPart, string> resolved)
+    {
+        foreach (var (part, scope) in scopes)
+            try
+            {
+                resolved[part] = NumberTokens.Counter(part, await services.GetRequiredService<INumberingService>().GetNextValueAsync(part.Text, scope));
+            }
+            catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or FormatException) { return false; }
+        return true;
     }
 
     private static async Task<TranslatableText?> FindCodesAsync(IServiceProvider services, IReadOnlyList<NumberPart> parts, Dictionary<string, string> values,
@@ -242,10 +254,10 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
     protected override string? PermissionOf(RecordType t) => t.EditPermission;
     protected override bool NeedsMap => false;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters is null) return errors;
+        base.Check(parameters, errors);
+        if (parameters is null) return;
         var into = EntityJson.Names(parameters["into"]);
         if (parameters["into"] is not JsonArray || into.Count is 0 or > MaxInto || into.Any(n => !RecordSql.IsName(n))
             || into.Distinct(StringComparer.Ordinal).Count() != into.Count)
@@ -260,7 +272,6 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         if (parameters["require"] is { } require
             && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !IsInBoth(r.Value))))
             errors.WrongType("/require", $"require maps 1 to {MaxRequire} paths (a field, or lookup.field) to the text shown when it is empty (fa and en).");
-        return errors;
     }
 
     private static bool IsScheme(string? type) => type is { Length: > 0 and <= 100 } && type.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');

@@ -17,9 +17,6 @@ public sealed class FlowTasksProvider(IServiceScopeFactory scopes) : DefinitionH
     public const string ProviderKey = "flow-tasks";
     public const int PageSize = 100, MaxPages = 50;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => NoParameters(parameters, "flow-tasks; it has none");
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);

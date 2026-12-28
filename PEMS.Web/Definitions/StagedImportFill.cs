@@ -109,44 +109,50 @@ public static class StagedImportFill
             var now = Clock.Now;
             var read = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
             foreach (var step in Objects(spec["read"]))
-            {
-                if (Str(step["as"]) is not { } name || Str(step["entity"]) is not { } entity) continue;
-                read[name] = None;
-                try
-                {
-                    var roots = Roots(row, read);
-                    object? id = null;
-                    var where = new Dictionary<string, object?>(StringComparer.Ordinal);
-                    var empty = false;   // a key or a where value that is empty: there is no row to read
-                    if (Str(step["id"]) is { } idSource)
-                    {
-                        id = Evaluate(idSource, roots, now);
-                        empty = id is null or "";
-                    }
-                    foreach (var (property, node) in step["where"] as JsonObject ?? [])
-                    {
-                        var value = Str(node) is { } source ? Evaluate(source, roots, now) : ExpressionValues.FromJson(node);
-                        if (value is null or "") empty = true;
-                        where[property] = value;
-                    }
-                    if (empty) continue;
-                    var key = entity + "|" + EntityJson.Show(id) + "|" + string.Join("|", where.Select(w => w.Key + "=" + EntityJson.Show(w.Value)));
-                    if (!cache.TryGetValue(key, out var rows))
-                    {
-                        if (await entities.ReadAsync(entity, id, where, ct) is not { } found)
-                            return EngineText("stagedImport.rowsCannotReadImport", entity);
-                        cache[key] = rows = found;
-                    }
-                    var band = step["band"] as JsonObject;
-                    var bandValue = band is not null && Str(band["value"]) is { } valueSource ? Evaluate(valueSource, roots, now) : null;
-                    if (Pick(band, rows, bandValue) is { } picked) read[name] = picked;
-                }
-                catch (Exception ex) when (ex is ExpressionException or FormatException or InvalidCastException or OverflowException)
-                {
-                    return EngineText("stagedImport.rowCouldNotRead", name, ex.Message);
-                }
-            }
+                if (Str(step["as"]) is { } name && Str(step["entity"]) is { } entity && await ReadAsync(step, name, entity, row, read, now, ct) is { } unread)
+                    return unread;
             return Set(target, spec, row, read, userName, now);
+        }
+
+        // the row a step reads, under the name of the step; None without one
+        private async Task<TranslatableText?> ReadAsync(JsonObject step, string name, string entity, Dictionary<string, object?> row,
+            Dictionary<string, IReadOnlyDictionary<string, object?>> read, DateTime now, CancellationToken ct)
+        {
+            read[name] = None;
+            try
+            {
+                var roots = Roots(row, read);
+                object? id = null;
+                var where = new Dictionary<string, object?>(StringComparer.Ordinal);
+                var empty = false;   // a key or a where value that is empty: there is no row to read
+                if (Str(step["id"]) is { } idSource)
+                {
+                    id = Evaluate(idSource, roots, now);
+                    empty = id is null or "";
+                }
+                foreach (var (property, node) in step["where"] as JsonObject ?? [])
+                {
+                    var value = Str(node) is { } source ? Evaluate(source, roots, now) : ExpressionValues.FromJson(node);
+                    if (value is null or "") empty = true;
+                    where[property] = value;
+                }
+                if (empty) return null;
+                var key = entity + "|" + EntityJson.Show(id) + "|" + string.Join("|", where.Select(w => w.Key + "=" + EntityJson.Show(w.Value)));
+                if (!cache.TryGetValue(key, out var rows))
+                {
+                    if (await entities.ReadAsync(entity, id, where, ct) is not { } found)
+                        return EngineText("stagedImport.rowsCannotReadImport", entity);
+                    cache[key] = rows = found;
+                }
+                var band = step["band"] as JsonObject;
+                var bandValue = band is not null && Str(band["value"]) is { } valueSource ? Evaluate(valueSource, roots, now) : null;
+                if (Pick(band, rows, bandValue) is { } picked) read[name] = picked;
+                return null;
+            }
+            catch (Exception ex) when (ex is ExpressionException or FormatException or InvalidCastException or OverflowException)
+            {
+                return EngineText("stagedImport.rowCouldNotRead", name, ex.Message);
+            }
         }
     }
 

@@ -58,7 +58,6 @@ public static partial class ModelSchemaPlanner
         var changes = new List<SchemaChange>();
         var problems = new List<string>();
         var where = $"model {model.Module}.{model.Slug}";
-        var known = model.Fields.Select(f => f.Slug).Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
         if (model.Fields.FirstOrDefault(f => Slug.SystemColumns.Contains(f.Slug, StringComparer.Ordinal)) is { } clash)
         {
             problems.Add($"{where}: the field '{clash.Slug}' has the slug of a system column; the table is not touched.");
@@ -71,29 +70,36 @@ public static partial class ModelSchemaPlanner
             if (!model.Adopted && !existing.Columns.ContainsKey("record-key"))   // a table made before the column
                 changes.Add(new SchemaChange("add-column", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + ".[record-key]",
                     ModelSql.AddRecordKey(model)));
-            foreach (var field in model.Fields)
-            {
-                if (FieldRetype.Plan(model, existing, field) is { } retype)
-                    changes.AddRange(retype);
-                else if (!existing.Columns.TryGetValue(model.ColumnOf(field.Slug), out var declared))
-                    changes.Add(new SchemaChange("add-column", model.Module, model.Slug, $"{model.Table}.[{model.ColumnOf(field.Slug)}]",
-                        ModelSql.AddColumn(model, field)));
-                else if (!string.Equals(declared, field.SqlType, StringComparison.OrdinalIgnoreCase))
-                {
-                    if (Widens(declared, field.SqlType))
-                        changes.Add(new SchemaChange("widen-column", model.Module, model.Slug, $"{model.Table}.[{model.ColumnOf(field.Slug)}]",
-                            ModelSql.WidenColumn(model, field)));
-                    else
-                        problems.Add(InstallNote.Kept(EngineBoth("model.columnTypeKept", where, field.Slug, declared, field.SqlType)));
-                }
-            }
+            foreach (var field in model.Fields) PlanColumn(model, existing, field, changes, problems);
         }
         if (model.Adopted) return (changes, problems);   // its indexes are the old table's
+        PlanIndexes(model, existing, changes, problems);
+        return (changes, problems);
+    }
+
+    private static void PlanColumn(ModelTable model, ExistingTable existing, ModelField field, List<SchemaChange> changes, List<string> problems)
+    {
+        var target = $"{model.Table}.[{model.ColumnOf(field.Slug)}]";
+        if (FieldRetype.Plan(model, existing, field) is { } retype) changes.AddRange(retype);
+        else if (!existing.Columns.TryGetValue(model.ColumnOf(field.Slug), out var declared))
+            changes.Add(new SchemaChange("add-column", model.Module, model.Slug, target, ModelSql.AddColumn(model, field)));
+        else if (string.Equals(declared, field.SqlType, StringComparison.OrdinalIgnoreCase)) return;
+        else if (Widens(declared, field.SqlType))
+            changes.Add(new SchemaChange("widen-column", model.Module, model.Slug, target, ModelSql.WidenColumn(model, field)));
+        else problems.Add(InstallNote.Kept(EngineBoth("model.columnTypeKept", $"model {model.Module}.{model.Slug}", field.Slug, declared, field.SqlType)));
+    }
+
+    private static void PlanIndexes(ModelTable model, ExistingTable? existing, List<SchemaChange> changes, List<string> problems)
+    {
+        var known = model.Fields.Select(f => f.Slug).Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
         var dropped = changes.Where(c => c.Change == "drop-index").Select(c => c.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var index in model.Indexes)
         {
             if (index.Fields.FirstOrDefault(f => !known.Contains(f)) is { } unknown)
-                { problems.Add($"{where}: the index names '{unknown}', which is not a field."); continue; }
+            {
+                problems.Add($"model {model.Module}.{model.Slug}: the index names '{unknown}', which is not a field.");
+                continue;
+            }
             var target = ModelSql.Table(model.Module, model.Slug) + " " + ModelSql.IndexName(index);
             if (existing is not null && existing.Indexes.Contains(ModelSql.IndexName(index)) && !dropped.Contains(target)) continue;
             changes.Add(new SchemaChange("add-index", model.Module, model.Slug, target, ModelSql.CreateIndex(model, index)));
@@ -102,7 +108,6 @@ public static partial class ModelSchemaPlanner
         if (existing is null || !existing.Indexes.Any(i => i == ModelSql.RecordKeyIndex || i.EndsWith("_RecordKey", StringComparison.OrdinalIgnoreCase)))
             changes.Add(new SchemaChange("add-index", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + " " + ModelSql.RecordKeyIndex,
                 ModelSql.CreateRecordKeyIndex(model)));
-        return (changes, problems);
     }
 
     /// <summary>True when <paramref name="wanted"/> holds every value of <paramref name="declared"/>: a longer text, or a decimal with as many integer digits

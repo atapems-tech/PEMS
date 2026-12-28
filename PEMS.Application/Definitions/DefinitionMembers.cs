@@ -112,6 +112,7 @@ public static class DefinitionMembers
             // the customer's member stands beside the product's other ones, not beside an entry that gives it too
             if (held is not null && !ModelSections.IsShort(unit.Section, value ?? result[unit.Section]?[unit.Key]))
                 ModelSections.Unfold(result, held, unit.Key);
+            if (held == "component") TakeParameters(value?["payload"], result[unit.Section]?[unit.Key]?["payload"]);
             // the customer's page holds its details page itself
             if (held == "page" && (value?["payload"] ?? value)?["details"] is not null) TakeOut(result, held, unit.Key + PageDetails.Suffix);
             if (result[unit.Section] is not JsonObject target)
@@ -125,6 +126,22 @@ public static class DefinitionMembers
             kept.Add((held ?? ModelArrangements.KindOf(result, unit.Section, unit.Key, value)) + " " + unit.Key);
         }
         return new(result.ToJsonString(), kept);
+    }
+
+    /// <summary>A page written for the product's component opens with the customer's one too: it takes the parameters it does not declare, never required, and
+    /// the default a required one has now.</summary>
+    private static void TakeParameters(JsonNode? mine, JsonNode? product)
+    {
+        if (mine is not JsonObject component || (product as JsonObject)?["parameters"] is not JsonObject newer) return;
+        if (component["parameters"] is not JsonObject declared) component["parameters"] = declared = new JsonObject();
+        foreach (var (name, spec) in newer)
+            if (declared[name] is not JsonObject known)
+            {
+                if (spec?.DeepClone() is not JsonObject added) continue;
+                added.Remove("required");
+                declared[name] = added;
+            }
+            else if (On(known["required"]) && known["default"] is null && spec?["default"] is { } value) known["default"] = value.DeepClone();
     }
 
     private static void TakeOut(JsonObject container, string kind, string key)

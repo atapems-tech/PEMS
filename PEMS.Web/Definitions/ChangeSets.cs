@@ -184,18 +184,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         var joined = db.Database.CurrentTransaction is not null;   // inside a steps action: its transaction is the one, and it rolls back on a refusal
         try
         {
-            if (joined)
-            {
-                using var inner = DefinitionPublishScope.Begin(id);
-                failure = await body(inner, rolledBack, changed);
-                // the action's transaction is still open: what follows opens its own connection, so it cannot run here; the next start installs again
-                if (failure is null && changed.Count > 0)
-                {
-                    await InstallRecord.ReopenAsync(db, $"change set {id} was published inside a larger action.", ct);
-                    log.LogInformation("Change set {Id} is part of a larger action: the next start applies the module data of what it changed.", id);
-                }
-                return failure;
-            }
+            if (joined) return failure = await JoinAsync(id, body, rolledBack, changed, ct);
             var strategy = db.Database.CreateExecutionStrategy();
             await strategy.ExecuteAsync(async () =>
             {
@@ -221,14 +210,34 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
             cache.Forget();   // everything read inside it, also the old keys the containers of the set give
         }
         if (failure is null) await FollowAsync(id, changed, actor);
-        if (failure is not null && rolledBack.Count > 0)
-        {
-            try { await ModelSchemaApplier.WriteFailedAsync(services, rolledBack, actor, id, ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { log.LogError(ex,
-                "Change set {Id}: the failed schema changes could not be written to the ledger.", id); }
-        }
+        else if (rolledBack.Count > 0) await WriteFailedAsync(id, rolledBack, actor, ct);
         if (failure is not null) log.LogWarning("Change set {Id} was not changed: {Reason}", id, failure.Message.En);
         return failure;
+    }
+
+    // inside a larger action, whose transaction is still open: what follows a publish opens its own connection, so it cannot run here; the next start
+    // installs again
+    private async Task<ChangeSetOutcome?> JoinAsync(int id,
+        Func<DefinitionPublishScope, List<SchemaResult>, List<ChangedDefinition>, Task<ChangeSetOutcome?>> body, List<SchemaResult> rolledBack,
+        List<ChangedDefinition> changed, CancellationToken ct)
+    {
+        using var scope = DefinitionPublishScope.Begin(id);
+        var failure = await body(scope, rolledBack, changed);
+        if (failure is null && changed.Count > 0)
+        {
+            await InstallRecord.ReopenAsync(db, $"change set {id} was published inside a larger action.", ct);
+            log.LogInformation("Change set {Id} is part of a larger action: the next start applies the module data of what it changed.", id);
+        }
+        return failure;
+    }
+
+    private async Task WriteFailedAsync(int id, List<SchemaResult> rolledBack, string actor, CancellationToken ct)
+    {
+        try { await ModelSchemaApplier.WriteFailedAsync(services, rolledBack, actor, id, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogError(ex, "Change set {Id}: the failed schema changes could not be written to the ledger.", id);
+        }
     }
 
     /// <summary>Tells what follows a publish; the set is published whatever happens here, so a request that ended does not stop it and a problem is only

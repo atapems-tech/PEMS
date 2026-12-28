@@ -17,12 +17,9 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHand
     {
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
-        errors.ExpectOnly(parameters, CatalogInputs.Of("action:record.note"), "", "a parameter of record.note");
         if (Str(parameters["action"]) is not { Length: > 0 and <= 50 }) errors.Required("/action", "action is the name of the audit row (1 to 50 characters).");
         if (Str(parameters["text"]) is not { Length: > 0 and <= 500 })
             errors.Required("/text", "text is the line of the audit row (1 to 500 characters); {name} is a value of the step.");
-        if (parameters["max"] is { } max && WholeNumber(max) is not (>= 1 and <= RecordAuditNote.MaxText))
-            errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {RecordAuditNote.MaxText}."));
     }
 
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
@@ -54,10 +51,9 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHand
         if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return notFound;
         if (await RecordFields.RowAsync(db, type, id, ct) is null
             || !await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return notFound;
-        var max = WholeNumber(p["max"]) ?? 1000;
         await RecordAudit.WriteAsync(db,
             [new RecordAuditRow(RecordAudit.EntityOf(type), id.ToString(CultureInfo.InvariantCulture), action,
-            RecordAuditNote.Text(text, invocation.Values, max))], invocation.UserName, ct);
+            RecordAuditNote.Text(text, invocation.Values, 1000))], invocation.UserName, ct);
         return ActionOutcome.Done();
     }
 }

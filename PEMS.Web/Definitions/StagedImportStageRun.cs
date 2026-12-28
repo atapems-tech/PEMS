@@ -105,33 +105,9 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var fileKey = await services.GetRequiredService<IFileStorageService>().SaveAsync(Str(p["folder"]) ?? "staged-imports", fileName, stream);
         var sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var counts = StagedImportCommit.Counts.Of(_rows);
-        var unknown = _read.Sheets.Where(s => s.UnrecognisedColumns.Count > 0).Select(s => s.Name + ": " + string.Join(", ", s.UnrecognisedColumns)).ToList();
         var staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordType, ct);
         var batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordType, ct);
-        var batch = new Dictionary<string, object?>
-        {
-            // The profile (the stage action's own key) when given, else the target as before
-            ["profile-key"] = StagedImportProfile.BatchKey(p, target.KeptKey),
-            ["target-record-type"] = target.KeptKey,
-            ["mapping-version"] = Str(p["mappingVersion"]) ?? "v1",
-            ["parent-record-id"] = Str(p["parentField"]) is { } parent
-                && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,
-            ["file-name"] = fileName,
-            ["file-key"] = fileKey,
-            ["file-sha256"] = sha256,
-            ["file-size-bytes"] = bytes.Length,
-            ["status"] = "Staged",
-            ["total-rows"] = _rows.Count,
-            ["valid-rows"] = counts.Valid,
-            ["invalid-rows"] = counts.Invalid,
-            ["duplicate-rows"] = counts.Duplicate,
-            ["conflict-rows"] = counts.Conflict,
-            ["unresolved-rows"] = counts.Unresolved,
-            ["committed-rows"] = 0,
-            ["sheet-name"] = Cut(string.Join(", ", _read.Sheets.Select(s => s.Name)), 200),
-            ["header-warnings"] = unknown.Count > 0 ? string.Join("\n", unknown) : null,
-            ["notes"] = invocation.Values.GetValueOrDefault("notes"),
-        };
+        var batch = BatchRow(counts, fileName, fileKey, sha256, bytes.Length);
         await RecordWrites.InsertAsync(_db, batches.Type, batch, invocation.UserName, ct);
         var batchId = Convert.ToInt32(batch["id"], CultureInfo.InvariantCulture);
         await RecordWrites.InsertWorkRowsAsync(_db, staged.Type, StagedRows(batchId), invocation.UserName, ct);
@@ -146,6 +122,35 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         foreach (var (name, value) in returned) redirect = redirect?.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
         // the texts are in default-texts.json
         return ActionOutcome.Done(DefaultTexts.Format("stagedImport.staged", _rows.Count, counts.Valid, counts.Invalid, counts.Duplicate), redirect, returned);
+    }
+
+    private Dictionary<string, object?> BatchRow(StagedImportCommit.Counts counts, string fileName, string fileKey, string sha256, int size)
+    {
+        var unknown = _read.Sheets.Where(s => s.UnrecognisedColumns.Count > 0).Select(s => s.Name + ": " + string.Join(", ", s.UnrecognisedColumns)).ToList();
+        return new Dictionary<string, object?>
+        {
+            // the profile (the stage action's own key) when given, else the target
+            ["profile-key"] = StagedImportProfile.BatchKey(p, target.KeptKey),
+            ["target-record-type"] = target.KeptKey,
+            ["mapping-version"] = Str(p["mappingVersion"]) ?? "v1",
+            ["parent-record-id"] = Str(p["parentField"]) is { } parent
+                && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,
+            ["file-name"] = fileName,
+            ["file-key"] = fileKey,
+            ["file-sha256"] = sha256,
+            ["file-size-bytes"] = size,
+            ["status"] = "Staged",
+            ["total-rows"] = _rows.Count,
+            ["valid-rows"] = counts.Valid,
+            ["invalid-rows"] = counts.Invalid,
+            ["duplicate-rows"] = counts.Duplicate,
+            ["conflict-rows"] = counts.Conflict,
+            ["unresolved-rows"] = counts.Unresolved,
+            ["committed-rows"] = 0,
+            ["sheet-name"] = Cut(string.Join(", ", _read.Sheets.Select(s => s.Name)), 200),
+            ["header-warnings"] = unknown.Count > 0 ? string.Join("\n", unknown) : null,
+            ["notes"] = invocation.Values.GetValueOrDefault("notes"),
+        };
     }
 
     private static string? Cut(string? text, int max) => text is null || text.Length <= max ? text : text[..max];

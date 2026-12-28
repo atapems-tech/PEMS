@@ -193,9 +193,8 @@ public sealed class FileAnalysisTests
     public void An_upload_of_many_files_names_the_steps_of_one()
     {
         var step = new FileUploadEachStep(null!, null!, null);
-        Assert.Empty(step.ValidateParameters(Obj("""{ "field": "files", "profile": "attachment", "folder": "scans", "maxFiles": 5, "steps": [ { "handler": "record.create" } ] }""")));
+        Assert.Empty(step.ValidateParameters(Obj("""{ "field": "files", "profile": "attachment", "folder": "scans", "steps": [ { "handler": "record.create" } ] }""")));
         Assert.NotEmpty(step.ValidateParameters(Obj("""{ "field": "files", "profile": "attachment", "folder": "scans" }""")));
-        Assert.NotEmpty(step.ValidateParameters(Obj("""{ "field": "files", "profile": "attachment", "folder": "scans", "maxFiles": 0, "steps": [ { "handler": "record.create" } ] }""")));
     }
 
     [Fact]

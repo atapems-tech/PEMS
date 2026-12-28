@@ -15,8 +15,8 @@ public sealed partial class DefinitionService
         var (carried, left) = (new List<string>(), new List<string>());
         // a menu row an administrator changed is served beside the containers (DefinitionStore.BuildSectionsAsync): it has nothing to move
         var kinds = ArchivedKinds.Concat(DefinitionSections.ContainerKinds).Where(k => k != MenuSection.Kind).Distinct().ToList();
-        var rows = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System && d.IsCustomized
-            && d.PublishedVersionId != null)
+        var rows = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.PublishedVersionId != null
+            && (d.Origin == DefinitionOrigin.System && d.IsCustomized || d.Origin == DefinitionOrigin.Customer && TemplateKinds.Contains(d.Kind)))
             .Select(d => new CustomizedRow(d.DefinitionId,
                 new StoredContainer(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.TitleJson, d.DescriptionJson),
                 d.Versions.Where(v => v.DefinitionVersionId == d.ShippedVersionId).Select(v => v.PayloadJson).FirstOrDefault())).ToListAsync(ct);

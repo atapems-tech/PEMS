@@ -11,7 +11,7 @@ public static class LicenceFreeSurfaces
         "/Admin/License",    // the licence page itself (old address, redirects to the definition page)
         // The licence page as definitions (page, two forms, their actions, the status rows)
         "/p/license", "/f/license-request", "/f/license-upload", "/a/license-request", "/a/license-upload", "/d/license-status",
-        "/QuickSetup", "/p/quick-setup", "/d/quick-setup-grid",       // first-run setup (SCRUM-743: a definition page)
+        "/QuickSetup", "/p/quick-setup", "/d/quick-setup-grid",       // first-run setup (a definition page)
         "/Culture",          // language switch
         "/health",           // details-free probes used by deploy pipelines (open question Q9 of the design)
     };

@@ -57,10 +57,10 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
     public event Action? Reloaded;
 
     public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
-        => Task.FromResult(RegisteredDefinitions.Or(_snapshot.ByKey.TryGetValue(KeyOf(appKey, kind, key), out var d) ? d : null, kind, key, appKey));
+        => Task.FromResult(_snapshot.ByKey.GetValueOrDefault(KeyOf(appKey, kind, key)));
 
     public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
-        => Task.FromResult(RegisteredDefinitions.Merge(kind, appKey, _snapshot.All.Where(d => d.Kind == kind && d.AppKey == appKey).ToList()));
+        => Task.FromResult<IReadOnlyList<PublishedDefinition>>(_snapshot.All.Where(d => d.Kind == kind && d.AppKey == appKey).ToList());
 
     private static string KeyOf(string appKey, string kind, string key) => appKey + "|" + kind + "|" + key;
 
@@ -76,7 +76,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
             var found = new Dictionary<string, PublishedDefinition>(StringComparer.Ordinal);
             var descriptions = new Dictionary<string, string?>(StringComparer.Ordinal);
             var fileKeys = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
-            var owners = new Dictionary<(string Kind, string Key), string>();   // SCRUM-1313: one file or container per (kind, key)
+            var owners = new Dictionary<(string Kind, string Key), string>();   // one file or container per (kind, key)
             var problems = new List<DefinitionFileProblem>();
             var modules = new ModuleContents();
             _pieces = ShippedDefinitionFiles.Pieces(_folder);
@@ -169,7 +169,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         foreach (var unknown in root.Select(p => p.Key)
             .Where(n => n is not ("kind" or "key" or "appKey" or "version" or "title" or "payload" or "description" or "$schema")))
             Bad("/" + unknown, $"\"{unknown}\" is not a property of the envelope.");
-        var version = root["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) && n > 0 ? n : 1;
+        var version = WholeNumber(root["version"]) is { } n and > 0 ? n : 1;
         CheckTexts(root, "", Bad);
         var description = root["description"]?.ToJsonString();
 

@@ -63,7 +63,7 @@ public sealed class ShippedPackageWorld
         return new Editor(definitions, store, db, impact, derived, new ChangeSetService(services, db, definitions, impact, store, NullLogger<ChangeSetService>.Instance, settings));
     }
 
-    /// <summary>The checks of the program that know the models with a fixed access and the columns two models share (EngineRegistrations.Cutover).</summary>
+    /// <summary>The checks of the program that know the models with a fixed access and the columns two models share.</summary>
     public static IEnumerable<IDefinitionKeyedCheck> ModelChecks(IDefinitionStore store)
         => [new FixedModelCheck(EntityCatalog.Default(), FixedModels.Shipped), new OwnColumnCheck(EntityCatalog.Default(), store), .. FixedPartCheck.Kinds.Select(kind => new FixedPartCheck(kind, FixedModels.Shipped))];
 

@@ -132,16 +132,11 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
             var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), NumberStyles.None, CultureInfo.InvariantCulture, out var most)
                 ? Math.Clamp(most, 1, MaxRows) : DefaultRows;
             var args = JsonNode.Parse(request.Parameters.GetValueOrDefault("args") ?? "{}") as JsonObject;
-            if (Filters(args, given) is not { } filters) return ([], 0);
             var pass = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("pass") ?? "[]"));
-            foreach (var name in pass)
-                foreach (var key in new[] { name, "f." + name })
-                    if (request.Query?.GetValueOrDefault(key) is { Length: > 0 } value) filters.Add(new(key, value));
-
-            // what a source, a stage or a pass took is not asked of the finished rows again
-            var taken = new HashSet<string>(pass, StringComparer.OrdinalIgnoreCase);
-            foreach (var used in Regex.Matches((args?.ToJsonString() ?? "") + stages.ToJsonString(), @"\bparam[:.]([A-Za-z][A-Za-z0-9_-]*)")
-                .Select(m => m.Groups[1].Value)) taken.Add(used);
+            if (Filters(args, given) is not { } filters) return ([], 0);
+            filters.AddRange(pass.SelectMany(name => new[] { name, "f." + name }).Where(key => request.Query?.GetValueOrDefault(key) is { Length: > 0 })
+                .Select(key => new KeyValuePair<string, string?>(key, request.Query![key])));
+            var taken = Taken(args, stages, pass);
             var run = Run.Value ??= new(StringComparer.Ordinal);
             var latest = "finished\n" + request.Parameters.GetValueOrDefault("source") + "\n";
             var finishedKey = latest + string.Join('\n',
@@ -177,4 +172,9 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
         }
         finally { Depth.Value--; }
     }
+
+    // what a source, a stage or a pass took is not asked of the finished rows again
+    private static HashSet<string> Taken(JsonObject? args, JsonArray stages, IEnumerable<string> pass)
+        => new(Regex.Matches((args?.ToJsonString() ?? "") + stages.ToJsonString(), @"\bparam[:.]([A-Za-z][A-Za-z0-9_-]*)")
+            .Select(m => m.Groups[1].Value).Concat(pass), StringComparer.OrdinalIgnoreCase);
 }

@@ -43,7 +43,6 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
             if ((Str(m["measure"]) == Sum) != (m["expr"] is not null) || (m["expr"] is { } expr && SumNames(Str(expr)) is null))
                 errors.WrongType($"/measures/{i}/expr",
                     "A sum has expr, a number expression over row that the database can work out (row.quantity * row['unit-price']); a count has none.");
-            errors.ExpectOnly(m, CatalogInputs.Of("action:record.measure.line"), $"/measures/{i}", "a property of a measure");
         }
     }
 

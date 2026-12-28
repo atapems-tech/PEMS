@@ -16,8 +16,6 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, FormDefinitionKind>();
         services.AddSingleton<IDefinitionKind, PageDefinitionKind>();
         services.AddSingleton<IDefinitionKind, LayoutDefinitionKind>();
-        // The list view and the theme kinds are no longer offered: nothing read them; a stored row of them stays, is not served and is named at start data
-        // sources and actions as definitions.
         services.AddSingleton<IDefinitionKind, DataSourceDefinitionKind>();
         services.AddSingleton<IDefinitionKind, ActionDefinitionKind>();
         // the route table (a URL pattern to a generic host), asked only when no controller answered

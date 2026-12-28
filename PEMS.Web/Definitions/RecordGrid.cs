@@ -66,7 +66,6 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         errors.Expect(parameters?["searchParam"], x => Str(x) is { } name
             && RecordLookups.Label.IsMatch(name), "/searchParam", "searchParam names the request parameter whose text searches the grid (letters and digits).");
         RecordRowsFrom.Check(parameters, fields, errors);
-        RecordSearchWords.Check(parameters, errors);
         RecordLinkTexts.Check(parameters, fields, errors);   // the names of the rows a link-list field links
         foreach (var s in EntityJson.Names(parameters?["sort"]))
             if (s.TrimStart('-') is var sorted && sorted != "id" && !Exposed(sorted) && !RecordShownColumns.Sorts(parameters, sorted))
@@ -84,24 +83,27 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         errors.Expect(parameters?["versionAs"], IsColumnName, "/versionAs",
             "versionAs names the new column that carries the row version (letters and digits).");
         RecordRootsOnly.Validate(parameters?[RecordRootsOnly.Parameter], fields, errors);
-        errors.Expect(parameters?["asStored"], IsYesNo, "/asStored", "asStored is true or false: the fields as they are stored, without the Persian twin.");
         RecordFilter.CheckWhere(parameters, errors);
         RecordAccess.CheckAllRows(parameters, errors);
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
         RecordGates.CheckParameter(parameters, errors);   // "gate" names a row gate of the model
         RecordOtherSide.Check(parameters, fields, errors);   // the other side of a two-sided link row
         RecordLookups.Check(parameters, RecordOtherSide.Name(parameters) is { } otherName ? [.. fields, otherName] : fields, "fields", errors);
-        // the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns and the second names
-        RecordReadColumns.Check(parameters,
-            fields.Concat(RecordOtherSide.Added(parameters)).Concat((parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
-            .SelectMany(l => new[] { Str(l["name"]), Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []))
-                .OfType<string>())
-            // and the phase columns
-            .Concat((parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []).Concat(PhaseColumns.Names(parameters?[PhaseColumns.Property])),
-                errors);
+        CheckReadColumns(parameters, fields, errors);
         CheckSecondNames(parameters, IsField, errors);
         errors.AddRange(GridOverlaps.Validate(parameters, fields, "id"));
         CheckTree(parameters, IsField, errors);
+    }
+
+    // the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns, the second names and
+    // the phase columns
+    private static void CheckReadColumns(JsonObject? parameters, IReadOnlyList<string> fields, List<DefinitionFieldError> errors)
+    {
+        var looked = (parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
+            .SelectMany(l => new[] { Str(l["name"]), Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []))
+            .OfType<string>();
+        RecordReadColumns.Check(parameters, [.. fields, .. RecordOtherSide.Added(parameters), .. looked,
+            .. (parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? [], .. PhaseColumns.Names(parameters?[PhaseColumns.Property])], errors);
     }
 
     /// <summary><c>as</c> gives a read column a second name, so a page keeps binding the names it bound before.</summary>

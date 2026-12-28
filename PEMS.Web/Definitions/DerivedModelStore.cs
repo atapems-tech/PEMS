@@ -56,13 +56,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         // m.x.f.options, the options of the lookup f of m.x with a label of its own; Of its choices, or of its status
         if (parts.Length == 4 && kind == "data-source" && parts[3] == ModelDefaults.OptionsSuffix && Slug.IsValid(parts[0]) && Slug.IsValid(parts[1])
             && Slug.IsValid(parts[2]))
-        {
-            if (await ModelAsync(parts[0], parts[1], appKey, ct) is not { } owner || owner.Field(parts[2]) is not { } field) return null;
-            if (field is not { Type: "lookup", TargetLabel: not null })
-                return Make(kind, key, ModelDefaults.ListedOptions(field, field.Type == "status" ? await FlowAsync(owner, appKey, ct) : null), owner,
-                    owner.Title);
-            return Make(kind, key, !owner.DerivedOff.Contains(ModelDerivedOff.Read) ? ModelDefaults.TargetOptions(field, owner) : null, owner, owner.Title);
-        }
+            return await OptionsAsync(kind, key, parts, appKey, ct);
         if (parts.Length is < 2 or > 3 || !Slug.IsValid(parts[0]) || !Slug.IsValid(parts[1])) return null;
         var last = parts.Length == 3 ? parts[2] : null;
         if (last is not null && last != ModelDefaults.DetailSuffix && !Slug.IsValid(last)) return null;
@@ -93,6 +87,15 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
             case "page": return last is null ? await ListAsync(key, model, appKey, ct) : await DetailAsync(key, model, appKey, ct);
             default: return await FormAsync(key, model, appKey, ct);
         }
+    }
+
+    private async Task<PublishedDefinition?> OptionsAsync(string kind, string key, string[] parts, string appKey, CancellationToken ct)
+    {
+        if (await ModelAsync(parts[0], parts[1], appKey, ct) is not { } owner || owner.Field(parts[2]) is not { } field) return null;
+        if (field is not { Type: "lookup", TargetLabel: not null })
+            return Make(kind, key, ModelDefaults.ListedOptions(field, field.Type == "status" ? await FlowAsync(owner, appKey, ct) : null), owner,
+                owner.Title);
+        return Make(kind, key, !owner.DerivedOff.Contains(ModelDerivedOff.Read) ? ModelDefaults.TargetOptions(field, owner) : null, owner, owner.Title);
     }
 
     private async Task<ModelInfo?> ModelAsync(string module, string slug, string appKey, CancellationToken ct)

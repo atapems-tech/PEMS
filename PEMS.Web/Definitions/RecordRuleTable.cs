@@ -162,9 +162,6 @@ public static class RuleTableRun
 public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.apply-rules";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.apply-rules"), Tier = CatalogInputs.Of("action:record.apply-rules.tier"),
-        Rule = CatalogInputs.Of("action:record.apply-rules.rule"),
-        Result = CatalogInputs.Of("action:record.apply-rules.result"), Suggest = CatalogInputs.Of("action:record.apply-rules.suggest");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -180,13 +177,10 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
                     errors.WrongType($"{at}/{name}", "The value is record, result, tier, reason, code or literal:text.");
         }
 
-        errors.ExpectOnly(parameters, Properties, "", "an input here");
-        errors.Expect(parameters["start"], IsYesNo, "/start", "start is true or false.");
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where names the rows still to be decided. " + RecordFilter.WhereShape);
         if (parameters["result"] is not JsonObject result || !RecordSql.IsTypeKey(Str(result["recordType"])) || !RecordSql.IsName(Str(result["code"])))
             errors.Required("/result", "result is { recordType, code }: the coded list the rules give a row of.");
-        else errors.ExpectOnly(result, Result, "/result", "an input here");
         Set(parameters["fill"], "/fill");
         if (parameters["suggest"] is { } s)
         {
@@ -194,7 +188,6 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
                 errors.WrongType("/suggest", "suggest is { recordType, once, set }.");
             else
             {
-                errors.ExpectOnly(suggest, Suggest, "/suggest", "an input here");
                 Set(suggest["set"], "/suggest/set");
                 if (suggest["once"] is { } once
                     && (once is not JsonArray names || names.Any(n => Str(n) is not { } name || (suggest["set"] as JsonObject)?.ContainsKey(name) != true)))
@@ -203,27 +196,24 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         }
         if (parameters["tiers"] is not JsonArray { Count: > 0 and <= 20 } tiers) { errors.Required("/tiers", "tiers is a list of 1 to 20 tiers."); return; }
         for (var i = 0; i < tiers.Count; i++)
-        {
-            var at = $"/tiers/{i}";
-            if (tiers[i] is not JsonObject tier) { errors.WrongType(at, "A tier is { name, label, do, match, rules }."); continue; }
-            errors.ExpectOnly(tier, Tier, at, "an input here");
-            if (string.IsNullOrWhiteSpace(Str(tier["name"]))) errors.Required(at + "/name", "A tier has a name.");
-            if (Str(tier["do"]) is not ("fill" or "suggest") and var act) errors.WrongType(at + "/do", $"do is fill or suggest, not '{act}'.");
-            else if (Str(tier["do"]) == "suggest" && parameters["suggest"] is null)
-                errors.Required("/suggest", "A tier that suggests needs suggest.");
-            var fields = tier["match"] as JsonObject;
-            if (fields is not { Count: > 0 and <= 5 } || fields.Any(m => !RecordSql.IsName(m.Key) || Str(m.Value) is not ("equals" or "starts")))
-                { errors.WrongType(at + "/match", "match is an object of 1 to 5 fields to equals or starts."); continue; }
-            if (tier["rules"] is not JsonArray { Count: > 0 and <= 2000 } rules)
-                { errors.Required(at + "/rules", "rules is a list of 1 to 2000 rules."); continue; }
-            for (var r = 0; r < rules.Count; r++)
-            {
-                if (rules[r] is not JsonObject rule || rule["when"] is not JsonArray when || when.Count != fields.Count
-                    || when.Any(w => string.IsNullOrWhiteSpace(Str(w))) || string.IsNullOrWhiteSpace(Str(rule["result"])))
-                { errors.WrongType($"{at}/rules/{r}", "A rule is { when, result, reason }: when has one text for each field of match."); continue; }
-                errors.ExpectOnly(rule, Rule, $"{at}/rules/{r}", "an input here");
-            }
-        }
+            if (tiers[i] is JsonObject tier) CheckTier(tier, $"/tiers/{i}", parameters["suggest"] is not null, errors);
+            else errors.WrongType($"/tiers/{i}", "A tier is { name, label, do, match, rules }.");
+    }
+
+    private static void CheckTier(JsonObject tier, string at, bool suggests, List<DefinitionFieldError> errors)
+    {
+        if (string.IsNullOrWhiteSpace(Str(tier["name"]))) errors.Required(at + "/name", "A tier has a name.");
+        if (Str(tier["do"]) is not ("fill" or "suggest") and var act) errors.WrongType(at + "/do", $"do is fill or suggest, not '{act}'.");
+        else if (Str(tier["do"]) == "suggest" && !suggests) errors.Required("/suggest", "A tier that suggests needs suggest.");
+        var fields = tier["match"] as JsonObject;
+        if (fields is not { Count: > 0 and <= 5 } || fields.Any(m => !RecordSql.IsName(m.Key) || Str(m.Value) is not ("equals" or "starts")))
+            { errors.WrongType(at + "/match", "match is an object of 1 to 5 fields to equals or starts."); return; }
+        if (tier["rules"] is not JsonArray { Count: > 0 and <= 2000 } rules)
+            { errors.Required(at + "/rules", "rules is a list of 1 to 2000 rules."); return; }
+        for (var r = 0; r < rules.Count; r++)
+            if (rules[r] is not JsonObject rule || rule["when"] is not JsonArray when || when.Count != fields.Count
+                || when.Any(w => string.IsNullOrWhiteSpace(Str(w))) || string.IsNullOrWhiteSpace(Str(rule["result"])))
+                errors.WrongType($"{at}/rules/{r}", "A rule is { when, result, reason }: when has one text for each field of match.");
     }
 
     /// <summary>Whether the caller may change the records the rules fill.</summary>
@@ -254,7 +244,6 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
 /// <summary>The grid source record-rule-match (see the head of the file).</summary>
 public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-rule-match"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-rule-match");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -263,7 +252,6 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
         if (parameters?["labels"] is { } labels
             && (labels is not JsonObject texts || texts.Any(t => !RecordSql.IsName(t.Key) || Str(t.Value?["en"]) is null || Str(t.Value?["fa"]) is null)))
             errors.WrongType("/labels", "labels is an object: a compared field to its name in fa and en.");
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-rule-match");
     }
 
     private static async Task<(RuleTable? Table, RecordType? Type)> TableAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters,

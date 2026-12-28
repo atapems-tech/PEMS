@@ -26,7 +26,7 @@ public static class InstallNote
     public static bool Is(string line) => line.StartsWith(Mark, StringComparison.Ordinal);
 }
 
-/// <summary>SCRUM-1397 (docs/guidelines/04 section 7): everything the shipped definitions bring into the database, as one recorded step: the definitions, and
+/// <summary>Everything the shipped definitions bring into the database, as one recorded step: the definitions, and
 /// the tables, roles, permissions, lists, workflows, help and menus that follow from them. The start, the database update page and an install or update
 /// package all run it through <see cref="Services.DatabaseUpdateService"/>. The record (<see cref="InstallRecord"/>) holds the hash of the content (<see
 /// cref="InstallContent"/>). It is written before the work and closed after it: the same content is one query and nothing else; a run that stopped, or told a

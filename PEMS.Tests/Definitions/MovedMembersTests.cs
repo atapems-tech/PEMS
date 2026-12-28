@@ -70,6 +70,28 @@ public sealed class MovedMembersTests
         Assert.Contains(await after.Db.DefinitionVersions.Select(v => v.PayloadJson).ToListAsync(), p => p.Contains("My edit", StringComparison.Ordinal));   // in the history
     }
 
+    [Fact]
+    public async Task A_component_a_customer_changed_in_a_row_of_its_own_moves_into_the_module_that_holds_it_now()
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        var definitions = world.New().Definitions;
+        var row = (await definitions.CreateAsync(new CreateDefinition("component", "desk-table", "core", """{"en":"Table","fa":"جدول"}""", null, """{"parameters":{},"instances":["mine"]}""", null), "customer")).Value!.Summary;
+        var valid = (await definitions.ValidateAsync(row.Id, row.Revision, "customer")).Value!;
+        Assert.True((await definitions.PublishAsync(row.Id, valid.Info.Revision, "customer")).Success);
+        var module = HeldMemberWorld.Module();
+        module["components"] = new JsonObject { ["desk-table"] = HeldMemberWorld.Member("""{"parameters":{"url":{"type":"string","required":true}},"instances":["product"]}""", "Table", "جدول") };
+        var package = HeldMemberWorld.Package().Select(p => p.Kind == "module" ? p with { PayloadJson = module.ToJsonString() } : p).ToList();
+        Assert.True((await world.New().Definitions.ShipAsync(package, "system")).Ok);
+
+        var moved = await world.New().Definitions.CarryMovedAsync(package, "system");
+        Assert.Equal(["component desk-table: component desk-table (now in module desk)"], moved.Carried);
+        Assert.Empty(moved.Left);
+        Assert.Equal(1, await world.New().Definitions.ArchiveHeldAsync("system"));
+        var served = JsonNode.Parse((await world.New().Store.GetPublishedAsync("component", "desk-table"))!.PayloadJson)!;
+        Assert.Equal("mine", (string?)served["instances"]![0]);
+        Assert.Equal("""{"type":"string"}""", served["parameters"]!["url"]!.ToJsonString());   // what a page of the product may pass now, never required
+    }
+
     /// <summary>SCRUM-1446: every kind of container, the flow too, takes a product update when it was changed in the database: the change stays, and the new version is kept beside it.</summary>
     [Theory]
     [InlineData("flow", "desk.item", "statuses", "label")]

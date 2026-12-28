@@ -20,19 +20,16 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
 
     private static IEnumerable<JsonObject> Sources(JsonObject p) => (p["sources"] as JsonArray ?? []).OfType<JsonObject>();
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters is null) return errors;
-        if (parameters["limit"] is { } limit && WholeNumber(limit) is not >= 1)
-            errors.Add(new("/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more."));
+        base.Check(parameters, errors);
+        if (parameters is null) return;
         if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources)
-            errors.Required("/sources", $"sources lists 1 to {MaxSources} sources {{ recordType, where, sort, limit, map }} or {{ lines, map }}.");
+            errors.Required("/sources", $"sources lists 1 to {MaxSources} sources {{ recordType, where, map }} or {{ lines, map }}.");
         else
             for (var i = 0; i < sources.Count; i++)
                 if (sources[i] is JsonObject source) errors.AddRange(RecordCreateManySources.Check(source, $"/sources/{i}"));
-                else errors.WrongType($"/sources/{i}", "A source is an object { recordType, where, sort, limit, map } or { lines, map }.");
-        return errors;
+                else errors.WrongType($"/sources/{i}", "A source is an object { recordType, where, map } or { lines, map }.");
     }
 
     /// <summary>The mapped fields must be fields of the model the user may write, and every source readable.</summary>
@@ -53,17 +50,12 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
-        var cap = WholeNumber(p["limit"]) ?? int.MaxValue;
         var rows = new List<Dictionary<string, object?>>();
         foreach (var source in Sources(p))
         {
-            // one more than the room left tells "too many"
-            var room = cap == int.MaxValue ? cap : cap - rows.Count + 1;
-            var (found, unread) = await RowsOfAsync(services, db, type, p, source, invocation,
-                Math.Min(WholeNumber(source["limit"]) ?? int.MaxValue, room), ct);
+            var (found, unread) = await RowsOfAsync(services, db, type, p, source, invocation, ct);
             if (unread is not null) return unread;
             rows.AddRange(found);
-            if (rows.Count > cap) return ActionOutcome.Refused(EngineText("record.moreThanRowsWouldCreated", cap));
         }
         return await RecordTransaction.RunAsync(db, async () =>
         {
@@ -79,16 +71,16 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
 
     private static async Task<(List<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> RowsOfAsync(IServiceProvider services, PEMSDbContext db,
         RecordType type, JsonObject p, JsonObject source,
-        ActionInvocation invocation, int take, CancellationToken ct)
+        ActionInvocation invocation, CancellationToken ct)
     {
         var map = (JsonObject)source["map"]!;
         IEnumerable<Func<JsonObject, string?>> values;
         if (RecordCreateManySources.IsLines(source))
-            values = RecordCreateManySources.Lines(invocation.Values.GetValueOrDefault(Str(source["lines"]) ?? "")).Take(take)
+            values = RecordCreateManySources.Lines(invocation.Values.GetValueOrDefault(Str(source["lines"]) ?? ""))
                 .Select(line => (Func<JsonObject, string?>)(spec => RecordCreateManySources.Value(spec, new() { ["line"] = line }, null, invocation.Values)));
         else
         {
-            var (read, refused) = await RecordCreateManySources.ReadAsync(services, db, source, Str(p[RecordAccess.Permission]), invocation, take, ct);
+            var (read, refused) = await RecordCreateManySources.ReadAsync(services, db, source, Str(p[RecordAccess.Permission]), invocation, ct);
             if (read is null) return ([], refused);
             values = read.Rows.Select(row => (Func<JsonObject, string?>)(spec => RecordCreateManySources.Value(spec, row, read, invocation.Values)));
         }

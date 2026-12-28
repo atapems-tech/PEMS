@@ -133,9 +133,9 @@ public static partial class ModelFlowActors
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         var starts = flow.Transitions.Where(t => t.Start).Select(t => t.Slug).ToList();
-        var list = starts.Count == 0 ? ""
-            : $" OR [transition] IN ({string.Join(", ", starts.Select((_, i) => $"@p{(i + 3).ToString(CultureInfo.InvariantCulture)}"))})";
-        try { return await RecordDb.RowsAsync(db, StartRowsSelect.Replace("{0}", list, StringComparison.Ordinal), [module, model, id, .. starts],
+        var parameters = new List<object?> { module, model, id };
+        var list = starts.Count == 0 ? "" : $" OR [transition] IN ({string.Join(", ", starts.Select(s => RecordDb.Param(parameters, s)))})";
+        try { return await RecordDb.RowsAsync(db, StartRowsSelect.Replace("{0}", list, StringComparison.Ordinal), parameters,
             ["transition", "employee", "legacy"], ct); }
         catch (SqlException e) when (NotMadeYet(e.Number)) { return []; }
     }

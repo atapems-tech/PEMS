@@ -23,11 +23,10 @@ internal static class ContextModel
         model.Entity<IdentityUserLogin<int>>().Property(x => x.ProviderKey).IsSecret();
 
         Documents(model);
-        Barcodes(model);
         Assets(model);
         Work(model);
         Permits(model);
-        PermitWork(model);
+        ShiftHandovers(model);
     }
 
     private static void Documents(ModelBuilder model)
@@ -42,7 +41,6 @@ internal static class ContextModel
 
         model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.CreatedTag, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence)
             .PartOf(x => x.Attachment, x => x.ExtractedTags);
-        model.Entity<AIDocumentClassification>().Restrict(x => x.Attachment).Precision(5, 4, x => x.ConfidenceScore).PartOf(x => x.Document);
         model.Entity<DocumentAttachment>().Restrict(x => x.IntakeProject, x => x.UploadedBy).Precision(5, 4, x => x.AIConfidence)
             .RowOf(x => x.Document, x => x.Attachments);
 
@@ -52,16 +50,6 @@ internal static class ContextModel
         model.Entity<DocumentWorkflow>().RowOf(x => x.Document, x => x.Workflows);
 
         model.Entity<DisciplineTask>().Restrict(x => x.Discipline, x => x.Project, x => x.ResponsibleEmployee);
-    }
-
-    /// <summary>A code is used once, and a target has one active code at most: the database refuses a second one also in a race. A replaced code stays, so
-    /// its chain (both ways) refuses a delete.</summary>
-    private static void Barcodes(ModelBuilder model)
-    {
-        var barcode = model.Entity<BarcodeIdentity>();
-        barcode.HasIndex(x => x.Code).IsUnique();
-        barcode.HasIndex(x => new { x.TargetType, x.TargetId, x.Status }).IsUnique().HasFilter("[Status] = 'Active'");
-        barcode.Restrict(x => x.CreatedBy, x => x.DisabledBy, x => x.RevokedBy, x => x.ReplacedByBarcodeIdentity, x => x.ReplacesBarcodeIdentity);
     }
 
     /// <summary>A deleted location or parent would leave its equipment without a place, so it is refused.</summary>
@@ -94,10 +82,8 @@ internal static class ContextModel
         model.Entity<WorkRequest>().Restrict(x => x.Equipment, x => x.Asset, x => x.FunctionalLocation, x => x.SuggestedDiscipline,
             x => x.RequestedBy, x => x.ReviewedBy, x => x.ApprovedBy, x => x.LinkedWorkOrder);
         model.Entity<WorkOrder>().Restrict(x => x.SourceWorkRequest).Precision(18, 2, x => x.ContractorCost);
-        model.Entity<MaintenanceHistory>().Restrict(x => x.WorkOrder).Precision(18, 2, x => x.Cost).Precision(18, 3, x => x.DurationHours);
         model.Entity<MaintenanceSpareUsage>().Restrict(x => x.WorkOrder, x => x.MaterialItem).Precision(18, 3, x => x.Quantity)
             .Precision(18, 2, x => x.UnitCost, x => x.TotalCost);
-        model.Entity<FailureRecord>().Restrict(x => x.WorkOrder).Precision(18, 3, x => x.DowntimeHours);
         model.Entity<InspectionRecord>().Precision(18, 4, x => x.MeasurementValue, x => x.LowerLimit, x => x.UpperLimit);
 
         // The people that are not internal name a vendor. The default of the column gives the rows from before it the value the class gives a new one.
@@ -114,13 +100,8 @@ internal static class ContextModel
         model.Entity<WebAuthnCredential>().HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 
-    private static void PermitWork(ModelBuilder model)
+    private static void ShiftHandovers(ModelBuilder model)
     {
-        model.Entity<IsolationPoint>().Restrict(x => x.Permit, x => x.Equipment, x => x.Asset, x => x.FunctionalLocation,
-            x => x.IsolatedByEmployee, x => x.VerifiedByEmployee, x => x.DeisolatedByEmployee);
-
-        model.Entity<GasTest>().Restrict(x => x.Permit, x => x.Equipment, x => x.FunctionalLocation, x => x.TesterEmployee);
-
         model.Entity<ShiftHandover>().Restrict(x => x.OutgoingEmployee, x => x.IncomingEmployee);
         model.Entity<ShiftHandoverItem>().RowOf(x => x.ShiftHandover, x => x.Items);
         model.Entity<ShiftHandoverStatusHistory>().Restrict(x => x.ShiftHandover, x => x.ChangedBy);

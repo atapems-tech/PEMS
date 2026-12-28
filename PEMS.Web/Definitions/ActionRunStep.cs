@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 // and send it). "askWhenRun": true is for a step with a when, one of several ways an action can go: the right to the other action is asked when the step runs,
 // not before, so a user without it can still go the other ways.
 
-public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.run")), IActionHandler,
+public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler,
     IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "action.run", AskWhenRun = "askWhenRun";
@@ -22,7 +22,6 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandl
     {
         if (Str(parameters?["action"]) is not { } key || !System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z0-9][a-z0-9._-]{0,80}$"))
             errors.Required("/action", "action is the key of the action to run.");
-        errors.Expect(parameters?[AskWhenRun], IsYesNo, "/" + AskWhenRun, "askWhenRun is true or false.");
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -37,7 +36,7 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandl
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (Inside.Value || ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
+        if (Inside.Value || OwnErrors(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = ActionScope.Open(scopes);
         var actions = scope.ServiceProvider.GetRequiredService<ActionExecutor>();
         var key = Str(invocation.Parameters!["action"])!;

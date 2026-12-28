@@ -211,7 +211,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         Touch(draft, expectedDraftRevision);
         draft.PayloadJson = canonical!;
         draft.ContentHash = Hash(canonical!);
-        draft.IsShipped = false;   // SCRUM-1273: an edited draft is the customer's
+        draft.IsShipped = false;   // an edited draft is the customer's
         draft.Status = DefinitionStatus.Draft;
         draft.ValidatedAtUtc = null;
         draft.ValidatedBy = null;
@@ -280,7 +280,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         {
             draft.PayloadJson = sectioned;
             draft.ContentHash = Hash(sectioned);
-            draft.IsShipped &= !def!.IsCustomized;   // SCRUM-1273: beside the customer's parts of the container it is not the product's container
+            draft.IsShipped &= !def!.IsCustomized;   // beside the customer's parts of the container it is not the product's container
         }
         return await PublishAndTellAsync(def!, draft, fold, actor, ct);
     }

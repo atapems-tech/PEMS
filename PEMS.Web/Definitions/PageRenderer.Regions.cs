@@ -125,7 +125,7 @@ public sealed partial class PageRenderer
                 {
                     // ${page} defaults take the page key
                     foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!,
-                        root["args"] as JsonObject, pageKey, RegisteredOf(definition)))
+                        root["args"] as JsonObject, pageKey))
                         regions[name] = list?.DeepClone();
                 }
                 catch (ComponentTemplateException ex) { problems.Add($"The template \"{key}\": {ex.Message}"); }

@@ -10,14 +10,17 @@ namespace PEMS.Persistence.Services;
 /// <summary>What the start takes out of publication: the old rows a container holds, and the ones the package no longer ships. Nothing is deleted.</summary>
 public sealed partial class DefinitionService
 {
+    /// <summary>The kinds the product once brought along without a row, so that a customer's change of one is a row of the customer's own.</summary>
+    private static readonly IReadOnlyList<string> TemplateKinds = ["component", "layout"];
+
     /// <summary>The old kinds a container may hold (members and heads): their rows are archived once a stored container holds them.</summary>
     public static readonly IReadOnlyList<string> ArchivedKinds =
         ["record-type", "workflow", "page", "form", "data-source", "action", "permission-set", "help-article", "route", "reference-data",
-            "model", "screen", "module",
-         MenuSection.Kind];   // SCRUM-1250: a module's menu (a menu row an administrator changed is not held: DefinitionStore.BuildSectionsAsync)
+            .. TemplateKinds, "model", "screen", "module",
+         MenuSection.Kind];   // a module's menu (a menu row an administrator changed is not held: DefinitionStore.BuildSectionsAsync)
 
     /// <summary>
-    /// SCRUM-1315 (start-up, after the containers shipped): every published old row that a stored container now holds (an old kind, or a model, screen or
+    /// Every published old row that a stored container now holds (an old kind, or a model, screen or
     /// module of the old shape under a key another container gives) is archived: its published version becomes Retired and it is no longer served; the row,
     /// its history and its grants stay, and nothing is deleted. A container row is never archived. Idempotent: an archived row has no published version, so
     /// a second run finds nothing. A customized or customer row is archived too (its version stays in the history) and named in
@@ -41,7 +44,7 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// SCRUM-1318 follow-up (start-up, after <see cref="ArchiveHeldAsync"/>): a container an earlier version of the product shipped and this one does not
+    /// A container an earlier version of the product shipped and this one does not
     /// (the shared screens of the module core, whose members the module containers took over) is archived the same way: Retired, no longer published,
     /// nothing deleted. Only a row that is the product's and untouched (Origin System, not customized, published as it was shipped, no open draft) and that
     /// serves nothing any more: every definition it holds is served from another published container. So no address, answer or permission changes. A row
@@ -131,7 +134,7 @@ public sealed partial class DefinitionService
         ICollection<string>? retiredCustomized = null)
     {
         var shipped = package.Select(p => (p.Kind, p.AppKey, p.Key)).ToHashSet();
-        // SCRUM-1270 (design §4): a module whose models the package ships is converted to the four kinds; its old definitions keyed "m-..." of the kinds
+        // a module whose models the package ships is converted to the four kinds; its old definitions keyed "m-..." of the kinds
         // the models replace (record types, pages, forms, actions, data sources, reference data) that the package no longer ships are retired like a
         // convention's, since the models, their derived screens and its screens now serve them
         var converted = package.Where(p => p.Kind == SlugKinds.Model && p.Key.IndexOf('.') > 0).Select(p => p.Key[..p.Key.IndexOf('.')])
@@ -140,8 +143,8 @@ public sealed partial class DefinitionService
         var replaced = package.Where(p => p.Kind == SlugKinds.Model).Select(p => ConvertedKeys.RecordTypeOf(p.PayloadJson)).OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
         converted.UnionWith(replaced.Select(type => type + "-"));
-        // a package without a kind says nothing about what of it is no longer shipped; except for the definitions the product now registers in code
-        var kinds = _kinds.Keys.Where(k => package.Any(p => p.Kind == k) || RegisteredDefinitions.All.Any(e => e.Kind == k)).ToList();
+        // a package without a kind says nothing about what of it is no longer shipped
+        var kinds = _kinds.Keys.Where(k => package.Any(p => p.Kind == k)).ToList();
         var ids = (await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System
             && d.PublishedVersionId != null)
             .Select(d => new { d.DefinitionId, d.Kind, d.AppKey, d.Key }).ToListAsync(ct)).Where(d => !shipped.Contains((d.Kind, d.AppKey, d.Key))).Select(d
@@ -169,14 +172,12 @@ public sealed partial class DefinitionService
     {
         if (def.PublishedVersion is not { } published) return false;
         if (!Runs(def, published.PayloadJson)) return true;
-        // a customized row still wins over a convention; SCRUM-1270 (recovery): not over a converted module, whose old record table the model took over (a
+        // a customized row still wins over a convention; not over a converted module, whose old record table the model took over (a
         // published record type would make it again, empty) and whose old addresses redirect to the module's screens (a published page would keep answering
         // there, on retired data sources)
         if (def.Kind == "record-type" && replaced.Contains(def.Key) || ConvertedKinds.Contains(def.Kind)
             && converted.Any(prefix => def.Key.StartsWith(prefix, StringComparison.Ordinal))) return true;
-        if (def.IsCustomized) return false;
-        return def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key)
-            || _kinds[def.Kind].SupersededByConvention(def.Key, published.PayloadJson);
+        return !def.IsCustomized && _kinds[def.Kind].SupersededByConvention(def.Key, published.PayloadJson);
     }
 
     public async Task<int> UpgradeStoredAsync(CancellationToken ct = default)

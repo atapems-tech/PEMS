@@ -59,7 +59,7 @@ public sealed record EntityCase(string? Value, bool AnyValue, string? Stage, boo
 public sealed record EntityFlowLegacy(string Entity, string? BusinessObjectType, string? Workflow, IReadOnlyDictionary<string, string> Values,
     IReadOnlyDictionary<string, string> Stages)
 {
-    /// <summary>Only an entity that runs on WorkflowPlatform has an instance (and an open task) to carry over.</summary>
+    /// <summary>Only an entity with a business object type has an instance (and an open task) to carry over.</summary>
     public bool HasInstanceStep => BusinessObjectType is not null;
 
     /// <summary>The strict cases (<see cref="EntityCase"/>); when there are any, they alone decide each row (the first that holds wins), and a row none holds

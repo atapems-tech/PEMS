@@ -71,12 +71,6 @@ public sealed class WorkOrderFailureTaxonomyLinkConfiguration() : Mapping<WorkOr
     builder.RestrictBy(x => x.FailureCauseRef, x => x.FailureCauseId);
 });
 
-public sealed class FailureRecordFailureTaxonomyLinkConfiguration() : Mapping<FailureRecord>(builder =>
-{
-    builder.RestrictBy(x => x.FailureModeRef, x => x.FailureModeId);
-    builder.RestrictBy(x => x.FailureCauseRef, x => x.FailureCauseId);
-});
-
 public sealed class EquipmentClassHierarchyConfiguration() : Mapping<EquipmentClass>(builder =>
 {
     builder.RowOf(x => x.ParentEquipmentClass, x => x.ChildEquipmentClasses);

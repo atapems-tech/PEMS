@@ -50,7 +50,7 @@ public class RcmAssignmentTests
         Assert.All(env.Ctx.MaintenanceStrategyAssignments, x => Assert.Equal("Active", x.Status));
         Assert.All(env.Ctx.MaintenanceStrategyAssignments, x => Assert.Equal(((int?)5, true), (x.AssignedByEmployeeId, x.AssignedDate > DateTime.Now.AddMinutes(-5))));
         Assert.Equal($"2 tag(s) assigned · 2 inactive or not found · #{inactive.EquipmentId} (NotFound), #9999 (NotFound)", result.Message);
-        var history = await env.Ctx.MaintenanceStrategyHistories.SingleAsync(h => h.Action == "Assigned");
+        var history = await env.Ctx.Set<MaintenanceStrategyHistory>().SingleAsync(h => h.Action == "Assigned");
         Assert.Equal(("2 tag(s): A-1, A-2", (int?)5, 1), (history.ChangesSummary, history.ActorEmployeeId, history.VersionNumber));
     }
 

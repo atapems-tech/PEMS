@@ -30,7 +30,7 @@ public sealed class HeldMemberWorld
     }
 
     public static readonly IDefinitionKind[] Kinds =
-        [new FormDefinitionKind(), .. new[] { "page", "permission-set", "menu", "record-type", "workflow", "model", "screen", "module" }.Select(k => new AnyKind(k))];
+        [new FormDefinitionKind(), .. new[] { "page", "permission-set", "menu", "record-type", "workflow", "model", "screen", "module", "component" }.Select(k => new AnyKind(k))];
 
     public static string Form(string en) => DefinitionTestWorld.Form.Replace("\"en\":\"Item\"", $"\"en\":\"{en}\"", StringComparison.Ordinal);
 

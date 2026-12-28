@@ -15,7 +15,7 @@ namespace PEMS.Tests.TestSupport;
 public static class ShippedSeedRows
 {
     // the in-memory provider knows only the table names a mapping writes; a table named after its set is known to SQL Server's conventions
-    private static readonly Lazy<IModel> Tables = new(() => new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=none").Options).Model);
+    private static readonly Lazy<IModel> Tables = new(() => new TestTables(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=none").Options).Model);
 
     public static async Task ApplyAsync(PEMSDbContext db, params string[] lists)
     {

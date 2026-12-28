@@ -17,17 +17,17 @@ public sealed partial class FileExportAction
         var format = Str(p?["format"]);
         var columns = (p?["columns"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
         if (key is null || format is null || columns.Count == 0) return ActionOutcome.NotSetUp;
-        var maxRows = WholeNumber(p?["maxRows"]) ?? format switch { "pdf" => DefaultMaxRows, "xlsx" => ExportFiles.SheetRows, _ => int.MaxValue };
+        var maxRows = format switch { "pdf" => PdfRows, "xlsx" => ExportFiles.SheetRows, _ => int.MaxValue };
 
         using var scope = ActionScope.Open(scopes);
         var data = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
         var culture = CultureInfo.GetCultureInfo(invocation.Culture);
         var narrowing = invocation.Values.Where(v => v.Key is not ("page" or "pageSize")).ToList();
 
-        // the file is named after the record it is about
         string? named = null;
         if (p?["fileNameFrom"] is JsonObject nameFrom && Str(nameFrom["dataSource"]) is { } fromKey && Str(nameFrom["field"]) is { } fromField)
         {
+            // the file is named after the record it is about
             var head = await data.QueryAsync(fromKey, Page(narrowing, 1, 1), invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
             if (head.Status != DataStatus.Ok || head.Items is not { Count: > 0 } found) return ActionOutcome.Refused(RefusalTexts.Gone);
             named = NameOf(found[0], fromField, Str(nameFrom["suffix"]));
@@ -41,26 +41,30 @@ public sealed partial class FileExportAction
         var headers = columns.Select(c => c["header"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? Str(c["field"])!).ToList();
         ActionOutcome? refused = null;
         var pages = PagesAsync(data, key, invocation, narrowing, columns, culture, maxRows, no => refused = no, ct);
-        Stream content;
-        if (format == "pdf")   // the pages of a PDF are laid out together, so its rows are held (maxRows)
-        {
-            var rows = new List<IReadOnlyList<string>>();
-            await foreach (var page in pages) rows.AddRange(page);
-            var title = p?["title"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture);
-            content = new MemoryStream(refused is null ? Pdf(title, headers, rows, culture.TextInfo.IsRightToLeft) : []);
-        }
-        else content = await SheetAsync(format, headers, pages, culture.TextInfo.IsRightToLeft);
+        var title = p?["title"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture);
+        var content = format == "pdf" ? await PdfAsync(title, headers, pages, culture, () => refused is null)
+            : await SheetAsync(format, headers, pages, culture.TextInfo.IsRightToLeft);
         if (refused is not null) { await content.DisposeAsync(); return refused; }
         content.Position = 0;
         var date = Clock.Now.ToString(Str(p?["dateFormat"]) ?? "yyyyMMdd", CultureInfo.InvariantCulture);
         named ??= (Str(p?["fileName"]) ?? "export") + (Str(p?["dateSeparator"]) ?? "-") + date;
-        var contentType = format switch
-        {
-            "csv" => "text/csv; charset=utf-8",
-            "pdf" => "application/pdf",
-            _ => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        };
-        return ActionOutcome.Download(new FileResult(content, $"{named}.{format}", contentType));
+        return ActionOutcome.Download(new FileResult(content, $"{named}.{format}", ContentType(format)));
+    }
+
+    private static string ContentType(string format) => format switch
+    {
+        "csv" => "text/csv; charset=utf-8",
+        "pdf" => "application/pdf",
+        _ => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    };
+
+    // the pages of a PDF are laid out together, so its rows are held
+    private static async Task<Stream> PdfAsync(string? title, List<string> headers, IAsyncEnumerable<List<IReadOnlyList<string>>> pages, CultureInfo culture,
+        Func<bool> complete)
+    {
+        var rows = new List<IReadOnlyList<string>>();
+        await foreach (var page in pages) rows.AddRange(page);
+        return new MemoryStream(complete() ? Pdf(title, headers, rows, culture.TextInfo.IsRightToLeft) : []);
     }
 
     private static string? NameOf(object record, string field, string? suffix)

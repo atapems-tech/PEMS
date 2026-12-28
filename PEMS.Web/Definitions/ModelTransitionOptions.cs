@@ -13,9 +13,11 @@ public sealed class ModelTransitionOptionsProvider(IServiceScopeFactory scopes) 
 {
     public Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _) ? []
-            : [new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) with a workflow.")];
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
+            errors.Required("/recordType", "parameters.recordType is the address of a model (module.model) with a workflow.");
+    }
 
     /// <summary>The option of one step row of the workflow provider: the id of the status a rows flow goes to (the step name is <c>s{from}-s{to}</c>), else the
     /// step name; the label is the target status.</summary>

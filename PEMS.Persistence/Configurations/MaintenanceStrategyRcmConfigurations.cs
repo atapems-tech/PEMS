@@ -38,13 +38,6 @@ public sealed class MaintenanceStrategyAssignmentConfiguration() : Mapping<Maint
     builder.HasIndex(x => x.EquipmentId).HasDatabaseName("IX_MaintenanceStrategyAssignments_EquipmentId");
 });
 
-public sealed class MaintenanceStrategyHistoryConfiguration() : Mapping<MaintenanceStrategyHistory>(builder =>
-{
-    builder.Restrict(x => x.MaintenanceStrategy);
-    builder.HasIndex(x => new { x.MaintenanceStrategyId, x.Timestamp })
-        .HasDatabaseName("IX_MaintenanceStrategyHistories_Strategy_Timestamp");
-});
-
 public sealed class MaintenancePlanRcmConfiguration() : Mapping<MaintenancePlan>(builder =>
 {
     builder.Property(x => x.ScheduleMode).HasMaxLength(10).HasDefaultValue("Fixed");

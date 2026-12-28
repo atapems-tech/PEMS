@@ -32,9 +32,15 @@ public static class FileDatasets
             ["contact"] = string.Join("  ", new[] { head.Phone, head.Website }.Where(v => !string.IsNullOrWhiteSpace(v))) }];
     }
 
-    public static bool IsSource(JsonNode? spec) => spec is JsonObject o && o["source"] is not null;
+    /// <summary>The checks of <c>datasets</c>, by name.</summary>
+    public static void Check(JsonObject datasets, List<DefinitionFieldError> errors)
+    {
+        foreach (var (name, spec) in datasets)
+            if (spec is JsonObject o) Check(o, "/datasets/" + name, errors);
+            else errors.WrongType("/datasets/" + name, "A dataset is { source, args, required }.");
+    }
 
-    public static void Check(JsonObject spec, string at, List<DefinitionFieldError> errors)
+    private static void Check(JsonObject spec, string at, List<DefinitionFieldError> errors)
     {
         errors.ExpectOnly(spec, Properties, at, "a setting of a source dataset");
         if (!IsSlug(spec["source"])) errors.Required($"{at}/source", "source is the key of a grid data source.");
@@ -45,18 +51,19 @@ public static class FileDatasets
 
     /// <summary>The rows of the dataset as JSON; another status than ok when the user may not read it, a needed argument is missing, or a required dataset has
     /// no row.</summary>
-    public static async Task<(DataStatus Status, JsonArray Rows)> ReadAsync(DataSourceExecutor executor, JsonObject spec,
-        IReadOnlyDictionary<string, string?> query, string culture, IReadOnlyCollection<string> roles,
-        string? userName, CancellationToken ct)
+    public static async Task<(DataStatus Status, JsonArray Rows)> ReadAsync(IServiceProvider services, JsonObject spec, DataSourceRequest request,
+        CancellationToken ct)
     {
+        var executor = services.GetRequiredService<DataSourceExecutor>();
         var rows = new JsonArray();
-        if (Str(spec["source"]) is not { } source || RowsPipelineProvider.Filters(spec["args"] as JsonObject, query) is not { } filters)
+        if (Str(spec["source"]) is not { } source
+            || RowsPipelineProvider.Filters(spec["args"] as JsonObject, request.Query ?? new Dictionary<string, string?>()) is not { } filters)
             return (DataStatus.NotFound, rows);
         for (var page = 1; ; page++)
         {
             var asked = filters.Append(new("pageSize", PEMS.Application.Grids.GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture)))
                 .Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
-            var result = await executor.QueryAsync(source, asked, culture, roles, userName, ct: ct);
+            var result = await executor.QueryAsync(source, asked, request.Culture, request.Roles, request.UserName, ct: ct);
             if (result.Status != DataStatus.Ok || result.Items is not { } items)
                 return (result.Status == DataStatus.Ok ? DataStatus.Invalid : result.Status, []);
             if (result.Total > MaxRows) return (DataStatus.Invalid, []);   // the rows of a sheet or a layout are held, so more is refused, never cut
@@ -68,7 +75,7 @@ public static class FileDatasets
 }
 
 /// <summary>The data source provider <c>workbook</c> (see the head of the file).</summary>
-public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
+public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "workbook";
     public const string ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -80,19 +87,13 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
         RangeName = new("^[A-Z]{1,3}[1-9][0-9]{0,5}:[A-Z]{1,3}[1-9][0-9]{0,5}$", RegexOptions.Compiled);
     private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?)?$", RegexOptions.Compiled);
 
-    /// <summary>A file has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
-
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        void Known(JsonObject o, CatalogInputs inputs, string at) => errors.ExpectOnly(o, inputs, at, "a setting of a workbook");
         if (parameters is null) { errors.Required("/datasets", "datasets is required."); return; }
-        Known(parameters, Properties, "");
+        Known(parameters, Properties, "", errors);
         var datasets = parameters["datasets"] as JsonObject ?? [];
         if (datasets.Count == 0) errors.Required("/datasets", "datasets names the grid data sources of the file.");
-        foreach (var (name, spec) in datasets)
-            if (spec is JsonObject o) FileDatasets.Check(o, "/datasets/" + name, errors);
-            else errors.WrongType("/datasets/" + name, "A dataset is { source, args, required }.");
+        FileDatasets.Check(datasets, errors);
         if (parameters["template"] is null == parameters["sheets"] is null) errors.Required("/sheets", "A workbook has sheets, or a template with cells.");
         if (parameters["template"] is { } template)
         {
@@ -104,28 +105,31 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
             if (parameters["clear"] is { } clear && (clear is not JsonArray ranges || ranges.Any(r => Str(r) is not { } range || !RangeName.IsMatch(range))))
                 errors.WrongType("/clear", "clear is a list of ranges (D10:F35).");
         }
-        if (parameters["sheets"] is { } sheetsNode)
+        if (parameters["sheets"] is not { } sheetsNode) return;
+        if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets)
+            { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return; }
+        foreach (var (sheet, at) in errors.EachObject(sheets, "/sheets", "A sheet is { key, name, dataset, columns }."))
+            CheckSheet(sheet, at, datasets, errors);
+    }
+
+    private static void Known(JsonObject o, CatalogInputs inputs, string at, List<DefinitionFieldError> errors)
+        => errors.ExpectOnly(o, inputs, at, "a setting of a workbook");
+
+    private static void CheckSheet(JsonObject sheet, string at, JsonObject datasets, List<DefinitionFieldError> errors)
+    {
+        Known(sheet, SheetProperties, at, errors);
+        if (sheet["name"] is null) errors.Required(at + "/name", "A sheet has a name in fa and en.");
+        else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
+        if (Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset))
+            errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
+        if (sheet["columns"] is not JsonArray { Count: > 0 and <= MaxColumns } columns)
+            { errors.Required(at + "/columns", $"columns is a list of 1 to {MaxColumns} columns."); return; }
+        for (var c = 0; c < columns.Count; c++)
         {
-            if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets)
-                { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return; }
-            foreach (var (sheet, at) in errors.EachObject(sheets, "/sheets", "A sheet is { key, name, dataset, columns }."))
-            {
-                Known(sheet, SheetProperties, at);
-                if (sheet["name"] is null)
-                    errors.Required(at + "/name", "A sheet has a name in fa and en.");
-                        else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
-                if (Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset))
-                    errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
-                if (sheet["columns"] is not JsonArray { Count: > 0 and <= MaxColumns } columns)
-                    { errors.Required(at + "/columns", $"columns is a list of 1 to {MaxColumns} columns."); continue; }
-                for (var c = 0; c < columns.Count; c++)
-                {
-                    if (columns[c] is not JsonObject column || !RecordSql.IsName(Str(column["field"])))
-                        { errors.Required($"{at}/columns/{c}/field", "A column names its field."); continue; }
-                    Known(column, ColumnProperties, $"{at}/columns/{c}");
-                    DataSourceDefinitionKind.CheckLabel(column["header"], $"{at}/columns/{c}/header", errors);
-                }
-            }
+            if (columns[c] is not JsonObject column || !RecordSql.IsName(Str(column["field"])))
+                { errors.Required($"{at}/columns/{c}/field", "A column names its field."); continue; }
+            Known(column, ColumnProperties, $"{at}/columns/{c}", errors);
+            DataSourceDefinitionKind.CheckLabel(column["header"], $"{at}/columns/{c}/header", errors);
         }
     }
 
@@ -138,10 +142,10 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
     }
 
     /// <summary>The file of the parameters for one request; another status than ok when a dataset cannot be read.</summary>
-    public static async Task<(DataStatus Status, byte[] Bytes, string FileName)> RunAsync(DataSourceExecutor executor, JsonObject parameters,
-        IReadOnlyDictionary<string, string?> query, CultureInfo culture,
-        IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
     {
+        var query = new Dictionary<string, string?>(request.Query ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase);
+        var culture = CultureInfo.CurrentUICulture;
         var sheets = parameters["sheets"] is JsonArray list ? Chosen(list, Str(parameters["sheetParam"]) is { } name ? query.GetValueOrDefault(name) : null)
             : null;
         var needed = sheets?.Select(s => Str(s["dataset"])).ToHashSet(StringComparer.Ordinal);
@@ -149,14 +153,14 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
         foreach (var (key, spec) in parameters["datasets"] as JsonObject ?? [])
         {
             if (spec is not JsonObject dataset || needed?.Contains(key) == false) continue;
-            var (status, rows) = await FileDatasets.ReadAsync(executor, dataset, query, culture.TwoLetterISOLanguageName, roles, userName, ct);
-            if (status != DataStatus.Ok) return (status, [], "");
+            var (status, rows) = await FileDatasets.ReadAsync(services, dataset, request with { Query = query }, ct);
+            if (status != DataStatus.Ok) return new(status);
             data[key] = rows;
         }
         var bytes = sheets is not null ? Sheets(sheets, data, culture) : Filled(parameters, data, culture);
         var file = Regex.Replace(PdfLayoutRenderer.FillText(Str(parameters["fileName"])
             ?? "", Named(data, parameters["sheets"] as JsonArray, sheets, Clock.Now), culture), @"[^\w.\- ]", "_");
-        return (DataStatus.Ok, bytes, (string.IsNullOrWhiteSpace(file) ? "workbook" : file) + ".xlsx");
+        return new() { File = new(bytes, ContentType, (string.IsNullOrWhiteSpace(file) ? "workbook" : file) + ".xlsx") };
     }
 
     /// <summary>The datasets a file name may read: those of the workbook, and <c>file</c> with <c>sheet</c> (the key of the one sheet asked for, else

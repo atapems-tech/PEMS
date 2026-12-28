@@ -61,10 +61,9 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         return request.Search is null ? options.OrderBy(o => o.Label.ToString(), StringComparer.CurrentCultureIgnoreCase).ToList() : options.ToList();
     }
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (catalog.Get(Str(parameters?["entity"])) is not { } entity) return [NoEntity(catalog)];
-        var errors = new List<DefinitionFieldError>();
+        if (catalog.Get(Str(parameters?["entity"])) is not { } entity) { errors.Add(NoEntity(catalog)); return; }
         if (!entity.Readable.Contains(Str(parameters!["value"]) ?? ""))
             errors.NotReadable("/value", $"parameters.value must be a readable property of {entity.Name}.");
         if (!EntityLabel.Reads(Str(parameters["label"]), entity.Readable.Contains))
@@ -72,6 +71,5 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
                 + $"{{Name}}).");
         if (parameters["active"] is { } active && entity.ClrType.GetProperty(Str(active) ?? "")?.PropertyType != typeof(bool))
             errors.Add(new("/active", "not-bool", "Def_Err_Type", "parameters.active must be a bool property."));
-        return errors;
     }
 }

@@ -8,7 +8,7 @@ public class Project
 
 
     [Required]
-    [Display(Name = "Project Code")]   // SCRUM-540: the message names the field in the page language
+    [Display(Name = "Project Code")]   // the message names the field in the page language
     public string ProjectCode { get; set; } = string.Empty;
 
 

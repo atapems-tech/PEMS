@@ -39,6 +39,7 @@ public sealed class DefinitionSectionsTests : IDisposable
             ["sources"] = ("data-source", "{\"kind\":\"provider\",\"provider\":\"x\"}"), ["actions"] = ("action", "{\"kind\":\"handler\",\"handler\":\"y\"}"),
             ["permissions"] = ("permission-set", "{\"module\":\"M\",\"permissions\":[]}"),
             ["routes"] = ("route", "{\"routes\":[]}"), ["seed"] = ("reference-data", "{\"lists\":[]}"),
+            ["components"] = ("component", "{\"parameters\":{},\"instances\":[]}"), ["layouts"] = ("layout", "{\"root\":{\"tag\":\"div\"}}"),
         };
         foreach (var (section, (_, json)) in expected)
             payload[section] = new JsonObject { ["old-" + section] = Entry(json) };
@@ -46,7 +47,7 @@ public sealed class DefinitionSectionsTests : IDisposable
         var container = DefinitionSections.Expand("module", "m", payload);
 
         Assert.Empty(container.Problems);
-        Assert.Equal(7, container.Definitions.Count);   // no module section: the container gives no module of its own
+        Assert.Equal(9, container.Definitions.Count);   // no module section: the container gives no module of its own
         foreach (var (section, (kind, json)) in expected)
         {
             var held = Assert.Single(container.Definitions, d => d.Key == "old-" + section);

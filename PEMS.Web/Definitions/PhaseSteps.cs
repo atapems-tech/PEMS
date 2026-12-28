@@ -63,14 +63,11 @@ public static partial class PhaseGuard
 public abstract class PhaseGuardStep(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler
 {
     protected IServiceScopeFactory Scopes => scopes;
-    protected abstract CatalogInputs Properties { get; }
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("", $"{Key} needs parameters: recordType, part and action."); return; }
-        errors.ExpectOnly(parameters, Properties, "", $"a parameter of {Key}");
         errors.AddRange(PhaseGuard.CheckNames(parameters, ""));
-        errors.Expect(parameters["optional"], IsYesNo, "/optional", "optional is true or false: a row that belongs to no record is not guarded.");
         foreach (var name in new[] { "audit", "before" })
             if (parameters[name] is { } text && Str(text) is not { Length: > 0 and <= 500 })
                 errors.WrongType("/" + name, $"{name} is a text with {{value}} placeholders of the step's values.");
@@ -103,7 +100,6 @@ public abstract class PhaseGuardStep(IServiceScopeFactory scopes, string key) : 
 public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep(scopes, HandlerKey), IStepResultKeys
 {
     public const string HandlerKey = "phase.check";
-    protected override CatalogInputs Properties => PhaseInputs.Check;
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["phase", "stage"];
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
@@ -125,7 +121,6 @@ public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep
 public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardStep(scopes, HandlerKey)
 {
     public const string HandlerKey = "phase.record";
-    protected override CatalogInputs Properties => PhaseInputs.Record;
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {

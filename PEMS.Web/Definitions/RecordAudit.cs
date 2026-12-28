@@ -88,33 +88,26 @@ public static class RecordAudit
 
     private static string Text(object? value) => value is null or DBNull ? "null" : value.ToString() ?? "null";
 
-    /// <summary>The statement that writes <paramref name="rows"/> audit rows: @p0 the user name, @p1 its normalized form (for the user id), @p2 the time, then
-    /// entity, key, action and changes of each row.</summary>
-    public static string InsertSql(int rows)
+    /// <summary>The statement that writes audit rows, with its parameters: the user name, its normalized form (for the user id), the time, then the four
+    /// values of each row.</summary>
+    public static (string Sql, List<object?> Parameters) Insert(IEnumerable<RecordAuditRow> rows, string userName)
     {
-        static string P(int i) => "@p" + i.ToString(CultureInfo.InvariantCulture);
-        var values = Enumerable.Range(0, rows).Select(r => 3 + r * 4).Select(i => $"({P(i)}, {P(i + 1)}, {P(i + 2)}, {P(i + 3)})");
-        return "INSERT INTO [dbo].[AuditLogs] ([EntityName], [EntityKeyValue], [Action], [ChangedFieldsSummary], [UserId], [UserName], [Timestamp], "
+        var parameters = new List<object?> { userName, userName.ToUpperInvariant(), Clock.Now };
+        string P(object? value) => RecordDb.Param(parameters, value);
+        var values = rows.Select(r => $"({P(r.Entity)}, {P(r.Key)}, {P(r.Action)}, {P(r.Changes)})").ToList();
+        return ("INSERT INTO [dbo].[AuditLogs] ([EntityName], [EntityKeyValue], [Action], [ChangedFieldsSummary], [UserId], [UserName], [Timestamp], "
             + "[IsAIAssisted]) "
             + "SELECT v.[entity], v.[key], v.[action], v.[changes], (SELECT TOP (1) [Id] FROM [dbo].[AspNetUsers] WHERE [NormalizedUserName] = @p1), @p0, @p2, "
                 + "0 "
-            + $"FROM (VALUES {string.Join(", ", values)}) v ([entity], [key], [action], [changes]);";
+            + $"FROM (VALUES {string.Join(", ", values)}) v ([entity], [key], [action], [changes]);", parameters);
     }
 
     internal static async Task WriteAsync(PEMSDbContext db, IReadOnlyList<RecordAuditRow> entries, string? userName, CancellationToken ct)
     {
         foreach (var part in entries.Chunk(MaxRows))
         {
-            userName = PEMS.Application.Common.ActorName.Resolve(userName);
-            var parameters = new List<object?> { userName, userName.ToUpperInvariant(), Clock.Now };
-            foreach (var entry in part)
-            {
-                parameters.Add(entry.Entity);
-                parameters.Add(entry.Key);
-                parameters.Add(entry.Action);
-                parameters.Add(entry.Changes);
-            }
-            await RecordDb.ExecuteAsync(db, InsertSql(part.Length), parameters, ct);
+            var (sql, parameters) = Insert(part, PEMS.Application.Common.ActorName.Resolve(userName));
+            await RecordDb.ExecuteAsync(db, sql, parameters, ct);
         }
     }
 
@@ -223,10 +216,11 @@ public static class RecordAudit
         string? numberColumn, string? numberName, string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
         {
-            var plan = SplitInsertPlan(table, columns, values, "@p" + parameters.Count.ToString(CultureInfo.InvariantCulture), numberColumn);
+            var withId = new List<object?>(parameters);
+            var plan = SplitInsertPlan(table, columns, values, RecordDb.Param(withId, null), numberColumn);
             var first = (await RecordDb.RowsAsync(db, plan.BaseSql, parameters, plan.NumberFrom == "base" ? ["id", "number"] : ["id"], ct))[0];
             var inserted = new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = first["id"] };
-            var withId = new List<object?>(parameters) { first["id"] };
+            withId[^1] = first["id"];
             if (plan.NumberFrom == "child") inserted[numberName!] = (await RecordDb.RowsAsync(db, plan.ChildSql, withId, ["number"], ct))[0]["number"];
             else await RecordDb.ExecuteAsync(db, plan.ChildSql, withId, ct);
             if (plan.NumberFrom == "base") inserted[numberName!] = first["number"];

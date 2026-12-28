@@ -61,7 +61,7 @@ public sealed class PilotPagesTests
         var (_, kinds) = Setup();
         var package = SystemDefinitionSeeder.LoadPackage(kinds, new DefinitionLimits(), Package);
         var shipped = package.Select(d => (d.Kind, d.Key)).ToHashSet();
-        // what ships without a file of its own is resolved the way the product resolves it: the definitions registered in code (SCRUM-1245, 1246), the lists of a reference data bundle
+        // what ships without a file of its own is resolved the way the product resolves it: the lists of a reference data bundle
         // (SCRUM-1230), the conventional actions of a record type or model (SCRUM-1236, 1260) and the defaults of a model (SCRUM-1258)
         var store = new DerivedModelStore(new PackageStore(package));
         var conventions = new ActionConventions(store);
@@ -84,15 +84,15 @@ public sealed class PilotPagesTests
         Assert.Contains(kinds.First(k => k.Key == "form").References(package.First(d => d.Key == "departments" && d.Kind == "form").PayloadJson), r => r is { ToKind: "action", ToKey: "departments-create" });
     }
 
-    /// <summary>The shipped package as a store, with the definitions registered in code behind it (a shipped one wins, as at run time).</summary>
+    /// <summary>The shipped package as a store.</summary>
     private sealed class PackageStore(IReadOnlyList<ShippedDefinition> package) : IDefinitionStore
     {
         private readonly List<PublishedDefinition> definitions = package.Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, 1, d.PayloadJson, d.Kind + ":" + d.Key, d.TitleJson)).ToList();
 
         public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
-            => Task.FromResult(RegisteredDefinitions.Or(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key && d.AppKey == appKey), kind, key, appKey));
+            => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key && d.AppKey == appKey));
 
         public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
-            => Task.FromResult(RegisteredDefinitions.Merge(kind, appKey, definitions.Where(d => d.Kind == kind && d.AppKey == appKey).ToList()));
+            => Task.FromResult<IReadOnlyList<PublishedDefinition>>(definitions.Where(d => d.Kind == kind && d.AppKey == appKey).ToList());
     }
 }
