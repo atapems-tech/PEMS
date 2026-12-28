@@ -355,14 +355,7 @@
             "kind": "select",
             "label": { "en": "Discipline", "fa": "دیسیپلین" },
             "required": true,
-            "options": [
-              { "value": "Engineering", "label": { "en": "Engineering", "fa": "مهندسی" } },
-              { "value": "TechnicalInspection", "label": { "en": "Technical inspection", "fa": "بازرسی فنی" } },
-              { "value": "Legal", "label": { "en": "Legal", "fa": "حقوقی" } },
-              { "value": "Finance", "label": { "en": "Finance", "fa": "مالی" } },
-              { "value": "Procurement", "label": { "en": "Procurement", "fa": "تدارکات" } },
-              { "value": "HSE" }
-            ]
+            "optionsFrom": "supply.contract-review.discipline.options"
           },
           {
             "name": "decision",

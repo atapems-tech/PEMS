@@ -28,7 +28,15 @@
       { "scale": 3, "slug": "hold-quantity", "type": "decimal", "title": { "fa": "معلق", "en": "Hold" } },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       { "slug": "notes", "multiline": true },
-      { "slug": "rejection-action", "title": { "fa": "تصمیم رد", "en": "Rejection action" }, "maxLength": 20 },
+      {
+        "slug": "rejection-action",
+        "title": { "fa": "تصمیم رد", "en": "Rejection action" },
+        "maxLength": 20,
+        "choices": [
+          { "slug": "replace", "value": "Replace", "title": { "en": "Replace", "fa": "جایگزینی" } },
+          { "slug": "close-short", "value": "CloseShort", "title": { "en": "Close short", "fa": "بستن با کسری" } }
+        ]
+      },
       { "scale": 3, "slug": "hold-accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته از معلق", "en": "Accepted from hold" } },
       { "scale": 3, "slug": "hold-rejected-quantity", "type": "decimal", "title": { "fa": "ردشده از معلق", "en": "Rejected from hold" } },
       { "slug": "hold-resolved-at", "type": "datetime", "title": { "fa": "زمان رفع تعلیق", "en": "Hold resolved at" } },
@@ -299,11 +307,10 @@
         "record": ["id", "lineId"],
         "fields": [
           {
+            "field": "rejection-action",
             "name": "action",
             "label": { "en": "Decision", "fa": "تصمیم" },
-            "kind": "select",
-            "required": true,
-            "options": [{ "value": "Replace", "label": { "en": "Replace", "fa": "جایگزینی" } }, { "value": "CloseShort", "label": { "en": "Close short", "fa": "بستن با کسری" } }]
+            "required": true
           }
         ]
       },

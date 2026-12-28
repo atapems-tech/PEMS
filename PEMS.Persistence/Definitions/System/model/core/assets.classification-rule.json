@@ -23,9 +23,9 @@
           { "slug": "review", "title": { "en": "The type and the name, only as a suggestion", "fa": "نوع و نام، فقط به‌صورت پیشنهاد" } }
         ]
       },
-      { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "required": true, "maxLength": 200 },
+      { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "required": true, "maxLength": 200, "choices": "used" },
       { "slug": "name-text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200 },
-      { "slug": "class-code", "title": { "en": "Class code", "fa": "کد کلاس" }, "required": true, "maxLength": 30 },
+      { "slug": "class-code", "title": { "en": "Class code", "fa": "کد کلاس" }, "required": true, "maxLength": 30, "choices": "used" },
       { "slug": "reason", "title": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 1000 },
       { "slug": "display-order", "type": "number", "default": 0 }
     ],
