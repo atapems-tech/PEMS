@@ -157,6 +157,8 @@ public sealed class DefinitionStore : IDefinitionStore
         stamp += await OwnStampAsync(MenuSection.Kind, ct);   // a menu row of its own may win over a module's menu section
         if (_cache.TryGetValue(SectionsKey, out SectionsEntry? hit) && hit!.Stamp == stamp) return Served(hit.Value);
         var index = await BuildSectionsAsync(_db, ct);
+        // the standard titles a definition leaves out are engine texts too: read again with the words this index changes
+        if (Tell(index.Texts)) index = await BuildSectionsAsync(_db, ct);
         Keep(SectionsKey, new SectionsEntry(stamp, index), TimeSpan.FromHours(1), generation);
         return Served(index);
     }
@@ -169,9 +171,17 @@ public sealed class DefinitionStore : IDefinitionStore
     private static DefinitionSectionIndex Served(DefinitionSectionIndex index)
     {
         index.Pieces.Publish();
-        if (Interlocked.Exchange(ref _texts, index.Texts) != index.Texts)
-            DefaultTexts.Change(index.Texts.ToDictionary(t => t.Key, t => TranslatableText.Of(("en", t.Value.En), ("fa", t.Value.Fa)), StringComparer.Ordinal));
+        Tell(index.Texts);
         return index;
+    }
+
+    /// <summary>The engine texts are these from now on; false when they were already.</summary>
+    private static bool Tell(IReadOnlyDictionary<string, (string? En, string? Fa)> texts)
+    {
+        var told = Interlocked.Exchange(ref _texts, texts);
+        if (told == texts || (told?.Count ?? 0) == texts.Count && texts.All(t => told!.TryGetValue(t.Key, out var was) && was == t.Value)) return false;
+        DefaultTexts.Change(texts.ToDictionary(t => t.Key, t => TranslatableText.Of(("en", t.Value.En), ("fa", t.Value.Fa)), StringComparer.Ordinal));
+        return true;
     }
 
     /// <summary>The index built from the published container rows of the database (no cache; the start-up archive and the impact check read it

@@ -11,9 +11,10 @@ public static class DefaultTexts
     /// <summary>The languages every text of the resource has.</summary>
     public static IReadOnlyList<string> Languages { get; } = ["en", "fa"];
 
-    private sealed record Resources(
-        Dictionary<string, TranslatableText> Columns, Dictionary<string, TranslatableText> RowActions,
-        Dictionary<string, TranslatableText> Texts, Dictionary<string, string> RowActionIcons);
+    // where the standard header of a column and the standard label of a row action stand among the texts: columns.status, rowActions.edit
+    private const string Columns = "columns", RowActions = "rowActions";
+
+    private sealed record Resources(Dictionary<string, TranslatableText> Texts, Dictionary<string, string> RowActionIcons);
 
     private static readonly Resources Data = Load();
 
@@ -40,10 +41,10 @@ public static class DefaultTexts
     /// <summary>The header of a grid column left out of its definition: <c>actions</c> columns, then the column key; null when there is no standard
     /// text.</summary>
     public static TranslatableText? ColumnHeader(string? key, string? type)
-        => type == "actions" ? ActionsColumn : key is not null && Data.Columns.TryGetValue(key, out var t) ? t : null;
+        => type == "actions" ? ActionsColumn : Find($"{Columns}.{key}");
 
     /// <summary>The label of a grid row action left out of its definition, by action key; null when there is no standard text.</summary>
-    public static TranslatableText? RowActionLabel(string? key) => key is not null && Data.RowActions.TryGetValue(key, out var t) ? t : null;
+    public static TranslatableText? RowActionLabel(string? key) => Find($"{RowActions}.{key}");
 
     /// <summary>The icon of a grid row action that names none, by action key; null when there is no standard icon (the action shows its label).</summary>
     public static string? RowActionIcon(string? key) => key is not null && Data.RowActionIcons.TryGetValue(key, out var icon) ? icon : null;
@@ -102,6 +103,9 @@ public static class DefaultTexts
             return map;
         }
         var icons = root["rowActionIcons"]!.AsObject().ToDictionary(i => i.Key, i => i.Value!.GetValue<string>(), StringComparer.Ordinal);
-        return new Resources(Group("columns"), Group("rowActions"), Group("texts"), icons);
+        var texts = Group("texts");
+        foreach (var standard in new[] { Columns, RowActions })
+            foreach (var (key, text) in Group(standard)) texts.Add($"{standard}.{key}", text);
+        return new Resources(texts, icons);
     }
 }
