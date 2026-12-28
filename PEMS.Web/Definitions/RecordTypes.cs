@@ -183,9 +183,6 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>The named row gates and conditions of a model (null = none); see <see cref="RecordGates"/>.</summary>
     public RecordGateSet? Gates { get; init; }
 
-    /// <summary>What each phase of a record lets a user do with its parts (null = none); see <see cref="RecordPhaseAccess"/>.</summary>
-    public RecordPhaseAccess? PhaseAccess { get; init; }
-
     /// <summary>The save rules over values, settings and counts (null = none); see <see cref="RecordRules"/>.</summary>
     public IReadOnlyList<RecordRule>? Rules { get; init; }
 

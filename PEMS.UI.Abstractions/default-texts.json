@@ -1446,7 +1446,6 @@
       "fa": "مدل {0} در این جدول فیلد «{1}» را با نوع دیگری دارد. شناسه دیگری بگذارید یا آن را بازنشسته کنید."
     },
     "record.rowsWithProblem": { "en": " Rows with a problem: {0}", "fa": " ردیف‌های دارای اشکال: {0}" },
-    "record.phaseAccessNotSetUp": { "en": "The phase access of this record is not set up; the change is not allowed.", "fa": "دسترسی مرحله‌ای این رکورد تنظیم نشده است؛ تغییر مجاز نیست." },
     "record.postingRefused": { "en": "The posting was refused.", "fa": "ثبت مقدار پذیرفته نشد." },
     "record.startsWith": { "en": "{0} starts with \"{1}\"", "fa": "{0} با این متن شروع می‌شود: \"{1}\"" },
     "record.ofModules": { "en": "Module records", "fa": "رکوردهای ماژول‌ها" },

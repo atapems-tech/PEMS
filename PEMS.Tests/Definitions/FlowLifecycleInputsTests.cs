@@ -1,15 +1,12 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
-using PEMS.Domain.Entities;
-using PEMS.Persistence.Context;
-using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1350 (ERP round 1, e07): the engine inputs of a flow with two lifecycles, over a made-up model: a status set aside, the statuses of the record's own lifecycle, whom a stage waits for,
-/// a required comment, the phase of a record that a flow drives; and <c>delete</c> of record.update-where, <c>actAs</c> and the comment of workflow.transition. Pure, or an in-memory database.
+/// a required comment; and <c>delete</c> of record.update-where, <c>actAs</c> and the comment of workflow.transition. Pure.
 /// </summary>
 public sealed class FlowLifecycleInputsTests
 {
@@ -97,74 +94,6 @@ public sealed class FlowLifecycleInputsTests
         var actions = Rows("new", "actions").ToDictionary(r => (string)r["actionType"]!, r => r["requireComment"]);
         Assert.Equal(true, actions["drop"]);
         Assert.Equal(false, actions["plan"]);
-    }
-
-    // ---- the phase of a record that a flow drives
-
-    private const string Phased = """
-        { "adopt": { "entity": "Project", "columns": { "title": "ProjectName", "stage": { "column": "Status", "values": { "new": "New", "planned": "Open", "started": "Open", "done": "Done" } } },
-            "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
-          "titleField": "title",
-          "fields": [
-            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
-            { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } } ],
-          "phaseAccess": {
-            "status": "stage",
-            "phases": [
-              { "key": "New", "title": { "fa": "جدید", "en": "New" }, "status": "new", "default": true },
-              { "key": "Planned", "title": { "fa": "برنامه", "en": "Planned" }, "status": "planned" },
-              { "key": "Started", "title": { "fa": "شروع", "en": "Started" }, "status": "started" },
-              { "key": "Done", "title": { "fa": "پایان", "en": "Done" }, "status": "done", "final": true } ],
-            "parts": { "Lines": { "title": { "fa": "ردیف‌ها", "en": "Lines" }, "permission": "Desk.Edit", "default": "read", "access": { "Started": "edit" } } },
-            "messages": {
-              "hidden": { "code": "Hidden", "text": { "fa": "نیست.", "en": "Hidden." } }, "final": { "code": "Final", "text": { "fa": "پایان.", "en": "Final." } },
-              "read": { "code": "Read", "text": { "fa": "خواندنی.", "en": "Read only." } }, "permission": { "code": "NoRight", "text": { "fa": "مجوز.", "en": "No right." } },
-              "correctPermission": { "code": "NoCorrection", "text": { "fa": "مجوز.", "en": "No right." } }, "reason": { "code": "NoReason", "text": { "fa": "دلیل.", "en": "Reason." } },
-              "missing": { "code": "Missing", "text": { "fa": "یافت نشد.", "en": "Missing." } }, "noRecord": { "code": "NotNamed", "text": { "fa": "مشخص نیست.", "en": "Not named." } } } } }
-        """;
-
-    private sealed class Position(RecordPosition? position) : IRecordFlowPosition
-    {
-        public Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct) => Task.FromResult(position);
-    }
-
-    private sealed class Everything : PEMS.Application.Interfaces.IAccessControlService
-    {
-        public Task<PEMS.Application.DTOs.AccessDecision> AuthorizeAsync(PEMS.Application.DTOs.AccessControlRequest request) => throw new NotSupportedException();
-        public Task<PEMS.Application.DTOs.AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName)
-            => Task.FromResult(new PEMS.Application.DTOs.AccessDecision { Allowed = true });
-        public Task RecordDenialAsync(int? userId, string resourceName, string actionName, string? resourceId, string? ipAddress, PEMS.Application.DTOs.AccessDecisionReason reason, string detail) => Task.CompletedTask;
-    }
-
-    private static async Task<PhaseDecision> DecideAsync(string stored, RecordPosition? position)
-    {
-        await using var db = PemsDbContextFactory.CreateInMemory("flow-phase-" + Guid.NewGuid());
-        db.Projects.Add(new Project { ProjectId = 1, ProjectCode = "T-1", ProjectName = "Ticket", Status = stored, IsActive = true });
-        await db.SaveChangesAsync();
-        var types = new RecordTypeRegistry(new StubDefinitionStore(new PublishedDefinition("model", "desk.ticket", "core", 1, Phased, "h", """{ "en": "Ticket", "fa": "تیکت" }""")));
-        return await new RecordPhaseAccessService(db, new Everything(), types, new Position(position)).AuthorizeAsync("desk.ticket", 1, "Lines", "Edit", new PhaseCaller(7, "ana", 70, ["Clerk"], null));
-    }
-
-    [Fact]
-    public async Task The_open_step_says_which_of_the_statuses_with_one_stored_value_the_record_is_in()
-    {
-        var started = await DecideAsync("Open", new RecordPosition("started", "Started", true, true));
-        Assert.True(started.Allowed);
-        Assert.Equal("Started", started.Stage);
-        Assert.Equal("Read", (await DecideAsync("Open", new RecordPosition("planned", "Planned", true, true))).Code);
-        Assert.Equal("Read", (await DecideAsync("Open", null)).Code);                                       // no step: the first status with the value
-    }
-
-    [Fact]
-    public async Task An_open_step_that_does_not_fit_the_stored_value_does_not_decide()
-        => Assert.Equal("Final", (await DecideAsync("Done", new RecordPosition("started", "Started", true, true))).Code);
-
-    [Fact]
-    public async Task A_record_that_never_started_in_the_flow_has_a_phase_and_no_stage()
-    {
-        var decision = await DecideAsync("Open", new RecordPosition("started", "Started", false, false));
-        Assert.True(decision.Allowed);
-        Assert.Null(decision.Stage);
     }
 
     // ---- record.update-where: delete

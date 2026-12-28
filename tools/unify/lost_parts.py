@@ -13,7 +13,7 @@ import sys
 
 import readable as rd
 
-NAMING = ("record.", "values.", "action.", "workflow.", "person.", "rows.", "notification.", "phase.", "access.")
+NAMING = ("record.", "values.", "action.", "workflow.", "person.", "rows.", "notification.", "access.")
 ALWAYS = {"comment", "file", "rowVersion", "id"}   # read without being named
 WORD = re.compile(r"[A-Za-z_][\w-]*")
 

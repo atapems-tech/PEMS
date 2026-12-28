@@ -42,7 +42,7 @@ public sealed partial class InMemoryRecordSteps
                 continue;
             }
             var held = row[name];
-            foreach (var (op, given) in asked is JsonObject o ? o.ToList() : [new KeyValuePair<string, JsonNode?>("eq", asked)])
+            foreach (var (op, given) in asked is JsonObject o ? o.ToList() : [new KeyValuePair<string, JsonNode?>(asked is JsonArray ? "in" : "eq", asked)])
             {
                 if (given is JsonValue p && p.TryGetValue<string>(out var text) && text.StartsWith("param:", StringComparison.Ordinal) && Word(param(text[6..].TrimEnd('?'))) is null)
                 {

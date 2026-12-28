@@ -85,7 +85,6 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         // the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
         RecordGates.Validate(root["gates"], root["conditions"], parsed, errors);   // the named row gates
-        RecordPhaseAccess.Validate(root[RecordPhaseAccess.Property], parsed, errors);   // what each phase lets a user do with a part of a record
         // a model may adopt a catalog entity's dbo table
         if (root["adopt"] is not null)
         {

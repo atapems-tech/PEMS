@@ -61,18 +61,47 @@
       },
       "job-plan-entity": { "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" }, "fields": { "JobPlanId": "read-write" } },
       "part-check": {
-        "handler": "phase.check",
+        "as": "phase",
+        "handler": "record.read",
         "recordType": "work.work-order",
-        "part": "{part}",
-        "action": "{action}",
-        "values": { "recordId": "field:workOrderId", "recordRef": "field:{row}" }
+        "id": "field:workOrderId",
+        "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
+        "gate": "{gate}",
+        "flowStep": true,
+        "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." },
+        "deny": [
+          {
+            "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)",
+            "message": { "en": "A reason is required for a correction.", "fa": "ثبت دلیل برای اصلاح الزامی است." }
+          }
+        ],
+        "values": { "part": "literal:{part}", "action": "literal:{action}" }
       },
       "part-note": {
-        "handler": "phase.record",
-        "recordType": "work.work-order",
-        "part": "{part}",
-        "action": "{action}",
-        "values": { "recordId": "field:workOrderId", "recordRef": "field:{row}" }
+        "handler": "record.create",
+        "recordType": "work.order-change",
+        "map": {
+          "order": "work-order",
+          "part": "section",
+          "action": "action",
+          "row": "record-ref",
+          "status": "work-order-status",
+          "stage": "workflow-stage",
+          "user": "changed-by-user-id",
+          "ip": "ip-address",
+          "reason": "reason",
+          "before": "before-value",
+          "after": "after-value"
+        },
+        "values": {
+          "order": "step:phase.id",
+          "part": "literal:{part}",
+          "action": "literal:{action}",
+          "status": "step:phase.status",
+          "stage": "step:phase.flow-step",
+          "user": "context:userId",
+          "ip": "context:ip"
+        }
       },
       "of-another-order": {
         "when": "row['work-order'] != number(values.workOrderId)",
@@ -180,41 +209,23 @@
         }
       },
       "work-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Work",
           "entities": {
-            "ShiftHandoverItem": {
-              "create": "ShiftHandover.Prepare",
-              "fields": ["ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description"]
-            },
+            "ShiftHandoverItem": { "create": "ShiftHandover.Prepare", "fields": ["ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description"] },
             "ShiftHandover": {
               "create": "ShiftHandover.Create",
               "edit": "ShiftHandover.Prepare",
-              "fields": [
-                "OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate",
-                "CompletedDate"
-              ]
+              "fields": ["OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate"]
             },
-            "ShiftHandoverStatusHistory": {
-              "create": "ShiftHandover.Create",
-              "fields": ["ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"]
-            },
-            "MaintenanceTask": {
-              "create": "JobPlan.Edit",
-              "edit": "JobPlan.Edit",
-              "fields": ["JobPlanId", "TaskNumber", "Title", "Description", "EstimatedDurationMinutes", "IsActive"]
-            },
-            "JobPlanRequiredSkill": {
-              "create": "JobPlan.Edit",
-              "edit": "JobPlan.Edit",
-              "fields": ["JobPlanId", "SkillId", "MinimumProficiencyLevel", "PlannedHours"]
-            },
-            "JobPlanRequiredMaterial": {
-              "create": "JobPlan.Edit",
-              "edit": "JobPlan.Edit",
-              "fields": ["JobPlanId", "MaterialItemId", "RequiredQuantity"]
-            }
+            "ShiftHandoverStatusHistory": { "create": "ShiftHandover.Create", "fields": ["ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"] },
+            "MaintenanceTask": { "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "fields": ["JobPlanId", "TaskNumber", "Title", "Description", "EstimatedDurationMinutes", "IsActive"] },
+            "JobPlanRequiredSkill": { "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "fields": ["JobPlanId", "SkillId", "MinimumProficiencyLevel", "PlannedHours"] },
+            "JobPlanRequiredMaterial": { "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "fields": ["JobPlanId", "MaterialItemId", "RequiredQuantity"] }
           }
         }
       },

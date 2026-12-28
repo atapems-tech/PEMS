@@ -5,21 +5,43 @@
   "version": 1,
   "title": { "fa": "دستور کار", "en": "Work order" },
   "description": {
-    "fa": "دستور کار روی جدول WorkOrders، فعلاً فقط برای خواندن: اینکه در هر مرحله با هر بخش آن چه می‌توان کرد (پنهان، خواندن، ویرایش، اصلاح)، با مجوزها، پیام‌ها و گزارش تغییرات، در تعریف است.",
-    "en": "The work order on the WorkOrders table, read only for now: what each phase lets a user do with each part of it (hidden, read, edit, correct), with the permissions, the messages and the change log, is data."
+    "en": "The work order on the WorkOrders table: its gates say which part of it may be changed in which stage and by whom, and every change or refusal is kept in work.order-change.",
+    "fa": "دستور کار روی جدول WorkOrders: دروازه‌های آن می‌گویند هر بخش در کدام مرحله و به دست چه کسی تغییر می‌کند و هر تغییر یا رد در work.order-change می‌ماند."
   },
   "payload": {
     "model": { "module": "work", "slug": "work-order", "titleField": "work-order-number" },
     "shared": {
-      "while-done": {
-        "Created": "hidden",
-        "Planning": "hidden",
-        "Preparation": "hidden",
-        "OperationsIssue": "hidden",
-        "Execution": "edit",
-        "Completion": "correct",
-        "Verification": "correct",
-        "Rejected": "hidden"
+      "denied": {
+        "let": {
+          "hidden": "false",
+          "final": "record.stage in ['closed', 'cancelled', 'rejected']",
+          "unheld": "record.stage in ['completion', 'verification'] and hasPermission('WorkOrder.Edit') ? 'MissingCorrectionPermission' : 'MissingPermission'",
+          "shut": "let.hidden ? 'SectionNotAvailable' : (let.final ? 'WorkOrderImmutable' : 'SectionReadOnly')",
+          "code": "step.by == 'rule' ? 'ReasonRequired' : (step.by == 'permission' ? let.unheld : let.shut)"
+        },
+        "model": "work.order-change",
+        "values": {
+          "section": "posted.part",
+          "action": "posted.action",
+          "record-ref": "posted.row",
+          "outcome": "'Denied'",
+          "code": "let.code",
+          "work-order-status": "record.status",
+          "workflow-stage": "step.title",
+          "changed-by": "user.employee",
+          "changed-by-user-id": "user.id",
+          "changed-by-user-name": "user.name",
+          "changed-date": "now()",
+          "reason": "left(posted.reason, 500)",
+          "is-security-event": "let.final or step.by == 'permission'",
+          "ip-address": "user.ip"
+        },
+        "denial": {
+          "when": "let.final",
+          "resource": "'WorkOrder'",
+          "action": "'ChildMutation:' + posted.part + '.' + posted.action",
+          "reason": "'Attempt to change a ' + record.status + ' Work Order (' + let.code + ').'"
+        }
       },
       "conflicts": [
         {
@@ -359,120 +381,86 @@
         "reopen": { "permission": "WorkOrder.Reopen", "message": { "en": "Permission WorkOrder.Reopen is required.", "fa": "مجوز WorkOrder.Reopen لازم است." } },
         "change": { "permission": "WorkOrder.Edit", "message": { "en": "Permission WorkOrder.Edit is required.", "fa": "مجوز WorkOrder.Edit لازم است." } },
         "approve": { "permission": "WorkOrder.Approve", "message": { "en": "Permission WorkOrder.Approve is required.", "fa": "مجوز WorkOrder.Approve لازم است." } },
-        "fromPlan": { "permission": "MaintenancePlan.Edit" }
-      },
-      "phaseAccess": {
-        "status": "stage",
-        "phases": [
-          { "key": "Created", "title": { "fa": "ایجاد‌شده", "en": "Created" }, "status": "created", "default": true },
-          { "key": "Planning", "title": { "fa": "برنامه‌ریزی نگهداری", "en": "Maintenance Planning" }, "status": "planning" },
-          { "key": "Preparation", "title": { "fa": "آماده‌سازی / تخصیص", "en": "Preparation / Assignment" }, "status": "preparation" },
-          { "key": "OperationsIssue", "title": { "fa": "صدور توسط عملیات", "en": "Operations Issue" }, "status": "operations-issue" },
-          { "key": "Released", "title": { "fa": "آزادشده", "en": "Released" }, "status": "released" },
-          { "key": "Execution", "title": { "fa": "در حال اجرا", "en": "In Execution" }, "status": "execution" },
-          { "key": "OnHold", "title": { "fa": "متوقف", "en": "On Hold" }, "status": "on-hold" },
-          { "key": "Completion", "title": { "fa": "تکمیل", "en": "Completion" }, "status": "completion" },
-          { "key": "Verification", "title": { "fa": "تأیید", "en": "Verification" }, "status": "verification" },
-          { "key": "FinalApproval", "title": { "fa": "تصویب نهایی", "en": "Final Approval" }, "status": "final-approval" },
-          { "key": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" }, "status": "closed", "final": true },
-          { "key": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "status": "cancelled", "final": true },
-          { "key": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "status": "rejected", "final": true }
-        ],
-        "parts": {
-          "RequiredSkills": {
-            "title": { "fa": "مهارت‌های موردنیاز", "en": "Required Skills" },
-            "permission": "WorkOrder.Edit",
-            "default": "read",
-            "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit" }
+        "fromPlan": { "permission": "MaintenancePlan.Edit" },
+        "requirements": {
+          "permission": "WorkOrder.Edit",
+          "where": {
+            "stage": { "notIn": ["operations-issue", "released", "execution", "on-hold", "completion", "verification", "final-approval", "closed", "cancelled", "rejected"] }
           },
-          "RequiredMaterials": {
-            "title": { "fa": "متریال موردنیاز", "en": "Required Materials" },
-            "permission": "WorkOrder.Edit",
-            "default": "read",
-            "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit" }
+          "message": {
+            "en": "Skills, materials and the crew are planned up to the preparation stage, with the permission WorkOrder.Edit.",
+            "fa": "مهارت‌ها، متریال و گروه کاری تا مرحله‌ی آماده‌سازی و با مجوز WorkOrder.Edit برنامه‌ریزی می‌شوند."
           },
-          "Crew": {
-            "title": { "fa": "گروه کاری", "en": "Crew" },
-            "permission": "WorkOrder.Edit",
-            "default": "read",
-            "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit" }
-          },
-          "Labor": { "title": { "fa": "ساعت‌کار واقعی", "en": "Labor (actual hours)" }, "permission": "WorkOrder.Edit", "default": "read", "access": { "use": "while-done" } },
-          "SpareParts": { "title": { "fa": "قطعات مصرفی", "en": "Spare Parts Used" }, "permission": "WorkOrder.Edit", "default": "read", "access": { "use": "while-done" } },
-          "DisciplineReview": {
-            "title": { "fa": "بازبینی چند-دیسیپلینه", "en": "Multi-discipline review" },
-            "permission": "WorkOrder.Edit",
-            "default": "read",
-            "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit", "OperationsIssue": "edit", "Released": "edit", "Execution": "edit", "OnHold": "edit" }
-          },
-          "ResponsibleDiscipline": {
-            "title": { "fa": "دیسیپلین مسئول", "en": "Responsible discipline" },
-            "permission": "WorkOrder.Plan",
-            "default": "read",
-            "access": { "Created": "hidden", "Planning": "edit", "Preparation": "edit" }
-          },
-          "ExecutorAssignment": {
-            "title": { "fa": "تخصیص مجری", "en": "Executor assignment" },
-            "permission": "WorkOrder.Assign",
-            "default": "read",
-            "access": { "Created": "hidden", "Planning": "hidden", "Preparation": "edit" }
-          },
-          "Schedule": {
-            "title": { "fa": "زمان‌بندی برنامه‌ریزی‌شده", "en": "Planned schedule" },
-            "permission": "WorkOrder.Assign",
-            "default": "read",
-            "access": { "Created": "hidden", "Planning": "hidden", "Preparation": "edit" }
-          },
-          "JobPlanTasks": { "title": { "fa": "چک‌لیست کار", "en": "Job plan tasks" }, "permission": "WorkOrder.Edit", "default": "read", "access": { "Execution": "edit" } },
-          "WorkOrder": { "title": { "en": "Reopening", "fa": "بازگشایی" }, "permission": "WorkOrder.Reopen", "default": "read", "access": { "Closed": "edit" } }
+          "refused": { "use": "denied" }
         },
-        "correct": { "permission": "WorkOrder.CorrectActuals" },
-        "flags": { "canReopen": { "phases": ["Closed"], "permission": "WorkOrder.Reopen" } },
-        "messages": {
-          "hidden": {
-            "code": "SectionNotAvailable",
-            "text": { "fa": "بخش «{part}» در این مرحله (Work Order {phase}) در دسترس نیست.", "en": "The \"{part}\" section is not available at this stage ({phase})." }
+        "review": {
+          "permission": "WorkOrder.Edit",
+          "where": { "stage": { "notIn": ["completion", "verification", "final-approval", "closed", "cancelled", "rejected"] } },
+          "message": {
+            "en": "A review by other disciplines can be asked until the work is completed, with the permission WorkOrder.Edit.",
+            "fa": "بازبینی دیسیپلین‌های دیگر تا پیش از تکمیل کار و با مجوز WorkOrder.Edit درخواست می‌شود."
           },
-          "final": {
-            "code": "WorkOrderImmutable",
-            "text": {
-              "fa": "Work Order {phase} است و تغییرناپذیر است؛ «{part}» فقط‌خواندنی است. برای تغییر باید ابتدا با مجوز و دلیل «بازگشایی» شود.",
-              "en": "The Work Order is {phase} and immutable; \"{part}\" is read-only. It must be reopened (with permission and a reason) before it can change."
+          "refused": { "use": "denied" }
+        },
+        "discipline": {
+          "permission": "WorkOrder.Plan",
+          "where": { "stage": ["planning", "preparation"] },
+          "message": {
+            "en": "The responsible discipline is set during planning and preparation, with the permission WorkOrder.Plan.",
+            "fa": "دیسیپلین مسئول در مرحله‌ی برنامه‌ریزی و آماده‌سازی و با مجوز WorkOrder.Plan تعیین می‌شود."
+          },
+          "refused": {
+            "use": "denied",
+            "let": {
+              "hidden": "not (record.stage in ['planning', 'preparation', 'operations-issue', 'released', 'execution', 'on-hold', 'completion', 'verification', 'final-approval', 'closed', 'cancelled', 'rejected'])"
             }
-          },
-          "read": { "code": "SectionReadOnly", "text": { "fa": "«{part}» در مرحله‌ی «{phase}» فقط‌خواندنی است.", "en": "\"{part}\" is read-only at the \"{phase}\" stage." } },
-          "permission": { "code": "MissingPermission", "text": { "fa": "مجوز {permission} لازم است.", "en": "Permission {permission} is required." } },
-          "correctPermission": {
-            "code": "MissingCorrectionPermission",
-            "text": { "fa": "اصلاح پس از اتمام اجرا نیازمند مجوز {permission} است.", "en": "Correcting data after execution requires permission {permission}." }
-          },
-          "reason": { "code": "ReasonRequired", "text": { "fa": "ثبت دلیل برای اصلاح الزامی است.", "en": "A reason is required for a correction." } },
-          "missing": { "code": "WorkOrderNotFound", "text": { "fa": "Work Order یافت نشد.", "en": "Work Order not found." } },
-          "noRecord": { "code": "WorkOrderMissing", "text": { "fa": "Work Order مشخص نیست.", "en": "The work order is missing." } }
-        },
-        "log": {
-          "entity": "WorkOrderChangeLog",
-          "map": {
-            "WorkOrderId": "recordId",
-            "Section": "part",
-            "Action": "action",
-            "RecordRef": "recordRef",
-            "Outcome": "outcome",
-            "Code": "code",
-            "WorkOrderStatus": "status",
-            "WorkflowStage": "stage",
-            "ChangedByEmployeeId": "employeeId",
-            "ChangedByUserId": "userId",
-            "ChangedByUserName": "userName",
-            "ChangedDate": "now",
-            "Reason": "reason",
-            "BeforeValue": "before",
-            "AfterValue": "after",
-            "IsSecurityEvent": "security",
-            "IpAddress": "ip"
           }
         },
-        "denial": { "resource": "WorkOrder", "action": "ChildMutation:{part}.{action}", "reason": "Attempt to change a {phase} Work Order ({code})." }
+        "assignment": {
+          "permission": "WorkOrder.Assign",
+          "where": { "stage": ["preparation"] },
+          "message": {
+            "en": "The executor and the schedule are set during preparation, with the permission WorkOrder.Assign.",
+            "fa": "مجری و زمان‌بندی در مرحله‌ی آماده‌سازی و با مجوز WorkOrder.Assign تعیین می‌شوند."
+          },
+          "refused": {
+            "use": "denied",
+            "let": {
+              "hidden": "not (record.stage in ['preparation', 'operations-issue', 'released', 'execution', 'on-hold', 'completion', 'verification', 'final-approval', 'closed', 'cancelled', 'rejected'])"
+            }
+          }
+        },
+        "checklist": {
+          "permission": "WorkOrder.Edit",
+          "where": { "stage": ["execution"] },
+          "message": {
+            "en": "The tasks are checked off during the execution, with the permission WorkOrder.Edit.",
+            "fa": "وظایف در مرحله‌ی اجرا و با مجوز WorkOrder.Edit علامت می‌خورند."
+          },
+          "refused": { "use": "denied" }
+        },
+        "correction": { "permission": "WorkOrder.CorrectActuals", "where": { "stage": ["completion", "verification"] } },
+        "actuals": {
+          "permission": "WorkOrder.Edit",
+          "anyOf": ["checklist", "correction"],
+          "message": {
+            "en": "Hours and parts are recorded during the execution; until the verification they are corrected with the permission WorkOrder.CorrectActuals and a reason.",
+            "fa": "ساعت‌کار و قطعات در مرحله‌ی اجرا ثبت می‌شوند؛ تا مرحله‌ی تأیید با مجوز WorkOrder.CorrectActuals و دلیل اصلاح می‌شوند."
+          },
+          "refused": {
+            "use": "denied",
+            "let": { "hidden": "not (record.stage in ['released', 'execution', 'on-hold', 'completion', 'verification', 'final-approval', 'closed', 'cancelled'])" }
+          }
+        },
+        "reopening": {
+          "permission": "WorkOrder.Reopen",
+          "where": { "stage": ["closed"] },
+          "message": {
+            "en": "Only a closed work order can be reopened, with the permission WorkOrder.Reopen.",
+            "fa": "فقط دستور کار بسته‌شده و با مجوز WorkOrder.Reopen بازگشایی می‌شود."
+          },
+          "refused": { "use": "denied" }
+        }
       },
       "grants": [
         { "permission": "Crew.View", "fields": ["work-order-number", "status", "is-active", "created-at"] },
@@ -739,7 +727,7 @@
             "success": { "en": "The schedule was changed.", "fa": "زمان‌بندی تغییر کرد." },
             "redirect": "/p/maintenance-calendar",
             "steps": [
-              { "as": "phase", "handler": "phase.check", "part": "Schedule", "action": "Edit", "values": { "recordId": "field:id" } },
+              { "use": "work.part-check", "with": { "part": "Schedule", "action": "Edit", "gate": "assignment" }, "id": "field:id" },
               {
                 "handler": "view.move",
                 "recordType": "work.work-order",
@@ -749,9 +737,9 @@
                 "end": "planned-finish",
                 "gate": "assign",
                 "deny": { "use": "may-plan" },
-                "values": { "date": "field:date", "stage": "step:phase.stage" }
+                "values": { "date": "field:date", "stage": "step:phase.running-step" }
               },
-              { "handler": "phase.record", "part": "Schedule", "action": "Edit", "audit": "Date={date}", "values": { "recordId": "field:id" } }
+              { "use": "work.part-note", "with": { "part": "Schedule", "action": "Edit" }, "values": { "after": "text:Date={date}" } }
             ]
           }
         }
@@ -1078,23 +1066,17 @@
             { "name": "spareCost", "recordType": "work.spare-usage", "parent": "work-order", "measure": "sum", "field": "total-cost", "where": { "is-active": true } },
             { "use": "work.criticality-of-equipment" }
           ],
-          "phase": {
-            "recordType": "work.work-order",
-            "record": "id",
-            "columns": {
-              "ctlResponsibleDiscipline": "controls:ResponsibleDiscipline",
-              "ctlExecutor": "controls:ExecutorAssignment",
-              "ctlSchedule": "controls:Schedule",
-              "ctlSkills": "controls:RequiredSkills",
-              "ctlMaterials": "controls:RequiredMaterials",
-              "ctlCrew": "controls:Crew",
-              "ctlLabor": "controls:Labor",
-              "ctlSpares": "controls:SpareParts",
-              "ctlReview": "controls:DisciplineReview",
-              "ctlTasks": "controls:JobPlanTasks"
-            }
-          },
           "computed": [
+            { "name": "ctlResponsibleDiscipline", "gate": "discipline" },
+            { "name": "ctlExecutor", "gate": "assignment" },
+            { "name": "ctlSchedule", "gate": "assignment" },
+            { "name": "ctlSkills", "gate": "requirements" },
+            { "name": "ctlMaterials", "gate": "requirements" },
+            { "name": "ctlCrew", "gate": "requirements" },
+            { "name": "ctlLabor", "gate": "actuals" },
+            { "name": "ctlSpares", "gate": "actuals" },
+            { "name": "ctlReview", "gate": "review" },
+            { "name": "ctlTasks", "gate": "checklist" },
             { "name": "statusText", "expression": "row['status']", "texts": "work.work-order.status" },
             { "name": "priorityText", "expression": "row['priority']", "texts": "work.work-order.priority" },
             { "name": "typeText", "expression": "row['work-order-type']", "texts": "work.work-order.work-order-type" },
@@ -1490,7 +1472,7 @@
           "success": { "en": "Executor assigned.", "fa": "مجری تخصیص داده شد." },
           "redirect": "/p/work-order-details?id={id}",
           "steps": [
-            { "as": "phase", "handler": "phase.check", "part": "ExecutorAssignment", "action": "Edit", "values": { "recordId": "field:id" } },
+            { "use": "work.part-check", "with": { "part": "ExecutorAssignment", "action": "Edit", "gate": "assignment" }, "id": "field:id" },
             { "as": "order", "handler": "record.read" },
             { "handler": "person.read", "as": "executor", "when": "coalesce(values.employeeId, '') != ''", "values": { "employee": "field:employeeId" } },
             {
@@ -1566,15 +1548,13 @@
                 "executorDomain": "step:executor.domain",
                 "executorDiscipline": "step:executor.discipline",
                 "teamDiscipline": "step:group.discipline",
-                "stage": "step:phase.stage"
+                "stage": "step:phase.running-step"
               }
             },
             {
-              "handler": "phase.record",
-              "part": "ExecutorAssignment",
-              "action": "Edit",
-              "audit": "TeamId={teamId}; EmployeeId={employeeId}",
-              "values": { "recordId": "field:id" }
+              "use": "work.part-note",
+              "with": { "part": "ExecutorAssignment", "action": "Edit" },
+              "values": { "after": "text:TeamId={teamId}; EmployeeId={employeeId}" }
             }
           ]
         },
@@ -1600,7 +1580,7 @@
           "success": { "en": "Responsible maintenance discipline saved.", "fa": "دیسیپلین مسئول نگهداری ثبت شد." },
           "redirect": "/p/work-order-details?id={id}",
           "steps": [
-            { "as": "phase", "handler": "phase.check", "part": "ResponsibleDiscipline", "action": "Edit", "values": { "recordId": "field:id" } },
+            { "use": "work.part-check", "with": { "part": "ResponsibleDiscipline", "action": "Edit", "gate": "discipline" }, "id": "field:id" },
             {
               "as": "discipline",
               "handler": "record.read",
@@ -1629,14 +1609,12 @@
                 }
               ],
               "map": { "discipline": "responsible-discipline", "organization": "responsible-organization" },
-              "values": { "discipline": "step:discipline.id", "organization": "literal:Maintenance", "stage": "step:phase.stage" }
+              "values": { "discipline": "step:discipline.id", "organization": "literal:Maintenance", "stage": "step:phase.running-step" }
             },
             {
-              "handler": "phase.record",
-              "part": "ResponsibleDiscipline",
-              "action": "Edit",
-              "audit": "ResponsibleDisciplineId={responsibleDisciplineId}",
-              "values": { "recordId": "field:id" }
+              "use": "work.part-note",
+              "with": { "part": "ResponsibleDiscipline", "action": "Edit" },
+              "values": { "after": "text:ResponsibleDisciplineId={responsibleDisciplineId}" }
             }
           ]
         },
@@ -1733,7 +1711,7 @@
           "success": { "en": "The multi-discipline review was started.", "fa": "بازبینی چند-دیسیپلینه شروع شد." },
           "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
-            { "handler": "phase.check", "part": "DisciplineReview", "action": "Add", "values": { "recordId": "field:workOrderId" } },
+            { "use": "work.part-check", "with": { "part": "DisciplineReview", "action": "Add", "gate": "review" } },
             {
               "as": "asked",
               "handler": "values.compute",
@@ -1789,13 +1767,7 @@
               "permission": "WorkOrder.Edit",
               "values": { "recordId": "field:workOrderId", "participants": "step:asked.participants" }
             },
-            {
-              "handler": "phase.record",
-              "part": "DisciplineReview",
-              "action": "Add",
-              "audit": "DisciplineIds={disciplineIds}",
-              "values": { "recordId": "field:workOrderId" }
-            }
+            { "use": "work.part-note", "with": { "part": "DisciplineReview", "action": "Add" }, "values": { "after": "text:DisciplineIds={disciplineIds}" } }
           ]
         },
         "record": "workOrderId",
@@ -1820,7 +1792,7 @@
           "success": { "en": "Schedule saved.", "fa": "زمان‌بندی ثبت شد." },
           "redirect": "/p/work-order-details?id={id}",
           "steps": [
-            { "as": "phase", "handler": "phase.check", "part": "Schedule", "action": "Edit", "values": { "recordId": "field:id" } },
+            { "use": "work.part-check", "with": { "part": "Schedule", "action": "Edit", "gate": "assignment" }, "id": "field:id" },
             {
               "handler": "view.move",
               "recordType": "work.work-order",
@@ -1830,14 +1802,12 @@
               "end": "planned-finish",
               "gate": "assign",
               "deny": { "use": "may-plan" },
-              "values": { "start": "field:plannedStart", "end": "field:plannedFinish", "stage": "step:phase.stage" }
+              "values": { "start": "field:plannedStart", "end": "field:plannedFinish", "stage": "step:phase.running-step" }
             },
             {
-              "handler": "phase.record",
-              "part": "Schedule",
-              "action": "Edit",
-              "audit": "PlannedStart={plannedStart}; PlannedFinish={plannedFinish}",
-              "values": { "recordId": "field:id" }
+              "use": "work.part-note",
+              "with": { "part": "Schedule", "action": "Edit" },
+              "values": { "after": "text:PlannedStart={plannedStart}; PlannedFinish={plannedFinish}" }
             }
           ]
         },
@@ -2142,12 +2112,10 @@
           "redirect": "/p/work-order-details?id={id}",
           "steps": [
             {
-              "as": "phase",
-              "handler": "phase.check",
-              "part": "WorkOrder",
-              "action": "Edit",
-              "logAs": "Reopen",
-              "values": { "recordId": "field:id", "reason": "field:comment" }
+              "use": "work.part-check",
+              "with": { "part": "WorkOrder", "action": "Reopen", "gate": "reopening" },
+              "id": "field:id",
+              "values": { "reason": "field:comment" }
             },
             {
               "as": "target",
@@ -2165,14 +2133,11 @@
                 }
               ]
             },
+            { "as": "now", "handler": "record.read", "permission": "WorkOrder.View", "flowStep": true },
             {
-              "handler": "phase.record",
-              "part": "WorkOrder",
-              "action": "Edit",
-              "before": "Closed",
-              "audit": "{to}",
-              "logAs": "Reopen",
-              "values": { "recordId": "field:id", "reason": "field:comment", "to": "step:target.to", "status": "literal:Closed" }
+              "use": "work.part-note",
+              "with": { "part": "WorkOrder", "action": "Reopen" },
+              "values": { "reason": "field:comment", "status": "literal:Closed", "before": "literal:Closed", "after": "step:target.to", "stage": "step:now.flow-step" }
             }
           ]
         },
@@ -2655,7 +2620,7 @@
         "fields": ["work-order", "material-item", "required-quantity", "supply-code"],
         "where": { "work-order": "param:id" },
         "lookups": [{ "name": "material", "field": "material-item", "label": "{material-code} - {description}", "labelAccess": "grid" }],
-        "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canRemove": "controls:RequiredMaterials" } },
+        "computed": [{ "name": "canRemove", "gate": "requirements" }],
         "recordType": "work.work-order-material"
       }
     }

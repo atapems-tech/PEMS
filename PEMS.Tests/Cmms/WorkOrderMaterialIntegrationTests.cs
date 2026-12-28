@@ -3,7 +3,6 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Controllers;
 
 namespace PEMS.Tests.Cmms;
 
@@ -27,39 +26,36 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
         Ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item.MaterialItemId, WarehouseId = wh.WarehouseId, OnHandQuantity = 10, IsActive = true });
         await Ctx.SaveChangesAsync();
 
-        var ctl = new WorkOrderController(Ctx, new FakeCurrentUserService { UserId = 90, Roles = Executor.Roles.ToList() }, new PermissionService(Ctx, AccessControl),
-            null!, PhaseAccess).WithTempData().As(this, Executor);
+        var page = new WorkOrderPage(this, Executor);
 
         decimal OnHand() => Ctx.Set<MaterialStock>().AsNoTracking().Single().OnHandQuantity;
 
         // 1) مصرف: موجودی کم می‌شود، تراکنش Issue و ردیف مصرف با هزینه ثبت می‌شود
-        await ctl.AddSpareUsage(id, item.MaterialItemId, 4, 50, null);
+        await page.AddSpareUsage(id, item.MaterialItemId, 4, 50, null);
         Assert.Equal(6, OnHand());
         var usage = await Ctx.Set<MaintenanceSpareUsage>().AsNoTracking().SingleAsync();
         Assert.Equal(200, usage.TotalCost);
         Assert.Single(Ctx.Set<InventoryTransaction>().Where(t => t.TransactionType == "Issue" && t.WorkOrderId == id));
 
         // 2) مصرف بیش از موجودی: رد با پیام مشخص، موجودی دست‌نخورده
-        ctl.TempData.Clear();
-        await ctl.AddSpareUsage(id, item.MaterialItemId, 50, 50, null);
-        Assert.Contains("Not enough stock", (string)ctl.TempData["Error"]!);
-        Assert.Contains("Mechanical seal\": 6", (string)ctl.TempData["Error"]!);
+        await page.AddSpareUsage(id, item.MaterialItemId, 50, 50, null);
+        Assert.Contains("Not enough stock", page.Error!);
+        Assert.Contains("Mechanical seal\": 6", page.Error!);
         Assert.Equal(6, OnHand());
 
         // 3) برگشت ۱ عدد: موجودی برمی‌گردد، هزینه‌ی خالص کم می‌شود
-        await ctl.ReturnSpareUsage(usage.MaintenanceSpareUsageId, id, 1, "unused");
+        await page.ReturnSpareUsage(usage.MaintenanceSpareUsageId, id, 1, "unused");
         Assert.Equal(7, OnHand());
         Assert.Equal(150, (await Ctx.Set<MaintenanceSpareUsage>().AsNoTracking().SingleAsync()).TotalCost);
         Assert.Single(Ctx.Set<InventoryTransaction>().Where(t => t.TransactionType == "Return"));
 
         // 4) برگشت بیش از مقدار مصرف‌شده رد می‌شود
-        ctl.TempData.Clear();
-        await ctl.ReturnSpareUsage(usage.MaintenanceSpareUsageId, id, 99, "x");
-        Assert.NotNull(ctl.TempData["Error"]);
+        await page.ReturnSpareUsage(usage.MaintenanceSpareUsageId, id, 99, "x");
+        Assert.NotNull(page.Error);
         Assert.Equal(7, OnHand());
 
         // 5) ساعت‌کار + بستن: هزینه‌ی نهایی = ساعت‌کار + قطعه‌ی خالص (۳×۵۰) و منجمد
-        await ctl.AddLaborEntry(id, emp, null, DateTime.Today, 2, 0, null);
+        await page.AddLaborEntry(id, emp, null, DateTime.Today, 2, 0, null);
         await Do(id, "record-completion", Executor, null, Data()); await Do(id, "send-verification", Executor);
         await Do(id, "verify", Verifier); await Do(id, "close", Approver);
         Assert.Equal("Closed", (await Wo(id)).Status);

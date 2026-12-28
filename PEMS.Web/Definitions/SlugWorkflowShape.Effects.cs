@@ -76,7 +76,7 @@ public static partial class SlugWorkflowShape
         if (effect["text"] is { } text && !IsInBoth(text)) errors.WrongType(e + "/text", "text is a text in fa and en.");
     }
 
-    private static void CreateRecord(JsonObject effect, string e, List<DefinitionFieldError> errors)
+    internal static void CreateRecord(JsonObject effect, string e, List<DefinitionFieldError> errors)
     {
         if (!IsModelName(effect["model"])) errors.Required(e + "/model", "A create-record effect names the model as module.model (slugs).");
         if (effect["values"] is { } values) Values(values, e + "/values", errors);

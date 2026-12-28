@@ -34,7 +34,7 @@ ID, COMPUTE, POSTED, READ, FIRST = "id", "compute", "field:id", "record.read", "
 # the handlers that work on rows of one model: without a recordType, the model the step stands in
 ON_MODEL = {"record.create", "record.create-rows", "record.createFrom", "record.delete", "record.merge", "record.number", "record.read", "record.save",
     "record.toggle", "record.update",
-            "record.update-where", "phase.check", "phase.record", "workflow.cancel", "workflow.start", "workflow.transition"}
+            "record.update-where", "workflow.cancel", "workflow.start", "workflow.transition"}
 ON_ONE = {"record.delete", "record.read", "record.toggle", "record.update", "workflow.transition"}   # the handlers that work on the record the value `id` names
 
 

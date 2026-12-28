@@ -104,6 +104,7 @@ public sealed partial class StepsAction
                 : StepTexts.Is(text) ? StepTexts.Compose(text, invocation.Values, returned)
                 : text.StartsWith("step:", StringComparison.Ordinal) ? returned.GetValueOrDefault(text[5..])
                 : text == ContextUserName ? invocation.UserName
+                : text == ContextIp ? invocation.IpAddress
                 : text is ContextEmployee or ContextUserId ? await ActorAsync(text, invocation.UserName, ct)
                 : invocation.Values.GetValueOrDefault(text[6..]);
         }

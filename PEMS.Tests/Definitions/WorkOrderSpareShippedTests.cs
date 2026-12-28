@@ -25,12 +25,13 @@ public class WorkOrderSpareShippedTests
         public Task<ActionOutcome> RunAsync(Func<Task<ActionOutcome>> body, CancellationToken ct) => body();
     }
 
-    /// <summary>Runs the shipped action over the in-memory database, without its two phase steps (they have tests of their own).</summary>
+    /// <summary>Runs the shipped action over the in-memory database, without the check of the work order and its log (they have tests of their own).</summary>
     private static async Task<(bool Success, string? Error, string? ErrorFa)> RunAsync(PEMSDbContext db, string action, params (string Name, object? Value)[] values)
     {
         var parameters = (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!.DeepClone();
         var steps = parameters["steps"]!.AsArray();
-        foreach (var phase in steps.Where(s => ((string)s!["handler"]!).StartsWith("phase.", StringComparison.Ordinal)).ToList()) steps.Remove(phase);
+        steps.RemoveAt(steps.Count - 1);
+        steps.RemoveAt(0);
         var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionAccess>(new Allowed())
             .AddSingleton<IEnumerable<IActionHandler>>(sp =>
             {
@@ -292,13 +293,13 @@ public class WorkOrderSpareShippedTests
     [Theory]
     [InlineData("work-order-add-spare-usage")]
     [InlineData("work-order-return-spare-usage")]
-    public void Both_actions_are_one_transaction_that_starts_with_the_phase_check_and_ends_with_its_log(string action)
+    public void Both_actions_are_one_transaction_that_starts_with_the_gate_of_the_work_order_and_ends_with_its_log(string action)
     {
         var payload = ShippedDefinitions.Payload("action", action);
         Assert.Equal(("action.steps", "WorkOrder.Edit"), ((string?)payload["handler"], (string?)payload["permission"]));
         Assert.Null(payload["parameters"]!["transaction"]);
         var steps = payload["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(("phase.check", "phase.record"), ((string?)steps[0]!["handler"], (string?)steps[^1]!["handler"]));
+        Assert.Equal(("actuals", "work.order-change"), ((string?)steps[0]!["parameters"]!["gate"], (string?)steps[^1]!["parameters"]!["recordType"]));
         foreach (var step in steps.Where(s => (string?)s!["handler"] == "record.read")) Assert.Empty(new RecordReadAction(null!).ValidateParameters((JsonObject)step!["parameters"]!));
         foreach (var step in steps.Where(s => (string?)s!["handler"] == "record.post")) Assert.Empty(new RecordPostAction(null!).ValidateParameters((JsonObject)step!["parameters"]!));
     }

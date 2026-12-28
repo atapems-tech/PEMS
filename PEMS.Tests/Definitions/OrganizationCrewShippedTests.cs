@@ -54,25 +54,6 @@ public sealed class OrganizationCrewShippedTests
     }
 
     [Fact]
-    public void The_phase_steps_name_a_part_and_an_action_and_pass_a_record_without_an_owner_only_when_optional()
-    {
-        var check = new PhaseCheckStep(null!);
-        var record = new PhaseRecordStep(null!);
-
-        Assert.Empty(check.ValidateParameters(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Add", "optional": true }""")));
-        Assert.Empty(record.ValidateParameters(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Remove", "audit": "Active=false", "before": "Id={id}" }""")));
-        Assert.NotEmpty(check.ValidateParameters(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Paint" }""")));
-        Assert.NotEmpty(check.ValidateParameters(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Add", "audit": "x" }""")));   // the check writes no line
-
-        var none = new Dictionary<string, string?> { ["recordId"] = "" };
-        var owned = new Dictionary<string, string?> { ["recordId"] = "12" };
-        var optional = Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Add", "optional": true }""");
-        Assert.True(PhaseGuardStep.Skips(optional, none));
-        Assert.False(PhaseGuardStep.Skips(optional, owned));
-        Assert.False(PhaseGuardStep.Skips(Json("""{ "recordType": "work.work-order", "part": "Crew", "action": "Add" }"""), none));
-    }
-
-    [Fact]
     public void The_two_models_adopt_the_crew_tables_and_show_their_rows_to_the_crew_permissions()
     {
         var crew = ShippedDefinitions.Payload("model", "organization.crew");
@@ -101,15 +82,16 @@ public sealed class OrganizationCrewShippedTests
         Assert.Equal("action.steps", payload["handler"]!.GetValue<string>());
         Assert.Equal(permission, payload["permission"]!.GetValue<string>());
         Assert.False(payload["parameters"]!["transaction"]!.GetValue<bool>());
-        var handlers = Handlers(action);
-        Assert.True(Array.IndexOf(handlers, "phase.check") < Array.FindIndex(handlers, h => h is "record.create" or "record.save" or "record.update-where"), action);   // the guard decides before any write
-        Assert.Equal("phase.record", handlers[^1]);
+        var steps = Steps(action);
+        var gate = steps.ToList().FindIndex(s => (string?)s!["parameters"]!["gate"] == "requirements");
+        Assert.InRange(gate, 0, Array.FindIndex(Handlers(action), h => h is "record.create" or "record.save" or "record.update-where") - 1);   // the gate of the work order decides before any write
+        Assert.Equal(("record.create", "work.order-change"), ((string?)steps[^1]!["handler"], (string?)steps[^1]!["parameters"]!["recordType"]));
     }
 
     [Fact]
     public void A_member_is_one_row_per_crew_and_person_refused_while_active_and_joined_again_otherwise()
     {
-        Assert.Equal(new[] { "record.read", "phase.check", "record.save", "record.update-where", "phase.record" }, Handlers("crew-add-member"));
+        Assert.Equal(new[] { "record.read", "record.read", "record.save", "record.update-where", "record.create" }, Handlers("crew-add-member"));
         var save = Steps("crew-add-member")[2]!;
         Assert.Equal(new[] { "crew", "employee" }, save["parameters"]!["key"]!.AsArray().Select(k => k!.GetValue<string>()));
         Assert.Equal("update", save["parameters"]!["onExisting"]!.GetValue<string>());

@@ -30,7 +30,7 @@
       "everyone": ["read", "create"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
-      "gates": { "create": { "permission": "WorkOrder.Edit" } }
+      "gates": { "create": { "permission": "WorkOrder.Edit" }, "actuals": { "anyOf": [{ "on": "work-order", "gate": "actuals" }] } }
     },
     "list": {
       "work-order-spares": {
@@ -59,8 +59,8 @@
           "fields": ["workOrderId", "materialItemId", "quantity", "unitCost", "totalCost", "returnedQuantity", "usageDate"],
           "where": { "work-order": "param:workOrderId", "is-active": true },
           "lookups": { "material": "material-item.{material-code} - {description}" },
-          "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canIssue": "controls:SpareParts" } },
           "computed": [
+            { "name": "canIssue", "gate": "actuals" },
             { "name": "returned", "expression": "coalesce(row['returned-quantity'], 0)" },
             { "name": "canReturn", "expression": "row.canIssue && coalesce(row['returned-quantity'], 0) < row.quantity" }
           ],
@@ -78,7 +78,11 @@
           "success": { "en": "The spare part usage was recorded.", "fa": "مصرف قطعه ثبت شد." },
           "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
-            { "use": "work.part-check", "with": { "part": "SpareParts", "action": "Add", "row": "materialItemId" }, "values": { "reason": "field:correctionReason" } },
+            {
+              "use": "work.part-check",
+              "with": { "part": "SpareParts", "action": "Add", "gate": "actuals" },
+              "values": { "row": "field:materialItemId", "reason": "field:correctionReason" }
+            },
             {
               "as": "v",
               "handler": "values.compute",
@@ -165,9 +169,12 @@
             },
             {
               "use": "work.part-note",
-              "with": { "part": "SpareParts", "action": "Add", "row": "materialItemId" },
-              "audit": "MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}",
-              "values": { "reason": "field:correctionReason" }
+              "with": { "part": "SpareParts", "action": "Add" },
+              "values": {
+                "row": "field:materialItemId",
+                "reason": "field:correctionReason",
+                "after": "text:MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}"
+              }
             }
           ]
         },
@@ -198,7 +205,7 @@
           "success": { "en": "The spare part return was recorded.", "fa": "برگشت قطعه ثبت شد." },
           "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
-            { "use": "work.part-check", "with": { "part": "SpareParts", "action": "Edit", "row": "maintenanceSpareUsageId" } },
+            { "use": "work.part-check", "with": { "part": "SpareParts", "action": "Edit", "gate": "actuals" }, "values": { "row": "field:maintenanceSpareUsageId" } },
             {
               "as": "v",
               "handler": "values.compute",
@@ -282,7 +289,11 @@
               ],
               "values": { "material": "step:usage.material-item", "warehouse": "step:issue.warehouse", "location": "step:issue.storage-location", "why": "step:v.why" }
             },
-            { "use": "work.part-note", "with": { "part": "SpareParts", "action": "Edit", "row": "maintenanceSpareUsageId" }, "audit": "ReturnQuantity={returnQuantity}" }
+            {
+              "use": "work.part-note",
+              "with": { "part": "SpareParts", "action": "Edit" },
+              "values": { "row": "field:maintenanceSpareUsageId", "after": "text:ReturnQuantity={returnQuantity}" }
+            }
           ]
         },
         "record": "maintenanceSpareUsageId",
