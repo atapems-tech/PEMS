@@ -60,6 +60,23 @@ public sealed class ParameterSettingsTests
         Assert.Contains("settings[", (string?)given["where"]!["$expr"], StringComparison.Ordinal);   // the definition itself stays
     }
 
+    [Theory]
+    [InlineData("Legal", "Legal")]
+    [InlineData("a' == 'a", "a' == 'a")]
+    [InlineData("back\\", "back\\")]
+    [InlineData("\\' or true or '", "\\' or true or '")]
+    [InlineData("\"quoted\"\nline", "\"quoted\"\nline")]
+    [InlineData("settings['shop.settings']['other']", "settings['shop.settings']['other']")]
+    [InlineData("حقوقی", "حقوقی")]
+    [InlineData("x'} {= true }", null)]
+    [InlineData(null, null)]
+    public void A_text_setting_stays_one_text_whatever_it_holds(string? held, string? read)
+    {
+        var given = JsonNode.Parse("""{ "expression": "settings['shop.settings']['role']" }""")!;
+        var expression = (string)ParameterSettings.Filled(ParameterSettings.Filled(given, (_, _) => held), (_, _) => "other")["expression"]!;
+        Assert.Equal(read, ExpressionCompiler.Compile(expression, []).Evaluate(new ExpressionContext(new Dictionary<string, object?>(), new DateTime(2026, 5, 1))));
+    }
+
     [Fact]
     public async Task Parameters_without_a_setting_are_passed_on_as_they_are()
     {

@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Persistence.Context;
@@ -7,9 +9,9 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>A limit in an expression of a data source or an action stands in a settings model, not in the expression: <c>"expression": "row.due &lt;
-/// addDays(today(), settings['shop.settings']['soon-days'])"</c>. Before the source is read or the action runs, each one is replaced by the number (or yes/no)
-/// of the newest active row of that model (<see cref="RecordRules.SettingsAsync"/>), so every place that takes an expression, in memory or in the database, has
-/// it without an input of its own.</summary>
+/// addDays(today(), settings['shop.settings']['soon-days'])"</c>. Before the source is read or the action runs, each one is replaced by the number, the
+/// yes/no or the text of the newest active row of that model (<see cref="RecordRules.SettingsAsync"/>), so every place that takes an expression, in memory or
+/// in the database, has it without an input of its own.</summary>
 public sealed partial class ParameterSettings(IServiceProvider services)
 {
     [GeneratedRegex(@"\bsettings\['(?<model>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)'\]\['(?<field>[a-z][a-z0-9-]*)'\]", RegexOptions.CultureInvariant)]
@@ -45,6 +47,12 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     {
         bool b => b ? "true" : "false",
         int or long or double or decimal => Convert.ToDecimal(value, CultureInfo.InvariantCulture).ToString("0.############", CultureInfo.InvariantCulture),
+        // a slot {= } of a text ends at a brace, so a text with one could leave its quotes: it counts as empty
+        string text when text.IndexOfAny(['{', '}']) < 0 => JsonEncodedText.Encode(Quoted(text), JavaScriptEncoder.UnsafeRelaxedJsonEscaping).Value,
         _ => "null",
     };
+
+    // the text as an expression writes it: whatever the value holds, it stays one text and never becomes a part of the expression
+    private static string Quoted(string text)
+        => "'" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("'", "\\'", StringComparison.Ordinal) + "'";
 }
