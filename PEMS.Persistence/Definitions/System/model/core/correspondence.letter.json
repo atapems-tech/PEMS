@@ -314,7 +314,7 @@
         { "name": "responseAnswered", "expression": "row.answers > 0" },
         {
           "name": "responseOverdue",
-          "expression": "row['response-required'] == true and not isEmpty(row['response-due-date']) and left(row['response-due-date'], 10) < today() and not row.responseAnswered and not (row.status in ['Closed', 'Rejected'])"
+          "expression": "row['response-required'] == true and left(row['response-due-date'], 10) < today() and not (row.responseAnswered or row.status in ['Closed', 'Rejected'])"
         },
         { "name": "canEdit", "expression": "row.author and row.status in ['Draft', 'ReturnedForRevision']" },
         { "name": "canSend", "expression": "row.author and row.status == 'Approved' and row['letter-type'] == 'Internal'" },
@@ -1615,7 +1615,7 @@
             { "name": "responseDue", "expression": "coalesce(row['response-due-date'], row.nextReferralDue)" },
             {
               "name": "responseOverdue",
-              "expression": "row['response-required'] == true and not isEmpty(row['response-due-date']) and left(row['response-due-date'], 10) < today() and not (row.answers > 0) and not (row.status in ['Closed', 'Rejected'])"
+              "expression": "row['response-required'] == true and left(row['response-due-date'], 10) < today() and not (row.answers > 0 or row.status in ['Closed', 'Rejected'])"
             },
             { "name": "rowTone", "expression": "if(row.trashed > 0, 'strikethrough', if(row.lateReferrals > 0 or row.responseOverdue, 'danger', null))" },
             {
@@ -3262,25 +3262,25 @@
                   "letterId": "if(row.mode == 'edit', row.sId, null)",
                   "letterNumber": "if(row.mode == 'edit', row.sNumber, '')",
                   "status": "if(row.mode == 'edit', row.sStatus, '')",
-                  "parentLetterId": "if(row.mode == 'edit', row.sParent, if(row.mode == 'referral', row.sId, if(row.mode == 'reply', row.sId, null)))",
-                  "isReferral": "if(row.mode == 'edit', if(row.sReferral == true, 'true', 'false'), if(row.mode == 'referral', 'true', if(row.mode == 'reply', 'false', 'false')))",
-                  "category": "if(row.mode == 'edit', row.sCategory, if(row.mode == 'referral', 'Instruction', if(row.mode == 'reply', if(row.sCategory in choices['correspondence.letter.category'], row.sCategory, ''), '')))",
+                  "parentLetterId": "pick(row.mode, 'edit', row.sParent, 'referral', row.sId, 'reply', row.sId, null)",
+                  "isReferral": "if(row.mode == 'referral' or row.mode == 'edit' and row.sReferral == true, 'true', 'false')",
+                  "category": "pick(row.mode, 'edit', row.sCategory, 'referral', 'Instruction', 'reply', if(row.sCategory in choices['correspondence.letter.category'], row.sCategory, ''), '')",
                   "subject": "if(row.template, if(isEmpty(row.mode), let.subjectOfSender, let.subjectOfAnswer), pick(row.mode, 'edit', row.sSubject, 'referral', row.sSubject, 'reply', let.answerSubject, ''))",
                   "body": "if(row.template, if(isEmpty(row.mode), let.bodyOfSender, let.bodyOfAnswer), pick(row.mode, 'edit', row.sBody, 'referral', let.quote, ''))",
                   "priority": "if(row.template, row.tPriority, if(row.sPriority in choices['correspondence.letter.priority'], row.sPriority, 'Normal'))",
                   "confidentialityLevel": "if(row.template, row.tConfidentiality, if(row.sConfidentiality in choices['correspondence.letter.confidentiality'], row.sConfidentiality, 'Internal'))",
                   "letterDate": "if(row.mode == 'edit', row.sDate, today())",
-                  "referenceNumber": "if(row.mode == 'edit', row.sReference, if(row.mode == 'referral', row.sNumber, if(row.mode == 'reply', row.sNumber, '')))",
+                  "referenceNumber": "pick(row.mode, 'edit', row.sReference, 'referral', row.sNumber, 'reply', row.sNumber, '')",
                   "senderDepartmentId": "if(row.mode == 'edit', row.sSenderDepartment, row.myDepartment)",
                   "toEmployeeIds": "pick(row.mode, 'edit', row.sTo, 'reply', if(row.letterType != 'Internal', '', let.answerTo), '')",
                   "ccEmployeeIds": "if(row.mode == 'edit', row.sCc, '')",
-                  "externalReceiver": "if(row.letterType != 'Outgoing', '', if(row.mode == 'edit', row.sReceiver, if(row.mode == 'referral', '', if(row.mode == 'reply', if(row.sType == 'Incoming', row.sSender, row.sReceiver), ''))))",
+                  "externalReceiver": "if(row.letterType != 'Outgoing', '', pick(row.mode, 'edit', row.sReceiver, 'reply', if(row.sType == 'Incoming', row.sSender, row.sReceiver), ''))",
                   "correspondentPartyId": "if(row.letterType == 'Outgoing', row.sParty, null)",
                   "responseRequired": "if(row.mode == 'edit' and row.sResponse == true, 'true', 'false')",
                   "responseDueDate": "if(row.mode == 'edit', row.sDue, null)",
-                  "approvalRequired": "if(row.mode == 'edit', if(row.sApproval == true, 'true', 'false'), if(row.letterType == 'Outgoing', 'true', 'false'))",
+                  "approvalRequired": "if(if(row.mode == 'edit', row.sApproval == true, row.letterType == 'Outgoing'), 'true', 'false')",
                   "approverUserIds": "if(row.mode == 'edit', row.sApprovers, '')",
-                  "parentReference": "if(row.mode == 'edit', row.sParentReference, if(row.mode == 'referral', row.sNumber + ' - ' + row.sSubject, if(row.mode == 'reply', row.sNumber + ' - ' + row.sSubject, '')))",
+                  "parentReference": "if(row.mode == 'edit', row.sParentReference, if(row.mode in ['referral', 'reply'], row.sNumber + ' - ' + row.sSubject, ''))",
                   "parentThread": "coalesce(row.threadE, row.threadR, row.threadY, '')"
                 }
               }
@@ -3683,16 +3683,16 @@
                     "approved-first": "values.letterType == 'Outgoing' or values.isReferral != 'true' and values.approvalRequired == 'true'"
                   },
                   "letterType": "if(values.letterType == 'Outgoing', 'Outgoing', 'Internal')",
-                  "isReferral": "if(let.referral, 'true', 'false')",
+                  "isReferral": "let.referral",
                   "category": "if(let.referral, 'Instruction', values.category)",
                   "subject": "if(let.referral, values.parentSubject, trim(coalesce(values.subject, '')))",
                   "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
                   "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
                   "letterDate": "if(isEmpty(values.letterDate), today(), values.letterDate)",
                   "referenceNumber": "trim(coalesce(values.referenceNumber, ''))",
-                  "responseRequired": "if(values.responseRequired == 'true', 'true', 'false')",
+                  "responseRequired": "values.responseRequired == 'true'",
                   "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
-                  "approvalRequired": "if(let.approved-first, 'true', 'false')",
+                  "approvalRequired": "let.approved-first",
                   "approverUserIds": "if(let.approved-first, values.approverIds, '')",
                   "receiver": "if(values.letterType == 'Outgoing', trim(coalesce(values.externalReceiver, '')), left(values.toNames, 200))",
                   "receiverEmployeeId": "if(values.letterType == 'Outgoing', '', values.toFirst)",
@@ -4368,7 +4368,7 @@
                 "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
                 "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
                 "receiptChannel": "if(isEmpty(values.receiptChannel), 'OfficialLetter', values.receiptChannel)",
-                "responseRequired": "if(values.responseRequired == 'true', 'true', 'false')",
+                "responseRequired": "values.responseRequired == 'true'",
                 "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
                 "referredBy": "coalesce(user.employeeName, 'DCC')",
                 "document": "if(isEmpty(values.linkDocumentIds), before(coalesce(values.linkVdrItemIds, '') + ',', ','), before(values.linkDocumentIds + ',', ','))",

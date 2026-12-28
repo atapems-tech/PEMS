@@ -280,7 +280,7 @@
         },
         { "when": "true", "missing": true, "lookups": { "spaceGone": "work-space" }, "field": "work-space", "message": { "fa": "یافت نشد.", "en": "Not found." } },
         {
-          "when": "values.type != null and (row.type == null or values.type != row.type) and (lookups.typeRow['work-space'] != values['work-space'] or not lookups.typeRow['is-active'])",
+          "when": "values.type != null and values.type != row.type and (lookups.typeRow['work-space'] != values['work-space'] or not lookups.typeRow['is-active'])",
           "field": "type",
           "lookups": { "typeRow": "type" },
           "message": { "fa": "نوع وظیفه نامعتبر است.", "en": "Invalid work item type." }
@@ -292,7 +292,7 @@
           "message": { "fa": "زیروظیفه به وظیفه‌ی والد نیاز دارد.", "en": "A subtask needs a parent task." }
         },
         {
-          "when": "values.parent != null and (row.parent == null or values.parent != row.parent) and (lookups.parentRow['work-space'] != values['work-space'] or not lookups.parentRow['is-active'])",
+          "when": "values.parent != null and values.parent != row.parent and (lookups.parentRow['work-space'] != values['work-space'] or not lookups.parentRow['is-active'])",
           "field": "parent",
           "lookups": { "parentRow": "parent" },
           "message": { "fa": "وظیفه‌ی والد نامعتبر است.", "en": "Invalid parent task." }
@@ -308,7 +308,7 @@
           "message": { "fa": "اولویت نامعتبر است.", "en": "Invalid priority." }
         },
         {
-          "when": "values.sprint != null and (row.sprint == null or values.sprint != row.sprint) and (lookups.sprintRow['work-space'] != values['work-space'] or lookups.sprintRow.status == 'closed')",
+          "when": "values.sprint != null and values.sprint != row.sprint and (lookups.sprintRow['work-space'] != values['work-space'] or lookups.sprintRow.status == 'closed')",
           "field": "sprint",
           "lookups": { "sprintRow": "sprint" },
           "message": { "fa": "اسپرینت نامعتبر است.", "en": "Invalid sprint." }

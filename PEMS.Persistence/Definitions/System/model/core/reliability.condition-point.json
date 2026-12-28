@@ -369,7 +369,7 @@
               "as": "c",
               "handler": "values.compute",
               "compute": {
-                "alarm": "if((not isEmpty(values.low) and number(values.value) < number(values.low)) or (not isEmpty(values.high) and number(values.value) > number(values.high)), 'true', 'false')",
+                "alarm": "number(values.value) < number(values.low) or number(values.value) > number(values.high)",
                 "source": "if(isEmpty(values.source), 'Manual', values.source)",
                 "status": "if(isEmpty(values.status), 'NotEvaluated', values.status)"
               },
