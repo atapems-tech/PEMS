@@ -2,17 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-public class FailureMode : BaseEntity
+public class FailureMode : MasterListEntity
 {
     public int FailureModeId { get; set; }
-
-    public string Code { get; set; } = string.Empty;
-
-    public string Name { get; set; } = string.Empty;
-
-    public string? NameFa { get; set; }
-
-    public string? Description { get; set; }
 
     public int? EquipmentClassId { get; set; }
     public EquipmentClass? EquipmentClass { get; set; }
@@ -23,107 +15,35 @@ public class FailureMode : BaseEntity
     public int? FailureConsequenceId { get; set; }
     public FailureConsequence? FailureConsequence { get; set; }
 
-    public bool IsSystemDefault { get; set; }
-
-    public bool IsActive { get; set; } = true;
-
-    public int DisplayOrder { get; set; }
-
-    public DateTime CreatedDate { get; set; } = Clock.Now;
-
     public ICollection<FailureModeCause> Causes { get; set; } = new List<FailureModeCause>();
 }
 
-public class FailureCause : BaseEntity
+public class FailureCause : MasterListEntity
 {
     public int FailureCauseId { get; set; }
-
-    public string Code { get; set; } = string.Empty;
-
-    public string Name { get; set; } = string.Empty;
-
-    public string? NameFa { get; set; }
-
-    public string? Description { get; set; }
-
-    public bool IsSystemDefault { get; set; }
-
-    public bool IsActive { get; set; } = true;
-
-    public int DisplayOrder { get; set; }
-
-    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<FailureModeCause> Modes { get; set; } = new List<FailureModeCause>();
     public ICollection<FailureCauseMechanism> Mechanisms { get; set; } = new List<FailureCauseMechanism>();
 }
 
-public class FailureMechanism : BaseEntity
+public class FailureMechanism : MasterListEntity
 {
     public int FailureMechanismId { get; set; }
-
-    public string Code { get; set; } = string.Empty;
-
-    public string Name { get; set; } = string.Empty;
-
-    public string? NameFa { get; set; }
-
-    public string? Description { get; set; }
-
-    public bool IsSystemDefault { get; set; }
-
-    public bool IsActive { get; set; } = true;
-
-    public int DisplayOrder { get; set; }
-
-    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<FailureCauseMechanism> Causes { get; set; } = new List<FailureCauseMechanism>();
 }
 
-public class FailureEffect : BaseEntity
+public class FailureEffect : MasterListEntity
 {
     public int FailureEffectId { get; set; }
-
-    public string Code { get; set; } = string.Empty;
-
-    public string Name { get; set; } = string.Empty;
-
-    public string? NameFa { get; set; }
-
-    public string? Description { get; set; }
-
-    public bool IsSystemDefault { get; set; }
-
-    public bool IsActive { get; set; } = true;
-
-    public int DisplayOrder { get; set; }
-
-    public DateTime CreatedDate { get; set; } = Clock.Now;
 }
 
-public class FailureConsequence : BaseEntity
+public class FailureConsequence : MasterListEntity
 {
     public int FailureConsequenceId { get; set; }
 
-    public string Code { get; set; } = string.Empty;
-
-    public string Name { get; set; } = string.Empty;
-
-    public string? NameFa { get; set; }
-
-    public string? Description { get; set; }
-
     // SAFETY, ENVIRONMENT, PRODUCTION, QUALITY, COST, NONE
     public string Category { get; set; } = string.Empty;
-
-    public bool IsSystemDefault { get; set; }
-
-    public bool IsActive { get; set; } = true;
-
-    public int DisplayOrder { get; set; }
-
-    public DateTime CreatedDate { get; set; } = Clock.Now;
 }
 
 public class FailureModeCause

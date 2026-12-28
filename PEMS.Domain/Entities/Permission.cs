@@ -8,7 +8,8 @@ public class Permission
 
     private static readonly HashSet<string> Destructive = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Delete", "Cancel", "Reject", "Approve", "Issue", "Close", "Freeze", "Unfreeze", "Hold", "ReleaseHold", "Revoke", "Isolate", "Deisolate", "Suspend", "Resume",
+        "Delete", "Cancel", "Reject", "Approve", "Issue", "Close", "Freeze", "Unfreeze", "Hold", "ReleaseHold",
+        "Revoke", "Isolate", "Deisolate", "Suspend", "Resume",
     };
 
     /// <summary>The right <c>Resource.Action</c>, when a role gets it before anything declared it.</summary>

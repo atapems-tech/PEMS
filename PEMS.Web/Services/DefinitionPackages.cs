@@ -45,7 +45,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
             if (!rows.TryAdd(served.Row.Id, v.Version))
             {
                 if (rows[served.Row.Id] == v.Version) continue;
-                return new(items, new($"{v.Reference} is asked in two versions; a package holds one.", $"از {v.Reference} دو نسخه خواسته شده؛ بسته یکی را دارد."));
+                return new(items, new($"{v.Reference} is asked in two versions; a package holds one.",
+                    $"از {v.Reference} دو نسخه خواسته شده؛ بسته یکی را دارد."));
             }
             var exported = await definitions.ExportAsync(served.Row.Id, v.Version, ct);
             if (!exported.Success || exported.Value!.Items.Count == 0)
