@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
@@ -9,12 +8,9 @@ namespace PEMS.Persistence.Services;
 public sealed partial class DefinitionService
 {
     /// <summary>
-    /// A container an earlier version of the product shipped and this one does not
-    /// (the shared screens of the module core, whose members the module containers took over) is archived: Retired, no longer published,
-    /// nothing deleted. Only a row that is the product's and untouched (Origin System, not customized, published as it was shipped, no open draft) and that
-    /// the product moved: another published container serves a definition it holds. What it still served alone the product gave up; a definition of the
-    /// customer that uses such a part keeps it published, and so does holding nothing that moved. A row that does not pass is named in
-    /// <paramref name="kept"/>. Idempotent.
+    /// A container an earlier version of the product shipped and this one does not is archived: Retired, no longer published, nothing deleted. Only a row
+    /// that is the product's and untouched (Origin System, not customized, published as it was shipped, no open draft); a definition of the customer that uses
+    /// a part no other container serves keeps it published. A row that does not pass is named in <paramref name="kept"/>. Idempotent.
     /// </summary>
     public async Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null)
     {
@@ -32,20 +28,14 @@ public sealed partial class DefinitionService
             .Select(r => (r.ToKind, r.ToKey)).ToHashSet();
         var needed = index.All.Where(h => used.Contains((h.Definition.Kind, h.Definition.Key)))
             .Select(h => (h.ContainerKind, h.ContainerAppKey, h.ContainerKey)).ToHashSet();
-        rows.RemoveAll(d => !index.IsContainer(d.Kind, d.Key, d.AppKey));
-        var ids = rows.Where(d => d.Untouched && !needed.Contains((d.Kind, d.AppKey, d.Key))).Select(d => d.DefinitionId).ToList();
-        var gone = new HashSet<string>(StringComparer.Ordinal);
-        var archived = await ArchiveRowsAsync(ids, (def, version) => !def.IsCustomized && def.Origin == DefinitionOrigin.System
-            && JsonNode.Parse(version.PayloadJson) is JsonObject payload
-            && DefinitionSections.Expand(def.Kind, def.Key, payload, index.Pieces).Definitions.Any(d => index.Find(d.Kind, d.Key, d.AppKey ?? def.AppKey)
-                is { } held && (held.ContainerKind, held.ContainerKey) != (def.Kind, def.Key)) && gone.Add($"{def.Kind} {def.Key}"), ct);
-        foreach (var name in rows.Select(d => $"{d.Kind} {d.Key}").Where(n => !gone.Contains(n))) kept?.Add(name);
-        return archived;
+        var gone = rows.Where(d => d.Untouched && !needed.Contains((d.Kind, d.AppKey, d.Key))).ToList();
+        foreach (var d in rows.Except(gone)) kept?.Add($"{d.Kind} {d.Key}");
+        return await ArchiveRowsAsync(gone.Select(d => d.DefinitionId).ToList(), ct);
     }
 
-    public async Task<bool> UnpublishAsync(int id, CancellationToken ct = default) => await ArchiveRowsAsync([id], (_, _) => true, ct) == 1;
+    public async Task<bool> UnpublishAsync(int id, CancellationToken ct = default) => await ArchiveRowsAsync([id], ct) == 1;
 
-    private async Task<int> ArchiveRowsAsync(IReadOnlyList<int> ids, Func<Definition, DefinitionVersion, bool> may, CancellationToken ct)
+    private async Task<int> ArchiveRowsAsync(IReadOnlyList<int> ids, CancellationToken ct)
     {
         var archived = 0;
         var touched = new HashSet<string>(StringComparer.Ordinal);
@@ -53,7 +43,7 @@ public sealed partial class DefinitionService
         {
             var rows = await _db.Definitions.Include(d => d.PublishedVersion).Where(d => batch.Contains(d.DefinitionId)).ToListAsync(ct);
             var now = _clock.GetUtcNow().UtcDateTime;
-            foreach (var def in rows.Where(d => d.PublishedVersion is { } version && may(d, version)))
+            foreach (var def in rows.Where(d => d.PublishedVersion is not null))
             {
                 Unpublish(def, now);
                 touched.Add(def.Kind);

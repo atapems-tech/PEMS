@@ -447,7 +447,6 @@ public class DefinitionServiceTests
     }
 
     [Theory]
-    [InlineData("alone")]        // no other container serves anything of it
     [InlineData("used")]         // a customer's definition uses items.edit, which no other container holds
     [InlineData("customized")]
     [InlineData("customer")]
@@ -459,7 +458,6 @@ public class DefinitionServiceTests
         Assert.True((await s.ShipAsync([Screen("items.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
         IReadOnlyList<ShippedDefinition> package = why switch
         {
-            "alone" => [Screen("items.a", OneForm("items.other", FormTitled("Other")))],
             "used" => [Screen("items.a", OneForm("items.new", FormTitled("New now")))],
             _ => [Screen("items.a", TwoForms(FormTitled("New now"), FormTitled("Edit now")))],
         };
@@ -486,20 +484,22 @@ public class DefinitionServiceTests
         Assert.NotNull(await reader.GetPublishedAsync("form", "items.edit"));
     }
 
-    [Fact]
-    public async Task SCRUM_1485_a_container_the_product_took_a_part_from_is_archived_with_the_rest_of_it()
+    [Theory]
+    [InlineData("items.new")]
+    [InlineData("items.other")]   // nothing of it moved: the product gave it up
+    public async Task SCRUM_1485_a_container_the_product_no_longer_ships_is_archived_with_the_rest_of_it(string now)
     {
         var w = new DefinitionTestWorld();
         var (s, _, _) = w.NewService();
         Assert.True((await s.ShipAsync([Screen("core.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
-        IReadOnlyList<ShippedDefinition> package = [Screen("items.a", OneForm("items.new", FormTitled("New now")))];
+        IReadOnlyList<ShippedDefinition> package = [Screen("items.a", OneForm(now, FormTitled("New now")))];
         Assert.True((await s.ShipAsync(package, "system")).Ok);
 
         var kept = new List<string>();
         Assert.Equal(1, await w.NewService().Service.ArchiveUnshippedAsync(package, default, kept));
         Assert.Empty(kept);
         var (_, reader, _) = w.NewService();
-        Assert.Contains("New now", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);   // the old one stood in front of it
+        Assert.Contains("New now", (await reader.GetPublishedAsync("form", now))!.PayloadJson);   // the old one stood in front of it
         Assert.Null(await reader.GetPublishedAsync("form", "items.edit"));
     }
 

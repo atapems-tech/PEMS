@@ -42,10 +42,10 @@ public static class SystemDefinitionSeeder
             log?.LogWarning("Customized definition not carried, the product's is served: {Member} The customized version stays in the history.", member);
         var kept = new List<string>();
         var archived = await shipper.ArchiveUnshippedAsync(package, ct, kept);
-        if (archived > 0) log?.LogInformation("Definitions no longer shipped archived, their parts moved to others: {Count}.", archived);
+        if (archived > 0) log?.LogInformation("Definitions no longer shipped archived: {Count}.", archived);
         foreach (var key in kept)
             log?.LogInformation(
-                "Definition no longer shipped, kept published (customized, an open draft, still used, or nothing of it moved): {Definition}.", key);
+                "Definition no longer shipped, kept published (customized, an open draft or still used): {Definition}.", key);
         services.GetService<ModuleSwitch>()?.Changed();   // the module definitions may have changed; the appliers that follow read the switch again
         // What a stored row holds that nothing reads is told once per install, never a refusal to run
         if (log is not null && db is not null)
