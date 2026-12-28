@@ -155,7 +155,25 @@
       },
       "row-version": { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
       "task-ids": { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-      "changed-by-someone-else": { "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.", "en": "Someone else changed this task. Reload and try again." }
+      "changed-by-someone-else": { "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.", "en": "Someone else changed this task. Reload and try again." },
+      "change-of-status": {
+        "title": { "en": "Change the status", "fa": "تغییر وضعیت" },
+        "submitLabel": { "en": "Change the status", "fa": "تغییر وضعیت" },
+        "actionKey": "tm-transition",
+        "fields": [
+          { "use": "tasks.task-id" },
+          { "use": "row-version" },
+          {
+            "name": "{chosen}",
+            "label": { "en": "Move to", "fa": "انتقال به" },
+            "kind": "select",
+            "required": true,
+            "optionsSource": { "kind": "provider", "provider": "transition-options", "permission": "Task.View", "parameters": { "recordType": "tasks.item" } },
+            "optionsArgs": { "id": "id" }
+          },
+          { "name": "note", "label": { "en": "Completion note (optional)", "fa": "یادداشت پایان (اختیاری)" }, "maxLength": 2000, "span": 2 }
+        ]
+      }
     },
     "menu": {
       "in": "sec.projctrl",
@@ -952,55 +970,15 @@
         ]
       },
       "tm-transition-item": {
-        "title": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "submitLabel": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "actionKey": "tm-transition",
-        "save": {
-          "title": { "en": "Change the status of a task", "fa": "تغییر وضعیت وظیفه" },
-          "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true,
-          "steps": [
-            {
-              "handler": "workflow.transition",
-              "version": "rowVersion",
-              "stale": { "use": "changed-by-someone-else" },
-              "values": { "to": "field:statusId", "transition": "field:legacyStatus", "comment": "field:note" }
-            }
-          ]
-        },
-        "fields": [
-          { "use": "tasks.task-id" },
-          { "use": "row-version" },
-          {
-            "name": "statusId",
-            "label": { "en": "Move to", "fa": "انتقال به" },
-            "kind": "select",
-            "required": true,
-            "optionsSource": { "kind": "provider", "provider": "transition-options", "permission": "Task.View", "parameters": { "recordType": "tasks.item" } },
-            "optionsArgs": { "id": "id" }
-          },
-          { "name": "note", "label": { "en": "Completion note (optional)", "fa": "یادداشت پایان (اختیاری)" }, "maxLength": 2000, "span": 2 }
-        ]
+        "use": "change-of-status",
+        "with": { "chosen": "statusId" },
+        "step": { "take": "field:legacyStatus", "values": { "to": "field:statusId" }, "comment": "note", "version": "rowVersion", "stale": { "use": "changed-by-someone-else" } },
+        "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
+        "redirect": "/p/task-details?id={id}",
+        "save": { "title": { "en": "Change the status of a task", "fa": "تغییر وضعیت وظیفه" }, "redirectBack": true },
+        "columns": 2
       },
-      "tm-transition-legacy": {
-        "title": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "submitLabel": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "actionKey": "tm-transition",
-        "fields": [
-          { "use": "tasks.task-id" },
-          { "use": "row-version" },
-          {
-            "name": "legacyStatus",
-            "label": { "en": "Move to", "fa": "انتقال به" },
-            "kind": "select",
-            "required": true,
-            "optionsSource": { "kind": "provider", "provider": "transition-options", "permission": "Task.View", "parameters": { "recordType": "tasks.item" } },
-            "optionsArgs": { "id": "id" }
-          },
-          { "name": "note", "label": { "en": "Completion note (optional)", "fa": "یادداشت پایان (اختیاری)" }, "maxLength": 2000, "span": 2 }
-        ]
-      },
+      "tm-transition-legacy": { "use": "change-of-status", "with": { "chosen": "legacyStatus" } },
       "tm-all-bulk-archive": {
         "title": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
