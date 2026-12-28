@@ -43,7 +43,7 @@
           { "key": "hasDraft", "width": 90, "header": { "en": "Draft", "fa": "پیش‌نویس" }, "type": "bool" },
           { "key": "isCustomized", "header": { "en": "Customised", "fa": "سفارشی" }, "type": "bool" }
         ],
-        "args": { "url": "/d/definitions-grid", "idField": "ref", "newUrl": "/f/definition-create", "newLabel": { "en": "New definition", "fa": "تعریف جدید" } },
+        "args": { "url": "/d/definitions-grid?f.kind=opt:{{params.kind|url}}", "idField": "ref", "newUrl": "/f/definition-create", "newLabel": { "en": "New definition", "fa": "تعریف جدید" } },
         "parts": {
           "toolbar": [
             {
@@ -92,9 +92,14 @@
         "fields": [
           {
             "name": "kind",
+            "kind": "select",
             "required": true,
-            "maxLength": 60,
-            "placeholder": { "en": "page, form, action, data-source, component, route, layout, menu", "fa": "page, form, action, ..." }
+            "options": [
+              { "value": "model", "label": { "en": "Model", "fa": "مدل" } },
+              { "value": "module", "label": { "en": "Module", "fa": "ماژول" } },
+              { "value": "flow", "label": { "en": "Workflow", "fa": "گردش کار" } },
+              { "value": "screen", "label": { "en": "Screen", "fa": "صفحه" } }
+            ]
           },
           {
             "name": "key",
@@ -113,7 +118,7 @@
             "required": true,
             "maxLength": 1000000,
             "span": 2,
-            "helpText": { "en": "The JSON payload of the definition, checked by the kind when you save.", "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود." }
+            "helpText": { "en": "The sections of the definition as JSON, checked when you save.", "fa": "بخش‌های تعریف به شکل JSON؛ هنگام ذخیره بررسی می‌شوند." }
           },
           { "name": "changeSummary", "label": { "en": "What this version is", "fa": "این نسخه چیست" }, "maxLength": 500, "span": 2 }
         ]

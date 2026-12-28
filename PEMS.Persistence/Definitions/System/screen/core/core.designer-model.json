@@ -376,7 +376,7 @@
               "id": "access-of",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Access of another model", "fa": "دسترسی مدلی دیگر" }, "icon": "bi-link-45deg", "href": "/p/designer" },
+              "inputs": { "label": { "en": "Access of another model", "fa": "دسترسی مدلی دیگر" }, "icon": "bi-link-45deg", "href": "/p/designer-model" },
               "visible": "params.part == 'access'",
               "bindings": {
                 "each": {

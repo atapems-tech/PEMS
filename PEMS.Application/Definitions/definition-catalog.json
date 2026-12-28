@@ -2912,7 +2912,6 @@
     } },
     "source:flow-options": { "type": "object", "description": { "en": "The parameters of the data provider flow-options.", "fa": "پارامترهای فراهم‌کننده داده flow-options." }, "properties": {} },
     "source:grid-views": { "type": "object", "description": { "en": "The parameters of the data provider grid-views.", "fa": "پارامترهای فراهم‌کننده داده grid-views." }, "properties": {} },
-    "source:menu-tree": { "type": "object", "description": { "en": "The parameters of the data provider menu-tree.", "fa": "پارامترهای فراهم‌کننده داده menu-tree." }, "properties": {} },
     "source:migrator-history": { "type": "object", "description": { "en": "The parameters of the data provider migrator-history.", "fa": "پارامترهای فراهم‌کننده داده migrator-history." }, "properties": {} },
     "source:operation": { "type": "object", "description": { "en": "The parameters of the data provider operation.", "fa": "پارامترهای فراهم‌کننده داده operation." }, "properties": {
       "model": { "type": "string", "description": { "en": "The model (module.slug) this part reads or writes.", "fa": "مدلی (module.slug) که این بخش می‌خواند یا می‌نویسد." } },

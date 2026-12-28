@@ -86,18 +86,6 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             : ("", "", "", T("این ردیف از فهرست‌های طراح نیست.", "The row is not one of a designer list."));
     }
 
-    public Task<(bool Success, string? Error)> AddFormFieldAsync(string reference, string name, string kind, string titleEn, string titleFa,
-        string required, string actor)
-    {
-        var field = new JsonObject
-        {
-            ["name"] = name.Trim(), ["kind"] = string.IsNullOrWhiteSpace(kind) ? "text" : kind.Trim(),
-            ["label"] = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() }
-        };
-        if (bool.TryParse(required, out var r) && r) field["required"] = true;
-        return AddItemAsync(reference, "/fields", field.ToJsonString(), actor);
-    }
-
     public Task<(bool Success, string? Error)> AddPageInstanceAsync(string reference, string region, string id, string component,
         string? optionsJson, string actor)
     {
@@ -108,18 +96,6 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         instance["options"] = parsed;
         PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // a rendered component is name + settings + inputs
         return AddItemAsync(reference, "/regions/" + Escape(region.Trim()), instance.ToJsonString(), actor);
-    }
-
-    public Task<(bool Success, string? Error)> AddMenuItemAsync(string reference, string itemKey, string? parent, string titleEn, string titleFa,
-        string page, int order, string actor)
-    {
-        var item = new JsonObject
-        {
-            ["key"] = itemKey.Trim(), ["kind"] = "link", ["order"] = order, ["page"] = page.Trim(),
-            ["title"] = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() }
-        };
-        if (!string.IsNullOrWhiteSpace(parent)) item["parent"] = parent.Trim();
-        return AddItemAsync(reference, "/items", item.ToJsonString(), actor);
     }
 
     public async Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson,
@@ -140,36 +116,6 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         return await workbench.CreateAsync("action", key.Trim(), appKey, $"{model} {action}", $"{model} {action}", payload.ToJsonString(),
             "Designer: action", actor);
     }
-
-    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-
-    public Task<(bool Success, string? Error)> MoveMenuItemAsync(string reference, string itemKey, string? parent, int order, string actor)
-        => EditAsync(reference, actor, "Designer: move menu item " + itemKey, root =>
-        {
-            if (root["items"] is not JsonArray items) return T("منو هیچ موردی ندارد.", "The menu has no items.");
-            var item = items.OfType<JsonObject>().FirstOrDefault(i => string.Equals((string?)i["key"], itemKey?.Trim(), StringComparison.Ordinal));
-            if (item is null) return T($"منو مورد «{itemKey}» را ندارد.", $"The menu has no item '{itemKey}'.");
-            var newParent = Clean(parent);
-            if (newParent is not null)
-            {
-                if (string.Equals(newParent, itemKey.Trim(), StringComparison.Ordinal))
-                    return T("یک مورد نمی‌تواند بالاسر خودش باشد.", "An item cannot be its own parent.");
-                var target = items.OfType<JsonObject>().FirstOrDefault(i => string.Equals((string?)i["key"], newParent, StringComparison.Ordinal));
-                if (target is null) return T($"منو مورد «{newParent}» را ندارد تا زیر آن برود.", $"The menu has no item '{newParent}' to move under.");
-                // the new parent may not be a descendant of the item (a loop)
-                for (var cursor = target; cursor is not null;)
-                {
-                    var up = (string?)cursor["parent"];
-                    if (string.Equals(up, itemKey.Trim(), StringComparison.Ordinal))
-                        return T("یک مورد نمی‌تواند زیر زیرمجموعه‌ی خودش برود.", "An item cannot be moved under its own descendant.");
-                    cursor = up is null ? null : items.OfType<JsonObject>().FirstOrDefault(i => string.Equals((string?)i["key"], up, StringComparison.Ordinal));
-                }
-                item["parent"] = newParent;
-            }
-            else item.Remove("parent");
-            item["order"] = order;
-            return null;
-        });
 
     private static (JsonArray? List, JsonObject? Instance) FindInstance(JsonNode root, string instanceId)
     {

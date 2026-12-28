@@ -151,7 +151,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<DefinitionResource>(StatusCodes.Status201Created)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("Create a definition as a draft")]
-    [EndpointDescription("Creates the envelope and a draft version 1. The kind must be registered; the payload may be incomplete until validation.")]
+    [EndpointDescription("Creates the envelope and a draft version 1. The kind is model, module, flow or screen; the payload may be incomplete until validation.")]
     public async Task<IActionResult> Create([FromBody] DefinitionCreateInput input, CancellationToken ct)
     {
         var missing = Missing(("title", input.Title), ("payload", input.Payload));
