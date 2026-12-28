@@ -404,7 +404,7 @@
         },
         "discipline": {
           "permission": "WorkOrder.Plan",
-          "where": { "stage": ["planning", "preparation"] },
+          "where": { "stage": { "in": ["planning", "preparation"] } },
           "message": {
             "en": "The responsible discipline is set during planning and preparation, with the permission WorkOrder.Plan.",
             "fa": "دیسیپلین مسئول در مرحله‌ی برنامه‌ریزی و آماده‌سازی و با مجوز WorkOrder.Plan تعیین می‌شود."
@@ -418,7 +418,7 @@
         },
         "assignment": {
           "permission": "WorkOrder.Assign",
-          "where": { "stage": ["preparation"] },
+          "where": { "stage": "preparation" },
           "message": {
             "en": "The executor and the schedule are set during preparation, with the permission WorkOrder.Assign.",
             "fa": "مجری و زمان‌بندی در مرحله‌ی آماده‌سازی و با مجوز WorkOrder.Assign تعیین می‌شوند."
@@ -432,14 +432,14 @@
         },
         "checklist": {
           "permission": "WorkOrder.Edit",
-          "where": { "stage": ["execution"] },
+          "where": { "stage": "execution" },
           "message": {
             "en": "The tasks are checked off during the execution, with the permission WorkOrder.Edit.",
             "fa": "وظایف در مرحله‌ی اجرا و با مجوز WorkOrder.Edit علامت می‌خورند."
           },
           "refused": { "use": "denied" }
         },
-        "correction": { "permission": "WorkOrder.CorrectActuals", "where": { "stage": ["completion", "verification"] } },
+        "correction": { "permission": "WorkOrder.CorrectActuals", "where": { "stage": { "in": ["completion", "verification"] } } },
         "actuals": {
           "permission": "WorkOrder.Edit",
           "anyOf": ["checklist", "correction"],
@@ -454,7 +454,7 @@
         },
         "reopening": {
           "permission": "WorkOrder.Reopen",
-          "where": { "stage": ["closed"] },
+          "where": { "stage": "closed" },
           "message": {
             "en": "Only a closed work order can be reopened, with the permission WorkOrder.Reopen.",
             "fa": "فقط دستور کار بسته‌شده و با مجوز WorkOrder.Reopen بازگشایی می‌شود."
