@@ -210,7 +210,8 @@
               "success": { "$ref": "#/definitions/texts", "description": { "en": "The message after staging.", "fa": "پیام پس از مرحله‌بندی." } },
               "review": { "type": "string", "description": { "en": "Where stage and commit go; default the staged import review of the key.", "fa": "مقصد پس از stage و commit؛ پیش‌فرض صفحه بازبینی ایمپورت مرحله‌ای همین کلید." } },
               "back": { "type": "string", "description": { "en": "Where discard and reject go; default /p/{key}.", "fa": "مقصد پس از discard و reject؛ پیش‌فرض ‎/p/{key}." } },
-              "templateName": { "type": "string", "description": { "en": "The file name of the template without its extension; default {key}-template.", "fa": "نام فایل قالب بدون پسوند؛ پیش‌فرض ‎{key}-template." } }
+              "templateName": { "type": "string", "description": { "en": "The file name of the template without its extension; default {key}-template.", "fa": "نام فایل قالب بدون پسوند؛ پیش‌فرض ‎{key}-template." } },
+              "batches": { "type": "string", "description": { "en": "The mark its batches carry (profile-key); default {key}-stage. Written only for an import whose stored batches have another one.", "fa": "نشانی که دسته‌هایش دارند (profile-key)؛ پیش‌فرض ‎{key}-stage. فقط برای ورودی نوشته می‌شود که دسته‌های ذخیره‌شده‌اش نشان دیگری دارند." } }
             }
           }
         },
@@ -2977,7 +2978,7 @@
       "label": {"type": "string", "description": {"en": "The name of the tier in an explanation (its name when left out).", "fa": "نام گروه در توضیح (اگر نباشد، همان name)."}},
       "do": {"type": "string", "enum": ["fill", "suggest"], "description": {"en": "fill writes the record; suggest only makes a suggestion a person decides on.", "fa": "fill رکورد را پر می‌کند؛ suggest فقط پیشنهادی می‌سازد که یک نفر درباره‌اش تصمیم می‌گیرد."}},
       "match": {"type": "object", "description": {"en": "The compared fields: field to equals or starts.", "fa": "فیلدهای مقایسه‌شده: فیلد به equals یا starts."}},
-      "rules": {"type": ["array", "object"], "items": {"$ref": "#/inputs/action:record.apply-rules.rule"}, "description": {"en": "The rules of the tier, or the model whose active rows are the rules: { model, where, when, result, reason, sort }.", "fa": "قاعده‌های گروه، یا مدلی که ردیف‌های فعالش همان قاعده‌ها هستند: { model، where، when، result، reason، sort }."}}
+      "rules": {"$ref": "#/inputs/action:record.apply-rules.rows", "description": {"en": "The model whose active rows are the rules of the tier.", "fa": "مدلی که ردیف‌های فعالش قاعده‌های این گروه هستند."}}
     } },
     "action:record.apply-rules.rows": { "type": "object", "description": {"en": "The model whose active rows are the rules of a tier.", "fa": "مدلی که ردیف‌های فعالش قاعده‌های یک گروه هستند."}, "properties": {
       "model": {"type": "string", "description": {"en": "The model of the rules.", "fa": "مدل قاعده‌ها."}},
@@ -2986,11 +2987,6 @@
       "result": {"type": "string", "description": {"en": "The field with the code the rule gives.", "fa": "فیلدی که کد حاصل قاعده در آن است."}},
       "reason": {"type": ["string", "object"], "description": {"en": "The field with the reason shown to the user, or { en, fa }: a field for each language.", "fa": "فیلدی که دلیل نشان‌داده‌شده به کاربر در آن است، یا { en, fa }: یک فیلد برای هر زبان."}},
       "sort": {"type": "string", "description": {"en": "The field that orders the rules; the first one that fits decides.", "fa": "فیلدی که قاعده‌ها را مرتب می‌کند؛ نخستین قاعده‌ی جور تصمیم می‌گیرد."}}
-    } },
-    "action:record.apply-rules.rule": { "type": "object", "description": {"en": "One rule: texts to a code.", "fa": "یک قاعده: متن‌ها به یک کد."}, "properties": {
-      "when": {"type": "array", "description": {"en": "One text for each compared field, in their order.", "fa": "یک متن برای هر فیلد مقایسه‌شده، به ترتیب آن‌ها."}},
-      "result": {"type": "string", "description": {"en": "The code the rule gives.", "fa": "کدی که قاعده می‌دهد."}},
-      "reason": {"type": "string", "description": {"en": "Why, as shown to the user.", "fa": "دلیل، همان‌گونه که به کاربر نشان داده می‌شود."}}
     } },
     "action:record.apply-rules.suggest": { "type": "object", "description": {"en": "The suggestion a likely match makes.", "fa": "پیشنهادی که تطابق محتمل می‌سازد."}, "properties": {
       "recordType": {"type": "string", "description": {"en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند."}},

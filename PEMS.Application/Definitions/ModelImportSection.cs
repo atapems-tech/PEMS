@@ -14,7 +14,7 @@ public static class ModelImportSection
         ("reject", "record.import.reject"), ("template", "record.import.template"), ("errors", "record.import.errors"),
     ];
 
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "label", "stage", "success", "review", "back", "templateName" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "label", "stage", "success", "review", "back", "templateName", "batches" };
 
     /// <summary>The profile name of an import key (the stage action's key: the profile lives in its parameters).</summary>
     public static string Profile(string importKey) => importKey + "-stage";
@@ -26,7 +26,7 @@ public static class ModelImportSection
         if (payload[Name] is not { } node) yield break;
         if (node is not JsonObject imports)
             { problems.Add(new("/" + Name, "wrong-type", "Def_Err_Type",
-                "import maps an import key to { label, stage, success, review, back, templateName }.")); yield break; }
+                "import maps an import key to { label, stage, success, review, back, templateName, batches }.")); yield break; }
         var head = payload["model"] as JsonObject;
         var record = Word(head?["module"]) is { } module && Word(head?["slug"]) is { } slug ? module + "." + slug : modelKey;
         foreach (var (key, value) in imports)
@@ -35,7 +35,7 @@ public static class ModelImportSection
             if (!System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"))
                 { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An import key is lowercase words joined by '-'.")); continue; }
             if (value is not JsonObject entry)
-                { problems.Add(new(at, "wrong-type", "Def_Err_Type", "An import is { label, stage, success, review, back, templateName }.")); continue; }
+                { problems.Add(new(at, "wrong-type", "Def_Err_Type", "An import is { label, stage, success, review, back, templateName, batches }.")); continue; }
             var bad = false;
             foreach (var extra in entry.Select(p => p.Key).Where(p => !Allowed.Contains(p)))
                 { problems.Add(DefinitionFieldError.Unknown(at + "/" + extra, $"'{extra}' is not a property of an import.")); bad = true; }
@@ -67,7 +67,7 @@ public static class ModelImportSection
         var parameters = new JsonObject();
         if (verb == "stage")
         {
-            parameters["profile"] = Profile(key);
+            parameters["profile"] = Word(entry["batches"]) ?? Profile(key);
             parameters["recordType"] = record;
             foreach (var (name, v) in stage) parameters[name] = v?.DeepClone();
             parameters["redirect"] = review;

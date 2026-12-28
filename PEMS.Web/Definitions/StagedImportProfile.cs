@@ -39,13 +39,12 @@ public static class StagedImportProfile
         return (stage, null);
     }
 
-    /// <summary>The parameters a run uses for a batch: the action's own when the batch's <c>profileKey</c> is the target type's key (an old batch, or one
-    /// staged without a profile).</summary>
+    /// <summary>The parameters a run uses for a batch: those of its stage when the batch carries the stage's key; the action's own when it carries the target
+    /// type's key (an old batch, or one staged without a profile).</summary>
     public static (JsonObject? Parameters, TranslatableText? Refusal) ForBatch(JsonObject own, JsonObject? profile, string? batchProfileKey, string targetKey)
     {
-        if (string.Equals(batchProfileKey, targetKey, StringComparison.Ordinal)) return (own, null);
-        if (Str(own["profile"]) is not { } key || !string.Equals(batchProfileKey, key, StringComparison.Ordinal) || profile is null)
-            return (null, DifferentImport);
+        if (Str(own["profile"]) is not { } key || profile is null || batchProfileKey != (Str(profile["profile"]) ?? key))
+            return batchProfileKey == targetKey ? (own, null) : (null, DifferentImport);
         var merged = (JsonObject)profile.DeepClone();
         foreach (var name in OwnProperties)
             if (own[name] is { } value) merged[name] = value.DeepClone();

@@ -295,7 +295,7 @@
             "sortable": false,
             "filterable": false
           },
-          { "key": "nextDueDate", "width": 120, "type": "date", "header": { "en": "Next Due Date", "fa": "سررسید بعدی" } }
+          { "key": "nextDueDate", "width": 120, "type": "date" }
         ],
         "args": { "id": "strategy-tag-plans", "title": null },
         "rows": {
@@ -621,7 +621,7 @@
           { "field": "trigger-type" },
           { "field": "interval-days", "min": 1, "visible": "values.triggerType in ['Calendar', 'Both']" },
           { "name": "suggestedInterval", "label": { "en": "Suggested interval for the criticality", "fa": "بازه‌ی پیشنهادی بر اساس بحرانیت" }, "readOnly": true },
-          { "field": "next-due-date", "label": { "en": "Next due date", "fa": "سررسید بعدی" }, "kind": "date", "visible": "values.triggerType in ['Calendar', 'Both']" },
+          { "field": "next-due-date", "kind": "date", "visible": "values.triggerType in ['Calendar', 'Both']" },
           {
             "name": "allowPastDueDate",
             "kind": "switch",

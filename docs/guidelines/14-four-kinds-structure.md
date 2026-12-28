@@ -214,7 +214,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
 - **Names that repeat each other are a list** (`ModelFieldLines.cs`, `tools/unify/name_lists.py`). A name in camel case stands for the field of that name: `issueDate` is `issue-date`, `supplierId` the lookup
   `supplier` of the model. `"fields": ["issueDate"]` of a source reads the field under that name (a source without `fields` says it in `"as": ["issueDate"]`), and `"map": ["issueDate", "title"]` of a write fills
-  both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`.
+  both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`. A figure bound to a `record` takes the `value` of the row by itself; `map` is written only for another column.
   `"first": ["failed"]` of `rows.read` is such a list too.
 - **The record of a part** (`"bindings": { "record": { "source": "/d/order" } }`) is the row with the `id` of the page; `idField` and `id` say another one.
 - **Short words of a flow and a view**: a view is its key (`"views": ["orders"]`), and `"stages": ["planned"]` in the `legacy` of a flow lists the stages that kept their name (`LegacyShapes.cs`).

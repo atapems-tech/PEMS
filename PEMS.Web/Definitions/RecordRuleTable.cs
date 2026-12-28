@@ -17,12 +17,11 @@ public sealed record RuleTableRule(IReadOnlyList<string> When, string Result, st
     public string? ReasonIn(bool persian) => persian && !string.IsNullOrEmpty(ReasonFa) ? ReasonFa : Reason;
 }
 
-/// <summary>One tier of a rule table.</summary>
-public sealed record RuleTableTier(string Name, string Label, bool Fill, IReadOnlyList<(string Field, bool Starts)> Match, IReadOnlyList<RuleTableRule> Rules)
+/// <summary>One tier of a rule table: <paramref name="From"/> names the model whose rows are its rules
+/// (<c>"rules": { model, where, when, result, reason, sort }</c>).</summary>
+public sealed record RuleTableTier(string Name, string Label, bool Fill, IReadOnlyList<(string Field, bool Starts)> Match, JsonObject? From)
 {
-    /// <summary>The model whose rows are the rules (<c>"rules": { model, where, when, result, reason, sort }</c>); null when they stand in the
-    /// definition.</summary>
-    public JsonObject? From { get; init; }
+    public IReadOnlyList<RuleTableRule> Rules { get; init; } = [];
 }
 
 /// <summary>A rule table read from the parameters of its action (see the head of the file).</summary>
@@ -73,9 +72,7 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
         var name = Str(t["name"]) ?? "";
         return new(name, Str(t["label"]) ?? name, Str(t["do"]) != "suggest",
             (t["match"] as JsonObject ?? []).Select(m => (m.Key, Str(m.Value) == "starts")).ToList(),
-            (t["rules"] as JsonArray ?? []).OfType<JsonObject>()
-                .Select(r => new RuleTableRule((r["when"] as JsonArray ?? []).Select(w => Str(w) ?? "").ToList(), Str(r["result"]) ?? "", Str(r["reason"])))
-                .ToList()) { From = t["rules"] as JsonObject };
+            t["rules"] as JsonObject);
     }
 
     /// <summary>The first rule that fits the texts of a row, in the order of the tiers; with <paramref name="known"/> only rules whose code is one of them.
@@ -243,13 +240,8 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         var fields = tier["match"] as JsonObject;
         if (fields is not { Count: > 0 and <= 5 } || fields.Any(m => !RecordSql.IsName(m.Key) || Str(m.Value) is not ("equals" or "starts")))
             { errors.WrongType(at + "/match", "match is an object of 1 to 5 fields to equals or starts."); return; }
-        if (tier["rules"] is JsonObject from) { CheckRows(from, fields.Count, at + "/rules", errors); return; }
-        if (tier["rules"] is not JsonArray { Count: > 0 and <= RuleTable.MaxRules } rules)
-            { errors.Required(at + "/rules", $"rules is a list of 1 to {RuleTable.MaxRules} rules, or the model that holds them."); return; }
-        for (var r = 0; r < rules.Count; r++)
-            if (rules[r] is not JsonObject rule || rule["when"] is not JsonArray when || when.Count != fields.Count
-                || when.Any(w => string.IsNullOrWhiteSpace(Str(w))) || string.IsNullOrWhiteSpace(Str(rule["result"])))
-                errors.WrongType($"{at}/rules/{r}", "A rule is { when, result, reason }: when has one text for each field of match.");
+        if (tier["rules"] is JsonObject from) CheckRows(from, fields.Count, at + "/rules", errors);
+        else errors.Required(at + "/rules", "rules names the model that holds the rules: { model, where, when, result, reason, sort }.");
     }
 
     private static void CheckRows(JsonObject from, int texts, string at, List<DefinitionFieldError> errors)
