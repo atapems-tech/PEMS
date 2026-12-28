@@ -102,34 +102,10 @@
               "hasVdrItems": "row.vendorDocuments > 0",
               "hasMR": "not isEmpty(row.relatedMRId) or row.requisitions > 0",
               "hasWorkOrders": "row.workOrders > 0",
-              "complete": "row.hasDocuments and row.hasVdrItems and row.hasMR and row.hasWorkOrders",
-              "none": "not (row.hasDocuments or row.hasVdrItems or row.hasMR or row.hasWorkOrders)"
+              "complete": "row.hasDocuments and row.hasVdrItems and row.hasMR and row.hasWorkOrders"
             }
           }
         ]
-      },
-      "relationship-gap-report": {
-        "title": { "en": "Totals of the relationship gap report", "fa": "جمع‌های گزارش شکاف روابط" },
-        "permission": "Relationship.View",
-        "parameters": {
-          "source": "relationship-gap-rows",
-          "args": { "projectId": "param:projectId?" },
-          "maxRows": 50000,
-          "stages": [
-            {
-              "group": {
-                "by": [],
-                "measures": {
-                  "totalEquipmentCount": { "calc": "count" },
-                  "fullyLinkedCount": { "calc": "count", "when": "row.complete" },
-                  "partiallyLinkedCount": { "calc": "count", "when": "not row.none and not row.complete" },
-                  "unlinkedCount": { "calc": "count", "when": "row.none" }
-                }
-              }
-            }
-          ],
-          "permission": "Relationship.View"
-        }
       }
     }
   }

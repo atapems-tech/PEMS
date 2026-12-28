@@ -134,8 +134,7 @@ public sealed class AiReviewShippedTests
             Assert.Equal(new[] { "SystemAdmin" }, payload["roles"]!.AsArray().Select(r => (string?)r));
             Assert.Equal(false, (bool?)payload["parameters"]!["create"]);
         }
-        var seed = ShippedDefinitions.ContainerPayload("model", "ai.routing-rule")["seed"]!["ai-routing-rules"]!;
-        var text = seed.ToJsonString();
+        var text = ShippedDefinitions.Payload("reference-data", "ai-routing-rules").ToJsonString();
         Assert.True(ReferenceDataPart.Options(text).OnlyEmpty);
         var rows = ReferenceDataPart.Rows(text);
         Assert.Equal(17, rows.Count);

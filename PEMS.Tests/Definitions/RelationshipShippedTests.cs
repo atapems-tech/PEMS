@@ -53,8 +53,6 @@ public sealed class RelationshipShippedTests
             ["relationship-requisition-counts"] = [Row(("equipmentTagNumber", "P-2"), ("count", 1))], ["relationship-work-order-counts"] = [Row(("equipmentId", 1), ("count", 9))]
         });
 
-        var totals = Assert.Single(rows.Read("relationship-gap-report"));
-        Assert.Equal([3, 1, 1, 1], new[] { "totalEquipmentCount", "fullyLinkedCount", "partiallyLinkedCount", "unlinkedCount" }.Select(c => Convert.ToInt32(totals[c])));
         var items = rows.Read("relationship-gap-items");
         Assert.Equal(["P-2", "P-3"], items.Select(r => r["tagNumber"]));
         Assert.Equal([true, false], items.Select(r => r["hasMR"]));

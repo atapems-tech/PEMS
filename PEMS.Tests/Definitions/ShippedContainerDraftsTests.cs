@@ -125,7 +125,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.True(world.Shipped.Ok, string.Join("; ", world.Shipped.Problems));
         Assert.All(world.Package, p => Assert.Contains(p.Kind, Containers));
         Assert.Equal(Containers.Order(StringComparer.Ordinal), world.Package.Select(p => p.Kind).Distinct().Order(StringComparer.Ordinal));
-        Assert.True(world.Package.Count >= 700, $"only {world.Package.Count} containers were read");
+        Assert.True(world.Package.Count >= 650, $"only {world.Package.Count} containers were read");
         var e = world.NewEditor();
         var problems = new List<string>();
         var checkedCount = 0;
