@@ -13,7 +13,7 @@ public sealed partial class DefinitionDesigner
 
     public async Task<(bool Success, string? Error)> CreateWorkflowAsync(string reference, string? slug, string titleEn, string titleFa, string actor)
     {
-        if (Unnamed("A workflow", titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var model = await FindAsync(reference);
         if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out var modelSlug))
             return (false, Say("package.definitionDoesNotExist", reference));
@@ -21,7 +21,7 @@ public sealed partial class DefinitionDesigner
             return (false, Say("designer.modelHasWorkflow"));
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Workflow, s, []);
-        if (!check.Available) return (false, Refusal("workflow", check, "the workflows"));
+        if (!check.Available) return (false, Refusal(check));
         var payload = new JsonObject
         {
             [DefinitionSections.Flow] = new JsonObject { ["slug"] = s, ["model"] = modelSlug },
@@ -34,12 +34,12 @@ public sealed partial class DefinitionDesigner
         string? initial, string? final, string actor,
         string? tone = null)
     {
-        if (Unnamed("A status", titleEn, titleFa) is { } unnamed) return Refuse(unnamed);
-        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse("Statuses belong to a workflow.");
+        if (Unnamed(titleEn, titleFa) is { } unnamed) return Refuse(unnamed);
+        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse(Say("designer.statusesBelongToWorkflow"));
         return EditAsync(reference, actor, "Designer: status " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
         {
             var statuses = ListIn(root, "statuses");
-            return SaveNamed(statuses, SlugKinds.Status, "the statuses of the workflow", self, slug, titleEn, titleFa, status =>
+            return SaveNamed(statuses, SlugKinds.Status, self, slug, titleEn, titleFa, status =>
             {
                 // A status that is not published yet was renamed: the transitions that leave or reach it follow
                 if (Clean(self) is { } old && Str(status["slug"]) is { } now && now != old)
@@ -64,13 +64,13 @@ public sealed partial class DefinitionDesigner
         string? tone, string stepEn, string stepFa,
         string? roles, string actor)
     {
-        if ((Unnamed("The status", titleEn, titleFa) ?? Unnamed("The step", stepEn, stepFa)) is { } unnamed) return (false, unnamed);
+        if ((Unnamed(titleEn, titleFa) ?? Unnamed(stepEn, stepFa, "designer.stepNameInBoth")) is { } unnamed) return (false, unnamed);
         return await EditAsync(reference, actor, "Designer: status after " + after, (root, _) =>
         {
             if (root["statuses"] is not JsonArray statuses || BySlug(statuses, after) is not { } before) return Gone;
             var transitions = ListIn(root, "transitions");
             string? reached = null;
-            var wrong = SaveNamed(statuses, SlugKinds.Status, "the statuses of the workflow", null, null, titleEn, titleFa, status =>
+            var wrong = SaveNamed(statuses, SlugKinds.Status, null, null, titleEn, titleFa, status =>
             {
                 if (IsOn(final)) status["final"] = true;
                 if (Clean(tone) is { } colour) SetTone(status, colour);
@@ -79,7 +79,7 @@ public sealed partial class DefinitionDesigner
             });
             if (wrong is not null) return wrong;
             before.Remove("final");   // something follows it now
-            return SaveNamed(transitions, SlugKinds.Transition, "the transitions of the workflow", null, null, stepEn, stepFa, step =>
+            return SaveNamed(transitions, SlugKinds.Transition, null, null, stepEn, stepFa, step =>
             {
                 step["from"] = Words([after]);
                 step["to"] = reached;
@@ -111,7 +111,7 @@ public sealed partial class DefinitionDesigner
         string fromStatuses, string toStatus, string? roles,
         string? condition, string actor, string? conditionMatch = null, string? conditionRows = null)
     {
-        if (Unnamed("A transition", titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
         if (!IsKind(reference, SlugKinds.Workflow)) return (false, Say("designer.transitionsBelongToWorkflow"));
         var leaves = (fromStatuses ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.Ordinal).ToList();
@@ -128,9 +128,9 @@ public sealed partial class DefinitionDesigner
         return await EditAsync(reference, actor, "Designer: transition " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
         {
             var known = Slug.SlugsIn(root["statuses"]).ToHashSet(StringComparer.Ordinal);
-            if (leaves.Concat([reaches]).FirstOrDefault(x => !known.Contains(x)) is { } unknown) return $"'{unknown}' is not a status of the workflow.";
+            if (leaves.Concat([reaches]).FirstOrDefault(x => !known.Contains(x)) is { } unknown) return Say("designer.statusUnknown", unknown);
             var transitions = ListIn(root, "transitions");
-            return SaveNamed(transitions, SlugKinds.Transition, "the transitions of the workflow", self, slug, titleEn, titleFa, transition =>
+            return SaveNamed(transitions, SlugKinds.Transition, self, slug, titleEn, titleFa, transition =>
             {
                 transition["from"] = Words(leaves);
                 transition["to"] = reaches;
@@ -144,34 +144,34 @@ public sealed partial class DefinitionDesigner
         string? model, string? roles,
         string? textEn, string? textFa, string actor)
     {
-        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse("Effects belong to a transition of a workflow.");
+        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse(Say("designer.effectsBelongToTransition"));
         var effect = new JsonObject { ["kind"] = Clean(kind) };
         switch (Clean(kind))
         {
             case "set-field":
-                if (!Slug.IsValid(Clean(field))) return Refuse("A set-field effect names the field of the model.");
+                if (!Slug.IsValid(Clean(field))) return Refuse(Say("designer.effectNeedsField"));
                 effect["field"] = Clean(field);
                 if (Clean(value) is { } v) effect["value"] = v.Length <= MaxFormula ? v : v[..MaxFormula];
                 break;
             case "create-record":
                 if (!Slug.TryParseKey(SlugKinds.Model, Clean(model), out _, out _, out _))
-                    return Refuse("A create-record effect names the model as module.model.");
+                    return Refuse(Say("designer.effectNeedsModel"));
                 effect["model"] = Clean(model);
                 break;
             case "notify":
                 if (SetRoles(effect, "roles", roles) is { } bad) return Refuse(bad);
-                if (!effect.ContainsKey("roles")) return Refuse("A notify effect names the roles it tells.");
-                if (Halved("The text", textEn, textFa) is { } halved) return Refuse(halved);
+                if (!effect.ContainsKey("roles")) return Refuse(Say("designer.effectNeedsRoles"));
+                if (Halved(textEn, textFa) is { } halved) return Refuse(halved);
                 if (Clean(textEn) is { } en) effect["text"] = InBoth(en, textFa!);
                 break;
             default:
-                return Refuse("The kind of an effect is set-field, create-record or notify.");
+                return Refuse(Say("designer.effectKinds"));
         }
         var transitionSlug = Clean(item);
         return EditAsync(reference, actor, $"Designer: effect of {transitionSlug}", root =>
         {
             var transition = BySlug(Items(root, "transitions"), transitionSlug);
-            if (transition is null) return $"The workflow has no transition '{transitionSlug}'.";
+            if (transition is null) return Say("designer.noTransition", transitionSlug);
             ListIn(transition, "effects").Add(effect);
             return null;
         });

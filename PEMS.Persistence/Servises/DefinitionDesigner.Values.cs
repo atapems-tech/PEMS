@@ -46,7 +46,7 @@ public sealed partial class DefinitionDesigner
                 break;
             case DefinitionValueTypes.Number:
                 if (!decimal.TryParse(text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
-                    return Refuse($"'{text}' is not a number (use digits and a dot).");
+                    return Refuse(Say("designer.notANumber", text));
                 node = number == decimal.Truncate(number) && number >= long.MinValue && number <= long.MaxValue ? JsonValue.Create((long)number)
                     : JsonValue.Create(number);
                 break;

@@ -168,6 +168,8 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var shown = FormEngine.WithLinks(FormEngine.Effective(loaded.Form!, conditions, loaded.Options), values, loaded.Context);
         var tokens = antiforgery.GetAndStoreTokens(HttpContext);
         var hidden = conditions.Where(c => !c.Value.Visible).Select(c => c.Key).ToList();
+        // The error of a field nobody sees is said above the form: a value the address should have given is missing
+        if (shown.Fields.Any(field => field.Hidden && errors.ContainsKey(field.Name))) formErrors = [.. formErrors, RefusalTexts.Missing];
         var state = new FormState { Values = values, Errors = errors, Hidden = hidden, FormErrors = formErrors };
         var html = await renderer.RenderAsync("form", new Dictionary<string, object?> { ["Definition"] = shown, ["State"] = state,
             ["RequestToken"] = tokens.RequestToken, ["RequestTokenName"] = tokens.FormFieldName

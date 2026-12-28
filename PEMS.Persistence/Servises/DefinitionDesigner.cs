@@ -12,7 +12,7 @@ namespace PEMS.Persistence.Services;
 public sealed partial class DefinitionDesigner(IDefinitionService definitions, IFieldTypeChanges changes, IDefinitionStore? store = null,
     DraftSteps? steps = null) : IDefinitionDesigner
 {
-    private const string Gone = "It is no longer in the draft: read the page again.";
+    private static string Gone => Say("designer.gone");
     private const int MaxRoles = 50;
 
     public Task<(bool Success, string? Error)> RemoveRowAsync(string rowId, string actor)
@@ -108,12 +108,12 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     private static Task<(bool Success, string? Error)> Refuse(string error) => Task.FromResult((false, (string?)error));
 
     /// <summary>The refusal when a name is not given in both languages; null when it is.</summary>
-    private static string? Unnamed(string what, string? en, string? fa)
-        => Clean(en) is null || Clean(fa) is null ? $"{what} has its name in English and in Persian." : null;
+    private static string? Unnamed(string? en, string? fa, string key = "designer.nameInBoth")
+        => Clean(en) is null || Clean(fa) is null ? Say(key) : null;
 
     /// <summary>The refusal when a text that may be left out is given in one language only.</summary>
-    private static string? Halved(string what, string? en, string? fa)
-        => Clean(en) is null != (Clean(fa) is null) ? $"{what} is given in English and in Persian, or not at all." : null;
+    private static string? Halved(string? en, string? fa)
+        => Clean(en) is null != (Clean(fa) is null) ? Say("designer.bothOrNone") : null;
 
     private static JsonArray Words(IEnumerable<string> words) => new(words.Select(w => (JsonNode?)JsonValue.Create(w)).ToArray());
 
@@ -179,7 +179,7 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         var value = Clean(text);
         if (value is null) { target.Remove(name); return null; }
         if (!int.TryParse(FormDigits(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) || n < min || n > max)
-            return $"{name} is a whole number from {min} to {max}.";
+            return Say("designer.wholeNumberRange", name, min, max);
         target[name] = n;
         return null;
     }
@@ -188,7 +188,7 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     {
         var roles = (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToList();
         if (roles.Count == 0) { target.Remove(name); return null; }
-        if (roles.Count > MaxRoles || roles.Any(r => r.Length > 256)) return $"{name} names at most {MaxRoles} roles.";
+        if (roles.Count > MaxRoles || roles.Any(r => r.Length > 256)) return Say("designer.rolesAtMost", name, MaxRoles);
         target[name] = Words(roles);
         return null;
     }

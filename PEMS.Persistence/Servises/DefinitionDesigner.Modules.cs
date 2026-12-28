@@ -66,10 +66,10 @@ public sealed partial class DefinitionDesigner
     public async Task<(bool Success, string? Error)> CreateModuleAsync(string? slug, string titleEn, string titleFa, string? order,
         string? license, string actor)
     {
-        if (Unnamed("A module", titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Module, s, (await AllAsync(SlugKinds.Module)).Select(d => d.Key).ToList());
-        if (!check.Available) return (false, Refusal("module", check, "the modules"));
+        if (!check.Available) return (false, Refusal(check));
         var settings = new JsonObject { ["enabled"] = true };
         if (SetModuleSettings(settings, order, license) is { } bad) return (false, bad);
         var payload = new JsonObject { [DefinitionSections.Module] = settings };
@@ -79,7 +79,7 @@ public sealed partial class DefinitionDesigner
     public async Task<(bool Success, string? Error)> SaveModuleAsync(string module, string titleEn, string titleFa, string? enabled, string? order,
         string? license, string actor)
     {
-        if (Unnamed("A module", titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var key = Clean(module) ?? "";
         var saved = await EditAsync(Stored(key), actor, "Designer: module settings", root => DefinitionSections.Edit(DefinitionSections.Module, key, root,
             SlugKinds.Module, key, settings => SetSettings(settings, enabled, order, license)));
@@ -93,12 +93,12 @@ public sealed partial class DefinitionDesigner
 
     public async Task<(bool Success, string? Error)> CreateModelAsync(string module, string? slug, string titleEn, string titleFa, string actor)
     {
-        if (Unnamed("A model", titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var m = Clean(module);
         if (m is null || await FindAsync($"core:{SlugKinds.Module}:{m}") is null) return (false, Say("designer.moduleUnknown", module));
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Model, s, await ModelSlugsAsync(m));
-        if (!check.Available) return (false, Refusal("model", check, "the models of the module"));
+        if (!check.Available) return (false, Refusal(check));
         // No right is given, so nobody opens it until one is
         var payload = new JsonObject { [DefinitionSections.Model] = new JsonObject { ["module"] = m, ["slug"] = s }, ["fields"] = new JsonArray() };
         return await CreateAsync(SlugKinds.Model, Slug.Address(m, s), "core", titleEn, titleFa, payload, "model " + s, actor);
@@ -119,7 +119,7 @@ public sealed partial class DefinitionDesigner
     {
         if (SetInt(payload, "order", order, 0, 100_000) is { } bad) return bad;
         var key = Clean(license);
-        if (key is { Length: > 100 }) return "The licence key is at most 100 characters.";
+        if (key is { Length: > 100 }) return Say("designer.licenceTooLong", 100);
         Keep(payload, "license", key);
         return null;
     }
