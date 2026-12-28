@@ -131,7 +131,6 @@ public static class ModelRecords
     private static RecordField Field(string slug, string type, JsonObject f)
     {
         var (text, lookup, number, file) = (type == "text", type == "lookup", type is "number" or "decimal", type == RecordFiles.FileType);
-        var html = text && RecordHtml.IsHtml(Str(f["format"]));
         var field = new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18,
             WholeNumber(f["scale"]) ?? 2, On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"]) : null,
             f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))
@@ -146,8 +145,7 @@ public static class ModelRecords
             WriteRoles = Roles(f["write"]),
             Rollup = RecordRollups.Parse(f["rollup"]),   // a total of the child rows of a model or record type, written by the engine
             // the field formats of stream E's components (rich text, file, rank)
-            Format = html ? RecordHtml.Format : null,
-            Images = html && On(f["images"]),
+            Format = text && RecordHtml.IsHtml(Str(f["format"])) ? RecordHtml.Format : null,
             Profile = file ? Str(f["profile"]) ?? RecordFiles.DefaultProfile : null,
             MaxFileMb = file ? RecordFiles.LimitOf(f) : null,
             Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,

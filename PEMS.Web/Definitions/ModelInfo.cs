@@ -93,9 +93,6 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
     /// <summary>The format of a text field (<c>html</c>: rich text, <see cref="RecordField.Format"/>) and whether its editor embeds pictures.</summary>
     public string? Format { get; init; }
 
-    /// <inheritdoc cref="Format"/>
-    public bool Images { get; init; }
-
     /// <summary>A lookup marked <c>tree</c> (<see cref="RecordField.TreeDepth"/>): the parent field of the model's tree.</summary>
     public bool Tree { get; init; }
 }
@@ -186,7 +183,6 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
                     WriteRoles = field.WriteRoles?.ToList(),
                 ShortLabel = shortLabel, Filter = field.Filter, TargetLabel = field.TargetLabel, List = field.List, LabelByModel = field.LabelByModel,
                 Format = field.Format,
-                    Images = field.Images,
                 Tree = field.TreeDepth is not null,
             });
         }

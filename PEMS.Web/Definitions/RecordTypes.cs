@@ -108,9 +108,6 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     /// (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, string?)"/>).</summary>
     public string? Format { get; init; }
 
-    /// <summary>A rich-text field whose editor may embed pictures (the derived form's <c>uploadUrl</c>).</summary>
-    public bool Images { get; init; }
-
     /// <summary>The upload profile of a file field (<see cref="RecordFiles.DefaultProfile"/> when it names none) and its own size limit in MB (null: the
     /// setting's).</summary>
     public string? Profile { get; init; }

@@ -751,14 +751,6 @@
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator; param:name is a value of the step.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر؛ param:name یک مقدار گام است." } },
       "map": { "type": "object", "description": { "en": "Field of the new row to its value: from, value, input or text. A text shows {field}, {field:format}, {lookup.field} and, for a status or choice, {field.stored} as the table keeps it.", "fa": "فیلد ردیف جدید به مقدار آن: from، value، input یا text. متن {field}، {field:format}، {lookup.field} و برای وضعیت یا گزینه {field.stored} را همان‌طور که جدول نگه می‌دارد نشان می‌دهد." } }
     } },
-    "action:editor.image": { "type": "object", "description": { "en": "The parameters of the action handler editor.image.", "fa": "پارامترهای هندلر کنش editor.image." }, "properties": {
-      "upload": { "$ref": "#/inputs/action:editor.image.upload", "description": { "en": "The limits of a picture.", "fa": "محدودیت‌های یک تصویر." } },
-      "recordType": { "type": "string", "description": { "en": "The model whose create or edit permission adds a picture.", "fa": "مدلی که مجوز ایجاد یا ویرایش آن تصویر می‌افزاید." } }
-    } },
-    "action:editor.image.upload": { "type": "object", "description": { "en": "The limits of a picture.", "fa": "محدودیت‌های یک تصویر." }, "properties": {
-      "profile": { "type": "string", "description": { "en": "Always image: the editor shows pictures only.", "fa": "همیشه image: ویرایشگر فقط تصویر نشان می‌دهد." } },
-      "maxFileMb": { "type": "number", "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } }
-    } },
     "action:file.upload": { "type": "object", "description": { "en": "The parameters of the action handler file.upload.", "fa": "پارامترهای هندلر کنش file.upload." }, "properties": {
       "field": { "type": "string", "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
       "profile": { "type": "string", "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } },
@@ -1128,7 +1120,6 @@
       "profile": { "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } },
       "maxFileMb": { "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } },
       "format": { "description": { "en": "The format: of a file (csv, xlsx, pdf) or of a field's text.", "fa": "قالب: قالب فایل (csv، xlsx، pdf) یا قالب متن فیلد." } },
-      "images": { "description": { "en": "An html field may hold images.", "fa": "فیلد html می‌تواند تصویر داشته باشد." } },
       "rank": { "description": { "en": "The order of a row among its peers: scope, active, gate, scopeTargets.", "fa": "ترتیب ردیف میان هم‌ردیف‌ها: scope، active، gate، scopeTargets." } },
       "targets": { "description": { "en": "The models or entities a reference field may point to.", "fa": "مدل‌ها یا موجودیت‌هایی که فیلد ارجاع می‌تواند به آن‌ها اشاره کند." } },
       "tree": { "description": { "en": "The parent lookup that makes the rows a tree.", "fa": "جست‌وجوی والد که ردیف‌ها را درخت می‌کند." } },

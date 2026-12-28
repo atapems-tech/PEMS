@@ -14,9 +14,6 @@ public static partial class ModelDefaults
     public const string OptionsSuffix = "options";
     /// <summary>The grid source <c>m.x.options-grid</c> a cascading lookup to the model reloads its choices from (<see cref="OptionsGrid"/>).</summary>
     public const string OptionsGridSuffix = "options-grid";
-    /// <summary>The action <c>m.x.image</c> the editor of a rich-text field with <c>images</c> posts its pictures to (handler <c>editor.image</c>,
-    /// IB7b).</summary>
-    public const string ImageSuffix = "image";
     /// <summary>The grid source <c>m.x.tree-nodes</c> the tree picker of the model's own tree lookup reads one level at a time
     /// (<see cref="TreeNodes"/>).</summary>
     public const string TreeNodesSuffix = "tree-nodes";

@@ -22,8 +22,6 @@ public sealed partial class DerivedModelStore
     {
         switch (last)
         {
-            case ModelDefaults.ImageSuffix:   // the pictures of the rich-text editor, under the model's write permission
-                return (model.Fields.Any(f => RecordHtml.IsHtml(f.Format) && f.Images) ? EditorImageAction.Definition(model) : null, null);
             case ModelDefaults.TransitionSuffix:   // not served when the model turns it off (derivedOff transition)
                 return (!model.DerivedOff.Contains(ModelDerivedOff.Transition) && await FlowAsync(model, appKey, ct) is not null
                     ? ModelDefaults.TransitionAction(model) : null, null);
