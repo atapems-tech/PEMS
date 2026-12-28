@@ -216,7 +216,7 @@
           "success": { "fa": "تصمیم QA ثبت شد.", "en": "The QA decision was recorded." },
           "redirect": "/p/irn-details?id={id}",
           "steps": [
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "field:decision", "comment": "field:comment" } },
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "field:decision" } },
             { "use": "open-holds" },
             { "handler": "workflow.start", "when": "number(steps.holds.open) > 0", "flow": "warehouse.irn-hold-resolution", "values": { "recordId": "field:id" } }
           ]
@@ -284,10 +284,9 @@
                     "fa": "هر قلم را به شکل شناسه:پذیرفته:ردشده:معلق و با نقطه‌ویرگول بنویسید."
                   }
                 }
-              ],
-              "values": { "lines": "field:lines" }
+              ]
             },
-            { "handler": "workflow.transition", "when": "!isEmpty(values.lines)", "values": { "transition": "literal:disposition-given", "lines": "field:lines" } }
+            { "handler": "workflow.transition", "when": "!isEmpty(values.lines)", "values": { "transition": "literal:disposition-given" } }
           ]
         },
         "fields": [
@@ -408,11 +407,7 @@
         "success": { "fa": "تعلیق رفع شد.", "en": "The hold was resolved." },
         "redirect": "/p/irn-details?id={id}",
         "steps": [
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "values": { "field": ["accepted", "rejected", "notes"], "transition": "literal:resolve-hold", "line": "field:lineId", "comment": "field:notes" }
-          },
+          { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:resolve-hold", "line": "field:lineId", "comment": "field:notes" } },
           { "use": "open-holds" },
           {
             "handler": "workflow.transition",

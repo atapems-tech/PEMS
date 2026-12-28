@@ -490,8 +490,7 @@
               "where": { "source-type": "MaterialRequisition", "status": "Open" },
               "order": "id",
               "desc": true,
-              "permission": "MaterialRequisition.Edit",
-              "values": { "mrId": "field:mrId" }
+              "permission": "MaterialRequisition.Edit"
             },
             {
               "as": "queue",

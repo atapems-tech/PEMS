@@ -132,8 +132,7 @@
               "as": "joined",
               "handler": "record.update-where",
               "where": { "crew": "param:crewId", "employee": "param:employeeIdToAdd", "is-active": true },
-              "set": { "joined-date": "now()", "left-date": "null" },
-              "values": { "field": ["crewId", "employeeIdToAdd"] }
+              "set": { "joined-date": "now()", "left-date": "null" }
             },
             {
               "handler": "phase.record",
@@ -188,13 +187,7 @@
               "optional": true,
               "values": { "recordId": "step:crew.work-order", "recordRef": "field:crewMemberId" }
             },
-            {
-              "as": "left",
-              "handler": "record.update-where",
-              "where": { "id": "param:crewMemberId" },
-              "set": { "is-active": "false", "left-date": "now()" },
-              "values": { "crewMemberId": "field:crewMemberId" }
-            },
+            { "as": "left", "handler": "record.update-where", "where": { "id": "param:crewMemberId" }, "set": { "is-active": "false", "left-date": "now()" } },
             {
               "handler": "phase.record",
               "recordType": "work.work-order",

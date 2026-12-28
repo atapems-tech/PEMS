@@ -30,7 +30,6 @@
         },
         "values": {
           "id": "literal:",
-          "positionId": "field:positionId",
           "primary": "literal:true",
           "type": "literal:Primary",
           "assignmentNote": "literal:Position assignment",

@@ -320,14 +320,7 @@
         "save": {
           "permission": "Inspection.Create|Inspection.Approve",
           "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
-          "steps": [
-            {
-              "as": "approved",
-              "handler": "workflow.transition",
-              "when": "values.decision == 'Approve'",
-              "values": { "transition": "literal:approve", "comment": "field:comment" }
-            }
-          ]
+          "steps": [{ "as": "approved", "handler": "workflow.transition", "when": "values.decision == 'Approve'", "values": { "transition": "literal:approve" } }]
         },
         "fields": [
           { "use": "quality.record-id" },

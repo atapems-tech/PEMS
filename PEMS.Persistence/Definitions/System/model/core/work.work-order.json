@@ -186,7 +186,7 @@
         "filtered": true
       },
       "under-workflow": { "when": "coalesce(values.stage, '') == ''", "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." } },
-      "move": { "as": "move", "handler": "workflow.transition", "values": { "actionType": "step:asked.action", "comment": "field:comment" } },
+      "move": { "as": "move", "handler": "workflow.transition", "values": { "actionType": "step:asked.action" } },
       "team-name": { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
       "calendar-link": { "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }
     },
@@ -792,7 +792,7 @@
                 "deny": { "use": "may-plan" },
                 "values": { "date": "field:date", "stage": "step:phase.stage" }
               },
-              { "handler": "phase.record", "part": "Schedule", "action": "Edit", "audit": "Date={date}", "values": { "recordId": "field:id", "date": "field:date" } }
+              { "handler": "phase.record", "part": "Schedule", "action": "Edit", "audit": "Date={date}", "values": { "recordId": "field:id" } }
             ]
           }
         }
@@ -1539,8 +1539,7 @@
               "recordType": "organization.team",
               "permission": "WorkOrder.View",
               "match": { "id": "teamId" },
-              "optional": true,
-              "values": { "teamId": "field:teamId" }
+              "optional": true
             },
             {
               "as": "group",
@@ -1565,7 +1564,7 @@
                 "employee": "if(coalesce(values.employeeId, '') != '', values.employeeId, values.heldEmployee)",
                 "team": "if(coalesce(values.teamId, '') != '', values.teamId, values.heldTeam)"
               },
-              "values": { "field": ["employeeId", "teamId"], "heldEmployee": "step:order.assigned-employee", "heldTeam": "step:order.assigned-team" }
+              "values": { "heldEmployee": "step:order.assigned-employee", "heldTeam": "step:order.assigned-team" }
             },
             {
               "handler": "record.update",
@@ -1614,7 +1613,7 @@
               "part": "ExecutorAssignment",
               "action": "Edit",
               "audit": "TeamId={teamId}; EmployeeId={employeeId}",
-              "values": { "field": ["teamId", "employeeId"], "recordId": "field:id" }
+              "values": { "recordId": "field:id" }
             }
           ]
         },
@@ -1676,7 +1675,7 @@
               "part": "ResponsibleDiscipline",
               "action": "Edit",
               "audit": "ResponsibleDisciplineId={responsibleDisciplineId}",
-              "values": { "recordId": "field:id", "responsibleDisciplineId": "field:responsibleDisciplineId" }
+              "values": { "recordId": "field:id" }
             }
           ]
         },
@@ -1779,8 +1778,7 @@
               "compute": {
                 "lines": "replace(replace(values.disciplineIds, ' ', ''), ',', '\n')",
                 "participants": "'Discipline:' + replace(replace(values.disciplineIds, ' ', ''), ',', ',Discipline:')"
-              },
-              "values": { "disciplineIds": "field:disciplineIds" }
+              }
             },
             {
               "as": "review",
@@ -1788,8 +1786,7 @@
               "measures": [
                 { "name": "referred", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId" } },
                 { "name": "answered", "recordType": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } }
-              ],
-              "values": { "workOrderId": "field:workOrderId" }
+              ]
             },
             {
               "handler": "values.compute",
@@ -1807,23 +1804,21 @@
               "recordType": "work.discipline-finding",
               "permission": "WorkOrder.Edit",
               "where": { "work-order": "param:workOrderId" },
-              "delete": true,
-              "values": { "workOrderId": "field:workOrderId" }
+              "delete": true
             },
             {
               "handler": "record.update-where",
               "recordType": "work.discipline-referral",
               "permission": "WorkOrder.Edit",
               "where": { "work-order": "param:workOrderId" },
-              "delete": true,
-              "values": { "workOrderId": "field:workOrderId" }
+              "delete": true
             },
             {
               "handler": "record.create-rows",
               "recordType": "work.discipline-referral",
               "lines": { "of": "lines", "limit": 200 },
               "compute": { "work-order": "values.workOrderId", "discipline": "row.text" },
-              "values": { "lines": "step:asked.lines", "workOrderId": "field:workOrderId" }
+              "values": { "lines": "step:asked.lines" }
             },
             {
               "handler": "workflow.start",
@@ -1836,7 +1831,7 @@
               "part": "DisciplineReview",
               "action": "Add",
               "audit": "DisciplineIds={disciplineIds}",
-              "values": { "recordId": "field:workOrderId", "disciplineIds": "field:disciplineIds" }
+              "values": { "recordId": "field:workOrderId" }
             }
           ]
         },
@@ -1879,7 +1874,7 @@
               "part": "Schedule",
               "action": "Edit",
               "audit": "PlannedStart={plannedStart}; PlannedFinish={plannedFinish}",
-              "values": { "field": ["plannedStart", "plannedFinish"], "recordId": "field:id" }
+              "values": { "recordId": "field:id" }
             }
           ]
         },
@@ -2208,8 +2203,7 @@
                   "when": "values.actionType != 'reopen' and values.actionType != 'legacy-reopen'",
                   "message": { "en": "This form reopens the work order only.", "fa": "این فرم فقط برای بازگشایی است." }
                 }
-              ],
-              "values": { "field": ["actionType", "comment"] }
+              ]
             },
             {
               "handler": "phase.record",

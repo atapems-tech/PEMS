@@ -519,7 +519,6 @@
                 "step:request": ["status", "title"],
                 "linked": "step:request.linked-work-order",
                 "own": "step:request.equipment",
-                "equipmentId": "field:equipmentId",
                 "text": "step:request.description",
                 "number": "step:request.request-number"
               }

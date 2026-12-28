@@ -13,13 +13,7 @@
     "shared": {
       "package": { "name": "packageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "required": true },
       "fields": ["package-number", "project", "discipline", "title", "stage", "package-status", "created-at", "is-active"],
-      "read-package": {
-        "as": "package",
-        "handler": "record.read",
-        "match": { "id": "packageId" },
-        "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
-        "values": { "packageId": "field:packageId" }
-      },
+      "read-package": { "as": "package", "handler": "record.read", "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
       "names": {
         "project": "projectText",
         "discipline": "disciplineText",
@@ -36,8 +30,7 @@
         "handler": "record.read",
         "recordType": "core.procurement-communication",
         "match": { "id": "communicationId", "package": "packageId" },
-        "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
-        "values": { "field": ["communicationId", "packageId"] }
+        "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
       },
       "counts": [
         { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
@@ -266,8 +259,7 @@
               "handler": "record.create",
               "recordType": "core.procurement-communication",
               "gate": "edit",
-              "map": ["type", "subject", "body", { "packageId": "package", "vendorId": "vendor" }],
-              "values": { "packageId": "field:packageId" }
+              "map": ["type", "subject", "body", { "packageId": "package", "vendorId": "vendor" }]
             },
             {
               "handler": "record.update",
@@ -586,8 +578,7 @@
             "handler": "record.create",
             "recordType": "core.procurement-communication-response",
             "gate": "edit",
-            "map": { "communicationId": "communication", "responseText": "response-text" },
-            "values": { "communicationId": "field:communicationId" }
+            "map": { "communicationId": "communication", "responseText": "response-text" }
           },
           { "use": "supply.question-answered", "gate": "edit" }
         ]

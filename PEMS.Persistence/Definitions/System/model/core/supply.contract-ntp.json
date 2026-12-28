@@ -93,7 +93,7 @@
           "success": { "en": "The NTP was issued.", "fa": "NTP صادر شد." },
           "redirect": "/p/contract-details?id={contractId}",
           "steps": [
-            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" }, "values": { "contractId": "field:contractId" } },
+            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" } },
             {
               "as": "state",
               "handler": "values.compute",

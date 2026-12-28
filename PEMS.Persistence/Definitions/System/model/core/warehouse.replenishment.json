@@ -359,8 +359,7 @@
                   "message": { "fa": "فقط توصیه‌ی باز قابل رد کردن است.", "en": "Only an Open recommendation can be dismissed." }
                 }
               ],
-              "cases": [{ "write": "update", "set": { "dismissed-shortage": "current['shortage-quantity']", "dismissed-source-keys": "row.keys" } }],
-              "values": { "reason": "field:reason" }
+              "cases": [{ "write": "update", "set": { "dismissed-shortage": "current['shortage-quantity']", "dismissed-source-keys": "row.keys" } }]
             }
           ]
         },

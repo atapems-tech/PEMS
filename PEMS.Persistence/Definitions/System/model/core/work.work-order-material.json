@@ -100,8 +100,7 @@
               "permission": "WorkOrder.Edit",
               "match": { "id": "materialItemId" },
               "where": { "is-active": true },
-              "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." },
-              "values": { "materialItemId": "field:materialItemId" }
+              "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." }
             },
             { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "gate": "add", "rules": "form" },
             {
@@ -110,7 +109,7 @@
               "part": "RequiredMaterials",
               "action": "Add",
               "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}",
-              "values": { "field": ["materialItemId", "requiredQuantity"], "recordId": "field:workOrderId", "recordRef": "field:materialItemId" }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId" }
             }
           ]
         },
@@ -158,7 +157,7 @@
               "action": "Edit",
               "before": "SupplyCode={was}",
               "audit": "SupplyCode={supplyCode}",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId", "was": "step:was.supply-code", "supplyCode": "field:supplyCode" }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId", "was": "step:was.supply-code" }
             }
           ]
         },

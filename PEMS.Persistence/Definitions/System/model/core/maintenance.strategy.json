@@ -189,7 +189,7 @@
             "handler": "workflow.transition",
             "flow": "maintenance.strategy-approval",
             "permission": "MaintenanceStrategy.Approve",
-            "values": { "recordId": "field:id", "actionType": "literal:{action}", "comment": "field:comment" }
+            "values": { "recordId": "field:id", "actionType": "literal:{action}" }
           },
           "{update}",
           {

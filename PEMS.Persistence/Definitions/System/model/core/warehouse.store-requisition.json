@@ -56,8 +56,7 @@
             ]
           }
         ],
-        "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" },
-        "values": { "field": ["workOrderId", "warehouseId"] }
+        "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" }
       },
       "warehouse": {
         "field": "warehouse",
@@ -467,7 +466,7 @@
                 },
                 { "use": "separate-duties" }
               ],
-              "values": { "transition": "literal:submit,approve,reserve,issue,close", "reason": "field:reason", "comment": "field:reason" }
+              "values": { "transition": "literal:submit,approve,reserve,issue,close", "comment": "field:reason" }
             }
           ]
         },

@@ -1488,7 +1488,7 @@
               },
               "values": { "status": "step:req.status", "route": "step:req.route-status", "type": "step:req.request-type", "existing": "step:req.existing-part-number" }
             },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "step:v.transition", "comment": "field:comment", "partNumber": "step:v.number" } }
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "step:v.transition", "partNumber": "step:v.number" } }
           ]
         },
         "fields": [

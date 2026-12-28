@@ -60,8 +60,7 @@
         "match": { "id": "mrId" },
         "where": { "use": "open-requisitions" },
         "optional": true,
-        "permission": "PurchaseOrder.{right}",
-        "values": { "mrId": "field:mrId" }
+        "permission": "PurchaseOrder.{right}"
       },
       "award-of-requisition": {
         "as": "award",

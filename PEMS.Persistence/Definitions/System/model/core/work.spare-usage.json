@@ -211,7 +211,7 @@
               "recordType": "work.work-order",
               "part": "SpareParts",
               "action": "Edit",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId", "reason": "field:reason" }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId" }
             },
             {
               "as": "v",
@@ -301,7 +301,7 @@
               "part": "SpareParts",
               "action": "Edit",
               "audit": "ReturnQuantity={returnQuantity}",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId", "reason": "field:reason" }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId" }
             }
           ]
         },

@@ -325,7 +325,7 @@
               "permission": "Barcode.Delete",
               "where": { "id": "param:id", "status": "Active" },
               "set": { "status": "'Disabled'", "disabled-at": "now()", "disabled-by": "values.actor", "disable-reason": "values.reason" },
-              "values": { "actor": "context:employeeId", "reason": "field:reason" }
+              "values": { "actor": "context:employeeId" }
             }
           ]
         },
@@ -536,7 +536,7 @@
               "permission": "Barcode.Delete",
               "where": { "id": "param:id" },
               "set": { "status": "'Revoked'", "revoked-at": "now()", "revoked-by": "values.actor", "revoke-reason": "values.reason" },
-              "values": { "actor": "context:employeeId", "reason": "field:reason" }
+              "values": { "actor": "context:employeeId" }
             }
           ]
         },

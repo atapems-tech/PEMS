@@ -97,8 +97,7 @@
               "writes": ["work-order", "skill", "planned-hours"],
               "gate": "add",
               "rules": "form",
-              "map": { "minimumProficiencyLevel": "minimum-level" },
-              "values": { "minimumProficiencyLevel": "field:minimumProficiencyLevel" }
+              "map": { "minimumProficiencyLevel": "minimum-level" }
             },
             {
               "handler": "phase.record",
@@ -106,7 +105,7 @@
               "part": "RequiredSkills",
               "action": "Add",
               "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}",
-              "values": { "field": ["skillId", "minimumProficiencyLevel", "plannedHours"], "recordId": "field:workOrderId", "recordRef": "field:skillId" }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:skillId" }
             }
           ]
         },

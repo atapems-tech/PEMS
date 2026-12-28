@@ -22,8 +22,7 @@
       "parents": {
         "as": "m",
         "handler": "record.measure",
-        "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
-        "values": { "parentEquipmentId": "field:parentEquipmentId" }
+        "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }]
       },
       "row": {
         "fields": ["id", "tagNumber", "name", "equipmentType", "project", "discipline", "status", "manufacturer", "model", "area"],
@@ -472,11 +471,7 @@
                   "pidNumber": "trim(coalesce(values.pidNumber, ''))",
                   "description": "trim(coalesce(values.description, ''))"
                 },
-                "values": {
-                  "field": ["parentEquipmentId", "equipmentId", "tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"],
-                  "parents": "step:m.parents",
-                  "was": "step:now.status"
-                }
+                "values": { "parents": "step:m.parents", "was": "step:now.status" }
               },
               {
                 "handler": "record.update",
@@ -599,7 +594,7 @@
               "handler": "values.compute",
               "refuse": [{ "use": "not-own-parent" }, { "use": "valid-parent" }],
               "compute": { "parent": "values.parentEquipmentId" },
-              "values": { "field": ["parentEquipmentId", "equipmentId"], "parents": "step:m.parents" }
+              "values": { "parents": "step:m.parents" }
             },
             { "handler": "record.update", "id": "field:equipmentId", "writes": ["functional-location", "parent-equipment", "installation-date"] }
           ]

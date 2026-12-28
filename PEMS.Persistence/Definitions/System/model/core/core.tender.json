@@ -1001,15 +1001,14 @@
             "match": { "id": "communicationId", "package": "packageId" },
             "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
             "permission": "Tender.Edit",
-            "values": { "communicationId": "field:communicationId", "packageId": "step:tender.package" }
+            "values": { "packageId": "step:tender.package" }
           },
           {
             "as": "response",
             "handler": "record.create",
             "recordType": "core.procurement-communication-response",
             "gate": "clarify",
-            "map": { "communicationId": "communication", "responseText": "response-text" },
-            "values": { "communicationId": "field:communicationId" }
+            "map": { "communicationId": "communication", "responseText": "response-text" }
           },
           { "use": "supply.question-answered", "gate": "clarify", "permission": "Tender.Edit" }
         ]

@@ -25,8 +25,7 @@
         },
         "order": "effective-from",
         "desc": true,
-        "optional": true,
-        "values": { "field": ["employeeId", "workDate"] }
+        "optional": true
       }
     },
     "storage": {
@@ -115,8 +114,7 @@
                   "message": { "en": "The regular or the overtime hours must be greater than zero.", "fa": "حداقل یکی از ساعت عادی یا اضافه‌کاری باید بزرگ‌تر از صفر باشد." }
                 }
               ],
-              "compute": { "regular": "coalesce(number(values.regularHours), 0)", "overtime": "coalesce(number(values.overtimeHours), 0)" },
-              "values": { "field": ["regularHours", "overtimeHours"] }
+              "compute": { "regular": "coalesce(number(values.regularHours), 0)", "overtime": "coalesce(number(values.overtimeHours), 0)" }
             },
             {
               "as": "order",
@@ -132,8 +130,7 @@
               "recordType": "organization.employee",
               "permission": "WorkOrder.Edit",
               "match": { "id": "employeeId" },
-              "missing": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." },
-              "values": { "employeeId": "field:employeeId" }
+              "missing": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." }
             },
             {
               "as": "team",
@@ -142,8 +139,7 @@
               "recordType": "organization.team",
               "permission": "WorkOrder.Edit",
               "match": { "id": "teamId" },
-              "optional": true,
-              "values": { "teamId": "field:teamId" }
+              "optional": true
             },
             {
               "as": "group",
@@ -210,7 +206,6 @@
                 "actor": "context:employeeId",
                 "actorDomain": "step:actor.domain",
                 "actorDiscipline": "step:actor.discipline",
-                "teamId": "field:teamId",
                 "teamDiscipline": "step:group.discipline",
                 "active": "step:employee.is-active"
               }
@@ -257,7 +252,7 @@
               "part": "Labor",
               "action": "Add",
               "audit": "EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}",
-              "values": { "field": ["employeeId", "teamId", "workDate", "regularHours", "overtimeHours"], "recordId": "field:workOrderId", "reason": "field:correctionReason" }
+              "values": { "recordId": "field:workOrderId", "reason": "field:correctionReason" }
             }
           ]
         },

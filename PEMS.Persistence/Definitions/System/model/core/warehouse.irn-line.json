@@ -402,7 +402,7 @@
                 ],
                 "values": { "ok": "'yes'" }
               },
-              "values": { "state": "step:irn.state", "order": "step:irn.purchase-order", "quantity": "field:quantity" }
+              "values": { "state": "step:irn.state", "order": "step:irn.purchase-order" }
             },
             {
               "as": "po",
@@ -466,7 +466,7 @@
               "as": "made",
               "handler": "record.create",
               "map": { "irnKey": "irn", "lineKey": "order-line", "materialId": "material-item", "quantity": "received-quantity", "uomId": "uom" },
-              "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "quantity": "field:quantity", "uomId": "step:material.uom" }
+              "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "uomId": "step:material.uom" }
             }
           ]
         },

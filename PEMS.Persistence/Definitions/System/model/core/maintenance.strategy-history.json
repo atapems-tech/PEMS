@@ -221,7 +221,7 @@
                 "why": "trim(values.overrideJustification)",
                 "summary": "coalesce(values.tag, '') + ': interval=' + (isEmpty(values.overrideIntervalDays) ? '-' : values.overrideIntervalDays)"
               },
-              "values": { "field": ["overrideIntervalDays", "overrideTaskNote", "overrideJustification"], "tag": "step:tag.tag-number" }
+              "values": { "tag": "step:tag.tag-number" }
             },
             {
               "as": "done",

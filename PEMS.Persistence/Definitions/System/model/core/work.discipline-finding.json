@@ -119,7 +119,7 @@
                 { "name": "answered", "recordType": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } },
                 { "name": "mine", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId", "discipline": "param:discipline" } }
               ],
-              "values": { "workOrderId": "field:workOrderId", "discipline": "step:me.discipline" }
+              "values": { "discipline": "step:me.discipline" }
             },
             {
               "as": "answer",
@@ -142,7 +142,7 @@
                 }
               ],
               "compute": { "decision": "values.decision" },
-              "values": { "step:review": ["mine", "referred", "answered"], "decision": "field:decision" }
+              "values": { "step:review": ["mine", "referred", "answered"] }
             },
             {
               "handler": "workflow.transition",

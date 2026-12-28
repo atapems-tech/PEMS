@@ -36,8 +36,7 @@
         "as": "joined",
         "handler": "record.update-where",
         "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
-        "set": { "joined-date": "now()", "left-date": "null" },
-        "values": { "employeeId": "field:employeeId" }
+        "set": { "joined-date": "now()", "left-date": "null" }
       }
     },
     "storage": {
@@ -173,8 +172,7 @@
               "as": "left",
               "handler": "record.update-where",
               "where": { "team": "param:fromTeamId", "employee": "param:employeeId", "is-active": true },
-              "set": { "is-active": "false", "left-date": "now()" },
-              "values": { "field": ["fromTeamId", "employeeId"] }
+              "set": { "is-active": "false", "left-date": "now()" }
             },
             { "use": "joined", "writes": ["employee", "role"], "parameters": { "map": ["teamId", "isActive"] }, "values": { "teamId": "field:toTeamId" } },
             { "use": "since-now", "values": { "teamId": "field:toTeamId" } }
