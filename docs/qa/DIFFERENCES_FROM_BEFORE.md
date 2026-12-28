@@ -902,6 +902,28 @@ Words that changed (page or form: before → now):
 | FK12 | Improvement | The boxes of a table of boxes opened empty: what was stored did not show, and saving cleared it | They open as stored, so a save changes only what was changed; a role that does not exist is refused | Permissions of a role, navigation visibility, roles of a user |
 | FK13 | Improvement | A definition the product no longer ships stayed published after an update | It goes out of publication at the start; one that was changed, is being edited, or is named by a definition of your own stays | Definitions after an update |
 
+## Platform and engines, fourth round (SCRUM-1497 to SCRUM-1500)
+
+| No. | Kind | Before | Now | Where to look |
+|---|---|---|---|---|
+| PG1 | Improvement | An import matched a row to a warehouse, unit, material category, storage location, maintenance or strategy type that is switched off | It finds no match, as for disciplines and suppliers | Imports of stock, equipment and maintenance |
+| PG2 | Improvement | Staged import lists, suggestions, change sets and the history of a definition showed the time in UTC | They show local time, also in their date filters; a column named "(UTC)" stays | Import lists, change sets, history of a definition |
+| PG3 | Improvement | The list of users loaded all rows at once; its Excel file ended at 20,000 rows | It comes page by page, and the Excel file has no limit and headings in the language of the reader | Users |
+| PG4 | Limitation | The search of the users also looked in the roles, and sorting by role always worked | The search looks in user name, full name and e-mail; sorting and filtering by role work up to 5,000 users | Users |
+| PG5 | Improvement | A short new password was refused by the browser at a fixed length | The server refuses it with the length that is set | Change password |
+| PG6 | Improvement | A permission set changed in the editor counted for tables only after a new version of the program | It counts at once after publishing | Editor, permission sets |
+| PG7 | Improvement | My work and the badges of the menu counted at most 200 open tasks of a model, the matrix of statuses at most 40 | They count all | My work, menu, work space |
+| PG8 | Improvement | The line under a search result showed the stored word of a choice | It shows its title | Search |
+| PG9 | Improvement | A choice that is no longer offered was lost or refused when a form was saved | It stays in the form and at the save; any other unknown value is refused as before | Every form with a choice, boxes or an ordered list |
+| PG10 | Improvement | After a save that comes back to the same page the first tab was open | The tab that was open is open again, also on pages | Pages with tabs |
+| PG11 | Limitation | A one-row menu strip of an own list had headings without a group | It has none; no list of the product is concerned | Own lists with a menu strip |
+| PG12 | Improvement | Messages of a security key, a package or a database update could show the English words of the browser or the program | A short text in the language of the page; the detail is in the log | Sign-in with a passkey, packages, updates |
+| PG13 | Improvement | About 210 texts of the program could not be changed | They stand on the page of the texts | Texts |
+| PG14 | Improvement | The links of the user menu were fixed | They are a setting of the module "core". An installation with an own copy of this module adds the setting once | User menu, module core |
+| PG15 | Improvement | The history of a flow showed Complete, Respond or Confirm in Persian pages | It shows the Persian title of the step | History of a record with a flow |
+| PG16 | Improvement | A feed that leaves a required text empty was taken | It is refused with a sentence | Feeds |
+| PG17 | Limitation | A field of the type "reference" could name any record of any table | The type is gone; a stored one becomes a number or a text that only the system administrator writes. No definition of the product used it | Own models with such a field |
+
 ## ERP definitions, fourth round (SCRUM-1501)
 
 | No. | Kind | Before | Now | Where to look |
@@ -923,3 +945,16 @@ Words that changed (page or form: before → now):
 | EG15 | Improvement | The items of a shift handover, the priority rationale of a work request, and the notes of a position assignment, a re-routed purchase order, a resolved hold of a release note and a generated work order were in one language for everybody | They are written in the language of the user who takes the step; older texts stay as they are | Shift handover, work request, employee, purchase order, release note, history of a work order |
 | EG16 | Improvement | The reason of a classification rule and of a suggested class was in Persian only | Rule and suggestion hold the reason in English and in Persian, and each user reads the own language. A rule an administrator changed and older suggestions show the text they have | Equipment page (classification), classification review queue, classification rules |
 | EG17 | Improvement | Two dates had one name in the list and another on the page | "Next due" and "Responded on" everywhere, as the field is called; the Persian words stay | New maintenance plan, tag strategy (plans of the tag), work order (discipline findings) |
+
+## Non-ERP definitions, fourth round (SCRUM-1502)
+
+| No. | Kind | Before | Now | Where to look |
+|---|---|---|---|---|
+| NG1 | Improvement | The state of a letter and of a risk report showed the stored English word | It shows its title in the language of the user | Letter form, risk report |
+| NG2 | Improvement | A work request made from a reliability finding, and the delay analysis, were in one language | They are in the language of the user | Reliability finding, delay analysis |
+| NG3 | Improvement | Many forms had a free text box or a typed number for a value that comes from a list or a record (approver, responsibility, batch, inspection plan, order line, commodity group, warehouse and others) | They offer the choices or a search; an old word stays shown and can be saved | Forms of production, receiving, quality and purchase control |
+| NG4 | Improvement | The text of a reply to a letter without a date showed a raw placeholder | Nothing stands there | Reply to a letter |
+| NG5 | Improvement | The number of days to answer a transmittal was fixed at 10 | It is a setting; 10 is the start value | Settings of documents |
+| NG6 | Limitation | "Medium from" and "High from" of the risk criteria could be left empty | They must be filled; an old empty one counts 6 and 10 as before | Risk criteria |
+| NG7 | Improvement | The lead review of a supplier document wrote only the code of the answer | It says "Approved with comments" for AC | Lead review of a supplier document |
+| NG8 | Limitation | "Not done" stood second in the status filter of all tasks | It stands last | All tasks |
