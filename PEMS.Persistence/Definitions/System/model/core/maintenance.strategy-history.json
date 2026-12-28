@@ -221,12 +221,7 @@
                 "why": "trim(values.overrideJustification)",
                 "summary": "coalesce(values.tag, '') + ': interval=' + (isEmpty(values.overrideIntervalDays) ? '-' : values.overrideIntervalDays)"
               },
-              "values": {
-                "overrideIntervalDays": "field:overrideIntervalDays",
-                "overrideTaskNote": "field:overrideTaskNote",
-                "overrideJustification": "field:overrideJustification",
-                "tag": "step:tag.tag-number"
-              }
+              "values": { "field": ["overrideIntervalDays", "overrideTaskNote", "overrideJustification"], "tag": "step:tag.tag-number" }
             },
             {
               "as": "done",
@@ -243,7 +238,7 @@
                 "override-approved-by": "null",
                 "override-approved-at": "null"
               },
-              "values": { "note": "step:v.note", "why": "step:v.why", "employee": "context:employeeId" }
+              "values": { "step:v": ["note", "why"], "employee": "context:employeeId" }
             },
             { "use": "log", "values": { "action": "literal:OverrideRequested", "summary": "step:v.summary", "note": "step:v.why" } }
           ]

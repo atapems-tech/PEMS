@@ -1254,14 +1254,7 @@
                 "handler": "record.create",
                 "parameters": { "gate": "create", "rules": "content", "defaults": { "author-employee": "$employee" }, "map": { "use": "columns" } },
                 "values": {
-                  "strategyType": "step:c.strategyType",
-                  "consequenceCategory": "step:c.consequenceCategory",
-                  "isHiddenFailure": "step:c.isHiddenFailure",
-                  "justification": "step:c.justification",
-                  "title": "step:c.title",
-                  "description": "step:c.description",
-                  "recommendedTriggerType": "step:c.recommendedTriggerType",
-                  "defaultIntervalDays": "step:c.defaultIntervalDays",
+                  "step:c": ["strategyType", "consequenceCategory", "isHiddenFailure", "justification", "title", "description", "recommendedTriggerType", "defaultIntervalDays"],
                   "modeCode": "step:m.code",
                   "typeRef": "step:t.id"
                 }

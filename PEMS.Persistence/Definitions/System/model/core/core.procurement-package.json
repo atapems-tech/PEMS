@@ -37,7 +37,7 @@
         "recordType": "core.procurement-communication",
         "match": { "id": "communicationId", "package": "packageId" },
         "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
-        "values": { "communicationId": "field:communicationId", "packageId": "field:packageId" }
+        "values": { "field": ["communicationId", "packageId"] }
       },
       "counts": [
         { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },

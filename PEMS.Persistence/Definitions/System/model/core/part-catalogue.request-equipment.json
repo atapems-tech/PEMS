@@ -130,7 +130,7 @@
               "as": "line",
               "handler": "record.create",
               "parameters": { "gate": "create", "map": ["request", "equipment", { "text": "equipment-text", "quantity": "installed-quantity" }] },
-              "values": { "id": "literal:", "request": "field:id", "equipment": "step:v.equipment", "text": "step:v.text", "quantity": "step:v.quantity" }
+              "values": { "step:v": ["equipment", "text", "quantity"], "id": "literal:", "request": "field:id" }
             }
           ]
         },

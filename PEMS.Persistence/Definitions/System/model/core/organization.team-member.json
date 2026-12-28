@@ -174,7 +174,7 @@
               "handler": "record.update-where",
               "where": { "team": "param:fromTeamId", "employee": "param:employeeId", "is-active": true },
               "set": { "is-active": "false", "left-date": "now()" },
-              "values": { "fromTeamId": "field:fromTeamId", "employeeId": "field:employeeId" }
+              "values": { "field": ["fromTeamId", "employeeId"] }
             },
             { "use": "joined", "writes": ["employee", "role"], "parameters": { "map": ["teamId", "isActive"] }, "values": { "teamId": "field:toTeamId" } },
             { "use": "since-now", "values": { "teamId": "field:toTeamId" } }

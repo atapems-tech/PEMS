@@ -406,7 +406,7 @@
                   "message": { "en": "This is already in the procurement cartable.", "fa": "این مورد از قبل در کارتابل تدارکات است." }
                 }
               ],
-              "values": { "count": "step:line.count", "refusal": "step:line.refusal" }
+              "values": { "step:line": ["count", "refusal"] }
             },
             {
               "use": "supply.direct-demand",

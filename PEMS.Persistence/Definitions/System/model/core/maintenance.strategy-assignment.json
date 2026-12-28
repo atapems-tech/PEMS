@@ -589,14 +589,7 @@
                 },
                 "message": { "en": "{en}", "fa": "{fa}" }
               },
-              "values": {
-                "receive": "step:r.receive",
-                "already": "step:r.already",
-                "conflict": "step:r.conflict",
-                "critical": "step:r.critical",
-                "missing": "step:r.missing",
-                "skipped": "step:r.skipped"
-              }
+              "values": { "step:r": ["receive", "already", "conflict", "critical", "missing", "skipped"] }
             }
           ],
           "failure": { "en": "The assignment failed and was rolled back; no tag was assigned.", "fa": "تخصیص ناموفق بود و بازگردانده شد؛ هیچ تگی تخصیص نیافت." }

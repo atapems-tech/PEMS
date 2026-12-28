@@ -59,7 +59,7 @@
           ],
           "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
         },
-        "values": { "id": "literal:", "primary": "step:kind.primary", "type": "step:kind.type", "positionActive": "step:to.is-active", "personActive": "step:person.is-active" }
+        "values": { "step:kind": ["primary", "type"], "id": "literal:", "positionActive": "step:to.is-active", "personActive": "step:person.is-active" }
       },
       "ends-before-start": {
         "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
@@ -155,10 +155,9 @@
                 "map": ["positionId", "employeeId", "startDate", "endDate", "notes", { "primary": "is-primary", "type": "assignment-type" }]
               },
               "values": {
+                "step:kind": ["primary", "type"],
                 "id": "literal:",
                 "positionId": "field:id",
-                "primary": "step:kind.primary",
-                "type": "step:kind.type",
                 "postActive": "step:post.is-active",
                 "personActive": "step:person.is-active",
                 "primaries": "step:m.primaries"
@@ -208,13 +207,7 @@
                 ],
                 "map": ["startDate", "endDate", { "primary": "is-primary", "type": "assignment-type" }]
               },
-              "values": {
-                "id": "step:current.id",
-                "primary": "step:kind.primary",
-                "type": "step:kind.type",
-                "wasPrimary": "step:current.is-primary",
-                "primaries": "step:m.primaries"
-              }
+              "values": { "step:kind": ["primary", "type"], "id": "step:current.id", "wasPrimary": "step:current.is-primary", "primaries": "step:m.primaries" }
             }
           ]
         },

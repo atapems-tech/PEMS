@@ -180,15 +180,11 @@
                 "body": "replace(replace(replace(let.body, '{Deadline}', values.deadline), '{Requirements}', let.requirements), '{Company}', values.company)"
               },
               "values": {
-                "subject": "step:x.subject",
-                "body": "step:x.body",
+                "step:t": ["issueDate", "deadline", "requirements", "company"],
+                "step:x": ["subject", "body"],
                 "number": "step:tender.tender-number",
                 "title": "step:tender.title",
-                "package": "step:package.package-number",
-                "issueDate": "step:t.issueDate",
-                "deadline": "step:t.deadline",
-                "requirements": "step:t.requirements",
-                "company": "step:t.company"
+                "package": "step:package.package-number"
               }
             },
             {
@@ -247,7 +243,7 @@
                 },
                 "defaults": { "queued-by": "$user", "attempts": 0 }
               },
-              "values": { "all": "step:t.all", "one": "step:t.one", "stamp": "step:t.stamp", "subject": "step:m.subject", "body": "step:m.body", "noAddress": "step:x.noAddress" }
+              "values": { "step:m": ["subject", "body"], "step:t": ["all", "one", "stamp"], "noAddress": "step:x.noAddress" }
             },
             {
               "as": "n",
@@ -307,7 +303,7 @@
               "id": "field:tenderId",
               "action": "SendInvitations",
               "text": "Queued: {queued}\nSkipped (no email): {skipped}",
-              "values": { "queued": "step:c.queued", "skipped": "step:c.skipped" }
+              "values": { "step:c": ["queued", "skipped"] }
             },
             {
               "handler": "record.note",
@@ -316,7 +312,7 @@
               "id": "field:tenderId",
               "action": "ResendInvitations",
               "text": "Queued: {queued}\nSkipped (no email): {skipped}\nVendor: {vendorIds}",
-              "values": { "queued": "step:c.queued", "skipped": "step:c.skipped" }
+              "values": { "step:c": ["queued", "skipped"] }
             }
           ]
         },

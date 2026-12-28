@@ -850,7 +850,7 @@
               "supportingDocumentReference",
               { "bidId": "bid", "round": "round-no", "previous": "previous-value" }
             ],
-            "values": { "round": "step:v.round", "previous": "step:v.previous" }
+            "values": { "step:v": ["round", "previous"] }
           },
           {
             "handler": "record.update",
@@ -1008,12 +1008,8 @@
             ],
             "compute": { "final": "isEmpty(values.negotiated) ? values.original : values.negotiated" },
             "values": {
+              "step:m": ["technicalFailed", "technicalPassed", "commercialFailed", "commercialPassed", "confirmed"],
               "requires": "step:tender.requires-vendor-qualification",
-              "technicalFailed": "step:m.technicalFailed",
-              "technicalPassed": "step:m.technicalPassed",
-              "commercialFailed": "step:m.commercialFailed",
-              "commercialPassed": "step:m.commercialPassed",
-              "confirmed": "step:m.confirmed",
               "negotiated": "step:bid.negotiated-value",
               "original": "step:bid.original-value"
             }

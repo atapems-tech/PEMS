@@ -91,10 +91,9 @@
         "handler": "record.create",
         "parameters": { "recordType": "supply.mr-item", "map": ["requisition", "description", "partNumber", "materialItem", "quantity", "unit", "demand", "remarks"] },
         "values": {
-          "description": "step:d.description",
+          "step:d": ["description", "quantity"],
           "partNumber": "step:part.material-code",
           "materialItem": "step:d.material-item",
-          "quantity": "step:d.quantity",
           "unit": "step:unit.name",
           "demand": "field:id",
           "remarks": "step:c.remarks"
@@ -438,7 +437,7 @@
                 "reason": "left(trim(values.reason), 1000)",
                 "returned": "values.source == 'MaterialRequisition' ? values.requisition : ''"
               },
-              "values": { "status": "step:d.status", "source": "step:d.source-type", "requisition": "step:d.requisition" }
+              "values": { "step:d": ["status", "requisition"], "source": "step:d.source-type" }
             },
             {
               "use": "decision-written",

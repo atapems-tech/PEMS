@@ -661,12 +661,11 @@
               "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'"
             },
             "values": {
+              "step:ce": ["cause", "effect"],
               "employee": "context:employeeId",
               "alarmTag": "step:alarm.alarm-tag",
               "alarmType": "step:alarm.alarm-type",
               "alarmPriority": "step:alarm.priority",
-              "cause": "step:ce.cause",
-              "effect": "step:ce.effect",
               "actionType": "step:ce.action-type",
               "tripSignal": "step:ce.trip-signal",
               "equipment": "step:inst.equipment"

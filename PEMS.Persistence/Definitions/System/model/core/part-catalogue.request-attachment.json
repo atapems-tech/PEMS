@@ -150,13 +150,11 @@
                 ]
               },
               "values": {
+                "step:up": ["key", "size", "hash"],
                 "id": "literal:",
                 "request": "field:id",
                 "name": "step:up.fileName",
-                "key": "step:up.key",
                 "type": "step:up.contentType",
-                "size": "step:up.size",
-                "hash": "step:up.hash",
                 "kind": "step:v.kind",
                 "by": "context:employeeId"
               }

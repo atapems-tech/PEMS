@@ -1322,7 +1322,7 @@
                 "hours": "number(values.hours) > 0 ? values.hours : ''",
                 "cost": "round(number(values.labor) + number(values.spares) + (isEmpty(values.contractor) ? 0 : number(values.contractor)), 2)"
               },
-              "values": { "hours": "step:spent.hours", "labor": "step:spent.labor", "spares": "step:spent.spares", "contractor": "step:order.contractor-cost" }
+              "values": { "step:spent": ["hours", "labor", "spares"], "contractor": "step:order.contractor-cost" }
             },
             {
               "as": "history",
@@ -1334,7 +1334,7 @@
               "where": { "work-order": "param:id", "is-active": true },
               "first": { "order": "id" },
               "set": { "duration-hours": "isEmpty(values.hours) ? null : number(values.hours)", "cost": "number(values.cost)" },
-              "values": { "hours": "step:total.hours", "cost": "step:total.cost" }
+              "values": { "step:total": ["hours", "cost"] }
             },
             {
               "as": "review",
@@ -1436,14 +1436,11 @@
                 }
               },
               "values": {
+                "step:ready": ["points", "verified", "rules", "gas"],
                 "permitneeded": "step:job.permit-required",
                 "lotoneeded": "step:job.loto-required",
                 "permit": "step:permit.id",
-                "status": "step:permit.state.stored",
-                "points": "step:ready.points",
-                "verified": "step:ready.verified",
-                "rules": "step:ready.rules",
-                "gas": "step:ready.gas"
+                "status": "step:permit.state.stored"
               }
             },
             {
@@ -1573,7 +1570,7 @@
                 "employee": "if(coalesce(values.employeeId, '') != '', values.employeeId, values.heldEmployee)",
                 "team": "if(coalesce(values.teamId, '') != '', values.teamId, values.heldTeam)"
               },
-              "values": { "employeeId": "field:employeeId", "teamId": "field:teamId", "heldEmployee": "step:order.assigned-employee", "heldTeam": "step:order.assigned-team" }
+              "values": { "field": ["employeeId", "teamId"], "heldEmployee": "step:order.assigned-employee", "heldTeam": "step:order.assigned-team" }
             },
             {
               "handler": "record.update",
@@ -1614,10 +1611,8 @@
                 "map": { "employee": "assigned-employee", "team": "assigned-team" }
               },
               "values": {
-                "employee": "step:pick.employee",
-                "team": "step:pick.team",
-                "employeeId": "field:employeeId",
-                "teamId": "field:teamId",
+                "field": ["employeeId", "teamId"],
+                "step:pick": ["employee", "team"],
                 "executorDomain": "step:executor.domain",
                 "executorDiscipline": "step:executor.discipline",
                 "teamDiscipline": "step:group.discipline",
@@ -1629,7 +1624,7 @@
               "part": "ExecutorAssignment",
               "action": "Edit",
               "audit": "TeamId={teamId}; EmployeeId={employeeId}",
-              "values": { "recordId": "field:id", "teamId": "field:teamId", "employeeId": "field:employeeId" }
+              "values": { "field": ["teamId", "employeeId"], "recordId": "field:id" }
             }
           ]
         },
@@ -1818,7 +1813,7 @@
                 }
               ],
               "compute": { "state": "'none'" },
-              "values": { "referred": "step:review.referred", "answered": "step:review.answered" }
+              "values": { "step:review": ["referred", "answered"] }
             },
             {
               "handler": "record.update-where",
@@ -1897,7 +1892,7 @@
               "part": "Schedule",
               "action": "Edit",
               "audit": "PlannedStart={plannedStart}; PlannedFinish={plannedFinish}",
-              "values": { "recordId": "field:id", "plannedStart": "field:plannedStart", "plannedFinish": "field:plannedFinish" }
+              "values": { "field": ["plannedStart", "plannedFinish"], "recordId": "field:id" }
             }
           ]
         },
@@ -2001,10 +1996,9 @@
                 "values": { "ok": "'yes'" }
               },
               "values": {
+                "step:known": ["modes", "causes"],
                 "mode": "field:failureModeCode",
                 "cause": "field:failureCauseCode",
-                "modes": "step:known.modes",
-                "causes": "step:known.causes",
                 "modefound": "step:mode.found",
                 "causefound": "step:cause.found"
               }
@@ -2045,9 +2039,7 @@
                 "effect": "isEmpty(trim(coalesce(values.effect, ''))) ? coalesce(values.oldeffect, '') : values.effect"
               },
               "values": {
-                "hours": "step:spent.hours",
-                "labor": "step:spent.labor",
-                "spares": "step:spent.spares",
+                "step:spent": ["hours", "labor", "spares"],
                 "contractor": "field:contractorCost",
                 "first": "step:person.first-name",
                 "last": "step:person.last-name",
@@ -2086,14 +2078,7 @@
                   "downtime": "downtime-hours"
                 }
               },
-              "values": {
-                "mode": "step:done.mode",
-                "cause": "step:done.cause",
-                "modeId": "step:done.modeid",
-                "causeId": "step:done.causeid",
-                "effect": "step:done.effect",
-                "downtime": "field:downtimeHours"
-              }
+              "values": { "step:done": ["mode", "cause", "effect"], "modeId": "step:done.modeid", "causeId": "step:done.causeid", "downtime": "field:downtimeHours" }
             },
             {
               "as": "failure",
@@ -2132,13 +2117,11 @@
                 "map": ["equipment", "cost", { "order": "work-order", "date": "execution-date", "text": "action-taken", "person": "technician", "hours": "duration-hours" }]
               },
               "values": {
+                "step:done": ["person", "hours", "cost"],
                 "order": "field:id",
                 "equipment": "step:order.equipment",
                 "date": "literal:$now",
-                "text": "step:order.description",
-                "person": "step:done.person",
-                "hours": "step:done.hours",
-                "cost": "step:done.cost"
+                "text": "step:order.description"
               }
             }
           ]
@@ -2243,7 +2226,7 @@
                   "message": { "en": "This form reopens the work order only.", "fa": "این فرم فقط برای بازگشایی است." }
                 }
               ],
-              "values": { "actionType": "field:actionType", "comment": "field:comment" }
+              "values": { "field": ["actionType", "comment"] }
             },
             {
               "handler": "phase.record",
@@ -2314,13 +2297,7 @@
                   }
                 }
               ],
-              "values": {
-                "raised": "step:purchase.count",
-                "refusal": "step:stock.refusal",
-                "lines": "step:stock.count",
-                "stockLines": "step:stock.stockLines",
-                "purchaseLines": "step:stock.purchaseLines"
-              }
+              "values": { "step:stock": ["refusal", "stockLines", "purchaseLines"], "raised": "step:purchase.count", "lines": "step:stock.count" }
             },
             {
               "handler": "workflow.start",

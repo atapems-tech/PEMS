@@ -110,12 +110,7 @@
               "part": "RequiredMaterials",
               "action": "Add",
               "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}",
-              "values": {
-                "recordId": "field:workOrderId",
-                "recordRef": "field:materialItemId",
-                "materialItemId": "field:materialItemId",
-                "requiredQuantity": "field:requiredQuantity"
-              }
+              "values": { "field": ["materialItemId", "requiredQuantity"], "recordId": "field:workOrderId", "recordRef": "field:materialItemId" }
             }
           ]
         },

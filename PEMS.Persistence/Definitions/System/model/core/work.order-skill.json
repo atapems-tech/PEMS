@@ -106,13 +106,7 @@
               "part": "RequiredSkills",
               "action": "Add",
               "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}",
-              "values": {
-                "recordId": "field:workOrderId",
-                "recordRef": "field:skillId",
-                "skillId": "field:skillId",
-                "minimumProficiencyLevel": "field:minimumProficiencyLevel",
-                "plannedHours": "field:plannedHours"
-              }
+              "values": { "field": ["skillId", "minimumProficiencyLevel", "plannedHours"], "recordId": "field:workOrderId", "recordRef": "field:skillId" }
             }
           ]
         },

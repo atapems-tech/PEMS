@@ -463,18 +463,8 @@
                   "description": "trim(coalesce(values.description, ''))"
                 },
                 "values": {
-                  "parentEquipmentId": "field:parentEquipmentId",
-                  "equipmentId": "field:equipmentId",
+                  "field": ["parentEquipmentId", "equipmentId", "tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"],
                   "parents": "step:m.parents",
-                  "tagNumber": "field:tagNumber",
-                  "name": "field:name",
-                  "equipmentType": "field:equipmentType",
-                  "manufacturer": "field:manufacturer",
-                  "model": "field:model",
-                  "status": "field:status",
-                  "area": "field:area",
-                  "pidNumber": "field:pidNumber",
-                  "description": "field:description",
                   "was": "step:now.status"
                 }
               },
@@ -482,18 +472,7 @@
                 "handler": "record.update",
                 "writes": ["project", "discipline", "functional-location", "parent-equipment", "installation-date"],
                 "parameters": { "map": ["tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"] },
-                "values": {
-                  "id": "field:equipmentId",
-                  "tagNumber": "step:v.tagNumber",
-                  "name": "step:v.name",
-                  "equipmentType": "step:v.equipmentType",
-                  "manufacturer": "step:v.manufacturer",
-                  "model": "step:v.model",
-                  "status": "step:v.status",
-                  "area": "step:v.area",
-                  "pidNumber": "step:v.pidNumber",
-                  "description": "step:v.description"
-                }
+                "values": { "step:v": ["tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"], "id": "field:equipmentId" }
               }
             ]
           }
@@ -618,7 +597,7 @@
                 }
               ],
               "compute": { "parent": "values.parentEquipmentId" },
-              "values": { "parentEquipmentId": "field:parentEquipmentId", "equipmentId": "field:equipmentId", "parents": "step:m.parents" }
+              "values": { "field": ["parentEquipmentId", "equipmentId"], "parents": "step:m.parents" }
             },
             { "handler": "record.update", "id": "field:equipmentId", "writes": ["functional-location", "parent-equipment", "installation-date"] }
           ]

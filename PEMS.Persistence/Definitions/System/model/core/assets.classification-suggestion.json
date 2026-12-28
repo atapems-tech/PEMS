@@ -117,7 +117,7 @@
                   "classification-confidence": "values.confidence",
                   "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'"
                 },
-                "values": { "equipment": "step:s.equipment", "class": "step:s.suggested-class", "confidence": "step:s.confidence", "source": "step:s.source" }
+                "values": { "step:s": ["equipment", "confidence", "source"], "class": "step:s.suggested-class" }
               },
               { "use": "suggestion-decided", "set": { "status": "'ACCEPTED'" } }
             ]

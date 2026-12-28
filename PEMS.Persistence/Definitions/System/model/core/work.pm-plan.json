@@ -343,7 +343,7 @@
               "where": { "id": "param:planId", "trigger-type": { "in": ["Meter", "Both"] }, "meter-interval": { "null": false } },
               "set": { "last-execution-meter-reading": "number(values.currentReading)", "next-due-meter-reading": "number(values.currentReading) + row['meter-interval']" },
               "permission": "MaintenancePlan.Edit",
-              "values": { "planId": "field:planId", "currentReading": "field:currentReading" }
+              "values": { "field": ["planId", "currentReading"] }
             }
           ]
         },
@@ -420,12 +420,11 @@
               ],
               "compute": { "title": "trim(text(values.title))" },
               "values": {
+                "step:t": ["status", "trigger"],
                 "type": "step:s.strategy-type",
-                "status": "step:t.status",
                 "aactive": "step:a.is-active",
                 "astatus": "step:a.status",
                 "title": "field:title",
-                "trigger": "step:t.trigger",
                 "interval": "field:intervalDays",
                 "due": "field:nextDueDate",
                 "allowpast": "field:allowPastDueDate"
@@ -503,17 +502,14 @@
                 "rules": "form"
               },
               "values": {
+                "step:n": ["interval", "due", "mode"],
+                "step:a": ["equipment", "strategy"],
                 "title": "step:r.title",
-                "equipment": "step:a.equipment",
-                "strategy": "step:a.strategy",
                 "assignment": "step:a.id",
                 "jobPlan": "field:jobPlanId",
                 "trigger": "step:t.trigger",
-                "interval": "step:n.interval",
-                "due": "step:n.due",
                 "meterType": "step:n.metertype",
-                "meterInterval": "step:n.meterinterval",
-                "mode": "step:n.mode"
+                "meterInterval": "step:n.meterinterval"
               }
             }
           ]
@@ -582,7 +578,7 @@
                 "as": "x",
                 "handler": "values.compute",
                 "compute": { "x": "if(isEmpty(values.base), '', text(number(values.base) * number(values.factor)))" },
-                "values": { "base": "step:b.base", "factor": "step:b.factor" }
+                "values": { "step:b": ["base", "factor"] }
               },
               {
                 "as": "i",
@@ -590,7 +586,7 @@
                 "compute": {
                   "days": "if(isEmpty(values.base), '', if(values.approved == 'true' or not (number(values.base) > 0), values.base, text(max(1, roundEven(number(values.x))))))"
                 },
-                "values": { "base": "step:b.base", "approved": "step:b.approved", "x": "step:x.x" }
+                "values": { "step:b": ["base", "approved"], "x": "step:x.x" }
               },
               {
                 "as": "v",
@@ -793,7 +789,7 @@
                   "newer": "values.done > values.last and number(text(values.interval)) > 0",
                   "due": "if(isEmpty(values.done) or not (number(text(values.interval)) > 0), '', addHours(values.done, 24 * number(values.interval)))"
                 },
-                "values": { "done": "step:base.done", "last": "step:base.last", "interval": "step:base.interval" }
+                "values": { "step:base": ["done", "last", "interval"] }
               },
               {
                 "as": "moved",
@@ -898,12 +894,10 @@
                 "first": "if(let.fixed, addHours(values.from, 24 * number(values.interval)), '')"
               },
               "values": {
-                "key": "step:base.key",
+                "step:base": ["key", "interval", "from"],
                 "hidden": "step:strategy.is-hidden-failure",
                 "class": "step:criticality.criticality-class",
-                "mode": "step:plan.schedule-mode",
-                "interval": "step:base.interval",
-                "from": "step:base.from"
+                "mode": "step:plan.schedule-mode"
               }
             },
             {
@@ -924,16 +918,12 @@
                 "discipline": "if(values.usable == 'true', text(values.discipline), '')"
               },
               "values": {
-                "level": "step:next.level",
-                "moves": "step:next.moves",
-                "first": "step:next.first",
-                "now": "step:base.now",
+                "step:base": ["now", "interval", "note"],
+                "step:next": ["level", "moves", "first"],
                 "days": "step:late.days",
-                "interval": "step:base.interval",
                 "due": "step:plan.next-due-date",
                 "title": "step:plan.title",
                 "text": "step:plan.description",
-                "note": "step:base.note",
                 "skills": "step:strategy.required-skills",
                 "discipline": "step:discipline.id",
                 "usable": "step:discipline.is-active"

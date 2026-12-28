@@ -142,7 +142,7 @@
                 }
               ],
               "compute": { "decision": "values.decision" },
-              "values": { "decision": "field:decision", "mine": "step:review.mine", "referred": "step:review.referred", "answered": "step:review.answered" }
+              "values": { "step:review": ["mine", "referred", "answered"], "decision": "field:decision" }
             },
             {
               "handler": "workflow.transition",

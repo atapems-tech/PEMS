@@ -208,7 +208,7 @@
               "handler": "record.create",
               "writes": ["contract-no", "project", "vendor", "start-date", "end-date", "requires-inspection"],
               "parameters": { "gate": "create", "map": { "scope": "scope-of-work", "value": "contract-value" } },
-              "values": { "scope": "field:scope", "value": "field:value" }
+              "values": { "field": ["scope", "value"] }
             },
             {
               "as": "event",
@@ -304,7 +304,7 @@
               "recordType": "supply.contract-review",
               "match": { "contract": "contractId", "discipline": "disciplineRole" },
               "missing": { "en": "The review row of this discipline was not found.", "fa": "ردیف بازبینی این رشته یافت نشد." },
-              "values": { "contractId": "field:contractId", "disciplineRole": "field:disciplineRole" }
+              "values": { "field": ["contractId", "disciplineRole"] }
             },
             {
               "as": "decision",
@@ -341,7 +341,7 @@
                 "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
                 "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment"
               },
-              "values": { "discipline": "field:disciplineRole", "decision": "field:decision", "comment": "field:comment" }
+              "values": { "field": ["decision", "comment"], "discipline": "field:disciplineRole" }
             },
             {
               "as": "approval",

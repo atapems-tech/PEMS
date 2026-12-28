@@ -516,11 +516,10 @@
                 "reason": "'Created from ' + values.number"
               },
               "values": {
-                "status": "step:request.status",
+                "step:request": ["status", "title"],
                 "linked": "step:request.linked-work-order",
                 "own": "step:request.equipment",
                 "equipmentId": "field:equipmentId",
-                "title": "step:request.title",
                 "text": "step:request.description",
                 "number": "step:request.request-number"
               }

@@ -92,12 +92,7 @@
                 }
               ],
               "compute": { "confirmed": "values.qualified != '0'" },
-              "values": {
-                "status": "step:tender.tender-status",
-                "requires": "step:tender.requires-vendor-qualification",
-                "vendor": "step:m.vendor",
-                "qualified": "step:m.qualified"
-              }
+              "values": { "step:m": ["vendor", "qualified"], "status": "step:tender.tender-status", "requires": "step:tender.requires-vendor-qualification" }
             },
             {
               "as": "invitation",

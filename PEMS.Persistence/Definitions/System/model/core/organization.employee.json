@@ -387,7 +387,7 @@
                   "backUrl": "/p/employees",
                   "backLabel": { "en": "Back to employees", "fa": "بازگشت به کارکنان" }
                 },
-                "values": { "userName": "field:userName", "email": "field:email", "fullName": "step:v.fullName", "employeeId": "step:person.id" }
+                "values": { "field": ["userName", "email"], "fullName": "step:v.fullName", "employeeId": "step:person.id" }
               }
             ]
           }
@@ -480,7 +480,7 @@
               "as": "v",
               "handler": "values.compute",
               "compute": { "change": "!(!isEmpty(values.positionId) and number(values.primaries) == 1 and number(values.same) == 1)" },
-              "values": { "primaries": "step:m.primaries", "same": "step:m.same" }
+              "values": { "step:m": ["primaries", "same"] }
             },
             {
               "as": "ended",

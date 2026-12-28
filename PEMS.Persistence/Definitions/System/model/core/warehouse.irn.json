@@ -259,7 +259,7 @@
         "title": { "en": "Record the disposition of every line", "fa": "ثبت Disposition همه‌ی اقلام" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
-        "step": { "take": "disposition", "comment": "notes", "values": { "mode": "field:mode", "notes": "field:notes" } },
+        "step": { "take": "disposition", "comment": "notes", "values": { "field": ["mode", "notes"] } },
         "save": { "permission": "IRN.View", "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." } },
         "fields": [
           { "use": "warehouse.irn-id" },
@@ -413,7 +413,7 @@
         "permission": "IRN.View",
         "success": { "fa": "Disposition این قلم ثبت شد.", "en": "The disposition of the line was recorded." },
         "redirect": "/p/irn-details?id={id}",
-        "step": { "take": "disposition-line", "values": { "line": "field:lineId", "accepted": "field:accepted", "rejected": "field:rejected", "hold": "field:hold" } }
+        "step": { "take": "disposition-line", "values": { "field": ["accepted", "rejected", "hold"], "line": "field:lineId" } }
       },
       "irn-resolve-hold": {
         "title": { "fa": "رفع تعلیق", "en": "Resolve a hold" },
@@ -424,14 +424,7 @@
           {
             "as": "move",
             "handler": "workflow.transition",
-            "values": {
-              "transition": "literal:resolve-hold",
-              "line": "field:lineId",
-              "accepted": "field:accepted",
-              "rejected": "field:rejected",
-              "notes": "field:notes",
-              "comment": "field:notes"
-            }
+            "values": { "field": ["accepted", "rejected", "notes"], "transition": "literal:resolve-hold", "line": "field:lineId", "comment": "field:notes" }
           },
           { "use": "open-holds" },
           {

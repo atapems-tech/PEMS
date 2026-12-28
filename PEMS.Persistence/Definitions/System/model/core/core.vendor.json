@@ -259,7 +259,7 @@
                 },
                 "value": "if(number(values.items) == 0, null, round(min(1, max(0, let.late + let.again + let.open)), 4))"
               },
-              "values": { "items": "step:m.items", "overdue": "step:m.overdue", "closed": "step:m.closed", "reviewed": "step:m.reviewed", "resub": "step:m.resub" }
+              "values": { "step:m": ["items", "overdue", "closed", "reviewed", "resub"] }
             },
             {
               "as": "level",
@@ -317,7 +317,7 @@
                 "gate": "qualify",
                 "map": { "newStatus": "qualification-status", "category": "qualification-category", "reviewedBy": "qualification-reviewed-by", "reason": "qualification-notes" }
               },
-              "values": { "newStatus": "field:newStatus", "category": "field:category", "reviewedBy": "context:employeeId", "reason": "field:reason" }
+              "values": { "field": ["newStatus", "category", "reason"], "reviewedBy": "context:employeeId" }
             }
           ]
         },

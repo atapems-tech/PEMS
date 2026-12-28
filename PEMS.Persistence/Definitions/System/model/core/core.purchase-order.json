@@ -347,7 +347,7 @@
               "as": "po",
               "handler": "record.create",
               "parameters": { "gate": "create", "map": ["poNumber", "projectId", "vendorId", "description", "currency", { "mrId": "requisition-id" }] },
-              "values": { "projectId": "step:mr.project-id", "description": "step:c.description", "currency": "step:c.currency" }
+              "values": { "step:c": ["description", "currency"], "projectId": "step:mr.project-id" }
             },
             { "use": "award-of-requisition", "with": { "right": "Create" } },
             { "use": "lines-of-requisition", "with": { "right": "Create" } },
@@ -637,13 +637,11 @@
                 "routed": "isEmpty(values.role) ? 'false' : 'true'"
               },
               "values": {
-                "state": "step:po.state",
+                "step:po": ["state", "currency", "value"],
                 "role": "step:po.approver-role",
                 "curFound": "step:cur.found",
                 "curActive": "step:cur.is-active",
-                "curRole": "step:cur.approver-role",
-                "currency": "step:po.currency",
-                "value": "step:po.value"
+                "curRole": "step:cur.approver-role"
               }
             },
             {
@@ -693,7 +691,7 @@
                 { "when": "isEmpty(trim(coalesce(values.currency, '')))", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }
               ],
               "compute": { "currency": "upper(trim(values.currency))" },
-              "values": { "state": "step:po.state", "lines": "step:n.lines", "currency": "step:po.currency" }
+              "values": { "step:po": ["state", "currency"], "lines": "step:n.lines" }
             },
             {
               "as": "link",

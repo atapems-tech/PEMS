@@ -231,12 +231,7 @@
                 }
               ],
               "compute": { "checked": "'yes'" },
-              "values": {
-                "status": "step:tender.tender-status",
-                "requires": "step:tender.requires-vendor-qualification",
-                "invited": "step:m.invited",
-                "confirmed": "step:m.confirmed"
-              }
+              "values": { "step:m": ["invited", "confirmed"], "status": "step:tender.tender-status", "requires": "step:tender.requires-vendor-qualification" }
             },
             {
               "as": "bid",

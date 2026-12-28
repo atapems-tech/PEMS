@@ -796,20 +796,19 @@
                 "code": "if(let.other-code and not contains(let.text, 'VENDOR CODE:'), ' VENDOR CODE: ' + trim(values.oldCode), '')"
               },
               "values": {
+                "step:v": ["newName", "number"],
                 "fft": "step:now.free-format-text",
                 "type": "step:req.request-type",
                 "oldName": "step:req.old-manufacturer-name",
                 "oldCode": "step:req.old-manufacturer-part-number",
-                "makerName": "step:maker.name",
-                "newName": "step:v.newName",
-                "number": "step:v.number"
+                "makerName": "step:maker.name"
               }
             },
             {
               "as": "t",
               "handler": "values.compute",
               "compute": { "text": "collapse(values.base + values.vendor + values.code)" },
-              "values": { "base": "step:w.base", "vendor": "step:w.vendor", "code": "step:w.code" }
+              "values": { "step:w": ["base", "vendor", "code"] }
             },
             {
               "as": "noted",
@@ -1372,19 +1371,16 @@
                 ]
               },
               "values": {
-                "section": "step:src.section",
+                "step:src": ["section", "manufacturer", "supplier", "currency", "attributes"],
                 "technicalClass": "step:src.technical-class",
                 "assetType": "step:src.asset-type",
                 "commodityGroup1": "step:src.commodity-group-1",
                 "commodityGroup2": "step:src.commodity-group-2",
                 "productFamily": "step:src.product-family",
                 "unitOfMeasure": "step:src.unit-of-measure",
-                "manufacturer": "step:src.manufacturer",
                 "manufacturerPartNumber": "step:src.manufacturer-part-number",
-                "supplier": "step:src.supplier",
                 "supplierPartNumber": "step:src.supplier-part-number",
                 "partPrice": "step:src.part-price",
-                "currency": "step:src.currency",
                 "typeDesignation": "step:src.type-designation",
                 "isCritical": "step:src.is-critical",
                 "isCapital": "step:src.is-capital",
@@ -1400,7 +1396,6 @@
                 "issuedQty": "step:src.issued-qty",
                 "stockGrade": "step:src.stock-grade",
                 "storageVolume": "step:src.storage-volume",
-                "attributes": "step:src.attributes",
                 "existingPart": "step:v.part",
                 "oldName": "step:w.oldName",
                 "oldNumber": "step:src.manufacturer-part-number",

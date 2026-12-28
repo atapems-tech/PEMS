@@ -77,7 +77,7 @@
               "handler": "record.update-where",
               "where": { "employee": "param:employeeId", "rate-type": "param:rateType", "is-active": true, "effective-to": null },
               "set": { "effective-to": "addDays(values.effectiveFrom, -1)" },
-              "values": { "employeeId": "field:employeeId", "rateType": "field:rateType", "effectiveFrom": "field:effectiveFrom" }
+              "values": { "field": ["employeeId", "rateType", "effectiveFrom"] }
             },
             {
               "as": "rate",

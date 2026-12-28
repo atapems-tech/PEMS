@@ -26,7 +26,7 @@
         "order": "effective-from",
         "desc": true,
         "optional": true,
-        "values": { "employeeId": "field:employeeId", "workDate": "field:workDate" }
+        "values": { "field": ["employeeId", "workDate"] }
       }
     },
     "storage": {
@@ -116,7 +116,7 @@
                 }
               ],
               "compute": { "regular": "coalesce(number(values.regularHours), 0)", "overtime": "coalesce(number(values.overtimeHours), 0)" },
-              "values": { "regularHours": "field:regularHours", "overtimeHours": "field:overtimeHours" }
+              "values": { "field": ["regularHours", "overtimeHours"] }
             },
             {
               "as": "order",
@@ -241,27 +241,14 @@
                 "overtimeRate": "coalesce(number(values.overtimeRate), 0)",
                 "total": "number(values.regular) * coalesce(number(values.regularRate), 0) + number(values.overtime) * coalesce(number(values.overtimeRate), 0)"
               },
-              "values": {
-                "employeeId": "field:employeeId",
-                "workDate": "field:workDate",
-                "regular": "step:hours.regular",
-                "overtime": "step:hours.overtime",
-                "regularRate": "step:normal.rate",
-                "overtimeRate": "step:extra.rate"
-              }
+              "values": { "step:hours": ["regular", "overtime"], "field": ["employeeId", "workDate"], "regularRate": "step:normal.rate", "overtimeRate": "step:extra.rate" }
             },
             {
               "as": "entry",
               "handler": "record.create",
               "writes": ["work-order", "employee", "team", "work-date", "notes"],
               "parameters": { "gate": "create", "map": ["rate", "overtimeRate", { "regular": "regular-hours", "overtime": "overtime-hours", "total": "labor-cost" }] },
-              "values": {
-                "regular": "step:hours.regular",
-                "overtime": "step:hours.overtime",
-                "rate": "step:cost.rate",
-                "overtimeRate": "step:cost.overtimeRate",
-                "total": "step:cost.total"
-              }
+              "values": { "step:cost": ["rate", "overtimeRate", "total"], "step:hours": ["regular", "overtime"] }
             },
             {
               "handler": "phase.record",
@@ -269,15 +256,7 @@
               "part": "Labor",
               "action": "Add",
               "audit": "EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}",
-              "values": {
-                "recordId": "field:workOrderId",
-                "reason": "field:correctionReason",
-                "employeeId": "field:employeeId",
-                "teamId": "field:teamId",
-                "workDate": "field:workDate",
-                "regularHours": "field:regularHours",
-                "overtimeHours": "field:overtimeHours"
-              }
+              "values": { "field": ["employeeId", "teamId", "workDate", "regularHours", "overtimeHours"], "recordId": "field:workOrderId", "reason": "field:correctionReason" }
             }
           ]
         },

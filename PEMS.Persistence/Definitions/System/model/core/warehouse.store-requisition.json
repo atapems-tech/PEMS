@@ -57,7 +57,7 @@
           }
         ],
         "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" },
-        "values": { "workOrderId": "field:workOrderId", "warehouseId": "field:warehouseId" }
+        "values": { "field": ["workOrderId", "warehouseId"] }
       },
       "warehouse": {
         "field": "warehouse",
@@ -741,12 +741,7 @@
         "permission": "StoreRequisition.View",
         "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." },
         "redirect": "/p/store-requisition-details?id={id}",
-        "step": {
-          "take": "issue",
-          "comment": "reason",
-          "deny": { "use": "only-employees" },
-          "values": { "reason": "field:reason", "line": "field:lineId", "quantity": "field:quantity" }
-        }
+        "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "field": ["reason", "quantity"], "line": "field:lineId" } }
       },
       "store-requisition-set-approved": {
         "title": { "fa": "تعیین مقدار تأییدشده", "en": "Set the approved quantity" },
