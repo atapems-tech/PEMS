@@ -11,24 +11,21 @@
   "payload": {
     "model": { "module": "warehouse", "slug": "material-item", "titleField": "material-code" },
     "shared": {
-      "columns": {
-        "materialCode": "material-code",
-        "materialType": "material-type",
-        "description": "description",
-        "longDescription": "long-description",
-        "categoryId": "category",
-        "disciplineId": "discipline",
-        "uomId": "uom",
-        "vendorId": "vendor",
-        "manufacturer": "manufacturer",
-        "manufacturerPartNumber": "manufacturer-part-number",
-        "model": "model",
-        "size": "size",
-        "materialGrade": "material-grade",
-        "specification": "specification",
-        "isStockItem": "is-stock-item",
-        "isCritical": "is-critical"
-      }
+      "columns": [
+        "materialCode",
+        "materialType",
+        "description",
+        "longDescription",
+        "manufacturer",
+        "manufacturerPartNumber",
+        "model",
+        "size",
+        "materialGrade",
+        "specification",
+        "isStockItem",
+        "isCritical",
+        { "categoryId": "category", "disciplineId": "discipline", "uomId": "uom", "vendorId": "vendor" }
+      ]
     },
     "menu": {
       "in": "proc.sub.warehouse",

@@ -46,15 +46,7 @@
         "permission": "MaterialRequisition.View",
         "fields": [{ "use": "supply.quotation-fields" }],
         "lookups": { "mrNumber": "requisition.mr-number" },
-        "as": {
-          "mrqId": "id",
-          "mrqNumber": "mrq-number",
-          "mrId": "requisition",
-          "vendor": "vendor-name",
-          "inquiryDate": "inquiry-date",
-          "quotedAmount": "quoted-amount",
-          "status": "quotation-status"
-        }
+        "as": ["mrqNumber", "inquiryDate", "quotedAmount", { "mrqId": "id", "mrId": "requisition", "vendor": "vendor-name", "status": "quotation-status" }]
       },
       "quotation-fields": [
         "id",

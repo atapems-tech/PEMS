@@ -19,7 +19,7 @@
           "as": "row",
           "handler": "record.update",
           "deny": [{ "use": "organization.not-an-engineering-manager" }],
-          "map": { "isActive": "is-active" },
+          "map": ["isActive"],
           "values": { "isActive": "literal:false" }
         }
       ],
