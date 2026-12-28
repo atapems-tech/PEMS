@@ -41,6 +41,41 @@ SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler
 BUTTONS_COLUMN = {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}   # nothing to sort or filter
 
 
+class Places(NamedTuple):
+    """Where the usual list, form and record of a model stand, and what depends on it alone (PEMS.Application/Definitions/ModelPlaces.cs)."""
+    key: str
+    rows: str
+    new: str
+    open: str
+    edit: str
+    named: str   # the start of the key of an action: `order-` or `shop.order.`
+    of_model: bool
+
+    @classmethod
+    def of_page(cls, key: str) -> Places:
+        return cls(key, f"/d/{key}-grid", f"/f/{key}", f"/p/{key}{DETAILS}?id={{id}}", f"/f/{key}/{{id}}", key + "-", False)
+
+    @classmethod
+    def at_model(cls, model: str) -> Places:
+        at = "/" + model.replace(".", "/")
+        return cls(model, "/d/" + model, at + "/new", at + "/{id}", at + "/{id}/edit", model + ".", True)
+
+    @property
+    def buttons_width(self) -> int:
+        return 220 if self.of_model else 260
+
+    def button(self, name: str) -> dict:
+        """A button of a row; a name of its own is a link, at the address of the model to the form of that name."""
+        given = {"open": {"url": self.open, "method": "get"}, "edit": {"url": self.edit, "method": "get"},
+                 "toggle": {"url": f"/a/{self.named}toggle", "method": "post", "confirm": TEXTS["toggle"]},
+                 "delete": {"url": f"/a/{self.named}delete", "method": "post", "tone": "danger"}}
+        own = {}
+        if self.of_model:   # at the address of the model a written "delete" stays a link: a button to the delete action would make the action exist
+            given.pop("delete")
+            own = {"url": f"/f/{self.named}{name}/{{id}}"}
+        return {"key": name, **given.get("open" if name == "details" and self.of_model else name, {**own, "method": "get"})}
+
+
 class Model:
     """What the sections read of a model: the name its rows are asked by, and its fields."""
 
@@ -137,20 +172,22 @@ class Model:
     def export_column(self, name: str, names: dict) -> dict:
         return over({"field": name, "header": self.shown(name, names).get("title")}, {})
 
-    def form_field(self, name: str) -> dict:
+    def form_field(self, name: str, of_model: bool = False) -> dict:
+        """The input of a field (FieldInput.cs). At the address of the model (`of_model`) a user is typed, and the form lists the choices of the model
+        itself."""
         f = self.fields.get(name)
         if f is None:
             return over({"name": name, "label": standard(name), "kind": "text"}, {})
-        listed = bool(f.get("choices"))   # a field with its own choices offers them (m.x.f.options)
-        typed = f.get("newValues") or f.get("choices") == "used"   # a new word may be typed: a text box that offers them
-        long = f["type"] == "text" and f.get("multiline") and not listed
+        listed, used = bool(f.get("choices")), f.get("choices") == "used"   # a field with its own choices offers them (m.x.f.options)
+        closed = listed and not used and not f.get("newValues")   # else a new word may be typed: a text box that offers them
+        long = f["type"] == "text" and f.get("multiline") and not closed
         source = f"{self.record}.{name}" if listed else f.get("target") if f["type"] == "lookup" else f.get("list") if f["type"] == "choice" else None
-        if source and source.startswith("entity:"):
+        if source and source.startswith("entity:") or of_model and listed and not used:
             source = None
-        return over({"name": name, "label": f.get("title"), "kind": "select" if listed and not typed else "textarea" if long else INPUT.get(f["type"], "text"),
-            "span": 2 if long else None,
-                     "optionsFrom": source + (".options" if "." in source else "-options") if source else None, "required": True if f.get("required") else None,
-                     "maxLength": f.get("maxLength"), "min": f.get("min"), "max": f.get("max")}, {})
+        user = {"kind": "text", "maxLength": 256} if of_model and f["type"] == "user" else {}
+        return over({"name": name, "label": f.get("title"), "kind": "select" if closed else "textarea" if long else INPUT.get(f["type"], "text"),
+            "span": 2 if long else None, "optionsFrom": source + ".options" if source else None, "required": True if f.get("required") else None,
+            "maxLength": f.get("maxLength"), "min": f.get("min"), "max": f.get("max")}, user)
 
     @property
     def record_page(self) -> str | None:
@@ -207,25 +244,23 @@ class Model:
             out["stages"] = [with_columns(s) for s in asked["stages"]]
         return out
 
-    def form_line(self, written, required=None) -> dict:
+    def form_line(self, written, required=None, of_model: bool = False) -> dict:
         """A line of a form: a name, an object with what differs from its default, or (`field`) the field of the model it fills under a name of its own; `id`
         alone is the record the form works on."""
         if written == RECORD and RECORD not in self.fields:
             return dict(RECORD_LINE)
         if isinstance(written, dict) and FIELD in written:
             slug = written[FIELD]
-            out = own_choices(over({**self.form_field(slug), "name": self.filled(slug)}, {k: v for k, v in written.items() if k != FIELD}), written)
+            out = own_choices(over({**self.form_field(slug, of_model), "name": self.filled(slug)}, {k: v for k, v in written.items() if k != FIELD}), written)
         else:
-            out = line(written, self.form_field, "name")
+            out = line(written, lambda n: self.form_field(n, of_model), "name")
         out = with_options(out)
         if required and out.get("required") is True and "messages" not in out and out.get("label"):
             out["messages"] = {"required": {lang: text.replace("{label}", out["label"].get(lang, "")) for lang, text in required.items()}}
         return out
 
     def button(self, name: str, key: str) -> dict:
-        return {"open": {"url": f"/p/{key}{DETAILS}?id={{id}}", "method": "get"}, "edit": {"url": f"/f/{key}/{{id}}", "method": "get"},
-                "toggle": {"url": f"/a/{key}-toggle", "method": "post", "confirm": TEXTS["toggle"]},
-                "delete": {"url": f"/a/{key}-delete", "method": "post", "tone": "danger"}}.get(name, {"method": "get"}) | {"key": name}
+        return Places.of_page(key).button(name)
 
 
 def name_list(names: list, stands_for) -> dict:

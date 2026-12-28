@@ -17,17 +17,8 @@ public sealed class ModelFieldLines
     private static readonly Dictionary<string, string> ShownAs = new(StringComparer.Ordinal)
         { ["number"] = "number", ["decimal"] = "number", ["date"] = "date", ["datetime"] = "datetime", ["bool"] = "bool" };
 
-    private static readonly Dictionary<string, string> InputOf = new(StringComparer.Ordinal)
-    {
-        ["number"] = "number", ["decimal"] = "number", ["date"] = "date", ["datetime"] = "dateTime", ["bool"] = "checkbox", ["lookup"] = "select",
-            ["choice"] = "select", ["user"] = "select",
-    };
-
     /// <summary>The type a page shows a value of a field of this type as; null for a plain text.</summary>
     public static string? ShownType(string? type) => ShownAs.GetValueOrDefault(type ?? "");
-
-    /// <summary>The input a form gives a field of this type.</summary>
-    public static string InputType(string? type) => InputOf.GetValueOrDefault(type ?? "", "text");
 
     /// <summary>The columns every table has that a page may show, by the name of a model.</summary>
     public static readonly IReadOnlyDictionary<string, (string Fa, string En, string Type)> SystemColumns =
@@ -91,12 +82,12 @@ public sealed class ModelFieldLines
 
     /// <summary>A line of a form: a name, an object with what differs from its default, or an object that says in <c>field</c> which field of the model it
     /// fills under a name of its own (<see cref="Filled"/>).</summary>
-    public JsonObject FormLine(JsonNode? written, JsonObject? requiredText)
+    public JsonObject FormLine(JsonNode? written, JsonObject? requiredText, bool ofModel = false)
     {
         if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine(Record);
         var line = written is JsonObject o && Word(o[Fills]) is { } slug
-            ? OwnChoices(Over(FormField(slug), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug)))), o)
-            : Line(written, FormField, "name");
+            ? OwnChoices(Over(FormField(slug, ofModel), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug)))), o)
+            : Line(written, name => FormField(name, ofModel), "name");
         if (requiredText is not null && On(line["required"]) && line["messages"] is null && line["label"] is JsonObject label)
             line["messages"] = new JsonObject
             {
@@ -279,35 +270,32 @@ public sealed class ModelFieldLines
     public JsonObject ExportColumn(string? name, IReadOnlyDictionary<string, string> names)
         => new() { ["field"] = name, ["header"] = Shown(name, names).Title };
 
-    public JsonObject FormField(string? name)
+    /// <summary>The input of a field. At the address of the model (<paramref name="ofModel"/>) the form lists the choices of the model itself.</summary>
+    public JsonObject FormField(string? name, bool ofModel = false)
     {
         if (name is null || _fields.GetValueOrDefault(name) is not { } f)
             return new() { ["name"] = name, ["label"] = StandardTexts.Of(name), ["kind"] = "text" };
         var type = Word(f["type"]) ?? "text";
         var listed = f["choices"] is JsonArray { Count: > 0 } or JsonValue;   // a field with choices offers them (m.x.f.options)
-        var wide = type == "text" && !listed && On(f["multiline"]);
-        var open = On(f["newValues"]) || Word(f["choices"]) == "used";   // a new word may be typed: a text box that offers them
-        var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Word(f["target"]), "choice" => Word(f["list"]), _ => null };
-        if (ModelTargets.IsPlatform(choices)) choices = null;
-        return new()
+        var used = Word(f["choices"]) == "used";
+        var line = new FieldInput(name, type, TitleOf(name, f))
         {
-            ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed && !open ? "select" : wide ? "textarea" : InputType(type), ["span"] = wide ? 2 : null,
-            ["optionsFrom"] = OptionsOf(choices), ["required"] = On(f["required"]) ? true : null,
-            ["maxLength"] = f["maxLength"]?.DeepClone(), ["min"] = f["min"]?.DeepClone(), ["max"] = f["max"]?.DeepClone(),
-        };
+            Multiline = On(f["multiline"]), Listed = listed, Open = used || On(f["newValues"]), Required = On(f["required"]),
+            Choices = listed ? ofModel && !used ? null : $"{_record}.{name}"
+                : type switch { "lookup" => Word(f["target"]), "choice" => Word(f["list"]), _ => null },
+            MaxLength = f["maxLength"], Min = f["min"], Max = f["max"],
+        }.Line(ofModel);
+        if (Word(line["kind"]) == FieldInput.Long) line["span"] = 2;
+        return line;
     }
 
     /// <summary>The source of the choices of a model or of one of its fields.</summary>
     public static string? OptionsOf(string? of) => of is null ? null : of + ".options";
 
-    /// <summary>A button of a row of the list <paramref name="list"/>; a name of its own is a link unless it says post.</summary>
-    public static JsonObject Button(string? name, string list) => name switch
-    {
-        "open" => new() { ["key"] = name, ["url"] = $"/p/{list}{DetailsSuffix}?id={{id}}", ["method"] = "get" },
-        "edit" => new() { ["key"] = name, ["url"] = $"/f/{list}/{{id}}", ["method"] = "get" },
-        "toggle" => new() { ["key"] = name, ["url"] = $"/a/{list}-toggle", ["method"] = "post", ["confirm"] = Shipped("page.toggleQuestion") },
-        "delete" => new() { ["key"] = name, ["url"] = $"/a/{list}-delete", ["method"] = "post", ["tone"] = "danger" },
-        _ => new() { ["key"] = name, ["method"] = "get" },
-    };
+    /// <summary>The names of the texts of the fields in the rows of the model (<see cref="LabelColumn"/>), each with its field.</summary>
+    public IReadOnlyDictionary<string, string> LabelNames => _fields.Keys.ToDictionary(LabelColumn, StringComparer.Ordinal);
 
+    /// <summary>The column of the text of a lookup, a choice or a status in the rows of a model; an underscore never occurs in a slug, so it never meets a
+    /// field.</summary>
+    public static string LabelColumn(string slug) => slug + "_label";
 }
