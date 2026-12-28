@@ -71,8 +71,8 @@
     },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Edit" }] }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Edit" }] },
+      "derived": "none"
     },
     "list": {
       "crew-members": {
@@ -116,19 +116,16 @@
               "as": "member",
               "handler": "record.save",
               "id": "literal:",
-              "writes": ["crew", "employee", "role"],
-              "parameters": {
-                "key": ["crew", "employee"],
-                "keyWhere": { "is-active": false },
-                "onExisting": "update",
-                "deny": [
-                  {
-                    "when": "values.crewActive == 'false'",
-                    "message": { "en": "This crew is inactive and cannot take a new member.", "fa": "این Crew غیرفعال است و نمی‌تواند عضو جدید بگیرد." }
-                  }
-                ],
-                "map": ["isActive"]
-              },
+              "key": ["crew", "employee"],
+              "keyWhere": { "is-active": false },
+              "onExisting": "update",
+              "deny": [
+                {
+                  "when": "values.crewActive == 'false'",
+                  "message": { "en": "This crew is inactive and cannot take a new member.", "fa": "این Crew غیرفعال است و نمی‌تواند عضو جدید بگیرد." }
+                }
+              ],
+              "map": ["*", "isActive"],
               "values": { "isActive": "literal:true", "crewActive": "step:crew.is-active" }
             },
             {
@@ -136,7 +133,7 @@
               "handler": "record.update-where",
               "where": { "crew": "param:crewId", "employee": "param:employeeIdToAdd", "is-active": true },
               "set": { "joined-date": "now()", "left-date": "null" },
-              "values": { "crewId": "field:crewId", "employeeIdToAdd": "field:employeeIdToAdd" }
+              "values": { "field": ["crewId", "employeeIdToAdd"] }
             },
             {
               "handler": "phase.record",
@@ -167,7 +164,7 @@
           }
         },
         "fields": [
-          { "field": "crew", "kind": "number", "label": { "en": "Crew id", "fa": "شناسه‌ی گروه" } },
+          { "field": "crew", "label": { "en": "Crew id", "fa": "شناسه‌ی گروه" }, "kind": "number" },
           { "field": "employee", "name": "employeeIdToAdd", "optionsFrom": "crew-employees", "searched": true },
           { "field": "role", "optionsFrom": "crew-roles" }
         ]

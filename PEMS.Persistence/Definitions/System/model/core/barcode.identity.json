@@ -360,7 +360,10 @@
             },
             {
               "handler": "record.save",
-              "parameters": { "key": ["target-type", "target-id"], "keyWhere": { "status": "Active" }, "onExisting": "keep", "map": ["targetType", "targetId", "symbology"] },
+              "key": ["target-type", "target-id"],
+              "keyWhere": { "status": "Active" },
+              "onExisting": "keep",
+              "map": ["targetType", "targetId", "symbology"],
               "values": { "symbology": "step:v.symbology" }
             }
           ]
@@ -500,7 +503,7 @@
             {
               "as": "new",
               "handler": "record.create",
-              "parameters": { "map": ["targetType", "targetId", "symbology", "replaces"] },
+              "map": ["targetType", "targetId", "symbology", "replaces"],
               "values": { "targetType": "step:b.target-type", "targetId": "step:b.target-id", "symbology": "step:v.symbology", "replaces": "field:id" }
             },
             {

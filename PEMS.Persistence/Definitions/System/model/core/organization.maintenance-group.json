@@ -152,7 +152,6 @@
             "redirect": "/p/maintenance-groups",
             "handler": "record.create",
             "gate": "create",
-            "map": ["code", "name", "disciplineId", "description"],
             "rules": "form"
           }
         },
@@ -164,7 +163,7 @@
             "success": { "en": "Maintenance group saved.", "fa": "گروه تعمیراتی ذخیره شد." },
             "redirect": "/p/maintenance-groups",
             "handler": "record.update",
-            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["name", "disciplineId", "description"], "required": ["name", "discipline"], "rules": "form" }
+            "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["name", "discipline"], "rules": "form" }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -184,7 +183,6 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "disciplineId", "description"],
           "rules": "mmd"
         },
         "columns": 1,
@@ -203,7 +201,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "disciplineId", "description", { "parentMaintenanceGroupId": "parent-group" }],
+          "map": ["*", { "parentMaintenanceGroupId": "parent-group" }],
           "required": ["parent-group"],
           "deny": [
             {

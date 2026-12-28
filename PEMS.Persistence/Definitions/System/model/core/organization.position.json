@@ -372,7 +372,6 @@
             "success": { "en": "Position created.", "fa": "سمت ایجاد شد." },
             "redirect": "/p/organization-positions",
             "handler": "record.create",
-            "map": ["title", "positionCode", "departmentId", "description", "parentPositionId"],
             "deny": [{ "when": "isEmpty(values.title)", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }]
           }
         },
@@ -385,7 +384,6 @@
             "success": { "en": "Position updated.", "fa": "سمت به‌روز شد." },
             "redirect": "/p/organization-positions",
             "handler": "record.update",
-            "map": ["title", "positionCode", "departmentId", "description"],
             "deny": [{ "when": "isEmpty(values.title)", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }]
           }
         },
@@ -405,8 +403,7 @@
           "roles": ["SystemAdmin"],
           "success": { "en": "Hierarchy saved.", "fa": "سلسله‌مراتب ذخیره شد." },
           "redirect": "/p/organization-positions",
-          "handler": "record.update",
-          "map": ["positionCode", "parentPositionId"]
+          "handler": "record.update"
         },
         "fields": [
           { "field": "position-code", "kind": null },
@@ -454,10 +451,8 @@
               "as": "position",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": {
-                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
-                "map": ["teamId", "title", "description", "sortOrder"]
-              }
+              "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
+              "map": ["teamId", "title", "description", "sortOrder"]
             }
           ]
         },
@@ -480,7 +475,7 @@
           "steps": [
             { "as": "post", "handler": "record.read", "id": "field:positionId", "gate": "scope" },
             { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:newTeamId", "gate": "scope" },
-            { "as": "position", "handler": "record.update", "id": "field:positionId", "parameters": { "gate": "scope", "map": { "newTeamId": "team" } } }
+            { "as": "position", "handler": "record.update", "id": "field:positionId", "gate": "scope", "map": { "newTeamId": "team" } }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -502,11 +497,9 @@
               "as": "position",
               "handler": "record.update",
               "id": "field:positionId",
-              "parameters": {
-                "gate": "scope",
-                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
-                "map": ["title", "description", "sortOrder"]
-              }
+              "gate": "scope",
+              "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
+              "map": ["title", "description", "sortOrder"]
             }
           ]
         },

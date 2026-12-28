@@ -63,13 +63,7 @@
           "title": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create unit of measure", "fa": "ایجاد واحد اندازه‌گیری" },
-          "save": {
-            "success": { "en": "Unit of measure created.", "fa": "واحد اندازه‌گیری ایجاد شد." },
-            "redirect": "/p/uoms",
-            "handler": "record.create",
-            "gate": "create",
-            "map": ["code", "name", "description"]
-          }
+          "save": { "success": { "en": "Unit of measure created.", "fa": "واحد اندازه‌گیری ایجاد شد." }, "redirect": "/p/uoms", "handler": "record.create", "gate": "create" }
         },
         "edit": {
           "title": { "en": "Edit unit of measure", "fa": "ویرایش واحد اندازه‌گیری" },
@@ -79,7 +73,7 @@
             "success": { "en": "Unit of measure saved.", "fa": "واحد اندازه‌گیری ذخیره شد." },
             "redirect": "/p/uoms",
             "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "description"], "required": ["name"] }
+            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },

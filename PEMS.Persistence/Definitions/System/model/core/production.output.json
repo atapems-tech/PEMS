@@ -153,13 +153,12 @@
             {
               "as": "made",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "production.batch",
-                "gate": "create",
-                "map": { "orderId": "order", "productionRunId": "run", "materialItemId": "material", "uomId": "uom" }
-              },
-              "values": { "id": "literal:", "orderId": "step:run.order" },
-              "when": "isEmpty(values.productionBatchId)"
+              "when": "isEmpty(values.productionBatchId)",
+              "recordType": "production.batch",
+              "id": "literal:",
+              "gate": "create",
+              "map": { "orderId": "order", "productionRunId": "run", "materialItemId": "material", "uomId": "uom" },
+              "values": { "orderId": "step:run.order" }
             },
             {
               "as": "given",
@@ -252,8 +251,9 @@
             {
               "as": "link",
               "handler": "record.update",
-              "parameters": { "map": { "ledger": "inventory-transaction" } },
-              "values": { "id": "field:productionOutputId", "ledger": "step:post.ledger" }
+              "id": "field:productionOutputId",
+              "map": { "ledger": "inventory-transaction" },
+              "values": { "ledger": "step:post.ledger" }
             }
           ]
         },

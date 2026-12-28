@@ -142,25 +142,21 @@
             {
               "as": "h",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "deny": [
-                  {
-                    "when": "values.outgoingEmployeeId == values.incomingEmployeeId",
-                    "message": { "fa": "کارمند خروجی و ورودی باید متفاوت باشند.", "en": "The outgoing and the incoming employee must differ." }
-                  }
-                ],
-                "map": ["outgoingEmployeeId", "incomingEmployeeId", "shiftLabel", "handoverDate", "notes"]
-              }
+              "gate": "create",
+              "deny": [
+                {
+                  "when": "values.outgoingEmployeeId == values.incomingEmployeeId",
+                  "message": { "fa": "کارمند خروجی و ورودی باید متفاوت باشند.", "en": "The outgoing and the incoming employee must differ." }
+                }
+              ],
+              "map": ["outgoingEmployeeId", "incomingEmployeeId", "shiftLabel", "handoverDate", "notes"]
             },
             {
               "as": "history",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.shift-handover-history",
-                "gate": "create",
-                "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason" }
-              },
+              "recordType": "work.shift-handover-history",
+              "gate": "create",
+              "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason" },
               "values": { "handoverId": "step:h.id", "to": "literal:Draft", "by": "field:outgoingEmployeeId", "reason": "literal:ایجاد اولیه" }
             }
           ]
@@ -199,32 +195,30 @@
             {
               "as": "upd",
               "handler": "record.update",
-              "parameters": {
-                "permission": "ShiftHandover.Acknowledge",
-                "deny": [
-                  {
-                    "when": "isEmpty(values.employeeId) or row['incoming-employee'] != number(values.employeeId)",
-                    "message": { "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تایید کند.", "en": "Only the incoming employee may acknowledge this shift handover." }
-                  },
-                  {
-                    "when": "row['status'] == 'Draft'",
-                    "message": { "fa": "گذار از وضعیت «Draft» به «Acknowledged» مجاز نیست.", "en": "The step from «Draft» to «Acknowledged» is not allowed." }
-                  },
-                  {
-                    "when": "row['status'] == 'Acknowledged'",
-                    "message": { "fa": "گذار از وضعیت «Acknowledged» به «Acknowledged» مجاز نیست.", "en": "The step from «Acknowledged» to «Acknowledged» is not allowed." }
-                  },
-                  {
-                    "when": "row['status'] == 'Completed'",
-                    "message": { "fa": "گذار از وضعیت «Completed» به «Acknowledged» مجاز نیست.", "en": "The step from «Completed» to «Acknowledged» is not allowed." }
-                  },
-                  {
-                    "when": "row['status'] != 'Prepared'",
-                    "message": { "fa": "گذار به «Acknowledged» از این وضعیت مجاز نیست.", "en": "The step to «Acknowledged» is not allowed from this status." }
-                  }
-                ],
-                "map": { "status": "status", "at": "acknowledged-date" }
-              },
+              "permission": "ShiftHandover.Acknowledge",
+              "deny": [
+                {
+                  "when": "isEmpty(values.employeeId) or row['incoming-employee'] != number(values.employeeId)",
+                  "message": { "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تایید کند.", "en": "Only the incoming employee may acknowledge this shift handover." }
+                },
+                {
+                  "when": "row['status'] == 'Draft'",
+                  "message": { "fa": "گذار از وضعیت «Draft» به «Acknowledged» مجاز نیست.", "en": "The step from «Draft» to «Acknowledged» is not allowed." }
+                },
+                {
+                  "when": "row['status'] == 'Acknowledged'",
+                  "message": { "fa": "گذار از وضعیت «Acknowledged» به «Acknowledged» مجاز نیست.", "en": "The step from «Acknowledged» to «Acknowledged» is not allowed." }
+                },
+                {
+                  "when": "row['status'] == 'Completed'",
+                  "message": { "fa": "گذار از وضعیت «Completed» به «Acknowledged» مجاز نیست.", "en": "The step from «Completed» to «Acknowledged» is not allowed." }
+                },
+                {
+                  "when": "row['status'] != 'Prepared'",
+                  "message": { "fa": "گذار به «Acknowledged» از این وضعیت مجاز نیست.", "en": "The step to «Acknowledged» is not allowed from this status." }
+                }
+              ],
+              "map": { "status": "status", "at": "acknowledged-date" },
               "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
             { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": "literal:تایید دریافت توسط کارمند ورودی" } }
@@ -251,32 +245,30 @@
             {
               "as": "upd",
               "handler": "record.update",
-              "parameters": {
-                "permission": "ShiftHandover.Complete",
-                "deny": [
-                  {
-                    "when": "isEmpty(values.employeeId) or row['outgoing-employee'] != number(values.employeeId)",
-                    "message": { "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را نهایی کند.", "en": "Only the outgoing employee may complete this shift handover." }
-                  },
-                  {
-                    "when": "row['status'] == 'Draft'",
-                    "message": { "fa": "گذار از وضعیت «Draft» به «Completed» مجاز نیست.", "en": "The step from «Draft» to «Completed» is not allowed." }
-                  },
-                  {
-                    "when": "row['status'] == 'Prepared'",
-                    "message": { "fa": "گذار از وضعیت «Prepared» به «Completed» مجاز نیست.", "en": "The step from «Prepared» to «Completed» is not allowed." }
-                  },
-                  {
-                    "when": "row['status'] == 'Completed'",
-                    "message": { "fa": "گذار از وضعیت «Completed» به «Completed» مجاز نیست.", "en": "The step from «Completed» to «Completed» is not allowed." }
-                  },
-                  {
-                    "when": "row['status'] != 'Acknowledged'",
-                    "message": { "fa": "گذار به «Completed» از این وضعیت مجاز نیست.", "en": "The step to «Completed» is not allowed from this status." }
-                  }
-                ],
-                "map": { "status": "status", "at": "completed-date" }
-              },
+              "permission": "ShiftHandover.Complete",
+              "deny": [
+                {
+                  "when": "isEmpty(values.employeeId) or row['outgoing-employee'] != number(values.employeeId)",
+                  "message": { "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را نهایی کند.", "en": "Only the outgoing employee may complete this shift handover." }
+                },
+                {
+                  "when": "row['status'] == 'Draft'",
+                  "message": { "fa": "گذار از وضعیت «Draft» به «Completed» مجاز نیست.", "en": "The step from «Draft» to «Completed» is not allowed." }
+                },
+                {
+                  "when": "row['status'] == 'Prepared'",
+                  "message": { "fa": "گذار از وضعیت «Prepared» به «Completed» مجاز نیست.", "en": "The step from «Prepared» to «Completed» is not allowed." }
+                },
+                {
+                  "when": "row['status'] == 'Completed'",
+                  "message": { "fa": "گذار از وضعیت «Completed» به «Completed» مجاز نیست.", "en": "The step from «Completed» to «Completed» is not allowed." }
+                },
+                {
+                  "when": "row['status'] != 'Acknowledged'",
+                  "message": { "fa": "گذار به «Completed» از این وضعیت مجاز نیست.", "en": "The step to «Completed» is not allowed from this status." }
+                }
+              ],
+              "map": { "status": "status", "at": "completed-date" },
               "values": { "status": "literal:Completed", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
             { "use": "log", "with": { "gate": "complete" }, "values": { "reason": "literal:بستن نهایی توسط کارمند خروجی" } }
@@ -303,32 +295,30 @@
             {
               "as": "upd",
               "handler": "record.update",
-              "parameters": {
-                "permission": "ShiftHandover.Prepare",
-                "deny": [
-                  {
-                    "when": "isEmpty(values.employeeId) or row['outgoing-employee'] != number(values.employeeId)",
-                    "message": { "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را آماده کند.", "en": "Only the outgoing employee may prepare this shift handover." }
-                  },
-                  {
-                    "when": "row['status'] == 'Prepared'",
-                    "message": { "fa": "گذار از وضعیت «Prepared» به «Prepared» مجاز نیست.", "en": "The step from «Prepared» to «Prepared» is not allowed." }
-                  },
-                  {
-                    "when": "row['status'] == 'Acknowledged'",
-                    "message": { "fa": "گذار از وضعیت «Acknowledged» به «Prepared» مجاز نیست.", "en": "The step from «Acknowledged» to «Prepared» is not allowed." }
-                  },
-                  {
-                    "when": "row['status'] == 'Completed'",
-                    "message": { "fa": "گذار از وضعیت «Completed» به «Prepared» مجاز نیست.", "en": "The step from «Completed» to «Prepared» is not allowed." }
-                  },
-                  {
-                    "when": "row['status'] != 'Draft'",
-                    "message": { "fa": "گذار به «Prepared» از این وضعیت مجاز نیست.", "en": "The step to «Prepared» is not allowed from this status." }
-                  }
-                ],
-                "map": { "status": "status", "at": "prepared-date" }
-              },
+              "permission": "ShiftHandover.Prepare",
+              "deny": [
+                {
+                  "when": "isEmpty(values.employeeId) or row['outgoing-employee'] != number(values.employeeId)",
+                  "message": { "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را آماده کند.", "en": "Only the outgoing employee may prepare this shift handover." }
+                },
+                {
+                  "when": "row['status'] == 'Prepared'",
+                  "message": { "fa": "گذار از وضعیت «Prepared» به «Prepared» مجاز نیست.", "en": "The step from «Prepared» to «Prepared» is not allowed." }
+                },
+                {
+                  "when": "row['status'] == 'Acknowledged'",
+                  "message": { "fa": "گذار از وضعیت «Acknowledged» به «Prepared» مجاز نیست.", "en": "The step from «Acknowledged» to «Prepared» is not allowed." }
+                },
+                {
+                  "when": "row['status'] == 'Completed'",
+                  "message": { "fa": "گذار از وضعیت «Completed» به «Prepared» مجاز نیست.", "en": "The step from «Completed» to «Prepared» is not allowed." }
+                },
+                {
+                  "when": "row['status'] != 'Draft'",
+                  "message": { "fa": "گذار به «Prepared» از این وضعیت مجاز نیست.", "en": "The step to «Prepared» is not allowed from this status." }
+                }
+              ],
+              "map": { "status": "status", "at": "prepared-date" },
               "values": { "status": "literal:Prepared", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
             {

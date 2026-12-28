@@ -181,8 +181,9 @@
             {
               "as": "link",
               "handler": "record.update",
-              "parameters": { "map": { "ledger": "inventory-transaction" } },
-              "values": { "id": "field:productionInputId", "ledger": "step:post.ledger" }
+              "id": "field:productionInputId",
+              "map": { "ledger": "inventory-transaction" },
+              "values": { "ledger": "step:post.ledger" }
             }
           ]
         },

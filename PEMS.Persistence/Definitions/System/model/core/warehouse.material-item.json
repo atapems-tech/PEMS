@@ -396,10 +396,10 @@
               "inputId": "material-record",
               "bindings": { "record": { "source": "/d/material-item-detail", "idField": "materialItemId", "id": "{{params.id}}" } },
               "fields": [
-                { "key": "materialCode", "label": { "en": "Code", "fa": "کد" }, "mono": true },
-                { "key": "materialType", "label": { "en": "Type", "fa": "نوع" }, "wide": null },
+                { "key": "materialCode", "mono": true },
+                { "key": "materialType", "wide": null },
                 "description",
-                { "key": "longDescription", "label": { "en": "Long description", "fa": "شرح کامل" }, "wide": true },
+                { "key": "longDescription", "wide": true },
                 { "key": "categoryName", "label": { "en": "Category", "fa": "دسته‌بندی" } },
                 "disciplineName",
                 { "key": "uomCode", "label": { "en": "Unit", "fa": "واحد" } },
@@ -408,9 +408,9 @@
                 { "key": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره قطعه‌ی سازنده" }, "wide": null },
                 { "key": "model", "wide": null },
                 { "key": "size", "wide": null },
-                { "key": "materialGrade", "label": { "en": "Grade", "fa": "گرید" }, "wide": null },
+                { "key": "materialGrade", "wide": null },
                 "specification",
-                { "key": "isStockItem", "label": { "en": "Stock item", "fa": "کالای انباری" }, "type": "bool" },
+                { "key": "isStockItem", "label": { "en": "Stock item", "fa": "کالای انباری" } },
                 { "key": "isCritical", "type": "bool" },
                 "isActive"
               ]

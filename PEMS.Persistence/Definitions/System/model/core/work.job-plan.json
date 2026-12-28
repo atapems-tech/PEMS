@@ -116,8 +116,7 @@
             "success": { "en": "The job plan was created.", "fa": "Job Plan ساخته شد." },
             "redirect": "/p/job-plans",
             "handler": "record.create",
-            "gate": "create",
-            "map": { "use": "columns" }
+            "gate": "create"
           }
         },
         "edit": {
@@ -128,9 +127,7 @@
             "permission": "JobPlan.Edit",
             "success": { "en": "The job plan was updated.", "fa": "Job Plan ویرایش شد." },
             "redirect": "/p/job-plan-details?id={jobPlanId}",
-            "steps": [
-              { "as": "plan", "handler": "record.update", "id": "field:jobPlanId", "parameters": { "gate": "edit", "required": ["title"], "map": { "use": "columns" } } }
-            ]
+            "steps": [{ "as": "plan", "handler": "record.update", "id": "field:jobPlanId", "gate": "edit", "required": ["title"], "map": { "use": "columns" } }]
           }
         },
         "reads": {
@@ -178,11 +175,11 @@
                 { "key": "jobPlanNumber", "label": { "en": "Number", "fa": "شماره" } },
                 "title",
                 "scope",
-                { "key": "estimatedDurationHours", "label": { "en": "Estimated hours", "fa": "ساعت تخمینی" } },
-                { "key": "safetyRequirements", "label": { "en": "Safety requirements", "fa": "الزامات ایمنی" }, "wide": true },
+                "estimatedDurationHours",
+                { "key": "safetyRequirements", "wide": true },
                 "equipmentClass",
                 { "key": "permitRequired", "label": { "en": "Permit required", "fa": "نیازمند مجوز" } },
-                { "key": "lOTORequired", "label": { "en": "LOTO required", "fa": "نیازمند LOTO" } },
+                "lOTORequired",
                 { "key": "isActive", "type": null }
               ]
             },

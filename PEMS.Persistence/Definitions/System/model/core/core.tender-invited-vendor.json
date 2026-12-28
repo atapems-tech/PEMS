@@ -102,7 +102,8 @@
             {
               "as": "invitation",
               "handler": "record.create",
-              "parameters": { "gate": "edit", "map": ["tenderId", "vendorId", { "confirmed": "qualification-confirmed" }] },
+              "gate": "edit",
+              "map": ["tenderId", "vendorId", { "confirmed": "qualification-confirmed" }],
               "values": { "confirmed": "step:v.confirmed" }
             }
           ]

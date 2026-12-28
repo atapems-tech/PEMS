@@ -616,8 +616,10 @@
             {
               "as": "r",
               "handler": "record.create",
-              "parameters": { "defaults": { "status": "Draft", "asset-type": "None" }, "map": { "type": "request-type", "employee": "requester", "attributes": "attributes" } },
-              "values": { "id": "literal:", "type": "step:v.type", "employee": "context:employeeId", "attributes": "literal:FREE FORMAT TEXT = " }
+              "id": "literal:",
+              "defaults": { "status": "Draft", "asset-type": "None" },
+              "map": { "type": "request-type", "employee": "requester", "attributes": "attributes" },
+              "values": { "type": "step:v.type", "employee": "context:employeeId", "attributes": "literal:FREE FORMAT TEXT = " }
             }
           ]
         },
@@ -727,49 +729,47 @@
             {
               "as": "saved",
               "handler": "record.update",
-              "parameters": {
-                "gate": "edit",
-                "version": "rowVersion",
-                "stale": { "en": "The request was changed by someone else. Reload and retry.", "fa": "درخواست توسط شخص دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید." },
-                "map": [
-                  "urgent",
-                  "sectionId",
-                  "isNewEquipment",
-                  "isRd",
-                  "existingPartNumber",
-                  "technicalClassId",
-                  "attributes",
-                  "assetType",
-                  "productFamilyId",
-                  "unitOfMeasureId",
-                  "manufacturerId",
-                  "isNewManufacturer",
-                  "newManufacturerName",
-                  "manufacturerPartNumber",
-                  "supplierId",
-                  "supplierPartNumber",
-                  "partPrice",
-                  "currencyId",
-                  "typeDesignationId",
-                  "sparePartSerialNo",
-                  "equipmentSerialNo",
-                  "manufacturerDrawingNo",
-                  "documentNo",
-                  "planningMethodId",
-                  "minimumStock",
-                  "maxConsumptionRate",
-                  "firstPurchaseQuantity",
-                  "primaryIssuedRequired",
-                  "issuedQty",
-                  "stockGradeId",
-                  "wantedReceiptDate",
-                  "storageVolume",
-                  "changesMatchInventory",
-                  "isCritical",
-                  "isCapital",
-                  { "commodityGroup1Id": "commodity-group-1", "commodityGroup2Id": "commodity-group-2" }
-                ]
-              },
+              "gate": "edit",
+              "version": "rowVersion",
+              "stale": { "en": "The request was changed by someone else. Reload and retry.", "fa": "درخواست توسط شخص دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید." },
+              "map": [
+                "urgent",
+                "sectionId",
+                "isNewEquipment",
+                "isRd",
+                "existingPartNumber",
+                "technicalClassId",
+                "attributes",
+                "assetType",
+                "productFamilyId",
+                "unitOfMeasureId",
+                "manufacturerId",
+                "isNewManufacturer",
+                "newManufacturerName",
+                "manufacturerPartNumber",
+                "supplierId",
+                "supplierPartNumber",
+                "partPrice",
+                "currencyId",
+                "typeDesignationId",
+                "sparePartSerialNo",
+                "equipmentSerialNo",
+                "manufacturerDrawingNo",
+                "documentNo",
+                "planningMethodId",
+                "minimumStock",
+                "maxConsumptionRate",
+                "firstPurchaseQuantity",
+                "primaryIssuedRequired",
+                "issuedQty",
+                "stockGradeId",
+                "wantedReceiptDate",
+                "storageVolume",
+                "changesMatchInventory",
+                "isCritical",
+                "isCapital",
+                { "commodityGroup1Id": "commodity-group-1", "commodityGroup2Id": "commodity-group-2" }
+              ],
               "values": {
                 "manufacturerId": "step:v.manufacturerId",
                 "newManufacturerName": "step:v.newName",
@@ -815,7 +815,8 @@
               "as": "noted",
               "handler": "record.update",
               "when": "not isEmpty(steps.t.text) and steps.t.text != steps.now['free-format-text']",
-              "parameters": { "gate": "edit", "map": { "text": "free-format-text" } },
+              "gate": "edit",
+              "map": { "text": "free-format-text" },
               "values": { "text": "step:t.text" }
             },
             {
@@ -1411,16 +1412,14 @@
               "as": "fromMaterials",
               "handler": "record.update",
               "when": "steps.mat.found == 'true'",
-              "parameters": {
-                "gate": "edit",
-                "map": {
-                  "unit": "unit-of-measure",
-                  "existingPart": "existing-part-number",
-                  "oldName": "old-manufacturer-name",
-                  "oldNumber": "old-manufacturer-part-number",
-                  "makerNumber": "manufacturer-part-number",
-                  "attributes": "attributes"
-                }
+              "gate": "edit",
+              "map": {
+                "unit": "unit-of-measure",
+                "existingPart": "existing-part-number",
+                "oldName": "old-manufacturer-name",
+                "oldNumber": "old-manufacturer-part-number",
+                "makerNumber": "manufacturer-part-number",
+                "attributes": "attributes"
               },
               "values": {
                 "unit": "step:mat.uom",
@@ -1445,7 +1444,8 @@
               "as": "named",
               "handler": "record.update",
               "when": "steps.known.found == 'true'",
-              "parameters": { "gate": "edit", "map": { "maker": "manufacturer", "isNew": "is-new-manufacturer" } },
+              "gate": "edit",
+              "map": { "maker": "manufacturer", "isNew": "is-new-manufacturer" },
               "values": { "maker": "step:known.id", "isNew": "literal:false" }
             }
           ]
@@ -1614,7 +1614,7 @@
                   "label": { "en": "FREE FORMAT TEXT", "fa": "FREE FORMAT TEXT" },
                   "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                 },
-                { "key": "assetType", "label": { "en": "Asset type", "fa": "نوع دارایی" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                { "key": "assetType", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 {
                   "key": "commodityGroup1",
                   "label": { "en": "Commodity group 1", "fa": "گروه کالا ۱" },
@@ -1650,7 +1650,7 @@
                   "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                 },
                 { "key": "isCritical", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
-                { "key": "isCapital", "label": { "en": "Capital", "fa": "سرمایه‌ای" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                { "key": "isCapital", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 {
                   "key": "sparePartSerialNo",
                   "label": { "en": "Spare part serial", "fa": "سریال قطعه" },
@@ -1694,10 +1694,9 @@
                 {
                   "key": "wantedReceiptDate",
                   "label": { "en": "Wanted receipt date", "fa": "تاریخ دریافت مورد نیاز" },
-                  "type": "date",
                   "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" }
                 },
-                { "key": "storageVolume", "label": { "en": "Storage volume", "fa": "حجم انبار" }, "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } }
+                { "key": "storageVolume", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } }
               ],
               "hero": {
                 "titleKey": "requestNumber",

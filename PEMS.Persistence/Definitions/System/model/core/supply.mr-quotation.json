@@ -170,9 +170,10 @@
             {
               "as": "evaluation",
               "handler": "record.update",
+              "id": "field:mrqId",
               "writes": ["technical", "commercial", "approval"],
-              "parameters": { "map": ["quotationStatus"] },
-              "values": { "id": "field:mrqId", "quotationStatus": "literal:Evaluated" }
+              "map": ["quotationStatus"],
+              "values": { "quotationStatus": "literal:Evaluated" }
             }
           ]
         },
@@ -192,7 +193,7 @@
           "success": { "en": "The quotation was added.", "fa": "استعلام افزوده شد." },
           "redirect": "/p/mr-details?id={mrId}",
           "handler": "record.create",
-          "map": ["mrqNumber", "vendorName", "inquiryDate", "quotedAmount", "currency", "notes", { "mrId": "requisition" }],
+          "map": ["*", { "mrId": "requisition" }],
           "defaults": { "quotation-status": "Sent" }
         },
         "fields": [

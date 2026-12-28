@@ -241,7 +241,8 @@
             {
               "as": "bid",
               "handler": "record.create",
-              "parameters": { "gate": "edit", "map": ["tenderId", "vendorId", "originalValue", "currency", "technicalSubmissionReference", "commercialSubmissionReference"] }
+              "gate": "edit",
+              "map": ["tenderId", "vendorId", "originalValue", "currency", "technicalSubmissionReference", "commercialSubmissionReference"]
             }
           ]
         },

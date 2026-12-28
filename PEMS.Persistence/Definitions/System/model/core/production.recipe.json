@@ -135,7 +135,6 @@
           "redirect": "/p/production-recipes",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "productionProductId", "productCode", "productName", "versionNumber", "manufacturingMode", "baseOutputQuantity", "baseOutputUnit", "notes"],
           "required": ["base-output-quantity"],
           "deny": [
             {
@@ -173,12 +172,12 @@
               "fields": [
                 { "key": "code", "label": { "en": "Code", "fa": "کد" } },
                 { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-                { "key": "versionNumber", "label": { "en": "Version", "fa": "نسخه" } },
+                "versionNumber",
                 "status",
                 { "key": "manufacturingMode", "label": { "en": "Mode", "fa": "حالت تولید" } },
                 { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
-                { "key": "productCode", "label": { "en": "Product code", "fa": "کد محصول" } },
-                { "key": "productName", "label": { "en": "Product name", "fa": "نام محصول" } },
+                "productCode",
+                "productName",
                 { "key": "baseOutputQuantity", "label": { "en": "Base output", "fa": "خروجی پایه" } },
                 { "key": "baseOutputUnit", "label": { "en": "Unit", "fa": "واحد" } },
                 "notes",

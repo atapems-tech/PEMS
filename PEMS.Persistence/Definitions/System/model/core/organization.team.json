@@ -161,15 +161,13 @@
               "as": "team",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                    "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
-                  }
-                ],
-                "map": ["code", "name", "maintenanceGroupId", "shift", { "supervisorEmployeeId": "supervisor" }]
-              }
+              "deny": [
+                {
+                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
+                  "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
+                }
+              ],
+              "map": ["code", "name", "maintenanceGroupId", "shift", { "supervisorEmployeeId": "supervisor" }]
             }
           ]
         },
@@ -226,8 +224,10 @@
             {
               "as": "moved",
               "handler": "record.update",
-              "parameters": { "gate": "scope", "map": { "newParentTeamId": "parent-team", "group": "maintenance-group" } },
-              "values": { "id": "field:teamId", "newParentTeamId": "field:newParentTeamId", "group": "step:to.group" }
+              "id": "field:teamId",
+              "gate": "scope",
+              "map": { "newParentTeamId": "parent-team", "group": "maintenance-group" },
+              "values": { "newParentTeamId": "field:newParentTeamId", "group": "step:to.group" }
             }
           ]
         },
@@ -262,20 +262,19 @@
             {
               "as": "team",
               "handler": "record.create",
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                    "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
-                  },
-                  {
-                    "when": "!isEmpty(values.parentTeamId) and values.parentGroup != values.maintenanceGroupId",
-                    "message": { "en": "The parent team belongs to another maintenance group.", "fa": "تیم والد متعلق به گروه تعمیراتی دیگری است." }
-                  }
-                ],
-                "map": ["code", "name", "maintenanceGroupId", "parentTeamId", "nodeKind", { "supervisorEmployeeId": "supervisor" }]
-              },
-              "values": { "id": "literal:", "parentGroup": "step:parent.maintenance-group" }
+              "id": "literal:",
+              "deny": [
+                {
+                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
+                  "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
+                },
+                {
+                  "when": "!isEmpty(values.parentTeamId) and values.parentGroup != values.maintenanceGroupId",
+                  "message": { "en": "The parent team belongs to another maintenance group.", "fa": "تیم والد متعلق به گروه تعمیراتی دیگری است." }
+                }
+              ],
+              "map": ["code", "name", "maintenanceGroupId", "parentTeamId", "nodeKind", { "supervisorEmployeeId": "supervisor" }],
+              "values": { "parentGroup": "step:parent.maintenance-group" }
             }
           ]
         },

@@ -311,7 +311,6 @@
           "success": { "en": "The MR was created.", "fa": "MR ساخته شد." },
           "redirect": "/p/material-requisitions",
           "handler": "record.create",
-          "map": ["mrNumber", "projectId", "disciplineId", "description", "requiredDate", { "equipmentTagNumber": "equipment-tag", "responsibleEngineerId": "engineer-id" }],
           "lines": {
             "from": "items",
             "recordType": "supply.mr-item",
@@ -539,11 +538,11 @@
               "inputId": "mr-record",
               "bindings": { "record": { "source": "/d/mr-detail", "idField": "mrId", "id": "{{params.id}}" } },
               "fields": [
-                { "key": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" }, "mono": true },
+                { "key": "mrNumber", "mono": true },
                 "project",
                 "discipline",
-                { "key": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "mono": true },
-                { "key": "requiredDate", "label": { "en": "Required date", "fa": "تاریخ نیاز" }, "type": "date" },
+                { "key": "equipmentTag", "mono": true },
+                { "key": "requiredDate", "type": "date" },
                 { "key": "responsible", "label": { "en": "Responsible", "fa": "مسئول" } },
                 { "key": "status", "type": "badge" },
                 "description"

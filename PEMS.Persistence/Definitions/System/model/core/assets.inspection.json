@@ -254,20 +254,7 @@
           "permission": "Inspection.Create",
           "success": { "en": "The inspection was recorded.", "fa": "بازرسی ثبت شد." },
           "redirect": "/p/equipment-passport?id={equipmentId}",
-          "handler": "record.create",
-          "map": [
-            "equipmentId",
-            "inspectionType",
-            "inspectionDate",
-            "inspector",
-            "measurementValue",
-            "measurementUnit",
-            "lowerLimit",
-            "upperLimit",
-            "recommendation",
-            "nextInspectionDate",
-            "description"
-          ]
+          "handler": "record.create"
         },
         "fields": [
           { "field": "equipment", "kind": "number", "hidden": true },

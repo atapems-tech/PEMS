@@ -409,7 +409,6 @@
             "success": { "en": "Equipment created.", "fa": "تجهیز ایجاد شد." },
             "redirect": "/p/equipments",
             "handler": "record.create",
-            "map": ["tagNumber", "name", "equipmentType", "projectId", "disciplineId", "manufacturer", "model", "serialNumber", "description"],
             "defaults": { "status": "Active" }
           }
         },

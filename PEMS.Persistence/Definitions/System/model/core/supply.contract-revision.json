@@ -57,12 +57,12 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
       "gates": {
         "request": { "permission": "Contracts.Edit", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } },
         "approve": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } }
-      }
+      },
+      "derived": "read"
     },
     "list": {
       "contract-revisions": {
@@ -134,8 +134,9 @@
             {
               "as": "revision",
               "handler": "record.create",
-              "writes": ["change-type", "new-value", "reason", "change-description", "contract"],
-              "parameters": { "gate": "request", "defaults": { "requested-date": "$now", "status": "Pending" }, "map": ["previousValue", "requestedById"] },
+              "gate": "request",
+              "defaults": { "requested-date": "$now", "status": "Pending" },
+              "map": ["*", "previousValue", "requestedById"],
               "values": { "previousValue": "step:c.current-value", "requestedById": "context:employeeId" }
             },
             {

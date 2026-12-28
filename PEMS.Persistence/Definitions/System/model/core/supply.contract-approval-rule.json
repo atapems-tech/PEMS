@@ -119,12 +119,7 @@
           "title": { "en": "New approval rule", "fa": "قاعده‌ی تأیید جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create approval rule", "fa": "ایجاد قاعده‌ی تأیید" },
-          "save": {
-            "success": { "en": "Approval rule created.", "fa": "قاعده‌ی تأیید ایجاد شد." },
-            "redirect": "/p/contract-approval-authority",
-            "handler": "record.create",
-            "map": { "use": "columns" }
-          }
+          "save": { "success": { "en": "Approval rule created.", "fa": "قاعده‌ی تأیید ایجاد شد." }, "redirect": "/p/contract-approval-authority", "handler": "record.create" }
         },
         "edit": {
           "title": { "en": "Edit approval rule", "fa": "ویرایش قاعده‌ی تأیید" },
@@ -132,8 +127,7 @@
             "title": { "en": "Edit approval rule", "fa": "ویرایش قاعده‌ی تأیید" },
             "success": { "en": "Approval rule saved.", "fa": "قاعده‌ی تأیید ذخیره شد." },
             "redirect": "/p/contract-approval-authority",
-            "handler": "record.update",
-            "map": { "use": "columns" }
+            "handler": "record.update"
           }
         },
         "reads": {

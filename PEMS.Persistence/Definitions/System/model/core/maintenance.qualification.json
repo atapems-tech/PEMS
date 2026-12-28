@@ -86,13 +86,7 @@
           "title": { "en": "New qualification", "fa": "صلاحیت جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create qualification", "fa": "ایجاد صلاحیت" },
-          "save": {
-            "success": { "en": "Qualification created.", "fa": "صلاحیت ایجاد شد." },
-            "redirect": "/p/qualifications",
-            "handler": "record.create",
-            "gate": "create",
-            "map": ["name", "disciplineId", "description"]
-          }
+          "save": { "success": { "en": "Qualification created.", "fa": "صلاحیت ایجاد شد." }, "redirect": "/p/qualifications", "handler": "record.create", "gate": "create" }
         },
         "edit": {
           "title": { "en": "Edit qualification", "fa": "ویرایش صلاحیت" },
@@ -101,7 +95,7 @@
             "success": { "en": "Qualification saved.", "fa": "صلاحیت ذخیره شد." },
             "redirect": "/p/qualifications",
             "handler": "record.update",
-            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["name", "disciplineId", "description"], "required": ["name"] }
+            "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },

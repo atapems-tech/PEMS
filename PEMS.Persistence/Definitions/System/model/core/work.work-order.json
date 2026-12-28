@@ -1303,14 +1303,14 @@
               "as": "team",
               "handler": "record.update",
               "when": "values.actionType == 'legacy-assign' and not isEmpty(values.assignedTeamId)",
-              "parameters": { "map": { "team": "assigned-team" } },
+              "map": { "team": "assigned-team" },
               "values": { "team": "field:assignedTeamId" }
             },
             {
               "as": "started",
               "handler": "record.update",
               "when": "(values.actionType == 'start') and isEmpty(steps.order['start-date'])",
-              "parameters": { "map": { "started": "start-date" } },
+              "map": { "started": "start-date" },
               "values": { "started": "literal:$now" }
             },
             { "as": "spent", "handler": "record.measure", "when": "values.actionType == 'close'", "id": "field:id", "measures": { "use": "spent" } },
@@ -1460,7 +1460,7 @@
               "as": "started",
               "handler": "record.update",
               "when": "(values.actionType == 'legacy-start' or values.actionType == 'legacy-resume') and isEmpty(steps.order['start-date'])",
-              "parameters": { "map": { "started": "start-date" } },
+              "map": { "started": "start-date" },
               "values": { "started": "literal:$now" }
             }
           ]
@@ -1499,22 +1499,20 @@
               "values": { "tag": "step:equipment.tag-number" }
             },
             {
-              "handler": "record.create",
               "as": "order",
-              "parameters": {
-                "deny": [{ "use": "equipment-not-found" }],
-                "map": [
-                  "equipment",
-                  "priority",
-                  "description",
-                  {
-                    "type": "work-order-type",
-                    "organization": "originating-organization",
-                    "discipline": "originating-discipline",
-                    "requestedBy": "originating-requested-by"
-                  }
-                ]
-              },
+              "handler": "record.create",
+              "deny": [{ "use": "equipment-not-found" }],
+              "map": [
+                "equipment",
+                "priority",
+                "description",
+                {
+                  "type": "work-order-type",
+                  "organization": "originating-organization",
+                  "discipline": "originating-discipline",
+                  "requestedBy": "originating-requested-by"
+                }
+              ],
               "values": {
                 "equipment": "step:instrument.equipment",
                 "type": "literal:Preventive",
@@ -1670,27 +1668,25 @@
             },
             {
               "handler": "record.update",
-              "parameters": {
-                "gate": "plan",
-                "deny": [
-                  {
-                    "when": "coalesce(values.stage, '') == ''",
-                    "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." }
-                  },
-                  {
-                    "when": "row.status != 'Open' and row.status != 'Assigned'",
-                    "message": {
-                      "fa": "تغییر برنامه پس از صدور مجاز نیست؛ ابتدا باید به برنامه‌ریزی بازگردانده شود.",
-                      "en": "Planning cannot change after issue; return it to Planning first."
-                    }
-                  },
-                  {
-                    "when": "user.domain != 'Maintenance'",
-                    "message": { "fa": "برنامه‌ریزی فقط برای سازمان نگهداری و تعمیرات مجاز است.", "en": "Planning is restricted to the Maintenance organization." }
+              "gate": "plan",
+              "deny": [
+                {
+                  "when": "coalesce(values.stage, '') == ''",
+                  "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." }
+                },
+                {
+                  "when": "row.status != 'Open' and row.status != 'Assigned'",
+                  "message": {
+                    "fa": "تغییر برنامه پس از صدور مجاز نیست؛ ابتدا باید به برنامه‌ریزی بازگردانده شود.",
+                    "en": "Planning cannot change after issue; return it to Planning first."
                   }
-                ],
-                "map": { "discipline": "responsible-discipline", "organization": "responsible-organization" }
-              },
+                },
+                {
+                  "when": "user.domain != 'Maintenance'",
+                  "message": { "fa": "برنامه‌ریزی فقط برای سازمان نگهداری و تعمیرات مجاز است.", "en": "Planning is restricted to the Maintenance organization." }
+                }
+              ],
+              "map": { "discipline": "responsible-discipline", "organization": "responsible-organization" },
               "values": { "discipline": "step:discipline.id", "organization": "literal:Maintenance", "stage": "step:phase.stage" }
             },
             {
@@ -1734,29 +1730,27 @@
             },
             { "handler": "person.read", "as": "creator", "values": { "employee": "context:employeeId" } },
             {
-              "handler": "record.create",
               "as": "order",
+              "handler": "record.create",
               "writes": ["priority", "description"],
-              "parameters": {
-                "gate": "create",
-                "deny": [
-                  {
-                    "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
-                    "message": { "fa": "نوع WorkOrder نامعتبره.", "en": "Invalid Work Order type." }
-                  },
-                  {
-                    "when": "values.priority != 'Low' and values.priority != 'Medium' and values.priority != 'High' and values.priority != 'Critical'",
-                    "message": { "fa": "اولویت نامعتبره.", "en": "Invalid priority." }
-                  },
-                  { "use": "equipment-not-found" }
-                ],
-                "map": {
-                  "equipment": "equipment",
-                  "type": "work-order-type",
-                  "organization": "originating-organization",
-                  "discipline": "originating-discipline",
-                  "requestedBy": "originating-requested-by"
-                }
+              "gate": "create",
+              "deny": [
+                {
+                  "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
+                  "message": { "fa": "نوع WorkOrder نامعتبره.", "en": "Invalid Work Order type." }
+                },
+                {
+                  "when": "values.priority != 'Low' and values.priority != 'Medium' and values.priority != 'High' and values.priority != 'Critical'",
+                  "message": { "fa": "اولویت نامعتبره.", "en": "Invalid priority." }
+                },
+                { "use": "equipment-not-found" }
+              ],
+              "map": {
+                "equipment": "equipment",
+                "type": "work-order-type",
+                "organization": "originating-organization",
+                "discipline": "originating-discipline",
+                "requestedBy": "originating-requested-by"
               },
               "values": {
                 "equipment": "field:equipmentId",
@@ -2074,7 +2068,7 @@
             {
               "as": "finished",
               "handler": "record.update",
-              "parameters": { "map": { "completed": "completion-date", "contractor": "contractor-name", "cost": "contractor-cost" } },
+              "map": { "completed": "completion-date", "contractor": "contractor-name", "cost": "contractor-cost" },
               "values": { "completed": "literal:$now", "contractor": "field:contractorName", "cost": "field:contractorCost" }
             },
             {
@@ -2103,23 +2097,21 @@
             },
             {
               "as": "failure",
-              "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency')",
               "handler": "record.save",
+              "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency')",
+              "recordType": "work.order-failure",
               "writes": ["root-cause"],
-              "parameters": {
-                "recordType": "work.order-failure",
-                "key": ["work-order"],
-                "onExisting": "update",
-                "map": {
-                  "order": "work-order",
-                  "equipment": "equipment",
-                  "date": "failure-date",
-                  "mode": "failure-mode",
-                  "cause": "failure-cause",
-                  "effect": "failure-effect",
-                  "action": "corrective-action",
-                  "downtime": "downtime-hours"
-                }
+              "key": ["work-order"],
+              "onExisting": "update",
+              "map": {
+                "order": "work-order",
+                "equipment": "equipment",
+                "date": "failure-date",
+                "mode": "failure-mode",
+                "cause": "failure-cause",
+                "effect": "failure-effect",
+                "action": "corrective-action",
+                "downtime": "downtime-hours"
               },
               "values": {
                 "order": "field:id",

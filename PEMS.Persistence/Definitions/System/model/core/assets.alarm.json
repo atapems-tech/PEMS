@@ -87,8 +87,7 @@
           "title": { "en": "Add alarm", "fa": "ثبت آلارم" },
           "success": { "en": "Alarm recorded.", "fa": "آلارم ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",
-          "handler": "record.create",
-          "map": ["instrumentId", "alarmTag", "alarmType", "priority", "setPoint", "unit", "description", "action"]
+          "handler": "record.create"
         },
         "fields": [
           { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" } },

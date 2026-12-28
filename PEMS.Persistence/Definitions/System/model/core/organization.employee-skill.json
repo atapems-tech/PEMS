@@ -79,18 +79,16 @@
               "handler": "record.save",
               "id": "literal:",
               "writes": ["employee", "skill", "proficiency-level", "certified-date"],
-              "parameters": {
-                "key": ["employee", "skill"],
-                "keyWhere": { "is-active": false },
-                "onExisting": "update",
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  }
-                ],
-                "map": ["isActive"]
-              },
+              "key": ["employee", "skill"],
+              "keyWhere": { "is-active": false },
+              "onExisting": "update",
+              "deny": [
+                {
+                  "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                  "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+                }
+              ],
+              "map": ["isActive"],
               "values": { "isActive": "literal:true" }
             }
           ]

@@ -304,7 +304,7 @@
             },
             {
               "handler": "record.create",
-              "parameters": { "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number", "note": "comment" }] },
+              "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number", "note": "comment" }],
               "values": {
                 "action": "literal:Retired",
                 "version": "step:s.version-number",

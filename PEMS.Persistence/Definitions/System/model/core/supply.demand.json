@@ -360,11 +360,9 @@
             {
               "as": "mr",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "supply.material-requisition",
-                "gate": "create",
-                "map": ["mrNumber", "projectId", "disciplineId", "requiredDate", { "mrDescription": "description" }]
-              },
+              "recordType": "supply.material-requisition",
+              "gate": "create",
+              "map": ["mrNumber", "projectId", "disciplineId", "requiredDate", { "mrDescription": "description" }],
               "values": { "mrDescription": "step:c.description" }
             },
             { "use": "read-part" },
@@ -503,9 +501,9 @@
                 "raisedBy",
                 { "key": "requisition", "label": { "en": "Requisition", "fa": "MR" }, "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}" },
                 { "key": "inCatalogue", "label": { "en": "Catalogued", "fa": "ثبت در کاتالوگ" }, "type": "bool" },
-                { "key": "decidedAt", "label": { "en": "Decided", "fa": "تصمیم" }, "type": "datetime" },
-                { "key": "decidedBy", "label": { "en": "Decided by", "fa": "تصمیم‌گیرنده" } },
-                { "key": "decisionReason", "label": { "en": "Reason", "fa": "دلیل" }, "wide": true }
+                { "key": "decidedAt", "label": { "en": "Decided", "fa": "تصمیم" } },
+                "decidedBy",
+                { "key": "decisionReason", "wide": true }
               ],
               "hero": {
                 "titleKey": "item",

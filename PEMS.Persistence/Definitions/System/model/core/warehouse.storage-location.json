@@ -71,8 +71,7 @@
             "success": { "en": "Storage location created.", "fa": "محل نگهداری ایجاد شد." },
             "redirect": "/p/storage-locations",
             "handler": "record.create",
-            "gate": "create",
-            "map": ["code", "name", "warehouseId", "parentLocationId"]
+            "gate": "create"
           }
         },
         "edit": {
@@ -83,7 +82,7 @@
             "success": { "en": "Storage location saved.", "fa": "محل نگهداری ذخیره شد." },
             "redirect": "/p/storage-locations",
             "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "parentLocationId"], "required": ["name"] }
+            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
           }
         },
         "reads": {

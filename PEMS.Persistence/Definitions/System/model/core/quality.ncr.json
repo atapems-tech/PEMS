@@ -297,7 +297,7 @@
               "as": "new",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": { "map": ["ncrNumber", "projectId", "description", "severity", "equipmentId", { "qcDisciplineId": "discipline", "itpLineItemId": "itp-line" }] }
+              "map": ["ncrNumber", "projectId", "description", "severity", "equipmentId", { "qcDisciplineId": "discipline", "itpLineItemId": "itp-line" }]
             }
           ]
         },
@@ -365,13 +365,7 @@
         "save": {
           "permission": "Inspection.Create",
           "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تایید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
-          "steps": [
-            {
-              "as": "texts",
-              "handler": "record.update",
-              "parameters": { "required": ["disposition"], "map": ["disposition", "rootCause", "correctiveAction", "preventiveAction"] }
-            }
-          ]
+          "steps": [{ "as": "texts", "handler": "record.update", "required": ["disposition"], "map": ["disposition", "rootCause", "correctiveAction", "preventiveAction"] }]
         },
         "fields": [
           { "use": "quality.record-id" },
@@ -404,9 +398,9 @@
                 { "key": "closedDate", "label": { "en": "Closed", "fa": "بسته‌شدن" }, "type": "date" },
                 { "key": "description" },
                 "disposition",
-                { "key": "rootCause", "label": { "en": "Root cause", "fa": "علت ریشه‌ای" }, "wide": true },
+                { "key": "rootCause", "wide": true },
                 { "key": "correctiveAction", "wide": true },
-                { "key": "preventiveAction", "label": { "en": "Preventive action", "fa": "اقدام پیشگیرانه" }, "wide": true }
+                { "key": "preventiveAction", "wide": true }
               ]
             },
             {

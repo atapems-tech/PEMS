@@ -465,7 +465,7 @@
             {
               "as": "made",
               "handler": "record.create",
-              "parameters": { "map": { "irnKey": "irn", "lineKey": "order-line", "materialId": "material-item", "quantity": "received-quantity", "uomId": "uom" } },
+              "map": { "irnKey": "irn", "lineKey": "order-line", "materialId": "material-item", "quantity": "received-quantity", "uomId": "uom" },
               "values": { "irnKey": "field:id", "lineKey": "step:line.id", "materialId": "step:line.material-item", "quantity": "field:quantity", "uomId": "step:material.uom" }
             }
           ]

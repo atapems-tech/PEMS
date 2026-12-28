@@ -335,43 +335,42 @@
               {
                 "as": "person",
                 "handler": "record.create",
-                "parameters": {
-                  "deny": [
-                    {
-                      "when": "!isEmpty(values.kind) and !(values.kind == 'Internal' or values.kind == 'Contractor' or values.kind == 'External' or values.kind == 'Temporary')",
-                      "message": { "en": "The personnel type is not valid.", "fa": "نوع پرسنل نامعتبره." }
-                    },
-                    {
-                      "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)",
-                      "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است." }
-                    },
-                    {
-                      "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)",
-                      "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
-                    },
-                    {
-                      "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
-                      "message": { "en": "First and last name are required.", "fa": "نام و نام خانوادگی الزامی است." }
-                    }
-                  ],
-                  "map": [
-                    "personnelCode",
-                    "firstName",
-                    "lastName",
-                    "email",
-                    "phone",
-                    "departmentId",
-                    "disciplineId",
-                    "vendorId",
-                    "hireDate",
-                    "location",
-                    "shift",
-                    "homeAddress",
-                    "jobTitle",
-                    { "kind": "personnel-type" }
-                  ]
-                },
-                "values": { "id": "literal:", "kind": "step:v.personnelType", "jobTitle": "step:post.title" }
+                "id": "literal:",
+                "deny": [
+                  {
+                    "when": "!isEmpty(values.kind) and !(values.kind == 'Internal' or values.kind == 'Contractor' or values.kind == 'External' or values.kind == 'Temporary')",
+                    "message": { "en": "The personnel type is not valid.", "fa": "نوع پرسنل نامعتبره." }
+                  },
+                  {
+                    "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)",
+                    "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است." }
+                  },
+                  {
+                    "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)",
+                    "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
+                  },
+                  {
+                    "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
+                    "message": { "en": "First and last name are required.", "fa": "نام و نام خانوادگی الزامی است." }
+                  }
+                ],
+                "map": [
+                  "personnelCode",
+                  "firstName",
+                  "lastName",
+                  "email",
+                  "phone",
+                  "departmentId",
+                  "disciplineId",
+                  "vendorId",
+                  "hireDate",
+                  "location",
+                  "shift",
+                  "homeAddress",
+                  "jobTitle",
+                  { "kind": "personnel-type" }
+                ],
+                "values": { "kind": "step:v.personnelType", "jobTitle": "step:post.title" }
               },
               { "use": "placed", "values": { "assignedEmployee": "step:person.id", "personActive": "literal:true" }, "when": "!isEmpty(values.positionId)" },
               {
@@ -403,21 +402,6 @@
             "success": { "en": "Employee updated.", "fa": "کارمند به‌روز شد." },
             "redirect": "/p/employees",
             "handler": "record.update",
-            "map": [
-              "personnelCode",
-              "firstName",
-              "lastName",
-              "email",
-              "phone",
-              "departmentId",
-              "disciplineId",
-              "personnelType",
-              "vendorId",
-              "hireDate",
-              "location",
-              "shift",
-              "homeAddress"
-            ],
             "deny": [
               {
                 "when": "!isEmpty(values.personnelType) and !(values.personnelType == 'Internal' or values.personnelType == 'Contractor' or values.personnelType == 'External' or values.personnelType == 'Temporary')",
@@ -515,8 +499,9 @@
               "as": "title",
               "handler": "record.update",
               "when": "!isEmpty(values.positionId)",
-              "parameters": { "map": ["jobTitle"] },
-              "values": { "id": "field:employeeId", "jobTitle": "step:post.title" }
+              "id": "field:employeeId",
+              "map": ["jobTitle"],
+              "values": { "jobTitle": "step:post.title" }
             }
           ]
         },

@@ -135,11 +135,9 @@
             {
               "as": "reason",
               "handler": "record.update",
-              "parameters": {
-                "gate": "hold",
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل توقف باید مشخص شود.", "en": "A block reason is required." } }],
-                "map": { "reason": "quality-status-reason" }
-              },
+              "gate": "hold",
+              "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل توقف باید مشخص شود.", "en": "A block reason is required." } }],
+              "map": { "reason": "quality-status-reason" },
               "values": { "reason": "field:reason" }
             }
           ]
@@ -166,11 +164,9 @@
             {
               "as": "reason",
               "handler": "record.update",
-              "parameters": {
-                "gate": "approve",
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل رد باید مشخص شود.", "en": "A rejection reason is required." } }],
-                "map": { "reason": "quality-status-reason" }
-              },
+              "gate": "approve",
+              "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل رد باید مشخص شود.", "en": "A rejection reason is required." } }],
+              "map": { "reason": "quality-status-reason" },
               "values": { "reason": "field:reason" }
             }
           ]

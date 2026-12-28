@@ -97,13 +97,7 @@
           "title": { "en": "New skill", "fa": "مهارت جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create skill", "fa": "ایجاد مهارت" },
-          "save": {
-            "success": { "en": "Skill created.", "fa": "مهارت ایجاد شد." },
-            "redirect": "/p/skills",
-            "handler": "record.create",
-            "gate": "create",
-            "map": ["name", "disciplineId", "description"]
-          }
+          "save": { "success": { "en": "Skill created.", "fa": "مهارت ایجاد شد." }, "redirect": "/p/skills", "handler": "record.create", "gate": "create" }
         },
         "edit": {
           "title": { "en": "Edit skill", "fa": "ویرایش مهارت" },
@@ -112,7 +106,7 @@
             "success": { "en": "Skill saved.", "fa": "مهارت ذخیره شد." },
             "redirect": "/p/skills",
             "handler": "record.update",
-            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["name", "disciplineId", "description"], "required": ["name"] }
+            "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },

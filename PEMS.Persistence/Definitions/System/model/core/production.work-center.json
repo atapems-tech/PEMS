@@ -89,8 +89,7 @@
           "success": { "en": "The work center was created.", "fa": "مرکز کار با موفقیت ایجاد شد." },
           "redirect": "/p/production-work-centers",
           "handler": "record.create",
-          "gate": "create",
-          "map": ["code", "name", "functionalLocationId", "equipmentId", "description"]
+          "gate": "create"
         },
         "reads": {
           "production-functional-locations": {

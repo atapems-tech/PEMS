@@ -71,7 +71,6 @@
           "success": { "en": "Control loop recorded.", "fa": "Control Loop ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",
           "handler": "record.create",
-          "map": ["instrumentId", "loopNumber", "description", "processArea", "controllerType", "controllerSystem"],
           "required": ["instrument"]
         },
         "fields": [

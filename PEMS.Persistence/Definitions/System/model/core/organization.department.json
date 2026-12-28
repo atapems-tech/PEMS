@@ -37,14 +37,14 @@
     },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] },
       "gates": { "create": { "roles": ["SystemAdmin", "EngineeringManager"] }, "edit": { "roles": ["SystemAdmin", "EngineeringManager"] } },
       "grants": [
         { "permission": "EngineeringDocuments.View", "fields": ["name", "is-active"] },
         { "permission": "Correspondence.Create", "fields": ["name", "is-active"] },
         { "permission": "Correspondence.View", "fields": ["name", "is-active"] }
-      ]
+      ],
+      "derived": "none"
     },
     "list": {
       "departments": {
@@ -119,7 +119,6 @@
             "redirect": "/p/departments",
             "handler": "record.create",
             "gate": "create",
-            "map": ["code", "name", "description"],
             "rules": "form"
           }
         },
@@ -131,22 +130,22 @@
             "redirect": "/p/departments",
             "handler": "record.update",
             "gate": "edit",
-            "map": ["code", "name", "description"],
             "required": ["name"],
             "rules": "form"
           }
         },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           {
-            "name": "code",
+            "field": "code",
             "maxLength": 20,
             "pattern": "[A-Za-z0-9_-]+",
             "messages": {
               "pattern": { "en": "The code may only contain letters, digits, hyphen and underscore.", "fa": "کد فقط می‌تواند شامل حروف انگلیسی، عدد، خط تیره و زیرخط باشد." }
             }
           },
-          { "name": "name", "maxLength": 100, "minLength": 2, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          { "name": "description", "kind": "textArea", "maxLength": 500 }
+          { "field": "name", "maxLength": 100, "minLength": 2 },
+          { "field": "description", "kind": "textArea", "maxLength": 500 }
         ]
       },
       "departments-import": {

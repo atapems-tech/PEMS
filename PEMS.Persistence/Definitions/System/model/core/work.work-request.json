@@ -398,23 +398,7 @@
           "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
           "redirect": "/p/work-requests",
           "handler": "record.create",
-          "map": [
-            "title",
-            "description",
-            "equipmentId",
-            "assetId",
-            "functionalLocationId",
-            "reportedCondition",
-            "suggestedDisciplineId",
-            "isHseRelated",
-            "isEmergency",
-            "riskLikelihood",
-            "riskSeverity",
-            "failureModeId",
-            "failureEffect",
-            "reportedDowntimeHours",
-            { "priority": "requested-priority" }
-          ],
+          "map": ["*", { "priority": "requested-priority" }],
           "defaults": {},
           "after": [
             {
@@ -581,41 +565,39 @@
             {
               "as": "order",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.work-order",
-                "map": [
-                  "equipment",
-                  "priority",
-                  "description",
-                  "responsibleDiscipline",
-                  "responsibleOrganization",
-                  {
-                    "request": "source-work-request",
-                    "type": "work-order-type",
-                    "hse": "is-hse-related",
-                    "effect": "failure-effect",
-                    "downtime": "downtime-hours",
-                    "mode": "failure-mode",
-                    "modeCode": "failure-mode-code",
-                    "organization": "originating-organization",
-                    "discipline": "originating-discipline",
-                    "requestedBy": "originating-requested-by"
+              "recordType": "work.work-order",
+              "map": [
+                "equipment",
+                "priority",
+                "description",
+                "responsibleDiscipline",
+                "responsibleOrganization",
+                {
+                  "request": "source-work-request",
+                  "type": "work-order-type",
+                  "hse": "is-hse-related",
+                  "effect": "failure-effect",
+                  "downtime": "downtime-hours",
+                  "mode": "failure-mode",
+                  "modeCode": "failure-mode-code",
+                  "organization": "originating-organization",
+                  "discipline": "originating-discipline",
+                  "requestedBy": "originating-requested-by"
+                }
+              ],
+              "deny": [
+                {
+                  "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
+                  "message": { "fa": "نوع WorkOrder نامعتبره.", "en": "Invalid Work Order type." }
+                },
+                {
+                  "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
+                  "message": {
+                    "fa": "دامنه‌ی سازمانی/دیسیپلین درخواست‌دهنده مشخص نیست؛ دیسیپلین مبدأ Work Order ثبت نمی‌شود.",
+                    "en": "The requester's organization domain / discipline is not defined; the originating discipline of the Work Order cannot be recorded."
                   }
-                ],
-                "deny": [
-                  {
-                    "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
-                    "message": { "fa": "نوع WorkOrder نامعتبره.", "en": "Invalid Work Order type." }
-                  },
-                  {
-                    "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
-                    "message": {
-                      "fa": "دامنه‌ی سازمانی/دیسیپلین درخواست‌دهنده مشخص نیست؛ دیسیپلین مبدأ Work Order ثبت نمی‌شود.",
-                      "en": "The requester's organization domain / discipline is not defined; the originating discipline of the Work Order cannot be recorded."
-                    }
-                  }
-                ]
-              },
+                }
+              ],
               "values": {
                 "equipment": "step:equipment.id",
                 "request": "step:request.id",
@@ -693,22 +675,22 @@
                 "status",
                 "priority",
                 "requestedBy",
-                { "key": "requestedDate", "label": { "en": "Requested on", "fa": "تاریخ درخواست" }, "type": "datetime" },
+                { "key": "requestedDate", "label": { "en": "Requested on", "fa": "تاریخ درخواست" } },
                 "equipment",
                 "asset",
                 { "key": "location", "label": { "en": "Functional location", "fa": "مکان عملکردی" } },
                 { "key": "criticalityClass", "label": { "en": "Criticality class (context only)", "fa": "کلاس بحرانیت (فقط زمینه)" } },
-                { "key": "responseDueDate", "label": { "en": "Response due", "fa": "مهلت پاسخ" }, "type": "datetime" },
-                { "key": "resolutionDueDate", "label": { "en": "Resolution due", "fa": "مهلت رفع" }, "type": "datetime" },
+                "responseDueDate",
+                "resolutionDueDate",
                 "failureMode",
                 "failureEffect",
-                { "key": "downtimeHours", "label": { "en": "Downtime hours", "fa": "ساعت توقف" }, "type": "number" },
-                { "key": "reportedCondition", "label": { "en": "Reported condition", "fa": "وضعیت گزارش‌شده" }, "wide": null },
+                { "key": "downtimeHours", "label": { "en": "Downtime hours", "fa": "ساعت توقف" } },
+                { "key": "reportedCondition", "wide": null },
                 { "key": "suggestedDiscipline", "label": { "en": "Suggested discipline", "fa": "دیسیپلین پیشنهادی" } },
-                { "key": "isEmergency", "label": { "en": "Emergency", "fa": "اضطراری" }, "type": "bool" },
-                { "key": "isHseRelated", "label": { "en": "HSE related", "fa": "مرتبط با HSE" }, "type": "bool" },
+                "isEmergency",
+                "isHseRelated",
                 { "key": "risk", "label": { "en": "Risk", "fa": "ریسک" } },
-                { "key": "priorityRationale", "label": { "en": "Priority rationale", "fa": "دلیل اولویت" }, "wide": true },
+                { "key": "priorityRationale", "wide": true },
                 { "key": "rejectionReason", "wide": true },
                 { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستورکار" } },
                 { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }

@@ -344,23 +344,21 @@
               "as": "new",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": {
-                "gate": "create",
-                "map": [
-                  "plannedQuantity",
-                  "uomId",
-                  "equipmentId",
-                  "notes",
-                  {
-                    "productionProductId": "product",
-                    "materialItemId": "material",
-                    "productionWorkCenterId": "work-center",
-                    "plannedStartDate": "planned-start",
-                    "plannedFinishDate": "planned-finish",
-                    "responsibleEmployeeId": "responsible"
-                  }
-                ]
-              }
+              "gate": "create",
+              "map": [
+                "plannedQuantity",
+                "uomId",
+                "equipmentId",
+                "notes",
+                {
+                  "productionProductId": "product",
+                  "materialItemId": "material",
+                  "productionWorkCenterId": "work-center",
+                  "plannedStartDate": "planned-start",
+                  "plannedFinishDate": "planned-finish",
+                  "responsibleEmployeeId": "responsible"
+                }
+              ]
             },
             {
               "use": "production.logged",
@@ -495,16 +493,16 @@
                 "status",
                 { "key": "material", "label": { "en": "Material", "fa": "ماده" } },
                 { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
-                { "key": "plannedQuantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه" } },
+                "plannedQuantity",
                 "uom",
                 "workCenter",
                 "equipment",
                 "responsible",
-                { "key": "plannedStartDate", "label": { "en": "Planned start", "fa": "شروع برنامه" }, "type": "date" },
-                { "key": "plannedFinishDate", "label": { "en": "Planned finish", "fa": "پایان برنامه" }, "type": "date" },
-                { "key": "actualStartDate", "label": { "en": "Actual start", "fa": "شروع واقعی" }, "type": "date" },
-                { "key": "actualFinishDate", "label": { "en": "Actual finish", "fa": "پایان واقعی" }, "type": "date" },
-                { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
+                { "key": "plannedStartDate", "type": "date" },
+                { "key": "plannedFinishDate", "type": "date" },
+                { "key": "actualStartDate", "type": "date" },
+                { "key": "actualFinishDate", "type": "date" },
+                "holdReason",
                 "cancellationReason",
                 { "key": "notes", "wide": null },
                 { "key": "createdBy", "label": { "en": "Created by", "fa": "ایجاد توسط" } },

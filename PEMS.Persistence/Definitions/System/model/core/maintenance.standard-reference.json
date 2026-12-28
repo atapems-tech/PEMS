@@ -117,8 +117,7 @@
           "success": { "en": "Standard reference created.", "fa": "مرجع استاندارد ساخته شد." },
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
-          "gate": "create",
-          "map": ["code", "organization", "standardNumber", "title", "category", "description"]
+          "gate": "create"
         },
         "columns": 1,
         "fields": [

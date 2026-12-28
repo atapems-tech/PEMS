@@ -100,8 +100,7 @@
             "permission": "FunctionalLocation.Create",
             "success": { "en": "Functional location created.", "fa": "محل عملکردی ایجاد شد." },
             "redirect": "/p/functional-locations",
-            "handler": "record.create",
-            "map": { "use": "columns" }
+            "handler": "record.create"
           }
         },
         "edit": {
@@ -112,7 +111,6 @@
             "success": { "en": "Functional location updated.", "fa": "محل عملکردی به‌روز شد." },
             "redirect": "/p/functional-locations",
             "handler": "record.update",
-            "map": { "use": "columns" },
             "required": ["code", "name"]
           }
         },

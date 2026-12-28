@@ -82,8 +82,10 @@
               "as": "approver",
               "handler": "record.save",
               "id": "literal:",
-              "writes": ["step-key"],
-              "parameters": { "key": ["step-key", "employee"], "keyWhere": { "is-active": false }, "onExisting": "update", "map": ["employeeId", "isActive"] },
+              "key": ["step-key", "employee"],
+              "keyWhere": { "is-active": false },
+              "onExisting": "update",
+              "map": ["*", "employeeId", "isActive"],
               "values": { "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
             }
           ]

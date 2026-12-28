@@ -95,8 +95,7 @@
           "success": { "en": "The production product was created.", "fa": "محصول تولیدی ایجاد شد." },
           "redirect": "/p/production-products",
           "handler": "record.create",
-          "gate": "create",
-          "map": ["code", "name", "grade", "category", "defaultUnit", "notes"]
+          "gate": "create"
         },
         "fields": ["code", "name", "grade", "category", { "field": "default-unit" }, "notes"]
       }

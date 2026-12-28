@@ -66,9 +66,9 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
-      "gates": { "create": { "permission": "Contracts.Edit" } }
+      "gates": { "create": { "permission": "Contracts.Edit" } },
+      "derived": "none"
     },
     "list": {
       "contract-documents": {
@@ -114,8 +114,9 @@
             {
               "as": "doc",
               "handler": "record.create",
-              "writes": ["contract", "document-no", "title", "document-type", "clause-reference"],
-              "parameters": { "gate": "create", "defaults": { "document-kind": "Contract" }, "map": ["projectId"] },
+              "gate": "create",
+              "defaults": { "document-kind": "Contract" },
+              "map": ["*", "projectId"],
               "values": { "projectId": "step:c.project" }
             },
             {

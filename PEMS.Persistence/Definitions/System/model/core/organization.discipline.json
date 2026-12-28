@@ -169,7 +169,7 @@
             "redirect": "/p/disciplines",
             "handler": "record.create",
             "gate": "create",
-            "map": ["code", "name", "description", "importAliases", "transmittalCode"],
+            "map": ["*", "transmittalCode"],
             "deny": { "use": "limits" }
           }
         },
@@ -180,12 +180,7 @@
             "success": { "en": "Discipline saved.", "fa": "دیسیپلین ذخیره شد." },
             "redirect": "/p/disciplines",
             "handler": "record.update",
-            "parameters": {
-              "permission": "DisciplineMaster.Edit",
-              "map": ["code", "name", "description", "importAliases", "transmittalCode"],
-              "required": ["code", "name"],
-              "deny": { "use": "limits" }
-            }
+            "parameters": { "permission": "DisciplineMaster.Edit", "map": ["*", "transmittalCode"], "required": ["code", "name"], "deny": { "use": "limits" } }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },

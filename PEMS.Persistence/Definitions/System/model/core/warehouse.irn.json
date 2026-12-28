@@ -194,8 +194,7 @@
           "permission": "IRN.Create",
           "success": { "fa": "رسید به‌صورت پیش‌نویس ساخته شد.", "en": "The receipt was created as a Draft." },
           "redirect": "/p/irn-receipts",
-          "handler": "record.create",
-          "map": ["vendorId", "warehouseId", "receivingDate", "purchaseOrderId", "notes"]
+          "handler": "record.create"
         },
         "reads": {
           "irn-warehouses": {

@@ -278,7 +278,8 @@
               "as": "new",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": { "gate": "create", "map": ["equipmentId", "notes", { "productionOrderId": "order", "operatorEmployeeId": "operator", "shiftDefinitionId": "shift" }] }
+              "gate": "create",
+              "map": ["equipmentId", "notes", { "productionOrderId": "order", "operatorEmployeeId": "operator", "shiftDefinitionId": "shift" }]
             }
           ]
         },
@@ -363,13 +364,13 @@
                 { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
                 { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
                 "status",
-                { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
-                { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
+                { "key": "startDate", "type": "date" },
+                { "key": "endDate", "type": "date" },
                 "workCenter",
                 "equipment",
                 "operator",
                 "shift",
-                { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
+                "holdReason",
                 { "key": "notes", "wide": null },
                 { "key": "reconciliationNote", "label": { "en": "Reconciliation", "fa": "تطبیق" } },
                 { "key": "totalInput", "label": { "en": "Total input", "fa": "جمع ورودی" } },

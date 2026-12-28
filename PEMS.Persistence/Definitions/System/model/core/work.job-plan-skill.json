@@ -72,7 +72,7 @@
           "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
-          "map": ["jobPlanId", "skillId", "plannedHours", { "minimumProficiencyLevel": "minimum-level" }],
+          "map": ["*", { "minimumProficiencyLevel": "minimum-level" }],
           "required": ["skill"]
         },
         "columns": 1,

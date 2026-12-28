@@ -309,30 +309,29 @@
             {
               "as": "decision",
               "handler": "record.update",
+              "recordType": "supply.contract-review",
+              "id": "step:review.id",
               "writes": ["decision", "comment"],
-              "parameters": {
-                "recordType": "supply.contract-review",
-                "gate": "decide",
-                "deny": [
-                  {
-                    "when": "values.decision != 'Approved' and values.decision != 'Rejected'",
-                    "message": { "en": "The decision is Approved or Rejected.", "fa": "تصمیم باید تأیید یا رد باشد." }
+              "gate": "decide",
+              "deny": [
+                {
+                  "when": "values.decision != 'Approved' and values.decision != 'Rejected'",
+                  "message": { "en": "The decision is Approved or Rejected.", "fa": "تصمیم باید تأیید یا رد باشد." }
+                },
+                {
+                  "when": "row.decision != 'Pending'",
+                  "message": { "en": "This discipline has already recorded its decision ({row.decision}).", "fa": "این رشته قبلاً تصمیم خود را ثبت کرده است ({row.decision})." }
+                },
+                {
+                  "let": {
+                    "reviewer": "pick(row.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', 'Legal', 'Legal', 'Finance', 'Finance', 'HSE', 'HSE')"
                   },
-                  {
-                    "when": "row.decision != 'Pending'",
-                    "message": { "en": "This discipline has already recorded its decision ({row.decision}).", "fa": "این رشته قبلاً تصمیم خود را ثبت کرده است ({row.decision})." }
-                  },
-                  {
-                    "let": {
-                      "reviewer": "pick(row.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', 'Legal', 'Legal', 'Finance', 'Finance', 'HSE', 'HSE')"
-                    },
-                    "when": "not hasRole(let.reviewer)",
-                    "message": { "en": "You are not allowed to record the review of this discipline.", "fa": "شما مجاز به ثبت بازبینی این رشته نیستید." }
-                  }
-                ],
-                "map": { "reviewDate": "review-date", "reviewerId": "reviewer" }
-              },
-              "values": { "id": "step:review.id", "reviewDate": "literal:$now", "reviewerId": "context:employeeId" }
+                  "when": "not hasRole(let.reviewer)",
+                  "message": { "en": "You are not allowed to record the review of this discipline.", "fa": "شما مجاز به ثبت بازبینی این رشته نیستید." }
+                }
+              ],
+              "map": { "reviewDate": "review-date", "reviewerId": "reviewer" },
+              "values": { "reviewDate": "literal:$now", "reviewerId": "context:employeeId" }
             },
             {
               "as": "vote",
@@ -505,24 +504,25 @@
             {
               "as": "approved",
               "handler": "record.update",
-              "parameters": {
-                "recordType": "supply.contract-revision",
-                "gate": "approve",
-                "map": ["status", "approvedDate", { "approvedById": "approved-by" }],
-                "deny": [
-                  {
-                    "when": "row.status != 'Pending'",
-                    "message": { "en": "This change has already been decided ({row.status}).", "fa": "این تغییر قبلاً تصمیم‌گیری شده است ({row.status})." }
-                  }
-                ]
-              },
-              "values": { "id": "field:contractRevisionId", "status": "literal:Approved", "approvedById": "context:employeeId", "approvedDate": "literal:$now" }
+              "recordType": "supply.contract-revision",
+              "id": "field:contractRevisionId",
+              "gate": "approve",
+              "map": ["status", "approvedDate", { "approvedById": "approved-by" }],
+              "deny": [
+                {
+                  "when": "row.status != 'Pending'",
+                  "message": { "en": "This change has already been decided ({row.status}).", "fa": "این تغییر قبلاً تصمیم‌گیری شده است ({row.status})." }
+                }
+              ],
+              "values": { "status": "literal:Approved", "approvedById": "context:employeeId", "approvedDate": "literal:$now" }
             },
             {
               "as": "value",
               "handler": "record.update",
-              "parameters": { "gate": "approve", "map": ["currentValue"] },
-              "values": { "id": "step:rev.contract", "currentValue": "step:rev.new-value" }
+              "id": "step:rev.contract",
+              "gate": "approve",
+              "map": ["currentValue"],
+              "values": { "currentValue": "step:rev.new-value" }
             }
           ]
         },
@@ -708,14 +708,13 @@
                 {
                   "key": "contractValue",
                   "label": { "en": "Value", "fa": "مبلغ" },
-                  "type": "number",
                   "section": { "en": "Contract information", "fa": "اطلاعات قرارداد" },
                   "sectionIcon": "bi-file-earmark-text"
                 },
                 "currency",
-                { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
-                { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
-                { "key": "requiresInspection", "label": { "en": "Requires inspection", "fa": "نیازمند بازرسی" }, "type": "bool" },
+                { "key": "startDate", "type": "date" },
+                { "key": "endDate", "type": "date" },
+                "requiresInspection",
                 { "key": "purchaseOrdersCount", "label": { "en": "Purchase orders", "fa": "سفارش‌های خرید" }, "type": "number" },
                 { "key": "scopeOfWork", "label": { "en": "Scope of work", "fa": "محدوده" }, "wide": true },
                 {

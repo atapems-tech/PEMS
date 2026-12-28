@@ -103,12 +103,7 @@
               "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." },
               "values": { "materialItemId": "field:materialItemId" }
             },
-            {
-              "as": "material",
-              "handler": "record.create",
-              "writes": ["work-order", "material-item", "required-quantity"],
-              "parameters": { "gate": "add", "rules": "form" }
-            },
+            { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "gate": "add", "rules": "form" },
             {
               "handler": "phase.record",
               "recordType": "work.work-order",
@@ -150,17 +145,16 @@
             { "as": "was", "handler": "record.read", "id": "field:workOrderMaterialId", "permission": "WorkOrder.Edit" },
             {
               "handler": "record.update",
+              "id": "field:workOrderMaterialId",
               "writes": ["supply-code"],
-              "parameters": {
-                "permission": "WorkOrder.Edit",
-                "deny": [
-                  {
-                    "when": "row['work-order'] != number(values.workOrderId)",
-                    "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این Work Order تعلق ندارد." }
-                  }
-                ]
-              },
-              "values": { "id": "field:workOrderMaterialId", "workOrderId": "field:workOrderId" }
+              "permission": "WorkOrder.Edit",
+              "deny": [
+                {
+                  "when": "row['work-order'] != number(values.workOrderId)",
+                  "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این Work Order تعلق ندارد." }
+                }
+              ],
+              "values": { "workOrderId": "field:workOrderId" }
             },
             {
               "handler": "phase.record",

@@ -148,12 +148,7 @@
           "title": { "en": "New spare part", "fa": "قطعه‌ی یدکی جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create spare part", "fa": "ایجاد قطعه‌ی یدکی" },
-          "save": {
-            "success": { "en": "Spare part created.", "fa": "قطعه‌ی یدکی ایجاد شد." },
-            "redirect": "/p/spare-parts",
-            "handler": "record.create",
-            "map": { "use": "values" }
-          }
+          "save": { "success": { "en": "Spare part created.", "fa": "قطعه‌ی یدکی ایجاد شد." }, "redirect": "/p/spare-parts", "handler": "record.create" }
         },
         "edit": {
           "title": { "en": "Edit spare part", "fa": "ویرایش قطعه‌ی یدکی" },
@@ -162,7 +157,6 @@
             "success": { "en": "Spare part saved.", "fa": "قطعه‌ی یدکی ذخیره شد." },
             "redirect": "/p/spare-parts",
             "handler": "record.update",
-            "map": { "use": "values" },
             "required": ["part-number", "part-name"]
           }
         },

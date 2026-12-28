@@ -77,7 +77,6 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["evaluationProfileId", "status", "lowValue", "highValue", "lowInclusive", "highInclusive"],
           "deny": [
             { "when": "isEmpty(trim(values.status))", "message": { "en": "The status is required.", "fa": "وضعیت الزامی است." } },
             {

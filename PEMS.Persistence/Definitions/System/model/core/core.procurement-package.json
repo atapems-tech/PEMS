@@ -208,11 +208,7 @@
           "success": { "fa": "بسته ساخته شد.", "en": "The package was created." },
           "redirect": "/p/procurement-packages",
           "steps": [
-            {
-              "as": "package",
-              "handler": "record.create",
-              "parameters": { "gate": "create", "map": ["packageNumber", "projectId", "disciplineId", "title", "description"] }
-            },
+            { "as": "package", "handler": "record.create", "gate": "create", "map": ["packageNumber", "projectId", "disciplineId", "title", "description"] },
             {
               "handler": "access.record",
               "resource": "ProcurementPackage",
@@ -260,14 +256,18 @@
             {
               "as": "communication",
               "handler": "record.create",
-              "parameters": { "recordType": "core.procurement-communication", "gate": "edit", "map": ["type", "subject", "body", { "packageId": "package", "vendorId": "vendor" }] },
+              "recordType": "core.procurement-communication",
+              "gate": "edit",
+              "map": ["type", "subject", "body", { "packageId": "package", "vendorId": "vendor" }],
               "values": { "packageId": "field:packageId" }
             },
             {
-              "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')",
               "handler": "record.update",
-              "parameters": { "gate": "edit", "map": { "stage": "stage", "status": "package-status" } },
-              "values": { "id": "field:packageId", "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
+              "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')",
+              "id": "field:packageId",
+              "gate": "edit",
+              "map": { "stage": "stage", "status": "package-status" },
+              "values": { "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
             },
             { "use": "supply.package-in-clarification", "parameters": { "gate": "edit" }, "values": { "id": "field:packageId" } },
             { "use": "supply.package-answered", "parameters": { "gate": "edit" }, "values": { "id": "field:packageId" } }
@@ -303,32 +303,31 @@
             {
               "as": "package",
               "handler": "record.update",
-              "parameters": {
-                "gate": "edit",
-                "deny": [
-                  {
-                    "when": "not (values.newStage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response', 'Approval', 'Closeout'])",
-                    "message": { "fa": "مرحله‌ی نامعتبر.", "en": "The stage is not valid." }
-                  },
-                  {
-                    "when": "values.newStage == 'Closeout'",
-                    "message": {
-                      "fa": "مرحله‌ی Closeout از مسیر تغییر مرحله‌ی عمومی قابل‌انجام نیست؛ از عملیات «Closeout» (نیازمند مجوز Approve و گیت بازرسی) استفاده کنید.",
-                      "en": "The Closeout stage is not reached by a stage change; use the Closeout action (it needs the Approve permission and the inspection gate)."
-                    }
-                  },
-                  {
-                    "when": "row['package-status'] == 'Closed'",
-                    "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
-                  },
-                  {
-                    "when": "row['package-status'] == 'Cancelled'",
-                    "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
+              "id": "field:packageId",
+              "gate": "edit",
+              "deny": [
+                {
+                  "when": "not (values.newStage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response', 'Approval', 'Closeout'])",
+                  "message": { "fa": "مرحله‌ی نامعتبر.", "en": "The stage is not valid." }
+                },
+                {
+                  "when": "values.newStage == 'Closeout'",
+                  "message": {
+                    "fa": "مرحله‌ی Closeout از مسیر تغییر مرحله‌ی عمومی قابل‌انجام نیست؛ از عملیات «Closeout» (نیازمند مجوز Approve و گیت بازرسی) استفاده کنید.",
+                    "en": "The Closeout stage is not reached by a stage change; use the Closeout action (it needs the Approve permission and the inspection gate)."
                   }
-                ],
-                "map": { "newStage": "stage", "status": "package-status" }
-              },
-              "values": { "id": "field:packageId", "status": "literal:InProgress" }
+                },
+                {
+                  "when": "row['package-status'] == 'Closed'",
+                  "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
+                },
+                {
+                  "when": "row['package-status'] == 'Cancelled'",
+                  "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
+                }
+              ],
+              "map": { "newStage": "stage", "status": "package-status" },
+              "values": { "status": "literal:InProgress" }
             }
           ]
         },
@@ -348,13 +347,17 @@
             {
               "as": "approval",
               "handler": "record.create",
-              "parameters": { "recordType": "core.procurement-approval", "gate": "approve", "map": ["decision", "comment", { "packageId": "package" }] }
+              "recordType": "core.procurement-approval",
+              "gate": "approve",
+              "map": ["decision", "comment", { "packageId": "package" }]
             },
             {
-              "when": "values.decision == 'Approved' and steps.package.stage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response']",
               "handler": "record.update",
-              "parameters": { "gate": "approve", "map": { "stage": "stage", "status": "package-status" } },
-              "values": { "id": "field:packageId", "stage": "literal:Approval", "status": "literal:InProgress" }
+              "when": "values.decision == 'Approved' and steps.package.stage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response']",
+              "id": "field:packageId",
+              "gate": "approve",
+              "map": { "stage": "stage", "status": "package-status" },
+              "values": { "stage": "literal:Approval", "status": "literal:InProgress" }
             }
           ]
         },
@@ -377,21 +380,20 @@
             {
               "as": "package",
               "handler": "record.update",
-              "parameters": {
-                "gate": "approve",
-                "deny": [
-                  {
-                    "when": "row['package-status'] == 'Closed'",
-                    "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
-                  },
-                  {
-                    "when": "row['package-status'] == 'Cancelled'",
-                    "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
-                  }
-                ],
-                "map": ["stage", "closedDate", { "status": "package-status" }]
-              },
-              "values": { "id": "field:packageId", "stage": "literal:Closeout", "status": "literal:Closed", "closedDate": "literal:$now" }
+              "id": "field:packageId",
+              "gate": "approve",
+              "deny": [
+                {
+                  "when": "row['package-status'] == 'Closed'",
+                  "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
+                },
+                {
+                  "when": "row['package-status'] == 'Cancelled'",
+                  "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
+                }
+              ],
+              "map": ["stage", "closedDate", { "status": "package-status" }],
+              "values": { "stage": "literal:Closeout", "status": "literal:Closed", "closedDate": "literal:$now" }
             }
           ]
         },
@@ -410,8 +412,11 @@
             { "use": "read-package" },
             {
               "handler": "record.update",
-              "parameters": { "recordType": "supply.material-requisition", "permission": "ProcurementPackage.Edit", "map": { "packageId": "package" } },
-              "values": { "id": "field:mrId", "packageId": "field:packageId" }
+              "recordType": "supply.material-requisition",
+              "id": "field:mrId",
+              "permission": "ProcurementPackage.Edit",
+              "map": { "packageId": "package" },
+              "values": { "packageId": "field:packageId" }
             }
           ]
         },

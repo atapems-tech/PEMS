@@ -63,7 +63,6 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["condition", "priority"],
           "required": ["priority"]
         },
         "fields": [{ "name": "condition", "maxLength": 500 }, { "name": "priority", "required": true, "maxLength": 500 }],
@@ -76,7 +75,7 @@
           "success": { "en": "Condition to priority mapping updated.", "fa": "نگاشت وضعیت به اولویت به‌روزرسانی شد." },
           "redirect": "/p/maintenance-master-data",
           "handler": "record.update",
-          "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["priority"], "required": ["priority"] }
+          "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["priority"] }
         },
         "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }, { "name": "priority", "required": true, "maxLength": 500 }],
         "columns": 1

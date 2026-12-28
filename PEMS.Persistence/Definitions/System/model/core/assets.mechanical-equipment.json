@@ -233,8 +233,7 @@
             "title": { "en": "Create mechanical equipment", "fa": "ایجاد تجهیز مکانیکی" },
             "success": { "en": "Mechanical equipment created.", "fa": "Mechanical Equipment ساخته شد." },
             "redirect": "/p/mechanical-equipments",
-            "handler": "record.create",
-            "map": ["equipmentId", "tagNumber", "equipmentType", "manufacturer", "model", "description"]
+            "handler": "record.create"
           }
         },
         "edit": {
@@ -245,7 +244,6 @@
             "success": { "en": "Mechanical equipment updated.", "fa": "Mechanical Equipment به‌روزرسانی شد." },
             "redirect": "/p/mechanical-equipment-passport?id={id}",
             "handler": "record.update",
-            "map": ["equipmentType", "manufacturer", "model", "material", "designPressure", "designTemperature", "operatingPressure", "operatingTemperature", "description"],
             "required": ["equipment-type"]
           }
         },
@@ -275,17 +273,17 @@
               "inputId": "mechanical-equipment-record",
               "fields": [
                 "tagNumber",
-                { "key": "equipmentType", "label": { "en": "Type", "fa": "نوع" } },
+                "equipmentType",
                 { "key": "subType", "label": { "en": "Sub-class", "fa": "زیررده" } },
                 { "key": "equipmentTag", "label": { "en": "Equipment record", "fa": "رکورد تجهیز" }, "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}" },
                 "isActive",
                 "manufacturer",
                 "model",
                 "material",
-                { "key": "designPressure", "label": { "en": "Design pressure", "fa": "فشار طراحی" } },
-                { "key": "designTemperature", "label": { "en": "Design temperature", "fa": "دمای طراحی" } },
-                { "key": "operatingPressure", "label": { "en": "Operating pressure", "fa": "فشار عملیاتی" } },
-                { "key": "operatingTemperature", "label": { "en": "Operating temperature", "fa": "دمای عملیاتی" } },
+                "designPressure",
+                "designTemperature",
+                "operatingPressure",
+                "operatingTemperature",
                 "description"
               ]
             },

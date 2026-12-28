@@ -151,17 +151,15 @@
               "as": "new",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": {
-                "map": [
-                  "itpNumber",
-                  "projectId",
-                  "title",
-                  "equipmentId",
-                  "description",
-                  "contractId",
-                  { "qcDisciplineId": "discipline", "referenceCodeStandard": "reference-standard", "procurementPackageId": "package" }
-                ]
-              }
+              "map": [
+                "itpNumber",
+                "projectId",
+                "title",
+                "equipmentId",
+                "description",
+                "contractId",
+                { "qcDisciplineId": "discipline", "referenceCodeStandard": "reference-standard", "procurementPackageId": "package" }
+              ]
             }
           ]
         },
@@ -242,7 +240,7 @@
                 "equipment",
                 { "key": "package", "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
                 { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
-                { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
+                "referenceCodeStandard",
                 { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
                 { "key": "description" }
               ]

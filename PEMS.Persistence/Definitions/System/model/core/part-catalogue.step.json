@@ -90,19 +90,17 @@
             {
               "handler": "record.update",
               "writes": ["step-order", "is-active", "condition-key"],
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "not (values.conditionKey in ['Always', 'CriticalOrCapital', 'SectionNeedsSpareReview', 'NewManufacturer', 'PlanningMethodNotA'])",
-                    "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." }
-                  },
-                  {
-                    "when": "number(values.order) == null or number(values.order) < 1 or number(values.order) > 1000",
-                    "message": { "en": "The order is a whole number from 1 to 1000.", "fa": "ترتیب عددی صحیح از ۱ تا ۱۰۰۰ است." }
-                  }
-                ],
-                "map": { "confirm": "needs-confirmation" }
-              },
+              "deny": [
+                {
+                  "when": "not (values.conditionKey in ['Always', 'CriticalOrCapital', 'SectionNeedsSpareReview', 'NewManufacturer', 'PlanningMethodNotA'])",
+                  "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." }
+                },
+                {
+                  "when": "number(values.order) == null or number(values.order) < 1 or number(values.order) > 1000",
+                  "message": { "en": "The order is a whole number from 1 to 1000.", "fa": "ترتیب عددی صحیح از ۱ تا ۱۰۰۰ است." }
+                }
+              ],
+              "map": { "confirm": "needs-confirmation" },
               "values": { "confirm": "literal:false" }
             }
           ]

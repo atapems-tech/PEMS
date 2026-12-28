@@ -401,20 +401,18 @@
             {
               "as": "tender",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": [
-                  "title",
-                  "issueDate",
-                  "responseDeadline",
-                  "requiresVendorQualification",
-                  "technicalRequirements",
-                  "commercialRequirements",
-                  "inspectionRequirements",
-                  "contractualRequirements",
-                  { "procurementPackageId": "package" }
-                ]
-              }
+              "gate": "create",
+              "map": [
+                "title",
+                "issueDate",
+                "responseDeadline",
+                "requiresVendorQualification",
+                "technicalRequirements",
+                "commercialRequirements",
+                "inspectionRequirements",
+                "contractualRequirements",
+                { "procurementPackageId": "package" }
+              ]
             }
           ]
         },
@@ -443,17 +441,16 @@
             { "use": "read-tender" },
             {
               "handler": "record.update",
-              "parameters": {
-                "gate": "edit",
-                "deny": [
-                  {
-                    "when": "row['tender-status'] != 'Open'",
-                    "message": { "fa": "بستن مناقصه فقط از وضعیت Open مجاز است.", "en": "Bidding is closed only while the tender is Open." }
-                  }
-                ],
-                "map": { "status": "tender-status" }
-              },
-              "values": { "id": "field:tenderId", "status": "literal:Closed" }
+              "id": "field:tenderId",
+              "gate": "edit",
+              "deny": [
+                {
+                  "when": "row['tender-status'] != 'Open'",
+                  "message": { "fa": "بستن مناقصه فقط از وضعیت Open مجاز است.", "en": "Bidding is closed only while the tender is Open." }
+                }
+              ],
+              "map": { "status": "tender-status" },
+              "values": { "status": "literal:Closed" }
             }
           ]
         },
@@ -503,12 +500,10 @@
             {
               "as": "c",
               "handler": "record.create",
+              "recordType": "supply.contract",
               "writes": ["contract-no", "start-date", "end-date"],
-              "parameters": {
-                "recordType": "supply.contract",
-                "gate": "create",
-                "map": ["requiresInspection", "criticalityClass", { "projectId": "project", "vendorId": "vendor", "value": "contract-value" }]
-              },
+              "gate": "create",
+              "map": ["requiresInspection", "criticalityClass", { "projectId": "project", "vendorId": "vendor", "value": "contract-value" }],
               "values": {
                 "projectId": "step:package.project",
                 "vendorId": "step:bid.vendor",
@@ -517,7 +512,7 @@
                 "criticalityClass": "step:package.criticality-class"
               }
             },
-            { "handler": "record.update", "parameters": { "gate": "approve", "map": ["contract"] }, "values": { "id": "field:tenderId", "contract": "step:c.id" } },
+            { "handler": "record.update", "id": "field:tenderId", "gate": "approve", "map": ["contract"], "values": { "contract": "step:c.id" } },
             {
               "as": "event",
               "handler": "access.record",
@@ -548,17 +543,16 @@
             { "use": "read-tender" },
             {
               "handler": "record.update",
-              "parameters": {
-                "gate": "edit",
-                "deny": [
-                  {
-                    "when": "row['tender-status'] != 'Draft'",
-                    "message": { "fa": "باز کردن مناقصه فقط از وضعیت Draft مجاز است.", "en": "A tender is opened for bidding only from Draft." }
-                  }
-                ],
-                "map": { "status": "tender-status" }
-              },
-              "values": { "id": "field:tenderId", "status": "literal:Open" }
+              "id": "field:tenderId",
+              "gate": "edit",
+              "deny": [
+                {
+                  "when": "row['tender-status'] != 'Draft'",
+                  "message": { "fa": "باز کردن مناقصه فقط از وضعیت Draft مجاز است.", "en": "A tender is opened for bidding only from Draft." }
+                }
+              ],
+              "map": { "status": "tender-status" },
+              "values": { "status": "literal:Open" }
             }
           ]
         },
@@ -579,18 +573,20 @@
             {
               "as": "communication",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "core.procurement-communication",
-                "gate": "clarify",
-                "map": ["type", "subject", "body", { "packageId": "package", "vendorId": "vendor", "tenderId": "tender" }]
-              },
+              "recordType": "core.procurement-communication",
+              "gate": "clarify",
+              "map": ["type", "subject", "body", { "packageId": "package", "vendorId": "vendor", "tenderId": "tender" }],
               "values": { "packageId": "step:tender.package" }
             },
             {
-              "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')",
               "handler": "record.update",
-              "parameters": { "recordType": "core.procurement-package", "gate": "clarify", "map": { "stage": "stage", "status": "package-status" }, "permission": "Tender.Edit" },
-              "values": { "id": "step:tender.package", "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
+              "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')",
+              "recordType": "core.procurement-package",
+              "id": "step:tender.package",
+              "gate": "clarify",
+              "map": { "stage": "stage", "status": "package-status" },
+              "permission": "Tender.Edit",
+              "values": { "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
             },
             {
               "use": "supply.package-in-clarification",
@@ -635,8 +631,8 @@
                 "title",
                 { "key": "packageNumber", "label": { "en": "Package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{procurementPackageId}}" },
                 { "key": "status", "type": "badge" },
-                { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" }, "type": "datetime" },
-                { "key": "requiresVendorQualification", "label": { "en": "Requires vendor qualification", "fa": "نیازمند احراز صلاحیت فروشنده" }, "type": "bool" },
+                { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" } },
+                "requiresVendorQualification",
                 { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true }
               ],
               "hero": {

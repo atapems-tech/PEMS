@@ -277,11 +277,7 @@
           "success": { "en": "The purchase order was created as a Draft.", "fa": "سفارش خرید به‌صورت پیش‌نویس ساخته شد." },
           "redirect": "/p/purchase-orders",
           "steps": [
-            {
-              "as": "po",
-              "handler": "record.create",
-              "parameters": { "gate": "create", "map": ["poNumber", "projectId", "vendorId", "contractId", "description", "value"] }
-            },
+            { "as": "po", "handler": "record.create", "gate": "create", "map": ["poNumber", "projectId", "vendorId", "contractId", "description", "value"] },
             {
               "as": "made",
               "handler": "access.record",
@@ -427,7 +423,7 @@
             },
             { "use": "award-of-requisition", "with": { "right": "Edit" } },
             { "use": "lines-of-requisition", "with": { "right": "Edit" }, "values": { "parentId": "field:id" } },
-            { "as": "link", "handler": "record.update", "when": "steps.c.link == 'true'", "parameters": { "gate": "edit", "map": { "mrId": "requisition-id" } } }
+            { "as": "link", "handler": "record.update", "when": "steps.c.link == 'true'", "gate": "edit", "map": { "mrId": "requisition-id" } }
           ]
         },
         "fields": [{ "use": "order" }, { "field": "requisition-id", "name": "mrId", "optionsFrom": "po-requisitions", "required": true }]
@@ -662,7 +658,8 @@
             {
               "as": "route",
               "handler": "record.update",
-              "parameters": { "gate": "edit", "map": { "ruleId": "authority-rule", "role": "approver-role" } },
+              "gate": "edit",
+              "map": { "ruleId": "authority-rule", "role": "approver-role" },
               "values": { "ruleId": "step:rule.id", "role": "step:rule.approver-role" }
             },
             { "use": "ask-approver" }
@@ -790,9 +787,9 @@
                   "section": { "en": "Approval", "fa": "تأیید" },
                   "sectionIcon": "bi-shield-check"
                 },
-                { "key": "approverRole", "label": { "en": "Approver role", "fa": "نقش تأییدکننده" } },
+                "approverRole",
                 { "key": "authorityLevel", "label": { "en": "Authority level", "fa": "سطح اختیار" }, "type": "number" },
-                { "key": "submittedBy", "label": { "en": "Submitted by", "fa": "ارسال‌کننده" } },
+                "submittedBy",
                 { "key": "submittedAt", "label": { "en": "Submitted", "fa": "ارسال" }, "type": "date" },
                 "approvedBy",
                 { "key": "approvedAt", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },

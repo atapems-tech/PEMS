@@ -942,25 +942,23 @@
             {
               "as": "order",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.work-order",
-                "gate": "fromPlan",
-                "map": [
-                  "equipment",
-                  "priority",
-                  {
-                    "plan": "maintenance-plan",
-                    "type": "work-order-type",
-                    "due": "due-date",
-                    "text": "description",
-                    "forDiscipline": "responsible-discipline",
-                    "forOrganization": "responsible-organization",
-                    "organization": "originating-organization",
-                    "ownDiscipline": "originating-discipline",
-                    "requestedBy": "originating-requested-by"
-                  }
-                ]
-              },
+              "recordType": "work.work-order",
+              "gate": "fromPlan",
+              "map": [
+                "equipment",
+                "priority",
+                {
+                  "plan": "maintenance-plan",
+                  "type": "work-order-type",
+                  "due": "due-date",
+                  "text": "description",
+                  "forDiscipline": "responsible-discipline",
+                  "forOrganization": "responsible-organization",
+                  "organization": "originating-organization",
+                  "ownDiscipline": "originating-discipline",
+                  "requestedBy": "originating-requested-by"
+                }
+              ],
               "values": {
                 "equipment": "step:plan.equipment",
                 "plan": "step:plan.id",
@@ -997,11 +995,9 @@
             {
               "as": "history",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.work-order-status",
-                "gate": "fromPlan",
-                "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }
-              },
+              "recordType": "work.work-order-status",
+              "gate": "fromPlan",
+              "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" },
               "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open", "reason": "literal:Governed after generation" }
             },
             {

@@ -72,7 +72,6 @@
           "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
-          "map": ["jobPlanId", "materialItemId", "requiredQuantity"],
           "required": ["material-item"],
           "deny": [
             {
@@ -83,7 +82,7 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
+          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "job-plan-materials", "searched": true },
           { "field": "required-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
         ],

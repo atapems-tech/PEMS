@@ -58,9 +58,9 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
-      "gates": { "issue": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } } }
+      "gates": { "issue": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } } },
+      "derived": "read"
     },
     "list": {
       "contract-ntps": {
@@ -114,8 +114,9 @@
             {
               "as": "ntp",
               "handler": "record.create",
-              "writes": ["reference", "effective-start-date", "contract"],
-              "parameters": { "gate": "issue", "defaults": { "issued-date": "$now", "status": "Issued" }, "map": ["issuedById"] },
+              "gate": "issue",
+              "defaults": { "issued-date": "$now", "status": "Issued" },
+              "map": ["*", "issuedById"],
               "values": { "issuedById": "context:employeeId" }
             }
           ]

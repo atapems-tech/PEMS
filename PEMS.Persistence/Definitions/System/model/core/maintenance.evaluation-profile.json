@@ -83,7 +83,6 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "nameFa", "variableType", "standardReferenceId", "equipmentClassId", "operatingCondition", "effectiveFrom"],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values.variableType))",

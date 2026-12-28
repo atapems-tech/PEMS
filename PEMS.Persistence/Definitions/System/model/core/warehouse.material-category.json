@@ -72,8 +72,7 @@
             "success": { "en": "Material category created.", "fa": "دسته‌بندی مواد ایجاد شد." },
             "redirect": "/p/material-categories",
             "handler": "record.create",
-            "gate": "create",
-            "map": ["code", "name", "parentCategoryId", "description"]
+            "gate": "create"
           }
         },
         "edit": {
@@ -84,7 +83,7 @@
             "success": { "en": "Material category saved.", "fa": "دسته‌بندی مواد ذخیره شد." },
             "redirect": "/p/material-categories",
             "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "parentCategoryId", "description"], "required": ["name"] }
+            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
           }
         },
         "reads": {

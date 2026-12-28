@@ -71,12 +71,11 @@
           "success": { "en": "The task was added.", "fa": "مرحله افزوده شد." },
           "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
-          "gate": "create",
-          "map": ["jobPlanId", "taskNumber", "title", "description", "estimatedDurationMinutes"]
+          "gate": "create"
         },
         "columns": 1,
         "fields": [
-          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
+          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "task-number", "label": { "en": "Task number", "fa": "شماره‌ی مرحله" } },
           { "field": "title", "kind": "text", "maxLength": 200, "span": null },
           { "field": "description", "kind": "text", "maxLength": 2000, "span": null },

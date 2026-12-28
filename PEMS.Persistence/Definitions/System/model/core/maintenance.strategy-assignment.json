@@ -552,10 +552,8 @@
             {
               "handler": "record.create",
               "when": "steps.r.receive != '0'",
-              "parameters": {
-                "recordType": "maintenance.strategy-history",
-                "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "summary": "changes-summary" }
-              },
+              "recordType": "maintenance.strategy-history",
+              "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "summary": "changes-summary" },
               "values": { "strategyKey": "field:strategyId", "version": "step:s.version-number", "action": "literal:Assigned", "summary": "text:{r.receive} tag(s): {r.tags}" }
             },
             {
