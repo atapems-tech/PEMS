@@ -5,7 +5,7 @@ namespace PEMS.Application.Definitions;
 /// <summary>The short way to write a step of <c>steps</c> and the row sets it reads (<see cref="SetShapes"/>), written out before a container is read, so the engine gets the same steps as before.</summary>
 public static class StepShapes
 {
-    private const string Steps = "steps", Handler = "handler", Parameters = "parameters", Values = "values", Compute = "compute";
+    private const string Steps = "steps", Handler = "handler", Parameters = "parameters", Values = "values", Compute = "compute", First = "first";
     private const string RecordType = "recordType", Id = "id", Posted = "field:id", Read = "record.read";
 
     // what a step says itself, whatever its handler reads
@@ -63,6 +63,7 @@ public static class StepShapes
             step.Remove(name);
             Put(declared ? parameters : values, parameter, value);
         }
+        if (parameters[First] is JsonArray names && ModelFieldLines.NameList(names, n => n) is { } columns) parameters[First] = columns;
         if (model is not null && OnModel.Contains(handler) && !parameters.ContainsKey(RecordType)) parameters[RecordType] = model;
         if (OnOne.Contains(handler) && !values.ContainsKey(Id) && !(handler == Read && parameters.ContainsKey("match"))) values[Id] = Posted;
         if (parameters.Count > 0 && parameters.Parent is null) step[Parameters] = parameters;

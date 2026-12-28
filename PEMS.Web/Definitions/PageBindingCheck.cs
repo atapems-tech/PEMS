@@ -142,11 +142,8 @@ internal static class PageBindingCheck
     {
         if (node is not JsonObject rec) { errors.WrongType(at, "record is an object (source, idField, id)."); return; }
         Source(rec["source"], at, errors);
-        var firstRow = On(rec["first"]);   // batch 5: the first row of the source needs no id
-        if (!firstRow && Word(rec["idField"]) is null)
-            errors.Required(at + "/idField", "idField names the row property of the id.");
-        if (!firstRow && Str(rec["id"]) is null)
-            errors.Required(at + "/id", "id is text, usually {{params.id}}.");
+        if (rec["idField"] is { } idField && Word(idField) is null) errors.WrongType(at + "/idField", "idField names the row property of the id (without it: id).");
+        if (rec["id"] is { } id && Str(id) is null) errors.WrongType(at + "/id", "id is text (without it: {{params.id}}).");
         if (rec["map"] is { } map && !(map is JsonObject mo && mo.All(m => Str(m.Value) is not null)))
             errors.WrongType(at + "/map", "map is an object: option name to row property.");
         RecordNumberText.Check(rec[RecordNumberText.Key], rec["map"], at, errors);

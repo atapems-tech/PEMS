@@ -14,6 +14,7 @@ Each container is kept short only when it gives the same documents. Standard lib
 """
 from __future__ import annotations
 
+import re
 import sys
 
 import model_sections as ms
@@ -50,7 +51,13 @@ def short_names(names: dict, stands_for) -> dict | list:
     """The names as a list, with those that say something else in one object at its end; the object itself when that is no shorter."""
     alone = [n for n, v in names.items() if v == stands_for(n)]
     rest = {n: v for n, v in names.items() if n not in alone}
-    return [*alone, *([rest] if rest else [])] if len(alone) >= (FEW if rest else 1) else names
+    return [*alone, *([rest] if rest else [])] if len(alone) >= (FEW if rest else 1) and not like_text(rest) else names
+
+
+def like_text(node) -> bool:
+    """True for names that read as languages (`id`, `ok`): the check of the stored files takes such an object for a text, but under `map`, `values` and the like
+    (FileDefinitionStore.cs: NotText)."""
+    return isinstance(node, dict) and node != {} and all(re.fullmatch("[a-z]{2}(-[A-Za-z]{2})?", name) and isinstance(v, str) for name, v in node.items())
 
 
 def short(doc: dict) -> dict:

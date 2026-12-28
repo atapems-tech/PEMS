@@ -25,8 +25,8 @@ import shorten
 import part_shapes
 import shared_pieces
 import step_shapes
+from section_words import DEFAULT_TEXTS as STANDARD
 
-STANDARD = json.loads((cv.ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))
 GRID = {"idField": "id", "pageSize": 100, "height": 480, "selectable": False}                 # DataGridOptions.cs: DataGridOptions
 COLUMN = {"type": "text", "width": 140, "sortable": True, "filterable": True}                 # DataGridOptions.cs: GridColumn
 ROW_ACTION = {"method": "get", "tone": "secondary"}                                           # DataGridOptions.cs: GridRowAction
@@ -117,6 +117,8 @@ def spare(doc: dict, short: bool = False):
             yield from part(node)
             if isinstance(node.get("tab"), dict):
                 yield from equal("tab", node["tab"], {"showCount": False})   # PageRenderer.cs: data-show-count
+            if isinstance(record := (node.get("bindings") or {}).get("record"), dict) and not record.get("first"):   # PageBindings.cs: RecordAsync
+                yield from equal("record", record, {"idField": "id", "id": "{{params.id}}"})
             if short:
                 yield from grid(node.get("columns"))
                 yield from row_actions(node.get("buttons"))

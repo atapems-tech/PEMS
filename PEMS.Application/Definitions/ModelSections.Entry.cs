@@ -283,7 +283,7 @@ public static partial class ModelSections
         }
 
         // A step on the rows of the model names no model; the fields in "writes" take the values of the form fields that fill them, and "map" and "values" say
-        // what differs; without either it writes what the form asks
+        // what differs; without either it writes what the form asks, and has the posted values as every step
         private JsonNode? Step(JsonNode? written, IReadOnlyList<AskedField> asked)
         {
             if (written is not JsonObject step) return written?.DeepClone();
@@ -292,11 +292,7 @@ public static partial class ModelSections
             if (!onRows && step[Writes] is null && !AskedField.SavedBy(handler, step["parameters"] as JsonObject ?? [])) return step.DeepClone();
             var whole = Lines.Over([], step.Where(p => p.Key != Writes));
             var parameters = Lines.Over(onRows ? fields.Named() : [], step["parameters"] as JsonObject ?? []);
-            if (step[Writes] is null)
-            {
-                var taken = AskedField.WriteMap(parameters, handler, asked, fields);
-                if (taken.Count > 0) whole["values"] = Laid(taken.Select(n => KeyValuePair.Create(n, (JsonNode?)("field:" + n))), step["values"]);
-            }
+            if (step[Writes] is null) AskedField.WriteMap(parameters, handler, asked, fields);
             else if (step[Writes] is { } writes)
             {
                 var names = (writes as JsonArray)?.Select(Word).OfType<string>()

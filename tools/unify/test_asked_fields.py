@@ -28,12 +28,12 @@ class AskedFields(unittest.TestCase):
             way = {"fields": {"code": {"readOnly": True}, "dueDate": None}, "save": {"handler": handler}}
             self.assertEqual(names, given(f"actions x-{mode}", form={"x": {**X, "fields": LINES, mode: way}})["parameters"]["map"])
 
-    def test_a_step_takes_the_values_too_and_a_step_on_another_model_says_its_own(self):
+    def test_a_step_has_the_posted_values_without_naming_them_and_a_step_on_another_model_says_its_own(self):
         steps = given("actions x", form={"x": {**X, "fields": LINES, "save": {"steps": [
             {"handler": "record.create", "map": ["*", {"dueDate": None}], "values": {"code": "step:n.code"}},
             {"handler": "record.create", "recordType": "shop.note", "map": {"note": "text"}, "values": {"field": ["note"]}}]}}})["parameters"]["steps"]
         self.assertEqual({"code": "code", "supplierId": "supplier"}, steps[0]["parameters"]["map"])
-        self.assertEqual({"code": "step:n.code", "supplierId": "field:supplierId"}, steps[0]["values"])
+        self.assertEqual({"code": "step:n.code"}, steps[0]["values"])
         self.assertEqual(({"note": "text"}, {"note": "field:note"}), (steps[1]["parameters"]["map"], steps[1]["values"]))
 
     def test_the_values_of_one_source_are_a_list_and_back(self):

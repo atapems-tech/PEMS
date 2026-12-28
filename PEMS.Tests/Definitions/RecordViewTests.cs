@@ -204,7 +204,7 @@ public sealed class RecordViewTests : IDisposable
         Assert.Empty(_pageKind.Validate(page, new DefinitionLimits()));
         Assert.Contains(_pageKind.References(page), r => r is { ToKind: "data-source", ToKey: "things-grid" });
 
-        const string bad = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"r\",\"component\":\"record-view\",\"inputs\":{\"fields\":[]},\"bindings\":{\"record\":{\"source\":\"http://x/y\"},\"other\":{}}}]}}";
+        const string bad = "{\"layout\":\"detail-page\",\"regions\":{\"content\":[{\"id\":\"r\",\"component\":\"record-view\",\"inputs\":{\"fields\":[]},\"bindings\":{\"record\":{\"idField\":7,\"source\":\"http://x/y\"},\"other\":{}}}]}}";
         var errors = _pageKind.Validate(bad, new DefinitionLimits());
         Assert.Contains(errors, e => e.Pointer.EndsWith("/bindings/record/source"));
         Assert.Contains(errors, e => e.Pointer.EndsWith("/bindings/record/idField"));

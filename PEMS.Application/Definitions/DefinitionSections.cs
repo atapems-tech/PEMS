@@ -214,9 +214,9 @@ public static partial class DefinitionSections
             foreach (var (prop, _) in head) Take(prop);
         else
             foreach (var (prop, row) in rows)
-                // A flow of a model written without an origin names its statuses "statuses"; "stages" is the word of the old record workflow for the same
-                // section a record workflow's legacy is the converter's stage map
-                if (!(prop == "stages" && props is null && head["model"] is not null)
+                // A flow written without an origin names its statuses "statuses" when it is a flow of a model; "stages" is the word of the old record workflow
+                // for the same section. A record workflow's legacy is the converter's stage map
+                if (!(prop == "stages" && props is null && (head["model"] ?? head["of"]) is not null)
                     && !(row.Section == "legacy" && oldKind == "workflow" && props is not null && !props.Contains("legacy")))
                     Take(prop);
         if (props is null && flat.Count == 0) return null;   // nothing in the sections (the module core: { slug } alone)

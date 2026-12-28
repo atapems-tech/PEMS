@@ -194,6 +194,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A write of a form says no `map`** (`AskedField.cs`): `"save": { "handler": "record.create" }`, or a step of it on the rows of the model, saves every field of the model the form asks. An update leaves out a line that
   is `readOnly`, a mode what it takes away. `"map": ["*", "isActive", { "note": null }]` is those, one more, and one less.
 - **The values of a step from one source are a list** (`StepShapes.cs`): `"values": { "field": ["reason"], "step:v": ["note"] }` is `"reason": "field:reason", "note": "step:v.note"`.
+  A step has every posted value anyway: name one only to give it another name, or to empty the field of an update when it was not posted.
+- **A text of `values.compute`** is in `values` for the conditions and values of the same step: `"texts": { "none": {...} }, "compute": { "comment": "given(values.comment, values.none)" }`.
 - **A row set says a name once** (`SetShapes.cs`): `"fields": ["id", "workOrder"]`, `"on": ["item"]`, `"by": { "order": "orders" }`, `"measures": { "gross": "sum", "lines": "count" }`,
   `"codes": { "blocking": ["row.issues", { "Missing": "isEmpty(stock)" }] }`. `tools/unify/step_shapes.py --write` writes them.
 - **`"opensRows": true`** beside the `permission` of a source: the same permission opens the rows it reads.
@@ -217,6 +219,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Names that repeat each other are a list** (`ModelFieldLines.cs`, `tools/unify/name_lists.py`). A name in camel case stands for the field of that name: `issueDate` is `issue-date`, `supplierId` the lookup
   `supplier` of the model. `"fields": ["issueDate"]` of a source reads the field under that name (a source without `fields` says it in `"as": ["issueDate"]`), and `"map": ["issueDate", "title"]` of a write fills
   both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`.
+  `"first": ["failed"]` of `rows.read` is such a list too.
+- **The record of a part** (`"bindings": { "record": { "source": "/d/order" } }`) is the row with the `id` of the page; `idField` and `id` say another one.
 - **Old names of a converted model**: `legacy.columns` names only the old names that are not the camel case of the field (`LegacyShapes.cs`). `recordType`, and `workflow` of a flow,
   is written only when the old name was not `shop-order` for `shop.order`; `"legacy": true` says that nothing else changed. A view is its key (`"views": ["orders"]`), and `"stages": ["planned"]` of a flow lists the stages that kept their name.
 - **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record,
@@ -246,6 +250,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   beside `of` comes before them; the grants, phases and fixed access stay with each model. `"choices": "shop.order.priority"` is the choices of that field. Use it only where a change of one must change the other.
   A model that is not there gives no access, and a change that breaks a model which takes the part is refused before it is published.
 - **Pick a value by a word**: `pick(row.kind, 'a', 'First', 'b', 'Second', 'Other')` in place of an `if` in an `if`; without a last value it is null.
+  `if(a, 'x', b, 'y', 'z')` does the same for conditions, and `given(row.name, row.code, '-')` is the first value that is not empty (`coalesce` takes an empty text for a value), else the last one.
 - **State of a due date**: `dueState(row.due, 30)` is `Unknown` (no date), `Overdue`, `DueSoon` (within these days) or `OK`.
 - **Same text**: `sameText(values.author, user.name)` compares without spaces at the ends and without case; an empty text is the same as none.
 - **A setting always has its value**: a required field with a default gives the default while no row is saved, and where a row was saved before the field came. `settings['shop.settings']['days']` stands in a flow too.

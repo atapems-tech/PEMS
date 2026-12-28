@@ -367,7 +367,7 @@ def compare(ref: str) -> int:
     """Prints what differs from the revision; a moved screen and its line in the module are what this conversion is for, so they are counted and not told as a
     difference."""
     from spare import lean   # it reads this module
-    before, now = served_at(ref), lean(given(load()))
+    before, now = lean(served_at(ref)), lean(given(load()))   # what is spare by now is spare in both
     moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now
         and ("page", cv.origin_of(before[(kind, key)]).get("key")) in now}
     names = {key.split("/")[-1][:-5] for key in moved}

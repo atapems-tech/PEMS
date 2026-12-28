@@ -334,6 +334,26 @@
    "expect": null
   },
   {
+   "expr": "if(values.qty > 5, 'many', values.flag, 'some', 'none')",
+   "expect": "some"
+  },
+  {
+   "expr": "if(values.qty > 5, 'many', not values.flag, 'some')",
+   "expect": null
+  },
+  {
+   "expr": "if(values.flag, 'yes', number('x'), 'not worked out', 'no')",
+   "expect": "yes"
+  },
+  {
+   "expr": "given(null, '  ', [], values.qty, 'x')",
+   "expect": 3
+  },
+  {
+   "expr": "given(null, '')",
+   "expect": ""
+  },
+  {
    "expr": "if(values.flag, 'yes', 'no')",
    "expect": "yes"
   },

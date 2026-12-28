@@ -131,6 +131,8 @@ def short_map(m: ms.Model, handler: str, names: dict, own: dict) -> list | None:
         return None
     rest = {n: slug for n, slug in names.items() if own.get(n) != slug}
     others = {n: slug for n, slug in rest.items() if m.slug_of(n, m.record) != slug} | {n: None for n in own if n not in names}
+    if name_lists.like_text(others):
+        return None
     said = [n for n in rest if n not in others] + ([others] if others else [])
     return [ms.ALL, *said] if said else []
 
@@ -138,7 +140,7 @@ def short_map(m: ms.Model, handler: str, names: dict, own: dict) -> list | None:
 def short_step(m: ms.Model, written, asked: list):
     """The shortest way to write a step: no model when it works on the rows of its own, `writes` for the fields it takes from form fields, and nothing for
     those the form asks."""
-    full = ms.step(m, written, asked)
+    full = ms.told(ms.step(m, written, asked))
     if not isinstance(full, dict):
         return written
     p, values = dict(full.get("parameters") or {}), dict(full.get("values") or {})
@@ -147,14 +149,13 @@ def short_step(m: ms.Model, written, asked: list):
         p.pop("recordType")
     names, fields, posted = p.get("map") if isinstance(p.get("map"), dict) else {}, [], {a.slug: a.name for a in asked}
     for name, slug in names.items():
-        if isinstance(slug, str) and values.get(name) == "field:" + name and name == (posted.get(slug) or m.filled(slug)):
+        if isinstance(slug, str) and (full["handler"] == ms.CREATE or values.get(name) == "field:" + name) and name == (posted.get(slug) or m.filled(slug)):
             fields.append(slug)
     found, own = [], ms.own_names(full.get("handler"), asked)
     said = short_map(m, full.get("handler"), names, own) if (full.get("parameters") or {}).get("recordType") == m.record else None
     if said is not None:
         q = {k: v for k, v in p.items() if k != "map"} | ({"map": said} if said else {})
-        left = {k: v for k, v in values.items() if own.get(k) != names.get(k) or v != "field:" + k}
-        s = {**out, **({"parameters": q} if q else {}), **({"values": left} if left else {})}
+        s = {**out, **({"parameters": q} if q else {}), **({"values": values} if values else {})}
         if ms.same(ms.step(m, s, asked), full):
             found.append(s)
     for writes in ([fields] if fields else []) + [[]]:

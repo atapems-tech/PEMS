@@ -19,6 +19,8 @@ class StepShapes(unittest.TestCase):
             ({"handler": "record.read", "recordType": "shop.line", "id": "step:made.id"},
             {"handler": "record.read", "parameters": {"recordType": "shop.line"}, "values": {"id": "step:made.id"}}),
             ({"handler": "record.attach", "id": "made"}, {"handler": "record.attach", "parameters": {"id": "made"}}),
+            ({"handler": "rows.read", "source": "lines", "first": ["code", "at", {"text": "name"}]},
+            {"handler": "rows.read", "parameters": {"source": "lines", "first": {"code": "code", "at": "at", "text": "name"}}}),
             ({"handler": "record.create", "map": {"a": "a"}, "parameters": {"map": {"b": "b"}}},
             {"handler": "record.create", "parameters": {"recordType": OWN, "map": {"b": "b", "a": "a"}}}),
         ]:

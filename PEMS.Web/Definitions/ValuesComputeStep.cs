@@ -105,9 +105,11 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
         var expressions = Values(invocation.Parameters).Select(v => Str(v.Value))
             .Concat((invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>().Select(r => Str(r["when"]))).OfType<string>().ToList();
         var (user, permissions) = await UserAsync(expressions, invocation, ct);
+        var returned = Texts(invocation.Parameters).ToDictionary(t => t.Key, t => (string?)TextIn(t.Value, invocation.Culture), StringComparer.Ordinal);
+        var values = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
+        foreach (var (name, text) in returned) values[name] = text;   // the conditions and values of the step may choose one of its texts
         var roots = new Dictionary<string, object?>(StringComparer.Ordinal)
-            { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = user,
-                ["site"] = Site(configuration, mail) };
+            { ["values"] = values, ["user"] = user, ["site"] = Site(configuration, mail) };
         var context = new ExpressionContext(roots, Clock.Now) { Permissions = permissions };
         try
         {
@@ -119,14 +121,12 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
                         ?? RefusalTexts.NotPermitted,
                         roots, "values"));
 
-            var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             foreach (var (name, node) in Values(invocation.Parameters))
             {
                 var result = ExpressionCompiler.Compile(Str(node) ?? "", Roots).Evaluate(context);
                 if (result is System.Collections.IEnumerable and not string) return notWorkedOut;
                 returned[name] = EntityJson.Show(result);
             }
-            foreach (var (name, text) in Texts(invocation.Parameters)) returned[name] = TextIn(text, invocation.Culture);
             var shown = invocation.Parameters?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } message
                 ? RefusalTexts.Fill(message, invocation.Values.Where(v => !returned.ContainsKey(v.Key)).Concat(returned)
                     .ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)) : null;
