@@ -301,5 +301,6 @@ public sealed class HeldMemberEditingTests
 
         Assert.Equal(1, Assert.Single((await packages.CollectAsync([new(reference, 1)])).Items).VersionNumber);
         Assert.False((await packages.CollectAsync([new(reference, 9)])).Ok);
+        Assert.False((await packages.CollectAsync([new(reference, 1), new($"core:{kind}:{key}", 2)])).Ok);   // a package holds one version of a definition
     }
 }

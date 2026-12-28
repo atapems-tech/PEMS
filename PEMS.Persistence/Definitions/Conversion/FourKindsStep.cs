@@ -46,9 +46,14 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         await SaveAsync(ct);
         await GrantsAsync(names, ct);
         await BatchesAsync(names, ct);
+        if (Db.Database.IsSqlServer()) await DoAsync(ChangeSetSql("@old", "@new"), ChangeSetSql("@new", "@old"), [("old", "workflow"), ("new", "flow")], ct);
         foreach (var line in _lost.Distinct()) Log?.LogWarning("Conversion {Step}: {Line}", Name, line);
         return $"{rows.Count} definition(s) read, {old.Count} old row(s), {carried} carried into a definition, {_lost.Distinct().Count()} line(s) to look at.";
     }
+
+    // a workflow in a change set was of kind workflow
+    private static string ChangeSetSql(string kind, string to)
+        => $"IF OBJECT_ID(N'{ChangeSetTables.VersionTable}', N'U') IS NOT NULL UPDATE {ChangeSetTables.VersionTable} SET [kind] = {to} WHERE [kind] = {kind};";
 
     private async Task<StoredNames> NamesAsync(CancellationToken ct)
     {
@@ -70,8 +75,8 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
             var old = $"[mod].[{type.Replace('-', '_')}]";
             var rows = await AdminDb.RowsAsync(Db, "SELECT CASE WHEN OBJECT_ID(@p0, N'U') IS NOT NULL AND OBJECT_ID(@p1) IS NULL THEN 1 ELSE 0 END;", [old, place], ct);
             if (rows[0][0] is 1)
-                throw new InvalidOperationException($"The records of {key} still stand in {old}. Start the version before this one, solve what it reports of it, "
-                    + "then start this one.");
+                throw new InvalidOperationException($"The records of {key} still stand in {old}. Start the version before this one with the module switched on, "
+                    + "solve what it reports of it, then start this one.");
         }
     }
 

@@ -48,6 +48,7 @@ public sealed class MovedKeysStep : ConversionStep
     protected override async Task<string> ConvertAsync(CancellationToken ct)
     {
         var moved = await DefinitionsAsync(ct);
+        await SwitchedOffAsync(ct);
         if (_keys.Count == 0 || !Db.Database.IsSqlServer()) return $"{moved} definition(s) read.";
         var places = 0;
         var columns = await ColumnsAsync(ct);
@@ -68,8 +69,20 @@ public sealed class MovedKeysStep : ConversionStep
                 foreach (var (old, now) in _keys)
                     foreach (var (was, given) in new[] { (old, now), ("/" + old, "/" + now), (":" + old, ":" + now),
                         ("/" + old.Replace('.', '/'), "/" + now.Replace('.', '/')) })
-                        places += await DoAsync(TextSql(table.Name, column, was, given), TextSql(table.Name, column, given, was), [], ct);
+                        while (await DoAsync(TextSql(table.Name, column, was, given), TextSql(table.Name, column, given, was), [], ct) is > 0 and var rows)
+                            places += rows;   // one place in each value at a time
         return $"{_keys.Count} key(s): {moved} definition(s) read, {places} stored place(s) renamed.";
+    }
+
+    /// <summary>A moved definition follows the switch of its new module: told when that one is off.</summary>
+    private async Task SwitchedOffAsync(CancellationToken ct)
+    {
+        var modules = _keys.Values.Select(k => Address(k).Module).Distinct(StringComparer.Ordinal).ToList();
+        foreach (var module in await Db.Definitions.AsNoTracking().Where(d => d.Kind == DefinitionSections.Module && modules.Contains(d.Key)
+            && d.PublishedVersion != null).Select(d => new { d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct))
+            if (ServedDefinitions.Parse(module.PayloadJson)?["module"]?["enabled"] is JsonValue on && on.TryGetValue<bool>(out var enabled) && !enabled)
+                Log?.LogWarning("Conversion {Step}: the module {Module} is switched off, so {Keys} are not shown until it is switched on.", Name, module.Key,
+                    string.Join(", ", _keys.Values.Where(k => Address(k).Module == module.Key)));
     }
 
     private static (string Module, string Slug) Address(string key) => (key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..]);
@@ -127,15 +140,15 @@ public sealed class MovedKeysStep : ConversionStep
                 + $"EXEC(N'ALTER SCHEMA [{to.Module}] TRANSFER [{from.Module}].[{from.Slug}]'); ")
             + (from.Slug == to.Slug ? "" : $"EXEC sys.sp_rename N'[{to.Module}].[{from.Slug}]', N'{to.Slug}'; ") + "END;";
 
-    // the draft of a model in a change set names it by module and slug
+    // a version in a change set names its model or flow by module and slug
     private static string ChangeSetSql(string module, string slug, string newModule, string newSlug)
         => $"IF OBJECT_ID(N'{ChangeSetTables.VersionTable}', N'U') IS NOT NULL UPDATE {ChangeSetTables.VersionTable} SET [module] = {newModule}, [slug] = {newSlug} "
-            + $"WHERE [kind] = N'model' AND [module] = {module} AND [slug] = {slug};";
+            + $"WHERE [kind] IN (N'model', N'flow') AND [module] = {module} AND [slug] = {slug};";
 
     private sealed record TextTable(string Name, IReadOnlyList<string> Columns);
 
-    /// <summary>The tables with their short text columns: a key, a reference (<c>core.vendor/12</c>) or a link stands in one, a definition or a file does
-    /// not.</summary>
+    /// <summary>The tables with their short text columns: a key, a reference (<c>core.vendor/12</c>) or a link stands in one. The long ones hold definitions
+    /// (read by <see cref="DefinitionsAsync"/>), files, logs and texts of people, and stay as they are.</summary>
     private async Task<List<TextTable>> ColumnsAsync(CancellationToken ct)
         => (await AdminDb.RowsAsync(Db, "SELECT QUOTENAME(s.name) + N'.' + QUOTENAME(t.name), c.name FROM sys.columns c INNER JOIN sys.tables t ON t.object_id "
             + "= c.object_id INNER JOIN sys.schemas s ON s.schema_id = t.schema_id WHERE c.system_type_id IN (167, 231) AND c.max_length BETWEEN 10 AND 8000 "
@@ -156,8 +169,8 @@ public sealed class MovedKeysStep : ConversionStep
     // (/core/vendor/5, /p/core.vendor?tab=1, core:model:core.vendor)
     private static string TextSql(string table, string column, string old, string now)
     {
-        var (bin, start) = ($"[{column}] COLLATE Latin1_General_BIN2", char.IsLetter(old[0]) ? "" : "%");
-        return $"UPDATE {table} SET [{column}] = STUFF([{column}], CHARINDEX(N'{old}', {bin}), {old.Length}, N'{now}') WHERE {bin} LIKE N'{start}{old}' OR {bin} "
-            + $"LIKE N'{start}{old}[./?#]%';";
+        var start = char.IsLetter(old[0]) ? "" : "%";
+        var place = $"PATINDEX(N'{start}{old}[./?#&]%', ([{column}] + N'#') COLLATE Latin1_General_BIN2)";
+        return $"UPDATE {table} SET [{column}] = STUFF([{column}], {place}, {old.Length}, N'{now}') WHERE {place} > 0;";
     }
 }

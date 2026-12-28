@@ -11,8 +11,9 @@ namespace PEMS.Persistence.Definitions;
 
 /// <summary>
 /// One change of what a database of an earlier version holds, run once before this version ships its definitions, in one transaction. It is recorded as an
-/// <see cref="AppliedPackage"/> of kind <see cref="Kind"/> under its name. The way back: for everything it changes it writes the statement that undoes it into
-/// <c>[dbo].[ConversionUndo]</c>; tools/definitions/conversion-undo.sql runs them from the last to the first.
+/// <see cref="AppliedPackage"/> of kind <see cref="Kind"/> under its name. The way back: before the first step it keeps which version of each definition is
+/// served, and for everything a step changes the statement that undoes it, in <c>[dbo].[ConversionUndo]</c>; tools/definitions/conversion-undo.sql runs them
+/// from the last to the first.
 /// </summary>
 public abstract class ConversionStep(string name)
 {
@@ -22,6 +23,16 @@ public abstract class ConversionStep(string name)
         IF OBJECT_ID(N'[dbo].[ConversionUndo]', N'U') IS NULL
           CREATE TABLE [dbo].[ConversionUndo] ([Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ConversionUndo] PRIMARY KEY, [Step] nvarchar(64) NOT NULL,
             [Undo] nvarchar(max) NOT NULL, [Old] nvarchar(max) NULL);
+        """;
+
+    private const string KeepServed = """
+        IF NOT EXISTS (SELECT 1 FROM [dbo].[ConversionUndo] WHERE [Step] = N'rows')
+          INSERT INTO [dbo].[ConversionUndo] ([Step], [Undo], [Old]) VALUES (N'rows', N'', (SELECT
+            (SELECT MAX([DefinitionVersionId]) FROM [dbo].[DefinitionVersions]) AS [last],
+            (SELECT [DefinitionId] AS [id], [PublishedVersionId] AS [published], [ShippedVersionId] AS [shipped], [IsCustomized] AS [customized],
+              [TitleJson] AS [title], [DescriptionJson] AS [description] FROM [dbo].[Definitions] FOR JSON PATH) AS [definitions],
+            (SELECT [DefinitionVersionId] AS [id], [Status] AS [status] FROM [dbo].[DefinitionVersions] WHERE [Status] <> 3 FOR JSON PATH) AS [versions]
+            FOR JSON PATH, WITHOUT_ARRAY_WRAPPER));
         """;
 
     public string Name => name;
@@ -48,6 +59,7 @@ public abstract class ConversionStep(string name)
                 db.ChangeTracker.Clear();
                 await using var all = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync(ct) : null;
                 if (db.Database.IsSqlServer()) await AdminDb.ExecuteAsync(db, UndoTable, [], ct);
+                if (db.Database.IsSqlServer() && !empty) await AdminDb.ExecuteAsync(db, KeepServed, [], ct);
                 var told = empty ? "Nothing to convert." : await step.ConvertAsync(ct);
                 db.AppliedPackages.Add(new AppliedPackage { Kind = Kind, PackageHash = step.Name, Succeeded = true, AppliedBy = "system", Summary = told });
                 foreach (var stamp in await db.DefinitionStamps.ToListAsync(ct)) stamp.Value++;   // the other instances read again
@@ -91,17 +103,15 @@ public abstract class ConversionStep(string name)
     private Task KeepAsync(string undo, string? old, CancellationToken ct)
         => AdminDb.ExecuteAsync(Db, "INSERT INTO [dbo].[ConversionUndo] ([Step], [Undo], [Old]) VALUES (@p0, @p1, @p2);", [Name, undo, old], ct);
 
-    /// <summary>Saves the changed rows and keeps the old value of every changed column; a new row is undone by its key.</summary>
+    /// <summary>Saves the changed rows and keeps the old value of every changed column. A new definition or version is served no more after an undo; its row
+    /// stays.</summary>
     protected async Task SaveAsync(CancellationToken ct)
     {
         if (!Db.Database.IsSqlServer()) { await Db.SaveChangesAsync(ct); return; }
         var changed = Db.ChangeTracker.Entries().Where(e => e.State == EntityState.Modified)
             .SelectMany(e => e.Properties.Where(p => p.IsModified && !p.Metadata.IsPrimaryKey())
                 .Select(p => (Where: Where(e), Set: Column(p.Metadata), Old: Text(p.OriginalValue)))).ToList();
-        var added = Db.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).ToList();
         await Db.SaveChangesAsync(ct);
-        foreach (var entry in added) await KeepAsync($"DELETE FROM {Where(entry)}", null, ct);
-        // after the rows: undone first, so no column points to a row that is deleted
         foreach (var (where, set, old) in changed) await KeepAsync("UPDATE " + where.Replace(" WHERE ", $" SET {set} = @old WHERE ", StringComparison.Ordinal), old,
             ct);
     }

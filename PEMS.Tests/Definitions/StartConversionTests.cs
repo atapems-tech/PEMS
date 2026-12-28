@@ -151,6 +151,15 @@ public class StartConversionTests
         => Assert.All(MovedKeysStep.All(), step => Assert.StartsWith("x ", step.Read("x core.nothing"), StringComparison.Ordinal));
 
     [Fact]
+    public void The_product_ships_every_new_key_and_no_key_that_moved_or_went()
+    {
+        using var stream = typeof(MovedKeysStep).Assembly.GetManifestResourceStream("PEMS.Persistence.moved-keys.json")!;
+        var moves = JsonNode.Parse(stream)!.AsObject().SelectMany(m => m.Value!.AsObject()).ToList();
+        Assert.All(moves, m => Assert.False(ShippedDefinitions.Exists("model", m.Key), m.Key));
+        Assert.All(moves.Where(m => m.Value is not null), m => Assert.True(ShippedDefinitions.Exists("model", (string)m.Value!), (string)m.Value!));
+    }
+
+    [Fact]
     public void Words_that_went_are_read_as_those_of_today()
     {
         var lost = new List<string>();
