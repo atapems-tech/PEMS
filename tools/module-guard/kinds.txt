@@ -1,17 +1,5 @@
-# Definition kinds registered on main (AddPemsDefinitionKinds). An engine pull request that registers a kind adds it here in the same change (SCRUM-998).
-form
-page
-layout
-data-source
-action
-route
-component
-menu
-reference-data
-record-type
-permission-set
-workflow
-module
+# The kinds of definitions (SCRUM-1496): four, and everything else is a part of one of them.
 model
+module
+flow   # a workflow
 screen
-flow   # SCRUM-1313: the sectioned workflow (four kinds)
