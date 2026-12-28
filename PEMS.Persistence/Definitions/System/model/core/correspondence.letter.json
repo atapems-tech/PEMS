@@ -571,7 +571,7 @@
       { "slug": "letter-date", "type": "datetime", "title": { "fa": "تاریخ نامه", "en": "Letter date" } },
       { "slug": "subject", "maxLength": 500 },
       { "slug": "body", "multiline": true, "sanitize": "rich-text" },
-      { "slug": "status", "maxLength": 50 },
+      { "slug": "status", "maxLength": 50, "choices": "correspondence.letter.state" },
       { "slug": "state", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } },
       {
         "slug": "confidentiality",

@@ -30,7 +30,7 @@
     "fields": [
       { "slug": "document", "type": "lookup", "target": "documents.item", "required": true },
       { "slug": "revision-no", "title": { "en": "Revision", "fa": "بازنگری" } },
-      { "slug": "status" },
+      { "slug": "status", "choices": "documents.item.state" },
       { "slug": "issue-purpose" },
       { "slug": "revision-date", "type": "datetime", "title": { "en": "Revision date", "fa": "تاریخ بازنگری" } },
       { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },

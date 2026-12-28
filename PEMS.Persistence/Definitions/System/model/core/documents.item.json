@@ -335,7 +335,7 @@
       { "slug": "document-type", "title": { "fa": "نوع مدرک", "en": "Document type" }, "maxLength": 100, "choices": [{ "use": "documents.types" }] },
       { "slug": "area", "maxLength": 200 },
       { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "maxLength": 50 },
-      { "slug": "status", "maxLength": 50 },
+      { "slug": "status", "maxLength": 50, "choices": "documents.item.state" },
       {
         "slug": "comment-status",
         "title": { "fa": "وضعیت نظر", "en": "Comment status" },

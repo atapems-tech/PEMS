@@ -21,7 +21,7 @@
       { "slug": "rpn", "type": "number", "title": { "fa": "عدد اولویت", "en": "RPN" } },
       { "slug": "level", "type": "choice", "list": "erm.level" },
       { "slug": "strategy", "type": "choice", "list": "erm.strategy" },
-      { "slug": "entry-status", "maxLength": 100, "title": { "fa": "وضعیت در ثبت", "en": "Register status" } }
+      { "slug": "entry-status", "maxLength": 100, "title": { "fa": "وضعیت در ثبت", "en": "Register status" }, "choices": "erm.entry.status" }
     ],
     "list": {
       "erm-report-line": {
