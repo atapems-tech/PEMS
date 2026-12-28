@@ -131,7 +131,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
                     .ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal)) : null;
             return ActionOutcome.Done(shown, null, returned);
         }
-        catch (ExpressionException) { return notWorkedOut; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return notWorkedOut; }
     }
 
     private async Task<(Dictionary<string, object?> User, IReadOnlyCollection<string> Permissions)> UserAsync(IReadOnlyList<string> expressions,

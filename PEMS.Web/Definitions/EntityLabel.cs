@@ -20,9 +20,6 @@ public static class EntityLabel
         => !string.IsNullOrWhiteSpace(label)
             && (!IsTemplate(label) || (Placeholder.IsMatch(label) && !Placeholder.Replace(label, "").Any(c => c is '{' or '}')));
 
-    /// <summary>Whether a label is well formed and reads only properties <paramref name="may"/> allows.</summary>
-    public static bool Reads(string? label, Func<string, bool> may) => IsWellFormed(label) && Fields(label).All(may);
-
     public static string Format(string label, Func<string, string?> text)
     {
         if (!IsTemplate(label)) return text(label) ?? "";

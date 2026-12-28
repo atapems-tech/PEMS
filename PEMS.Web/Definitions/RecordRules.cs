@@ -128,7 +128,7 @@ public static partial class RecordRules
             }
             var held = false;
             try { held = ExpressionCompiler.Compile(rule.When, Roots).EvaluateCondition(new ExpressionContext(roots, now)); }
-            catch (ExpressionException) { }   // a value the condition cannot compare (an empty setting): the rule does not hold
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); }   // such a rule does not hold
             if (held) yield return (rule, roots);
         }
     }

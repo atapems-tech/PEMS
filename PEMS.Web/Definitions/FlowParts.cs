@@ -210,7 +210,7 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
         try { return EntityJson.Denied(rules, row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal),
             new Dictionary<string, string?>(), user); }
         // fail closed, as a condition
-        catch (ExpressionException) { return EngineText("flow.ruleStepCouldNotWorked"); }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return EngineText("flow.ruleStepCouldNotWorked"); }
     }
 
     /// <summary>The check of the whole route before this step (<see cref="ModelFlowRouting"/>); null for none.</summary>

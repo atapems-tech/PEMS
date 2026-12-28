@@ -192,7 +192,7 @@ public static class StagedImportRuns
         {
             try { if (ExpressionCompiler.Compile(Str(refusal["when"]) ?? "false", CheckRoots)
                 .EvaluateCondition(context)) return Filled(TextOf(refusal["message"]), row) ?? EngineText("stagedImport.rowRefused"); }
-            catch (ExpressionException) { }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); }
         }
         return null;
     }

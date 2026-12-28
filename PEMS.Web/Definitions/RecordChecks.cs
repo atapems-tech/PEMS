@@ -119,7 +119,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
     {
         if (Str(when) is not { } source) return true;
         try { return ExpressionCompiler.Compile(source, Roots).EvaluateCondition(context); }
-        catch (ExpressionException) { return otherwise; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return otherwise; }
     }
 
     /// <summary>The checks of one case (or of the record, without cases) over what was read. Pure.</summary>

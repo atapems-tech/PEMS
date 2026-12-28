@@ -65,7 +65,7 @@ public static class RefusalTexts
                 if (names.Count > 0 && (compiled.Reads(root, out var whole).Any(names.Contains) || whole)) return "";
             return Show(compiled.Evaluate(new ExpressionContext(roots, now)));
         }
-        catch (ExpressionException) { return ""; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return ""; }
     }
 
     /// <summary>The text filled for the signed-in user; <paramref name="type"/> is the model of the roots row and values.</summary>

@@ -77,7 +77,7 @@ public static class StagedImportFill
             if (RecordFields.Of(target, name) is not { } field || Str(node) is not { } source) continue;
             object? result;
             try { result = Evaluate(source, Roots(row, read), now); }
-            catch (ExpressionException ex) { return EngineText("stagedImport.valueCouldNotWorkedOut", name, ex.Message); }
+            catch (ExpressionException ex) { BrokenConditions.Told(ex); return EngineText("stagedImport.valueCouldNotWorkedOut", name); }
             var text = result switch
             {
                 null => null,
@@ -151,7 +151,8 @@ public static class StagedImportFill
             }
             catch (Exception ex) when (ex is ExpressionException or FormatException or InvalidCastException or OverflowException)
             {
-                return EngineText("stagedImport.rowCouldNotRead", name, ex.Message);
+                BrokenConditions.Told(ex);
+                return EngineText("stagedImport.rowCouldNotRead", name);
             }
         }
     }

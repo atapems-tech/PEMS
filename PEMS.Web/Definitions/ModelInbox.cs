@@ -71,7 +71,7 @@ public static class ModelInbox
             }, Clock.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context);
         }
-        catch (ExpressionException) { return true; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return true; }
     }
 
     /// <summary>The inbox items of one model: each row (in order, at most <see cref="MaxPerModel"/>) in a live, not final status with a step the user may take.

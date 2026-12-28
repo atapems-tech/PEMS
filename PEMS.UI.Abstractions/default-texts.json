@@ -1108,7 +1108,7 @@
     "stagedImport.checkRow": { "en": "Check this row.", "fa": "این ردیف را بررسی کنید." },
     "stagedImport.required": { "en": "{0}: required", "fa": "{0}: الزامی است" },
     "stagedImport.row": { "en": "Row", "fa": "ردیف" },
-    "stagedImport.rowCouldNotRead": { "en": "The row '{0}' could not be read: {1}", "fa": "ردیف «{0}» خوانده نشد: {1}" },
+    "stagedImport.rowCouldNotRead": { "en": "The row '{0}' could not be read.", "fa": "ردیف «{0}» خوانده نشد." },
     "stagedImport.rowFileSameKeyOther": {
       "en": "Row {0} of the file has the same key with other data.",
       "fa": "ردیف {0} فایل همین کلید را با داده‌ی دیگری دارد."
@@ -1141,7 +1141,7 @@
       "fa": "فایل بارگذاری‌شده در بررسی امنیتی رد شد."
     },
     "stagedImport.valid": { "en": "Valid", "fa": "معتبر" },
-    "stagedImport.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out: {1}", "fa": "مقدار «{0}» به دست نیامد: {1}" },
+    "stagedImport.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out.", "fa": "مقدار «{0}» به دست نیامد." },
     "stagedImport.valueDoesNotFit": { "en": "The value of '{0}' does not fit.", "fa": "مقدار «{0}» معتبر نیست." },
     "stagedImport.valueWorkedOutDoesNot": {
       "en": "The value worked out for '{0}' does not fit the field.",

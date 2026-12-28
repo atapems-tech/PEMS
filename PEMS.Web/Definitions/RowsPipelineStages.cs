@@ -74,7 +74,7 @@ public static class RowsPipelineStages
             foreach (var row in rows)
                 try { row[name] = compiled.Evaluate(Context(row, param, now)) switch { double n => double.IsFinite(n) ? n
                     : null, bool b => b, string s => s, _ => null }; }
-                catch (ExpressionException) { row[name] = null; }
+                catch (ExpressionException broken) { BrokenConditions.Told(broken); row[name] = null; }
         }
         return rows;
     }
@@ -275,7 +275,7 @@ public static class RowsPipelineStages
     private static bool Holds(CompiledExpression compiled, Dictionary<string, object?> row, IReadOnlyDictionary<string, object?> param, DateTime now)
     {
         try { return compiled.EvaluateCondition(Context(row, param, now)); }
-        catch (ExpressionException) { return false; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return false; }
     }
 
     // a date keeps its time of day as text (the expression language reads a DateTime as its day)

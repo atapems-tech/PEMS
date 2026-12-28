@@ -109,7 +109,7 @@ public static class ModelFlowAuthority
         if (rules.Count == 0) return (!authority.NoneAllows, null, true);
         decimal? value;
         try { value = ValueOf(authority, record); }
-        catch (ExpressionException) { return (true, null, true); }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return (true, null, true); }
         if (Pick(authority, rules, value, record) is not { } rule || Text(rule.GetValueOrDefault(authority.Role)) is not { } role) return (true, null, true);
         return (!roles.Contains(role, StringComparer.OrdinalIgnoreCase), role, false);
     }

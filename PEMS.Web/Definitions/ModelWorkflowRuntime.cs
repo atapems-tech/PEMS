@@ -198,7 +198,7 @@ public static partial class ModelFlows
                 ? null
                 : new(false, true, EngineText("model.conditionStepDoesNotHold"));
         }
-        catch (ExpressionException) { return new(false, true, EngineText("model.conditionStepCouldNotWorked")); }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return new(false, true, EngineText("model.conditionStepCouldNotWorked")); }
     }
 
     /// <summary>Takes the transition <paramref name="transitionSlug"/> on the record <paramref name="id"/>: the checks, then in one transaction (the running

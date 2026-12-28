@@ -152,7 +152,11 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
                 if (target.Field(slug) is not { } field) return ActionOutcome.NotSetUp;
                 object? result;
                 try { result = Evaluate(expression, allowed, context); }
-                catch (ExpressionException) { return ActionOutcome.Refused(EngineText("engine.valueCouldNotWorkedOut", slug)); }
+                catch (ExpressionException broken)
+                {
+                    BrokenConditions.Told(broken);
+                    return ActionOutcome.Refused(EngineText("engine.valueCouldNotWorkedOut", slug));
+                }
                 var text = result is System.Collections.IEnumerable and not string ? RecordSets.TextOf(result) : RecordPosting.Text(result);
                 if (cut && field.Type == "text" && text is not null && field.MaxLength is { } max && text.Length > max) text = text[..max];
                 var value = RecordValues.Convert(field, text, invocation.UserName);

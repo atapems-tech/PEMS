@@ -198,13 +198,13 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             var value = ExpressionCompiler.Compile(expression, roots ?? Roots).Evaluate(context);
             return value is double n && !double.IsFinite(n) ? null : value;
         }
-        catch (ExpressionException) { return null; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return null; }
     }
 
     private static bool Holds(string expression, ExpressionContext context)
     {
         try { return ExpressionCompiler.Compile(expression, Roots).EvaluateCondition(context); }
-        catch (ExpressionException) { return false; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return false; }
     }
 
     // the texts of the rows that may ask hasPermission

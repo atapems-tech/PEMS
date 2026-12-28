@@ -205,7 +205,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
             var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = texts }, Clock.Now);
             foreach (var (name, expression) in worked) Put(name, EntityJson.Show(expression.Evaluate(context)));
         }
-        catch (ExpressionException) { wrong ??= "values"; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); wrong ??= "values"; }
         return (values, wrong);
     }
 

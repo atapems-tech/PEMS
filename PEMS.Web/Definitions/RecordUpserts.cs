@@ -89,7 +89,7 @@ public static class RecordUpserts
             return ExpressionCompiler.Compile(remove, Roots).EvaluateCondition(new ExpressionContext(
                 new Dictionary<string, object?> { ["values"] = invocation.Values.AsRoot() }, Clock.Now));
         }
-        catch (ExpressionException) { return false; }
+        catch (ExpressionException broken) { BrokenConditions.Told(broken); return false; }
     }
 
     /// <summary>The delete of the found row: the action's model, gate and deny, on the row's id.</summary>
