@@ -107,10 +107,11 @@
             "kind": "create-record",
             "model": "work.work-request-status",
             "field": "work-request",
+            "texts": { "why": { "fa": "تبدیل به {{order}}", "en": "Converted to {{order}}" } },
             "values": {
               "from-status": "step.fromValue",
               "to-status": "step.toValue",
-              "reason": "'تبدیل به ' + step.comment",
+              "reason": "fillTokens(step.texts.why, 'order', coalesce(step.comment, ''))",
               "changed-by": "user.employee",
               "changed-date": "now()"
             }

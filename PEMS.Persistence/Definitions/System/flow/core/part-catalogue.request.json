@@ -71,8 +71,8 @@
           "to": [{ "candidates": true }],
           "exceptActor": true,
           "title": {
-            "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required",
-            "en": "درخواست کاتالوگ قطعه - نیازمند اقدام / Part catalogue request - action required"
+            "fa": "درخواست کاتالوگ قطعه - نیازمند اقدام",
+            "en": "Part catalogue request - action required"
           },
           "text": { "fa": "{request-number}", "en": "{request-number}" },
           "link": "/p/pc-request-details?id={id}"
@@ -278,7 +278,7 @@
         "kind": "notify",
         "to": [{ "employee": "requester" }],
         "exceptActor": true,
-        "title": { "fa": "{what}", "en": "{what}" },
+        "title": { "fa": "{fa}", "en": "{en}" },
         "text": { "fa": "{text}", "en": "{text}" },
         "link": "/p/pc-request-details?id={id}"
       }
@@ -298,7 +298,7 @@
           { "use": "notices-done" },
           {
             "use": "tell-the-requester",
-            "with": { "what": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد / Part catalogue request returned for correction", "text": "{request-number}", "id": "{id}" }
+            "with": { "fa": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد", "en": "Part catalogue request returned for correction", "text": "{request-number}", "id": "{id}" }
           }
         ]
       },
@@ -363,7 +363,7 @@
           { "use": "step-starts", "with": { "step": "InventoryControl" } },
           {
             "use": "tell-the-requester",
-            "with": { "what": "قطعه در IFS ثبت شد / Part registered in IFS", "text": "{request-number} - {assigned-part-number}", "id": "{id}" }
+            "with": { "fa": "قطعه در IFS ثبت شد", "en": "Part registered in IFS", "text": "{request-number} - {assigned-part-number}", "id": "{id}" }
           }
         ]
       },
@@ -385,7 +385,7 @@
           { "use": "notices-done" },
           {
             "use": "tell-the-requester",
-            "with": { "what": "درخواست کاتالوگ قطعه تکمیل شد / Part catalogue request completed", "text": "{request-number} - {assigned-part-number}", "id": "{id}" }
+            "with": { "fa": "درخواست کاتالوگ قطعه تکمیل شد", "en": "Part catalogue request completed", "text": "{request-number} - {assigned-part-number}", "id": "{id}" }
           }
         ]
       },
@@ -395,7 +395,7 @@
         "final": true,
         "enter": [
           { "use": "notices-done" },
-          { "use": "tell-the-requester", "with": { "what": "درخواست کاتالوگ قطعه لغو شد / Part catalogue request cancelled", "text": "{request-number}", "id": "{id}" } }
+          { "use": "tell-the-requester", "with": { "fa": "درخواست کاتالوگ قطعه لغو شد", "en": "Part catalogue request cancelled", "text": "{request-number}", "id": "{id}" } }
         ]
       }
     ],
