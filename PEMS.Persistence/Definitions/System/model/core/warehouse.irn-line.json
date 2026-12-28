@@ -465,7 +465,14 @@
         },
         "record": "id",
         "fields": [
-          { "name": "purchaseOrderLineId", "kind": "number", "label": { "en": "Order line id", "fa": "شناسه‌ی خط سفارش" }, "required": true },
+          {
+            "name": "purchaseOrderLineId",
+            "kind": "select",
+            "label": { "en": "Order line", "fa": "خط سفارش" },
+            "required": true,
+            "optionsFrom": "irn-order-lines",
+            "optionsArgs": { "id": "id" }
+          },
           {
             "name": "quantity",
             "kind": "number",

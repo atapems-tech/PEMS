@@ -16,7 +16,6 @@
             {
               "id": "btn-register",
               "component": "button",
-              "settings": { "tone": "primary" },
               "inputs": {
                 "label": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" },
                 "icon": "bi-envelope-plus",

@@ -91,13 +91,13 @@
       "package-answered": {
         "when": "values.type == 'Response' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ')",
         "handler": "record.update",
-        "parameters": { "map": { "stage": "stage", "status": "package-status" } },
+        "parameters": { "map": ["stage", { "status": "package-status" }] },
         "values": { "stage": "literal:Response", "status": "literal:InProgress" }
       },
       "package-in-clarification": {
         "when": "(values.type == 'TechnicalClarification' or values.type == 'EngineeringQuestion') and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry')",
         "handler": "record.update",
-        "parameters": { "map": { "stage": "stage", "status": "package-status" } },
+        "parameters": { "map": ["stage", { "status": "package-status" }] },
         "values": { "stage": "literal:TechnicalClarification", "status": "literal:InProgress" }
       },
       "code-list": {

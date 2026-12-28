@@ -81,7 +81,6 @@
         "use": "assets.classify",
         "with": { "kind": "rotating", "Kind": "Rotating" },
         "fields": [
-          { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },
           { "field": "equipment-type" },
           { "field": "flow-rate" },
           "head",

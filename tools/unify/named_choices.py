@@ -52,7 +52,7 @@ def whole(node, held: dict[str, list[Choice]]):
         of = held[asked["of"]]
         shown = [next(c for c in of if o in c[:2]) for o in asked["only"]] if "only" in asked else of
         any_of = [{"value": "", "label": asked["any"]}] if "any" in asked else []
-        node[OPTIONS] = [*any_of, *({"value": w, "label": t} for _, w, t, _ in shown), *asked.get("also", [])]
+        node[OPTIONS] = [*any_of, *({"value": s if asked.get("by") == "slug" else w, "label": t} for s, w, t, _ in shown), *asked.get("also", [])]
     return node
 
 

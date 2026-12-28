@@ -93,10 +93,30 @@
           { "field": "unit-price", "required": true },
           { "field": "required-date", "kind": "date" },
           { "field": "is-stock-line", "kind": "switch", "label": { "en": "Stock line", "fa": "قلم انباری" } },
-          { "name": "commodityGroupId", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" } },
+          { "field": "commodity-group-id", "name": "commodityGroupId", "optionsFrom": "po-line-commodity-groups", "searched": true },
           { "field": "free-text-reason", "label": { "en": "Reason for a free-text line", "fa": "دلیل قلم آزاد" } },
-          { "name": "warehouseId", "kind": "number", "label": { "en": "Delivery warehouse id", "fa": "شناسه‌ی انبار تحویل" } }
+          { "field": "warehouse-id", "name": "warehouseId", "optionsFrom": "po-line-warehouses" }
         ]
+      }
+    },
+    "sources": {
+      "po-line-commodity-groups": {
+        "title": { "en": "Commodity groups", "fa": "گروه‌های کالا" },
+        "permission": "PurchaseOrder.Edit",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "part-catalogue.commodity-group",
+        "label": "{code} - {description}",
+        "order": "code"
+      },
+      "po-line-warehouses": {
+        "title": { "en": "Delivery warehouses", "fa": "انبارهای تحویل" },
+        "permission": "PurchaseOrder.Edit",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.warehouse",
+        "label": "{code} - {name}",
+        "order": "code"
       }
     },
     "actions": {

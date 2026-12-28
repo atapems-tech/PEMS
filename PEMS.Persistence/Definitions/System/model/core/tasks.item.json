@@ -517,13 +517,11 @@
                   "name": "statusCategory",
                   "label": { "en": "Status", "fa": "وضعیت" },
                   "kind": "select",
-                  "options": [
-                    { "value": "", "label": { "en": "Any", "fa": "همه" } },
-                    { "value": "NotDone", "label": { "en": "Not done", "fa": "انجام‌نشده" } },
-                    { "value": "ToDo", "label": { "en": "To do", "fa": "برای انجام" } },
-                    { "value": "InProgress", "label": { "en": "In progress", "fa": "در حال انجام" } },
-                    { "value": "Done", "label": { "en": "Done", "fa": "انجام‌شده" } }
-                  ]
+                  "options": {
+                    "of": "tasks.status.category",
+                    "any": { "en": "Any", "fa": "همه" },
+                    "also": [{ "value": "NotDone", "label": { "en": "Not done", "fa": "انجام‌نشده" } }]
+                  }
                 },
                 { "name": "priority", "kind": "select", "source": "/d/tasks.item.priority.options" },
                 { "name": "typeId", "kind": "select", "source": "/d/tm-all-type-options" },

@@ -73,7 +73,7 @@
       "options": { "type": "array", "description": { "en": "For a select: its choices, each a value and its label in fa and en.", "fa": "برای select: گزینه‌ها، هرکدام یک value و label آن به فارسی و انگلیسی." } }
     } },
     "formField": { "type": "object", "description": { "en": "A field of a form: what differs from the field of the model.", "fa": "یک فیلد فرم: آنچه با فیلد مدل فرق دارد." }, "properties": {
-      "options": { "description": { "en": "The choices: a list of { value, label }, or those of a field: { of: module.model.field, only: some of them in this order, any: the text of the empty choice, also: choices of the page itself after them }.", "fa": "گزینه‌ها: فهرستی از { value, label }، یا گزینه‌های یک فیلد: { of: module.model.field، only: بعضی از آن‌ها به همین ترتیب، any: متن گزینه خالی، also: گزینه‌های خود صفحه پس از آن‌ها }." } },
+      "options": { "description": { "en": "The choices: a list of { value, label }, or those of a field: { of: module.model.field, only: some of them in this order, any: the text of the empty choice, also: choices of the page itself after them, by: \"slug\" to post the slug of a choice in place of its stored value }.", "fa": "گزینه‌ها: فهرستی از { value, label }، یا گزینه‌های یک فیلد: { of: module.model.field، only: بعضی از آن‌ها به همین ترتیب، any: متن گزینه خالی، also: گزینه‌های خود صفحه پس از آن‌ها، by: \"slug\" برای فرستادن slug گزینه به‌جای مقدار ذخیره‌شده‌ی آن }." } },
       "field": { "type": "string", "of": "fields", "description": { "en": "The slug of the field of the model it fills, when the form gives it a name of its own (issueDate of issue-date, supplierId of the lookup supplier).", "fa": "نامک فیلدی از مدل که پر می‌کند، وقتی فرم نام خودش را به آن می‌دهد (issueDate برای issue-date و supplierId برای ارجاع supplier)." } },
       "name": { "type": "string", "of": "fields", "description": { "en": "The field of the model it writes.", "fa": "فیلدی از مدل که می‌نویسد." } },
       "label": { "$ref": "#/definitions/texts", "description": { "en": "Its label; left out, the title of the field.", "fa": "برچسب آن؛ بدون آن، عنوان فیلد." } },
@@ -477,11 +477,11 @@
       "texts": { "type": "object", "description": { "en": "Name of a value to a text composed over all rows.", "fa": "نام یک مقدار به متنی که از همه‌ی ردیف‌ها ساخته می‌شود." } }
     } },
     "action:rows.read.text": { "type": "object", "description": { "en": "The inputs of action:rows.read.text.", "fa": "ورودی‌های action:rows.read.text." }, "properties": {
-      "row": { "type": "string", "description": { "en": "The text of one row, with {column} places.", "fa": "متن یک ردیف، با جاهای {column}." } },
-      "separator": { "type": "string", "description": { "en": "The text between two rows.", "fa": "متن میان دو ردیف." } },
+      "row": { "type": ["string", "object"], "description": { "en": "The text of one row, with {column} places; one for all, or in fa and en.", "fa": "متن یک ردیف، با جاهای {column}؛ یکی برای همه یا به فارسی و انگلیسی." } },
+      "separator": { "type": ["string", "object"], "description": { "en": "The text between two rows; one for all, or in fa and en.", "fa": "متن میان دو ردیف؛ یکی برای همه یا به فارسی و انگلیسی." } },
       "where": { "type": "string", "description": { "en": "Only the rows this expression over row and values holds for.", "fa": "فقط ردیف‌هایی که این عبارت روی row و values برایشان برقرار است." } },
       "limit": { "type": "integer", "description": { "en": "The most rows shown in the text.", "fa": "بیشترین ردیفی که در متن می‌آید." } },
-      "more": { "type": "string", "description": { "en": "The text after a list that limit cut; {more} is the number of rows left out.", "fa": "متن پس از فهرستی که limit کوتاه کرده؛ {more} شمار ردیف‌های نیامده است." } }
+      "more": { "type": ["string", "object"], "description": { "en": "The text after a list that limit cut; {more} is the number of rows left out; one for all, or in fa and en.", "fa": "متن پس از فهرستی که limit کوتاه کرده؛ {more} شمار ردیف‌های نیامده است؛ یکی برای همه یا به فارسی و انگلیسی." } }
     } },
     "action:text.generate": { "type": "object", "description": { "en": "The parameters of the action handler text.generate.", "fa": "پارامترهای هندلر کنش text.generate." }, "properties": {
       "optional": { "type": "boolean", "description": { "en": "A missing text does not refuse: the text of noAnswer or failure is returned and answered is false.", "fa": "نبود متن باعث رد نمی‌شود: متن noAnswer یا failure برمی‌گردد و answered نادرست است." } },

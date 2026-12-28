@@ -360,7 +360,7 @@
             "name": "decision",
             "kind": "select",
             "required": true,
-            "options": [{ "value": "Approved", "label": { "en": "Approved", "fa": "تأیید" } }, { "value": "Rejected", "label": { "en": "Rejected", "fa": "رد" } }]
+            "options": { "of": "supply.contract-review.decision", "only": ["approved", "rejected"] }
           },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }
         ]

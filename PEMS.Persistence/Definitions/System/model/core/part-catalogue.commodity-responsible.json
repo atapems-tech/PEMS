@@ -147,9 +147,15 @@
         "columns": 1,
         "fields": [
           { "field": "responsibility-key" },
-          { "field": "commodity-group", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "kind": "number" },
-          { "field": "position", "label": { "en": "Position id", "fa": "شناسه‌ی پست" }, "kind": "number" },
-          { "name": "responsibleEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } },
+          { "field": "commodity-group", "optionsFrom": "pc-admin-group-choices", "searched": true },
+          { "field": "position", "optionsFrom": "pc-admin-position-choices", "searched": true },
+          {
+            "name": "responsibleEmployeeId",
+            "kind": "select",
+            "label": { "en": "Employee", "fa": "کارمند" },
+            "optionsFrom": "pc-admin-employee-choices",
+            "searched": true
+          },
           "priority"
         ]
       },
@@ -165,6 +171,17 @@
         },
         "record": "id",
         "columns": 1
+      }
+    },
+    "sources": {
+      "pc-admin-position-choices": {
+        "title": { "en": "Positions", "fa": "پست‌ها" },
+        "permission": "PartCatalogue.Admin",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "part-catalogue.position",
+        "label": "{position-no} - {title}",
+        "order": "title"
       }
     }
   }

@@ -1176,13 +1176,7 @@
             "kind": "select",
             "label": { "en": "Review category", "fa": "دسته بازبینی" },
             "required": true,
-            "options": [
-              { "value": "ap", "label": { "en": "AP", "fa": "AP" } },
-              { "value": "nc", "label": { "en": "NC", "fa": "NC" } },
-              { "value": "ac", "label": { "en": "AC", "fa": "AC" } },
-              { "value": "co", "label": { "en": "CO", "fa": "CO" } },
-              { "value": "re", "label": { "en": "RE", "fa": "RE" } }
-            ]
+            "options": { "of": "vdr.submission.review-category", "by": "slug" }
           },
           { "name": "clientCommentSheetNo", "label": { "en": "Comment sheet no.", "fa": "شماره برگه نظر" } },
           { "name": "clientCommentDate", "kind": "date", "label": { "en": "Comment date", "fa": "تاریخ نظر" } }

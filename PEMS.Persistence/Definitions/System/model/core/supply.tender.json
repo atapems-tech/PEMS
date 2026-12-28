@@ -80,7 +80,7 @@
       { "slug": "tender-number", "title": { "fa": "شماره مناقصه", "en": "Tender number" }, "maxLength": 50, "numbering": "TND-{yyyy}-{counter:Tender:{yyyy}:4}" },
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "supply.procurement-package", "required": true },
       { "slug": "title", "required": true, "maxLength": 300 },
-      { "slug": "issue-date", "type": "datetime", "title": { "fa": "تاریخ انتشار", "en": "Issued" } },
+      { "slug": "issue-date", "type": "datetime", "title": { "fa": "تاریخ انتشار", "en": "Issue date" } },
       { "slug": "response-deadline", "type": "datetime", "title": { "fa": "مهلت پاسخ", "en": "Response deadline" } },
       {
         "slug": "requires-vendor-qualification",
@@ -351,7 +351,7 @@
         "record": "procurementPackageId",
         "fields": [
           "title",
-          { "field": "issue-date", "label": { "en": "Issue date", "fa": "تاریخ انتشار" }, "kind": "date" },
+          { "field": "issue-date", "kind": "date" },
           { "field": "response-deadline", "kind": "date" },
           { "field": "requires-vendor-qualification" },
           { "field": "technical-requirements", "kind": "text", "maxLength": 4000, "span": null },

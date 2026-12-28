@@ -103,7 +103,7 @@
           { "use": "production.material-choice" },
           "quantity",
           { "field": "uom", "optionsFrom": "production-uoms" },
-          { "name": "sourceProductionBatchId", "kind": "number", "label": { "en": "Source batch id", "fa": "شناسه‌ی بچ مبدأ" } },
+          { "field": "source-batch", "name": "sourceProductionBatchId", "optionsFrom": "production-batches", "searched": true },
           { "field": "notes", "kind": "text", "span": null }
         ]
       },
