@@ -24,19 +24,6 @@
         "where": { "is-active": true },
         "missing": { "en": "The change was rejected.", "fa": "تغییر پذیرفته نشد." }
       },
-      "assignment": {
-        "deny": [
-          {
-            "when": "values.positionActive == 'false'",
-            "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
-          },
-          {
-            "when": "values.personActive == 'false'",
-            "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
-          }
-        ],
-        "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
-      },
       "issue": {
         "roles": ["SystemAdmin"],
         "fields": ["id", "positionId", "employee", "start-date", "end-date"],
@@ -59,7 +46,19 @@
       "placed": {
         "as": "assignment",
         "handler": "record.create",
-        "parameters": { "use": "assignment" },
+        "parameters": {
+          "deny": [
+            {
+              "when": "values.positionActive == 'false'",
+              "message": { "en": "This position is inactive and cannot take a new assignment.", "fa": "این سمت غیرفعال است و نمی‌تواند تخصیص جدید بگیرد." }
+            },
+            {
+              "when": "values.personActive == 'false'",
+              "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
+            }
+          ],
+          "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
+        },
         "values": { "id": "literal:", "primary": "step:kind.primary", "type": "step:kind.type", "positionActive": "step:to.is-active", "personActive": "step:person.is-active" }
       },
       "ends-before-start": {

@@ -11,11 +11,6 @@
   "payload": {
     "model": { "module": "warehouse", "slug": "replenishment", "titleField": "input-fingerprint", "workflow": "replenishment" },
     "shared": {
-      "materials": {
-        "model": "warehouse.material-item",
-        "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
-        "by": { "field": "id", "set": "heads", "column": "item" }
-      },
       "source-of-demand": {
         "model": "warehouse.replenishment-source",
         "link": "replenishment",
@@ -101,7 +96,11 @@
               "lastEvaluated": "last-evaluated-at"
             }
           },
-          "materials": { "use": "materials" },
+          "materials": {
+            "model": "warehouse.material-item",
+            "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
+            "by": { "field": "id", "set": "heads", "column": "item" }
+          },
           "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" } },
           "rows": {
             "from": "heads",

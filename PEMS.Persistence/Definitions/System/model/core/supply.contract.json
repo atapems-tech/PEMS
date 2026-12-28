@@ -12,15 +12,14 @@
     "model": { "module": "supply", "slug": "contract", "titleField": "contract-no", "workflow": "contract" },
     "shared": {
       "contract": { "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true },
-      "lookups": [
-        { "name": "projectText", "field": "project", "label": "project-name", "labelAccess": "grid" },
-        { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
-      ],
       "row": {
         "version": 2,
         "permission": "Contracts.View",
         "fields": ["contractNo", "projectId", "vendorId", "contractValue", "currency", "startDate", "endDate", "state", "requiresInspection", "created-at"],
-        "lookups": { "use": "lookups" },
+        "lookups": [
+          { "name": "projectText", "field": "project", "label": "project-name", "labelAccess": "grid" },
+          { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
+        ],
         "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
         "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }],
         "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }

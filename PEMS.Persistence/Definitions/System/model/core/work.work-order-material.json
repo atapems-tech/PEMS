@@ -10,13 +10,6 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "work-order-material", "titleField": "supply-code" },
-    "shared": {
-      "materials": {
-        "model": "warehouse.material-item",
-        "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
-        "by": { "field": "id", "set": "needs", "column": "item" }
-      }
-    },
     "storage": {
       "adopt": {
         "entity": "WorkOrderMaterial",
@@ -110,7 +103,12 @@
               "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." },
               "values": { "materialItemId": "field:materialItemId" }
             },
-            { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "parameters": { "gate": "add", "rules": "form" } },
+            {
+              "as": "material",
+              "handler": "record.create",
+              "writes": ["work-order", "material-item", "required-quantity"],
+              "parameters": { "gate": "add", "rules": "form" }
+            },
             {
               "handler": "phase.record",
               "recordType": "work.work-order",
@@ -288,7 +286,11 @@
             "by": { "field": "work-order", "set": "orders", "column": "id" },
             "sort": ["id"]
           },
-          "materials": { "use": "materials" },
+          "materials": {
+            "model": "warehouse.material-item",
+            "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
+            "by": { "field": "id", "set": "needs", "column": "item" }
+          },
           "raised": {
             "model": "supply.demand",
             "fields": { "id": "id", "source": "source-row" },

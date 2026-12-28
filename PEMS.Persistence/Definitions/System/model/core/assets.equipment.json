@@ -12,23 +12,12 @@
     "model": { "module": "assets", "slug": "equipment", "titleField": "tag-number" },
     "shared": {
       "batch": { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
-      "documents": { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
       "read-equipment": {
         "as": "now",
         "handler": "record.read",
         "id": "field:equipmentId",
         "match": { "id": "id" },
         "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
-      },
-      "criticality": {
-        "name": "criticalityClass",
-        "recordType": "assets.equipment-criticality",
-        "parent": "equipment",
-        "on": "id",
-        "where": { "is-active": true },
-        "everyRow": true,
-        "measure": "latest",
-        "field": "criticality-class"
       },
       "parents": {
         "as": "m",
@@ -43,7 +32,19 @@
           { "name": "disciplineName", "field": "discipline", "label": "name" },
           { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }
         ],
-        "counts": [{ "use": "criticality" }, { "use": "documents" }],
+        "counts": [
+          {
+            "name": "criticalityClass",
+            "recordType": "assets.equipment-criticality",
+            "parent": "equipment",
+            "on": "id",
+            "where": { "is-active": true },
+            "everyRow": true,
+            "measure": "latest",
+            "field": "criticality-class"
+          },
+          { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
+        ],
         "as": { "equipmentId": "id" }
       }
     },

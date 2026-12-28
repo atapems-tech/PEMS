@@ -16,16 +16,6 @@
         "gate": "decide",
         "map": { "status": "status", "decidedAt": "decided-at", "decidedByEmployee": "decided-by-employee", "decidedByUser": "decided-by-user", "requisition": "requisition" }
       },
-      "line-columns": {
-        "requisition": "requisition",
-        "description": "description",
-        "partNumber": "part-number",
-        "materialItem": "material-item",
-        "quantity": "quantity",
-        "unit": "unit",
-        "demand": "demand",
-        "remarks": "remarks"
-      },
       "close-review": {
         "as": "review",
         "handler": "workflow.transition",
@@ -53,13 +43,6 @@
         "permission": "PreProcurement.Edit",
         "match": { "id": "id" }
       },
-      "lookups": [
-        { "name": "materialCode", "field": "material-item", "label": "material-code", "permission": "PreProcurement.View" },
-        { "name": "unit", "field": "uom-id", "label": "name", "permission": "PreProcurement.View" },
-        { "name": "warehouse", "field": "warehouse-id", "label": "code", "permission": "PreProcurement.View" },
-        { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "permission": "PreProcurement.View" },
-        { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
-      ],
       "row": {
         "permission": "PreProcurement.View",
         "fields": [
@@ -77,7 +60,13 @@
           { "name": "warehouse-id", "hidden": true },
           { "name": "work-order", "hidden": true }
         ],
-        "lookups": { "use": "lookups" },
+        "lookups": [
+          { "name": "materialCode", "field": "material-item", "label": "material-code", "permission": "PreProcurement.View" },
+          { "name": "unit", "field": "uom-id", "label": "name", "permission": "PreProcurement.View" },
+          { "name": "warehouse", "field": "warehouse-id", "label": "code", "permission": "PreProcurement.View" },
+          { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "permission": "PreProcurement.View" },
+          { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
+        ],
         "computed": [{ "name": "item", "expression": "isEmpty(row.materialCode) ? row.description : row.materialCode + ' - ' + row.description" }],
         "as": { "procurementDemandId": "id", "source": "source-type", "raisedBy": "raised-by-user", "requisition": "requisitionNumber" }
       },
@@ -100,7 +89,19 @@
       "converted": {
         "as": "line",
         "handler": "record.create",
-        "parameters": { "recordType": "supply.mr-item", "map": { "use": "line-columns" } },
+        "parameters": {
+          "recordType": "supply.mr-item",
+          "map": {
+            "requisition": "requisition",
+            "description": "description",
+            "partNumber": "part-number",
+            "materialItem": "material-item",
+            "quantity": "quantity",
+            "unit": "unit",
+            "demand": "demand",
+            "remarks": "remarks"
+          }
+        },
         "values": {
           "description": "step:d.description",
           "partNumber": "step:part.material-code",

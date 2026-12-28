@@ -9,17 +9,6 @@
     "model": { "module": "assets", "slug": "equipment-class", "titleField": "name" },
     "shared": {
       "nearest": { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
-      "match-text": {
-        "texts": {
-          "source": {
-            "of": "source",
-            "texts": {
-              "exact": { "en": "Exact match on {overName}", "fa": "دقیقاً روی {overName}" },
-              "inherited": { "en": "Inherited from {overName}", "fa": "ارث‌برده از {overName}" }
-            }
-          }
-        }
-      },
       "offered": {
         "permission": "Equipment.View",
         "parameters": {
@@ -32,7 +21,17 @@
             { "where": "row.place == 1" },
             { "join": { "source": "{rows}", "match": { "itemId": "id" }, "columns": "{columns}" } },
             { "compute": { "{id}": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
-            { "use": "match-text" },
+            {
+              "texts": {
+                "source": {
+                  "of": "source",
+                  "texts": {
+                    "exact": { "en": "Exact match on {overName}", "fa": "دقیقاً روی {overName}" },
+                    "inherited": { "en": "Inherited from {overName}", "fa": "ارث‌برده از {overName}" }
+                  }
+                }
+              }
+            },
             { "sort": ["name"] },
             { "select": "{shown}" }
           ],

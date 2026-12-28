@@ -11,14 +11,6 @@
   "payload": {
     "model": { "module": "supply", "slug": "material-requisition", "titleField": "mr-number", "workflow": "material-requisition" },
     "shared": {
-      "approved-texts": [
-        { "name": "source", "expression": "'request'" },
-        { "name": "text", "expression": "isEmpty(row.description) ? row['part-number'] : row['part-number'] + ' — ' + trim(row.description)" }
-      ],
-      "stock-texts": [
-        { "name": "source", "expression": "'material'" },
-        { "name": "text", "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)" }
-      ],
       "stock-of-parts": {
         "permission": "MaterialRequisition.Create",
         "parameters": {
@@ -27,7 +19,10 @@
           "where": { "is-active": true },
           "limit": 60,
           "lookups": { "unit": "uom.code" },
-          "computed": { "use": "stock-texts" },
+          "computed": [
+            { "name": "source", "expression": "'material'" },
+            { "name": "text", "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)" }
+          ],
           "permission": "MaterialRequisition.Create",
           "as": { "partNumber": "material-code", "sourceId": "id" }
         }
@@ -41,7 +36,10 @@
           "sort": ["-completed-date"],
           "limit": 60,
           "lookups": { "unit": "uom.code" },
-          "computed": { "use": "approved-texts" },
+          "computed": [
+            { "name": "source", "expression": "'request'" },
+            { "name": "text", "expression": "isEmpty(row.description) ? row['part-number'] : row['part-number'] + ' — ' + trim(row.description)" }
+          ],
           "permission": "MaterialRequisition.Create",
           "as": { "sourceId": "id" }
         }

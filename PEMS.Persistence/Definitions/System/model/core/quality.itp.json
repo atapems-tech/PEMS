@@ -11,12 +11,6 @@
   "payload": {
     "model": { "module": "quality", "slug": "itp", "titleField": "itp-number", "workflow": "itp" },
     "shared": {
-      "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
-      "lookups": [
-        { "name": "disciplineName", "field": "discipline", "label": "name" },
-        { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
-        { "name": "statusName", "field": "status" }
-      ],
       "columns": [
         { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
         { "key": "title", "width": 280 },
@@ -28,10 +22,14 @@
       ],
       "row": {
         "permission": "Inspection.View",
-        "fields": { "use": "fields" },
+        "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
         "where": { "is-active": true },
         "sort": ["-created-at"],
-        "lookups": { "use": "lookups" },
+        "lookups": [
+          { "name": "disciplineName", "field": "discipline", "label": "name" },
+          { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
+          { "name": "statusName", "field": "status" }
+        ],
         "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" }
       }
     },

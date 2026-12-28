@@ -19,17 +19,6 @@
         "name": "dueStatus",
         "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(let.overdue, \"Overdue\", if(let.soon, \"DueSoon\", \"OK\")))"
       },
-      "names": {
-        "equipmentId": "equipment",
-        "inspectionType": "inspection-type",
-        "inspectionDate": "inspection-date",
-        "measurementValue": "measurement-value",
-        "measurementUnit": "measurement-unit",
-        "lowerLimit": "lower-limit",
-        "upperLimit": "upper-limit",
-        "nextInspectionDate": "next-inspection-date",
-        "inspectionRecordId": "id"
-      },
       "condition-status": {
         "let": {
           "outside": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']",
@@ -38,7 +27,21 @@
         "name": "conditionStatus",
         "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(let.no-limits, \"Unknown\", if(let.outside, \"Alert\", \"Normal\")))"
       },
-      "rows": { "sort": ["-inspection-date"], "lookups": { "tagNumber": "equipment.tag-number" }, "as": { "use": "names" } },
+      "rows": {
+        "sort": ["-inspection-date"],
+        "lookups": { "tagNumber": "equipment.tag-number" },
+        "as": {
+          "equipmentId": "equipment",
+          "inspectionType": "inspection-type",
+          "inspectionDate": "inspection-date",
+          "measurementValue": "measurement-value",
+          "measurementUnit": "measurement-unit",
+          "lowerLimit": "lower-limit",
+          "upperLimit": "upper-limit",
+          "nextInspectionDate": "next-inspection-date",
+          "inspectionRecordId": "id"
+        }
+      },
       "fields": [
         "equipment",
         "inspection-type",

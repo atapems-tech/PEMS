@@ -45,26 +45,6 @@
         ],
         "values": { "made": "step:order.created-at" }
       },
-      "fields": [
-        "work-order-number",
-        "work-order-type",
-        "priority",
-        "status",
-        "assigned-to",
-        "created-at",
-        { "name": "equipment", "hidden": true },
-        { "name": "assigned-team", "hidden": true },
-        { "name": "assigned-employee", "hidden": true }
-      ],
-      "lookups": [
-        { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
-        { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
-        { "name": "employee", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }
-      ],
-      "calendar-flags": [
-        { "value": "overdue", "label": { "en": "Overdue", "fa": "عقب‌افتاده" }, "tone": "danger", "dayCount": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" } },
-        { "value": "conflict", "label": { "en": "Conflict", "fa": "تداخل" }, "tone": "warning", "dayCount": { "en": "{0} Conflict", "fa": "{0} تداخل" } }
-      ],
       "fields-of-action": [
         { "name": "id", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "required": true },
         { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
@@ -107,19 +87,6 @@
         },
         { "name": "spares", "recordType": "work.spare-usage", "where": { "work-order": "param:id", "is-active": true }, "measure": "sum", "expr": "row['total-cost']" }
       ],
-      "calendar-texts": {
-        "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
-        "empty": { "en": "Nothing here", "fa": "موردی نیست" },
-        "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
-        "more": { "en": "More", "fa": "بیشتر" },
-        "today": { "en": "Today", "fa": "امروز" },
-        "previous": { "en": "Previous", "fa": "قبلی" },
-        "next": { "en": "Next", "fa": "بعدی" },
-        "jalali": { "en": "Jalali", "fa": "شمسی" },
-        "gregorian": { "en": "Gregorian", "fa": "میلادی" },
-        "uncategorized": { "en": "Other", "fa": "سایر" },
-        "moreItems": { "en": "+{0} more", "fa": "{0}+ مورد دیگر" }
-      },
       "columns": [
         "workOrderNumber",
         { "key": "equipmentTag", "header": { "en": "Equipment Tag", "fa": "تگ تجهیز" } },
@@ -149,11 +116,25 @@
       },
       "orders-of-a-person-or-all": {
         "permission": "WorkOrder.View",
-        "fields": { "use": "fields" },
+        "fields": [
+          "work-order-number",
+          "work-order-type",
+          "priority",
+          "status",
+          "assigned-to",
+          "created-at",
+          { "name": "equipment", "hidden": true },
+          { "name": "assigned-team", "hidden": true },
+          { "name": "assigned-employee", "hidden": true }
+        ],
         "where": { "is-active": true, "status": "param:status?", "equipment": "param:equipmentId?" },
         "sort": ["-created-at"],
         "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
-        "lookups": { "use": "lookups" },
+        "lookups": [
+          { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+          { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
+          { "name": "employee", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }
+        ],
         "as": ["workOrderNumber", "workOrderType", "assignedTo", { "createdDate": "created-at" }]
       },
       "calendar-row": {
@@ -183,9 +164,24 @@
         "inputs": {
           "url": "/d/maintenance-calendar-items",
           "fields": { "id": "workOrderId", "title": "title", "subtitle": "subtitle", "badge": "priority", "date": "plannedStart", "end": "plannedFinish", "flags": "flags" },
-          "texts": { "use": "calendar-texts" },
+          "texts": {
+            "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
+            "empty": { "en": "Nothing here", "fa": "موردی نیست" },
+            "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
+            "more": { "en": "More", "fa": "بیشتر" },
+            "today": { "en": "Today", "fa": "امروز" },
+            "previous": { "en": "Previous", "fa": "قبلی" },
+            "next": { "en": "Next", "fa": "بعدی" },
+            "jalali": { "en": "Jalali", "fa": "شمسی" },
+            "gregorian": { "en": "Gregorian", "fa": "میلادی" },
+            "uncategorized": { "en": "Other", "fa": "سایر" },
+            "moreItems": { "en": "+{0} more", "fa": "{0}+ مورد دیگر" }
+          },
           "itemUrl": "/p/work-order-details?id={id}",
-          "flags": { "use": "calendar-flags" }
+          "flags": [
+            { "value": "overdue", "label": { "en": "Overdue", "fa": "عقب‌افتاده" }, "tone": "danger", "dayCount": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" } },
+            { "value": "conflict", "label": { "en": "Conflict", "fa": "تداخل" }, "tone": "warning", "dayCount": { "en": "{0} Conflict", "fa": "{0} تداخل" } }
+          ]
         },
         "filtered": true
       }

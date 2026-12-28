@@ -33,17 +33,6 @@
         "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
         "values": { "poKey": "field:id" }
       },
-      "line-of-requisition": {
-        "requisition-item": "source.id",
-        "description": "left(source.description, 500)",
-        "quantity": "coalesce(source.quantity, 0)",
-        "unit-price": "0",
-        "required-date": "values.requiredDate",
-        "is-stock-line": "source['material-item'] != null || source['catalogue-request'] != null",
-        "tender": "values.tenderId",
-        "bid": "values.bidId",
-        "warehouse-id": "source.demandWarehouse"
-      },
       "read-line": {
         "as": "line",
         "handler": "record.read",
@@ -52,7 +41,6 @@
         "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
         "values": { "lineKey": "field:lineId" }
       },
-      "authority-level": { "is-active": true, "min-amount": { "lte": "param:total" }, "$or": [{ "max-amount": { "null": true } }, { "max-amount": { "gte": "param:total" } }] },
       "open-requisitions": {
         "is-active": true,
         "state": { "notIn": ["closed", "cancelled"] },
@@ -104,7 +92,17 @@
             "permission": "PurchaseOrder.{right}"
           },
           "map": ["unit", "part-number", "material-item", "catalogue-request"],
-          "values": { "use": "line-of-requisition" },
+          "values": {
+            "requisition-item": "source.id",
+            "description": "left(source.description, 500)",
+            "quantity": "coalesce(source.quantity, 0)",
+            "unit-price": "0",
+            "required-date": "values.requiredDate",
+            "is-stock-line": "source['material-item'] != null || source['catalogue-request'] != null",
+            "tender": "values.tenderId",
+            "bid": "values.bidId",
+            "warehouse-id": "source.demandWarehouse"
+          },
           "empty": { "en": "Every item of this MR is already on a purchase order.", "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند." }
         },
         "values": { "parentId": "step:po.id", "requiredDate": "step:mr.required-date", "tenderId": "step:award.id", "bidId": "step:award.awarded-bid" }
@@ -123,7 +121,7 @@
         "match": { "currency": "currency" },
         "optional": true,
         "order": "level",
-        "where": { "use": "authority-level" },
+        "where": { "is-active": true, "min-amount": { "lte": "param:total" }, "$or": [{ "max-amount": { "null": true } }, { "max-amount": { "gte": "param:total" } }] },
         "permission": "PurchaseOrder.Edit",
         "values": { "currency": "step:c.currency" }
       }

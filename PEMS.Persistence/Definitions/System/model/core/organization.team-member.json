@@ -11,21 +11,25 @@
   "payload": {
     "model": { "module": "organization", "slug": "team-member" },
     "shared": {
-      "refusals": [
-        {
-          "when": "values.teamActive == 'false'",
-          "message": { "en": "This team is inactive and cannot take a new member.", "fa": "این تیم غیرفعال است و نمی‌تواند عضو جدید بگیرد." }
-        },
-        {
-          "when": "values.personActive == 'false'",
-          "message": { "en": "This employee is inactive and cannot be added to a new team.", "fa": "این کارمند غیرفعال است و نمی‌تواند به تیم جدید اضافه شود." }
-        }
-      ],
       "joined": {
         "as": "member",
         "handler": "record.save",
         "id": "literal:",
-        "parameters": { "key": ["team", "employee"], "keyWhere": { "is-active": false }, "onExisting": "update", "deny": { "use": "refusals" } },
+        "parameters": {
+          "key": ["team", "employee"],
+          "keyWhere": { "is-active": false },
+          "onExisting": "update",
+          "deny": [
+            {
+              "when": "values.teamActive == 'false'",
+              "message": { "en": "This team is inactive and cannot take a new member.", "fa": "این تیم غیرفعال است و نمی‌تواند عضو جدید بگیرد." }
+            },
+            {
+              "when": "values.personActive == 'false'",
+              "message": { "en": "This employee is inactive and cannot be added to a new team.", "fa": "این کارمند غیرفعال است و نمی‌تواند به تیم جدید اضافه شود." }
+            }
+          ]
+        },
         "values": { "isActive": "literal:true", "teamActive": "step:team.is-active", "personActive": "step:person.is-active" }
       },
       "since-now": {

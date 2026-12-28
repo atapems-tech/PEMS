@@ -17,18 +17,17 @@
         "where": { "is-active": true, "is-primary": true },
         "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
       },
-      "assignment": {
-        "recordType": "organization.assignment",
-        "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
-        "deny": [
-          { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
-          { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } }
-        ]
-      },
       "placed": {
         "as": "assignment",
         "handler": "record.create",
-        "parameters": { "use": "assignment" },
+        "parameters": {
+          "recordType": "organization.assignment",
+          "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
+          "deny": [
+            { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
+            { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } }
+          ]
+        },
         "values": {
           "id": "literal:",
           "positionId": "field:positionId",
