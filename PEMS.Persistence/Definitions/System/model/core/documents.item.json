@@ -1333,7 +1333,7 @@
             { "name": "statusText", "expression": "coalesce(row.status, 'Draft')", "texts": "documents.item.state" },
             {
               "name": "nextStep",
-              "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']), null, coalesce(row.status, 'Draft') in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft'))",
+              "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']) or row.status in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft'))",
               "texts": {
                 "Draft": {
                   "fa": "برای شروع مرحله‌ی Check، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تایید مدرک را بررسی می‌کنند.",

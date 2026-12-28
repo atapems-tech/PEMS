@@ -84,7 +84,7 @@
         "values": {
           "letter": "record['parent-letter']",
           "employee": "row.employee",
-          "instructions": "if(isEmpty(plainText(without(record.body, '<blockquote', '</blockquote>'))), null, trim(left(trim(plainText(without(record.body, '<blockquote', '</blockquote>'))), 1000)))",
+          "instructions": "given(trim(left(trim(plainText(without(record.body, '<blockquote', '</blockquote>'))), 1000)), null)",
           "due-date": "if(record['response-required'] == true, record['response-due-date'], null)",
           "status": "'Pending'",
           "is-read": "false",
