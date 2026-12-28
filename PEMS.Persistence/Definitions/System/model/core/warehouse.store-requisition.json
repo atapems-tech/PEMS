@@ -590,7 +590,7 @@
               "id": "state",
               "record": "/d/warehouse-intake-header",
               "inputId": "warehouse-intake-state",
-              "bindings": { "record": { "source": "/d/warehouse-intake-header", "idField": "workOrderId" } },
+              "bindings": { "record": { "source": "/d/warehouse-intake-header" } },
               "fields": [{ "key": "requestedDate", "label": { "en": "requested", "fa": "درخواست در" }, "type": "datetime" }],
               "notices": [
                 { "text": { "en": "Waiting for the warehouse", "fa": "در انتظار انبار" }, "when": "isOpen", "tone": "warning", "icon": "bi-hourglass-split" },
@@ -629,7 +629,7 @@
               "id": "after-lines",
               "record": "/d/warehouse-intake-header",
               "inputId": "warehouse-intake-after",
-              "bindings": { "record": { "source": "/d/warehouse-intake-header", "idField": "workOrderId" } },
+              "bindings": { "record": { "source": "/d/warehouse-intake-header" } },
               "fields": [],
               "notices": [
                 {

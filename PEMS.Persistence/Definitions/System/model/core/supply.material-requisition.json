@@ -534,7 +534,7 @@
               "id": "record",
               "record": "/d/mr-detail",
               "inputId": "mr-record",
-              "bindings": { "record": { "source": "/d/mr-detail", "idField": "mrId" } },
+              "bindings": { "record": { "source": "/d/mr-detail" } },
               "fields": [
                 { "key": "mrNumber", "mono": true },
                 "project",
