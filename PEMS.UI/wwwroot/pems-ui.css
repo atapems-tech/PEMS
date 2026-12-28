@@ -12,7 +12,17 @@
 .pems-badge { display: inline-block; padding-block: .1rem; padding-inline: .5rem; border-radius: 999px; font-size: .8rem;
     background: var(--pems-selection); color: var(--pems-text); }
 .pems-field { margin-block-end: 1rem; }
-.pems-field__label { display: block; margin-block-end: .25rem; color: var(--pems-text); }
+.pems-field__label,
+legend.pems-field__label {
+    display: block;
+    float: none;
+    inline-size: auto;
+    margin-block-end: .3rem;
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--pems-text);
+}
 .pems-field__required { margin-inline-start: .25rem; color: var(--pems-chart-negative-text, var(--pems-text)); }
 .pems-field__help { margin-block-start: .25rem; color: var(--pems-text-muted); font-size: .85rem; }
 .pems-field__error { margin-block-start: .25rem; color: var(--pems-chart-negative-text, var(--pems-text)); font-size: .85rem; }
@@ -172,6 +182,9 @@
 .pems-chat__status { font-size: .8125rem; color: var(--pems-text-muted); }
 .pems-chat__status.is-error { color: var(--pems-danger, var(--pems-text)); }
 .pems-file-preview--empty:empty { display: none !important; }
+@media (min-width: 992px) {
+    .pems-form .pems-form-panels { position: sticky; inset-block-start: calc(var(--pems-topbar-h, 58px) + 1rem); }
+}
 .vs-page, .lp-page { min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem); display: flex; flex-direction: column; }
 .lp-page > .lp-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
 .lp-page > .lp-panel > .btn { align-self: flex-start; margin-block-end: .5rem; }

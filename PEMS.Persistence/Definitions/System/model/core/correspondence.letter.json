@@ -4009,6 +4009,9 @@
       "dcc-register-incoming": {
         "title": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" },
         "submitLabel": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" },
+        "stickyActions": true,
+        "cancelUrl": "/p/letters",
+        "cancelLabel": { "en": "Cancel", "fa": "انصراف" },
         "layout": { "breakpoint": "lg", "gap": 3, "regions": [{ "key": "main", "span": 7 }, { "key": "aside", "span": 5 }] },
         "sections": [
           {
@@ -4488,6 +4491,26 @@
             "value": "id",
             "label": "{transmittal-no}",
             "order": "transmittal-date"
+          },
+          "dcc-incoming-documents-opts": {
+            "title": { "en": "Engineering documents (incoming registration)", "fa": "مدارک مهندسی (ثبت وارده)" },
+            "permission": "EngineeringDocuments.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "documents.item",
+            "value": "id",
+            "label": "{document-no}",
+            "order": "document-no"
+          },
+          "dcc-incoming-requisitions-opts": {
+            "title": { "en": "Material requisitions (incoming registration)", "fa": "درخواست‌های خرید (ثبت وارده)" },
+            "permission": "MaterialRequisition.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "supply.material-requisition",
+            "value": "id",
+            "label": "{mr-number}",
+            "order": "mr-number"
           }
         },
         "fields": [
@@ -4496,7 +4519,8 @@
             "kind": "select",
             "label": { "en": "Sender (existing party)", "fa": "فرستنده (طرف موجود)" },
             "optionsFrom": "letter-compose-parties-opts",
-            "searched": true
+            "searched": true,
+            "span": 2
           },
           { "name": "newPartyName", "label": { "en": "Or a new sender name", "fa": "یا نام فرستنده‌ی جدید" } },
           {
@@ -4524,7 +4548,7 @@
           { "field": "discipline", "optionsFrom": "dcc-incoming-disciplines-opts" },
           {
             "field": "parent-letter",
-            "label": { "en": "In reply to (letter id)", "fa": "در پاسخ به (شناسه نامه)" },
+            "label": { "en": "In reply to", "fa": "در پاسخ به" },
             "searchSource": "Letter",
             "helpText": { "en": "Search the letter this one answers.", "fa": "نامه‌ای که این نامه پاسخ آن است را جستجو کنید." },
             "optionsFrom": null
@@ -4542,22 +4566,40 @@
             "span": 2
           },
           { "name": "instruction", "kind": "textArea", "label": { "en": "Instruction", "fa": "دستور" }, "span": 2 },
-          { "name": "original", "kind": "file", "label": { "fa": "اسکن اصل نامه", "en": "Scan of the original letter" }, "required": true, "span": 2 },
-          { "name": "files", "kind": "file", "label": { "fa": "پیوست‌های دیگر", "en": "Other files" }, "multiple": true, "span": 2 },
+          {
+            "name": "original",
+            "kind": "file",
+            "label": { "fa": "اسکن اصل نامه", "en": "Scan of the original letter" },
+            "required": true,
+            "span": 2,
+            "accept": ".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.tif,.tiff",
+            "upload": { "maxMb": 25 }
+          },
+          {
+            "name": "files",
+            "kind": "file",
+            "label": { "fa": "پیوست‌های دیگر", "en": "Other files" },
+            "multiple": true,
+            "span": 2,
+            "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
+            "upload": { "maxMb": 25 }
+          },
           {
             "name": "linkDocumentIds",
             "kind": "multiSelect",
             "label": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
             "span": 2,
-            "searchSource": "EngineeringDocument"
+            "optionsFrom": "dcc-incoming-documents-opts",
+            "searched": true
           },
-          { "name": "linkVdrItemIds", "kind": "multiSelect", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "span": 2, "optionsFrom": "vdr.item.options" },
+          { "name": "linkVdrItemIds", "kind": "multiSelect", "searchable": true, "label": { "en": "VDR items", "fa": "اقلام VDR" }, "span": 2, "optionsFrom": "vdr.item.options" },
           {
             "name": "linkRequisitionIds",
             "kind": "multiSelect",
             "label": { "en": "Material requisitions", "fa": "درخواست‌های خرید" },
             "span": 2,
-            "searchSource": "MaterialRequisition"
+            "optionsFrom": "dcc-incoming-requisitions-opts",
+            "searched": true
           },
           {
             "name": "linkTransmittalIds",
