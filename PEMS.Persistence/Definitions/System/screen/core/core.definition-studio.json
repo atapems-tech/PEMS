@@ -82,7 +82,7 @@
                           "en": "Every definition with its draft, versions and status: edit, validate, publish and discard.",
                           "fa": "همه‌ی تعریف‌ها با پیش‌نویس، نسخه‌ها و وضعیت: ویرایش، اعتبارسنجی، انتشار و کنار گذاشتن."
                         },
-                        "links": [{ "href": "/p/definition-workbench", "label": { "en": "Open", "fa": "باز کردن" } }]
+                        "links": [{ "href": "/p/definition-workbench" }]
                       },
                       {
                         "icon": "bi-collection",
@@ -91,7 +91,7 @@
                           "en": "The kinds of definitions (form, page, menu, action, data source, ...) and how much each one stores.",
                           "fa": "انواع تعریف (فرم، صفحه، منو، کنش، منبع داده و ...) و حجم ذخیره‌ی هرکدام."
                         },
-                        "links": [{ "href": "/p/definition-kinds", "label": { "en": "Open", "fa": "باز کردن" } }]
+                        "links": [{ "href": "/p/definition-kinds" }]
                       },
                       {
                         "icon": "bi-menu-button-wide",
@@ -100,7 +100,7 @@
                           "en": "Add, move and rename the items of the product sidebar, then publish the menu.",
                           "fa": "افزودن، جابه‌جایی و تغییر نام آیتم‌های منوی کناری و سپس انتشار منو."
                         },
-                        "links": [{ "href": "/p/designer-menu?ref=core:menu:sidebar-menu", "label": { "en": "Open", "fa": "باز کردن" } }]
+                        "links": [{ "href": "/p/designer-menu?ref=core:menu:sidebar-menu" }]
                       },
                       {
                         "icon": "bi-grid-3x3-gap",
@@ -109,7 +109,7 @@
                           "en": "The building blocks a page or form can use, with their settings and inputs.",
                           "fa": "اجزایی که صفحه یا فرم می‌تواند به کار ببرد، با تنظیمات و ورودی‌هایشان."
                         },
-                        "links": [{ "href": "/p/component-catalog", "label": { "en": "Open", "fa": "باز کردن" } }]
+                        "links": [{ "href": "/p/component-catalog" }]
                       },
                       {
                         "icon": "bi-upload",
@@ -118,7 +118,7 @@
                           "en": "Bring in a definition file as a draft, then check and publish it.",
                           "fa": "یک فایل تعریف را به‌صورت پیش‌نویس وارد کنید و سپس بررسی و منتشر کنید."
                         },
-                        "links": [{ "href": "/f/definition-import", "label": { "en": "Open", "fa": "باز کردن" } }]
+                        "links": [{ "href": "/f/definition-import" }]
                       },
                       {
                         "icon": "bi-box-seam",
