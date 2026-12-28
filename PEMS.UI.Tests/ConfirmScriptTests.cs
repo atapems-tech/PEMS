@@ -101,12 +101,11 @@ public sealed class ConfirmScriptTests
     }
 
     [Theory]
-    [InlineData("SharedResource.resx")]
-    [InlineData("SharedResource.fa.resx")]
-    public void The_error_texts_exist_in_both_languages(string resource)
+    [InlineData("en")]
+    [InlineData("fa")]
+    public void The_error_texts_exist_in_both_languages(string language)
     {
-        var xml = Read("PEMS.Web", "Resources", resource);
-        foreach (var key in ErrorKeys) Assert.Contains($"name=\"Err_{key}\"", xml);
+        foreach (var key in ErrorKeys) Assert.NotEmpty(DefaultTexts.Text($"error.{char.ToLowerInvariant(key[0]) + key[1..]}").Texts[language]);
     }
 
     [Fact]

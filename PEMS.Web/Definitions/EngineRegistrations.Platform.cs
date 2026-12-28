@@ -34,7 +34,7 @@ public static partial class EngineRegistrations
         services.AddScoped<IMyWorkService, MyWorkService>();   // the steps waiting for a user, of every flow
         services.AddScoped<IMyWorkSource, ModelInboxSource>();
         services.AddScoped<IDefinitionPublished, ModelFlowResponsiblesOnPublish>();   // publishing a flow creates its responsibility rows
-        services.AddHostedService<ModelFlowCutoverStep>();   // the cut-over of the approvals of the old workflow tables, once per model, after the start appliers
+        services.AddHostedService<ModelFlowCutoverStep>();   // the approvals of the old workflow tables, once per model, after the start appliers
         services.AddHostedService<RowCatchUp>();   // the rows that follow what people write, after every start
     }
 

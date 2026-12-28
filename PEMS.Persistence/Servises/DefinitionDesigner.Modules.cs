@@ -85,7 +85,7 @@ public sealed partial class DefinitionDesigner
             SlugKinds.Module, key, settings => SetSettings(settings, enabled, order, license)));
         if (!saved.Success) return saved;
         var found = await FindAsync($"core:{SlugKinds.Module}:{key}");
-        if (found is null) return (false, $"The module {module} does not exist.");
+        if (found is null) return (false, Say("designer.moduleUnknown", module));
         var title = InBoth(titleEn, titleFa);
         if (ParseOrNull(found.TitleJson) is JsonObject old && Str(old["en"]) == titleEn.Trim() && Str(old["fa"]) == titleFa.Trim()) return saved;
         return ServedDefinitions.Answer(await definitions.UpdateEnvelopeAsync(found.Id, title.ToJsonString(), found.DescriptionJson, found.Revision, actor));
@@ -95,7 +95,7 @@ public sealed partial class DefinitionDesigner
     {
         if (Unnamed("A model", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var m = Clean(module);
-        if (m is null || await FindAsync($"core:{SlugKinds.Module}:{m}") is null) return (false, $"The module {module} does not exist.");
+        if (m is null || await FindAsync($"core:{SlugKinds.Module}:{m}") is null) return (false, Say("designer.moduleUnknown", module));
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Model, s, await ModelSlugsAsync(m));
         if (!check.Available) return (false, Refusal("model", check, "the models of the module"));

@@ -169,7 +169,8 @@ public sealed partial class ModelDefinitionKind : IDefinitionPart
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
         var fields = Objects(root["fields"]).ToList();
-        var models = fields.Where(f => Str(f["type"]) == "lookup").Select(f => Str(f["target"])).OfType<string>().Select(target => new DefinitionRef(Kind, target, "lookup"));
+        var models = fields.Where(f => Str(f["type"]) == "lookup").Select(f => Str(f["target"])).OfType<string>()
+            .Select(target => new DefinitionRef(Kind, target, "lookup"));
         var lists = fields.Select(f => Str(f["list"])).OfType<string>()
             .Select(list => new DefinitionRef(RecordSql.IsModel(list) ? Kind : "reference-data", list, "choice"));
         var taken = BorrowedModelParts.ModelsOf(root).Select(model => new DefinitionRef(Kind, model, "part"));

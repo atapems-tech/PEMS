@@ -59,7 +59,7 @@ public static class RecordOrderBy
     /// <summary>The SQL of one expression over the columns of the row (a condition is 1 or 0); null when it reads a field hidden from the reader.</summary>
     internal static string? Value(RecordType type, string expression, IReadOnlySet<string> hidden)
     {
-        var (sql, names) = Translate(expression, n => { var field = Field(type, n); return (RecordSql.Column(type, n), field.Type == "bool"); });
+        var (sql, names) = Translate(expression, n => RecordFields.InExpression(type, Field(type, n).Name)!.Value);
         return names.Any(hidden.Contains) ? null : sql;
     }
 }

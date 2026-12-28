@@ -70,6 +70,9 @@
   "user-menu-of-the-module": [
     { "with": { "module": { "slug": "core" } }, "word": "settings.userMenu", "shipped": "missing" }
   ],
+  "one-name-of-the-posted-batch": [
+    {"with": {"batchField": "id"}, "word": "batchField"}
+  ],
   "rules-are-rows": [
     {"with": {"do": "*", "match": "*", "rules": "*"}, "word": "rules"},
     {"with": {"do": "*", "rules": null, "name": "EXACT"}, "shipped": {"do": "*", "rules": "*", "name": "EXACT"}},

@@ -47,7 +47,7 @@ public sealed partial class DefinitionDesigner
     public async Task<(bool Success, string? Error)> SaveRightAsync(string module, string permission, string? roles, string actor)
     {
         if (Clean(module) is not { } m || Clean(permission) is not { } right || (await ModuleRightsAsync(m, right)).Count == 0)
-            return (false, $"The module has no right '{permission}'.");
+            return (false, Say("designer.moduleHasNoRight", permission));
         return await EditAsync(Stored(m), actor, "Designer: right " + right, root => SetGrant(m, root, right, roles));
     }
 

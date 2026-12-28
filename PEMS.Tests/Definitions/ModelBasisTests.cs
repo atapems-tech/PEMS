@@ -36,8 +36,6 @@ public sealed class ModelBasisTests
         Assert.Equal("/p/reg-import", (string?)JsonNode.Parse(actions["reg-import-discard"].PayloadJson)!["parameters"]!["redirect"]);
         var template = JsonNode.Parse(actions["reg-import-template"].PayloadJson)!["parameters"]!;
         Assert.True((bool)template["get"]!);
-        Assert.Null(template["batchField"]);
-        Assert.Equal("id", (string?)JsonNode.Parse(actions["reg-import-errors"].PayloadJson)!["parameters"]!["batchField"]);
         foreach (var action in actions.Values)
         {
             var title = JsonNode.Parse(action.TitleJson!)!;

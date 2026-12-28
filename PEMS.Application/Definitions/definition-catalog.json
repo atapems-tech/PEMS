@@ -1972,20 +1972,17 @@
     } },
     "action:record.import.commit": { "type": "object", "description": { "en": "The parameters of the action handler record.import.commit.", "fa": "پارامترهای هندلر کنش record.import.commit." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "batchField": { "type": "string", "description": { "en": "The posted value that holds the batch id.", "fa": "مقدار ارسالی که شناسه دسته را دارد." } },
       "identityKey": { "type": "array", "description": { "en": "The fields that tell whether a row already exists.", "fa": "فیلدهایی که می‌گویند ردیف از پیش وجود دارد یا نه." } },
       "redirect": { "type": "string", "description": { "en": "The local address the user goes to afterwards.", "fa": "نشانی محلی که کاربر پس از آن به آنجا می‌رود." } },
       "profile": { "type": "string", "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } }
     } },
     "action:record.import.discard": { "type": "object", "description": { "en": "The parameters of the action handler record.import.discard.", "fa": "پارامترهای هندلر کنش record.import.discard." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "batchField": { "type": "string", "description": { "en": "The posted value that holds the batch id.", "fa": "مقدار ارسالی که شناسه دسته را دارد." } },
       "redirect": { "type": "string", "description": { "en": "The local address the user goes to afterwards.", "fa": "نشانی محلی که کاربر پس از آن به آنجا می‌رود." } },
       "profile": { "type": "string", "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } }
     } },
     "action:record.import.reject": { "type": "object", "description": { "en": "The parameters of the action handler record.import.reject.", "fa": "پارامترهای هندلر کنش record.import.reject." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "batchField": { "type": "string", "description": { "en": "The posted value that holds the batch id.", "fa": "مقدار ارسالی که شناسه دسته را دارد." } },
       "redirect": { "type": "string", "description": { "en": "The local address the user goes to afterwards.", "fa": "نشانی محلی که کاربر پس از آن به آنجا می‌رود." } },
       "profile": { "type": "string", "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } }
     } },
@@ -2033,7 +2030,6 @@
     "action:record.import.errors": { "type": "object", "description": { "en": "The parameters of the action handler record.import.errors.", "fa": "پارامترهای هندلر کنش record.import.errors." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "profile": { "type": "string", "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } },
-      "batchField": { "type": "string", "description": { "en": "The posted value that holds the batch id.", "fa": "مقدار ارسالی که شناسه دسته را دارد." } },
       "get": { "type": "boolean", "description": { "en": "The action may be run by a link (GET), not only by a form.", "fa": "کنش می‌تواند با پیوند (GET) هم اجرا شود، نه فقط با فرم." } }
     } },
     "import.profile.matchRule": { "type": "object", "description": { "en": "The inputs of import.profile.matchRule.", "fa": "ورودی‌های import.profile.matchRule." }, "properties": {

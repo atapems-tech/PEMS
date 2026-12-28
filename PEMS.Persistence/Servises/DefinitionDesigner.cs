@@ -45,9 +45,9 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     public async Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor)
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
-        if (await definitions.GetDraftAsync(served.Row.Id) is not { Success: true, Value: { } draft }) return (false, "There is no draft: nothing to undo.");
+        if (await definitions.GetDraftAsync(served.Row.Id) is not { Success: true, Value: { } draft }) return (false, Say("designer.noDraftToUndo"));
         if (steps?.Back(served.Row, draft.Info.Number, draft.PayloadJson) is not { } before)
-            return (false, "There is no earlier step of this draft to go back to.");
+            return (false, Say("designer.noEarlierStep"));
         return ServedDefinitions.Answer(await definitions.SaveDraftAsync(served.Row.Id, before, "Designer: undo", draft.Info.Revision, actor));
     }
 

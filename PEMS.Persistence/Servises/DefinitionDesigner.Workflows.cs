@@ -16,9 +16,9 @@ public sealed partial class DefinitionDesigner
         if (Unnamed("A workflow", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var model = await FindAsync(reference);
         if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out var modelSlug))
-            return (false, $"The model {reference} does not exist.");
+            return (false, Say("designer.definitionUnknown", reference));
         if (await ServedDefinitions.FindAsync(definitions, model.AppKey, SlugKinds.Workflow, model.Key) is not null)
-            return (false, "The model already has its workflow (one workflow per model).");
+            return (false, Say("designer.modelHasWorkflow"));
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Workflow, s, []);
         if (!check.Available) return (false, Refusal("workflow", check, "the workflows"));
@@ -95,7 +95,7 @@ public sealed partial class DefinitionDesigner
     {
         var rows = new RowCondition(Clean(match) == "any", ConditionRows.FromLines(lines));
         if (rows.Rows.Count == 0) return (Clean(text), null);
-        if (Clean(text) is not null) return (null, "Write the condition either as rows or as text, not both.");
+        if (Clean(text) is not null) return (null, Say("designer.conditionRowsOrText"));
         var (_, flow, _) = await ReadAsync(reference);
         var written = Str(BySlug(Items(flow, "transitions"), Clean(self))?["condition"]);
         if (written is not null && ConditionRows.Read(written) is { } same && same.Rows.SequenceEqual(rows.Rows) && (same.Any == rows.Any
@@ -112,18 +112,18 @@ public sealed partial class DefinitionDesigner
         string? condition, string actor, string? conditionMatch = null, string? conditionRows = null)
     {
         if (Unnamed("A transition", titleEn, titleFa) is { } unnamed) return (false, unnamed);
-        if (!IsKind(reference, SlugKinds.Workflow)) return (false, "Transitions belong to a workflow.");
+        if (!IsKind(reference, SlugKinds.Workflow)) return (false, Say("designer.transitionsBelongToWorkflow"));
         var leaves = (fromStatuses ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.Ordinal).ToList();
         var reaches = Clean(toStatus);
-        if (leaves.Count == 0 || reaches is null) return (false, "A transition leaves one status or more and reaches one status.");
+        if (leaves.Count == 0 || reaches is null) return (false, Say("designer.transitionFromTo"));
         var (expression, wrong) = await ConditionAsync(reference, self, condition, conditionMatch, conditionRows);
         if (wrong is not null) return (false, wrong);
-        if (expression is { Length: > MaxFormula }) return (false, $"A condition is at most {MaxFormula} characters.");
+        if (expression is { Length: > MaxFormula }) return (false, Say("designer.conditionTooLong", MaxFormula));
         if (expression is not null)
         {
             try { ExpressionCompiler.Compile(expression, ConditionRoots); }
-            catch (ExpressionException e) { return (false, "The condition is not a valid expression over record and user: " + e.Message); }
+            catch (ExpressionException e) { return (false, Say("designer.conditionNotValid", e.Message)); }
         }
         return await EditAsync(reference, actor, "Designer: transition " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
         {

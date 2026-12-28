@@ -47,7 +47,7 @@ public sealed class WritableAdoptionAndLifecycleTests
         var mapped = Kpi.Replace("\"key\": \"KpiKey\"", "\"key\": { \"column\": \"KpiKey\", \"values\": { \"under-review\": \"UnderReview\", \"draft\": \"Draft\" } }", StringComparison.Ordinal);
         Assert.Contains("\"column\": \"KpiKey\"", mapped, StringComparison.Ordinal);
         Assert.Empty(Check(mapped));
-        Assert.Contains(Check(mapped.Replace("\"column\": \"KpiKey\"", "\"column\": \"TargetValue\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/column");
+        Assert.Contains(Check(mapped.Replace("\"column\": \"KpiKey\"", "\"column\": \"Kpi Key\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/column");
         Assert.Contains(Check(mapped.Replace("\"draft\": \"Draft\"", "\"draft\": \"UnderReview\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/values/draft");
         Assert.Contains(Check(mapped.Replace("\"under-review\": \"UnderReview\", \"draft\": \"Draft\"", "", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/values");
         Assert.Contains(Check(mapped.Replace("\"values\":", "\"value\":", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/value");

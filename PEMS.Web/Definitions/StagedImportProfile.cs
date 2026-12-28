@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 public static class StagedImportProfile
 {
     /// <summary>The parameters an action keeps as its own when it reads a profile: what it works on and where it goes.</summary>
-    public static readonly IReadOnlyCollection<string> OwnProperties = ["recordType", "batchField", "redirect", "profile"];
+    public static readonly IReadOnlyCollection<string> OwnProperties = ["recordType", "redirect", "profile"];
 
     /// <summary>A profile key: lowercase slugs, optionally joined by dots.</summary>
     public static readonly Regex KeyRule = new(@"^[a-z][a-z0-9]*(-[a-z0-9]+)*(\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,3}$", RegexOptions.Compiled);

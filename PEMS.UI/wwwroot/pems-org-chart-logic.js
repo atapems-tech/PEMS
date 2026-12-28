@@ -113,7 +113,7 @@
 
     // summary = { vacant, active, where }: vacant names the field that is empty on a vacant row (a position nobody holds); active, when named, the
     // field that is false on an inactive row (not counted); where, when given, the field values a counted row has (e.g. { "node-type": "Position" }).
-    function counted(row, summary) {
+    function isCounted(row, summary) {
         if (!row || !summary) return false;
         if (summary.active && isFalse(field(row, summary.active))) return false;
         var where = summary.where || {};
@@ -126,7 +126,7 @@
     function summarizeRows(rows, keys, summary) {
         var seen = Object.create(null), total = 0, vacant = 0;
         (rows || []).forEach(function (row) {
-            if (!counted(row, summary)) return;
+            if (!isCounted(row, summary)) return;
             var id = field(row, keys && keys.id);
             if (id) { if (seen[id]) return; seen[id] = true; }
             total++;
@@ -161,7 +161,7 @@
     function filterRowsByVacancy(rows, keys, summary, mode) {
         if (!summary || !summary.vacant || (mode !== "filled" && mode !== "vacant")) return rows || [];
         var wantVacant = mode === "vacant";
-        return keepWithAncestors(rows, keys, function (row) { return counted(row, summary) && isVacantRow(row, summary) === wantVacant; });
+        return keepWithAncestors(rows, keys, function (row) { return isCounted(row, summary) && isVacantRow(row, summary) === wantVacant; });
     }
 
     // The choices of the rows filter: the distinct non-empty values of the field, sorted, as the { value, text } that filterOptions searches.

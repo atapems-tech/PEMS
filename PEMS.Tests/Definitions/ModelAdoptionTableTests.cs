@@ -60,7 +60,7 @@ public sealed class ModelAdoptionTableTests
         { Minute.Replace("\"Gatherings\"", "\"Gatherings; DROP\"", StringComparison.Ordinal), "/adopt/table", "wrong-type" },
         { Minute.Replace("\"GatheringId\"", "\"Id]\"", StringComparison.Ordinal), "/adopt/table", "wrong-type" },
         { Minute.Replace("\"Title\"", "\"Ti tle\"", StringComparison.Ordinal), "/adopt/columns/title", "unknown-property" },
-        { Minute.Replace("\"entity\": \"Gathering\", ", "\"entity\": \"Gathering\", \"base\": \"Paper\", ", StringComparison.Ordinal), "/adopt/base", "not-allowed" },
+        { Minute.Replace("\"entity\": \"Gathering\", ", "\"entity\": \"Gathering\", \"base\": \"Paper\", ", StringComparison.Ordinal), "/adopt/base", "unknown-property" },
         { Minute.Replace(", \"created-at\": \"CreatedDate\"", "", StringComparison.Ordinal), "/adopt/system/created-at", "required" },
         { Minute.Replace("\"table\": { \"name\": \"Gatherings\", \"key\": \"GatheringId\" }", "\"table\": { \"name\": \"Gatherings\" }", StringComparison.Ordinal), "/adopt/table", "wrong-type" },
     };

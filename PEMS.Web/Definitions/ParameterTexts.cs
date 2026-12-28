@@ -66,7 +66,8 @@ public sealed partial class ParameterSettings
             var shown = of is null ? [new RecordChoice("value", "text", null)]
                 : asked[Only] is JsonArray only ? only.Select(o => of.FirstOrDefault(c => c.Slug == Str(o) || c.Value == Str(o))).OfType<RecordChoice>() : of;
             var bySlug = Str(asked[By]) == Slug;
-            var options = new JsonArray(shown.Select(c => (JsonNode)new JsonObject { ["value"] = bySlug ? c.Slug : c.Value, ["label"] = Both(c.En, c.Fa, c.Value) }).ToArray());
+            var options = new JsonArray(shown
+                .Select(c => (JsonNode)new JsonObject { ["value"] = bySlug ? c.Slug : c.Value, ["label"] = Both(c.En, c.Fa, c.Value) }).ToArray());
             if (asked[Any] is { } any) options.Insert(0, new JsonObject { ["value"] = "", ["label"] = any.DeepClone() });
             foreach (var own in asked[Also] as JsonArray ?? []) options.Add(own?.DeepClone());
             holder[Options] = options;
