@@ -1396,6 +1396,7 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
 - **`values.compute` without `values`**: a step with `refuse` may only refuse.
 - **`counts` and narrowed `texts` on `rows.read`** (`RowsReadStep.cs`): `"counts": { "late": "row.days > 30" }` returns the number of rows an expression over `row` and `values` holds for; a text takes `where`, `limit` and
   `more` (`" (+{more})"`, shown when `limit` left rows out). So one read of a plan (a pipeline that says for each chosen row what will happen to it, and why not) gives the refusal, the history line and the result.
+  `row`, `separator` and `more` of a text are one text, or `{ fa, en }` in the language of the user.
 - **`message` on `values.compute`**: `{ fa, en }` with `{name}` for a value of the step or one it worked out; when the step is the last one, it is shown in place of the success text of the action: "3 made, 2 left out".
 - **`needs` on `rows-pipeline`**: `["classId", "area", "tag"]`: without one of these parameters there are no rows and nothing is read: a search over a large table that waits for a filter.
 - **`permission` in the parameters of an `entity` or `entity-aggregate` source** (`EntityAccess.ReadableAsync`): the twin of `permission` of a record source: who holds it reads the columns this source names. The row
