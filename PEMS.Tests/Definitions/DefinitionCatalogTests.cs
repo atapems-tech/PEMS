@@ -42,7 +42,7 @@ public sealed class DefinitionCatalogTests
                     Assert.Equal(DefinitionSections.Contained.ContainsKey(name), IsMembers((string?)section["$ref"]));   // a member section is declared as one (a model's access has its own permissions)
             }
         }
-        Assert.Superset(new HashSet<string> { "import", "link", "palette", "index" }, DefinitionCatalog.Sections[DefinitionSections.Model].ToHashSet());
+        Assert.Superset(new HashSet<string> { "import", "palette", "index" }, DefinitionCatalog.Sections[DefinitionSections.Model].ToHashSet());
         Assert.Contains("rows", DefinitionCatalog.Sections[DefinitionSections.Flow]);
     }
 
@@ -63,18 +63,17 @@ public sealed class DefinitionCatalogTests
     {
         IReadOnlyList<SchemaProperty> At(string kind, string pointer, string culture = "en") => DefinitionSchemas.FromSchema(DefinitionCatalog.Root, DefinitionCatalog.Schema(kind), pointer, culture);
 
-        // a model as it is stored: the import of any key, a field, the gates, the links and the palette
+        // a model as it is stored: the import of any key, a field, the gates and the palette
         Assert.Equal(DefinitionCatalog.Sections["model"], At("model", "/").Select(p => p.Name));
         Assert.Superset(new HashSet<string> { "label", "stage", "success", "review", "back" }, Names(At("model", "/import/any-key")));
         Assert.Contains(At("model", "/import/any-key"), p => p is { Name: "label", Required: true, Type: DefinitionValueTypes.Texts });
         Assert.Superset(new HashSet<string> { "file", "folder", "sheets", "columns", "identityKey" }, Names(At("model", "/import/any-key/stage")));
         Assert.Superset(new HashSet<string> { "numbering", "numberingScope", "normalize", "sanitize", "codec", "twin", "mustExist", "labelWith" }, Names(At("model", "/fields/0")));
         Assert.Superset(new HashSet<string> { "permission", "any", "where", "message" }, Names(At("model", "/access/gates/edit")));
-        Assert.Contains("address", Names(At("model", "/link/SomeDocument")));
         Assert.Superset(new HashSet<string> { "url", "title", "permission" }, Names(At("model", "/palette")));
         Assert.Superset(new HashSet<string> { "adopt", "attachments" }, Names(At("model", "/storage")));
         // a module, a screen and a flow
-        Assert.Superset(new HashSet<string> { "context", "topbarLinks", "linkTargets", "documentTargets", "codeMatchers", "numberingTypes", "permissionMatrix" }, Names(At("module", "/settings")));
+        Assert.Superset(new HashSet<string> { "context", "topbarLinks", "linkTargets", "codeMatchers", "numberingTypes", "permissionMatrix" }, Names(At("module", "/settings")));
         Assert.Contains("purpose", Names(At("screen", "/screen")));
         Assert.Superset(new HashSet<string> { "effects", "gate", "forbidInitiator" }, Names(At("flow", "/transitions/0")));
         Assert.Superset(new HashSet<string> { "kind", "field", "model" }, Names(At("flow", "/transitions/0/effects/0")));
@@ -98,7 +97,6 @@ public sealed class DefinitionCatalogTests
 
         Assert.Equal(DefinitionSections.Heads["model"]!.Keys.ToHashSet(), Names(At("model", "/")));
         Assert.Contains("numberingScope", Names(At("model", "/fields/2")));
-        Assert.Contains("address", Names(At("model", "/link/SomeDocument")));
         Assert.False(string.IsNullOrWhiteSpace(At("model", "/").Single(p => p.Name == "gates").Description));
         Assert.Contains("effects", Names(At("workflow", "/transitions/0")));
         Assert.Contains("vote", Names(At("workflow", "/statuses/0")));
@@ -234,7 +232,7 @@ public sealed class DefinitionCatalogTests
         var head = (await world.New().GridAsync(s => new DefinitionSchemaGridProvider(s), null, ("ref", plain), ("pointer", "/"))).ToDictionary(p => (string)p["name"]!);
         Assert.Contains("palette", head.Keys);
         Assert.DoesNotContain("import", head.Keys);
-        Assert.False(string.IsNullOrWhiteSpace((string)head["link"]["description"]!));
+        Assert.False(string.IsNullOrWhiteSpace((string)head["palette"]["description"]!));
 
         // the list of the workbench and the history know the definition of a marked reference
         var listed = await world.New().GridAsync(s => new DefinitionsGridProvider(s), null, ("ref", stored));

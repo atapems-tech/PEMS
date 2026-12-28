@@ -51,11 +51,11 @@ public sealed class MovedKeysStep : ConversionStep
         await SwitchedOffAsync(ct);
         if (_keys.Count == 0 || !Db.Database.IsSqlServer()) return $"{moved} definition(s) read.";
         var places = 0;
-        var columns = await ColumnsAsync(ct);
+        foreach (var (old, now) in _keys) await TableAsync(Address(old), Address(now), ct);
+        var columns = await ColumnsAsync(ct);   // the moved tables by their new name
         foreach (var (old, now) in _keys)
         {
             var (from, to) = (Address(old), Address(now));
-            await TableAsync(from, to, ct);
             // a table that names the module and the model in two columns
             foreach (var table in columns.Where(t => t.Columns.Contains("module") && t.Columns.Contains("model")))
                 places += await DoAsync($"UPDATE {table.Name} SET [module] = @new, [model] = @named WHERE [module] = @old AND [model] = @was;",
