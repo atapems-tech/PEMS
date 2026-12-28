@@ -41,7 +41,7 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
         if (!RowsPipelineProvider.Given(parameters["needs"]?.ToJsonString(), given)) return [];
         if (Asked(parameters["args"], given) is not { } asked) return [];
         var from = Read((string)parameters["source"]!, asked);
-        return RowsPipelineEach.RunAsync(stages, from, given, now, RowsPipelineProvider.MaxRows, (other, narrowed) => Task.FromResult(Read(other, Plain(narrowed)))).GetAwaiter().GetResult();
+        return RowsPipelineEach.RunAsync(stages, from, given, now, RowsPipelineProvider.MaxRows, (other, narrowed) => Task.FromResult(ReadStage(other, Plain(narrowed)))).GetAwaiter().GetResult();
     }
 
     /// <summary>The rows of a figures source; its today is the day the test runs, as FiguresProvider.Context takes it.</summary>
@@ -69,6 +69,15 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
         var posted = ((JsonObject)step["values"]!).ToDictionary(v => v.Key, v => given.GetValueOrDefault(((string)v.Value!)["field:".Length..]), StringComparer.Ordinal);
         var outcome = new ValuesComputeStep(null).ExecuteAsync(new ActionInvocation(posted, "en", [], "tester", (JsonObject)step["parameters"]!.DeepClone()), default).GetAwaiter().GetResult();
         return StepsRowProvider.Row((JsonObject)parameters["row"]!, given, outcome.Returned!.ToDictionary(r => $"{(string)step["as"]!}.{r.Key}", r => r.Value, StringComparer.Ordinal));
+    }
+
+    /// <summary>A model a stage reads itself (<c>read</c>) answers under its record type, with the value of each field of its where as it is asked.</summary>
+    private List<Dictionary<string, object?>> ReadStage(GridSource source, Dictionary<string, string?> given)
+    {
+        if (source.Read is not { } read) return Read(source.Key, given);
+        var where = (read["where"] as JsonObject ?? []).Where(w => w.Value is JsonValue).Select(w => (w.Key, Text: w.Value!.ToString()));
+        return Read(source.Name, where.Select(w => (w.Key, Value: w.Text.StartsWith("param:", StringComparison.Ordinal)
+            ? given.GetValueOrDefault(w.Text[6..].TrimEnd('?')) : w.Text)).Where(w => w.Value is not null).ToDictionary(w => w.Key, w => w.Value, StringComparer.OrdinalIgnoreCase));
     }
 
     private static Dictionary<string, string?>? Asked(JsonNode? args, IReadOnlyDictionary<string, string?> given)
