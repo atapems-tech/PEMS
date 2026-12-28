@@ -107,7 +107,7 @@
           }
         ],
         "buttonsWidth": 120,
-        "args": { "idField": "letterContactGroupId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
+        "args": { "idField": "letterContactGroupId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
             { "use": "correspondence.back-to-letters" },

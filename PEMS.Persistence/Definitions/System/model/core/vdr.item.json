@@ -267,7 +267,7 @@
           "newUrl": "/f/vdr-create",
           "newLabel": { "en": "New vendor document", "fa": "مدرک فروشنده جدید" },
           "exportUrl": "/a/vdr-export?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&search={{params.search|url}}",
-          "dockLinks": { "from": "actions", "to": "toolbar", "icons": ["bi-upload"] }
+          "dockLinks": { "from": "actions", "icons": ["bi-upload"] }
         },
         "parts": {
           "content": [

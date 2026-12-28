@@ -167,7 +167,7 @@
           { "key": "delete", "url": "/a/cartable-rule-delete", "icon": "bi-trash", "confirm": { "en": "Delete this rule?", "fa": "این قانون حذف شود؟" } }
         ],
         "buttonsWidth": 200,
-        "args": { "idField": "letterRoutingRuleId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
+        "args": { "idField": "letterRoutingRuleId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
             { "use": "correspondence.back-to-letters" },

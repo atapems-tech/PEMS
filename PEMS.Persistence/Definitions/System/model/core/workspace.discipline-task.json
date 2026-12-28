@@ -78,7 +78,7 @@
             ]
           }
         ],
-        "args": { "id": "tasks", "idField": "disciplineTaskId", "rowToneField": "overdue", "dockLinks": { "from": "add-task", "to": "toolbar", "icons": ["bi-plus-lg"] } }
+        "args": { "id": "tasks", "idField": "disciplineTaskId", "rowToneField": "overdue", "dockLinks": { "from": "add-task", "icons": ["bi-plus-lg"] } }
       }
     },
     "form": {

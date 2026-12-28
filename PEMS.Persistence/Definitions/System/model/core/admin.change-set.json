@@ -226,9 +226,7 @@
                 "confirm": { "en": "Check the set and send it to the administrators' queue?", "fa": "بسته بررسی و به صف مدیران فرستاده شود؟" },
                 "icon": "bi-send"
               },
-              "bindings": {
-                "record": { "source": "/d/change-sets-grid", "idField": "id", "id": "{{params.id}}", "showWhen": "record.canReady == true", "map": { "values.id": "{id}" } }
-              }
+              "bindings": { "record": { "source": "/d/change-sets-grid", "showWhen": "record.canReady == true", "map": { "values.id": "{id}" } } }
             },
             {
               "id": "publish",
@@ -241,9 +239,7 @@
                 "confirm": { "en": "Publish every draft of this set and apply its schema now?", "fa": "همهٔ پیش‌نویس‌های این بسته منتشر و شِمای آن اکنون اعمال شود؟" },
                 "icon": "bi-cloud-upload"
               },
-              "bindings": {
-                "record": { "source": "/d/change-sets-grid", "idField": "id", "id": "{{params.id}}", "showWhen": "record.canPublish == true", "map": { "values.id": "{id}" } }
-              }
+              "bindings": { "record": { "source": "/d/change-sets-grid", "showWhen": "record.canPublish == true", "map": { "values.id": "{id}" } } }
             },
             {
               "id": "send-back",
@@ -256,9 +252,7 @@
                 "confirm": { "en": "Open this set again?", "fa": "این بسته دوباره باز شود؟" },
                 "icon": "bi-arrow-counterclockwise"
               },
-              "bindings": {
-                "record": { "source": "/d/change-sets-grid", "idField": "id", "id": "{{params.id}}", "showWhen": "record.canSendBack == true", "map": { "values.id": "{id}" } }
-              }
+              "bindings": { "record": { "source": "/d/change-sets-grid", "showWhen": "record.canSendBack == true", "map": { "values.id": "{id}" } } }
             },
             {
               "id": "undo",
@@ -274,18 +268,14 @@
                 },
                 "icon": "bi-arrow-return-left"
               },
-              "bindings": {
-                "record": { "source": "/d/change-sets-grid", "idField": "id", "id": "{{params.id}}", "showWhen": "record.canUndo == true", "map": { "values.id": "{id}" } }
-              }
+              "bindings": { "record": { "source": "/d/change-sets-grid", "showWhen": "record.canUndo == true", "map": { "values.id": "{id}" } } }
             },
             {
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
               "inputs": { "action": "change-set-export", "label": { "en": "Export", "fa": "خروجی" }, "values": { "id": "{{params.id}}" }, "icon": "bi-download" },
-              "bindings": {
-                "record": { "source": "/d/change-sets-grid", "idField": "id", "id": "{{params.id}}", "showWhen": "record.canExport == true", "map": { "values.id": "{id}" } }
-              }
+              "bindings": { "record": { "source": "/d/change-sets-grid", "showWhen": "record.canExport == true", "map": { "values.id": "{id}" } } }
             },
             { "id": "items-title", "blocks": [{ "level": 6, "text": { "en": "Definitions in the set", "fa": "تعریف‌های بسته" } }] },
             {

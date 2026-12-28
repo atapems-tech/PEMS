@@ -127,7 +127,7 @@
           }
         ],
         "buttonsWidth": 320,
-        "args": { "idField": "letterTemplateId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg", "bi-envelope"] } },
+        "args": { "idField": "letterTemplateId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg", "bi-envelope"] } },
         "parts": {
           "content": [
             {

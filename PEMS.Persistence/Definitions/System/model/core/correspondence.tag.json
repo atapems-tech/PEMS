@@ -162,7 +162,7 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "idField": "tagId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
+        "args": { "idField": "tagId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
             { "use": "correspondence.back-to-letters" },

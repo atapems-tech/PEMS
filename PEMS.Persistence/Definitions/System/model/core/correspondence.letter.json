@@ -1054,7 +1054,7 @@
         "width": 130,
         "args": {
           "id": "letters",
-          "dockLinks": { "from": "actions,exports", "to": "toolbar", "icons": ["bi-file-earmark-richtext", "bi-file-earmark-spreadsheet", "bi-filetype-csv"] },
+          "dockLinks": { "from": "actions,exports", "icons": ["bi-file-earmark-richtext", "bi-file-earmark-spreadsheet", "bi-filetype-csv"] },
           "url": "/d/letter-list",
           "emphasisField": "unread",
           "rowToneField": "rowTone",

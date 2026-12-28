@@ -155,7 +155,7 @@
           }
         ],
         "buttonsWidth": 120,
-        "args": { "id": "given", "idField": "letterDelegationId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
+        "args": { "id": "given", "idField": "letterDelegationId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg"] } },
         "rows": {
           "permission": "Correspondence.View",
           "fields": ["id", "delegate", "fromDate", "toDate", "note", "active"],
