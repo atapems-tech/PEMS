@@ -63,8 +63,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
         if (string.IsNullOrEmpty(key)) errors.Required("/provider", $"A {source} needs a provider key.");
         else if (!registered.TryGetValue(key, out var provider))
             errors.Add(new("/provider", "unknown-provider", "Def_Err_UnknownProvider", $"'{key}' is not a registered {what}."));
-        else errors.AddRange(CatalogCheck.With(check(provider), "source:" + key, root["parameters"] as JsonObject)
-            .Select(e => e with { Pointer = "/parameters" + e.Pointer }));
+        else errors.AddRange(check(provider).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
     }
 
     internal static void CheckLabel(JsonNode? label, string at, List<DefinitionFieldError> errors)
@@ -106,8 +105,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         else
         {
             if (root["parameters"] is not null and not JsonObject) errors.WrongType("/parameters", "parameters is an object.");
-            else errors.AddRange(CatalogCheck.With(registered.ValidateParameters(root["parameters"] as JsonObject), "action:" + handler,
-                root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
+            else errors.AddRange(registered.ValidateParameters(root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
         }
         if (root["stepUp"] is { } stepUp)
         {
@@ -138,10 +136,10 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         if (root["parameters"] is null) return;
         if (root["parameters"] is not JsonObject parameters) { errors.WrongType("/parameters", "parameters is an object."); return; }
         if (parameters.ContainsKey("recordType")) errors.Unknown("/parameters/recordType", "An action of kind convention takes its record type from its key.");
-        if (!_handlers.TryGetValue("record.delete", out var check)) return;   // the record handlers are not registered (a test host): only the shape above
+        if (_handlers.GetValueOrDefault("record.delete") is not DefinitionHandler check) return;   // the record handlers are not registered (a test host): only the shape above
         var copy = (JsonObject)parameters.DeepClone();
         copy["recordType"] = "convention";   // any valid key: the base check needs one; the real one is the key's
-        errors.AddRange(check.ValidateParameters(copy).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
+        errors.AddRange(check.OwnErrors(copy).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
         if (parameters["field"] is { } f && !Regex.IsMatch(Str(f) ?? "", "^[a-zA-Z][a-zA-Z0-9]*$"))
             errors.InvalidName("/parameters/field", "field is a bool field (isActive when omitted).");
     }

@@ -189,7 +189,7 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             if (string.IsNullOrWhiteSpace(option) || option.Contains('/'))
                 return T("گزینه باید نام یکی از گزینه‌های مؤلفه باشد.", "The option is the name of one option of the component.");
             // The option goes into its group, settings or inputs; an empty group is left out
-            var component = instance["component"] is JsonValue cv && cv.TryGetValue<string>(out var c) ? c : "";
+            var component = Str(instance["component"]) ?? "";
             var group = !component.StartsWith(PEMS.UI.Abstractions.ComponentSettings.DefinitionRefPrefix, StringComparison.Ordinal)
                 && PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, option.Trim())
                 ? PEMS.UI.Abstractions.ComponentSettings.SettingsKey : PEMS.UI.Abstractions.ComponentSettings.InputsKey;

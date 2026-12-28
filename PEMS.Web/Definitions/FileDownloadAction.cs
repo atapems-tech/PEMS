@@ -19,7 +19,6 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
     public const string HandlerKey = "file.download";
     public const int DefaultMaxMb = 50;
     private static readonly Regex Prefix = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.download");
 
     /// <summary>A key is served only inside the folder the definition names: it starts with <c>prefix/</c> and has no way out of it.</summary>
     public static bool KeyAllowed(string prefix, string? key)
@@ -31,7 +30,6 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, Allowed, "", "a setting of file.download");
         if (parameters is not null && parameters.ContainsKey("inline") && !IsYesNo(parameters["inline"]))
             errors.WrongType("/inline", "inline is true or false.");
         if (parameters?["field"] is { } f && !(Str(f) is { } fs && FileUploadAction.FieldName.IsMatch(fs)))
@@ -40,13 +38,11 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
             errors.Required("/prefix", "prefix is the logical folder the files are in (lower-case letters, digits, / _ -).");
         if (parameters?["fileName"] is { } n && !(Str(n) is { } ns && ns.Length is >= 1 and <= 120))
             errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is a name of 1 to 120 characters."));
-        errors.ExpectRange(parameters?["maxMb"], 1, 500, "/maxMb", "maxMb is a whole number from 1 to 500.");
         if (parameters?["authorizeBy"] is { } by)
         {
             if (by is not JsonObject auth) errors.WrongType("/authorizeBy", "authorizeBy is { dataSource, filter }.");
             else
             {
-                errors.ExpectOnly(auth, CatalogInputs.Of("action:file.download.authorizeBy"), "/authorizeBy", "a property of authorizeBy");
                 if (string.IsNullOrWhiteSpace(Str(auth["dataSource"])))
                     errors.Required("/authorizeBy/dataSource", "dataSource is the key of the grid data source of the record that owns the file.");
                 if (Str(auth["filter"]) is not { } filter || !FileUploadAction.FieldName.IsMatch(filter))

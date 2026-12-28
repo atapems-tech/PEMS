@@ -33,7 +33,6 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("", "record.merge needs parameters."); return; }
-        errors.ExpectOnly(parameters, CatalogInputs.Of("action:record.merge"), "", "a parameter of record.merge");
         if (!RecordSql.IsTypeKey(Str(parameters["recordType"]))) errors.Required("/recordType", "recordType is the model that is written.");
         var known = RecordSets.Check(parameters["sets"], "/sets", errors);
         if (!known.Contains(Str(parameters["rows"]) ?? "")) errors.Required("/rows", "rows names the row set that is merged.");
@@ -69,7 +68,6 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         {
             var c = $"{at}/{i}";
             if (cases[i] is not JsonObject one) { errors.WrongType(c, "A case is an object."); continue; }
-            errors.ExpectOnly(one, CatalogInputs.Of("merge.case"), c, "a property of a case");
             if (one["when"] is { } when) RecordSets.CheckExpression(when, c + "/when", CaseRoots, errors);
             if (one["note"] is { } note) RecordSets.CheckExpression(note, c + "/note", CaseRoots, errors);
             if (one["write"] is { } write && !Writes.Contains(Str(write))) errors.WrongType(c + "/write", "write is create, update or none.");

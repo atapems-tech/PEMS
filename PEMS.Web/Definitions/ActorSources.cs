@@ -10,8 +10,6 @@ namespace PEMS.Web.Definitions;
 
 public sealed class ActorFindingsProvider(IServiceScopeFactory scopes) : DefinitionHandler("actor-findings"), IGridDataProvider
 {
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => NoParameters(parameters, "actor-findings (it has none)");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -23,7 +21,7 @@ public sealed class ActorFindingsProvider(IServiceScopeFactory scopes) : Definit
     }
 }
 
-public sealed class ActorResolutionProvider(IServiceScopeFactory scopes) : DefinitionHandler("actor-resolution", CatalogInputs.Of("source:actor-resolution")),
+public sealed class ActorResolutionProvider(IServiceScopeFactory scopes) : DefinitionHandler("actor-resolution"),
     IGridDataProvider
 {
     private static bool IsParameter(JsonNode? node) => Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);

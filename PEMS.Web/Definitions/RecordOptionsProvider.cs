@@ -26,16 +26,12 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         foreach (var k in new[] { "value", "label" })
             if (parameters?[k] is { } n && !(RecordOptionLabels.IsLabel(Str(n)) && (k == "label" || RecordLookups.Names(Str(n)!).All(RecordSql.IsName))))
                 errors.InvalidName("/" + k, $"parameters.{k} is a field name, or a template of field names such as \"{{name}} ({{state}})\".");
-        errors.Expect(parameters?["activeOnly"], IsYesNo, "/activeOnly", "activeOnly is true or false.");
         RecordFilter.CheckWhere(parameters, errors);
-        if (parameters?["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxOptions))
-            errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a number from 1 to {MaxOptions}."));
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
         OptionInputs.CheckFirst(parameters, errors);
         OptionInputs.CheckExclude(parameters, errors);
         if (parameters?["exclude"] is not null && (parameters["where"] as JsonObject)?[RecordWhere.NotExists] is not null)
             errors.Overlap("/exclude", "A source has an exclude or a notExists in its where, not both.");
-        errors.Expect(parameters?["distinct"], IsYesNo, "/distinct", "distinct is true or false.");
         RecordLookupPaths.CheckOptions(parameters, errors);   // options labelled by their path in a tree model
         RecordKeptOption.Check(parameters, errors);
         RecordChoicesOf.Check(parameters, errors);
@@ -58,15 +54,14 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
     /// <summary>The read of the options: the columns the value and the label read (<paramref name="columns"/>, each a field or NULL for one hidden from the
     /// reader), the rows of <paramref name="filterSql"/>, in the order field's order, then the label's, then the id's.</summary>
     public static string OptionsSql(RecordType type, IReadOnlyList<string> columns, string filterSql, IReadOnlyList<(string Column, bool Descending)> order,
-        IReadOnlyList<string> labelColumns, bool distinct, int limit = MaxOptions)
+        IReadOnlyList<string> labelColumns, int limit = MaxOptions)
     {
-        // the database takes a column once in an order; a distinct read orders by what it selects only
-        var ordered = order.Where(o => !distinct || columns.Contains(o.Column, StringComparer.Ordinal))
-            .Concat(labelColumns.Concat(distinct ? columns : [RecordSql.Column(type, "id")]).Select(c => (Column: c, Descending: false)))
+        // the database takes a column once in an order
+        var ordered = order.Concat(labelColumns.Append(RecordSql.Column(type, "id")).Select(c => (Column: c, Descending: false)))
             .Where(o => o.Column != "NULL").DistinctBy(o => o.Column, StringComparer.Ordinal).Select(o => o.Column + (o.Descending ? " DESC" : ""));
         // a column read twice (the value is also the label) gets another name: an order by a name that stands twice is refused
         var read = columns.Select((c, i) => columns.Take(i).Contains(c, StringComparer.Ordinal) ? $"{c} AS [{i}]" : c);
-        return $"SELECT {(distinct ? "DISTINCT " : "")}TOP ({limit}) {string.Join(", ", read)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY "
+        return $"SELECT TOP ({limit}) {string.Join(", ", read)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY "
             + $"{string.Join(", ", ordered)};";
     }
 
@@ -127,7 +122,6 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         await filter.WhereAsync(services, WhereOf(request.Parameters), name => request.Query?.GetValueOrDefault(name), request.UserName, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
-        var distinct = request.Parameters.GetValueOrDefault("distinct") is "true";
         if (request.Search is { } search)
         {
             limit = search.Narrow(filter, type, value, labels.Values.Where(sql => sql != RecordOptionLabels.Unseen).ToList());
@@ -140,16 +134,16 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
             && RecordLookupPaths.ParentOf(type) is { } treeParent)
             return OptionInputs.WithFirst(first,
                 await RecordLookupPaths.OptionsAsync(db, type, treeParent, value, label, filter.Sql, parameters, path, request.Culture, limit, ct));
-        if (EntityLabel.IsTemplate(value) || EntityLabel.IsTemplate(label) || distinct)
+        if (EntityLabel.IsTemplate(value) || EntityLabel.IsTemplate(label))
         {
             // every field the value and the label read, once; the label's fields as a Persian reader sees them, a hidden one empty
             var names = Reads(value).Concat(Reads(label)).Distinct(StringComparer.Ordinal).ToList();
             string Read(string n) => Reads(value).Contains(n) ? RecordSql.Column(type, n) : labels[n];
-            var wide = OptionsSql(type, names.Select(Read).ToList(), filter.Sql, orderColumns, Reads(label).Select(Read).ToList(), distinct, limit);
+            var wide = OptionsSql(type, names.Select(Read).ToList(), filter.Sql, orderColumns, Reads(label).Select(Read).ToList(), limit);
             return OptionInputs.WithFirst(first, (await RecordDb.RowsAsync(db, wide, parameters, names, ct)).Select(r => Option(value, label, r)).ToList());
         }
         var shown = labels[label];   // the Persian twin of the label for a Persian reader
-        var sql = OptionsSql(type, [RecordSql.Column(type, value), shown], filter.Sql, orderColumns, [shown], distinct: false, limit);
+        var sql = OptionsSql(type, [RecordSql.Column(type, value), shown], filter.Sql, orderColumns, [shown], limit);
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["value", "label"], ct);
         return OptionInputs.WithFirst(first,
             rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]), Label = TranslatableText.Literal(EntityJson.Show(r["label"])) }).ToList());

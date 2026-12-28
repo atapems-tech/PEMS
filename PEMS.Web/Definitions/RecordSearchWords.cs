@@ -26,10 +26,4 @@ public static class RecordSearchWords
     }
 
     public static bool On(string? parameter) => string.Equals(parameter, "true", StringComparison.OrdinalIgnoreCase);
-
-    public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
-    {
-        errors.Expect(parameters?[Key], IsYesNo, "/" + Key,
-            "searchWords is true or false: every word of the search text is found in one of the searched columns, separators ignored.");
-    }
 }

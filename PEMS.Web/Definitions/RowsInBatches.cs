@@ -16,7 +16,6 @@ public static class RowsInBatches
 
     public static void Check(JsonObject parameters, List<DefinitionFieldError> errors)
     {
-        errors.Expect(parameters[Parameter], IsYesNo, "/" + Parameter, "all is true or false.");
         if (!Asked(parameters)) return;
         if (parameters["maxRows"] is not null) errors.Add(new("/maxRows", "overlap", "Def_Err_Type", "all takes every row; leave maxRows out."));
         if (parameters[RowsOfLines.Parameter] is not null)

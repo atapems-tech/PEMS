@@ -15,8 +15,6 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
     public const string Start = "start";
     public const int DefaultRows = 500, MaxRows = 5000;
     public static readonly IReadOnlyCollection<string> Roots = ["row", "values"];
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.create-rows"),
-        StartProperties = CatalogInputs.Of("action:record.create-rows.start");
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["count"];
 
@@ -24,7 +22,6 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
     {
         if (parameters is null || !RecordSql.IsTypeKey(Str(parameters["recordType"])))
             { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record.create-rows");
         RecordGates.CheckParameter(parameters, errors);
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
@@ -43,7 +40,6 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
         if (parameters["empty"] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/empty", errors);
         if (parameters[Start] is JsonObject start)
         {
-            errors.ExpectOnly(start, StartProperties, "/start", "a part of start");
             errors.AddRange(new WorkflowStartAction(scopes).ValidateParameters(StartOf(parameters)).Select(e => e with { Pointer = "/" + Start + e.Pointer }));
         }
         else if (parameters[Start] is not null)

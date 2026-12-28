@@ -1,3 +1,4 @@
+global using static PEMS.Application.Definitions.JsonText;
 using System.Data;
 using System.Data.Common;
 using System.Globalization;
@@ -218,8 +219,8 @@ public static class AdminDefinitionTables
         switch (d.Kind)
         {
             case SlugKinds.Module:
-                columns.Add(("[order]", P(payload["order"] is JsonValue o && o.TryGetValue<int>(out var order) ? order : null)));
-                columns.Add(("[is-enabled]", P(!(payload["enabled"] is JsonValue e && e.TryGetValue<bool>(out var on) && !on))));
+                columns.Add(("[order]", P(WholeNumber(payload["order"]))));
+                columns.Add(("[is-enabled]", P(!Off(payload["enabled"]))));
                 columns.Add(("[license]", P(Str(payload["license"]))));
                 break;
             case SlugKinds.Model:
@@ -274,8 +275,6 @@ public static class AdminDefinitionTables
         foreach (var entry in db.ChangeTracker.Entries<DefinitionStamp>().Where(e => e.Entity.Kind == kind).ToList()) entry.State = EntityState.Detached;
         store.Evict(kind);
     }
-
-    private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
     private static string? Cut(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
 }

@@ -143,7 +143,6 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
     /// so its row says who was refused and why. Its own result never changes the refusal.</summary>
     public const string AfterRefusal = "afterRefusal";
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
-    private static readonly CatalogInputs StepProperties = CatalogInputs.Of("action:action.steps.step");
 
     /// <summary>The roots of a step's <c>when</c>: the posted values, and what the earlier steps returned (<c>steps.name.key</c>).</summary>
     public static readonly IReadOnlyCollection<string> WhenRoots = ["values", "steps"];
@@ -173,7 +172,6 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
         if (parameters?["steps"] is not JsonArray steps || steps.Count == 0) { errors.Required("/steps", "steps is a list of at least one step."); return; }
         if (steps.Count > MaxSteps) errors.Add(new("/steps", "too-many", "Def_Err_Range", $"An action has at most {MaxSteps} steps."));
         if (parameters[Failure] is { } failure) DataSourceDefinitionKind.CheckLabel(failure, "/" + Failure, errors);
-        errors.Expect(parameters["transaction"], IsYesNo, "/transaction", "transaction is true or false.");
 
         var handlers = Handlers();
         // step name -> the before./after. keys it returns, null = not checked
@@ -182,7 +180,6 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
         {
             var at = $"/steps/{i}";
             if (steps[i] is not JsonObject step) { errors.WrongType(at, "A step is an object."); continue; }
-            errors.ExpectOnly(step, StepProperties, at, "a property of a step");
             var handlerKey = Str(step["handler"]);
             IReadOnlyCollection<string>? returnedKeys = null;
             if (handlerKey == HandlerKey) errors.Add(new($"{at}/handler", "nested-steps", "Def_Err_Type", "A step cannot be another action.steps."));
@@ -191,8 +188,7 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
                 errors.Add(new($"{at}/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handlerKey}' is not a registered action handler."));
             else
             {
-                errors.AddRange(CatalogCheck.With(handler.ValidateParameters(step["parameters"] as JsonObject), "action:" + handlerKey,
-                    step["parameters"] as JsonObject).Select(e => e with { Pointer = $"{at}/parameters" + e.Pointer }));
+                errors.AddRange(handler.ValidateParameters(step["parameters"] as JsonObject).Select(e => e with { Pointer = $"{at}/parameters" + e.Pointer }));
                 if (handler is IStepResultKeys keyed) returnedKeys = keyed.ReturnedKeys(step["parameters"] as JsonObject);
             }
 
@@ -200,8 +196,6 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
                 foreach (var (target, source) in values) CheckSource($"{at}/values/{target}", Str(source) ?? "", earlier, errors);
             else if (step["values"] is not null) errors.WrongType($"{at}/values", "values is an object.");
             if (step["when"] is { } when) CheckWhen($"{at}/when", when, errors);
-            errors.Expect(step[AfterRefusal], IsYesNo, $"{at}/{AfterRefusal}",
-                "afterRefusal is true or false: the step runs only when a later step refuses, after everything else was undone.");
 
             if (step["as"] is { } alias)
             {

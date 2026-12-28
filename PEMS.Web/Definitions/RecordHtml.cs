@@ -92,12 +92,10 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, CatalogInputs.Of("action:editor.image"), "", "a setting of editor.image");
         if (parameters?["recordType"] is { } recordType && !IsModelName(recordType))
             errors.WrongType("/recordType", "recordType is the address of the model (m.x) whose create or edit permission adds a picture.");
         if (parameters?["upload"] is not { } upload) return;
         if (upload is not JsonObject u) { errors.WrongType("/upload", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }."); return; }
-        errors.ExpectOnly(u, CatalogInputs.Of("action:editor.image.upload"), "/upload", "a setting of upload");
         if (u.ContainsKey("profile") && Str(u["profile"]) != "image")
             errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures only."));
         if (u.ContainsKey("maxFileMb") && WholeNumber(u["maxFileMb"]) is not (>= 1 and <= MaxFileMb))

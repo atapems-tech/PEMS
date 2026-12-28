@@ -25,7 +25,6 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
 
     public const string ProviderKey = "record-object";
     public const int MaxNames = 30, MaxLists = 5, MaxListRows = 200, DefaultListRows = 50;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-object");
     private static readonly Regex JsonName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)(\|url)?\}", RegexOptions.Compiled);
 
@@ -43,7 +42,6 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     {
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-object");
         CheckMap(parameters["fields"], "/fields", true, errors);
         if (parameters["where"] is not JsonObject where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where picks the record. " + RecordFilter.WhereShape);

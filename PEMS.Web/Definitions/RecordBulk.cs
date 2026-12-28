@@ -17,19 +17,15 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
 {
     public const string HandlerKey = "record.bulk";
     public const int DefaultMax = 200, MaxMax = 500, MaxActions = 16, MaxReasons = 5;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.bulk");
     private static bool IsValueName(string? name) => name is { Length: > 0 and <= 64 } && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.');
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("", "record.bulk needs ids, choose and actions."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record.bulk");
         RecordBulkSource.Check(parameters, errors);
         var fromSource = RecordBulkSource.Is(parameters);
         if (!fromSource) foreach (var name in new[] { "ids", "choose" })
             if (!IsValueName(Str(parameters[name]))) errors.Required("/" + name, $"{name} is the name of a posted value.");
-        if (parameters["max"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxMax))
-            errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {MaxMax}."));
         if (!fromSource && (parameters["actions"] is not JsonObject actions || actions.Count is 0 or > MaxActions
             || actions.Any(a => !IsValueName(a.Key) || Str(a.Value) is not { Length: > 0 and <= 200 })))
             errors.Required("/actions", $"actions is an object of 1 to {MaxActions} entries: a choice to the key of an action definition.");

@@ -11,12 +11,10 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
 {
     public const int MaxSources = 16, MaxPass = 10, DefaultLimit = 50, MaxLimit = 500;
     public const string ProviderKey = "rows-union";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-union");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("/sources", "sources is required."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of rows-union");
         if (parameters["sources"] is not JsonArray sources || sources.Count is < 1 or > MaxSources || sources.Any(s => !IsSlug(s)))
             errors.WrongType("/sources", $"sources is a list of 1 to {MaxSources} grid data source keys.");
         if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Count is < 1 or > MaxPass || names.Any(n => !RecordSql.IsName(Str(n)))))

@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 // values.ids (a step): one list of the ids of a model out of several posted ones and a typed or imported list of names, for the write steps after it (a link
 // list of a model).
 
-public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.ids")), IActionHandler,
+public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler,
     IStepResultKeys
 {
     public const string HandlerKey = "values.ids";
@@ -47,7 +47,6 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
             && EntityJson.Names(other).Count is 0 or > MaxFrom)
             errors.WrongType("/notIn", "notIn names posted lists and comes with repeated, the text of the refusal.");
         if (parameters?["repeated"] is { } repeated) DataSourceDefinitionKind.CheckLabel(repeated, "/repeated", errors);
-        errors.ExpectRange(parameters?["max"], 1, MaxIds, "/max", $"max is a whole number from 1 to {MaxIds}.");
     }
 
     /// <summary>The ids of a posted text: whole numbers above zero, each once, in their order. Pure.</summary>
@@ -83,7 +82,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (ValidateParameters(p).Count > 0) return ActionOutcome.NotSetUp;
+        if (OwnErrors(p).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var label = Str(p!["targetLabel"])!;

@@ -78,8 +78,6 @@ public static class CodeMatches
 public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-code-match"), IGridDataProvider,
     IAccessGate<GridDataRequest>
 {
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-code-match");
-    private static readonly CatalogInputs SourceProperties = CatalogInputs.Of("source:record-code-match.source");
     private static readonly CatalogInputs HolderProperties = CatalogInputs.Of("source:record-code-match.holder");
     private static readonly string[] Reserved = [ "source", "id", "code", "matchedOn", "match", "holder" ];
 

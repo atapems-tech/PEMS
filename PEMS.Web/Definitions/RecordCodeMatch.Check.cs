@@ -11,13 +11,9 @@ public sealed partial class RecordCodeMatchProvider
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("/sources", "record-code-match needs probes and sources."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-code-match");
         var probes = parameters["probes"] as JsonObject;
         if (probes is null || probes.Count is 0 or > 5 || probes.Any(p => !RecordLookups.ColumnName.IsMatch(p.Key) || !IsParameter(p.Value)))
             errors.WrongType("/probes", "probes is { name: the request parameter that carries a typed code }, 1 to 5.");
-        if (parameters["mode"] is { } mode && Str(mode) is not ("is" or "has")) errors.WrongType("/mode", "mode is \"is\" or \"has\".");
-        errors.ExpectRange(parameters["min"], 1, 20, "/min", "min is a whole number from 1 to 20.");
-        errors.ExpectRange(parameters["max"], 1, 200, "/max", "max is a whole number from 1 to 200.");
         bool IsForm(JsonNode? n) => Str(n) is { Length: > 0 } form && form == SimilarNames.Key(form);
         errors.Expect(parameters["ignore"], n => n is JsonArray { Count: <= 50 } forms
             && forms.All(IsForm), "/ignore", "ignore lists compared forms (letters and digits in upper case), at most 50.");
@@ -33,13 +29,10 @@ public sealed partial class RecordCodeMatchProvider
         {
             var at = $"/sources/{i}";
             if (sources[i] is not JsonObject s) { errors.WrongType(at, "A source is an object."); continue; }
-            errors.ExpectOnly(s, SourceProperties, at, "a property of a source of record-code-match");
             if (!RecordLookups.ColumnName.IsMatch(Str(s["name"]) ?? ""))
                 errors.WrongType(at + "/name", "name is the word the rows of the source carry in the column source.");
             if (!IsType(s["recordType"])) errors.Required(at + "/recordType", "recordType names the model of the source.");
             errors.ExpectWhere(s["where"], at + "/where");
-            foreach (var flag in new[] { "allRows", "except", "descending" })
-                errors.Expect(s[flag], IsYesNo, $"{at}/{flag}", flag + " is true or false.");
             if (s["except"] is not null && parameters["except"] is null)
                 errors.WrongType(at + "/except", "A source leaves a row out only when the parameters name except.");
             if (!RecordSql.IsName(Str(s["code"]))) errors.Required(at + "/code", "code names the field that holds the row's own code.");

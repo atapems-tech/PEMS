@@ -35,22 +35,20 @@ public static class DocumentLinks
             if (!targets.TryGetValue(key, out var node)) continue;
             foreach (var entry in node is JsonArray list ? list.OfType<JsonObject>() : node is JsonObject one ? [one] : [])
             {
-                var when = Str(entry["when"]);
+                var when = Word(entry["when"]);
                 if (when is not null && Read(document, when) is null) continue;
-                var idName = Str(entry["id"]) ?? nameof(Document.DocumentId);
+                var idName = Word(entry["id"]) ?? nameof(Document.DocumentId);
                 if (Read(document, idName) is not { } id) continue;
                 var text = Convert.ToString(id, CultureInfo.InvariantCulture)!;
-                if (Str(entry["address"]) is { } address) return address.Replace("{id}", text, StringComparison.Ordinal);
-                if (Str(entry["model"])?.Split('.') is [var module, var model]) return PEMS.Web.Definitions.ModelRecords.Address(module, model) + "/" + text;
+                if (Word(entry["address"]) is { } address) return address.Replace("{id}", text, StringComparison.Ordinal);
+                if (Word(entry["model"])?.Split('.') is [var module, var model]) return PEMS.Web.Definitions.ModelRecords.Address(module, model) + "/" + text;
             }
             return null;
         }
         return null;
     }
 
-    private static object? Read(Document document, string property) => document.GetType().GetProperty(property)?.GetValue(document);
-    private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
-}
+    private static object? Read(Document document, string property) => document.GetType().GetProperty(property)?.GetValue(document);}
 
 /// <summary>The page of a document as a target of the provider <c>link-to</c>.</summary>
 public sealed class DocumentLinkTarget : PEMS.Web.Definitions.ILinkTarget

@@ -10,13 +10,8 @@ namespace PEMS.Web.Definitions;
 public sealed class PersonReadStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "person.read", Employee = "employee", Discipline = "discipline", Domain = "domain";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:person.read");
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => [Employee, Discipline, Domain];
-
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => (parameters ?? []).Where(p => !Properties.Contains(p.Key))
-            .Select(p => DefinitionFieldError.Unknown("/" + p.Key, $"'{p.Key}' is not a parameter of person.read.")).ToList();
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

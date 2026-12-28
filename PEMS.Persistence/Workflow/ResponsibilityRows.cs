@@ -80,8 +80,6 @@ public static class ResponsibilityRows
         JsonObject? root;
         try { root = JsonNode.Parse(payloadJson) as JsonObject; }
         catch (JsonException) { return []; }
-        static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
-        static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : null;
         var owners = new List<ShippedResponsible>();
         foreach (var status in (root?["statuses"] as JsonArray ?? []).OfType<JsonObject>())
         {
@@ -93,7 +91,7 @@ public static class ResponsibilityRows
             };
             foreach (var e in entries)
             {
-                var owner = new ShippedResponsible { Kind = Str(e["kind"]) ?? "", Level = Int(e["level"]), Field = Str(e["field"]) };
+                var owner = new ShippedResponsible { Kind = Str(e["kind"]) ?? "", Level = WholeNumber(e["level"]), Field = Str(e["field"]) };
                 if (owner.Kind is ShippedResponsible.RequesterManager or ShippedResponsible.RecordField && owner.Problem() is null
                     && owners.All(o => o.Key != owner.Key)) owners.Add(owner);
             }

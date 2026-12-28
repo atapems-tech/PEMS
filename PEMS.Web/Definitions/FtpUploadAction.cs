@@ -11,16 +11,12 @@ namespace PEMS.Web.Definitions;
 public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "file.ftp";
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.ftp");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, Allowed, "", "a setting of file.ftp");
         if (Str(parameters?["field"]) is not { Length: > 0 }) errors.Required("/field", "field is the form field the file comes in.");
         if (parameters?["profile"] is { } profile && (Str(profile) is not { } name || !FileUploadAction.ProfileNames.Contains(name, StringComparer.Ordinal)))
             errors.Add(new("/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
-        errors.ExpectRange(parameters?["maxFileMb"], 1, 500, "/maxFileMb", "maxFileMb is a whole number from 1 to 500.");
-        errors.Expect(parameters?["required"], IsYesNo, "/required", "required is true or false.");
         if (parameters?["failed"] is { } failed) DataSourceDefinitionKind.CheckLabel(failed, "/failed", errors);
     }
 

@@ -44,10 +44,8 @@ public static class RecordLookupPaths
     public static void CheckOptions(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Property] is not { } node) return;
-        if (!IsShape(node) || EntityLabel.IsTemplate(Str(parameters["label"])) || EntityLabel.IsTemplate(Str(parameters["value"]))
-            || parameters["distinct"] is not null)
-            errors.WrongType("/path", "path is true, or { separator (1 to 8 characters), own }, on the options of a tree model: a plain value and label, no "
-                + "distinct.");
+        if (!IsShape(node) || EntityLabel.IsTemplate(Str(parameters["label"])) || EntityLabel.IsTemplate(Str(parameters["value"])))
+            errors.WrongType("/path", "path is true, or { separator (1 to 8 characters), own }, on the options of a tree model: a plain value and label.");
     }
 
     /// <summary>The tree lookup of a model to itself, or null when it has none.</summary>

@@ -26,13 +26,11 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
 
     private StepsAction? Runner => services is null ? null : new StepsAction(services, null!);
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = _one.ValidateParameters(Upload(parameters)).ToList();
+        errors.AddRange(_one.OwnErrors(Upload(parameters)));
         if (parameters?["steps"] is not JsonArray { Count: > 0 }) errors.Required("/steps", "steps is the list of steps that run for each file.");
         else if (Runner is { } runner) errors.AddRange(runner.ValidateParameters(Steps(parameters)));
-        errors.ExpectRange(parameters?["maxFiles"], 1, MaxFiles, "/maxFiles", $"maxFiles is a whole number from 1 to {MaxFiles}.");
-        return errors;
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => Runner is not { } runner

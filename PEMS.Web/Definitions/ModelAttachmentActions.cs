@@ -19,7 +19,6 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : Def
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, CatalogInputs.Of("source:" + ProviderKey), "", "a setting of " + ProviderKey);
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "recordType is the address of the model (m.x) whose attachments are listed.");
     }
@@ -50,16 +49,11 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
     public const string HandlerKey = "record.attach";
     private static readonly System.Text.RegularExpressions.Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$",
         System.Text.RegularExpressions.RegexOptions.Compiled);
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.attach");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, Allowed, "", "a setting of " + HandlerKey);
-        foreach (var name in new[] { "multiple", "optional", "official", "hash" })
-            errors.Expect(parameters?[name], IsYesNo, "/" + name, $"{name} is true or false.");
         if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 })
             errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");
-        errors.ExpectRange(parameters?["maxFiles"], 1, 100, "/maxFiles", "maxFiles is a whole number from 1 to 100.");
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "recordType is the address of the model (m.x) whose record gets the file.");
         foreach (var name in new[] { "id", "file", "nameField" })
@@ -75,7 +69,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (ValidateParameters(p).Count > 0) return ActionOutcome.NotSetUp;
+        if (OwnErrors(p).Count > 0) return ActionOutcome.NotSetUp;
         if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         var modelKey = Str(p!["recordType"])!;
         var fileField = Str(p["file"]) ?? "file";

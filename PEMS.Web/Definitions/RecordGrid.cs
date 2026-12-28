@@ -66,7 +66,6 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         errors.Expect(parameters?["searchParam"], x => Str(x) is { } name
             && RecordLookups.Label.IsMatch(name), "/searchParam", "searchParam names the request parameter whose text searches the grid (letters and digits).");
         RecordRowsFrom.Check(parameters, fields, errors);
-        RecordSearchWords.Check(parameters, errors);
         RecordLinkTexts.Check(parameters, fields, errors);   // the names of the rows a link-list field links
         foreach (var s in EntityJson.Names(parameters?["sort"]))
             if (s.TrimStart('-') is var sorted && sorted != "id" && !Exposed(sorted) && !RecordShownColumns.Sorts(parameters, sorted))
@@ -84,7 +83,6 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         errors.Expect(parameters?["versionAs"], IsColumnName, "/versionAs",
             "versionAs names the new column that carries the row version (letters and digits).");
         RecordRootsOnly.Validate(parameters?[RecordRootsOnly.Parameter], fields, errors);
-        errors.Expect(parameters?["asStored"], IsYesNo, "/asStored", "asStored is true or false: the fields as they are stored, without the Persian twin.");
         RecordFilter.CheckWhere(parameters, errors);
         RecordAccess.CheckAllRows(parameters, errors);
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);

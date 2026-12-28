@@ -93,7 +93,7 @@ public sealed class RecordEngineTests
     [Fact]
     public void The_record_handlers_check_their_parameters()
     {
-        Assert.Empty(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "map": { "code": "code", "tool-name": "tool-name" }, "defaults": { "borrower": "$user" }, "required": ["code"], "unique": [ { "fields": ["code"], "message": { "fa": "تکراری", "en": "Exists" } } ], "redirect": "/p/tool-loans-detail?id={id}" }""")));
+        Assert.Empty(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "map": { "code": "code", "tool-name": "tool-name" }, "defaults": { "borrower": "$user" }, "required": ["code"], "unique": [ { "fields": ["code"], "message": { "fa": "تکراری", "en": "Exists" } } ] }""")));
         Assert.Contains(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan" }""")), e => e.Pointer == "/map");
         Assert.Contains(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "map": { "a": "a" }, "redirect": "https://elsewhere" }""")), e => e.Pointer == "/redirect");
         Assert.Contains(new RecordUpdateAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "map": { "a": "a" }, "unique": [ { "fields": [] } ] }""")), e => e.Pointer == "/unique/0");

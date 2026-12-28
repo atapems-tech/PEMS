@@ -14,13 +14,11 @@ public sealed class RowsOptionsProvider(IServiceScopeFactory? scopes = null) : D
 {
     public const string ProviderKey = "rows-options";
     public const int DefaultRows = 5000, MaxRows = 5000;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-options");
     private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("/source", "source is the key of a grid data source."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of rows-options");
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
         if (parameters["value"] is { } value && !(Str(value) is { } column && Column.IsMatch(column)))
             errors.WrongType("/value", "value is the name of a column of the source.");

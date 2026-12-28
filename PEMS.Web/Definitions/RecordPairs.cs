@@ -16,13 +16,11 @@ namespace PEMS.Web.Definitions;
 public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-pairs"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const int MaxRows = 40;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-pairs");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-pairs");
         errors.ExpectWhere(parameters["where"], "/where");
         if (parameters["sort"] is { } sort
             && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))))))
@@ -96,7 +94,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : Definitio
 }
 
 /// <summary>One row about the reader (see the head of the file).</summary>
-public sealed class UserRowProvider(IServiceScopeFactory scopes) : DefinitionHandler("user-row", CatalogInputs.Of("source:user-row")), IGridDataProvider
+public sealed class UserRowProvider(IServiceScopeFactory scopes) : DefinitionHandler("user-row"), IGridDataProvider
 {
     /// <summary>What a reader may see of their own employee record here.</summary>
     public static readonly IReadOnlyList<string> EmployeeFields = ["PersonnelCode", "FirstName", "LastName", "Position", "Email", "Phone", "PhotoPath",

@@ -185,8 +185,6 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
         var groups = GroupNames(parameters?["groupBy"]);
         CheckGroups(parameters, groups, errors);
-        errors.ExpectRange(parameters?["maxRows"], 1, AggregateGroups.AbsoluteMost, "/maxRows",
-            $"maxRows is a whole number from 1 to {AggregateGroups.AbsoluteMost}.");
         if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures)
             { errors.Required("/measures", $"measures is a list of 1 to {MaxMeasures} aggregates."); return; }
         var names = new HashSet<string>(groups, StringComparer.Ordinal);
@@ -220,7 +218,6 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         }
         if (parameters["where"] is { } w && w is not JsonObject) errors.WrongType("/where", "where is an object: field to value.");
         foreach (var problem in RecordChildPick.Check(parameters["with"])) errors.WrongType("/with", problem);
-        errors.ExpectRange(parameters["limit"], 1, 1000, "/limit", "limit is a whole number from 1 to 1000: the groups kept after the sort.");
         if (parameters["sort"] is { } srt
             && (srt is not JsonArray sa || sa.Count is 0 or > 3 || EntityJson.Names(sa).Any(n => !RecordSql.IsName(n.TrimStart('-')))))
             errors.InvalidName("/sort", "sort is a list of up to 3 group or measure names, a leading - for descending: the order when the request asks for "

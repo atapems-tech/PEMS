@@ -32,9 +32,6 @@ public static class RecordUpserts
         if (parameters["keyWhere"] is { } keyWhere
             && (!hasKey || keyWhere is not JsonObject { Count: > 0 } kw || kw.Any(w => !RecordSql.IsName(w.Key) || w.Value is JsonObject or JsonArray)))
             errors.WrongType("/keyWhere", "keyWhere is an object of field to value, with key: only the rows that hold them are the row of the save.");
-        if (parameters["existsMessage"] is { } message)
-            { if (!hasKey) errors.WrongType("/existsMessage", "existsMessage goes with key.");
-                else DataSourceDefinitionKind.CheckLabel(message, "/existsMessage", errors); }
         if (parameters["remove"] is { } remove)
         {
             errors.ExpectExpression(hasKey ? remove : null, Roots, "/remove", "remove is an expression over the posted values, with key.");
@@ -104,9 +101,6 @@ public static class RecordUpserts
         return invocation with { Parameters = parameters,
             Values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) } };
     }
-
-    public static TranslatableText ExistsMessage(JsonObject? parameters)
-        => parameters?["existsMessage"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.Exists;
 }
 
 /// <summary>One row a create seeds: its model, the lookup to the new record, its name for later rows, and its values (a text, or <c>seed:name</c>).</summary>
@@ -225,7 +219,6 @@ public static class RecordSeeds
 public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.read";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.read");
     /// <summary><c>"optional": true</c> - a match that finds no row is not a refusal: the step is done with <c>found</c> = false and no field (a later step's
     /// <c>when</c> reads it).</summary>
     public const string Optional = "optional", Found = "found";
@@ -237,7 +230,6 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
     {
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record.read");
         // the row is read under this permission, not under the model's read right and row access
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         if (parameters["match"] is { } m)
@@ -249,7 +241,6 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
             errors.Required("/match", "where, order and desc pick among the rows of a match; without match the posted id names the row.");
         errors.ExpectWhere(parameters["where"], "/where");
         if (parameters["order"] is { } o && !RecordSql.IsName(Str(o))) errors.InvalidName("/order", "order is a field of the record.");
-        errors.Expect(parameters["desc"], IsYesNo, "/desc", "desc is true or false.");
         RecordReadPick.Check(parameters, errors);   // orderExpr, agree
         // "gate" names a row gate of the model; the row read must pass it (a read that is a right check)
         RecordGates.CheckParameter(parameters, errors);

@@ -54,23 +54,17 @@ public static class CodeSymbols
 public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "code-image";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:code-image");
 
     /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var p = parameters ?? [];
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(p, Properties, "", "a parameter of code-image");
-        errors.AddRange(new RowsJsonProvider().ValidateParameters(Rows(p)));   // source and args
+        errors.AddRange(new RowsJsonProvider().OwnErrors(Rows(p)));   // source and args
         if (!RecordSql.IsName(Str(p["code"]))) errors.Required("/code", "code is the column that holds the text to draw.");
         if (p["symbology"] is { } symbology && !RecordSql.IsName(Str(symbology)))
             errors.WrongType("/symbology", $"symbology is the column that holds one of: {string.Join(", ", CodeSymbols.Names)}.");
-        if (p["format"] is { } format && Str(format) is not ("svg" or "png"))
-            errors.Add(new("/format", "wrong-value", "Def_Err_Type", "format is svg or png."));
-        return errors;
     }
 
     private static JsonObject Rows(JsonObject p)

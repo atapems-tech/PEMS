@@ -65,14 +65,12 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         ["pdf"] = UploadProfile.Pdf,
     };
 
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.upload");
 
     /// <summary>The upload profiles a definition may name (a model file field's <c>profile</c> is checked against the same list).</summary>
     public static IReadOnlyCollection<string> ProfileNames => [.. Profiles.Keys];
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, Allowed, "", "a setting of file.upload");
         if (Str(parameters?["field"]) is not { } field || !FieldName.IsMatch(field))
             errors.Required("/field", "field is the form field the file comes in.");
         if (Str(parameters?["profile"]) is not { } profile || !Profiles.ContainsKey(profile))
@@ -80,8 +78,6 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         if (Str(parameters?["folder"]) is not { } folder || !Folder.IsMatch(folder))
             errors.Add(new("/folder", "invalid-folder", "Def_Err_Type",
                 "folder is a logical folder of lower-case letters, digits, / _ - (for example shop/comments)."));
-        errors.ExpectRange(parameters?["maxFileMb"], 1, 500, "/maxFileMb", "maxFileMb is a whole number from 1 to 500.");
-        errors.Expect(parameters?["required"], IsYesNo, "/required", "required is true or false.");
     }
 
     internal static TranslatableText Reason(string error, string fileName, int maxMb) => error switch
@@ -154,19 +150,15 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
 {
     public const string HandlerKey = "image.save";
     private const string PngPrefix = "data:image/png;base64,";
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:image.save");
     private static readonly HashSet<string> Folders = new(StringComparer.Ordinal) { ProtectedImageStore.ProfilePhotos, ProtectedImageStore.Signatures,
         ProtectedImageStore.LetterImages };
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, Allowed, "", "a setting of image.save");
         if (Str(parameters?["field"]) is not { } field || !FileUploadAction.FieldName.IsMatch(field))
             errors.Required("/field", "field is the form field the image comes in.");
-        if (parameters?["source"] is { } source && Str(source) is not ("file" or "drawn")) errors.WrongType("/source", "source is file or drawn.");
         if (Str(parameters?["folder"]) is not { } folder || !Folders.Contains(folder))
             errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", $"folder is one of: {string.Join(", ", Folders)}."));
-        errors.ExpectRange(parameters?["maxFileMb"], 1, 50, "/maxFileMb", "maxFileMb is a whole number from 1 to 50.");
         if (parameters?["noRow"] is { } noRow) DataSourceDefinitionKind.CheckLabel(noRow, "/noRow", errors);
         if (parameters?["inline"] is { } inline)   // a picture inside a text belongs to no row: it is only stored and its address is given
         {
@@ -192,7 +184,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (ValidateParameters(p).Count > 0) return ActionOutcome.NotSetUp;
+        if (OwnErrors(p).Count > 0) return ActionOutcome.NotSetUp;
         var field = Str(p!["field"])!;
         var folder = Str(p["folder"])!;
         var row = p["row"] as JsonObject;

@@ -44,7 +44,6 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
                 + "sentAt are optional).");
         else
         {
-            errors.ExpectOnly(fields, FieldKeys, "/fields", "a mail field");
             foreach (var key in FieldKeys.Where(k => fields.ContainsKey(k) && !RecordSql.IsName(Str(fields[k]))))
                 errors.InvalidName("/fields/" + key, "A mail field names a field of the record.");
             foreach (var key in FieldKeys.Where(k => k is not ("toName" or "sentAt") && fields[k] is null))
@@ -53,7 +52,6 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
         if (p["states"] is not JsonObject states) errors.Required("/states", "states is { queued, sent, failed }: the values the status field holds.");
         else
         {
-            errors.ExpectOnly(states, StateKeys, "/states", "a mail state");
             foreach (var key in StateKeys.Where(k => states.ContainsKey(k) && Str(states[k]) is not { Length: > 0 and <= 50 }))
                 errors.WrongType("/states/" + key, "A mail state is a text of 1 to 50 characters.");
             foreach (var key in StateKeys.Where(k => states[k] is null)) errors.Required("/states/" + key, $"states.{key} is required.");
@@ -113,9 +111,6 @@ public sealed class MailCheckStep(IServiceScopeFactory scopes) : DefinitionHandl
     public const string HandlerKey = "mail.check";
     public static TranslatableText Off => EngineText("record.emailSwitchedOffOnServer");
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => (parameters ?? []).Select(p => DefinitionFieldError.Unknown("/" + p.Key, $"'{p.Key}' is not a parameter of mail.check (it has none).")).ToList();
-
     public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
@@ -128,7 +123,6 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
 {
     public const string HandlerKey = "record.mail";
     public const int MaxRows = 500;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.mail");
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["count"];
 
@@ -136,7 +130,6 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
     {
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record.mail");
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where says which rows are sent (never every row). " + RecordFilter.WhereShape);
         RecordMailSpec.Check(parameters, errors);

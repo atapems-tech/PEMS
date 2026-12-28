@@ -12,14 +12,11 @@ namespace PEMS.Web.Definitions;
 public sealed class NotificationReadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "notification.read";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:notification.read");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.Expect(parameters?["resolve"], IsYesNo, "/resolve", "resolve is true or false.");
         if (Kinds(parameters) is not { Count: > 0 and <= 5 } kinds || kinds.Any(k => k.Length is 0 or > 100))
             errors.Required("/relatedType", "relatedType is the kind of record the notifications are about, as the notification effect writes it.");
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of notification.read");
     }
 
     public static List<string> Kinds(JsonObject? parameters)

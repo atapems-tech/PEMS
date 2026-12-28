@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 // value).
 
 public sealed class ValuesComputeStep(IConfiguration? configuration = null, IServiceScopeFactory? scopes = null,
-    IEmailSender? mail = null) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.compute")), IActionHandler, IStepResultKeys
+    IEmailSender? mail = null) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "values.compute";
     public const int MaxValues = 30, MaxRefusals = 30, MaxExpression = 2000;

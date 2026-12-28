@@ -12,12 +12,10 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
     IReadsUnderPermission
 {
     public const string ProviderKey = "workflow-rows", Instance = "instance", History = "history", Tasks = "tasks", Running = "Running";
-    private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:workflow-rows");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
-        errors.ExpectOnly(parameters, Parameters, "", $"a parameter of {ProviderKey}");
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
         FlowStep.CheckFlow(parameters, errors);
         if (Str(parameters?["rows"]) is not (Instance or History or Tasks)) errors.WrongType("/rows", $"rows is {Instance}, {History} or {Tasks}.");

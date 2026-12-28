@@ -242,10 +242,10 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
     protected override string? PermissionOf(RecordType t) => t.EditPermission;
     protected override bool NeedsMap => false;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters is null) return errors;
+        base.Check(parameters, errors);
+        if (parameters is null) return;
         var into = EntityJson.Names(parameters["into"]);
         if (parameters["into"] is not JsonArray || into.Count is 0 or > MaxInto || into.Any(n => !RecordSql.IsName(n))
             || into.Distinct(StringComparer.Ordinal).Count() != into.Count)
@@ -260,7 +260,6 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         if (parameters["require"] is { } require
             && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !IsInBoth(r.Value))))
             errors.WrongType("/require", $"require maps 1 to {MaxRequire} paths (a field, or lookup.field) to the text shown when it is empty (fa and en).");
-        return errors;
     }
 
     private static bool IsScheme(string? type) => type is { Length: > 0 and <= 100 } && type.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');

@@ -11,11 +11,10 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     protected override string? PermissionOf(RecordType t) => t.EditPermission;
     protected override bool NeedsMap => false;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
+        base.Check(parameters, errors);
         if (!Slug.IsValid(Str(parameters?["field"]))) errors.Required("/field", "field is the slug of the rank field (a decimal field with rank).");
-        return errors;
     }
 
     /// <summary>The rank field of the parameters and its rule, or null when the model has no such rank field (not set up).</summary>
@@ -162,11 +161,10 @@ public sealed class RankSetScopeAction(IServiceScopeFactory scopes) : RankAction
 {
     public const string HandlerKey = "rank.set-scope";
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
+        base.Check(parameters, errors);
         if (!Slug.IsValid(Str(parameters?["scope"]))) errors.Required("/scope", "scope is the slug of the scope field the row moves in (sprint).");
-        return errors;
     }
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,

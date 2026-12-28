@@ -91,18 +91,17 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
     private static void UnknownParameter(List<DefinitionFieldError> errors, string at, string message)
         => errors.Add(new(at, "unknown-parameter", "Def_Err_UnknownField", message));
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var model = Str(parameters?["model"]);
         if (catalog.Get(model, Str(parameters?["action"])) is not { } op)
         {
-            if (model is null || !catalog.Models.Contains(model))
-                return [new("/model", "unknown-model", "Def_Err_UnknownOperation", $"parameters.model must be one of: {string.Join(", ", catalog.Models)}.")];
-            return [new("/action", "unknown-action", "Def_Err_UnknownOperation",
-                $"parameters.action of {model} must be one of: {string.Join(", ", catalog.Actions(model))}.")];
+            errors.Add(model is null || !catalog.Models.Contains(model)
+                ? new("/model", "unknown-model", "Def_Err_UnknownOperation", $"parameters.model must be one of: {string.Join(", ", catalog.Models)}.")
+                : new("/action", "unknown-action", "Def_Err_UnknownOperation",
+                    $"parameters.action of {model} must be one of: {string.Join(", ", catalog.Actions(model))}."));
+            return;
         }
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Known, "", "a parameter of operation.invoke");
         // Require = { field: message } must be true before the operation runs; precondition = another operation ({ model, action, args }) that must succeed
         // first
         if (parameters!["require"] is not null and not JsonObject)
@@ -114,7 +113,6 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         var args = parameters["args"] as JsonObject ?? [];
         foreach (var (name, source) in args) CheckArgument(op, name, source, errors);
         foreach (var p in op.Method.GetParameters()) CheckParameter(op, p, args, parameters["upload"] as JsonObject, errors);
-        return errors;
     }
 
     private static void CheckArgument(OperationRegistration op, string name, JsonNode? source, List<DefinitionFieldError> errors)

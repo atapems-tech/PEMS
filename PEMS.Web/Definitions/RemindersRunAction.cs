@@ -5,7 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-public sealed class RemindersRunAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:reminders.run")), IActionHandler,
+public sealed class RemindersRunAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler,
     IStepResultKeys
 {
     public const string HandlerKey = "reminders.run";
@@ -31,7 +31,7 @@ public sealed class RemindersRunAction(IServiceScopeFactory scopes) : Definition
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
+        if (OwnErrors(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = scopes.CreateScope();
         var culture = CultureInfo.GetCultureInfo(scope.ServiceProvider.GetService<Microsoft.Extensions.Options.IOptions<RecordReminderOptions>>()?.Value.Culture
             is { Length: > 0 } set ? set : "fa");

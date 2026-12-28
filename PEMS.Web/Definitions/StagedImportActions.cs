@@ -31,7 +31,6 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("", "parameters is required."); return; }
-        errors.ExpectOnly(parameters, CatalogInputs.Of("action:" + Key), "", $"a setting of {Key}");
         CheckGiven(parameters, errors);
     }
 

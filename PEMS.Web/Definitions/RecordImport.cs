@@ -13,18 +13,16 @@ namespace PEMS.Web.Definitions;
 public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard guard) : RecordWriteAction(scopes, RecordImportAction.HandlerKey)
 {
     public const string HandlerKey = "record.import";
-    public const int DefaultMaxRows = 5000, AbsoluteMaxRows = 100_000, ShownErrors = 5;
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.import");
+    public const int DefaultMaxRows = 5000, ShownErrors = 5;
     public static readonly IReadOnlyCollection<string> Roots = ["row"];
 
     protected override string? PermissionOf(RecordType t) => t.CreatePermission;
     protected override bool NeedsMap => false;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters is null) return errors;
-        errors.ExpectOnly(parameters, Allowed, "", "a parameter of record.import");
+        base.Check(parameters, errors);
+        if (parameters is null) return;
         var columns = EntityJson.Names(parameters["columns"]);
         if (columns.Count is 0 or > 50) errors.Required("/columns", "columns lists the field of each column of the sheet, in order.");
         RecordFields.CheckNames(columns.Where(c => c != RecordImportLookups.Unread), "/columns", errors);
@@ -48,20 +46,9 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
                     errors.ExpectExpression(node, Roots, "/values/" + field, "An expression over row is expected.", int.MaxValue);
             }
         }
-        if (parameters["existing"] is { } existing && Str(existing) is not ("update" or "fill" or "keep"))
-            errors.WrongType("/existing", "existing is \"update\", \"fill\" or \"keep\".");
-        errors.Expect(parameters["keyOptional"], IsYesNo, "/keyOptional", "keyOptional is true or false.");
         if (parameters["header"] is { } header
             && (header is not JsonArray { Count: >= 1 and <= 20 } words || words.Any(w => string.IsNullOrWhiteSpace(Str(w)))))
             errors.WrongType("/header", "header lists the words a heading row starts with.");
-        void Range(string name, int from,
-            int to) { if (parameters[name] is { } n
-            && !(WholeNumber(n) is { } number && number >= from && number <= to)) errors.OutOfRange("/" + name,
-            $"{name} is a whole number from {from} to {to}."); }
-        Range("skipRows", 0, 10);
-        Range("maxRows", 1, AbsoluteMaxRows);
-        Range("maxFileMb", 1, 50);
-        return errors;
     }
 
     private static int Number(JsonObject p, string name, int fallback) => WholeNumber(p[name]) ?? fallback;

@@ -21,7 +21,6 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         }
     // found, the row a find gave for the matched row (RecordRowFind)
     public static readonly IReadOnlyCollection<string> Roots = RecordRowFind.Roots;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.update-where");
 
     /// <summary>The parameter that removes the matched rows in place of changing them.</summary>
     public const string Delete = "delete";
@@ -33,7 +32,6 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
     {
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record.update-where");
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where says which rows change (never every row). " + RecordFilter.WhereShape);
         if (parameters[Delete] is { } delete && !Deletes(parameters))

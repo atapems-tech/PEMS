@@ -18,18 +18,13 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
     public const string ProviderKey = "record-checks";
     public const int MaxParts = 30;
     public static readonly IReadOnlyCollection<string> Roots = ["record", "facts", "user", "case"];
-    private static readonly CatalogInputs Parameters = CatalogInputs.Of("source:record-checks"), FactInputs = CatalogInputs.Of("record-checks.fact"),
-        CaseInputs = CatalogInputs.Of("record-checks.case"),
-        CheckInputs = CatalogInputs.Of("record-checks.check"), SummaryInputs = CatalogInputs.Of("record-checks.summary");
     private static readonly Regex Name = new("^[a-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled), Worked = new(@"\{=([^{}]{1,400})\}", RegexOptions.Compiled);
 
     private static readonly AsyncLocal<int> Depth = new();   // a fact may read a source that reads checks again; a list that reads itself ends here
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters is null) return [new("/checks", "required", "Def_Err_Required", "checks is required.")];
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Parameters, "", "an input here");
+        if (parameters is null) { errors.Required("/checks", "checks is required."); return; }
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         if (parameters["list"] is { } listed) { if (!Slug.IsValid(Str(listed))) errors.WrongType("/list", "list is the key of a record-checks data source."); }
         else
@@ -38,12 +33,10 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             if (parameters["checks"] is null) errors.Required("/checks", "checks is a list of checks, or list names the source that has them.");
         }
         if (parameters["when"] is { } asked) CheckExpression(asked, "/when", errors);
-        CheckFacts(ItemsOf(parameters, "facts", FactInputs, errors), errors);
-        CheckCases(ItemsOf(parameters, "cases", CaseInputs, errors), errors);
-        CheckChecks(ItemsOf(parameters, "checks", CheckInputs, errors), errors);
+        CheckFacts(ItemsOf(parameters, "facts", errors), errors);
+        CheckCases(ItemsOf(parameters, "cases", errors), errors);
+        CheckChecks(ItemsOf(parameters, "checks", errors), errors);
         errors.Expect(parameters["summary"], s => s is JsonObject, "/summary", "summary is { line, join, lines }.");
-        errors.ExpectOnly(parameters["summary"] as JsonObject, SummaryInputs, "/summary", "an input here");
-        return errors;
     }
 
     private static void CheckExpression(JsonNode? node, string at, List<DefinitionFieldError> errors)
@@ -56,7 +49,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             CheckExpression(JsonValue.Create(part.Groups[1].Value), at, errors);
     }
 
-    private static List<(JsonObject Item, string At)> ItemsOf(JsonObject parameters, string key, CatalogInputs inputs, List<DefinitionFieldError> errors)
+    private static List<(JsonObject Item, string At)> ItemsOf(JsonObject parameters, string key, List<DefinitionFieldError> errors)
     {
         var items = new List<(JsonObject, string)>();
         if (parameters[key] is not { } node) return items;
@@ -65,11 +58,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             errors.WrongType("/" + key, $"{key} is a list of 1 to {MaxParts} objects.");
             return items;
         }
-        for (var i = 0; i < list.Count; i++)
-        {
-            items.Add(((JsonObject)list[i]!, $"/{key}/{i}"));
-            errors.ExpectOnly((JsonObject)list[i]!, inputs, $"/{key}/{i}", "an input here");
-        }
+        for (var i = 0; i < list.Count; i++) items.Add(((JsonObject)list[i]!, $"/{key}/{i}"));
         return items;
     }
 
@@ -80,7 +69,6 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         {
             if (Str(fact["as"]) is not { } name || !Name.IsMatch(name) || !names.Add(name))
                 errors.WrongType(at + "/as", "as is the name of the fact, each once.");
-            errors.Expect(fact["count"], IsYesNo, at + "/count", "count is true or false.");
             if (fact["source"] is not null)
             {
                 RowsReadStep.CheckSource(fact, RowsReadStep.MaxRows, errors);

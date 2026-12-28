@@ -49,9 +49,9 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : Defi
         => (invocation.Values.GetValueOrDefault("transition") is { Length: > 0 } transition ? transition
             : invocation.Values.GetValueOrDefault("actionType"))?.Trim();
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = EntityJson.CheckDeny(parameters?["deny"]).ToList();
+        errors.AddRange(EntityJson.CheckDeny(parameters?["deny"]));
         RecordFields.CheckKey(parameters, errors);
         FlowStep.CheckFlow(parameters, errors);
         foreach (var name in new[] { "idle", "unavailable" })
@@ -64,7 +64,6 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : Defi
             errors.WrongType("/version", "version is the name of the posted row version.");
         if (parameters?["stale"] is { } stale) DataSourceDefinitionKind.CheckLabel(stale, "/stale", errors);
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
-        return errors;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

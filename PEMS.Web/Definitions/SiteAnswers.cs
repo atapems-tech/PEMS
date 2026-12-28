@@ -11,18 +11,15 @@ public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSo
 {
     public const string ProviderKey = "rows-json";
     public const int DefaultRows = 50, MaxRows = 500;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-json");
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled),
         Slot = new(@"\{([A-Za-z][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
 
     /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var p = parameters ?? [];
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(p, Properties, "", "a parameter of rows-json");
         if (!IsSlug(p["source"])) errors.Required("/source", "source is the key of a grid data source.");
         if (p["args"] is { } args && (args is not JsonObject map
             || map.Any(a => Str(a.Value) is not { } text || !text.StartsWith("param:", StringComparison.Ordinal)
@@ -30,11 +27,9 @@ public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSo
             errors.WrongType("/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
         errors.Expect(p["maxRows"], n => WholeNumber(n) is >= 1 and <= MaxRows, "/maxRows",
             $"maxRows is a whole number from 1 to {MaxRows}.");
-        errors.Expect(p["first"], IsYesNo, "/first", "first is true or false.");
         if (p["texts"] is { } texts && (texts is not JsonObject named
             || named.Any(t => !Name.IsMatch(t.Key) || Str(t.Value) is not { Length: > 0 and <= 300 })))
             errors.WrongType("/texts", "texts maps a new column to a text with {column} in it.");
-        return errors;
     }
 
     /// <summary>The rows with the columns of <paramref name="texts"/> added; a value in a text is escaped for an address. Pure.</summary>
@@ -78,16 +73,13 @@ public interface ILinkTarget
 public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "link-to";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:link-to");
 
     /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var p = parameters ?? [];
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(p, Properties, "", "a parameter of link-to");
         if (Str(p["target"]) is not { } target) errors.Required("/target", "target names what to lead to.");
         else if (targets.All(t => t.Key != target))
             errors.Add(new("/target", "unknown-target", "Def_Err_Required",
@@ -95,7 +87,6 @@ public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : Definitio
         if (Str(p["id"]) is not { } id || !id.StartsWith("param:", StringComparison.Ordinal) || id.Length == 6)
             errors.Required("/id", "id is param:name, the request value that holds the id.");
         if (p["else"] is { } other && Local(Str(other)) is null) errors.WrongType("/else", "else is a path of this site.");
-        return errors;
     }
 
     /// <summary>The path when it stays on this site (no open redirect), else null. Pure.</summary>

@@ -14,7 +14,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
     public const string HandlerKey = "rows.read";
     public const int DefaultRows = 200, MaxRows = 5000;
     public static readonly IReadOnlyCollection<string> Roots = ["row", "values"];
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:rows.read"), TextProperties = CatalogInputs.Of("action:rows.read.text");
+    private static readonly CatalogInputs TextProperties = CatalogInputs.Of("action:rows.read.text");
     private static readonly Regex Name = new("^[a-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled),
         Slot = new(@"\{([A-Za-z][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
 
@@ -25,12 +25,10 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("/source", "source is the key of a grid data source."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of rows.read");
         CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
         if (RowsInBatches.Asked(parameters) && (parameters["texts"] as JsonObject ?? []).Any(t => t.Value?["limit"] is not null))
             errors.Add(new("/texts", "overlap", "Def_Err_Type", "With all a text is made of every row; leave its limit out."));
-        errors.Expect(parameters["optional"], IsYesNo, "/optional", "optional is true or false.");
         var names = new HashSet<string>(StringComparer.Ordinal) { "count" };
         foreach (var section in new[] { "first", "counts", "texts" })
         {

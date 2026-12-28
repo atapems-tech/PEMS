@@ -23,11 +23,10 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     /// delete).</summary>
     protected virtual bool FindsRow => Changes;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         if (NeedsMap && (parameters["map"] is not JsonObject map || map.Count == 0)) errors.Required("/map", "map is required: form field to record field.");
         if (parameters["map"] is JsonObject m) RecordFields.CheckNames(m.Select(x => Str(x.Value) ?? ""), "/map", errors);
         RecordFields.CheckNames(EntityJson.Names(parameters["required"]), "/required", errors);
@@ -61,7 +60,6 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         RecordTakes.Check(parameters, errors);   // "takes", a posted value only a holder of a permission may send
         RecordResolve.Check(parameters, errors);   // "resolve", a typed text to the id of the entity row it names
         RecordAuditNote.Check(parameters, errors);   // "note", the audit row of a deactivation
-        return errors;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -174,14 +172,11 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
     protected override string? PermissionOf(RecordType t) => t.CreatePermission;
     protected override bool StoresFiles => true;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters?["redirect"] is { } r && (Str(r) is not { } s || !s.StartsWith('/') || s.StartsWith("//")))
-            errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site."));
+        base.Check(parameters, errors);
         RecordSeeds.Check(parameters, errors);   // seed, seedPairs
         RecordLines.Check(parameters, errors);   // lines (child rows typed as lines of text)
-        return errors;
     }
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
@@ -214,10 +209,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
                 : Create()) is { } refused) return refused;
         var returned = RecordPosting.Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
         if (await RecordChanges.AgainstAsync(db, type, p, row, invocation, ct) is { } compared) returned[RecordChanges.Parameter] = compared;
-        var redirect = Str(p["redirect"]);
-        if (redirect is not null)
-            foreach (var (name, value) in returned) redirect = redirect.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
-        return ActionOutcome.Done(null, redirect, returned);
+        return ActionOutcome.Done(null, null, returned);
     }
 }
 
@@ -231,12 +223,12 @@ public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) 
     public const int MostRows = 5000;
     protected override string? PermissionOf(RecordType t) => t.CreatePermission;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters is null) return errors;
+        base.Check(parameters, errors);
+        if (parameters is null) return;
         if (parameters["source"] is not JsonObject source)
-            { errors.Required("/source", "source is { recordType, where, match, order }: the template rows."); return errors; }
+            { errors.Required("/source", "source is { recordType, where, match, order }: the template rows."); return; }
         if (!RecordSql.IsTypeKey(Str(source["recordType"])))
             errors.Required("/source/recordType",
                 "source.recordType is the key of the template record type or the address of a template model (module.model).");
@@ -254,13 +246,9 @@ public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) 
         }
         if (source["order"] is { } o && !RecordSql.IsName(Str(o))) errors.InvalidName("/source/order", "order is a field of the source.");
         RecordAccess.CheckPermission(source[RecordAccess.Permission], "/source/permission", errors);   // the source rows are read under this permission
-        errors.ExpectOnly(source, CatalogInputs.Of("action:record.createFrom.source"), "/source", "a property of source");
         if (parameters["map"] is JsonObject map) RecordFields.CheckNames(map.Select(x => x.Key), "/map", errors);
         if (parameters["parent"] is { } parent && !RecordSql.IsName(Str(parent)))
             errors.InvalidName("/parent", "parent is the child's lookup field to the parent record.");
-        if (parameters["limit"] is { } l && WholeNumber(l) is not (>= 1 and <= MostRows))
-            errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MostRows}."));
-        return errors;
     }
 
     /// <summary>The most rows the step copies: <c>limit</c>, else <see cref="MaxRows"/>.</summary>

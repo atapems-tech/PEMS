@@ -169,7 +169,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         foreach (var unknown in root.Select(p => p.Key)
             .Where(n => n is not ("kind" or "key" or "appKey" or "version" or "title" or "payload" or "description" or "$schema")))
             Bad("/" + unknown, $"\"{unknown}\" is not a property of the envelope.");
-        var version = root["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) && n > 0 ? n : 1;
+        var version = WholeNumber(root["version"]) is { } n and > 0 ? n : 1;
         CheckTexts(root, "", Bad);
         var description = root["description"]?.ToJsonString();
 

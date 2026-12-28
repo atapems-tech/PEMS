@@ -164,7 +164,8 @@ public sealed class OperationGridProvider(OperationReader reader) : DefinitionHa
 {
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => reader.Validate(parameters);
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+        => errors.AddRange(reader.Validate(parameters));
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -201,7 +202,8 @@ public sealed class OperationOptionsProvider(OperationReader reader) : Definitio
 {
     public Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => reader.Validate(parameters);
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+        => errors.AddRange(reader.Validate(parameters));
 
     public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
     {

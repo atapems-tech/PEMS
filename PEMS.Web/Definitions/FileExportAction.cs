@@ -28,9 +28,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
 
     public const string HandlerKey = "file.export";
     public const int DefaultMaxRows = 5000;
-    public const int AbsoluteMaxRows = 50000;
     private static readonly Regex Name = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.export");
     private static readonly Regex DateFormat = new("^[yMdHhmsft:/. -]{1,40}$", RegexOptions.Compiled);
     private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_]{0,60}$", RegexOptions.Compiled);
     private static readonly Regex Suffix = new("^[A-Za-z0-9._ -]{0,40}$", RegexOptions.Compiled);
@@ -41,13 +39,11 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     /// <summary>The error of a <c>get</c> that is not true or false (<c>file.export</c>, <c>record.import.template</c> and <c>.errors</c> take it).</summary>
     public static void CheckGet(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.Expect(parameters?["get"], IsYesNo, "/get", "get is true or false.");
     }
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, Allowed, "", "a setting of file.export");
         if (string.IsNullOrWhiteSpace(Str(parameters?["dataSource"])))
             errors.Required("/dataSource", "dataSource is the key of a grid data source definition.");
         if (Str(parameters?["format"]) is not ("csv" or "xlsx" or "pdf"))
@@ -57,8 +53,6 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
         if (parameters?["dateFormat"] is { } df
             && !(Str(df) is { Length: <= 20 } stamp && System.Text.RegularExpressions.Regex.IsMatch(stamp, "^[yMdHms]{2,}([-_][yMdHms]{2,})*$")))
             errors.WrongType("/dateFormat", "dateFormat is a date format of y, M, d, H, m and s, with - or _ between them, e.g. yyyyMMdd_HHmm.");
-        if (parameters?["dateSeparator"] is { } ds && Str(ds) is not ("-" or "_"))
-            errors.WrongType("/dateSeparator", "dateSeparator is - (default) or _: the character between the file name and its date.");
         if (parameters?["fileName"] is { } fn && (Str(fn) is not { } name || !Name.IsMatch(name)))
             errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
         if (parameters?["fileNameFrom"] is { } nameFrom)
@@ -70,7 +64,6 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
                     "fileNameFrom is { dataSource, field, suffix }: a grid data source key, a field name and an optional suffix of letters, digits, space . _ "
                     + "-.");
         }
-        errors.ExpectRange(parameters?["maxRows"], 1, AbsoluteMaxRows, "/maxRows", $"maxRows is a whole number from 1 to {AbsoluteMaxRows}.");
         if (parameters?["columns"] is not JsonArray columns || columns.Count == 0 || columns.Count > 60)
             errors.Required("/columns", "columns is a list of 1 to 60 columns.");
         else

@@ -23,37 +23,28 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
 
     public const string HandlerKey = "answer.ask";
     public const int DefaultMaxQuestion = 1000, MaxPrompt = 8000, MaxContext = 12000;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:answer.ask");
-    private static readonly CatalogInputs ContextProperties = CatalogInputs.Of("action:answer.ask.context");
-    private static readonly CatalogInputs AnswerProperties = CatalogInputs.Of("action:answer.ask.answer");
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)\}", RegexOptions.Compiled);
     private static readonly Regex Tags = new("<[^>]+>", RegexOptions.Compiled);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("", "answer.ask needs part, question, context and prompt."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of answer.ask");
         if (Str(parameters["part"]) is not { Length: > 0 and <= 60 })
             errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
         if (Str(parameters["question"]) is not { Length: > 0 and <= 64 })
             errors.Required("/question", "question is the name of the posted value with the question.");
-        if (parameters["maxQuestion"] is { } mq && WholeNumber(mq) is not (>= 1 and <= 4000))
-            errors.Add(new("/maxQuestion", "out-of-range", "Def_Err_Range", "maxQuestion is a whole number from 1 to 4000."));
         if (Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt } prompt || !prompt.Contains("{context}", StringComparison.Ordinal)
             || !prompt.Contains("{question}", StringComparison.Ordinal))
             errors.Required("/prompt", $"prompt is the wording of the question to the AI engine (at most {MaxPrompt} characters), with {{context}} and "
                 + $"{{question}} (and {{language}}).");
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1))
             errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
-        if (parameters["maxTokens"] is { } mt && WholeNumber(mt) is not (>= 16 and <= 4000))
-            errors.Add(new("/maxTokens", "out-of-range", "Def_Err_Range", "maxTokens is a whole number from 16 to 4000."));
         foreach (var name in new[] { "empty", "noAnswer", "failure" })
             if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
         if (parameters["context"] is not JsonObject context)
             errors.Required("/context", "context is { recordType, match, where, text, missing, none }: the record whose text the answer is limited to.");
         else
         {
-            errors.ExpectOnly(context, ContextProperties, "/context", "a property of context");
             if (!RecordSql.IsTypeKey(Str(context["recordType"])))
                 errors.Required("/context/recordType", "context.recordType is the key of a record type or the address of a model.");
             if (context["match"] is not JsonObject { Count: 1 } match || !RecordSql.IsName(match.First().Key)
@@ -70,7 +61,6 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
             errors.Required("/answer", "answer is { title, label, note, backLabel, back, backNone }: how the answer is shown.");
         else
         {
-            errors.ExpectOnly(answer, AnswerProperties, "/answer", "a property of answer");
             foreach (var name in new[] { "title", "label", "backLabel" })
                 if (answer[name] is null) errors.Required("/answer/" + name, name + " is a text in fa and en.");
                 else DataSourceDefinitionKind.CheckLabel(answer[name], "/answer/" + name, errors);

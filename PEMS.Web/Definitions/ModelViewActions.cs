@@ -26,12 +26,10 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : Definition
         return false;
     }
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
-            return [new("/recordType", "required", "Def_Err_Required",
-                "parameters.recordType is the address of a model (module.model) whose workflow the board moves.")];
-        return [];
+            errors.Required("/recordType", "parameters.recordType is the address of a model (module.model) whose workflow the board moves.");
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -53,9 +51,9 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
     private static readonly string[] Modes = ["day", "span", "lane"];
     private static TranslatableText MoveRefused => EngineText("model.moveRefused");
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
+        base.Check(parameters, errors);
         var mode = Str(parameters?["mode"]);
         if (mode is null || !Modes.Contains(mode)) errors.Required("/mode", "mode is day (a calendar day), span (a timeline span) or lane (a column or lane).");
         foreach (var (name, needed) in new[] { ("start", mode is "day" or "span"), ("end", false), ("lane", mode == "lane") })
@@ -68,8 +66,6 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
             else for (var i = 0; i < rules.Count; i++)   // a condition that names a root a rule does not have would never hold
                 errors.CheckExpression(rules[i].When, RecordRules.Roots, $"/guards/{i}/when");
         }
-        errors.ExpectOnly(parameters, Known, "", "an input of a move");
-        return errors;
     }
 
     private static ViewMove Moved(string? mode, IReadOnlyDictionary<string, object?>? row, string startField, string endField,

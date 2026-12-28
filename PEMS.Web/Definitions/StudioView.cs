@@ -96,7 +96,7 @@ public sealed partial class StudioView
 }
 
 /// <summary>What the providers of the graphical editor share: the definition of the filter <c>ref</c>, and one answer of rows.</summary>
-public abstract class StudioProvider(IServiceScopeFactory scopes, string key) : DefinitionHandler(key, CatalogInputs.Of("source:" + key)), IGridDataProvider
+public abstract class StudioProvider(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {

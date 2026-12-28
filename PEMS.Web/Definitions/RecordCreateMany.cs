@@ -20,10 +20,10 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
 
     private static IEnumerable<JsonObject> Sources(JsonObject p) => (p["sources"] as JsonArray ?? []).OfType<JsonObject>();
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters is null) return errors;
+        base.Check(parameters, errors);
+        if (parameters is null) return;
         if (parameters["limit"] is { } limit && WholeNumber(limit) is not >= 1)
             errors.Add(new("/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more."));
         if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources)
@@ -32,7 +32,6 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
             for (var i = 0; i < sources.Count; i++)
                 if (sources[i] is JsonObject source) errors.AddRange(RecordCreateManySources.Check(source, $"/sources/{i}"));
                 else errors.WrongType($"/sources/{i}", "A source is an object { recordType, where, sort, limit, map } or { lines, map }.");
-        return errors;
     }
 
     /// <summary>The mapped fields must be fields of the model the user may write, and every source readable.</summary>
