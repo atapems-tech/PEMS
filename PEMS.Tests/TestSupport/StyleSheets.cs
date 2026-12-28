@@ -11,14 +11,16 @@ public static class StyleSheets
     private static readonly Regex Link = new(@"href=""~/(?<place>css|_content/PEMS\.UI)/(?<name>[\w.-]+)\.css""");
     private static readonly Regex Colour = new(@"(?<name>--[\w-]+):\s*(?<value>[^;]+);");
 
-    /// <summary>The layout of every page of the program.</summary>
-    public static string Layout => LayoutText("_Layout");
+    /// <summary>The frame of a page in its own window: the document with the parts the shell puts into it.</summary>
+    public static string Layout => Regex.Replace(LayoutText("_Layout"), @"@await RenderSectionAsync\(""(?<name>\w+)"", required: false\)",
+        m => Regex.Match(LayoutText("_Shell"), $@"^@section {m.Groups["name"].Value} \{{\n(?<body>.*?)^\}}", RegexOptions.Multiline | RegexOptions.Singleline)
+            is { Success: true } part ? part.Groups["body"].Value : m.Value);
 
     /// <summary>Every sheet of the program's pages, in the order its layout loads them.</summary>
-    public static string Main => Loaded("_Layout");
+    public static string Main => Loaded(Layout);
 
     /// <summary>Every sheet of the sign-in frame.</summary>
-    public static string SignIn => Loaded("_AuthLayout");
+    public static string SignIn => Loaded(LayoutText("_AuthLayout"));
 
     /// <summary>Sheets of the component library as one text.</summary>
     public static string Text(params string[] sheets) => string.Join('\n', sheets.Select(s => Read(Path.Combine(Root, "PEMS.UI", "wwwroot", s))));
@@ -40,9 +42,9 @@ public static class StyleSheets
         return Regex.Replace(css, @"var\((?<name>--[\w-]+)\)", m => colours.GetValueOrDefault(m.Groups["name"].Value, m.Value));
     }
 
-    private static string LayoutText(string layout) => File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", layout + ".cshtml"));
+    private static string LayoutText(string layout) => File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", layout + ".cshtml")).Replace("\r\n", "\n");
 
-    private static string Loaded(string layout) => string.Join('\n', Link.Matches(LayoutText(layout)).Select(m => m.Groups["place"].Value == "css"
+    private static string Loaded(string layout) => string.Join('\n', Link.Matches(layout).Select(m => m.Groups["place"].Value == "css"
         ? Read(Path.Combine(Root, "PEMS.Web", "wwwroot", "css", m.Groups["name"].Value + ".css"))
         : Text(m.Groups["name"].Value + ".css")));
 

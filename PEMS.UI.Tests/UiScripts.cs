@@ -18,8 +18,8 @@ internal static class UiScripts
     /// <summary>The scripts of a component as one text.</summary>
     public static string Read(string component) => string.Join('\n', Files(component).Select(File.ReadAllText));
 
-    /// <summary>The main frame of the pages.</summary>
-    public static string Layout() => File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+    /// <summary>The document of every page; with "_Shell" the header, the menu and what they need.</summary>
+    public static string Layout(string name = "_Layout") => File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", name + ".cshtml")).Replace("\r\n", "\n");
 
     /// <summary>Sheets as one text without comments; without a name every sheet of the library.</summary>
     public static string Sheets(string name = "*") => string.Join('\n', Directory.GetFiles(Folder, name + ".css").Order(StringComparer.Ordinal)

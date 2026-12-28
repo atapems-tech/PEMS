@@ -1,4 +1,0 @@
-/* Scoped to the markup of _Layout.cshtml: the links it writes itself. */
-a {
-  color: var(--pems-link-layout);
-}

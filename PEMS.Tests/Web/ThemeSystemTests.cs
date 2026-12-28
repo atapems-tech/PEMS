@@ -98,7 +98,7 @@ public class ThemeSystemTests
     [Fact]
     public void Layout_ThemeDropdown_OffersExactlyThreeOptions()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
         Assert.Contains("\"light\"", layout);
         Assert.Contains("\"dark\"", layout);
         Assert.Contains("\"turquoise\"", layout);

@@ -5,10 +5,8 @@ namespace PEMS.UI.Tests;
 /// <summary>A page shown in a dialog is written without the header, the menu and what they load; its own scripts, messages and token stay.</summary>
 public sealed class FramedPageTests
 {
-    private static readonly string Layout = UiScripts.Layout().Replace("\r\n", "\n");
-
-    /// <summary>The parts of the layout a framed page does not get: the blocks of <c>@if (!framed)</c> up to the brace that closes them, and the "else" of the other one.</summary>
-    private static readonly string Left = string.Concat(Regex.Matches(Layout, @"^( *)(?:@if \(!framed\)|else)\n\1\{\n(.*?)^\1\}\n", RegexOptions.Multiline | RegexOptions.Singleline).Select(m => m.Groups[2].Value));
+    private static readonly string Layout = UiScripts.Layout();
+    private static readonly string Shell = UiScripts.Layout("_Shell");
 
     [Theory]
     [InlineData("<header class=\"pems-topbar\">")]
@@ -18,7 +16,20 @@ public sealed class FramedPageTests
     [InlineData("pems-sidebar-search.js")]
     [InlineData("pems-command-palette.js")]
     [InlineData("notifications-hub.js")]
-    public void The_shell_is_left_out(string part) => Assert.Contains(part, Left);
+    public void The_shell_is_left_out(string part)
+    {
+        Assert.Contains(part, Shell);
+        Assert.DoesNotContain(part, Layout);
+    }
+
+    [Fact]
+    public void The_document_has_a_place_for_every_part_of_the_shell()
+    {
+        Assert.Contains("Layout = \"_Layout\";", Shell);
+        var parts = Regex.Matches(Shell, @"^@section (\w+)", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
+        Assert.Contains("Menu", parts);
+        Assert.All(parts, part => Assert.Contains($"@await RenderSectionAsync(\"{part}\", required: false)", Layout));
+    }
 
     [Theory]
     [InlineData("RenderBody()")]
@@ -26,23 +37,22 @@ public sealed class FramedPageTests
     [InlineData("pems-form.js")]
     [InlineData("pems-sidebar.js")]   // it also folds the side navigation inside a page
     [InlineData("shared-layout-1.js")]
-    public void What_the_page_needs_stays(string part)
-    {
-        Assert.Contains(part, Layout);
-        Assert.DoesNotContain(part, Left);
-    }
+    public void What_the_page_needs_stays(string part) => Assert.Contains(part, Layout);
 
     [Fact]
     public void The_browser_says_that_the_page_is_framed_and_a_cache_keeps_both_apart()
     {
-        Assert.Contains("Context.Request.Headers[\"Sec-Fetch-Dest\"], \"iframe\"", Layout);
-        Assert.Contains("Headers.Append(\"Vary\", \"Sec-Fetch-Dest\")", Layout);
+        var start = File.ReadAllText(Path.Combine(UiScripts.Root, "PEMS.Web", "Views", "_ViewStart.cshtml"));
+        Assert.Contains("Context.Request.Headers[\"Sec-Fetch-Dest\"], \"iframe\"", start);
+        Assert.Contains("Headers.Append(\"Vary\", \"Sec-Fetch-Dest\")", start);
+        Assert.Contains("Layout = framed ? \"_Layout\" : \"_Shell\";", start);
         Assert.Contains("@if (framed)\n        {\n            <div class=\"d-none\">@Html.AntiForgeryToken()</div>", Layout);
     }
 
     [Fact]
     public void A_framed_page_is_marked_and_the_sheet_leaves_only_its_content()
     {
+        Assert.Contains("var framed = !IsSectionDefined(\"Menu\");", Layout);
         Assert.Contains("data-framed=\"@(framed ? \"\" : null)\"", Layout);
         var shell = UiScripts.Sheets("pems-shell");
         Assert.Contains("[data-framed] :is(.pems-topbar, .pems-sidebar) { display: none !important; }", shell);
