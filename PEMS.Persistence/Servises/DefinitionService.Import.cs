@@ -42,7 +42,7 @@ public sealed partial class DefinitionService
         for (var i = 0; i < items.Count; i++)
         {
             var row = rows.GetValueOrDefault((items[i].AppKey, items[i].Kind, items[i].Key));
-            if (await IsHereAsync(row, items[i], shipped, ct)) continue;
+            if (IsHere(row, items[i], shipped)) continue;
             if (row != null && OpenDraft(row) != null)
                 errors.Add(Err($"/items/{i}/key", "draft-exists", "Def_Err_DraftExists",
                     "This definition has an open draft; publish or discard it first.", "این تعریف پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
@@ -104,19 +104,13 @@ public sealed partial class DefinitionService
     /// True when an import of <paramref name="item"/> would bring nothing: the open draft or what is served already is as the item, or (for the
     /// product's own package) the item is the shipped version the customer changed.
     /// </summary>
-    private async Task<bool> IsHereAsync(Definition? row, DefinitionPackageItem item, bool shipped, CancellationToken ct)
+    private static bool IsHere(Definition? row, DefinitionPackageItem item, bool shipped)
     {
         var hash = Hash(item.PayloadJson);
         bool Is(DefinitionVersion? v) => v?.ContentHash == hash
             && (v.TitleJson is null || SameTexts(v.TitleJson, v.DescriptionJson, item.TitleJson, item.DescriptionJson));
         if (row != null && OpenDraft(row) is { } draft) return Is(draft) || Is(ProductOf(row, draft));
         if (row != null && shipped && row.IsCustomized && Is(ShippedOf(row))) return true;
-        if (await HolderAsync(item.AppKey, item.Kind, item.Key, ct) is { } held)
-        {
-            var now = (await ExportHeldAsync(held, null, ct)).Value?.Items[0];
-            if (now?.ContentHash == hash && SameTexts(now.TitleJson, now.DescriptionJson, item.TitleJson, item.DescriptionJson)) return true;
-            if (!held.SameRow) return false;   // what is served is in the container, not in the row
-        }
         return row?.PublishedVersion?.ContentHash == hash && SameTexts(row.TitleJson, row.DescriptionJson, item.TitleJson, item.DescriptionJson);
     }
 

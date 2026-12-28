@@ -48,20 +48,6 @@ public sealed partial class DefinitionService
     }
 
     /// <inheritdoc />
-    public async Task<DefinitionOutcome<DefinitionPackage>> ExportHeldAsync(HeldDefinition held, int? version, CancellationToken ct = default)
-    {
-        if (await HolderRowAsync(held, tracking: false, ct) is not { } def) return DefinitionOutcome<DefinitionPackage>.NotFound();
-        var v = version is { } n ? def.Versions.FirstOrDefault(x => x.VersionNumber == n) : def.PublishedVersion;
-        if (v == null || Located(held, v) is not { } own)
-            return DefinitionOutcome<DefinitionPackage>.Fail(version != null ? DefinitionFailure.NotFound : DefinitionFailure.Conflict,
-                version != null ? "not-found" : "not-published");
-        var document = Canonical(own.PayloadJson);
-        var (title, description) = own.TextsIn(def.TitleJson, def.DescriptionJson);
-        var item = new DefinitionPackageItem(own.Kind, own.Key, own.AppKey ?? def.AppKey, title!, description, document, Hash(document), v.VersionNumber);
-        return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, _clock.GetUtcNow().UtcDateTime, new[] { item }));
-    }
-
-    /// <inheritdoc />
     public async Task<DetailOutcome> RollbackHeldAsync(HeldDefinition held, int? toVersion, long expectedEnvelopeRevision, string actor,
         CancellationToken ct = default)
     {

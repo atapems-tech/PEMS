@@ -7,35 +7,19 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-767: a definition a container holds is edited, checked, published, discarded, rolled back, reset, listed, compared and exported by its own old kind and key, as before the containers: the
-/// rest of the container stays as it is, and the container never gets a flat document. With and without the archived old rows of an upgraded database.
+/// SCRUM-767: a part a container holds is edited, checked, published, discarded, rolled back, reset, listed, compared and exported by its own kind and key: the rest of the container stays as it is.
 /// </summary>
 public sealed class HeldMemberEditingTests
 {
     private const string User = HeldMemberWorld.User;
 
-    /// <summary>Container kind and key, the old kind and key inside it, and the pointer of a text of the old document.</summary>
-    public static TheoryData<string, string, string, string, string, bool> Members()
-    {
-        var data = new TheoryData<string, string, string, string, string, bool>();
-        foreach (var upgraded in new[] { false, true })
-        {
-            data.Add("screen", "desk.board", "form", "board.new", "/fields/0/label", upgraded);
-            data.Add("model", "desk.item", "form", "item.new", "/fields/0/label", upgraded);
-            data.Add("model", "desk.item", "record-type", "desk-item", "/fields/0/title", upgraded);   // the head, under another key
-            data.Add("module", "desk", "form", "desk.new", "/fields/0/label", upgraded);
-            data.Add("flow", "desk.item", "workflow", "desk-item-flow", "/stages/0/label", upgraded);
-        }
-        return data;
-    }
-
     private static string Short(JsonNode? node) => node is null ? "null" : node.ToJsonString();
 
-    /// <summary>The container with the text at the pointer of one old definition set; everything else as it is.</summary>
-    private static JsonObject With(JsonObject container, string kind, string key, string oldKind, string oldKey, string pointer, string en, string fa)
+    /// <summary>The container with the text at the pointer of one part set; everything else as it is.</summary>
+    private static JsonObject With(JsonObject container, string kind, string key, string partKind, string partKey, string pointer, string en, string fa)
     {
         var changed = (JsonObject)container.DeepClone();
-        Assert.Null(DefinitionSections.Edit(kind, key, changed, oldKind, oldKey, d =>
+        Assert.Null(DefinitionSections.Edit(kind, key, changed, partKind, partKey, d =>
         {
             var text = (JsonObject)JsonPointer.Resolve(d, pointer)!;
             (text["en"], text["fa"]) = (en, fa);
@@ -47,11 +31,15 @@ public sealed class HeldMemberEditingTests
     private static void Same(JsonNode? expected, JsonNode? actual) => Assert.True(JsonNode.DeepEquals(expected, actual), $"expected {Short(expected)}{Environment.NewLine}but got {Short(actual)}");
 
     [Theory]
-    [MemberData(nameof(Members))]
-    public async Task A_member_is_edited_checked_published_and_taken_back_by_its_old_key(string kind, string key, string oldKind, string oldKey, string pointer, bool upgraded)
+    [InlineData("screen", "desk.board", "form", "board.new", "/fields/0/label")]
+    [InlineData("model", "desk.item", "form", "item.new", "/fields/0/label")]
+    [InlineData("model", "desk.item", "model", "desk.item", "/fields/0/title")]   // the head, under the key of its row
+    [InlineData("module", "desk", "form", "desk.new", "/fields/0/label")]
+    [InlineData("flow", "desk.item", "workflow", "desk.item", "/statuses/0/label")]
+    public async Task A_part_is_edited_checked_published_and_taken_back_by_its_own_key(string kind, string key, string partKind, string partKey, string pointer)
     {
-        var world = await HeldMemberWorld.ShippedAsync(upgraded);
-        var reference = $"core:{oldKind}:{oldKey}";
+        var world = await HeldMemberWorld.ShippedAsync();
+        var reference = $"core:{partKind}:{partKey}";
         var r = world.New();
         var shipped = await r.PublishedAsync(kind, key);
 
@@ -67,52 +55,50 @@ public sealed class HeldMemberEditingTests
 
         // a value set by its pointer
         Assert.True((await r.Designer.SetTextAsync(reference, pointer, "First", "یکم", User)).Success);
-        Same(With(shipped, kind, key, oldKind, oldKey, pointer, "First", "یکم"), await r.DraftAsync(kind, key));
+        Same(With(shipped, kind, key, partKind, partKey, pointer, "First", "یکم"), await r.DraftAsync(kind, key));
 
-        // the document as JSON: shown under its old reference, and put back at its place
+        // the document as JSON: shown under its own reference, and put back at its place
         var row = Assert.Single(await r.Workbench.DraftAsync(reference));
-        Assert.Equal((reference, oldKind, oldKey, true), (row.Ref, row.Kind, row.Key, row.IsDraft));
+        Assert.Equal((reference, partKind, partKey, true), (row.Ref, row.Kind, row.Key, row.IsDraft));
         Assert.Contains("یکم", row.Payload);
-        var saved = await r.Workbench.SaveDraftAsync(oldKind, oldKey, "core", row.Payload.Replace("First", "Second", StringComparison.Ordinal).Replace("یکم", "دوم", StringComparison.Ordinal), "as JSON", User);
+        var saved = await r.Workbench.SaveDraftAsync(partKind, partKey, "core", row.Payload.Replace("First", "Second", StringComparison.Ordinal).Replace("یکم", "دوم", StringComparison.Ordinal), "as JSON", User);
         Assert.True(saved.Success, saved.Error);
-        var second = With(shipped, kind, key, oldKind, oldKey, pointer, "Second", "دوم");
+        var second = With(shipped, kind, key, partKind, partKey, pointer, "Second", "دوم");
         Same(second, await r.DraftAsync(kind, key));
-        Assert.False((await r.Workbench.SaveDraftAsync(oldKind, oldKey, "core", "[]", null, User)).Success);
-        Assert.False((await r.Workbench.SaveDraftAsync(oldKind, oldKey, "core", "{", null, User)).Success);
+        Assert.False((await r.Workbench.SaveDraftAsync(partKind, partKey, "core", "[]", null, User)).Success);
+        Assert.False((await r.Workbench.SaveDraftAsync(partKind, partKey, "core", "{", null, User)).Success);
 
         // validate and publish take the container, and say what changed in both languages
         var valid = await r.Workbench.ValidateAsync(reference, User);
         Assert.True(valid.Success, valid.Error);
-        Assert.Contains($"{oldKind} {oldKey}", valid.Message);
+        Assert.Contains($"{partKind} {partKey}", valid.Message);
         Assert.NotEqual(valid.Message, valid.MessageFa);
         var published = await r.Workbench.PublishAsync(reference, User);
         Assert.True(published.Success, published.Error);
         Assert.Null(published.Error);
-        Assert.Contains($"{oldKind} {oldKey}", published.Message);
+        Assert.Contains($"{partKind} {partKey}", published.Message);
         Same(second, await world.New().PublishedAsync(kind, key));
-        Assert.Contains("Second", (await world.New().Store.GetPublishedAsync(oldKind, oldKey))!.PayloadJson);
+        Assert.Contains("Second", (await world.New().Store.GetPublishedAsync(partKind, partKey))!.PayloadJson);
 
         // roll back to the first version, and reset to what the product ships
         var back = world.New();
         var rolled = await back.Workbench.RollbackAsync(reference, 1, User);
         Assert.True(rolled.Success, rolled.Error);
         Same(shipped, await world.New().PublishedAsync(kind, key));
-        Assert.False((await world.New().Workbench.RollbackAsync(reference, 1, User)).Success);   // it is as in that version already
+        if (kind != partKind) Assert.False((await world.New().Workbench.RollbackAsync(reference, 1, User)).Success);   // it is as in that version already
         var again = world.New();
         Assert.True((await again.Designer.SetTextAsync(reference, pointer, "Third", "سوم", User)).Success);
         Assert.True((await again.Workbench.PublishAsync(reference, User)).Success);
         var reset = await world.New().Workbench.ResetToShippedAsync(reference, User);
         Assert.True(reset.Success, reset.Error);
         Same(shipped, await world.New().PublishedAsync(kind, key));
-        Assert.Contains(value.TextEn, (await world.New().Store.GetPublishedAsync(oldKind, oldKey))!.PayloadJson);
+        Assert.Contains(value.TextEn, (await world.New().Store.GetPublishedAsync(partKind, partKey))!.PayloadJson);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Discard_rollback_and_reset_of_one_form_change_only_that_form(bool upgraded)
+    [Fact]
+    public async Task Discard_rollback_and_reset_of_one_form_change_only_that_form()
     {
-        var world = await HeldMemberWorld.ShippedAsync(upgraded);
+        var world = await HeldMemberWorld.ShippedAsync();
         const string New = "core:form:board.new", Edit = "core:form:board.edit", Page = "core:page:desk-board", Label = "/fields/0/label";
         var r = world.New();
         var shipped = await r.PublishedAsync("screen", "desk.board");
@@ -154,7 +140,7 @@ public sealed class HeldMemberEditingTests
     }
 
     [Fact]
-    public async Task A_container_that_is_its_own_head_is_edited_as_its_old_document_and_never_gets_a_flat_one()
+    public async Task A_head_is_edited_as_its_own_document_and_the_whole_container_under_the_stored_mark()
     {
         var world = await HeldMemberWorld.ShippedAsync();
         const string reference = "core:model:desk.task";
@@ -162,52 +148,29 @@ public sealed class HeldMemberEditingTests
         var shipped = await r.PublishedAsync("model", "desk.task");
         var row = Assert.Single(await r.Workbench.DraftAsync(reference));
         Assert.False(((JsonObject)JsonNode.Parse(row.Payload)!).ContainsKey("forms"));   // the model's own document; its forms are opened by their own references
-        var saved = await r.Workbench.SaveDraftAsync("model", "desk.task", "core", row.Payload.Replace("\"Name\"", "\"Task\"", StringComparison.Ordinal), "flat", User);
+        var saved = await r.Workbench.SaveDraftAsync("model", "desk.task", "core", row.Payload.Replace("\"Name\"", "\"Task\"", StringComparison.Ordinal), "head", User);
         Assert.True(saved.Success, saved.Error);
         var draft = (await r.DraftAsync("model", "desk.task"))!;
-        Assert.True(DefinitionSections.IsSectioned("model", draft));
         Same(shipped["forms"], draft["forms"]);
         Assert.Contains("\"Task\"", draft["fields"]!.ToJsonString());
 
-        // the whole container, as the REST API and the export know it, is still saved as it is
+        // the whole container is saved as it is
         var whole = (JsonObject)shipped.DeepClone();
         ((JsonObject)whole["forms"]!).Remove("task.edit");
-        Assert.True((await r.Workbench.SaveDraftAsync("model", "desk.task", "core", whole.ToJsonString(), "whole", User)).Success);
+        Assert.True((await r.Workbench.SaveDraftAsync("model", "desk.task" + ServedDefinitions.StoredMark, "core", whole.ToJsonString(), "whole", User)).Success);
         Same(whole, await r.DraftAsync("model", "desk.task"));
 
-        // its own draft is discarded as a whole, as before
+        // its draft is discarded as a whole
         Assert.True((await r.Workbench.DiscardDraftAsync(reference, User)).Success);
         Assert.Null(await r.DraftAsync("model", "desk.task"));
     }
 
-    [Fact]
-    public async Task A_draft_of_an_archived_old_row_is_the_one_shown_and_published()
-    {
-        var world = await HeldMemberWorld.ShippedAsync(upgraded: true);
-        const string reference = "core:form:board.new";
-        var r = world.New();
-        var old = await r.RowAsync("form", "board.new");
-        var draft = await r.Definitions.CreateDraftAsync(old.Id, 1, old.Revision, User);
-        Assert.True(draft.Success, draft.Code);
-        Assert.True((await r.Definitions.SaveDraftAsync(old.Id, HeldMemberWorld.Form("From the old row"), "old", draft.Value!.Info.Revision, User)).Success);
-        Assert.Contains("From the old row", Assert.Single(await r.Workbench.DraftAsync(reference)).Payload);
-        Assert.True((await r.Designer.SetTextAsync(reference, "/fields/0/label", "Tag 2", "تگ ۲", User)).Success);   // edited where it is shown
-        Assert.Null(await r.DraftAsync("screen", "desk.board"));
-        var published = await r.Workbench.PublishAsync(reference, User);
-        Assert.True(published.Success, published.Error);
-        var form = (await world.New().PublishedAsync("screen", "desk.board"))["forms"]!["board.new"]!["payload"]!.ToJsonString();
-        Assert.Contains("From the old row", form);
-        Assert.Contains("Tag 2", form);
-    }
-
     // ------------------------------------------------------------------ the pages of the workbench
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task The_list_has_one_row_per_definition_by_its_old_key(bool upgraded)
+    [Fact]
+    public async Task The_list_has_the_rows_and_the_parts_that_are_asked_for()
     {
-        var world = await HeldMemberWorld.ShippedAsync(upgraded);
+        var world = await HeldMemberWorld.ShippedAsync();
         var r = world.New();
         Task<List<Dictionary<string, object?>>> List(string? search, params (string, string)[] filters) => world.New().GridAsync(s => new DefinitionsGridProvider(s), search, filters);
 
@@ -215,7 +178,7 @@ public sealed class HeldMemberEditingTests
         Assert.Equal(new[] { "board.edit", "board.new", "desk.edit", "desk.new", "item.edit", "item.new", "task.edit", "task.new" }, forms.Select(f => (string)f["key"]!));
         Assert.All(forms, f => Assert.Equal((1, false, false), ((int)f["publishedVersion"]!, (bool)f["hasDraft"]!, (bool)f["isCustomized"]!)));
         Assert.Equal("Edit form", forms[0]["title"]);
-        Assert.Equal(8 + 4 + 5, (await List(null)).Count);   // 8 forms, 4 other old definitions, 5 container rows (the model desk.task is one of them)
+        Assert.Equal(new[] { "model:desk.item", "model:desk.task", "module:desk", "flow:desk.item", "screen:desk.board" }, (await List(null)).Select(d => $"{d["kind"]}:{d["key"]}"));
         Assert.Equal(4, (await List("ویرایش", ("kind", "form"))).Count);   // a Persian title, stored with escapes or not
         Assert.Equal("core:form:board.new", Assert.Single(await List(null, ("ref", "core:form:board.new")))["ref"]);
         Assert.Equal("core:model:desk.task", Assert.Single(await List("desk.task", ("kind", "model")))["ref"]);
@@ -229,12 +192,10 @@ public sealed class HeldMemberEditingTests
         Assert.Equal((2, false), board["board.edit"]);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task The_history_of_a_member_is_the_versions_that_changed_it(bool upgraded)
+    [Fact]
+    public async Task The_history_of_a_member_is_the_versions_that_changed_it()
     {
-        var world = await HeldMemberWorld.ShippedAsync(upgraded);
+        var world = await HeldMemberWorld.ShippedAsync();
         const string New = "core:form:board.new", Edit = "core:form:board.edit", Label = "/fields/0/label";
         foreach (var (reference, text) in new[] { (New, "N2"), (Edit, "E3"), (New, "N4") })
         {
@@ -274,8 +235,7 @@ public sealed class HeldMemberEditingTests
     [Theory]
     [InlineData("core:form:board.new", "/")]
     [InlineData("core:form:board.new", "/fields/0")]
-    [InlineData("core:record-type:desk-item", "/")]
-    [InlineData("core:workflow:desk-item-flow", "/")]
+    [InlineData("core:workflow:desk.item", "/")]
     [InlineData("core:model:desk.task", "/")]
     public async Task Every_row_of_the_editor_opens_the_value_it_shows(string reference, string pointer)
     {
@@ -313,31 +273,33 @@ public sealed class HeldMemberEditingTests
     }
 
     [Theory]
-    [InlineData("screen", "desk.board", "form", "board.new")]
-    [InlineData("model", "desk.item", "record-type", "desk-item")]
-    [InlineData("flow", "desk.item", "workflow", "desk-item-flow")]
-    public async Task A_member_leaves_as_an_item_of_its_old_kind_and_comes_back_into_its_container(string kind, string key, string oldKind, string oldKey)
+    [InlineData("screen", "desk.board", "form", "board.new", "/fields/0/label")]
+    [InlineData("flow", "desk.item", "workflow", "desk.item", "/statuses/0/label")]
+    public async Task A_part_leaves_and_comes_in_as_the_definition_that_holds_it(string kind, string key, string partKind, string partKey, string pointer)
     {
         var source = await HeldMemberWorld.ShippedAsync();
-        var reference = $"core:{oldKind}:{oldKey}";
-        var pointer = oldKind switch { "workflow" => "/stages/0/label", "record-type" => "/fields/0/title", _ => "/fields/0/label" };
+        var reference = $"core:{partKind}:{partKey}";
         var r = source.New();
         Assert.True((await r.Designer.SetTextAsync(reference, pointer, "Exported", "خروجی", User)).Success);
         Assert.True((await r.Workbench.PublishAsync(reference, User)).Success);
         var reader = source.New();
-        var exported = await reader.Definitions.ExportHeldAsync((await reader.Definitions.HolderAsync("core", oldKind, oldKey))!, null);
-        var item = Assert.Single(exported.Value!.Items);
-        Assert.Equal((oldKind, oldKey, "core", 2), (item.Kind, item.Key, item.AppKey, item.VersionNumber));
+        var packages = new PEMS.Web.Services.DefinitionPackages(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), reader.Definitions, reader.Db);
+        var exported = await packages.CollectAsync([new(reference, null), new($"core:{kind}:{key}", null)]);
+        var item = Assert.Single(exported.Items);   // once, however many of its parts are named
+        Assert.Equal((kind, key, "core", 2), (item.Kind, item.Key, item.AppKey, item.VersionNumber));
 
         var target = await HeldMemberWorld.ShippedAsync();
         var t = target.New();
-        var imported = await t.Definitions.ImportAsync(exported.Value, User);
+        var alone = new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, [item with { Kind = partKind, Key = partKey }]);
+        Assert.Contains((await t.Definitions.ImportAsync(alone, User)).Errors!, e => (e.Pointer, e.Code) == ("/items/0/kind", "unknown-kind"));
+        var whole = await reader.Definitions.ExportAsync((await reader.RowAsync(kind, key)).Id, null);
+        var imported = await t.Definitions.ImportAsync(whole.Value!, User);
         Assert.True(imported.Success, imported.Errors?.FirstOrDefault()?.Message ?? imported.Code);
         var published = await target.New().Workbench.PublishAsync(reference, User);
         Assert.True(published.Success, published.Error);
         Same(await source.New().PublishedAsync(kind, key), await target.New().PublishedAsync(kind, key));
 
-        Assert.Equal(1, (await reader.Definitions.ExportHeldAsync((await reader.Definitions.HolderAsync("core", oldKind, oldKey))!, 1)).Value!.Items[0].VersionNumber);
-        Assert.False((await reader.Definitions.ExportHeldAsync((await reader.Definitions.HolderAsync("core", oldKind, oldKey))!, 9)).Success);
+        Assert.Equal(1, Assert.Single((await packages.CollectAsync([new(reference, 1)])).Items).VersionNumber);
+        Assert.False((await packages.CollectAsync([new(reference, 9)])).Ok);
     }
 }

@@ -73,14 +73,20 @@ public static class ServedDefinitions
         if (await definitions.HolderAsync(appKey, kind, key, ct) is { } held
             && await definitions.FindAsync(held.ContainerAppKey, held.ContainerKind, held.ContainerKey, ct) is { } container)
             return new(container, held);
-        if (await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct) is not { } row) return null;
-        // a definition not published yet is edited through its head too, as its open draft has it
-        if (drafts && row.PublishedVersion is null && DefinitionSections.HeadNames.GetValueOrDefault(row.Kind) == kind
-            && await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
-            && DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson) is { } head)
-            return new(row, new(new(kind, key, appKey, draft.Info.VersionNumber, head, "", row.TitleJson), row.Kind, row.Key, row.AppKey, row.DescriptionJson));
+        // a part made on its own stands in a screen of its key (DefinitionSections.ScreenOf)
+        var row = await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct)
+            ?? await definitions.FindAsync(appKey, DefinitionSections.Screen, key, ct);
+        if (row is null) return null;
+        // before the first publish the head and the parts are found as the open draft has them
+        if (drafts && row.PublishedVersion is null && await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
+            && PartOf(row, draft.PayloadJson, kind, key) is { } part)
+            return new(row, new(new(kind, key, appKey, draft.Info.VersionNumber, part, "", row.TitleJson), row.Kind, row.Key, row.AppKey, row.DescriptionJson));
         return row.Kind == kind ? new(row, null) : null;
     }
+
+    private static string? PartOf(DefinitionSummary row, string payloadJson, string kind, string key)
+        => DefinitionSections.HeadNames.GetValueOrDefault(row.Kind) == kind ? DefinitionSections.HeadOf(row.Kind, row.Key, payloadJson)
+            : Parse(payloadJson) is { } root ? DefinitionSections.Locate(row.Kind, row.Key, root, kind, key)?.PayloadJson : null;
 
     /// <summary>The open draft of a served definition, otherwise its published version; null when the row has neither.</summary>
     public static async Task<ServedPayload?> CurrentAsync(IDefinitionService definitions, ServedDefinition served, CancellationToken ct = default)

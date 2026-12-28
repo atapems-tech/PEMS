@@ -146,10 +146,6 @@ public interface IDefinitionService
     Task<DefinitionOutcome<DefinitionVersionPayload>> GetHeldVersionAsync(HeldDefinition held, int versionNumber, CancellationToken ct = default)
         => Task.FromResult(DefinitionOutcome<DefinitionVersionPayload>.NotFound());
 
-    /// <summary>Exports the part alone, from the published version of its row or <paramref name="version"/>; its import puts it back there.</summary>
-    Task<DefinitionOutcome<DefinitionPackage>> ExportHeldAsync(HeldDefinition held, int? version, CancellationToken ct = default)
-        => Task.FromResult(DefinitionOutcome<DefinitionPackage>.NotFound());
-
     /// <summary>Publishes a new version of the row in which only the part is as in <paramref name="toVersion"/> (null: as the product ships
     /// it); everything else of the row stays.</summary>
     Task<DefinitionOutcome<DefinitionDetail>> RollbackHeldAsync(HeldDefinition held, int? toVersion, long expectedEnvelopeRevision, string actor,

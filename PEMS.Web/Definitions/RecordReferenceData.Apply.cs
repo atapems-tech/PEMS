@@ -32,7 +32,7 @@ public static partial class RecordReferenceDataApplier
         var samplesOn = string.Equals(services.GetService<IConfiguration>()?[SamplesSetting], "true", StringComparison.OrdinalIgnoreCase);
         var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
         var published = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("reference-data", "core", ct);
-        var lists = (await ReferenceDataCatalog.EffectiveAsync(db, published, problems, ct))
+        var lists = ReferenceDataCatalog.Effective(published, problems)
             .Select(d => (Definition: d, Target: ReferenceDataKind.Target(d.PayloadJson)))
             .Where(l => l.Target.RecordType is not null && (samplesOn || !l.Target.Sample))
             .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordType!))

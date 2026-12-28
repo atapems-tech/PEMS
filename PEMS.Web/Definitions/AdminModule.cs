@@ -19,7 +19,6 @@ public static class AdminModule
         if (!Directory.Exists(package)) return [];
         var kind = new ModelDefinitionKind();
         var found = new List<PublishedDefinition>();
-        // a model file of today's flat shape, or a sectioned model container flattened by the same reader as the loader's
         foreach (var shipped in ShippedDefinitionFiles.OfKind(package, SlugKinds.Model).OrderBy(d => d.Key, StringComparer.Ordinal))
         {
             var root = shipped.Envelope;
