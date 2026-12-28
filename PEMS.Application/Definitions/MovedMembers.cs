@@ -6,7 +6,7 @@ namespace PEMS.Application.Definitions;
 /// product.</summary>
 public sealed record MovedMember(string Kind, string Key, SectionedDefinition? Mine, HeldDefinition Now);
 
-/// <summary>What a run did with them, each as "container kind key: old kind key": the ones that are now a change of the customer in their new container, and
+/// <summary>What a run did with them, each as "container kind key: kind key": the ones that are now a change of the customer in their new container, and
 /// the ones that could not be, with the reason.</summary>
 public sealed record MovedMembersResult(IReadOnlyList<string> Carried, IReadOnlyList<string> Left);
 
@@ -23,7 +23,7 @@ public static class MovedMembers
             .Select(m => new MovedMember(m.Was.Kind, m.Was.Key, m.Mine is null ? null : Titled(m.Mine, row) with { Key = m.Now!.Definition.Key },
                 m.Now!)).ToList();
 
-    // the definition with the texts it has in its row: a row of an old kind is the definition itself
+    // the definition with the texts it has in its row
     private static SectionedDefinition Titled(SectionedDefinition mine, StoredContainer row)
     {
         var (title, description) = mine.TextsIn(row.TitleJson, row.DescriptionJson);

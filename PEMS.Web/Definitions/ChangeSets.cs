@@ -132,7 +132,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         {
             var tracked = new DefinitionDraft(summary.Kind, summary.Key, summary.AppKey, version.Info.Number, version.PayloadJson, version.Info.ContentHash,
                 version.Info.ChangeSummary, actor);
-            if (!await ChangeSetTables.TrackAsync(db, tracked, ct)) return null;   // an old key that is no slug address stays outside the change sets
+            if (!await ChangeSetTables.TrackAsync(db, tracked, ct)) return null;   // a key that is no slug address stays outside the change sets
             set = await ChangeSetTables.SetOfDraftAsync(db, summary.Kind, summary.Key, version.Info.Number, ct);
             if (set is null) return null;
         }
@@ -206,7 +206,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         finally
         {
             if (!joined) db.ChangeTracker.Clear();
-            cache.Forget();   // everything read inside it, also the old keys the containers of the set give
+            cache.Forget();   // everything read inside it, also the parts the definitions of the set give
         }
         if (failure is null) await FollowAsync(id, changed, actor);
         else if (rolledBack.Count > 0) await WriteFailedAsync(id, rolledBack, actor, ct);

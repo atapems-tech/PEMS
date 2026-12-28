@@ -241,7 +241,7 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         });
     }
 
-    // An old key held by a stored container (model, flow, screen, module) is edited in its container, at its place there
+    // a part is edited in the definition that holds it, at its place there
     private Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonNode, string?> change)
         => ServedDefinitions.EditAsync(definitions, reference, actor, summary, (root, _) => change(root));
 

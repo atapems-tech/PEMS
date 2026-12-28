@@ -70,7 +70,7 @@ public static class ModelRecords
         {
             Everyone = everyone,
             NamesPermissions = named.Count > 0,
-            ListPage = Str(root["listPage"]),   // where the conventional actions of its old key lead (ActionConventions)
+            ListPage = Str(root["listPage"]),   // where its standard actions lead (ActionConventions)
             Adopt = FieldChange.Adoption(root),
             Singleton = ModelSingletons.IsSingleton(root),
             DetailPage = detailPage,

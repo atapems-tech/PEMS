@@ -113,9 +113,8 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         var clock = Stopwatch.StartNew();
         var published = await store.GetPublishedAsync(request.Kind, request.Key, request.AppKey, ct);
         string? forcedMode = null;
-        // An old {base}-create / {base}-edit form key that is no longer stored opens the merged form {base} in that mode (links, bookmarks, customer
-        // definitions)
-        if (published is null && request.Kind == "form" && FormModes.TryOldKey(request.Key, out var mergedKey, out var oldMode)
+        // /f/{form}-create and /f/{form}-edit open the form in that mode
+        if (published is null && request.Kind == "form" && FormModes.TryModeKey(request.Key, out var mergedKey, out var oldMode)
             && await store.GetPublishedAsync(request.Kind, mergedKey, request.AppKey, ct) is { } merged
                 && FormModes.HasModes(JsonNode.Parse(merged.PayloadJson)))
         { published = merged; forcedMode = oldMode; }
@@ -134,7 +133,7 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         }
         clock.Restart();
         var permission = payload is JsonObject o ? Str(o["permission"]) : null;
-        // the grants of the definition found (the merged form for an old key)
+        // the grants of the definition found (the form for a key with a mode)
         var allowed = await access.CanOpenAsync(request.Kind, await GrantedKeysAsync(published, mode, ct), permission, request.Roles, ct);
         if (allowed) allowed = await GatesAllowAsync(request.Kind, published.Key, payload, request.Roles, ct);
         if (timings is not null) timings["authorize"] = clock.Elapsed;
