@@ -252,8 +252,12 @@ def load(ref: str | None = None) -> dict[str, dict]:
     modules = shared_pieces.of_modules(found.values())
     docs = borrowed_parts.whole({path: shared_pieces.whole(doc, modules) for path, doc in found.items()})
     targets = model_targets.Targets(docs)
-    return {path: lengthened(model_targets.whole(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(doc)))), targets))
-        for path, doc in docs.items()}
+    return {path: whole(doc, targets) for path, doc in docs.items()}
+
+
+def whole(doc: dict, targets: model_targets.Targets) -> dict:
+    """A container whose shared pieces are written out, with every short form written out too."""
+    return lengthened(model_targets.whole(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(doc)))), targets))
 
 
 def files(ref: str | None = None) -> dict[str, dict]:
