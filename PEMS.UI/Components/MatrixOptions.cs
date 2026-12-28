@@ -38,10 +38,10 @@ public sealed record MatrixChoice
 
 public sealed record MatrixTexts
 {
-    public TranslatableText Saving { get; init; } = TranslatableText.Of(("en", "Saving"), ("fa", "در حال ذخیره"));
-    public TranslatableText Saved { get; init; } = TranslatableText.Of(("en", "Saved"), ("fa", "ذخیره شد"));
-    public TranslatableText Error { get; init; } = TranslatableText.Of(("en", "Could not save; the value was restored"), ("fa", "ذخیره نشد؛ مقدار برگشت"));
-    public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "No cells"), ("fa", "سلولی نیست"));
+    public TranslatableText Saving { get; init; } = DefaultTexts.Text("ui.matrix.saving");
+    public TranslatableText Saved { get; init; } = DefaultTexts.Text("ui.matrix.saved");
+    public TranslatableText Error { get; init; } = DefaultTexts.Text("ui.matrix.error");
+    public TranslatableText Empty { get; init; } = DefaultTexts.Text("ui.matrix.empty");
     public TranslatableText Corner { get; init; } = TranslatableText.Of(("en", ""), ("fa", ""));
 }
 

@@ -63,12 +63,12 @@ public sealed record ViewTexts
     public required TranslatableText Gregorian { get; init; }
     public required TranslatableText Uncategorized { get; init; }
     /// <summary>SCRUM-835: shown when a card is dropped on a column the card may not go to.</summary>
-    public TranslatableText InvalidMove { get; init; } = TranslatableText.Of(("en", "This move is not allowed."), ("fa", "این انتقال مجاز نیست."));
+    public TranslatableText InvalidMove { get; init; } = DefaultTexts.Text("ui.view.invalidMove");
     /// <summary>The "and {0} more" line of a crowded calendar day.</summary>
     public required TranslatableText MoreItems { get; init; }
     /// <summary>The toggle of a tree node (collapse, expand): the text a screen reader hears.</summary>
-    public TranslatableText Collapse { get; init; } = TranslatableText.Of(("en", "Collapse"), ("fa", "بستن"));
-    public TranslatableText Expand { get; init; } = TranslatableText.Of(("en", "Expand"), ("fa", "باز کردن"));
+    public TranslatableText Collapse { get; init; } = DefaultTexts.Text("ui.view.collapse");
+    public TranslatableText Expand { get; init; } = DefaultTexts.Text("ui.view.expand");
 }
 
 /// <summary>Inputs of <see cref="PemsDataView"/>. <see cref="View"/> is cards, kanban, calendar, timeline, gantt or tree.</summary>

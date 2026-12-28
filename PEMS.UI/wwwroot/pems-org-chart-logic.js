@@ -1,5 +1,5 @@
-// The rules of the organization chart that need no page (pems-org-chart.js draws it): the nodes of flat rows, the rows of a nested tree of teams and
-// positions, the staffing summary, and the filters that keep a connected tree. The script tests load it after pems-dom.js.
+// The rules of the organization chart that need no page (pems-org-chart.js draws it): the nodes of flat rows, the rows of a nested
+// tree, the staffing summary, and the filters that keep a connected tree. The script tests load it after pems-dom.js.
 (function () {
     "use strict";
 
@@ -16,48 +16,42 @@
         });
     }
 
-    /** The source of the nested tree: its rows are the ones rowsOfTree makes. */
-    function treeSource(url, detailsUrl) {
+    /** The source of a nested tree: its rows are the ones rowsOfTree makes, narrowed by the source itself. */
+    function treeSource(tree) {
+        var counts = Object.keys(tree.levels).some(function (name) { return tree.levels[name].vacant; });
         return {
-            url: url, tree: true, id: "id", parent: "parent", title: "title", subtitle: "subtitle", badge: "badge", kindField: "kind", countId: "countId",
-            summary: { vacant: "holder", active: "active", where: { type: "position" } },
-            linkOf: function (node) { return node.row.teamId && detailsUrl ? detailsUrl + "?teamId=" + encodeURIComponent(node.row.teamId) : null; }
+            url: tree.url, tree: tree, id: "id", parent: "parent", title: "title", subtitle: "subtitle", badge: "badge", kindField: "kind", countId: "countId",
+            summary: counts ? { vacant: "holder", active: "active", where: { counted: "yes" } } : null,
+            linkOf: function (node) { return node.row.link; }
         };
     }
 
-    /**
-     * The nested tree as flat rows. Its shape: groups [{ children: groups, teams: [{ children: teams, positions }] }]. words: { positions, vacant }.
-     * A position has an id for every place it stands in, and countId so that the summary counts it once.
-     */
-    function rowsOfTree(tree, words) {
+    /** The template with every {field} replaced by the value of the row, or by what `missing` gives for an empty one. */
+    function filled(template, item, missing) {
+        return text(template).replace(/\{(\w+)\}/g, function (_, name) { return field(item, name) || missing(name); });
+    }
+
+    function linkTo(level, item) {
+        var whole = !!level.itemUrl, address = filled(level.itemUrl, item, function () { whole = false; return ""; });
+        return whole ? address : null;
+    }
+
+    /** The nested tree as flat rows. A row has an id for every place it stands in, and countId so that the summary counts it once. */
+    function rowsOfTree(items, tree, vacantWord) {
         var rows = [];
-        function add(item, id, parent, more) {
-            rows.push(Object.assign({ id: id, parent: parent, teamId: text(item.teamId) }, more));
-            return id;
-        }
-        function group(g, parent) {
-            var id = add(g, "group-" + g.maintenanceGroupId, parent, {
-                title: text(g.name), subtitle: text(g.code), badge: text(g.disciplineName), kind: "Group"
+        function add(item, name, parent, at) {
+            var level = tree.levels[name], id = parent + "/" + name + "-" + at, empty = !!level.vacant && item[level.vacant] === true;
+            rows.push({
+                id: id, parent: parent, countId: field(item, level.id), counted: level.vacant ? "yes" : "", active: !level.active || item[level.active] !== false,
+                holder: empty ? "" : "yes", title: field(item, level.title), subtitle: empty ? "" : field(item, level.subtitle),
+                badge: empty ? vacantWord : filled(level.badge, item, function () { return ""; }), link: linkTo(level, item),
+                kind: level.vacant ? level.kind + (empty ? "-Vacant" : "-Occupied") : field(item, level.kindField) || level.kind
             });
-            (g.children || []).forEach(function (child) { group(child, id); });
-            (g.teams || []).forEach(function (child) { team(child, id); });
-        }
-        function team(t, parent) {
-            var badge = text(t.positionCount || 0) + " " + words.positions;
-            var id = add(t, "team-" + t.teamId, parent, {
-                title: text(t.name), subtitle: text(t.supervisorName), badge: badge, kind: text(t.nodeKind || "Team")
-            });
-            (t.children || []).forEach(function (child) { team(child, id); });
-            (t.positions || []).forEach(function (child, at) { position(child, id, at); });
-        }
-        function position(p, parent, at) {
-            add(p, "position-" + parent + "-" + at, parent, {
-                type: "position", countId: text(p.positionId), active: p.isActive !== false, holder: p.isVacant ? "" : "yes", title: text(p.title),
-                subtitle: p.isVacant ? "" : text(p.employeeName), badge: p.isVacant ? words.vacant : "",
-                kind: p.isVacant ? "Position-Vacant" : "Position-Occupied"
+            Object.keys(level.lists || {}).forEach(function (list) {
+                (item[list] || []).forEach(function (child, place) { add(child, level.lists[list], id, list + "-" + place); });
             });
         }
-        (tree || []).forEach(function (g) { group(g, ""); });
+        (items || []).forEach(function (item, at) { add(item, tree.first, "", at); });
         return rows;
     }
 

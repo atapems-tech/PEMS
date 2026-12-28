@@ -43,6 +43,6 @@ public sealed record PageFiltersOptions : FrameOptions
     public string? Css { get; init; }
     public IReadOnlyList<PageFilterField> Fields { get; init; } = [];
     public string? ResetUrl { get; init; }
-    public TranslatableText Submit { get; init; } = TranslatableText.Of(("en", "Show"), ("fa", "نمایش"));
-    public TranslatableText All { get; init; } = TranslatableText.Of(("en", "All"), ("fa", "همه"));
+    public TranslatableText Submit { get; init; } = DefaultTexts.Text("ui.pageFilters.submit");
+    public TranslatableText All { get; init; } = DefaultTexts.Text("ui.pageFilters.all");
 }

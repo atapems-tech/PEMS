@@ -6,16 +6,15 @@ namespace PEMS.UI.Components;
 /// two languages.</summary>
 public sealed record FilePreviewTexts
 {
-    public TranslatableText Annotate { get; init; } = TranslatableText.Of(("en", "Add note"), ("fa", "افزودن یادداشت"));
-    public TranslatableText Previous { get; init; } = TranslatableText.Of(("en", "Previous page"), ("fa", "صفحه قبل"));
-    public TranslatableText Next { get; init; } = TranslatableText.Of(("en", "Next page"), ("fa", "صفحه بعد"));
-    public TranslatableText Page { get; init; } = TranslatableText.Of(("en", "Page"), ("fa", "صفحه"));
-    public TranslatableText Pin { get; init; } = TranslatableText.Of(("en", "Note"), ("fa", "یادداشت"));
-    public TranslatableText Note { get; init; } = TranslatableText.Of(("en", "Note text"), ("fa", "متن یادداشت"));
-    public TranslatableText Save { get; init; } = TranslatableText.Of(("en", "Save"), ("fa", "ذخیره"));
-    public TranslatableText Remove { get; init; } = TranslatableText.Of(("en", "Delete"), ("fa", "حذف"));
-    public TranslatableText Cancel { get; init; } = TranslatableText.Of(("en", "Cancel"), ("fa", "انصراف"));
-    public TranslatableText Loading { get; init; } = TranslatableText.Of(("en", "Loading notes..."), ("fa", "در حال بارگیری یادداشت‌ها..."));
-    public TranslatableText Error { get; init; } = TranslatableText.Of(("en", "The note could not be saved or loaded."),
-        ("fa", "یادداشت ذخیره یا بارگیری نشد."));
+    public TranslatableText Annotate { get; init; } = DefaultTexts.Text("ui.filePreview.annotate");
+    public TranslatableText Previous { get; init; } = DefaultTexts.Text("ui.filePreview.previous");
+    public TranslatableText Next { get; init; } = DefaultTexts.Text("ui.filePreview.next");
+    public TranslatableText Page { get; init; } = DefaultTexts.Text("ui.filePreview.page");
+    public TranslatableText Pin { get; init; } = DefaultTexts.Text("ui.filePreview.pin");
+    public TranslatableText Note { get; init; } = DefaultTexts.Text("ui.filePreview.note");
+    public TranslatableText Save { get; init; } = DefaultTexts.Text("ui.filePreview.save");
+    public TranslatableText Remove { get; init; } = DefaultTexts.Text("ui.filePreview.remove");
+    public TranslatableText Cancel { get; init; } = DefaultTexts.Text("ui.filePreview.cancel");
+    public TranslatableText Loading { get; init; } = DefaultTexts.Text("ui.filePreview.loading");
+    public TranslatableText Error { get; init; } = DefaultTexts.Text("ui.filePreview.error");
 }

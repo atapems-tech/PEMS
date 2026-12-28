@@ -356,8 +356,8 @@ else
     /// action endpoint.</summary>
     public const string CarriedFields = "__fields";
 
-    private static readonly TranslatableText MatrixSelectAll = TranslatableText.Of(("en", "Select all"), ("fa", "انتخاب همه"));
-    private static readonly TranslatableText MatrixFilterRows = TranslatableText.Of(("en", "Filter rows"), ("fa", "فیلتر ردیف‌ها"));
+    private static TranslatableText MatrixSelectAll => DefaultTexts.Text("ui.holds.matrixSelectAll");
+    private static TranslatableText MatrixFilterRows => DefaultTexts.Text("ui.holds.matrixFilterRows");
 
     /// <summary>The default input (text, number, date, time, password, money, tags); a method so the icon and show/hide wrapper reuse it.</summary>
     private RenderFragment DefaultInput(FieldState state, string? placeholderAttr, string? watchAttr, string? slugAttr) =>
@@ -382,7 +382,7 @@ else
     private bool HasAffix => !string.IsNullOrWhiteSpace(Descriptor.Icon) || HasReveal;
     private string AffixCss => "pems-field__control" + (string.IsNullOrWhiteSpace(Descriptor.Icon) ? "" : " pems-field__control--icon")
         + (HasReveal ? " pems-field__control--reveal" : "");
-    private static readonly TranslatableText RevealText = TranslatableText.Of(("en", "Show or hide the password"), ("fa", "نمایش یا پنهان کردن رمز عبور"));
+    private static TranslatableText RevealText => DefaultTexts.Text("ui.holds.revealText");
 
     /// <summary>SCRUM-1218: only an explicit false is written (spellcheck="false"); null keeps the browser default and the output unchanged.</summary>
     private string? SpellCheckAttr => Descriptor.SpellCheck is false ? "false" : null;

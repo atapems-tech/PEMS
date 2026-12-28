@@ -302,7 +302,7 @@
 }
 @code {
     [Parameter, EditorRequired] public ScriptTemplatesOptions Options { get; set; } = default!;
-    private static readonly TranslatableText CloseText = TranslatableText.Of(("en", "Close"), ("fa", "بستن"));
-    private static readonly TranslatableText RailCollapse = TranslatableText.Of(("en", "Collapse side panel"), ("fa", "جمع کردن منوی کارتابل"));
-    private static readonly TranslatableText RailExpand = TranslatableText.Of(("en", "Expand side panel"), ("fa", "باز کردن منوی کارتابل"));
+    private static TranslatableText CloseText => DefaultTexts.Text("ui.scriptTemplates.closeText");
+    private static TranslatableText RailCollapse => DefaultTexts.Text("ui.scriptTemplates.railCollapse");
+    private static TranslatableText RailExpand => DefaultTexts.Text("ui.scriptTemplates.railExpand");
 }

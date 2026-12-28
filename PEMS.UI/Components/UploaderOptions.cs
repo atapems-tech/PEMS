@@ -18,13 +18,13 @@ public sealed record UploaderTexts
     public required TranslatableText WrongType { get; init; }
     public required TranslatableText Remove { get; init; }
 
-    public static UploaderTexts Default { get; } = new()
+    public static UploaderTexts Default => new()
     {
-        Drop = TranslatableText.Of(("en", "Drop the file here or"), ("fa", "فایل را اینجا رها کنید یا")),
-        Choose = TranslatableText.Of(("en", "choose"), ("fa", "انتخاب کنید")),
-        TooBig = TranslatableText.Of(("en", "{0} is larger than {1} MB."), ("fa", "اندازه‌ی {0} از {1} مگابایت بیشتر است.")),
-        WrongType = TranslatableText.Of(("en", "{0}: this file type is not allowed ({1})."), ("fa", "{0}: این نوع فایل مجاز نیست ({1}).")),
-        Remove = TranslatableText.Of(("en", "Remove"), ("fa", "حذف"))
+        Drop = DefaultTexts.Text("ui.uploader.drop"),
+        Choose = DefaultTexts.Text("ui.uploader.choose"),
+        TooBig = DefaultTexts.Text("ui.uploader.tooBig"),
+        WrongType = DefaultTexts.Text("ui.uploader.wrongType"),
+        Remove = DefaultTexts.Text("ui.uploader.remove")
     };
 }
 

@@ -21,10 +21,12 @@ public sealed class OrgChartTests
     {
         var html = System.Net.WebUtility.HtmlDecode(Render());
         Assert.Contains("data-pems-org-chart", html);
-        Assert.Contains("data-tree-url=\"/x/team-organization-tree\"", html);
-        Assert.Contains("data-disciplines-url=\"/x/team-chart-disciplines\"", html);
-        Assert.Contains("data-details-url-template=\"/p/team-details\"", html);
-        foreach (var name in new[] { "empty", "error", "vacant", "positions", "root", "view-details", "filter-empty" })
+        Assert.Contains("data-tree=\"{", html);
+        Assert.Contains("\"url\":\"/x/shop-tree\"", html);
+        Assert.Contains("\"parameter\":\"kindId\"", html);
+        Assert.Contains("\"itemUrl\":\"/p/team?id={teamId}\"", html);
+        Assert.Contains("{size} posts", html);
+        foreach (var name in new[] { "empty", "error", "vacant", "root", "view-details", "filter-empty" })
             Assert.Contains($"data-{name}-text=\"", html);
     }
 
@@ -37,7 +39,7 @@ public sealed class OrgChartTests
             Assert.Contains($"data-org=\"{part}\"", html);
         Assert.Equal(3, Regex.Matches(html, "data-filter=\"(all|filled|vacant)\"").Count);
         Assert.Contains("data-filter=\"all\" aria-pressed=\"true\"", html);
-        Assert.Equal(5, Regex.Matches(html, "class=\"pems-org-swatch\"").Count);
+        Assert.Equal(2, Regex.Matches(html, "class=\"pems-org-swatch\"").Count);
     }
 
     [Fact]
@@ -52,8 +54,8 @@ public sealed class OrgChartTests
     [Fact]
     public void The_texts_follow_the_language()
     {
-        Assert.Contains("بازگشت به تیم‌ها", System.Net.WebUtility.HtmlDecode(Render("fa")));
-        Assert.Contains("Back to the teams", Render("en"));
+        Assert.Contains("بازگشت", System.Net.WebUtility.HtmlDecode(Render("fa")));
+        Assert.Contains("Search the filter...", Render("en"));
     }
 
     private const string RowsChart = """{"rows":{"url":"/d/organization-chart-rows","id":"id","parent":"parentId","title":"positionTitle","subtitle":"employeeName","badge":"lifecycle","itemUrl":"/p/position-details?id={id}","kind":{"en":"Position","fa":"سمت"}}}""";
@@ -64,7 +66,7 @@ public sealed class OrgChartTests
         // SCRUM-1016 (R3, the baseline Admin position chart): flat rows with a parent field instead of the team tree
         var html = System.Net.WebUtility.HtmlDecode(Render("en", RowsChart));
         Assert.Contains("data-rows-url=\"/d/organization-chart-rows\"", html);
-        Assert.DoesNotContain("data-tree-url=", html);
+        Assert.DoesNotContain("data-tree=", html);
         Assert.Contains("\"parent\":\"parentId\"", html);
         Assert.Contains("\"itemUrl\":\"/p/position-details?id={id}\"", html);
         Assert.Contains("\"kind\":\"Position\"", html);
@@ -76,13 +78,13 @@ public sealed class OrgChartTests
 
     [Theory]
     [InlineData("https://evil.example/d/rows", "/p/x?id={id}")]
-    [InlineData("/x/team-organization-tree", "/p/x?id={id}")]
+    [InlineData("/x/shop-tree", "/p/x?id={id}")]
     public void A_rows_source_is_a_data_source_of_this_site_or_the_chart_keeps_the_team_tree(string url, string itemUrl)
     {
-        var json = $$$"""{"treeUrl":"/x/team-organization-tree","rows":{"url":"{{{url}}}","title":"positionTitle","itemUrl":"{{{itemUrl}}}"}}""";
+        var json = $$$"""{"tree":{"url":"/x/shop-tree","first":"shop","levels":{"shop":{"id":"id","title":"name","kind":"Group"}}},"rows":{"url":"{{{url}}}","title":"positionTitle","itemUrl":"{{{itemUrl}}}"}}""";
         var html = System.Net.WebUtility.HtmlDecode(Render("en", json));
         Assert.DoesNotContain("data-rows-url=", html);
-        Assert.Contains("data-tree-url=\"/x/team-organization-tree\"", html);
+        Assert.Contains("\"url\":\"/x/shop-tree\"", html);
     }
 
     [Fact]

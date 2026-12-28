@@ -22,10 +22,10 @@ public sealed record StatusPanelOptions : FrameOptions
     /// <summary>The variant of every code no variant names.</summary>
     public required StatusVariant Fallback { get; init; }
     public string HomeUrl { get; init; } = "/";
-    public TranslatableText BackLabel { get; init; } = TranslatableText.Of(("en", "Back"), ("fa", "بازگشت"));
-    public TranslatableText HomeLabel { get; init; } = TranslatableText.Of(("en", "Home"), ("fa", "صفحه‌ی اصلی"));
-    public TranslatableText CodeLabel { get; init; } = TranslatableText.Of(("en", "Code"), ("fa", "کد"));
-    public TranslatableText RequestIdLabel { get; init; } = TranslatableText.Of(("en", "Reference"), ("fa", "شناسه‌ی پیگیری"));
+    public TranslatableText BackLabel { get; init; } = DefaultTexts.Text("ui.statusPanel.backLabel");
+    public TranslatableText HomeLabel { get; init; } = DefaultTexts.Text("ui.statusPanel.homeLabel");
+    public TranslatableText CodeLabel { get; init; } = DefaultTexts.Text("ui.statusPanel.codeLabel");
+    public TranslatableText RequestIdLabel { get; init; } = DefaultTexts.Text("ui.statusPanel.requestIdLabel");
     /// <summary>The shared css setting: extra classes after the component's own.</summary>
     public string? Css { get; init; }
 }

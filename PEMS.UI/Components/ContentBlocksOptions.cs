@@ -22,7 +22,7 @@ public sealed record ContentLink
     /// <summary>R2 of the Typed Baseline (the baseline "View all" of a summary card): the key of a tab of this page; the link selects that tab
     /// (<c>data-goto-tab</c>) and needs no href.</summary>
     public string? Tab { get; init; }
-    public TranslatableText Label { get; init; } = TranslatableText.Of(("en", "Open"), ("fa", "باز کردن"));
+    public TranslatableText Label { get; init; } = DefaultTexts.Text("ui.contentLink.label");
 }
 
 /// <summary>One block: <c>heading</c> (Level 1 to 6), <c>text</c>, <c>alert</c> (Tone info, success, warning or danger, optional Title), <c>list</c>
@@ -65,5 +65,5 @@ public sealed record ContentBlocksOptions : FrameOptions
     /// so <c>strip</c>, <c>minimal</c>, <c>floating-strip</c> (top-end floating pill) and <c>toolbar-strip</c> (docked into the start of the grid toolbar)
     /// are CSS/script variants.</summary>
     public string? Variant { get; init; }
-    public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "Nothing to show"), ("fa", "موردی برای نمایش نیست"));
+    public TranslatableText Empty { get; init; } = DefaultTexts.Text("ui.contentBlocks.empty");
 }

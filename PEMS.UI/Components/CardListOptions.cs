@@ -30,9 +30,9 @@ public sealed record CardItem
 
 public sealed record CardListTexts
 {
-    public TranslatableText Earlier { get; init; } = TranslatableText.Of(("en", "Move earlier"), ("fa", "بردن به پیش"));
-    public TranslatableText Later { get; init; } = TranslatableText.Of(("en", "Move later"), ("fa", "بردن به پس"));
-    public TranslatableText Drag { get; init; } = TranslatableText.Of(("en", "Drag to change the order"), ("fa", "برای تغییر ترتیب بکشید"));
+    public TranslatableText Earlier { get; init; } = DefaultTexts.Text("ui.cardList.earlier");
+    public TranslatableText Later { get; init; } = DefaultTexts.Text("ui.cardList.later");
+    public TranslatableText Drag { get; init; } = DefaultTexts.Text("ui.cardList.drag");
 }
 
 /// <summary>

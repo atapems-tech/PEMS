@@ -16,12 +16,8 @@ public static class SlugRule
 public static class SlugTexts
 {
     /// <summary>Under a published (frozen) slug.</summary>
-    public static TranslatableText Frozen { get; } = TranslatableText.Of(
-        ("en", "Published: the slug is fixed. Renaming changes only the title."),
-        ("fa", "منتشر شده است: نامک ثابت است و تغییر نام فقط عنوان را عوض می‌کند."));
+    public static TranslatableText Frozen => DefaultTexts.Text("ui.slug.frozen");
 
     /// <summary>When the slug is taken among its siblings: <c>{0}</c> the taken slug, <c>{1}</c> the free one used instead.</summary>
-    public static TranslatableText Taken { get; } = TranslatableText.Of(
-        ("en", "\"{0}\" is already used here, so \"{1}\" is used instead."),
-        ("fa", "«{0}» پیش‌تر در این بخش به کار رفته است، پس «{1}» به جای آن به کار می‌رود."));
+    public static TranslatableText Taken => DefaultTexts.Text("ui.slug.taken");
 }

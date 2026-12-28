@@ -1,5 +1,5 @@
 // The organization chart component: a tree of rows drawn by the vendored d3-org-chart. The rows come from a data source (data-rows, data-rows-url) or are made
-// from the nested tree of teams and positions (data-tree-url). The rules without a page are in pems-org-chart-logic.js; texts and addresses are on the element.
+// from a nested tree whose levels the definition describes (data-tree). The rules without a page are in pems-org-chart-logic.js; texts and addresses are on the element.
 (function () {
     'use strict';
 
@@ -113,10 +113,10 @@
         c.nodes = [];
         if (!s.url) { showState(c, 'empty', chartText(c, 'empty')); return; }
         // the tree is narrowed by its source, rows are narrowed here
-        var chosen = chartPart(c, 'filter').value, asks = s.tree ? (chosen ? 'disciplineId=' + encodeURIComponent(chosen) : '') : 'page=1&pageSize=500';
+        var chosen = chartPart(c, 'filter').value, asks = s.tree ? (chosen ? encodeURIComponent(s.tree.filter.parameter) + '=' + encodeURIComponent(chosen) : '') : 'page=1&pageSize=500';
         Dom.getJson(asks ? Dom.withQuery(s.url, asks) : s.url).then(function (data) {
             var items = Array.isArray(data) ? data : data.items || [];
-            c.rows = s.tree ? Logic.rowsOfTree(items, { positions: chartText(c, 'positions'), vacant: chartText(c, 'vacant') }) : items;
+            c.rows = s.tree ? Logic.rowsOfTree(items, s.tree, chartText(c, 'vacant')) : items;
             if (s.filter) { c.choices = Logic.rowOptions(c.rows, s.filter); writeChoices(c, ''); }
             redrawChart(c);
         }).catch(function () { showState(c, 'error', chartText(c, 'error')); });
@@ -124,9 +124,9 @@
 
     /** The choices of a tree come from their own source; without them the chart is still drawn. */
     function loadChoices(c) {
-        var url = c.root.getAttribute('data-disciplines-url');
-        if (!url) return Promise.resolve();
-        return Dom.getJson(url).catch(function () { return []; }).then(function (items) {
+        var filter = c.source.tree && c.source.tree.filter;
+        if (!filter) return Promise.resolve();
+        return Dom.getJson(filter.url).catch(function () { return []; }).then(function (items) {
             c.choices = (items || []).map(function (item) { return { value: item.value, text: item.label }; });
             writeChoices(c, '');
         });
@@ -175,10 +175,10 @@
     function startChart(root) {
         if (root.dataset.pemsReady) return;
         root.dataset.pemsReady = '1';
-        var rows = jsonAttribute(root, 'data-rows');
+        var rows = jsonAttribute(root, 'data-rows'), tree = jsonAttribute(root, 'data-tree');
         var c = { root: root, compact: true, mode: 'all', rows: [], nodes: [], choices: [], chart: null };
         c.source = rows ? Logic.rowsSource(rows, root.getAttribute('data-rows-url'))
-            : Logic.treeSource(root.getAttribute('data-tree-url'), root.getAttribute('data-details-url-template'));
+            : tree ? Logic.treeSource(tree) : {};
         if (!window.d3 || !d3.OrgChart) { showState(c, 'error', chartText(c, 'error')); return; }
         wireTools(c);
         loadChoices(c).then(function () { loadChart(c); });

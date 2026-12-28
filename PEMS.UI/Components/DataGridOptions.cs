@@ -141,61 +141,60 @@ public sealed record GridKey
 /// <summary>Every text of the grid is an input of the page (ADR-0008). <c>{0}</c> is replaced by a number.</summary>
 public sealed record GridTexts
 {
-    public TranslatableText Search { get; init; } = TranslatableText.Of(("en", "Search"), ("fa", "جستجو"));
-    public TranslatableText Columns { get; init; } = TranslatableText.Of(("en", "Columns"), ("fa", "ستون‌ها"));
-    public TranslatableText Density { get; init; } = TranslatableText.Of(("en", "Density"), ("fa", "تراکم"));
-    public TranslatableText Compact { get; init; } = TranslatableText.Of(("en", "Compact"), ("fa", "فشرده"));
-    public TranslatableText Comfortable { get; init; } = TranslatableText.Of(("en", "Comfortable"), ("fa", "راحت"));
-    public TranslatableText Export { get; init; } = TranslatableText.Of(("en", "Export"), ("fa", "خروجی"));
-    public TranslatableText Views { get; init; } = TranslatableText.Of(("en", "Views"), ("fa", "نماها"));
-    public TranslatableText SaveView { get; init; } = TranslatableText.Of(("en", "Save view"), ("fa", "ذخیره نما"));
-    public TranslatableText ViewName { get; init; } = TranslatableText.Of(("en", "View name"), ("fa", "نام نما"));
-    public TranslatableText Loading { get; init; } = TranslatableText.Of(("en", "Loading"), ("fa", "در حال بارگذاری"));
-    public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "No rows"), ("fa", "ردیفی نیست"));
-    public TranslatableText Error { get; init; } = TranslatableText.Of(("en", "Could not load"), ("fa", "بارگذاری نشد"));
-    public TranslatableText Rows { get; init; } = TranslatableText.Of(("en", "{0} rows"), ("fa", "{0} ردیف"));
-    public TranslatableText Selected { get; init; } = TranslatableText.Of(("en", "{0} selected"), ("fa", "{0} انتخاب شد"));
+    public TranslatableText Search { get; init; } = DefaultTexts.Text("ui.grid.search");
+    public TranslatableText Columns { get; init; } = DefaultTexts.Text("ui.grid.columns");
+    public TranslatableText Density { get; init; } = DefaultTexts.Text("ui.grid.density");
+    public TranslatableText Compact { get; init; } = DefaultTexts.Text("ui.grid.compact");
+    public TranslatableText Comfortable { get; init; } = DefaultTexts.Text("ui.grid.comfortable");
+    public TranslatableText Export { get; init; } = DefaultTexts.Text("ui.grid.export");
+    public TranslatableText Views { get; init; } = DefaultTexts.Text("ui.grid.views");
+    public TranslatableText SaveView { get; init; } = DefaultTexts.Text("ui.grid.saveView");
+    public TranslatableText ViewName { get; init; } = DefaultTexts.Text("ui.grid.viewName");
+    public TranslatableText Loading { get; init; } = DefaultTexts.Text("ui.grid.loading");
+    public TranslatableText Empty { get; init; } = DefaultTexts.Text("ui.grid.empty");
+    public TranslatableText Error { get; init; } = DefaultTexts.Text("ui.grid.error");
+    public TranslatableText Rows { get; init; } = DefaultTexts.Text("ui.grid.rows");
+    public TranslatableText Selected { get; init; } = DefaultTexts.Text("ui.grid.selected");
     /// <summary>SCRUM-1249: muted prompt shown in a persistent bottom bulk bar when no rows are selected.</summary>
-    public TranslatableText SelectRows { get; init; } = TranslatableText.Of(
-        ("en", "Select rows to act on them"), ("fa", "برای انجام عملیات، ردیف‌ها را انتخاب کنید"));
-    public TranslatableText SelectAllMatching { get; init; } = TranslatableText.Of(("en", "Select all {0}"), ("fa", "انتخاب همه {0}"));
-    public TranslatableText ClearSelection { get; init; } = TranslatableText.Of(("en", "Clear"), ("fa", "پاک کردن"));
-    public TranslatableText Filter { get; init; } = TranslatableText.Of(("en", "Filter"), ("fa", "فیلتر"));
-    public TranslatableText Delete { get; init; } = TranslatableText.Of(("en", "Delete"), ("fa", "حذف"));
+    public TranslatableText SelectRows { get; init; } = DefaultTexts.Text("ui.grid.selectRows");
+    public TranslatableText SelectAllMatching { get; init; } = DefaultTexts.Text("ui.grid.selectAllMatching");
+    public TranslatableText ClearSelection { get; init; } = DefaultTexts.Text("ui.grid.clearSelection");
+    public TranslatableText Filter { get; init; } = DefaultTexts.Text("ui.grid.filter");
+    public TranslatableText Delete { get; init; } = DefaultTexts.Text("ui.grid.delete");
     /// <summary>The label of the row action menu; optional so existing definition texts remain valid.</summary>
-    public TranslatableText More { get; init; } = TranslatableText.Of(("en", "More actions"), ("fa", "عملیات بیشتر"));
+    public TranslatableText More { get; init; } = DefaultTexts.Text("ui.grid.more");
     /// <summary>SCRUM-889: the tooltip of the toolbar button that shows or hides a docked summary strip (the counts under a list).</summary>
-    public TranslatableText Summary { get; init; } = TranslatableText.Of(("en", "Summary counts"), ("fa", "خلاصه آمار"));
-    public TranslatableText Previous { get; init; } = TranslatableText.Of(("en", "Previous page"), ("fa", "صفحه قبل"));
-    public TranslatableText Next { get; init; } = TranslatableText.Of(("en", "Next page"), ("fa", "صفحه بعد"));
-    public TranslatableText Page { get; init; } = TranslatableText.Of(("en", "Page {0} of {1}"), ("fa", "صفحه {0} از {1}"));
-    public TranslatableText PageSize { get; init; } = TranslatableText.Of(("en", "Rows per page"), ("fa", "تعداد ردیف در صفحه"));
+    public TranslatableText Summary { get; init; } = DefaultTexts.Text("ui.grid.summary");
+    public TranslatableText Previous { get; init; } = DefaultTexts.Text("ui.grid.previous");
+    public TranslatableText Next { get; init; } = DefaultTexts.Text("ui.grid.next");
+    public TranslatableText Page { get; init; } = DefaultTexts.Text("ui.grid.page");
+    public TranslatableText PageSize { get; init; } = DefaultTexts.Text("ui.grid.pageSize");
 
     /// <summary>The scope choice "only me" of a saved view (SCRUM-793); optional, a page that writes no texts block or an older one keeps this
     /// default.</summary>
-    public TranslatableText ViewScopeMe { get; init; } = TranslatableText.Of(("en", "Only me"), ("fa", "فقط من"));
+    public TranslatableText ViewScopeMe { get; init; } = DefaultTexts.Text("ui.grid.viewScopeMe");
     /// <summary>SCRUM-937: the first count pill of <see cref="DataGridOptions.Facets"/>, the one that clears the facet filter.</summary>
-    public TranslatableText All { get; init; } = TranslatableText.Of(("en", "All"), ("fa", "همه"));
+    public TranslatableText All { get; init; } = DefaultTexts.Text("ui.grid.all");
     /// <summary>SCRUM-929: the last command of the Columns panel; it forgets the widths, hidden and pinned columns and density this user chose and
     /// shows the definition's layout again (the baseline "Reset columns").</summary>
-    public TranslatableText ResetColumns { get; init; } = TranslatableText.Of(("en", "Reset columns"), ("fa", "بازنشانی ستون‌ها"));
+    public TranslatableText ResetColumns { get; init; } = DefaultTexts.Text("ui.grid.resetColumns");
     /// <summary>SCRUM-937 (re-audit): the baseline pager had First and Last next to Previous and Next.</summary>
-    public TranslatableText First { get; init; } = TranslatableText.Of(("en", "First page"), ("fa", "صفحه اول"));
-    public TranslatableText Last { get; init; } = TranslatableText.Of(("en", "Last page"), ("fa", "صفحه آخر"));
+    public TranslatableText First { get; init; } = DefaultTexts.Text("ui.grid.first");
+    public TranslatableText Last { get; init; } = DefaultTexts.Text("ui.grid.last");
     /// <summary>The status of a list of more than one page: {0} first row, {1} last row, {2} all rows (the baseline "Showing 1-20 of 57 records").</summary>
-    public TranslatableText Showing { get; init; } = TranslatableText.Of(("en", "Showing {0}-{1} of {2} records"), ("fa", "نمایش {0} تا {1} از {2} رکورد"));
+    public TranslatableText Showing { get; init; } = DefaultTexts.Text("ui.grid.showing");
 
     /// <summary>A column of type <c>due-date</c>, {0} is the number of days: one day late, more days late, today, one day left, more days left.</summary>
-    public TranslatableText DayOverdue { get; init; } = TranslatableText.Of(("en", "{0} day overdue"), ("fa", "{0} روز معوق"));
-    public TranslatableText DaysOverdue { get; init; } = TranslatableText.Of(("en", "{0} days overdue"), ("fa", "{0} روز معوق"));
-    public TranslatableText DueToday { get; init; } = TranslatableText.Of(("en", "Due today"), ("fa", "امروز"));
-    public TranslatableText DayLeft { get; init; } = TranslatableText.Of(("en", "{0} day left"), ("fa", "{0} روز مانده"));
-    public TranslatableText DaysLeft { get; init; } = TranslatableText.Of(("en", "{0} days left"), ("fa", "{0} روز مانده"));
+    public TranslatableText DayOverdue { get; init; } = DefaultTexts.Text("ui.grid.dayOverdue");
+    public TranslatableText DaysOverdue { get; init; } = DefaultTexts.Text("ui.grid.daysOverdue");
+    public TranslatableText DueToday { get; init; } = DefaultTexts.Text("ui.grid.dueToday");
+    public TranslatableText DayLeft { get; init; } = DefaultTexts.Text("ui.grid.dayLeft");
+    public TranslatableText DaysLeft { get; init; } = DefaultTexts.Text("ui.grid.daysLeft");
 
     /// <summary>The grid texts a page gets when it writes none (SCRUM-743: a stored page needs no texts block); every text has both languages, the
     /// page may still replace any of them.
     /// Every text is optional (R4/R2 of the Typed Baseline): a page may write only the texts it changes.</summary>
-    public static GridTexts Default { get; } = new();
+    public static GridTexts Default => new();
 }
 
 /// <summary>Inputs of <see cref="PemsDataGrid"/>. The endpoint answers <c>GET url?page=&amp;pageSize=&amp;sort=&amp;q=&amp;f.column=op:value</c> with
@@ -304,15 +303,15 @@ public sealed record GridSettings
 /// cref="GridTexts"/>).</summary>
 public sealed record GridSettingsTexts
 {
-    public TranslatableText Settings { get; init; } = TranslatableText.Of(("en", "Settings"), ("fa", "تنظیمات"));
-    public TranslatableText ReadingPane { get; init; } = TranslatableText.Of(("en", "Reading pane"), ("fa", "پنل خواندن"));
-    public TranslatableText PaneOff { get; init; } = TranslatableText.Of(("en", "Off"), ("fa", "خاموش"));
-    public TranslatableText PaneSide { get; init; } = TranslatableText.Of(("en", "Beside the list"), ("fa", "کنار فهرست"));
-    public TranslatableText MarkRead { get; init; } = TranslatableText.Of(("en", "Mark as read when opened"), ("fa", "هنگام باز کردن، خوانده‌شده علامت بخورد"));
-    public TranslatableText Confirm { get; init; } = TranslatableText.Of(("en", "Ask before deleting"), ("fa", "پیش از حذف بپرس"));
-    public TranslatableText Shortcuts { get; init; } = TranslatableText.Of(("en", "Keyboard shortcuts"), ("fa", "میان‌برهای صفحه‌کلید"));
-    public TranslatableText OpenPage { get; init; } = TranslatableText.Of(("en", "Open in its page"), ("fa", "باز کردن در صفحه خودش"));
-    public TranslatableText Close { get; init; } = TranslatableText.Of(("en", "Close the reading pane"), ("fa", "بستن پنل خواندن"));
+    public TranslatableText Settings { get; init; } = DefaultTexts.Text("ui.gridSettings.settings");
+    public TranslatableText ReadingPane { get; init; } = DefaultTexts.Text("ui.gridSettings.readingPane");
+    public TranslatableText PaneOff { get; init; } = DefaultTexts.Text("ui.gridSettings.paneOff");
+    public TranslatableText PaneSide { get; init; } = DefaultTexts.Text("ui.gridSettings.paneSide");
+    public TranslatableText MarkRead { get; init; } = DefaultTexts.Text("ui.gridSettings.markRead");
+    public TranslatableText Confirm { get; init; } = DefaultTexts.Text("ui.gridSettings.confirm");
+    public TranslatableText Shortcuts { get; init; } = DefaultTexts.Text("ui.gridSettings.shortcuts");
+    public TranslatableText OpenPage { get; init; } = DefaultTexts.Text("ui.gridSettings.openPage");
+    public TranslatableText Close { get; init; } = DefaultTexts.Text("ui.gridSettings.close");
 }
 
 /// <summary>SCRUM-937: count pills over one column. <see cref="Source"/> is a local data source (<c>/d/{key}</c>) whose rows carry <see

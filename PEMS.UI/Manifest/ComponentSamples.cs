@@ -57,7 +57,11 @@ public static class ComponentSamples
         ["context-button"] = """{"contextKey":"example"}""",
         ["context-drawer"] = """{"contextUrl":"/x/context","articleUrl":"/p/article?code={code}","indexUrl":"/p/index"}""",
         ["pems-org-chart"] = """
-            {"treeUrl":"/x/team-organization-tree","disciplinesUrl":"/x/team-chart-disciplines","detailsUrl":"/p/team-details","backUrl":"/p/teams"}
+            {"backUrl":"/p/shops","legend":[{"kind":"Group","label":{"en":"Shop","fa":"کارگاه"}},{"kind":"Team","label":{"en":"Team","fa":"تیم"}}],
+            "tree":{"url":"/x/shop-tree","first":"shop","filter":{"url":"/x/shop-kinds","parameter":"kindId"},"levels":{
+            "shop":{"id":"shopId","title":"name","badge":"{city}","kind":"Group","lists":{"teams":"team"}},
+            "team":{"id":"teamId","title":"name","subtitle":"lead","badge":{"en":"{size} posts","fa":"{size} سمت"},"kind":"Team","kindField":"nodeKind","itemUrl":"/p/team?id={teamId}","lists":{"children":"team","posts":"post"}},
+            "post":{"id":"postId","title":"title","subtitle":"holder","kind":"Position","vacant":"isVacant","active":"isActive"}}}}
             """,
         ["script-island"] = """
             {"id":"island","bootId":"island-boot","module":"/dist/dashboards/dashboards.js","styles":["/dist/dashboards/dashboards.css"],

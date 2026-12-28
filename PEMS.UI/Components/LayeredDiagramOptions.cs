@@ -35,9 +35,9 @@ public sealed record DiagramLink
 
 public sealed record LayeredDiagramTexts
 {
-    public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "Nothing to show yet"), ("fa", "هنوز چیزی برای نمایش نیست"));
-    public TranslatableText Summary { get; init; } = TranslatableText.Of(("en", "The boxes and their links"), ("fa", "جعبه‌ها و پیوندهایشان"));
-    public TranslatableText LeadsTo { get; init; } = TranslatableText.Of(("en", "leads to"), ("fa", "منجر می‌شود به"));
+    public TranslatableText Empty { get; init; } = DefaultTexts.Text("ui.layeredDiagram.empty");
+    public TranslatableText Summary { get; init; } = DefaultTexts.Text("ui.layeredDiagram.summary");
+    public TranslatableText LeadsTo { get; init; } = DefaultTexts.Text("ui.layeredDiagram.leadsTo");
 }
 
 /// <summary>Inputs of <see cref="PemsLayeredDiagram"/>. A box whose layer is not one of <see cref="Layers"/>, and a link whose ends are not boxes, are left

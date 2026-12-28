@@ -112,10 +112,10 @@ public sealed record RecordHeroOptions
 /// <summary>The texts of the record view: the yes and no of a bool, the text of an empty value and of a record that is not found.</summary>
 public sealed record RecordViewTexts
 {
-    public TranslatableText Yes { get; init; } = TranslatableText.Of(("en", "Yes"), ("fa", "بله"));
-    public TranslatableText No { get; init; } = TranslatableText.Of(("en", "No"), ("fa", "خیر"));
+    public TranslatableText Yes { get; init; } = DefaultTexts.Text("ui.recordView.yes");
+    public TranslatableText No { get; init; } = DefaultTexts.Text("ui.recordView.no");
     public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "-"), ("fa", "-"));
-    public TranslatableText NotFound { get; init; } = TranslatableText.Of(("en", "The record was not found."), ("fa", "رکورد پیدا نشد."));
+    public TranslatableText NotFound { get; init; } = DefaultTexts.Text("ui.recordView.notFound");
 }
 
 /// <summary>Inputs of <see cref="PemsRecordView"/>. <see cref="Values"/> is the row (property to value as text; the page host fills it from the data

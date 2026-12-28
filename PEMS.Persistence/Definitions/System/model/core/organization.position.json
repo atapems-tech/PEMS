@@ -152,8 +152,7 @@
                   "back": { "en": "Back to the positions", "fa": "بازگشت به سمت‌ها" },
                   "loading": { "en": "Loading the position chart...", "fa": "در حال بارگذاری نمودار سمت‌ها..." },
                   "error": { "en": "Loading the position chart failed. Try again.", "fa": "بارگذاری نمودار سمت‌ها با خطا مواجه شد. دوباره تلاش کنید." },
-                  "viewDetails": { "en": "Open the positions", "fa": "باز کردن سمت‌ها" },
-                  "group": { "en": "Organization", "fa": "سازمان" }
+                  "viewDetails": { "en": "Open the positions", "fa": "باز کردن سمت‌ها" }
                 }
               },
               "tab": { "key": "chart", "label": { "en": "Chart", "fa": "نمودار" }, "icon": "bi-diagram-3" }

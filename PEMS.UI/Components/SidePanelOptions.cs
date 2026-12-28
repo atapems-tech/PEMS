@@ -23,11 +23,9 @@ public sealed record SidePanelOptions : FrameOptions
 
 public sealed record SidePanelTexts
 {
-    public TranslatableText Close { get; init; } = TranslatableText.Of(("en", "Close"), ("fa", "بستن"));
-    public TranslatableText Discard { get; init; } = TranslatableText.Of(("en", "Leave without saving what you changed?"),
-        ("fa", "بدون ذخیره‌ی تغییرات رها شود؟"));
-    public TranslatableText Loading { get; init; } = TranslatableText.Of(("en", "Loading…"), ("fa", "در حال بارگذاری…"));
-    public TranslatableText Saved { get; init; } = TranslatableText.Of(("en", "Saved."), ("fa", "ذخیره شد."));
-    public TranslatableText Failed { get; init; } = TranslatableText.Of(("en", "That failed. Try again, or reload the page."),
-        ("fa", "انجام نشد. دوباره تلاش کنید یا صفحه را تازه کنید."));
+    public TranslatableText Close { get; init; } = DefaultTexts.Text("ui.sidePanel.close");
+    public TranslatableText Discard { get; init; } = DefaultTexts.Text("ui.sidePanel.discard");
+    public TranslatableText Loading { get; init; } = DefaultTexts.Text("ui.sidePanel.loading");
+    public TranslatableText Saved { get; init; } = DefaultTexts.Text("ui.sidePanel.saved");
+    public TranslatableText Failed { get; init; } = DefaultTexts.Text("ui.sidePanel.failed");
 }
