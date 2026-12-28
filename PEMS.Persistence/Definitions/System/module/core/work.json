@@ -56,7 +56,8 @@
         "handler": "record.create",
         "parameters": { "recordType": "work.work-order-status", "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }, "defaults": {} },
         "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open" }
-      }
+      },
+      "job-plan-entity": { "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" }, "fields": { "JobPlanId": "read-write" } }
     },
     "contents": {
       "models": [
@@ -278,26 +279,19 @@
               }
             },
             "MaintenanceTask": {
+              "use": "job-plan-entity",
               "key": "MaintenanceTaskId",
-              "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" },
-              "fields": {
-                "JobPlanId": "read-write",
-                "TaskNumber": "read-write",
-                "Title": "read-write",
-                "Description": "read-write",
-                "EstimatedDurationMinutes": "read-write",
-                "IsActive": "read-write"
-              }
+              "fields": { "TaskNumber": "read-write", "Title": "read-write", "Description": "read-write", "EstimatedDurationMinutes": "read-write", "IsActive": "read-write" }
             },
             "JobPlanRequiredSkill": {
+              "use": "job-plan-entity",
               "key": "JobPlanRequiredSkillId",
-              "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" },
-              "fields": { "JobPlanId": "read-write", "SkillId": "read-write", "MinimumProficiencyLevel": "read-write", "PlannedHours": "read-write", "CreatedDate": "read" }
+              "fields": { "SkillId": "read-write", "MinimumProficiencyLevel": "read-write", "PlannedHours": "read-write", "CreatedDate": "read" }
             },
             "JobPlanRequiredMaterial": {
+              "use": "job-plan-entity",
               "key": "JobPlanRequiredMaterialId",
-              "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" },
-              "fields": { "JobPlanId": "read-write", "MaterialItemId": "read-write", "RequiredQuantity": "read-write", "UomId": "read", "CreatedDate": "read" }
+              "fields": { "MaterialItemId": "read-write", "RequiredQuantity": "read-write", "UomId": "read", "CreatedDate": "read" }
             },
             "JobPlan": {
               "key": "JobPlanId",
