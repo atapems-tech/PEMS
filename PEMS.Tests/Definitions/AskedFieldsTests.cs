@@ -43,7 +43,7 @@ public class AskedFieldsTests
             """)["parameters"]!["map"]);
 
     [Fact]
-    public void A_step_takes_the_values_too_and_a_step_on_another_model_says_its_own()
+    public void A_step_has_the_posted_values_without_naming_them_and_a_step_on_another_model_says_its_own()
     {
         var steps = Given("action", "x", $$"""
             "form": { "x": { "title": { "en": "X", "fa": "X" }, "fields": {{Lines}}, "save": { "steps": [
@@ -51,7 +51,7 @@ public class AskedFieldsTests
                 { "handler": "record.create", "recordType": "shop.note", "map": { "note": "text" }, "values": { "field": [ "note" ] } } ] } } }
             """)["parameters"]!["steps"]!;
         Same("""{ "code": "code", "supplierId": "supplier" }""", steps[0]!["parameters"]!["map"]);
-        Same("""{ "code": "step:n.code", "supplierId": "field:supplierId" }""", steps[0]!["values"]);
+        Same("""{ "code": "step:n.code" }""", steps[0]!["values"]);
         Same("""{ "note": "text" }""", steps[1]!["parameters"]!["map"]);
         Same("""{ "note": "field:note" }""", steps[1]!["values"]);
     }

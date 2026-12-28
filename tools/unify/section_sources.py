@@ -279,14 +279,13 @@ def own_names(handler: str | None, asked: list[Asked]) -> dict:
     return {a.name: a.slug for a in asked if not a.read_only or handler == CREATE}
 
 
-def with_asked(m: Model, handler: str | None, parameters: dict, asked: list[Asked]) -> tuple[dict, list[str]]:
-    """The parameters of a write with its map written out, and the names it took from the form."""
+def with_asked(m: Model, handler: str | None, parameters: dict, asked: list[Asked]) -> dict:
+    """The parameters of a write with its map written out."""
     own = own_names(handler, asked)
     if not own or parameters.get("recordType") != m.record or not saves_asked(handler, parameters):
-        return m.with_map(parameters), []
+        return m.with_map(parameters)
     said = m.with_map({**parameters, "map": [n for n in parameters.get("map") or [] if n != ALL]})["map"]
-    names = over(own, said)
-    return {**parameters, "map": names}, [n for n in own if n in names]
+    return {**parameters, "map": over(own, said)}
 
 
 def step(m: Model, s, asked: list[Asked]):
@@ -297,8 +296,8 @@ def step(m: Model, s, asked: list[Asked]):
     if m.record and s.get("handler") in ON_ROWS:
         s = {**s, "parameters": over({"recordType": m.record}, s.get("parameters") or {})}
     if "writes" not in s:
-        parameters, taken = with_asked(m, s.get("handler"), s.get("parameters") or {}, asked)
-        return {**s, "parameters": parameters, "values": {**{n: "field:" + n for n in taken}, **(s.get("values") or {})}} if taken else s
+        parameters = with_asked(m, s.get("handler"), s.get("parameters") or {}, asked)
+        return {**s, "parameters": parameters} if parameters else s
     posted = {a.slug: a.name for a in asked}
     names = {posted.get(slug) or m.filled(slug): slug for slug in s["writes"]}
     return {**{k: v for k, v in s.items() if k != "writes"},
@@ -318,7 +317,7 @@ def action(m: Model, entry: dict, names: dict | None = None, asked: list[Asked] 
             parameters = over({"recordType": m.record}, parameters)
     if handler == EXPORT and isinstance(parameters.get("columns"), list):
         parameters["columns"] = [line(c, lambda n: m.export_column(n, names or {}), "field") for c in parameters["columns"]]
-    parameters, _ = with_asked(m, handler, parameters, asked)
+    parameters = with_asked(m, handler, parameters, asked)
     if isinstance(parameters.get("steps"), list):
         parameters["steps"] = [step(m, s, asked) for s in parameters["steps"]]
     if parameters:

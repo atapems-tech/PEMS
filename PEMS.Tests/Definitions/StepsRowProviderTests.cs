@@ -101,4 +101,14 @@ public sealed class StepsRowProviderTests
         Assert.False(outcome.Ok);
         Assert.Equal("At most 30 days, not 60 ({other}).", outcome.FormError!.Texts["en"]);
     }
+
+    [Fact]
+    public async Task A_value_of_values_compute_may_be_one_of_the_texts_of_the_step()
+    {
+        var parameters = (JsonObject)JsonNode.Parse("""
+            { "texts": { "none": { "en": "No comment", "fa": "بدون توضیح" } }, "values": { "comment": "given(values.comment, values.none)" } }
+            """)!;
+        var outcome = await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["comment"] = " " }, "fa", [], "tester", parameters), default);
+        Assert.Equal(("بدون توضیح", "بدون توضیح"), (outcome.Returned!["comment"], outcome.Returned["none"]));
+    }
 }
