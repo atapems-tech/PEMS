@@ -297,16 +297,17 @@ public sealed class StagedImportCommitTests
     }
 
     [Fact]
-    public async Task The_avl_commit_without_a_profile_keeps_its_own_identityKey()
+    public void The_avl_commit_takes_the_identityKey_of_its_stage_for_the_batches_there_are()
     {
         var own = PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", "avl-import-commit")!["payload"]!["parameters"]!.AsObject();
 
-        var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
-        Assert.Null(refusal);
-        Assert.Same(own, profile);
-        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "core.avl-entry", "core.avl-entry");
+        var stage = PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", "avl-import-stage")!["payload"]!["parameters"]!.AsObject();
+        // batches staged before the import had a section carry the key of the model, and new ones still do
+        Assert.Equal("supply.avl-entry", StagedImportProfile.BatchKey(stage, "supply.avl-entry"));
+        var (parameters, different) = StagedImportProfile.ForBatch(own, stage, "supply.avl-entry", "supply.avl-entry");
 
         Assert.Null(different);
+        Assert.Equal(("/p/avl-import-review?batchId={id}", "id"), ((string?)parameters!["redirect"], (string?)parameters["batchField"]));
         Assert.Equal("""["list-version","discipline","equipment-group-code","company-name","origin"]""", parameters!["identityKey"]!.ToJsonString());
     }
 

@@ -217,6 +217,22 @@ public class StartConversionTests
     }
 
     [Fact]
+    public void Written_rules_of_a_tier_become_the_rows_of_the_product_and_are_told()
+    {
+        var words = MovedWordsStep.Words.Single(w => w.Key == "rules-are-rows").Value;
+        var product = O("""{ "tiers": [ { "name": "EXACT", "do": "fill", "match": { "kind": "equals" }, "rules": { "model": "shop.rule" } } ] }""");
+        var lost = new List<string>();
+
+        var read = MovedWord.Read(O("""
+            { "tiers": [ { "name": "EXACT", "label": "mine", "do": "suggest", "match": { "kind": "equals" }, "rules": [ { "when": [ "pump" ], "result": "PUMP" } ] } ] }
+            """), words, product, lost);
+
+        var tier = read["tiers"]![0]!;
+        Assert.Equal(("mine", "suggest", "shop.rule"), ((string?)tier["label"], (string?)tier["do"], (string?)tier["rules"]!["model"]));
+        Assert.Contains("pump", Assert.Single(lost), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Every_word_that_moved_reads_what_has_no_old_word_as_it_is()
         => Assert.Equal("""{"a":{"component":"tabs"}}""",
             MovedWord.Read(O("""{"a":{"component":"tabs"}}"""), MovedWordsStep.Words.SelectMany(w => w.Value), null, [])
