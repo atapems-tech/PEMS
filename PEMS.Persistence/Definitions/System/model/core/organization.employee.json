@@ -36,6 +36,10 @@
           "assignmentNote": "literal:Position assignment",
           "positionActive": "step:post.is-active"
         }
+      },
+      "name-needed": {
+        "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
+        "message": { "en": "First and last name are required.", "fa": "نام و نام خانوادگی الزامی است." }
       }
     },
     "menu": { "in": "admin.sub.org", "order": 20, "key": "admin.employees", "title": { "en": "Employees", "fa": "کارمندان" }, "icon": "bi-people", "page": "employees" },
@@ -349,10 +353,7 @@
                     "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)",
                     "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
                   },
-                  {
-                    "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
-                    "message": { "en": "First and last name are required.", "fa": "نام و نام خانوادگی الزامی است." }
-                  }
+                  { "use": "name-needed" }
                 ],
                 "map": [
                   "personnelCode",
@@ -415,10 +416,7 @@
                 "when": "(isEmpty(values.personnelType) or values.personnelType == 'Internal') and !isEmpty(values.vendorId)",
                 "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
               },
-              {
-                "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
-                "message": { "en": "First and last name are required.", "fa": "نام و نام خانوادگی الزامی است." }
-              }
+              { "use": "name-needed" }
             ]
           }
         },

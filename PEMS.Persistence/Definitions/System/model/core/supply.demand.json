@@ -74,7 +74,7 @@
         "as": "c",
         "handler": "values.compute",
         "refuse": [
-          { "when": "values.status != 'Open'", "message": { "en": "This item has already been decided.", "fa": "درباره‌ی این مورد قبلاً تصمیم گرفته شده است." } },
+          { "use": "still-open" },
           {
             "when": "values.source == 'MaterialRequisition'",
             "message": {
@@ -104,7 +104,8 @@
         "handler": "record.update",
         "parameters": { "gate": "decide", "map": ["status", "decidedAt", "decidedByEmployee", "decidedByUser"] },
         "values": { "decidedAt": "step:c.now", "decidedByEmployee": "context:employeeId", "decidedByUser": "step:c.user" }
-      }
+      },
+      "still-open": { "when": "values.status != 'Open'", "message": { "en": "This item has already been decided.", "fa": "درباره‌ی این مورد قبلاً تصمیم گرفته شده است." } }
     },
     "menu": { "in": "proc.sub.purchasing", "order": 5, "key": "proc.preprocurement", "icon": "bi-inbox" },
     "storage": {
@@ -244,7 +245,7 @@
               "as": "c",
               "handler": "values.compute",
               "refuse": [
-                { "when": "values.status != 'Open'", "message": { "en": "This item has already been decided.", "fa": "درباره‌ی این مورد قبلاً تصمیم گرفته شده است." } },
+                { "use": "still-open" },
                 {
                   "when": "values.source != 'MaterialRequisition'",
                   "message": { "en": "Only an engineering MR can be accepted.", "fa": "فقط MR مهندسی پذیرفته می‌شود." }
@@ -427,10 +428,7 @@
             {
               "as": "c",
               "handler": "values.compute",
-              "refuse": [
-                { "when": "isEmpty(trim(values.reason))", "message": { "en": "A reason is required.", "fa": "ذکر دلیل الزامی است." } },
-                { "when": "values.status != 'Open'", "message": { "en": "This item has already been decided.", "fa": "درباره‌ی این مورد قبلاً تصمیم گرفته شده است." } }
-              ],
+              "refuse": [{ "when": "isEmpty(trim(values.reason))", "message": { "en": "A reason is required.", "fa": "ذکر دلیل الزامی است." } }, { "use": "still-open" }],
               "compute": {
                 "now": "now()",
                 "user": "user.name",

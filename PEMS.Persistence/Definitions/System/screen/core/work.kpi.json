@@ -8,24 +8,19 @@
   "payload": {
     "screen": { "module": "work", "slug": "kpi" },
     "shared": {
-      "closed-orders": {
-        "inRows": {
-          "model": "work.maintenance-history",
-          "take": "work-order",
-          "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
-        }
-      },
+      "closed-orders": { "inRows": { "model": "work.maintenance-history", "take": "work-order", "where": { "use": "history-of-the-period" } } },
       "cost-per-equipment": {
         "permission": "Reliability.View",
         "parameters": {
           "recordType": "work.maintenance-history",
           "permission": "Reliability.View",
-          "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+          "where": { "use": "history-of-the-period" },
           "groupBy": "equipment",
           "measures": [{ "name": "number", "fn": "sum", "field": "cost" }]
         }
       },
-      "kpi-figure": { "source": "kpi-work-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } }
+      "kpi-figure": { "source": "kpi-work-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+      "history-of-the-period": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
     },
     "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": { "en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها" }, "icon": "bi-speedometer2" },
     "pages": {
@@ -413,7 +408,7 @@
             "parameters": {
               "recordType": "work.maintenance-history",
               "permission": "Reliability.View",
-              "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+              "where": { "use": "history-of-the-period" },
               "groupBy": "work-order",
               "measures": [{ "name": "cost", "fn": "sum", "field": "cost" }, { "name": "times", "fn": "count" }]
             }
@@ -446,15 +441,7 @@
               "recordType": "assets.equipment",
               "permission": "Reliability.View",
               "fields": ["id", "functional-location"],
-              "where": {
-                "id": {
-                  "inRows": {
-                    "model": "work.maintenance-history",
-                    "take": "equipment",
-                    "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
-                  }
-                }
-              },
+              "where": { "id": { "inRows": { "model": "work.maintenance-history", "take": "equipment", "where": { "use": "history-of-the-period" } } } },
               "lookups": { "place": "functional-location.code" }
             }
           },
@@ -489,7 +476,7 @@
             "parameters": {
               "recordType": "work.maintenance-history",
               "permission": "Reliability.View",
-              "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+              "where": { "use": "history-of-the-period" },
               "measures": [{ "name": "totalCost", "fn": "sum", "field": "cost" }]
             }
           },

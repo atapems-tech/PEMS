@@ -65,7 +65,7 @@
           "where": { "step-key": "{step}" },
           "set": { "status": "'Active'", "activated-date": "now()", "assigned-employee": "posted.candidate" }
         },
-        { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] },
+        { "use": "notices-done" },
         {
           "kind": "notify",
           "to": [{ "candidates": true }],
@@ -257,7 +257,8 @@
         "model": "part-catalogue.request-approval",
         "field": "request",
         "values": { "step-key": "record['current-step-key']", "actor": "user.employee", "comment": "step.comment", "from-status": "record.status", "action-date": "now()" }
-      }
+      },
+      "notices-done": { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] }
     },
     "facts": {
       "SectionNeedsSpareReview": { "lookup": "section", "field": "requires-spare-parts-review", "none": true },
@@ -271,7 +272,7 @@
         "slug": "returned",
         "title": { "fa": "برگشت برای اصلاح", "en": "Returned" },
         "enter": [
-          { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] },
+          { "use": "notices-done" },
           {
             "kind": "notify",
             "to": [{ "employee": "requester" }],
@@ -369,7 +370,7 @@
             "first": { "order": "id", "desc": true },
             "set": { "to-status": "'Completed'" }
           },
-          { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] },
+          { "use": "notices-done" },
           {
             "kind": "notify",
             "to": [{ "employee": "requester" }],
@@ -385,7 +386,7 @@
         "title": { "fa": "لغوشده", "en": "Cancelled" },
         "final": true,
         "enter": [
-          { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] },
+          { "use": "notices-done" },
           {
             "kind": "notify",
             "to": [{ "employee": "requester" }],

@@ -43,7 +43,15 @@
         { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
         { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package", "on": "id" },
         { "name": "openCommunications", "recordType": "core.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
-      ]
+      ],
+      "not-cancelled": {
+        "when": "row['package-status'] == 'Cancelled'",
+        "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
+      },
+      "not-closed": {
+        "when": "row['package-status'] == 'Closed'",
+        "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
+      }
     },
     "menu": {
       "in": "proc.sub.purchasing",
@@ -317,14 +325,8 @@
                     "en": "The Closeout stage is not reached by a stage change; use the Closeout action (it needs the Approve permission and the inspection gate)."
                   }
                 },
-                {
-                  "when": "row['package-status'] == 'Closed'",
-                  "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
-                },
-                {
-                  "when": "row['package-status'] == 'Cancelled'",
-                  "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
-                }
+                { "use": "not-closed" },
+                { "use": "not-cancelled" }
               ],
               "map": { "newStage": "stage", "status": "package-status" },
               "values": { "status": "literal:InProgress" }
@@ -382,16 +384,7 @@
               "handler": "record.update",
               "id": "field:packageId",
               "gate": "approve",
-              "deny": [
-                {
-                  "when": "row['package-status'] == 'Closed'",
-                  "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
-                },
-                {
-                  "when": "row['package-status'] == 'Cancelled'",
-                  "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
-                }
-              ],
+              "deny": [{ "use": "not-closed" }, { "use": "not-cancelled" }],
               "map": ["stage", "closedDate", { "status": "package-status" }],
               "values": { "stage": "literal:Closeout", "status": "literal:Closed", "closedDate": "literal:$now" }
             }

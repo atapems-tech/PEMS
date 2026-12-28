@@ -36,11 +36,7 @@
         "is-active": true,
         "$or": [{ "strategy-assignment": { "null": true } }, { "strategy-assignment.is-active": true, "strategy-assignment.status": "Active" }],
         "strategy.strategy-type": { "notIn": ["RunToFailure", "Corrective"] },
-        "notExists": {
-          "model": "work.work-order",
-          "match": { "maintenance-plan": "id" },
-          "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
-        },
+        "notExists": { "use": "open-orders" },
         "next-due-date": { "lte": "$now" }
       },
       "read-job-plan": {
@@ -68,6 +64,11 @@
         "when": "not isEmpty(steps.plan['job-plan'])",
         "parameters": { "source": { "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" } }, "parent": "work-order", "limit": 5000 },
         "values": { "jobPlan": "step:plan.job-plan", "parentId": "step:order.id" }
+      },
+      "open-orders": {
+        "model": "work.work-order",
+        "match": { "maintenance-plan": "id" },
+        "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
       }
     },
     "menu": { "in": "cmms.sub.planning", "order": 20, "key": "cmms.plan", "title": { "en": "Maintenance Plan", "fa": "برنامه نگهداری" }, "icon": "bi-calendar-check" },
@@ -820,11 +821,7 @@
                 "is-active": true,
                 "$or": [{ "strategy-assignment": { "null": true } }, { "strategy-assignment.is-active": true, "strategy-assignment.status": "Active" }],
                 "strategy.strategy-type": { "notIn": ["RunToFailure", "Corrective"] },
-                "notExists": {
-                  "model": "work.work-order",
-                  "match": { "maintenance-plan": "id" },
-                  "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
-                }
+                "notExists": { "use": "open-orders" }
               },
               "missing": {
                 "fa": "این Plan یا وجود ندارد یا از قبل یک Work Order فعال (تکمیل‌نشده) دارد - برای جلوگیری از تکرار، Work Order جدید ساخته نشد.",

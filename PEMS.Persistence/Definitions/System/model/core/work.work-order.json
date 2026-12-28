@@ -53,7 +53,7 @@
       "order": { "name": "id", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "required": true },
       "action": { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
       "may-plan": [
-        { "when": "coalesce(values.stage, '') == ''", "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." } },
+        { "use": "under-workflow" },
         {
           "when": "row.status != 'Assigned'",
           "message": { "fa": "زمان‌بندی فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.", "en": "Scheduling is only allowed during Preparation / Assignment." }
@@ -132,7 +132,7 @@
         "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
         "lookups": [
           { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
-          { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
+          { "use": "team-name" },
           { "name": "employee", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }
         ],
         "as": ["workOrderNumber", "workOrderType", "assignedTo", { "createdDate": "created-at" }]
@@ -184,7 +184,11 @@
           ]
         },
         "filtered": true
-      }
+      },
+      "under-workflow": { "when": "coalesce(values.stage, '') == ''", "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." } },
+      "move": { "as": "move", "handler": "workflow.transition", "values": { "actionType": "step:asked.action", "comment": "field:comment" } },
+      "team-name": { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
+      "calendar-link": { "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }
     },
     "menu": {
       "links": [
@@ -545,7 +549,7 @@
               "inputId": "calendar-my-work-filters",
               "resetUrl": "/p/calendar-my-work"
             },
-            { "id": "calendar", "blocks": [{ "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }] },
+            { "id": "calendar", "blocks": [{ "use": "calendar-link" }] },
             { "id": "my-work", "list": "data-grid", "settings": { "pageSize": 25, "height": 480, "variant": "embedded" } }
           ]
         },
@@ -563,7 +567,7 @@
           "lookups": [
             { "name": "equipmentText", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
             { "name": "description", "field": "equipment", "label": "description", "labelAccess": "grid" },
-            { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
+            { "use": "team-name" }
           ],
           "overlaps": { "use": "conflicts" },
           "computed": [{ "name": "conflict", "expression": "row.inConflict ? '!' : ''" }],
@@ -709,10 +713,7 @@
             "assigned-employee": "param:employeeId?",
             "work-order-type": "param:workOrderType?"
           },
-          "lookups": [
-            { "name": "equipmentText", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
-            { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
-          ],
+          "lookups": [{ "name": "equipmentText", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }, { "use": "team-name" }],
           "as": { "equipment": "equipmentText" }
         },
         "reads": {
@@ -749,7 +750,7 @@
             },
             "lookups": [
               { "name": "tag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
-              { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
+              { "use": "team-name" },
               { "name": "employee", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }
             ],
             "counts": [
@@ -819,10 +820,7 @@
               "component": "content-blocks",
               "inputs": {
                 "id": "work-orders-links",
-                "blocks": [
-                  { "href": "/p/work-orders-mine", "text": { "en": "Work orders assigned to me", "fa": "دستورکارهای من" } },
-                  { "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }
-                ]
+                "blocks": [{ "href": "/p/work-orders-mine", "text": { "en": "Work orders assigned to me", "fa": "دستورکارهای من" } }, { "use": "calendar-link" }]
               }
             },
             { "id": "list", "list": "def:entity-list" }
@@ -1254,10 +1252,7 @@
               "component": "content-blocks",
               "inputs": {
                 "id": "work-orders-mine-links",
-                "blocks": [
-                  { "href": "/p/work-orders", "text": { "en": "All work orders", "fa": "همه‌ی دستورکارها" } },
-                  { "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }
-                ]
+                "blocks": [{ "href": "/p/work-orders", "text": { "en": "All work orders", "fa": "همه‌ی دستورکارها" } }, { "use": "calendar-link" }]
               }
             },
             { "id": "list", "component": "def:work-order-mine", "inputs": { "asked": "?" }, "filtered": ["status", "equipmentId"] }
@@ -1298,7 +1293,7 @@
               "compute": { "action": "values.action" },
               "values": { "action": "field:actionType", "since": "step:live.since" }
             },
-            { "as": "move", "handler": "workflow.transition", "values": { "actionType": "step:asked.action", "comment": "field:comment" } },
+            { "use": "move" },
             {
               "as": "team",
               "handler": "record.update",
@@ -1452,7 +1447,7 @@
               },
               "values": { "reasonsen": "step:gate.en", "reasonsfa": "step:gate.fa" }
             },
-            { "as": "move", "handler": "workflow.transition", "values": { "actionType": "step:asked.action", "comment": "field:comment" } },
+            { "use": "move" },
             {
               "as": "started",
               "handler": "record.update",
@@ -1576,10 +1571,7 @@
               "handler": "record.update",
               "gate": "assign",
               "deny": [
-                {
-                  "when": "coalesce(values.stage, '') == ''",
-                  "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." }
-                },
+                { "use": "under-workflow" },
                 {
                   "when": "row.status != 'Assigned'",
                   "message": { "fa": "تخصیص مجری فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است.", "en": "Executors can only be assigned during Preparation / Assignment." }
@@ -1663,10 +1655,7 @@
               "handler": "record.update",
               "gate": "plan",
               "deny": [
-                {
-                  "when": "coalesce(values.stage, '') == ''",
-                  "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." }
-                },
+                { "use": "under-workflow" },
                 {
                   "when": "row.status != 'Open' and row.status != 'Assigned'",
                   "message": {
@@ -2001,7 +1990,7 @@
                 "causefound": "step:cause.found"
               }
             },
-            { "as": "move", "handler": "workflow.transition", "values": { "actionType": "step:asked.action", "comment": "field:comment" } },
+            { "use": "move" },
             {
               "as": "person",
               "handler": "record.read",

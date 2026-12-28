@@ -124,6 +124,17 @@
         "where": { "is-active": true, "min-amount": { "lte": "param:total" }, "$or": [{ "max-amount": { "null": true } }, { "max-amount": { "gte": "param:total" } }] },
         "permission": "PurchaseOrder.Edit",
         "values": { "currency": "step:c.currency" }
+      },
+      "draft-only": {
+        "when": "values.state != 'draft'",
+        "message": {
+          "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
+          "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
+        }
+      },
+      "waits-for-approval": {
+        "when": "values.state != 'submitted'",
+        "message": { "en": "The PO is not waiting for approval (current status: {state}).", "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})." }
       }
     },
     "menu": {
@@ -400,13 +411,7 @@
               "as": "c",
               "handler": "values.compute",
               "refuse": [
-                {
-                  "when": "values.state != 'draft'",
-                  "message": {
-                    "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
-                    "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
-                  }
-                },
+                { "use": "draft-only" },
                 { "use": "requisition-not-open" },
                 {
                   "when": "text(values.mrProject) != text(values.poProject)",
@@ -444,10 +449,7 @@
               "handler": "values.compute",
               "parameters": {
                 "refuse": [
-                  {
-                    "when": "values.state != 'submitted'",
-                    "message": { "en": "The PO is not waiting for approval (current status: {state}).", "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})." }
-                  },
+                  { "use": "waits-for-approval" },
                   {
                     "when": "isEmpty(values.role)",
                     "message": {
@@ -558,10 +560,7 @@
               "as": "c",
               "handler": "values.compute",
               "refuse": [
-                {
-                  "when": "values.state != 'submitted'",
-                  "message": { "en": "The PO is not waiting for approval (current status: {state}).", "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})." }
-                },
+                { "use": "waits-for-approval" },
                 {
                   "let": { "role-valid": "values.curFound == 'true' && lower(text(values.curActive)) == 'true' && lower(coalesce(values.curRole, '')) == lower(values.role)" },
                   "when": "!isEmpty(values.role) && let.role-valid && !hasRole(values.role)",
@@ -681,13 +680,7 @@
               "as": "c",
               "handler": "values.compute",
               "refuse": [
-                {
-                  "when": "values.state != 'draft'",
-                  "message": {
-                    "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
-                    "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
-                  }
-                },
+                { "use": "draft-only" },
                 { "when": "number(values.lines) == 0", "message": { "en": "A purchase order needs at least one line.", "fa": "سفارش خرید دست‌کم یک ردیف لازم دارد." } },
                 { "when": "isEmpty(trim(coalesce(values.currency, '')))", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }
               ],
@@ -992,13 +985,7 @@
             "as": "c",
             "handler": "values.compute",
             "refuse": [
-              {
-                "when": "values.state != 'draft'",
-                "message": {
-                  "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
-                  "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
-                }
-              },
+              { "use": "draft-only" },
               {
                 "when": "isEmpty(values.quantity) || number(values.quantity) <= 0",
                 "message": { "en": "The quantity must be greater than zero.", "fa": "مقدار باید بیشتر از صفر باشد." }
@@ -1050,18 +1037,7 @@
           {
             "as": "c",
             "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "when": "values.state != 'draft'",
-                  "message": {
-                    "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
-                    "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
-                  }
-                }
-              ],
-              "values": { "ok": "'true'" }
-            },
+            "parameters": { "refuse": [{ "use": "draft-only" }], "values": { "ok": "'true'" } },
             "values": { "state": "step:po.state" }
           },
           { "as": "gone", "handler": "record.delete", "recordType": "core.po-line", "id": "field:lineId" }

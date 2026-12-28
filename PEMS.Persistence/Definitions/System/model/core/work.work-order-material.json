@@ -115,7 +115,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
+          { "use": "order-id" },
           { "field": "material-item", "optionsFrom": "work-order-material-item-options-opts", "searched": true, "optionsArgs": { "id": "workOrderId" } },
           { "field": "required-quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "step": "0.001" }
         ]
@@ -163,7 +163,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
+          { "use": "order-id" },
           { "name": "workOrderMaterialId", "kind": "number", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "required": true },
           { "field": "supply-code", "label": { "en": "Supply code", "fa": "کد تامین" }, "required": true }
         ]
@@ -231,7 +231,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
+          { "use": "order-id" },
           { "name": "workOrderMaterialId", "kind": "number", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "required": true }
         ]
       }
@@ -359,6 +359,7 @@
           { "select": { "id": "id", "state": "state", "canRequest": "canRequest", "isOpen": "isOpen" } }
         ]
       }
-    }
+    },
+    "shared": { "order-id": { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" } }
   }
 }

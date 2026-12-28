@@ -15,7 +15,8 @@
         { "kind": "set-field", "field": "pre-hold-status" },
         { "kind": "set-field", "field": "hold-reason" },
         { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderResumed'", "employee": "user.employee" } }
-      ]
+      ],
+      "held-event": { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderHeld'", "employee": "user.employee", "details": "record['hold-reason']" } }
     },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
@@ -56,14 +57,7 @@
         "to": "on-hold",
         "gate": "hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "pre-hold-status", "value": "released" },
-          {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": { "event-type": "'OrderHeld'", "employee": "user.employee", "details": "record['hold-reason']" }
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "pre-hold-status", "value": "released" }, { "use": "held-event" }]
       },
       {
         "slug": "hold-running",
@@ -72,14 +66,7 @@
         "to": "on-hold",
         "gate": "hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "pre-hold-status", "value": "in-progress" },
-          {
-            "kind": "create-record",
-            "model": "production.event",
-            "values": { "event-type": "'OrderHeld'", "employee": "user.employee", "details": "record['hold-reason']" }
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "pre-hold-status", "value": "in-progress" }, { "use": "held-event" }]
       },
       {
         "slug": "resume",

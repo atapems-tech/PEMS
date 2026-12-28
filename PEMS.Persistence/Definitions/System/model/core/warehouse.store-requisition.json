@@ -66,22 +66,7 @@
         "placeholder": { "en": "Pick a warehouse", "fa": "انبار را انتخاب کنید" }
       },
       "id-and-reason": [{ "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true }, { "name": "reason", "maxLength": 500 }],
-      "only-employees": [
-        {
-          "when": "isEmpty(user.employee)",
-          "message": {
-            "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-            "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-          }
-        },
-        {
-          "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
-          "message": {
-            "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
-            "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
-          }
-        }
-      ],
+      "only-employees": [{ "use": "employee-needed" }, { "use": "separate-duties" }],
       "finish-intake": {
         "as": "finish",
         "handler": "workflow.transition",
@@ -118,6 +103,13 @@
         "message": {
           "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
           "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
+        }
+      },
+      "separate-duties": {
+        "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
+        "message": {
+          "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
+          "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
         }
       }
     },
@@ -473,13 +465,7 @@
                     "en": "Separation of duties: the requester cannot approve their own requisition."
                   }
                 },
-                {
-                  "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
-                  "message": {
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
-                    "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
-                  }
-                }
+                { "use": "separate-duties" }
               ],
               "values": { "transition": "literal:submit,approve,reserve,issue,close", "reason": "field:reason", "comment": "field:reason" }
             }

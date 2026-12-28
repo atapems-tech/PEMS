@@ -64,6 +64,11 @@
       "ends-before-start": {
         "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
         "message": { "en": "Effective-to must not be earlier than effective-from.", "fa": "تاریخ پایان نباید قبل از تاریخ شروع باشد." }
+      },
+      "kind-asked": {
+        "as": "kind",
+        "handler": "values.compute",
+        "compute": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" }
       }
     },
     "storage": {
@@ -136,11 +141,7 @@
           "steps": [
             { "as": "post", "handler": "record.read", "recordType": "organization.position" },
             { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
-            {
-              "as": "kind",
-              "handler": "values.compute",
-              "compute": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" }
-            },
+            { "use": "kind-asked" },
             {
               "as": "assignment",
               "handler": "record.create",
@@ -173,11 +174,7 @@
           "redirect": "/p/organization-positions",
           "steps": [
             { "use": "read-current" },
-            {
-              "as": "kind",
-              "handler": "values.compute",
-              "compute": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" }
-            },
+            { "use": "kind-asked" },
             {
               "as": "assignment",
               "handler": "record.update",

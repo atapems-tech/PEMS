@@ -44,6 +44,10 @@
           { "type": "text", "text": "{{code}}", "size": 9, "align": "center", "fontFamily": "Consolas", "paddingTop": 4 },
           { "type": "text", "text": "{{metaLine}}", "size": 7.5, "color": "#757575", "paddingTop": 4, "showWhen": "metaLine" }
         ]
+      },
+      "still-in-use": {
+        "when": "values.status in ['Revoked', 'Replaced']",
+        "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
       }
     },
     "menu": { "in": "sec.cmms", "order": 240, "key": "cmms.barcode", "icon": "bi-upc-scan", "page": "barcodes" },
@@ -483,10 +487,7 @@
               "as": "v",
               "handler": "values.compute",
               "refuse": [
-                {
-                  "when": "values.status in ['Revoked', 'Replaced']",
-                  "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
-                },
+                { "use": "still-in-use" },
                 { "when": "values.others != '0'", "message": { "en": "The record already has another active barcode.", "fa": "این رکورد بارکد فعال دیگری دارد." } }
               ],
               "compute": { "symbology": "isEmpty(values.symbology) ? 'Code128' : values.symbology" },
@@ -529,16 +530,7 @@
           "redirect": "/p/barcodes",
           "steps": [
             { "use": "read-barcode" },
-            {
-              "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.status in ['Revoked', 'Replaced']",
-                  "message": { "en": "This barcode was already revoked or replaced.", "fa": "این بارکد از قبل باطل یا جایگزین شده است." }
-                }
-              ],
-              "values": { "status": "step:b.status" }
-            },
+            { "handler": "values.compute", "refuse": [{ "use": "still-in-use" }], "values": { "status": "step:b.status" } },
             {
               "handler": "record.update-where",
               "id": "field:id",

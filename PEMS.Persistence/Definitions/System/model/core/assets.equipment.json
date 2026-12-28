@@ -47,7 +47,22 @@
         ],
         "as": { "equipmentId": "id" }
       },
-      "point-count": { "recordType": "reliability.condition-reading", "parent": "point", "on": "id", "everyRow": true }
+      "point-count": { "recordType": "reliability.condition-reading", "parent": "point", "on": "id", "everyRow": true },
+      "not-own-parent": {
+        "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
+        "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
+      },
+      "valid-parent": {
+        "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
+        "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
+      },
+      "import-rights": {
+        "stage": "EquipmentImport.Create",
+        "commit": "EquipmentImport.Approve",
+        "discard": "EquipmentImport.Delete",
+        "reject": "EquipmentImport.Approve",
+        "read": "EquipmentImport.View"
+      }
     },
     "menu": {
       "links": [
@@ -443,14 +458,8 @@
                     "when": "isEmpty(trim(coalesce(values.tagNumber, ''))) or isEmpty(trim(coalesce(values.name, ''))) or isEmpty(trim(coalesce(values.equipmentType, '')))",
                     "message": { "en": "Tag number, name and equipment type are required.", "fa": "شماره تگ، نام و نوع تجهیز الزامی است." }
                   },
-                  {
-                    "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
-                    "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
-                  },
-                  {
-                    "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
-                    "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
-                  }
+                  { "use": "not-own-parent" },
+                  { "use": "valid-parent" }
                 ],
                 "compute": {
                   "tagNumber": "trim(coalesce(values.tagNumber, ''))",
@@ -588,16 +597,7 @@
             {
               "as": "v",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
-                  "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
-                },
-                {
-                  "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
-                  "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
-                }
-              ],
+              "refuse": [{ "use": "not-own-parent" }, { "use": "valid-parent" }],
               "compute": { "parent": "values.parentEquipmentId" },
               "values": { "field": ["parentEquipmentId", "equipmentId"], "parents": "step:m.parents" }
             },
@@ -1795,13 +1795,7 @@
           "lookups": { "discipline": { "match": ["code", "aliases", "name", "loose"], "code": "Code", "name": "Name", "aliases": "ImportAliases", "else": "first" } },
           "previewTitle": "{tag-number}",
           "previewSubtitle": "{name} | {equipment-type} | {area}",
-          "permissions": {
-            "stage": "EquipmentImport.Create",
-            "commit": "EquipmentImport.Approve",
-            "discard": "EquipmentImport.Delete",
-            "reject": "EquipmentImport.Approve",
-            "read": "EquipmentImport.View"
-          }
+          "permissions": { "use": "import-rights" }
         },
         "success": { "en": "The workbook was staged; review the rows before the commit.", "fa": "فایل مرحله‌بندی شد؛ پیش از ثبت ردیف‌ها را بازبینی کنید." }
       },
@@ -1861,13 +1855,7 @@
           "identityKey": ["project", "tag-number"],
           "existing": "skip",
           "previewTitle": "{tag-number}",
-          "permissions": {
-            "stage": "EquipmentImport.Create",
-            "commit": "EquipmentImport.Approve",
-            "discard": "EquipmentImport.Delete",
-            "reject": "EquipmentImport.Approve",
-            "read": "EquipmentImport.View"
-          }
+          "permissions": { "use": "import-rights" }
         },
         "success": {
           "en": "The scan is done: every new tag is chosen; exclude the ones that must not be created. Names and types are placeholders to edit afterwards.",

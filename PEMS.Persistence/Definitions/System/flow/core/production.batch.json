@@ -27,8 +27,8 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "quality-status-reason" },
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
             "kind": "create-record",
             "model": "production.event",
@@ -51,8 +51,8 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "quality-status-reason" },
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
             "kind": "create-record",
             "model": "production.event",
@@ -74,8 +74,8 @@
         "gate": "hold",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
             "kind": "create-record",
             "model": "production.event",
@@ -98,8 +98,8 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "quality-status-reason" },
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
             "kind": "create-record",
             "model": "production.event",
@@ -121,8 +121,8 @@
         "gate": "approve",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-          { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+          { "use": "quality-changed-now" },
+          { "use": "quality-changed-by" },
           {
             "kind": "create-record",
             "model": "production.event",
@@ -136,6 +136,10 @@
           }
         ]
       }
-    ]
+    ],
+    "shared": {
+      "quality-changed-by": { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+      "quality-changed-now": { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" }
+    }
   }
 }
