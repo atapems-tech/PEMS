@@ -179,7 +179,7 @@ public static class ChangeSetTables
         var sb = new StringBuilder($"UPDATE {SetTable} SET [status] = @p1, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p2");
         if (to == ChangeSetStatus.Published) sb.Append(", [published-by] = @p2, [published-at] = SYSUTCDATETIME()");
         sb.Append(" WHERE [id] = @p0 AND [is-active] = 1 AND [status] IN (");
-        sb.Append(string.Join(", ", from.Select(f => { p.Add(f); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); })));
+        sb.Append(string.Join(", ", from.Select(f => AdminDb.Param(p, f))));
         sb.Append(");");
         return (sb.ToString(), p);
     }

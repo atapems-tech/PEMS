@@ -9,22 +9,33 @@ using PEMS.Persistence.Context;
 namespace PEMS.Persistence.Definitions;
 
 /// <summary>Plain ADO.NET on the connection (and the running transaction) of the context.</summary>
-internal static class AdminDb
+public static class AdminDb
 {
+    /// <summary>The name of a value of a statement by its place in the list of values.</summary>
+    public static string Name(int at) => "@p" + at.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Adds a value and answers its name.</summary>
+    public static string Param(List<object?> parameters, object? value)
+    {
+        parameters.Add(value);
+        return Name(parameters.Count - 1);
+    }
+
+    /// <param name="wait">The seconds the statement may take when the context says none.</param>
     public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body,
-        CancellationToken ct)
+        CancellationToken ct, int? wait = null)
     {
         await db.Database.OpenConnectionAsync(ct);
         try
         {
             await using var cmd = db.Database.GetDbConnection().CreateCommand();
             cmd.CommandText = sql;
-            if (db.Database.GetCommandTimeout() is { } wait) cmd.CommandTimeout = wait;
+            if ((db.Database.GetCommandTimeout() ?? wait) is { } seconds) cmd.CommandTimeout = seconds;
             cmd.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
             for (var i = 0; i < parameters.Count; i++)
             {
                 var p = cmd.CreateParameter();
-                p.ParameterName = "@p" + i.ToString(CultureInfo.InvariantCulture);
+                p.ParameterName = Name(i);
                 p.Value = parameters[i] ?? DBNull.Value;
                 if (parameters[i] is DateTime) p.DbType = DbType.DateTime2;
                 else if (parameters[i] is null or string) p.DbType = DbType.String;

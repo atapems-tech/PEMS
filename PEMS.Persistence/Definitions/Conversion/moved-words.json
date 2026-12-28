@@ -6,6 +6,10 @@
     { "with": { "handler": "^entity\\.(create|delete)$", "parameters": { "entity": "ApplicationRole" } }, "shipped": true },
     { "with": { "entities": { "*": { "key": "*" } } }, "word": "entities", "shipped": true }
   ],
+  "steps-and-pairs": [
+    { "with": { "provider": "record-steps" }, "shipped": true },
+    { "with": { "provider": "record-pairs" }, "shipped": true }
+  ],
   "chart-of-any-tree": [
     { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.discipline", "now": ["inputs.texts.filter"] },
     { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.allDisciplines", "now": ["inputs.texts.filterAll"] },

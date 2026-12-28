@@ -1,12 +1,11 @@
-using System.Data;
 using System.Data.Common;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
@@ -110,41 +109,16 @@ public static class RecordAccess
 /// like an entity write.</summary>
 internal static class RecordDb
 {
-    public static string Param(List<object?> parameters, object? value)
-    {
-        parameters.Add(value);
-        return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture);
-    }
+    public static string Param(List<object?> parameters, object? value) => AdminDb.Param(parameters, value);
 
     /// <summary>The condition that a column holds a value, added to <paramref name="parameters"/>; an empty text counts as no value.</summary>
     public static string Holds(string column, object? value, List<object?> parameters)
         => column + (value is null or "" ? " IS NULL" : " = " + Param(parameters, value));
 
-    public static string Marks<T>(IReadOnlyCollection<T> values) => string.Join(", ", values.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
+    public static string Marks<T>(IReadOnlyCollection<T> values) => string.Join(", ", values.Select((_, i) => AdminDb.Name(i)));
 
-    public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body,
-        CancellationToken ct)
-    {
-        if (!db.Database.IsSqlServer()) throw new GridQueryException("Record types need SQL Server.");
-        await db.Database.OpenConnectionAsync(ct);
-        try
-        {
-            await using var cmd = db.Database.GetDbConnection().CreateCommand();
-            cmd.CommandText = sql;
-            cmd.CommandTimeout = Math.Max(cmd.CommandTimeout, db.Database.GetCommandTimeout() ?? 120);
-            cmd.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
-            for (var i = 0; i < parameters.Count; i++)
-            {
-                var p = cmd.CreateParameter();
-                p.ParameterName = "@p" + i.ToString(CultureInfo.InvariantCulture);
-                p.Value = parameters[i] ?? DBNull.Value;
-                if (parameters[i] is DateTime) p.DbType = DbType.DateTime2;
-                cmd.Parameters.Add(p);
-            }
-            return await body(cmd);
-        }
-        finally { await db.Database.CloseConnectionAsync(); }
-    }
+    public static Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body, CancellationToken ct)
+        => db.Database.IsSqlServer() ? AdminDb.RunAsync(db, sql, parameters, body, ct, wait: 120) : throw new GridQueryException("Record types need SQL Server.");
 
     public static Task<int> ExecuteAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
         => RunAsync(db, sql, parameters, c => c.ExecuteNonQueryAsync(ct), ct);
