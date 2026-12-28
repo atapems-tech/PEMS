@@ -181,16 +181,17 @@
           "list": "warehouse-warehouses",
           "owner": "application",
           "table": { "entity": "Warehouse", "key": "Code", "addOnly": true },
+          "columns": ["key", "name"],
           "rows": [
-            { "key": "WH-EL", "values": { "name": "انبار الکتریکال" } },
-            { "key": "WH-CH", "values": { "name": "انبار شیمیایی" } },
-            { "key": "WH-HV", "values": { "name": "انبار عایق/HV" } },
-            { "key": "WH-SF", "values": { "name": "انبار ایمنی" } },
-            { "key": "WH-TANK", "values": { "name": "انبار تانک" } },
-            { "key": "WH-ME", "values": { "name": "انبار مکانیکال" } },
-            { "key": "WH-GEN", "values": { "name": "انبار عمومی" } },
-            { "key": "WH-CV", "values": { "name": "انبار سیویل" } },
-            { "key": "WH-IN", "values": { "name": "انبار ابزار دقیق" } }
+            ["WH-EL", "انبار الکتریکال"],
+            ["WH-CH", "انبار شیمیایی"],
+            ["WH-HV", "انبار عایق/HV"],
+            ["WH-SF", "انبار ایمنی"],
+            ["WH-TANK", "انبار تانک"],
+            ["WH-ME", "انبار مکانیکال"],
+            ["WH-GEN", "انبار عمومی"],
+            ["WH-CV", "انبار سیویل"],
+            ["WH-IN", "انبار ابزار دقیق"]
           ]
         }
       },
@@ -201,15 +202,16 @@
           "list": "warehouse-material-categories",
           "owner": "platform",
           "table": { "entity": "MaterialCategory", "key": "Code", "addOnly": true },
+          "columns": ["key", "name"],
           "rows": [
-            { "key": "MECH", "values": { "name": "Mechanical" } },
-            { "key": "ELEC", "values": { "name": "Electrical" } },
-            { "key": "INST", "values": { "name": "Instrumentation" } },
-            { "key": "SAFT", "values": { "name": "Safety" } },
-            { "key": "CHEM", "values": { "name": "Chemical" } },
-            { "key": "CIVL", "values": { "name": "Civil" } },
-            { "key": "GEN", "values": { "name": "General" } },
-            { "key": "TANK", "values": { "name": "Tank & Storage" } }
+            ["MECH", "Mechanical"],
+            ["ELEC", "Electrical"],
+            ["INST", "Instrumentation"],
+            ["SAFT", "Safety"],
+            ["CHEM", "Chemical"],
+            ["CIVL", "Civil"],
+            ["GEN", "General"],
+            ["TANK", "Tank & Storage"]
           ]
         }
       }
