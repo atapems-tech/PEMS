@@ -291,7 +291,8 @@ public sealed class ModelFieldLines
         if (ModelTargets.IsPlatform(choices)) choices = null;
         return new()
         {
-            ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed && !open ? "select" : wide ? "textarea" : InputType(type), ["span"] = wide ? 2 : null,
+            ["name"] = name, ["label"] = TitleOf(name, f),
+            ["kind"] = listed && !open ? "select" : wide ? "textarea" : InputType(type), ["span"] = wide ? 2 : null,
             ["optionsFrom"] = OptionsOf(choices), ["required"] = On(f["required"]) ? true : null,
             ["maxLength"] = f["maxLength"]?.DeepClone(), ["min"] = f["min"]?.DeepClone(), ["max"] = f["max"]?.DeepClone(),
         };

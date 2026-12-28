@@ -11,8 +11,7 @@ namespace PEMS.Persistence.Definitions;
 /// <c>{ kind, key, appKey, version, title: {fa, en}, payload }</c>. Every file is checked at load: the folder and the name agree with the envelope, every part
 /// is checked by its kind, and every translatable text carries both languages. A change to a file is picked up while the application runs; a
 /// file that became invalid keeps its last good version and is listed in <see cref="Problems"/>. A start-up with an invalid file fails when <see
-/// cref="DefinitionFileOptions.FailOnInvalid"/>. A file (<c>model</c>, <c>module</c>, <c>flow</c>, <c>screen</c>) gives every part it holds and its head by kind
-/// and key (<see cref="DefinitionSections"/>). A part that two files hold is a problem.</summary>
+/// cref="DefinitionFileOptions.FailOnInvalid"/>. A file gives every part it holds and its head by kind and key (<see cref="DefinitionSections"/>). A part that two files hold is a problem.</summary>
 public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
 {
     private static readonly string[] Languages = ["fa", "en"];

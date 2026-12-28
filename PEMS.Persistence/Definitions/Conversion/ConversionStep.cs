@@ -110,16 +110,17 @@ public abstract class ConversionStep(string name)
         if (!Db.Database.IsSqlServer()) { await Db.SaveChangesAsync(ct); return; }
         var changed = Db.ChangeTracker.Entries().Where(e => e.State == EntityState.Modified)
             .SelectMany(e => e.Properties.Where(p => p.IsModified && !p.Metadata.IsPrimaryKey())
-                .Select(p => (Where: Where(e), Set: Column(p.Metadata), Old: Text(p.OriginalValue)))).ToList();
+                .Select(p => (Undo: $"UPDATE {Table(e)} SET {Column(p.Metadata)} = @old WHERE {Key(e)};", Old: Text(p.OriginalValue)))).ToList();
         await Db.SaveChangesAsync(ct);
-        foreach (var (where, set, old) in changed) await KeepAsync("UPDATE " + where.Replace(" WHERE ", $" SET {set} = @old WHERE ", StringComparison.Ordinal), old,
-            ct);
+        foreach (var (undo, old) in changed) await KeepAsync(undo, old, ct);
     }
 
-    private static string Where(EntityEntry row)
+    private static string Table(EntityEntry row) => $"[{row.Metadata.GetSchema() ?? "dbo"}].[{row.Metadata.GetTableName()}]";
+
+    private static string Key(EntityEntry row)
     {
         var key = row.Metadata.FindPrimaryKey()!.Properties[0];
-        return $"[{row.Metadata.GetSchema() ?? "dbo"}].[{row.Metadata.GetTableName()}] WHERE {Column(key)} = N'{Text(row.Property(key).CurrentValue)}'";
+        return $"{Column(key)} = N'{Text(row.Property(key).CurrentValue)}'";
     }
 
     private static string Column(IProperty property) => $"[{property.GetColumnName()}]";

@@ -68,19 +68,24 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         {
             var place = "[" + key.Replace(".", "].[", StringComparison.Ordinal) + "]";
             var old = $"[mod].[{type.Replace('-', '_')}]";
-            var rows = await AdminDb.RowsAsync(Db, "SELECT CASE WHEN OBJECT_ID(@p0, N'U') IS NOT NULL AND OBJECT_ID(@p1) IS NULL THEN 1 ELSE 0 END;", [old, place], ct);
-            if (rows[0][0] is 1)
-                throw new InvalidOperationException($"The records of {key} still stand in {old}. Start the version before this one with the module switched on, "
-                    + "solve what it reports of it, then start this one.");
+            if ((await AdminDb.RowsAsync(Db, "SELECT 1 WHERE OBJECT_ID(@p0, N'U') IS NOT NULL AND OBJECT_ID(@p1) IS NULL;", [old, place], ct)).Count > 0)
+                throw new InvalidOperationException($"The records of {key} still stand in {old}. Start the version before this one with the module "
+                    + "switched on, solve what it reports of it, then start this one.");
         }
     }
 
     /// <summary>The rows with something of a customer in them: made or changed by them, or with an open draft. Of the old kinds every published row.</summary>
     private Task<List<Definition>> RowsAsync(System.Linq.Expressions.Expression<Func<Definition, bool>> kinds, CancellationToken ct)
         => Db.Definitions.Include(d => d.Versions).Where(kinds)
-            .Where(d => d.IsCustomized || d.Origin == DefinitionOrigin.Customer || !DefinitionSections.ContainerKinds.Contains(d.Kind) && d.PublishedVersionId != null
+            .Where(d => d.IsCustomized || d.Origin == DefinitionOrigin.Customer
+                || !DefinitionSections.ContainerKinds.Contains(d.Kind) && d.PublishedVersionId != null
                 || d.Versions.Any(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated))
             .OrderBy(d => d.DefinitionId).ToListAsync(ct);
+
+    private static DefinitionVersion? PublishedOf(Definition def)
+        => def.PublishedVersionId is { } id ? def.Versions.FirstOrDefault(v => v.DefinitionVersionId == id) : null;
+
+    private static DefinitionVersion? DraftOf(Definition def) => def.Versions.FirstOrDefault(Open);
 
     private static bool Open(DefinitionVersion v) => v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated;
 
@@ -96,8 +101,12 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         if (!Sectioned(def.Kind, payload))
         {
             var sectioned = new JsonObject();
-            if (DefinitionSections.Edit(def.Kind, def.Key, sectioned, DefinitionSections.HeadNames[def.Kind], def.Key, flat => Fill(flat, payload)) is { } problem)
-                { told.Add($"{where} is not carried: {problem}"); return; }
+            var head = DefinitionSections.HeadNames[def.Kind];
+            if (DefinitionSections.Edit(def.Kind, def.Key, sectioned, head, def.Key, flat => Fill(flat, payload)) is { } problem)
+            {
+                told.Add($"{where} is not carried: {problem}");
+                return;
+            }
             payload = sectioned;
         }
         Write(version, StoredWords.Read(def.Kind, payload, names, new Lines(told, where)));
@@ -164,8 +173,8 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
                 DescriptionJson = parts[0].DescriptionJson, CreatedAtUtc = DateTime.UtcNow, CreatedBy = parts[0].CreatedBy };
             Db.Definitions.Add(def);
         }
-        var published = def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.PublishedVersionId && def.PublishedVersionId is not null);
-        var mine = With(into, published, parts, p => p.Versions.FirstOrDefault(v => v.DefinitionVersionId == p.PublishedVersionId), names);
+        var published = PublishedOf(def);
+        var mine = With(into, published, parts, PublishedOf, names);
         DefinitionVersion? next = null;
         if (mine is not null)
         {
@@ -173,14 +182,14 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
             next.PublishedAtUtc = DateTime.UtcNow;
             next.PublishedBy = "system";
         }
-        var draft = def.Versions.FirstOrDefault(Open);
-        if (With(into, draft ?? next ?? published, parts, p => p.Versions.FirstOrDefault(Open), names) is { } open)
+        var draft = DraftOf(def);
+        if (With(into, draft ?? next ?? published, parts, DraftOf, names) is { } open)
         {
             Write(draft ??= Add(def, DefinitionStatus.Draft, open), open);
-            draft.ChangeSetId ??= parts.Select(p => p.Versions.FirstOrDefault(Open)?.ChangeSetId).FirstOrDefault(set => set is not null);
+            draft.ChangeSetId ??= parts.Select(p => DraftOf(p)?.ChangeSetId).FirstOrDefault(set => set is not null);
         }
-        else if (draft is not null && mine is not null && With(into, draft, parts, p => p.Versions.FirstOrDefault(v => v.DefinitionVersionId == p.PublishedVersionId),
-            names) is { } both) Write(draft, both);   // the draft was opened before the part came in
+        else if (draft is not null && mine is not null && With(into, draft, parts, PublishedOf, names) is { } both)
+            Write(draft, both);   // the draft was opened before the part came in
         await SaveAsync(ct);
         if (next is null) return;
         if (published is not null) (published.Status, published.RetiredAtUtc) = (DefinitionStatus.Retired, DateTime.UtcNow);
@@ -230,9 +239,9 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
     private static DefinitionVersion Add(Definition def, DefinitionStatus status, JsonObject payload)
     {
         var text = DefinitionService.Canonical(payload.ToJsonString());
-        var version = new DefinitionVersion { Definition = def, VersionNumber = def.Versions.Select(v => v.VersionNumber).DefaultIfEmpty().Max() + 1, Status = status,
-            PayloadJson = text, ContentHash = DefinitionService.Hash(text), PayloadSchemaVersion = 2, ChangeSummary = Told, CreatedAtUtc = DateTime.UtcNow,
-            CreatedBy = "system" };
+        var last = def.Versions.Select(v => v.VersionNumber).DefaultIfEmpty().Max();
+        var version = new DefinitionVersion { Definition = def, VersionNumber = last + 1, Status = status, PayloadJson = text,
+            ContentHash = DefinitionService.Hash(text), PayloadSchemaVersion = 2, ChangeSummary = Told, CreatedAtUtc = DateTime.UtcNow, CreatedBy = "system" };
         def.Versions.Add(version);
         return version;
     }
@@ -241,14 +250,14 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
     /// nothing and stays as it is.</summary>
     private async Task GrantsAsync(StoredNames names, CancellationToken ct)
     {
-        var grants = await Db.DefinitionGrants.Where(g => g.Effect == "deny" && (g.Kind == "record-type" || g.Kind == "data-source")).ToListAsync(ct);
-        foreach (var grant in grants)
+        var grants = await Db.DefinitionGrants.Where(g => g.Kind == "record-type" || g.Kind == "data-source" || g.Kind == DefinitionSections.Model)
+            .ToListAsync(ct);
+        foreach (var grant in grants.Where(g => g.Effect == "deny" && g.Kind != DefinitionSections.Model).ToList())
         {
             var map = grant.Kind == "record-type" ? names.Types : names.Options;
             if (!map.TryGetValue(grant.DefinitionKey, out var now)) continue;
             var kind = grant.Kind == "record-type" ? DefinitionSections.Model : grant.Kind;
-            if (await Db.DefinitionGrants.FirstOrDefaultAsync(g => g.Kind == kind && g.DefinitionKey == now && g.RoleName == grant.RoleName, ct) is { } there)
-                there.Effect = "deny";
+            if (grants.FirstOrDefault(g => g.Kind == kind && g.DefinitionKey == now && g.RoleName == grant.RoleName) is { } there) there.Effect = "deny";
             else (grant.Kind, grant.DefinitionKey) = (kind, now);
         }
         await SaveAsync(ct);
@@ -258,16 +267,17 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
     private async Task BatchesAsync(StoredNames names, CancellationToken ct)
     {
         if (!Db.Database.IsSqlServer()) return;
-        const string there = "SELECT CASE WHEN COL_LENGTH(N'[core].[staged-import-row]', N'payload-json') IS NULL THEN 0 ELSE 1 END;";
-        if ((await AdminDb.RowsAsync(Db, there, [], ct))[0][0] is 1)
-            foreach (var row in await AdminDb.RowsAsync(Db, "SELECT r.[id], r.[payload-json], b.[target-record-type] FROM [core].[staged-import-row] r INNER JOIN "
-                + "[core].[staged-import-batch] b ON b.[id] = r.[batch] WHERE r.[payload-json] IS NOT NULL;", [], ct))
+        const string kept = "SELECT 1 WHERE COL_LENGTH(N'[core].[staged-import-row]', N'payload-json') IS NOT NULL;";
+        const string staged = "SELECT r.[id], r.[payload-json], b.[target-record-type] FROM [core].[staged-import-row] r "
+            + "INNER JOIN [core].[staged-import-batch] b ON b.[id] = r.[batch] WHERE r.[payload-json] IS NOT NULL;";
+        if ((await AdminDb.RowsAsync(Db, kept, [], ct)).Count > 0)
+            foreach (var row in await AdminDb.RowsAsync(Db, staged, [], ct))
             {
-                if (!names.Types.TryGetValue((string)row[2]!, out var model) || ServedDefinitions.Parse((string)row[1]!) is not { } kept) continue;
-                var renamed = names.Fields[model].Where(f => kept.ContainsKey(f.Key) && !kept.ContainsKey(f.Value)).ToList();
+                if (!names.Types.TryGetValue((string)row[2]!, out var model) || ServedDefinitions.Parse((string)row[1]!) is not { } line) continue;
+                var renamed = names.Fields[model].Where(f => line.ContainsKey(f.Key) && !line.ContainsKey(f.Value)).ToList();
                 if (renamed.Count == 0) continue;
-                foreach (var (old, field) in renamed) (kept[field], _) = (kept[old]?.DeepClone(), kept.Remove(old));
-                await ChangeAsync("[core].[staged-import-row]", "[payload-json]", $"[id] = {row[0]}", (string)row[1]!, kept.ToJsonString(), ct);
+                foreach (var (old, field) in renamed) (line[field], _) = (line[old]?.DeepClone(), line.Remove(old));
+                await ChangeAsync("[core].[staged-import-row]", "[payload-json]", $"[id] = {row[0]}", (string)row[1]!, line.ToJsonString(), ct);
             }
         foreach (var (was, now) in names.Types)
             foreach (var column in new[] { "target-record-type", "profile-key" })

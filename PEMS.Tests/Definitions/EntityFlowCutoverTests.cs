@@ -226,11 +226,11 @@ public sealed class EntityFlowCutoverTests
         var statuses = new Dictionary<int, string> { [1] = "pending-risk-assessment", [2] = "pending-approval", [3] = "pending-senior-approval" };
         var users = new Dictionary<int, string> { [5] = "desk.agent", [6] = "desk.lead" };
         var owner = new WorkflowInstance { WorkflowInstanceId = 90, BusinessObjectType = "MOC", BusinessObjectId = 41, InitiatedById = 5 };
-        EntityHistoryInsert Step(string action, int? from, int? to, int? user, string? comment = null)
+        CutoverHistoryRow Step(string action, int? from, int? to, int? user, string? comment = null)
             => EntityFlowCutover.InstanceHistory(Flow(), legacy, new WorkflowHistory { WorkflowInstanceId = 90, ActionType = action, FromStageId = from, ToStageId = to, UserId = user, Comment = comment, Role = "MOC.Role", ActionDate = local },
                 owner, statuses, users);
 
-        Assert.Equal(new EntityHistoryInsert(41, null, null, "pending-risk-assessment", null, "MOC.Role", "desk.agent", 5, Legacy: false, "Start", utc), Step("Start", null, 1, 9));   // the initiator, not the row's user
+        Assert.Equal(new CutoverHistoryRow(null, null, "pending-risk-assessment", null, "MOC.Role", "desk.agent", utc, 5, Legacy: false, "Start"), Step("Start", null, 1, 9));   // the initiator, not the row's user
 
         var approve = Step("Approve", 1, 2, 6, "ok");
         Assert.Equal(("assess", true, "Approve", (int?)6, "desk.lead"), (approve.Transition, approve.Legacy, approve.Action, approve.Employee, approve.CreatedBy));

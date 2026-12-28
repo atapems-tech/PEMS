@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>What a cut-over writes for the model <paramref name="modelKey"/>, in the name of <paramref name="actor"/>: one place for the cut-over of an entity
 /// and that of a record workflow.</summary>
-public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string modelKey, string actor)
+public class CutoverWriter(PEMSDbContext db, RecordType type, string modelKey, string actor)
 {
     private const string LedgerSelect = "SELECT COUNT(*) FROM [admin].[schema-ledger] WHERE [module] = @p0 AND [model] = @p1 AND [change] = @p2;";
 
@@ -27,6 +27,9 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
         VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
         """;
 
+    protected PEMSDbContext Db => db;
+    protected RecordType Type => type;
+
     public string Module => RecordSql.IsModelKey(modelKey, out var module, out _) ? module : "";
     public string Model => RecordSql.IsModelKey(modelKey, out _, out var model) ? model : "";
 
@@ -41,9 +44,12 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
             [stored, id], ct);
     }
 
-    public Task AddHistoryAsync(EntityHistoryInsert h, CancellationToken ct)
-        => RecordDb.ExecuteAsync(db, HistoryInsert,
-            [Module, Model, h.Record, h.Transition, h.From, h.To, h.Comment, h.Role, h.CreatedBy, h.Employee, h.Legacy, h.Action, h.At], ct);
+    /// <summary>A comment and an old action longer than their columns are cut.</summary>
+    public Task AddHistoryAsync(int id, CutoverHistoryRow h, CancellationToken ct)
+        => RecordDb.ExecuteAsync(db, HistoryInsert, [Module, Model, id, h.Transition, h.From, h.To, Cut(h.Comment, ModelFlows.MaxComment), h.Role,
+            h.CreatedBy, h.Employee, h.Legacy, Cut(h.Action, 60), h.CreatedAtUtc], ct);
+
+    private static string? Cut(string? text, int max) => text is { } t && t.Length > max ? t[..max] : text;
 
     public async Task<int> OpenTaskAsync(int id, string status, DateTime enteredAt, string? state, string? details, CancellationToken ct)
         => ModelFlowActors.Employee(await RecordDb.ScalarAsync(db, TaskInsert, [Module, Model, id, status, enteredAt, state, details, actor], ct))!.Value;
@@ -53,6 +59,18 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
 
     public Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct)
         => RecordDb.ExecuteAsync(db, VoteInsert, [task, Module, Model, id, status, vote.Participant, vote.Decision, vote.When, actor], ct);
+
+    /// <summary>One step of the engine for one record inside the cut-over; what it refuses undoes only this step.</summary>
+    public static async Task<ActionOutcome?> OrUndoneAsync(PEMSDbContext db, object? id, string userName, Func<ActionInvocation, Task<ActionOutcome?>> step,
+        CancellationToken ct)
+    {
+        var transaction = db.Database.CurrentTransaction!;
+        var savepoint = "cutover" + Convert.ToString(id, CultureInfo.InvariantCulture);
+        await transaction.CreateSavepointAsync(savepoint, ct);
+        var refused = await step(new ActionInvocation(new Dictionary<string, string?>(), "en", [], userName));
+        if (refused is not null) await transaction.RollbackToSavepointAsync(savepoint, ct);
+        return refused;
+    }
 
     /// <summary>Marks a running instance and its open stages as migrated, with a history row that says so.</summary>
     public static void Close(PEMSDbContext db, ModelFlow flow, WorkflowInstance instance, IEnumerable<WorkflowInstanceStage> open)

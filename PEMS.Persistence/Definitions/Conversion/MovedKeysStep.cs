@@ -143,10 +143,13 @@ public sealed class MovedKeysStep : ConversionStep
     /// <summary>The tables with their short text columns: a key, a reference (<c>core.vendor/12</c>) or a link stands in one. The long ones hold definitions
     /// (read by <see cref="DefinitionsAsync"/>), files, logs and texts of people, and stay as they are.</summary>
     private async Task<List<TextTable>> ColumnsAsync(CancellationToken ct)
-        => (await AdminDb.RowsAsync(Db, "SELECT QUOTENAME(s.name) + N'.' + QUOTENAME(t.name), c.name FROM sys.columns c INNER JOIN sys.tables t ON t.object_id "
-            + "= c.object_id INNER JOIN sys.schemas s ON s.schema_id = t.schema_id WHERE c.system_type_id IN (167, 231) AND c.max_length BETWEEN 10 AND 8000 "
-            + "AND c.is_computed = 0 AND t.name NOT IN (N'Definitions', N'ConversionUndo', N'AppliedPackages', N'__EFMigrationsHistory') ORDER BY 1, c.column_id;",
-            [], ct))
+        => (await AdminDb.RowsAsync(Db, """
+            SELECT QUOTENAME(s.name) + N'.' + QUOTENAME(t.name), c.name
+            FROM sys.columns c INNER JOIN sys.tables t ON t.object_id = c.object_id INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+            WHERE c.system_type_id IN (167, 231) AND c.max_length BETWEEN 10 AND 8000 AND c.is_computed = 0
+              AND t.name NOT IN (N'Definitions', N'ConversionUndo', N'AppliedPackages', N'__EFMigrationsHistory')
+            ORDER BY 1, c.column_id;
+            """, [], ct))
             .GroupBy(r => (string)r[0]!, r => (string)r[1]!).Select(g => new TextTable(g.Key, g.ToList())).ToList();
 
     private async Task<List<string>> NamingAsync(string table, IReadOnlyList<string> columns, CancellationToken ct)

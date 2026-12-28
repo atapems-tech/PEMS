@@ -55,7 +55,8 @@ public sealed partial class DefinitionService
     }
 
     private static DefinitionFieldError UnknownKind(string pointer, string kind)
-        => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a definition kind; a definition is a {string.Join(", ", DefinitionSections.ContainerKinds)}.",
+        => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", 
+            $"'{kind}' is not a definition kind; a definition is a {string.Join(", ", DefinitionSections.ContainerKinds)}.",
             $"«{kind}» نوع تعریف نیست؛ تعریف یکی از این‌هاست: {string.Join("، ", DefinitionSections.ContainerKinds)}.");
 
     private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload)
@@ -211,8 +212,8 @@ public sealed partial class DefinitionService
         return DetailOutcome.Ok(Detail(def));
     }
 
-    /// <summary>Tells what follows a publish once which definitions it changed: the parts and the head that differ. Not inside a change set: the set tells it for all its drafts after its transaction
-    /// committed.</summary>
+    /// <summary>Tells what follows a publish once which definitions it changed: the parts and the head that differ. Not inside a change set: the set tells it
+    /// for all its drafts after its transaction committed.</summary>
     private async Task<DetailOutcome> ChangedAsync(Definition def, string? beforeJson, DetailOutcome saved, string actor, CancellationToken ct)
     {
         if (!saved.Success || _changed.Count == 0 || DefinitionPublishScope.Current is not null || def.PublishedVersion is not { } published) return saved;

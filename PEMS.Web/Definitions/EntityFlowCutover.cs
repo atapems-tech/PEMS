@@ -10,10 +10,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>One stored column value and the flow status it maps to; an unmapped value keeps its stored text as its status.</summary>
 public sealed record EntityValue(string Stored, string Status, bool Mapped);
 
-/// <summary>One row the cut-over writes to <c>[admin].[workflow-history]</c> (created at <see cref="At"/>, UTC).</summary>
-public sealed record EntityHistoryInsert(int Record, string? Transition, string? From, string? To, string? Comment, string? Role, string? CreatedBy,
-    int? Employee, bool Legacy, string? Action, DateTime At);
-
 /// <summary>The open task an agreeing running instance carries over: entered at the earliest pending assignment (UTC), its resolution state and details, and
 /// its candidates unchanged.</summary>
 public sealed record CarriedTask(DateTime EnteredAt, string? State, string? Details, IReadOnlyList<FlowCandidate> Candidates);
@@ -147,13 +143,9 @@ public static partial class EntityFlowCutover
 
     /// <summary>A <c>WorkflowHistory</c> row of an old instance as a model history row, through C2's Map 2 (<see cref="ModelFlowCutover.HistoryRow"/>, one rule
     /// for both cut-overs). An EF block has no ends, so a row with no next stage has no <c>to</c>.</summary>
-    public static EntityHistoryInsert InstanceHistory(ModelFlow flow, EntityFlowLegacy legacy, WorkflowHistory h, WorkflowInstance owner,
+    public static CutoverHistoryRow InstanceHistory(ModelFlow flow, EntityFlowLegacy legacy, WorkflowHistory h, WorkflowInstance owner,
         IReadOnlyDictionary<int, string> statuses, IReadOnlyDictionary<int, string> userNames)
-    {
-        var row = ModelFlowCutover.HistoryRow(h, owner, statuses, new CutoverLegacy([], legacy.Stages, null, null, null, null), flow, userNames);
-        return new(owner.BusinessObjectId, row.Transition, row.From, row.To, row.Comment, row.Role, row.CreatedBy, row.Employee, row.Legacy,
-            Cap(row.Action, 60), row.CreatedAtUtc);
-    }
+        => ModelFlowCutover.HistoryRow(h, owner, statuses, new CutoverLegacy([], legacy.Stages, null, null, null, null), flow, userNames);
 
     /// <summary>The open task of a running instance whose stage agrees with the column. Null when nothing is pending.</summary>
     public static CarriedTask? Carry(IReadOnlyList<PendingStage> pending)
@@ -192,8 +184,6 @@ public static partial class EntityFlowCutover
             && role.EndsWith(after, StringComparison.Ordinal);
         return fits ? role[before.Length..^after.Length] : null;
     }
-
-    private static string? Cap(string? text, int max) => text is { } t && t.Length > max ? t[..max] : text;
 
     private static DateTime Time(DateTime stored)
         => stored.Kind == DateTimeKind.Utc ? stored : DateTime.SpecifyKind(stored, DateTimeKind.Local).ToUniversalTime();

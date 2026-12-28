@@ -123,7 +123,7 @@ public sealed class DefinitionSlugDrafts(IDefinitionService definitions) : ISlug
     public async Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default)
     {
         if (await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct) is not { HasDraft: true } row) return null;
-        return await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft } ? DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson)
-            : null;
+        return await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
+            ? DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson) : null;
     }
 }
