@@ -3093,7 +3093,15 @@
       "label": {"type": "string", "description": {"en": "The name of the tier in an explanation (its name when left out).", "fa": "نام گروه در توضیح (اگر نباشد، همان name)."}},
       "do": {"type": "string", "enum": ["fill", "suggest"], "description": {"en": "fill writes the record; suggest only makes a suggestion a person decides on.", "fa": "fill رکورد را پر می‌کند؛ suggest فقط پیشنهادی می‌سازد که یک نفر درباره‌اش تصمیم می‌گیرد."}},
       "match": {"type": "object", "description": {"en": "The compared fields: field to equals or starts.", "fa": "فیلدهای مقایسه‌شده: فیلد به equals یا starts."}},
-      "rules": {"type": "array", "items": {"$ref": "#/inputs/action:record.apply-rules.rule"}, "description": {"en": "The rules of the tier.", "fa": "قاعده‌های گروه."}}
+      "rules": {"type": ["array", "object"], "items": {"$ref": "#/inputs/action:record.apply-rules.rule"}, "description": {"en": "The rules of the tier, or the model whose active rows are the rules: { model, where, when, result, reason, sort }.", "fa": "قاعده‌های گروه، یا مدلی که ردیف‌های فعالش همان قاعده‌ها هستند: { model، where، when، result، reason، sort }."}}
+    } },
+    "action:record.apply-rules.rows": { "type": "object", "description": {"en": "The model whose active rows are the rules of a tier.", "fa": "مدلی که ردیف‌های فعالش قاعده‌های یک گروه هستند."}, "properties": {
+      "model": {"type": "string", "description": {"en": "The model of the rules.", "fa": "مدل قاعده‌ها."}},
+      "where": {"type": "object", "description": {"en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر."}},
+      "when": {"type": "array", "description": {"en": "The field with the text for each compared field, in their order.", "fa": "فیلدی که متن هر فیلد مقایسه‌شده در آن است، به ترتیب آن‌ها."}},
+      "result": {"type": "string", "description": {"en": "The field with the code the rule gives.", "fa": "فیلدی که کد حاصل قاعده در آن است."}},
+      "reason": {"type": "string", "description": {"en": "The field with the reason shown to the user.", "fa": "فیلدی که دلیل نشان‌داده‌شده به کاربر در آن است."}},
+      "sort": {"type": "string", "description": {"en": "The field that orders the rules; the first one that fits decides.", "fa": "فیلدی که قاعده‌ها را مرتب می‌کند؛ نخستین قاعده‌ی جور تصمیم می‌گیرد."}}
     } },
     "action:record.apply-rules.rule": { "type": "object", "description": {"en": "One rule: texts to a code.", "fa": "یک قاعده: متن‌ها به یک کد."}, "properties": {
       "when": {"type": "array", "description": {"en": "One text for each compared field, in their order.", "fa": "یک متن برای هر فیلد مقایسه‌شده، به ترتیب آن‌ها."}},
