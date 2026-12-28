@@ -38,7 +38,7 @@ public sealed class DraftPreviewTests : IDisposable
         var ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         (_renderer, _catalog) = (ui.GetRequiredService<IPemsComponentRenderer>(), ui.GetRequiredService<ComponentManifestCatalog>());
         var kinds = ShippedKinds.Build(ui.GetRequiredService<IPemsComponentRegistry>(), _catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false }, FilesOwnership.For(kinds));
+        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
     }
 
     public void Dispose() => _files.Dispose();

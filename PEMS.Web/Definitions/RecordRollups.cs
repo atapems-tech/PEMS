@@ -59,7 +59,7 @@ public static class RecordRollups
         foreach (var f in type.Fields.Where(f => f.Rollup is not null))
         {
             var r = f.Rollup!;
-            var at = $"record-type {type.Key}: the rollup field '{f.Name}'";
+            var at = $"model {type.Key}: the rollup field '{f.Name}'";
             if (!types.TryGetValue(r.RecordType, out var child)) { yield return $"{at}: the record type '{r.RecordType}' does not exist."; continue; }
             if (child.Field(r.Parent) is not { Type: "lookup" } lookup || lookup.Target != type.Key)
                 yield return $"{at}: '{r.Parent}' is not a lookup of {child.Key} to {type.Key}.";

@@ -663,20 +663,6 @@
         "en": "Roles details",
         "fa": "جزئیات نقش‌ها"
       }
-    },
-    "redirect /Admin/Roles/{*rest}": {
-      "declared": "/p/roles",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/roles",
-      "kind": "redirect",
-      "sample": "/Admin/Roles"
-    },
-    "redirect /roles": {
-      "declared": "/p/roles",
-      "definition": "roles",
-      "goesTo": "/p/roles",
-      "kind": "redirect",
-      "sample": "/roles"
     }
   },
   "appliers": {},

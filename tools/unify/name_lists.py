@@ -8,7 +8,7 @@
   no fields names them in `"as": ["issueDate"]`;
 - `"map": ["issueDate", "title"]` of a write fills `issue-date` and `title`; an object in the list holds the names that say something else;
 - `"columns": ["code", { "itemName": "name" }]` of a join or a union takes the column `code` under its own name;
-- `legacy.columns` of a converted model names only the old names that are not the camel case of the field (`adopted_columns.py`).
+- `legacy` of a flow names only what is not the key of its model (`adopted_columns.py`).
 
 Each container is kept short only when it gives the same documents. Standard library only.
 """

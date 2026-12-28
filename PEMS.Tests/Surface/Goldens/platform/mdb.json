@@ -3034,20 +3034,6 @@
         "en": "Manufacturer data book",
         "fa": "کتاب اطلاعات سازنده"
       }
-    },
-    "redirect /mdb": {
-      "declared": "/p/mdb",
-      "definition": "mdb",
-      "goesTo": "/p/mdb",
-      "kind": "redirect",
-      "sample": "/mdb"
-    },
-    "redirect /mdb-details": {
-      "declared": "/p/mdb-details",
-      "definition": "mdb-details",
-      "goesTo": "/p/mdb-details",
-      "kind": "redirect",
-      "sample": "/mdb-details"
     }
   },
   "appliers": {},

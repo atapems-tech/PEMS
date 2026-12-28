@@ -30,7 +30,7 @@ public sealed class ClassificationClosureTests
 
     private static List<Found> Discover()
     {
-        var web = typeof(PEMS.Web.Definitions.RouteTable).Assembly;
+        var web = typeof(PEMS.Web.Definitions.PageRenderer).Assembly;
         var found = new List<Found>();
         foreach (var t in web.GetTypes().Where(t => t is { IsAbstract: false, IsClass: true } && !t.IsNested))
         {

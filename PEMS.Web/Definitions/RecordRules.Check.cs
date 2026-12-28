@@ -141,22 +141,22 @@ public static partial class RecordRules
     public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
     {
         foreach (var f in type.Fields.Where(f => f.ComputeSettings is not null && !types.ContainsKey(f.ComputeSettings.RecordType)))
-            yield return $"record-type {type.Key}: the settings record type '{f.ComputeSettings!.RecordType}' of the computed field '{f.Name}' does not exist.";
+            yield return $"model {type.Key}: the settings record type '{f.ComputeSettings!.RecordType}' of the computed field '{f.Name}' does not exist.";
         foreach (var rule in type.Rules ?? [])
         {
             if (rule.Settings is { } s && !types.ContainsKey(s))
-                yield return $"record-type {type.Key}: the settings record type '{s}' of a rule does not exist.";
+                yield return $"model {type.Key}: the settings record type '{s}' of a rule does not exist.";
             foreach (var c in rule.Counts)
             {
                 // a holder counts no record; an entity's names are checked against the model when the count is read
                 if (c.Entity is not null || c.Subordinate is not null || c.HolderField is not null) continue;
                 if (!types.TryGetValue(c.RecordType, out var counted))
-                    { yield return $"record-type {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
+                    { yield return $"model {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
                 var names = (c.Match?.Select(m => m.Key) ?? []).Concat(RecordWhere.FieldNames(c.Where)).ToList();
                 if (c.Parent is not null) names.Add(c.Parent);
                 if (c.Of is not null) names.Add(c.Of);
                 foreach (var n in names.Where(n => RecordFields.Of(counted, n) is null).Distinct(StringComparer.Ordinal))
-                    yield return $"record-type {type.Key}: '{n}' of the count '{c.Name}' is not a field of {counted.Key}.";
+                    yield return $"model {type.Key}: '{n}' of the count '{c.Name}' is not a field of {counted.Key}.";
             }
         }
     }

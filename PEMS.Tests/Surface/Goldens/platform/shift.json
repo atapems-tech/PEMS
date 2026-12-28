@@ -2026,20 +2026,6 @@
         "en": "Shift Handovers",
         "fa": "تحویل شیفت"
       }
-    },
-    "redirect /shift-handover-details": {
-      "declared": "/p/shift-handover-details",
-      "definition": "shift-handover-details",
-      "goesTo": "/p/shift-handover-details",
-      "kind": "redirect",
-      "sample": "/shift-handover-details"
-    },
-    "redirect /shift-handovers": {
-      "declared": "/p/shift-handovers",
-      "definition": "shift-handovers",
-      "goesTo": "/p/shift-handovers",
-      "kind": "redirect",
-      "sample": "/shift-handovers"
     }
   },
   "appliers": {},

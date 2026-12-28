@@ -29,13 +29,14 @@ internal static class WorkbenchRows
     public static string FilterValue(GridDataRequest request, string field)
         => request.Grid.Filters.FirstOrDefault(f => f.Field == field && f.Op == "eq")?.Value ?? "";
 
-    /// <summary>The index of the stored containers (<see cref="DefinitionSectionIndex"/>): the store's cached one, else one built from the database.</summary>
+    /// <summary>The index of the parts (<see cref="DefinitionSectionIndex"/>): the store's cached one, else one built from the database.</summary>
     public static async Task<DefinitionSectionIndex> SectionsAsync(IServiceProvider services, PEMSDbContext db, CancellationToken ct)
         => services.GetService<PEMS.Persistence.Services.DefinitionStore>() is { } store ? await store.SectionsAsync(ct)
             : await PEMS.Persistence.Services.DefinitionStore.BuildSectionsAsync(db, ct);
 }
 
-/// <summary>The definitions of the store as rows: <c>ref</c> (appKey:kind:key, the id of a row), key, kind, appKey, title, origin, publishedVersion, hasDraft,
+/// <summary>The definitions of the store as rows, the four kinds in their order; the parts they hold are listed when a kind, a reference or a search asks
+/// for them. A row is <c>ref</c> (appKey:kind:key, the id of a row), key, kind, appKey, title, origin, publishedVersion, hasDraft,
 /// isCustomized, revision, createdAt.</summary>
 public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definitions"), IGridDataProvider
 {
@@ -55,14 +56,14 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
         var found = (await RowsAsync(kind.Length == 0 ? null : kind, appKey.Length == 0 ? null : appKey, search))
             .Items.ToDictionary(d => (d.AppKey, d.Kind, d.Key), d => new ServedDefinition(d, null));
         var index = await WorkbenchRows.SectionsAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), ct);
-        var members = index.All.Where(h => !h.SameRow && (kind.Length == 0 || h.Definition.Kind == kind)
+        var members = kind.Length == 0 && search.Length == 0 ? [] : index.All.Where(h => !h.SameRow && (kind.Length == 0 || h.Definition.Kind == kind)
             && (appKey.Length == 0 || h.Definition.AppKey == appKey)).ToList();
         var containers = new Dictionary<(string, string, string), DefinitionSummary>();
         foreach (var of in members.Select(h => h.ContainerKind).Distinct(StringComparer.Ordinal).ToList())
             foreach (var c in (await RowsAsync(of, null, null)).Items) containers[(c.AppKey, c.Kind, c.Key)] = c;
         foreach (var held in members) AddMember(found, held, containers, search);
         var matching = found.Where(f => reference.Length == 0 || $"{f.Key.AppKey}:{f.Key.Kind}:{f.Key.Key}" == reference)
-            .OrderBy(f => f.Key.Kind, StringComparer.Ordinal).ThenBy(f => f.Key.Key, StringComparer.Ordinal).ThenBy(f => f.Key.AppKey, StringComparer.Ordinal)
+            .OrderBy(f => Order(f.Key.Kind)).ThenBy(f => f.Key.Kind, StringComparer.Ordinal).ThenBy(f => f.Key.Key, StringComparer.Ordinal).ThenBy(f => f.Key.AppKey, StringComparer.Ordinal)
                 .Select(f => f.Value).ToList();
 
         var rows = new List<object>();
@@ -83,14 +84,14 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
         return (rows, matching.Count);
     }
 
-    /// <summary>A definition inside a container stands in place of a row of its own; a draft of that row shows on it.</summary>
+    private static int Order(string kind) => DefinitionSections.ContainerKinds.ToList().IndexOf(kind) is var at and >= 0 ? at : int.MaxValue;
+
     private static void AddMember(Dictionary<(string AppKey, string Kind, string Key), ServedDefinition> found, HeldDefinition held,
         IReadOnlyDictionary<(string, string, string), DefinitionSummary> containers, string search)
     {
         var d = held.Definition;
-        var archived = found.Remove((d.AppKey, d.Kind, d.Key), out var own) && own!.Row.HasDraft;
         if (!containers.TryGetValue((held.ContainerAppKey, held.ContainerKind, held.ContainerKey), out var container)) return;
-        var served = new ServedDefinition(container with { HasDraft = container.HasDraft || archived }, held);
+        var served = new ServedDefinition(container, held);
         if (search.Length == 0 || d.Key.Contains(search, StringComparison.OrdinalIgnoreCase)
             || Titles(served.Summary.TitleJson).Any(t => t.Contains(search, StringComparison.OrdinalIgnoreCase)))
             found[(d.AppKey, d.Kind, d.Key)] = served;
@@ -103,31 +104,17 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
             : [WorkbenchRows.Title(titleJson, "en")];
 }
 
-/// <summary>One row per registered definition kind: <c>kind</c>, <c>owner</c> (where the kind lives), <c>definitions</c>, <c>published</c>, <c>drafts</c>,
-/// <c>versions</c>, <c>payloadBytes</c> (published payloads).</summary>
-public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, DefinitionOwnership ownership) : DefinitionHandler("definition-kinds"),
-    IGridDataProvider
+/// <summary>One row per definition kind: <c>kind</c>, <c>definitions</c>, <c>published</c>, <c>parts</c> (what they hold), <c>drafts</c>, <c>versions</c>,
+/// <c>payloadBytes</c> (published payloads).</summary>
+public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-kinds"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var kinds = scope.ServiceProvider.GetServices<IDefinitionKind>();
-        // Counted as the definitions are served: an old definition a stored container gives counts under its old kind (its own row is archived), and a
-        // container as a row of its kind (model, flow, screen, module).
-        var names = kinds.Select(k => k.Key).Concat(DefinitionSections.ContainerKinds).Distinct(StringComparer.Ordinal).ToList();
-        var index = await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct);
-        var served = await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, index, names, ct);
-        var stored = await db.Definitions.AsNoTracking().Select(d => new { d.Kind, d.AppKey, d.Key, Published = d.PublishedVersionId != null }).ToListAsync(ct);
-        var perKind = names.Select(k => new
-        {
-            Kind = k,
-            Definitions = stored.Where(d => d.Kind == k).Select(d => (d.AppKey, d.Key))
-                .Concat(index.All.Where(h => h.Definition.Kind == k).Select(h => (h.Definition.AppKey, h.Definition.Key))).Distinct().Count(),
-            Published = served.Where(d => d.Kind == k).Select(d => (d.AppKey, d.Key))
-                .Concat(stored.Where(d => d.Kind == k && d.Published && index.IsContainer(k, d.Key, d.AppKey)).Select(d => (d.AppKey, d.Key))).Distinct()
-                    .Count(),
-        }).ToList();
+        var parts = (await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct)).All.CountBy(h => h.ContainerKind).ToDictionary();
+        var stored = await db.Definitions.AsNoTracking().GroupBy(d => d.Kind)
+            .Select(g => new { Kind = g.Key, Definitions = g.Count(), Published = g.Count(d => d.PublishedVersionId != null) }).ToListAsync(ct);
         var versions = await db.DefinitionVersions.AsNoTracking().GroupBy(v => v.Definition!.Kind)
             .Select(g => new { Kind = g.Key, Versions = g.Count(),
                 Drafts = g.Count(v => v.Status == PEMS.Domain.Entities.Definitions.DefinitionStatus.Draft
@@ -135,12 +122,12 @@ public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, Def
         var bytes = await db.Definitions.AsNoTracking().Where(d => d.PublishedVersionId != null).GroupBy(d => d.Kind)
             .Select(g => new { Kind = g.Key, Bytes = g.Sum(d => d.PublishedVersion!.PayloadJson.Length) }).ToListAsync(ct);
 
-        var rows = names.OrderBy(k => k, StringComparer.Ordinal).Select(k =>
+        var rows = DefinitionSections.ContainerKinds.Select(k =>
         {
-            var c = perKind.FirstOrDefault(x => x.Kind == k); var v = versions.FirstOrDefault(x => x.Kind == k); var b = bytes.FirstOrDefault(x => x.Kind == k);
+            var c = stored.FirstOrDefault(x => x.Kind == k); var v = versions.FirstOrDefault(x => x.Kind == k); var b = bytes.FirstOrDefault(x => x.Kind == k);
             return (object)new Dictionary<string, object?>
             {
-                ["kind"] = k, ["owner"] = ownership.OwnerOf(k).ToString(), ["definitions"] = c?.Definitions ?? 0, ["published"] = c?.Published ?? 0,
+                ["kind"] = k, ["definitions"] = c?.Definitions ?? 0, ["published"] = c?.Published ?? 0, ["parts"] = parts.GetValueOrDefault(k),
                 ["drafts"] = v?.Drafts ?? 0, ["versions"] = v?.Versions ?? 0, ["payloadBytes"] = b?.Bytes ?? 0
             };
         }).ToList();

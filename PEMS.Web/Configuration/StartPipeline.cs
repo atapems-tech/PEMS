@@ -40,7 +40,6 @@ public static class StartPipeline
 
         app.UseAuthentication();
         app.UseAuthorization();
-        app.UseRouteTable();
         app.UsePemsLicensing();
         app.UseAuditUser();
         app.UseHangfireDashboard("/hangfire", new DashboardOptions { Authorization = [new HangfireDashboardAuthFilter()] });

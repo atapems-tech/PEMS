@@ -22,26 +22,8 @@ def old_name(field: dict | None, slug: str) -> str:
 
 
 def former(key: str) -> str:
-    """What the record type of a model, or the workflow of its flow, was called: shop-order for shop.order."""
+    """What the workflow of a flow, and the record type it ran on, was called: shop-order for shop.order."""
     return key.replace(".", "-")
-
-
-def old_names(payload: dict, legacy: dict) -> dict:
-    """The old names of the fields that `legacy.columns` of a converted model does not name; not those of the fields its `choices` fill."""
-    known = {*(legacy.get("columns") or {}).values(), *(c.get("field") for c in legacy.get("choices") or [])}
-    names = {f["slug"]: old_name(f, f["slug"]) for f in payload.get("fields") or [] if f.get("slug")}
-    return {old: slug for slug, old in names.items() if old != slug and slug not in known}
-
-
-def of_model(payload: dict, legacy, key: str):
-    """`legacy` of a model written out; `true` when only its name changed."""
-    legacy = {} if legacy is True else legacy
-    if not isinstance(legacy, dict):
-        return legacy
-    columns = {**old_names(payload, legacy), **(legacy.get("columns") or {})}
-    views = [{"key": v} if isinstance(v, str) else v for v in legacy.get("views") or []]
-    rest = {k: v for k, v in legacy.items() if k not in ("columns", "views")}
-    return {"recordType": former(key), **rest, **({"views": views} if views else {}), **({"columns": columns} if columns else {})}
 
 
 def of_flow(legacy, key: str):
@@ -54,23 +36,12 @@ def of_flow(legacy, key: str):
 
 
 def whole_legacy(payload: dict, key: str) -> dict:
-    """The sections of a converted model or flow with what its `legacy` leaves out."""
-    head = payload.get("model")
-    if isinstance(head, dict) and "legacy" in head:
-        return {**payload, "model": {**head, "legacy": of_model(payload, head["legacy"], key)}}
+    """The sections of a flow with what its `legacy` leaves out."""
     return {**payload, "legacy": of_flow(payload["legacy"], key)} if "flow" in payload and "legacy" in payload else payload
 
 
 def short_legacy(payload: dict, key: str) -> dict:
-    """The sections of a converted model or flow whose `legacy` says only what nobody would guess."""
-    head = payload.get("model")
-    if isinstance(head, dict) and isinstance(head.get("legacy"), dict):
-        legacy = {k: v for k, v in head["legacy"].items() if (k, v) != ("recordType", former(key)) and k != "columns"}
-        guessed = old_names(payload, legacy)
-        columns = {old: slug for old, slug in (head["legacy"].get("columns") or {}).items() if guessed.get(old) != slug}
-        if "views" in legacy:
-            legacy["views"] = [v["key"] if isinstance(v, dict) and v.keys() == {"key"} else v for v in legacy["views"]]
-        return {**payload, "model": {**head, "legacy": {**legacy, **({"columns": columns} if columns else {})} or True}}
+    """The sections of a flow whose `legacy` says only what nobody would guess."""
     if "flow" in payload and isinstance(payload.get("legacy"), dict) and "stages" in payload["legacy"]:
         legacy, table = payload["legacy"], payload["legacy"].keys() & OF_TABLE
         stages = legacy["stages"]
@@ -81,7 +52,7 @@ def short_legacy(payload: dict, key: str) -> dict:
 
 
 def whole(payload: dict, key: str) -> dict:
-    """The sections of a model with what its fields, its storage and its old names leave out."""
+    """The sections of a definition with what its fields, its storage and its old names leave out."""
     payload = whole_legacy(payload, key)
     return whole_storage({**payload, "fields": [whole_field(f) for f in payload["fields"]]} if isinstance(payload.get("fields"), list) else payload)
 

@@ -1318,27 +1318,6 @@
         "en": "Inventory Master Data",
         "fa": "اطلاعات پایه موجودی"
       }
-    },
-    "redirect /Warehouse/InventoryTransaction/{*rest}": {
-      "declared": "/p/inventory-ledger",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/inventory-ledger",
-      "kind": "redirect",
-      "sample": "/Warehouse/InventoryTransaction"
-    },
-    "redirect /inventory-ledger": {
-      "declared": "/p/inventory-ledger",
-      "definition": "inventory-ledger",
-      "goesTo": "/p/inventory-ledger",
-      "kind": "redirect",
-      "sample": "/inventory-ledger"
-    },
-    "redirect /inventory-master-data": {
-      "declared": "/p/inventory-master-data",
-      "definition": "inventory-master-data",
-      "goesTo": "/p/inventory-master-data",
-      "kind": "redirect",
-      "sample": "/inventory-master-data"
     }
   },
   "appliers": {},

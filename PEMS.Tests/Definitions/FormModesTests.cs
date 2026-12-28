@@ -64,9 +64,9 @@ public sealed class FormModesTests
     [InlineData("corp-strategy-action-create", "corp-strategy-action", "create")]
     public void An_old_key_names_the_merged_form_and_its_mode(string key, string merged, string mode)
     {
-        Assert.True(FormModes.TryOldKey(key, out var k, out var m));
+        Assert.True(FormModes.TryModeKey(key, out var k, out var m));
         Assert.Equal((merged, mode), (k, m));
-        Assert.False(FormModes.TryOldKey("asset-details", out _, out _));
+        Assert.False(FormModes.TryModeKey("asset-details", out _, out _));
     }
 
     private sealed class Store(params PublishedDefinition[] all) : IDefinitionStore

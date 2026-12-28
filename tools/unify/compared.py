@@ -35,7 +35,7 @@ def compare(ref: str) -> int:
     from spare import lean   # it reads this module
     before, now = lean(served_at(ref)), lean(rd.given(rd.load()))   # what is spare by now is spare in both
     moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now
-        and ("page", cv.origin_of(before[(kind, key)]).get("key")) in now}
+        and ("page", key.split("/")[-1][:-5]) in now}
     names = {key.split("/")[-1][:-5] for key in moved}
     for (kind, _), doc in before.items():
         if kind == "container" and doc["kind"] == "module" and (doc["payload"].get("contents") or {}).get("screens"):

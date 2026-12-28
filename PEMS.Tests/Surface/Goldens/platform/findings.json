@@ -294,13 +294,6 @@
         "en": "Findings",
         "fa": "یافته‌ها"
       }
-    },
-    "redirect /findings": {
-      "declared": "/p/findings",
-      "definition": "findings",
-      "goesTo": "/p/findings",
-      "kind": "redirect",
-      "sample": "/findings"
     }
   },
   "appliers": {},

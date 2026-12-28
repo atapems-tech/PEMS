@@ -194,8 +194,7 @@ public sealed partial class PartCatalogueRequestShippedTests
         {
             var envelope = JsonNode.Parse(File.ReadAllText(file))!;
             var errors = DefinitionMembers.ContainerErrors(envelope["kind"]!.GetValue<string>(), envelope["payload"]!.ToJsonString(), kinds, new DefinitionLimits());
-            Assert.NotNull(errors);
-            problems.AddRange(errors!.Select(e => $"{Path.GetFileName(file)} {e.Pointer}: {e.Message}"));
+            problems.AddRange(errors.Select(e => $"{Path.GetFileName(file)} {e.Pointer}: {e.Message}"));
         }
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }

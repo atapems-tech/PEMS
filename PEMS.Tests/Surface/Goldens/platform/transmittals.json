@@ -446,13 +446,6 @@
         "en": "Transmittal registry",
         "fa": "ثبت ترنسمیتال‌ها"
       }
-    },
-    "redirect /transmittals": {
-      "declared": "/p/transmittals",
-      "definition": "transmittals",
-      "goesTo": "/p/transmittals",
-      "kind": "redirect",
-      "sample": "/transmittals"
     }
   },
   "appliers": {},

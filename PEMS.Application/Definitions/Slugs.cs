@@ -15,9 +15,6 @@ public static class SlugKinds
 
     public static readonly IReadOnlyList<string> All = [Module, Model, Screen, Field, Workflow, Status, Transition, Choice];
 
-    /// <summary>The four definition kinds of the redesign (stored in <c>[admin].[module|model|screen|workflow]</c>).</summary>
-    public static readonly IReadOnlyList<string> DefinitionKinds = [Module, Model, Screen, Workflow];
-
     public static bool IsKnown(string? kind) => kind is not null && All.Contains(kind, StringComparer.Ordinal);
 }
 
@@ -144,7 +141,7 @@ public static class Slug
         SlugKinds.Module => module,
         SlugKinds.Model => Address(module, slug),
         SlugKinds.Screen => Address(module, model, slug),
-        SlugKinds.Workflow => string.IsNullOrEmpty(model) ? null : Address(module, model),
+        SlugKinds.Workflow or DefinitionSections.Flow => string.IsNullOrEmpty(model) ? null : Address(module, model),
         _ => null,
     };
 
@@ -162,7 +159,7 @@ public static class Slug
             case (SlugKinds.Model, 2): module = parts[0]; slug = parts[1]; return true;
             case (SlugKinds.Screen, 2): module = parts[0]; slug = parts[1]; return true;
             case (SlugKinds.Screen, 3): module = parts[0]; model = parts[1]; slug = parts[2]; return true;
-            case (SlugKinds.Workflow, 2): module = parts[0]; model = slug = parts[1]; return true;
+            case (SlugKinds.Workflow or DefinitionSections.Flow, 2): module = parts[0]; model = slug = parts[1]; return true;
             default: return false;
         }
     }

@@ -155,7 +155,6 @@
       "moc.change": {
         "description": { "en": "Change requests with their counts and filters", "fa": "درخواست‌های تغییر با شمارش و فیلتر" },
         "layout": "detail-page",
-        "route": null,
         "columns": [
           "mocNumber",
           { "key": "title", "width": 320 },
@@ -433,7 +432,6 @@
       "moc.change-details": {
         "title": { "en": "Management of change", "fa": "مدیریت تغییر" },
         "description": { "en": "One MOC with its workflow commands", "fa": "یک MOC با دستورهای گردش کار" },
-        "route": null,
         "parts": {
           "content": [
             {

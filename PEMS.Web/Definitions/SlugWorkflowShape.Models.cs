@@ -290,8 +290,7 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
                 Published = d.PublishedVersion != null ? d.PublishedVersion.PayloadJson : null,
             })
             .FirstOrDefaultAsync(ct);
-        // a stored model container gives its model
-        return (found?.Draft ?? found?.Published) is { } stored && DefinitionSections.FlatOf(SlugKinds.Model, key, stored) is { } payload
+        return (found?.Draft ?? found?.Published) is { } stored && DefinitionSections.HeadOf(SlugKinds.Model, key, stored) is { } payload
             ? ModelRecords.Parse(module, model, payload) : null;
     }
 }

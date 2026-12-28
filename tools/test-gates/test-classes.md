@@ -31,7 +31,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ActionConventionsTests.cs | ActionConventionsTests | 7 |
 | free | Definitions/ActionJsonValuesTests.cs | ActionJsonValuesTests | 4 |
 | free | Definitions/AdminAuditDefinitionsTests.cs | AdminAuditDefinitionsTests | 2 |
-| free | Definitions/AdminDefinitionTablesTests.cs | AdminDefinitionTablesTests | 7 |
 | free | Definitions/AdminModuleTests.cs | AdminModuleTests | 7 |
 | free | Definitions/AggregateGroupsTests.cs | AggregateGroupsTests | 7 |
 | free | Definitions/AggregateInDatabaseTests.cs | AggregateInDatabaseTests | 3 |

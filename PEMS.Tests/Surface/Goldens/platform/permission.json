@@ -449,20 +449,6 @@
         "en": "Permission matrix",
         "fa": "ماتریس مجوز"
       }
-    },
-    "redirect /Admin/PermissionMatrix/{*rest}": {
-      "declared": "/p/permission-matrix",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/permission-matrix",
-      "kind": "redirect",
-      "sample": "/Admin/PermissionMatrix"
-    },
-    "redirect /permission-matrix": {
-      "declared": "/p/permission-matrix",
-      "definition": "permission-matrix",
-      "goesTo": "/p/permission-matrix",
-      "kind": "redirect",
-      "sample": "/permission-matrix"
     }
   },
   "appliers": {},

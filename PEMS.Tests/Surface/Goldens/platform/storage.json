@@ -2829,41 +2829,6 @@
         "en": "Storage routing details",
         "fa": "جزئیات مسیریابی ذخیره‌سازی"
       }
-    },
-    "redirect /Admin/StorageProviders/{*rest}": {
-      "declared": "/p/storage-providers",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/storage-providers",
-      "kind": "redirect",
-      "sample": "/Admin/StorageProviders"
-    },
-    "redirect /Admin/StorageRouting/{*rest}": {
-      "declared": "/p/storage-routing",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/storage-routing",
-      "kind": "redirect",
-      "sample": "/Admin/StorageRouting"
-    },
-    "redirect /storage-locations": {
-      "declared": "/p/storage-locations",
-      "definition": "storage-locations",
-      "goesTo": "/p/storage-locations",
-      "kind": "redirect",
-      "sample": "/storage-locations"
-    },
-    "redirect /storage-providers": {
-      "declared": "/p/storage-providers",
-      "definition": "storage-providers",
-      "goesTo": "/p/storage-providers",
-      "kind": "redirect",
-      "sample": "/storage-providers"
-    },
-    "redirect /storage-routing": {
-      "declared": "/p/storage-routing",
-      "definition": "storage-routing",
-      "goesTo": "/p/storage-routing",
-      "kind": "redirect",
-      "sample": "/storage-routing"
     }
   },
   "appliers": {},

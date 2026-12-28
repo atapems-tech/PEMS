@@ -62,8 +62,7 @@
             ]
           },
           "layout": "detail-page",
-          "template": "entity-details",
-          "route": null
+          "template": "entity-details"
         }
       }
     },

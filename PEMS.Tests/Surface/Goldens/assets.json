@@ -1885,13 +1885,6 @@
     "PUT /api/assets/settings/{id}": {
       "kind": "api",
       "runs": "/a/assets.settings.save"
-    },
-    "redirect /assets": {
-      "declared": "/p/assets",
-      "definition": "assets",
-      "goesTo": "/p/assets",
-      "kind": "redirect",
-      "sample": "/assets"
     }
   },
   "appliers": {},

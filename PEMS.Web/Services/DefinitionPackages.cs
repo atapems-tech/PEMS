@@ -37,13 +37,18 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     public async Task<DefinitionItems> CollectAsync(IReadOnlyList<DefinitionVersionRef> versions, CancellationToken ct = default)
     {
         var items = new List<DefinitionPackageItem>();
+        var rows = new Dictionary<int, int?>();
         foreach (var v in versions)
         {
-            // A definition a stored container holds leaves as an item of its old kind, as before the containers
+            // a part leaves as the definition that holds it, once: only a whole definition can come in
             if (await ServedDefinitions.FindAsync(definitions, v.Reference, drafts: false, ct) is not { } served)
                 return new(items, new($"The definition {v.Reference} does not exist.", $"تعریف {v.Reference} وجود ندارد."));
-            var exported = served.IsMember ? await definitions.ExportHeldAsync(served.Held!, v.Version, ct)
-                : await definitions.ExportAsync(served.Row.Id, v.Version, ct);
+            if (!rows.TryAdd(served.Row.Id, v.Version))
+            {
+                if (rows[served.Row.Id] == v.Version) continue;
+                return new(items, new($"{v.Reference} is asked in two versions; a package holds one.", $"از {v.Reference} دو نسخه خواسته شده؛ بسته یکی را دارد."));
+            }
+            var exported = await definitions.ExportAsync(served.Row.Id, v.Version, ct);
             if (!exported.Success || exported.Value!.Items.Count == 0)
                 return new(items, v.Version is { } n
                     ? new($"Version {n} of {v.Reference} no longer exists.", $"نسخهٔ {n} از {v.Reference} دیگر نیست.")
@@ -153,9 +158,9 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
 
     private static PackageText Both(TranslatableText text) => new(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
 
-    /// <summary>A draft of a module, model, screen or workflow of the core app joins its author's open change set (<see cref="ChangeSetDraftTracker"/>);
-    /// other drafts are published one by one.</summary>
-    private static bool InChangeSet(DefinitionPackageItem item) => item.AppKey == "core" && AdminDefinitionTables.Holds(item.Kind);
+    /// <summary>A draft of the core app with a slug address joins its author's open change set (<see cref="ChangeSetTracker"/>); other drafts are published
+    /// one by one.</summary>
+    private static bool InChangeSet(DefinitionPackageItem item) => item.AppKey == "core" && Slug.TryParseKey(item.Kind, item.Key, out _, out _, out _);
 
     /// <summary>The open change set the imported drafts joined, or null when none did (no draft of the four kinds, or no change set tables on this
     /// database).</summary>

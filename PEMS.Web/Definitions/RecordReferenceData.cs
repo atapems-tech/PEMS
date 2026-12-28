@@ -122,80 +122,22 @@ public static partial class RecordReferenceDataApplier
         => fill.Count == 0 ? fill : await CanonicalAsync(db, registry, type, new ShippedRow(key, DataOwners.Platform, fill), problems, list, ct);
 
     private static async Task<List<StoredRow>> StoredAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string keyName, string list,
-        IReadOnlyList<string> names, SeedOptions options, IReadOnlySet<string> shippedKeys, CancellationToken ct)
+        IReadOnlyList<string> names, SeedOptions options, CancellationToken ct)
     {
         var flag = options.RetireField ?? "is-active";
-        var columns = names.Concat(options.Legacy?.Names.Keys ?? []).Append(keyName).Append(flag).Distinct(StringComparer.Ordinal).ToList();
+        var columns = names.Append(keyName).Append(flag).Distinct(StringComparer.Ordinal).ToList();
         var rows = await RecordDb.RowsAsync(db,
             $"SELECT {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)} WHERE "
             + $"{RecordSql.Column(type, keyName)} IS NOT NULL;", [], columns, ct);
         var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == list).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
-        if (options.Legacy is { } legacy) await RebaseAsync(db, registry, type, list, legacy, names, rows, keyName, shippedKeys, states, ct);
         return rows.Select(r =>
         {
             var key = Canon(r[keyName])!;
             states.TryGetValue(key, out var state);
             var active = options.RetireField is null ? r[flag] is not false : Canon(r[flag]) != options.RetireValue;
             var values = names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal);
-            // a converted record type kept its rows and got slugs
-            if (state is not null) state.ShippedHash = ReferenceDataSync.Renamed(values, type.OldNames, state.ShippedHash);
             return new StoredRow(key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
         }).ToList();
-    }
-
-    /// <summary>Equal to the old fingerprint: nobody edited it, so it is remembered under this list with the fingerprint of its values here (the next change of
-    /// the product reaches it).</summary>
-    private static async Task RebaseAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string list, SeedLegacy legacy,
-        IReadOnlyList<string> names, List<Dictionary<string, object?>> rows, string keyName,
-        IReadOnlySet<string> shippedKeys, Dictionary<string, ReferenceDataRowState> states, CancellationToken ct)
-    {
-        var held = await db.ReferenceDataRowStates.Where(s => s.ListKey == legacy.List && shippedKeys.Contains(s.RowKey)).ToListAsync(ct);
-        var old = held.Where(s => !states.ContainsKey(s.RowKey)).ToList();
-        if (old.Count == 0) return;
-        var keyOf = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
-        foreach (var lookup in legacy.Keys)
-        {
-            var target = type.Field(lookup)?.Target is { } t ? await registry.GetAsync(t, ct) : null;
-            var targetKey = target is null ? null : KeyName(target, null);
-            if (target is null || targetKey is null) continue;
-            var pairs = await RecordDb.RowsAsync(db,
-                $"SELECT {RecordSql.Column(target, "id")}, {RecordSql.Column(target, targetKey)} FROM {RecordSql.Quoted(target.Key)};", [], ["id", "key"], ct);
-            keyOf[lookup] = pairs.Where(p => p["key"] is not null).ToDictionary(p => Canon(p["id"])!, p => Canon(p["key"])!, StringComparer.Ordinal);
-        }
-        var byKey = rows.ToDictionary(r => Canon(r[keyName])!, StringComparer.Ordinal);
-        foreach (var o in old)
-        {
-            if (!byKey.TryGetValue(o.RowKey, out var row)) continue;   // the row is not stored: it is inserted by this run
-            var shape = LegacyShape(legacy, slug => Canon(row[slug]), keyOf);
-            var unedited = ReferenceDataSync.Fingerprint(shape) == o.ShippedHash;
-            var now = names.ToDictionary(n => n, n => Canon(row[n]), StringComparer.Ordinal);
-            var moved = new ReferenceDataRowState
-            {
-                ListKey = list,
-                RowKey = o.RowKey,
-                Owner = o.Owner,
-                ShippedHash = unedited ? ReferenceDataSync.Fingerprint(now) : o.ShippedHash,
-                UpdatedAtUtc = Clock.UtcNow,
-            };
-            db.ReferenceDataRowStates.Add(moved);
-            db.ReferenceDataRowStates.Remove(o);
-            states[o.RowKey] = moved;
-        }
-        await db.SaveChangesAsync(ct);
-    }
-
-    /// <summary>The values of a stored row in the shape the old list fingerprinted. Pure.</summary>
-    public static SortedDictionary<string, string?> LegacyShape(SeedLegacy legacy, Func<string, string?> stored,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> keyOf)
-    {
-        var shape = new SortedDictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var (slug, oldName) in legacy.Names)
-        {
-            var value = stored(slug);
-            if (value is not null && keyOf.TryGetValue(slug, out var map)) value = map.GetValueOrDefault(value);
-            shape[oldName!] = string.IsNullOrEmpty(value) ? null : value;
-        }
-        return shape;
     }
 
     /// <summary>A row of <paramref name="ensure"/>'s model that must exist: added with its values when no row has its key; an existing one is never

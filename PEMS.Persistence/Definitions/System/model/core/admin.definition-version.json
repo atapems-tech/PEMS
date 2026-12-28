@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "نسخه‌های تعریف", "en": "Definition versions" },
   "description": {
-    "fa": "هر پیش‌نویس و هر نسخهٔ منتشرشدهٔ تعریف‌ها با محتوا، چکیده، وضعیت و بستهٔ تغییر؛ تاریخچه و بازگشت.",
-    "en": "Every draft and published version of the definitions with its content, hash, status and change set: the history and the undo."
+    "fa": "نسخه‌های تعریف‌ها در بسته‌های تغییر: پیش‌نویس، منتشرشده و بازنشسته، با محتوا و چکیده.",
+    "en": "The versions of the definitions in the change sets: draft, published and retired, with their content and hash."
   },
   "payload": {
     "model": { "module": "admin", "slug": "definition-version" },
@@ -21,7 +21,7 @@
           { "slug": "module", "title": { "fa": "ماژول", "en": "Module" } },
           { "slug": "model", "title": { "fa": "مدل", "en": "Model" } },
           { "slug": "screen", "title": { "fa": "صفحه", "en": "Screen" } },
-          { "slug": "workflow", "title": { "fa": "گردش‌کار", "en": "Workflow" } }
+          { "slug": "flow", "title": { "fa": "گردش‌کار", "en": "Workflow" } }
         ]
       },
       { "slug": "module", "maxLength": 60, "required": true },

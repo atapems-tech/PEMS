@@ -101,14 +101,9 @@ public static class RecordAccess
         return type is not null && await CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
     }
 
-    /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or <c>model</c> for a model of the redesign.</summary>
-
-    /// <summary>The permission with the grants of the type; a deny stored for the record type a model was converted from closes it too.</summary>
+    /// <summary>The permission with the grants of the type.</summary>
     internal static Task<bool> OpensAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
-    {
-        (string Kind, string Key)? former = t.KeptKey != t.Key ? (DerivedDataSources.RecordTypeKind, t.KeptKey) : null;
-        return scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync((SlugKinds.Model, t.Key), former, permission, roles, ct);
-    }
+        => scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(SlugKinds.Model, t.Key, permission, roles, ct);
 }
 
 /// <summary>Plain ADO.NET on the connection (and the running transaction) of the context, so a record write takes part in an <c>action.steps</c> transaction

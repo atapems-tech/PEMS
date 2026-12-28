@@ -386,13 +386,6 @@
         "en": "OCR Processing",
         "fa": "پردازش OCR"
       }
-    },
-    "redirect /ocr-processing": {
-      "declared": "/p/ocr-processing",
-      "definition": "ocr-processing",
-      "goesTo": "/p/ocr-processing",
-      "kind": "redirect",
-      "sample": "/ocr-processing"
     }
   },
   "appliers": {},

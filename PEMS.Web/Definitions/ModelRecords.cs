@@ -62,7 +62,6 @@ public static class ModelRecords
         // a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess
         var rights = ModelRights.Of(root);   // create and edit may have their own permissions
         var named = ModelRights.NamedOf(root);   // or the model names them all
-        var legacy = ModelLegacy.Parse(root["legacy"]);   // the record type it was converted from
         var everyone = ModelOpenAccess.Of(root);   // the verbs any signed-in user may use (no permission); field roles, row access and the flow still decide
         // delete opens only when listed
         string? Right(string verb) => everyone.Contains(verb) ? null : ModelRights.Permission(module, model, verb, rights, named);
@@ -71,10 +70,7 @@ public static class ModelRecords
         {
             Everyone = everyone,
             NamesPermissions = named.Count > 0,
-            KeptKey = legacy?.RecordType ?? key,
-            OldNames = (legacy?.Columns ?? new Dictionary<string, string>()).DistinctBy(c => c.Value)
-                .ToDictionary(c => c.Value, c => c.Key, StringComparer.Ordinal),
-            ListPage = Str(root["listPage"]),   // where the conventional actions of its old key lead (ActionConventions)
+            ListPage = Str(root["listPage"]),   // where its standard actions lead (ActionConventions)
             Adopt = FieldChange.Adoption(root),
             Singleton = ModelSingletons.IsSingleton(root),
             DetailPage = detailPage,

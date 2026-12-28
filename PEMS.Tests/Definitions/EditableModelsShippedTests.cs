@@ -6,40 +6,37 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1420: the shipped models an administrator edits: every field a slug over its old column, the permissions as before, and one list of choices for the forms and filters.</summary>
+/// <summary>SCRUM-1420: the shipped models an administrator edits: every field a slug, the permissions as before, and one list of choices for the forms and filters.</summary>
 public sealed partial class EditableModelsShippedTests
 {
     [GeneratedRegex(@"""(?:/d/)?(?<model>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)\.(?<field>[a-z][a-z0-9-]*)\.options""")]
     private static partial Regex OptionSource();
 
-    private static readonly string[] Users = ["form", "page", "data-source", "action", "workflow", "record-type"];
+    [GeneratedRegex(@"""recordType"":""[^"".]*""")]
+    private static partial Regex OtherRecordType();
+
+    private static readonly string[] Users = ["form", "page", "data-source", "action", "workflow"];
 
     private static readonly IReadOnlyList<(string Key, JsonObject Payload)> Named =
-        ShippedDefinitions.All("model").Select(d => (d.Key, (JsonObject)d.Envelope["payload"]!)).Where(m => ModelRights.NamedOf(m.Item2).Count > 0 && m.Item2["legacy"] is not null).ToList();
+        ShippedDefinitions.All("model").Select(d => (d.Key, (JsonObject)d.Envelope["payload"]!)).Where(m => ModelRights.NamedOf(m.Item2).Count > 0).ToList();
 
     private static RecordType Type(string key) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key));
 
     [Fact]
-    public void A_model_that_was_a_record_type_keeps_its_table_columns_and_permissions()
+    public void A_model_that_names_its_permissions_is_valid_and_has_none_of_its_own()
     {
         Assert.True(Named.Count >= 20);
         foreach (var (key, payload) in Named)
         {
             Assert.Empty(new ModelDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
-            var slugs = payload["fields"]!.AsArray().Select(f => (string?)f!["slug"]).ToList();
-            Assert.DoesNotContain(null, slugs);
-            var legacy = ModelLegacy.Parse(payload["legacy"]);
-            Assert.All(legacy!.Columns.Values, slug => Assert.Contains(slug, slugs));
+            Assert.All(payload["fields"]!.AsArray(), f => Assert.NotNull((string?)f!["slug"]));
             Assert.Empty(ModelPermissions.Of(key, null, null, payload.ToJsonString()));
         }
     }
 
     [Fact]
-    public void No_shipped_definition_still_asks_for_a_record_type_a_model_replaced()
-    {
-        var replaced = Named.Select(m => $"\"recordType\":\"{ModelLegacy.Parse(m.Payload["legacy"])!.RecordType}\"").ToList();
-        Assert.Empty(Users.Where(k => k != "workflow").SelectMany(k => ShippedDefinitions.All(k)).SelectMany(d => replaced.Where(r => d.PayloadJson.Contains(r, StringComparison.Ordinal)).Select(r => $"{d.Kind} {d.Key}: {r}")));
-    }
+    public void No_shipped_definition_asks_for_rows_by_anything_but_the_key_of_a_model()
+        => Assert.Empty(Users.Where(k => k != "workflow").SelectMany(k => ShippedDefinitions.All(k)).SelectMany(d => OtherRecordType().Matches(d.PayloadJson).Select(m => $"{d.Kind} {d.Key}: {m.Value}")));
 
     [Fact]
     public async Task Every_list_a_shipped_form_or_filter_takes_from_a_model_has_options()

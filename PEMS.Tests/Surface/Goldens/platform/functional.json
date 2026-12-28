@@ -753,13 +753,6 @@
         "en": "Functional locations",
         "fa": "محل‌های عملکردی"
       }
-    },
-    "redirect /functional-locations": {
-      "declared": "/p/functional-locations",
-      "definition": "functional-locations",
-      "goesTo": "/p/functional-locations",
-      "kind": "redirect",
-      "sample": "/functional-locations"
     }
   },
   "appliers": {},

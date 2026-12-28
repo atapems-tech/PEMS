@@ -81,10 +81,6 @@ public class DefinitionGuardTests
         // SCRUM-1258: a slug key (module.model, module.model.query, module.model.save, ...) is a stored definition or one the model engine derives; the product's own store answers which
         var store = new ShippedStore(all);
         var derived = new DerivedModelStore(store);
-        // SCRUM-1420: the conventional actions of a record type converted to a model keep their old keys
-        var converted = new Dictionary<string, bool>(StringComparer.Ordinal);
-        bool Conventional(string key) => ActionConventions.TryParse(key, out var type, out _)
-            && (converted.TryGetValue(type, out var known) ? known : converted[type] = ConvertedKeys.ModelOfRecordTypeAsync(store, type, default).GetAwaiter().GetResult() is not null);
         var kinds = new Dictionary<string, string> { ["/p/"] = "page", ["/f/"] = "form", ["/a/"] = "action", ["/d/"] = "data-source" };
         var broken = new List<string>();
         foreach (var (kind, key, text) in all)
@@ -93,7 +89,6 @@ public class DefinitionGuardTests
                 var (prefix, target) = (m.Groups[1].Value, m.Groups[2].Value.TrimEnd('.'));
                 if (keys[prefix].Contains(target)) continue;
                 if (target.Contains('.') && derived.GetPublishedAsync(kinds[prefix], target).GetAwaiter().GetResult() is not null) continue;
-                if (prefix == "/a/" && Conventional(target)) continue;
                 broken.Add($"{kind}/{key}: {prefix}{target}");
             }
         Assert.True(broken.Count == 0, "Links to a definition that does not exist: " + string.Join(", ", broken.Distinct()));

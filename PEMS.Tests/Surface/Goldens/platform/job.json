@@ -2564,20 +2564,6 @@
         "en": "Job Plans",
         "fa": "طرح‌های کار"
       }
-    },
-    "redirect /job-plan-details": {
-      "declared": "/p/job-plan-details",
-      "definition": "job-plan-details",
-      "goesTo": "/p/job-plan-details",
-      "kind": "redirect",
-      "sample": "/job-plan-details"
-    },
-    "redirect /job-plans": {
-      "declared": "/p/job-plans",
-      "definition": "job-plans",
-      "goesTo": "/p/job-plans",
-      "kind": "redirect",
-      "sample": "/job-plans"
     }
   },
   "appliers": {},

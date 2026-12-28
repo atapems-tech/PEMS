@@ -5407,27 +5407,6 @@
         "en": "Maintenance organization chart",
         "fa": "نمودار سازمانی تعمیرونگهداری"
       }
-    },
-    "redirect /Team/OrganizationChart": {
-      "declared": "/p/team-org-chart",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/team-org-chart",
-      "kind": "redirect",
-      "sample": "/Team/OrganizationChart"
-    },
-    "redirect /team-details": {
-      "declared": "/p/team-details",
-      "definition": "team-details",
-      "goesTo": "/p/team-details",
-      "kind": "redirect",
-      "sample": "/team-details"
-    },
-    "redirect /team-org-chart": {
-      "declared": "/p/team-org-chart",
-      "definition": "team-org-chart",
-      "goesTo": "/p/team-org-chart",
-      "kind": "redirect",
-      "sample": "/team-org-chart"
     }
   },
   "appliers": {},

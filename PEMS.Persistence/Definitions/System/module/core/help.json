@@ -68,26 +68,6 @@
       },
       "topbarLinks": [{ "url": "/p/help", "icon": "bi-question-circle", "title": { "fa": "مرکز راهنما", "en": "Help Center" } }]
     },
-    "routes": {
-      "help-old-addresses": {
-        "version": 1,
-        "title": { "fa": "نشانی‌های قدیمی راهنما", "en": "Old Help addresses" },
-        "description": {
-          "fa": "نشانی‌های قدیمی مرکز راهنما و مدیریت آن، هر کدام به صفحه‌ی خود.",
-          "en": "The old addresses of the Help Center and its administration, each sent to its page."
-        },
-        "payload": {
-          "routes": [
-            { "pattern": "Admin/Help/{*rest}", "target": "/p/help-admin" },
-            { "pattern": "Admin/Help/History/{*rest}", "target": "/p/help-history" },
-            { "pattern": "Admin/Help/StandardMatrix/{*rest}", "target": "/p/help-standards" },
-            { "pattern": "Help/Article", "target": "/p/help-article-view" },
-            { "pattern": "Help/Article/{code}", "target": "/p/help-article-view?code={code}" },
-            { "pattern": "Help/Category/{id}", "target": "/p/help?categoryId={id}" }
-          ]
-        }
-      }
-    },
     "seed": {
       "help-administration": {
         "version": 1,

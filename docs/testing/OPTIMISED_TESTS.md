@@ -81,7 +81,6 @@ Under two minutes of tests after the build. These are the classes named in the b
 - `PEMS.Tests.Definitions.DefinitionKindHarnessTests` (#1229)
 - `PEMS.Tests.Definitions.ModuleSwitchTests` (#1229, #1232)
 - `PEMS.Tests.Definitions.AdminModuleTests` (#1230, #1234, #1250)
-- `PEMS.Tests.Definitions.AdminDefinitionTablesTests` (#1231)
 - `PEMS.Tests.Definitions.ModelRecordsTests` (#1233, #1248, #1251)
 - `PEMS.Tests.Definitions.ChangeSetTablesTests` (#1234, #1250)
 - `PEMS.Tests.Definitions.ChangeSetServiceTests` (#1236)

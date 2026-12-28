@@ -30,7 +30,7 @@ public sealed class PageHostController(DefinitionPipeline pipeline, PageRenderer
         var result = await pipeline.RunAsync(request, ct);
         if (!signedIn && (result.Resolved is null || result.Resolved.Payload["public"]?.GetValueKind() != System.Text.Json.JsonValueKind.True))
             return Challenge();
-        if (result.Status == PipelineStatus.NotFound) return await RouteTableExtensions.MovedAsync(this, ct) ?? NotFound();
+        if (result.Status == PipelineStatus.NotFound) return NotFound();
         if (result.Status == PipelineStatus.Forbidden) return Forbid();
 
         var (page, renderTime) = await HostDiagnostics.TimeAsync(() => renderer.RenderAsync(result.Resolved!, request, culture, ct));

@@ -4797,48 +4797,6 @@
         "en": "Material requisitions",
         "fa": "درخواست‌های خرید کالا (MR)"
       }
-    },
-    "redirect /Warehouse/MaterialItem/Details/{id}": {
-      "declared": "/p/material-item-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/material-item-details?id=1",
-      "kind": "redirect",
-      "sample": "/Warehouse/MaterialItem/Details/1"
-    },
-    "redirect /Warehouse/MaterialItem/{*rest}": {
-      "declared": "/p/material-items",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/material-items",
-      "kind": "redirect",
-      "sample": "/Warehouse/MaterialItem"
-    },
-    "redirect /material-categories": {
-      "declared": "/p/material-categories",
-      "definition": "material-categories",
-      "goesTo": "/p/material-categories",
-      "kind": "redirect",
-      "sample": "/material-categories"
-    },
-    "redirect /material-item-details": {
-      "declared": "/p/material-item-details",
-      "definition": "material-item-details",
-      "goesTo": "/p/material-item-details",
-      "kind": "redirect",
-      "sample": "/material-item-details"
-    },
-    "redirect /material-items": {
-      "declared": "/p/material-items",
-      "definition": "material-items",
-      "goesTo": "/p/material-items",
-      "kind": "redirect",
-      "sample": "/material-items"
-    },
-    "redirect /material-requisitions": {
-      "declared": "/p/material-requisitions",
-      "definition": "material-requisitions",
-      "goesTo": "/p/material-requisitions",
-      "kind": "redirect",
-      "sample": "/material-requisitions"
     }
   },
   "appliers": {},

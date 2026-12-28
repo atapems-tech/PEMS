@@ -322,13 +322,8 @@
     "contents": {
       "models": [
         "admin.change-set",
-        "admin.definition-reference",
         "admin.definition-version",
-        "admin.model",
-        "admin.module",
         "admin.schema-ledger",
-        "admin.screen",
-        "admin.workflow",
         "admin.workflow-candidate",
         "admin.workflow-history",
         "admin.workflow-task",

@@ -55,26 +55,16 @@ public sealed class ChangeSetTablesTests
     [Theory]
     [InlineData("module", "survey", null, "survey", 0)]
     [InlineData("model", "survey", null, "question", 1)]
-    [InlineData("workflow", "survey", "question", "question-flow", 2)]
+    [InlineData("flow", "survey", "question", "question", 2)]
     [InlineData("screen", "survey", "question", "board", 3)]
     public void An_item_knows_its_key_its_reference_and_its_publishing_order(string kind, string module, string? model, string slug, int order)
     {
         var item = new ChangeSetItem(1, kind, module, model, slug, 2, "draft", "{}", "", null, "editor", DateTime.UtcNow, null, null);
         Assert.Equal($"core:{kind}:{item.Key}", item.Reference);
         Assert.Equal(order, ChangeSetTables.Order(kind));
-        Assert.Equal(kind == "workflow" ? "survey.question" : Slug.KeyOf(kind, module, model, slug), item.Key);
-    }
-
-    [Fact]
-    public void A_workflow_is_addressed_by_its_own_slug_as_the_writer_writes_it()
-    {
-        Assert.True(AdminDefinitionTables.TryAddress("workflow", "survey.question", """{"slug":"question-flow"}""", out var module, out var model, out var slug));
-        Assert.Equal(("survey", "question", "question-flow"), (module, model, slug));
-        Assert.True(AdminDefinitionTables.TryAddress("model", "survey.question", "{}", out _, out var none, out var own));
-        Assert.Null(none);
-        Assert.Equal("question", own);
-        Assert.False(AdminDefinitionTables.TryAddress("page", "survey-list", "{}", out _, out _, out _));
-        Assert.False(AdminDefinitionTables.TryAddress("workflow", "erm-approval", "{}", out _, out _, out _));   // an old key stays outside the change sets
+        Assert.Equal(kind == "flow" ? "survey.question" : Slug.KeyOf(kind, module, model, slug), item.Key);
+        Assert.True(Slug.TryParseKey(kind, item.Key, out var ofModule, out var ofModel, out var own));   // a draft is written under what its key says
+        Assert.Equal((module, model, slug), (ofModule, ofModel, own));
     }
 
     [Fact]

@@ -9,11 +9,7 @@
     "fa": "روش تغییر فرم‌ها، صفحه‌ها و منوها بدون ساخت دوباره، همراه با ابزارها (SCRUM-1221)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "definition-studio",
-      "replaces": ["workflow-binding-impact", "workflow-bindings", "workflow-designer", "workflow-details", "workflow-management"]
-    },
+    "screen": { "module": "core", "slug": "definition-studio" },
     "menu": {
       "in": "definition-studio",
       "order": 10,
@@ -34,8 +30,8 @@
                   { "level": 2, "text": { "en": "Change forms, pages and menus without a build", "fa": "تغییر فرم‌ها، صفحه‌ها و منوها بدون ساخت دوباره" } },
                   {
                     "text": {
-                      "en": "Forms, pages, menus, lists and actions are definitions stored in the database. An administrator changes them here; the next request shows the change, with no build, no deployment and no restart.",
-                      "fa": "فرم‌ها، صفحه‌ها، منوها، فهرست‌ها و کنش‌ها تعریف‌هایی هستند که در پایگاه داده نگه داشته می‌شوند. مدیر آن‌ها را این‌جا تغییر می‌دهد و درخواست بعدی تغییر را نشان می‌دهد؛ بدون ساخت دوباره، بدون استقرار و بدون راه‌اندازی دوباره."
+                      "en": "A definition is a model, a module, a workflow or a screen, stored in the database. Forms, pages, lists, menus and actions are parts of them. An administrator changes them here; the next request shows the change, with no build, no deployment and no restart.",
+                      "fa": "هر تعریف یک مدل، ماژول، گردش کار یا صفحه است و در پایگاه داده نگه داشته می‌شود. فرم‌ها، صفحه‌ها، فهرست‌ها، منوها و کنش‌ها بخش‌های آن‌ها هستند. مدیر آن‌ها را این‌جا تغییر می‌دهد و درخواست بعدی تغییر را نشان می‌دهد؛ بدون ساخت، استقرار یا راه‌اندازی دوباره."
                     }
                   },
                   { "level": 3, "text": { "en": "Four steps", "fa": "چهار گام" } },
@@ -44,8 +40,8 @@
                     "ordered": true,
                     "items": [
                       {
-                        "en": "Open: find the definition in the definition workbench and open it in the editor (Edit on its row); the page, form and menu designers edit the same draft without JSON.",
-                        "fa": "باز کردن: تعریف را در میز کار تعریف‌ها پیدا کنید و با «ویرایش» در ردیف آن، در ویرایشگر باز کنید؛ طراح صفحه، فرم و منو همان پیش‌نویس را بدون JSON ویرایش می‌کنند."
+                        "en": "Open: choose a kind below, or find the definition in the definition workbench, and open it in the editor (Edit on its row). The designers of modules, models and workflows edit the same draft.",
+                        "fa": "باز کردن: یکی از انواع زیر را انتخاب کنید یا تعریف را در میز کار تعریف‌ها پیدا کنید و با «ویرایش» در ردیف آن، در ویرایشگر باز کنید. طراح ماژول، مدل و گردش کار همان پیش‌نویس را ویرایش می‌کنند."
                       },
                       {
                         "en": "Check: open the preview of the draft (/preview/definition?ref=…; the page designer has the buttons for Persian and English) and see it as a user will.",
@@ -70,6 +66,46 @@
                       "fa": "تغییر منتشرشده بی‌درنگ به همه‌ی کاربران می‌رسد. اول آن را در پیش‌نمایش بررسی کنید؛ تعریف‌های محصول که تغییر می‌دهید در به‌روزرسانی نگه داشته می‌شوند و از ویرایشگر می‌توان آن‌ها را به نسخه‌ی اصلی برگرداند."
                     }
                   },
+                  { "level": 3, "text": { "en": "The four kinds", "fa": "چهار نوع تعریف" } },
+                  {
+                    "type": "cards",
+                    "columns": 4,
+                    "cards": [
+                      {
+                        "icon": "bi-box",
+                        "title": { "en": "Model", "fa": "مدل" },
+                        "text": {
+                          "en": "What is stored: its fields and rules, who may see it, and its lists, forms, details, reports and actions.",
+                          "fa": "آنچه ذخیره می‌شود: فیلدها و قاعده‌ها، چه کسی آن را می‌بیند، و فهرست‌ها، فرم‌ها، جزئیات، گزارش‌ها و کنش‌های آن."
+                        },
+                        "links": [{ "href": "/p/definition-workbench?kind=model" }]
+                      },
+                      {
+                        "icon": "bi-boxes",
+                        "title": { "en": "Module", "fa": "ماژول" },
+                        "text": {
+                          "en": "What belongs together: its models, its menu, its permissions and its settings.",
+                          "fa": "آنچه با هم است: مدل‌ها، منو، مجوزها و تنظیمات آن."
+                        },
+                        "links": [{ "href": "/p/designer-modules" }]
+                      },
+                      {
+                        "icon": "bi-diagram-3",
+                        "title": { "en": "Workflow", "fa": "گردش کار" },
+                        "text": {
+                          "en": "The path of a model: its statuses, its transitions and who may take them.",
+                          "fa": "مسیر یک مدل: وضعیت‌ها، گذارها و اینکه چه کسی آن‌ها را انجام می‌دهد."
+                        },
+                        "links": [{ "href": "/p/definition-workbench?kind=flow" }]
+                      },
+                      {
+                        "icon": "bi-window",
+                        "title": { "en": "Screen", "fa": "صفحه" },
+                        "text": { "en": "A page over several models, such as a dashboard or a report.", "fa": "صفحه‌ای روی چند مدل، مانند داشبورد یا گزارش." },
+                        "links": [{ "href": "/p/definition-workbench?kind=screen" }]
+                      }
+                    ]
+                  },
                   { "level": 3, "text": { "en": "Tools", "fa": "ابزارها" } },
                   {
                     "type": "cards",
@@ -88,19 +124,19 @@
                         "icon": "bi-collection",
                         "title": { "en": "Definition kinds", "fa": "انواع تعریف" },
                         "text": {
-                          "en": "The kinds of definitions (form, page, menu, action, data source, ...) and how much each one stores.",
-                          "fa": "انواع تعریف (فرم، صفحه، منو، کنش، منبع داده و ...) و حجم ذخیره‌ی هرکدام."
+                          "en": "How many models, modules, workflows and screens there are and how much each one stores.",
+                          "fa": "شمار مدل‌ها، ماژول‌ها، گردش‌کارها و صفحه‌ها و حجم ذخیره‌ی هرکدام."
                         },
                         "links": [{ "href": "/p/definition-kinds" }]
                       },
                       {
                         "icon": "bi-menu-button-wide",
-                        "title": { "en": "Sidebar menu designer", "fa": "طراح منوی کناری" },
+                        "title": { "en": "Sidebar menu", "fa": "منوی کناری" },
                         "text": {
                           "en": "Add, move and rename the items of the product sidebar, then publish the menu.",
                           "fa": "افزودن، جابه‌جایی و تغییر نام آیتم‌های منوی کناری و سپس انتشار منو."
                         },
-                        "links": [{ "href": "/p/designer-menu?ref=core:menu:sidebar-menu" }]
+                        "links": [{ "href": "/p/definition-editor?ref=core:menu:sidebar-menu&pointer=/items" }]
                       },
                       {
                         "icon": "bi-grid-3x3-gap",

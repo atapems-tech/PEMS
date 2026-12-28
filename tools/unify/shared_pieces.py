@@ -60,7 +60,7 @@ def of_modules(containers) -> dict:
         out |= {f"{key}.{name}": piece for name, piece in (payload.get(SHARED) or {}).items()}
         for group in (payload.get(ACCESS) or {}).values():
             for model in group[MODELS]:
-                if not model.startswith(key + ".") and model not in payload["contents"][MODELS] or of(model) in out:
+                if not model.startswith(key + ".") and model not in ((payload.get("contents") or {}).get(MODELS) or []) or of(model) in out:
                     raise ValueError(f"{key}: access names '{model}', which is no model of the module or stands in two groups")
                 out[of(model)] = {k: v for k, v in group.items() if k != MODELS}
     return out

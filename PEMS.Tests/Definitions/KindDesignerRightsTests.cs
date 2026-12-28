@@ -9,14 +9,14 @@ namespace PEMS.Tests.Definitions;
 public sealed class KindDesignerRightsTests
 {
     private const string User = "tester";
-    private const string Model = """{ "rights": ["create"], "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ] }""";
+    private const string Model = """{ "access": { "rights": ["create"] }, "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ] }""";
     private const string Flow = """{ "statuses": [], "transitions": [ { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" } } ] }""";
     private static readonly string[] Everything = ["help-desk.ticket.read", "help-desk.ticket.write", "help-desk.ticket.delete", "help-desk.ticket.create", "help-desk.ticket.approve", "help-desk.board.read"];
 
     private static async Task<(KindDesigner Designer, DefinitionService Service)> WorldAsync(string module)
     {
-        var (designer, service, _) = await KindDesignerTests.WorldAsync(("module", "help-desk", module), ("model", "help-desk.ticket", Model), ("workflow", "help-desk.ticket", Flow),
-            ("screen", "help-desk.board", """{ "purpose": "page" }"""), ("model", "shop.order", Model));
+        var (designer, service, _) = await KindDesignerTests.WorldAsync(("module", "help-desk", module), ("model", "help-desk.ticket", Model), ("flow", "help-desk.ticket", Flow),
+            ("screen", "help-desk.board", """{ "screen": { "purpose": "page" } }"""), ("model", "shop.order", Model));
         return (designer, service);
     }
 
@@ -29,7 +29,7 @@ public sealed class KindDesignerRightsTests
     [Fact]
     public async Task A_new_module_gives_nothing_to_anybody()
     {
-        var (designer, _) = await WorldAsync("""{ "enabled": true }""");
+        var (designer, _) = await WorldAsync("""{ "module": { "enabled": true } }""");
         var rows = await designer.ModuleRightsAsync("help-desk", culture: "en");
         Assert.Equal(Everything, rows.Select(r => r.Permission));
         Assert.All(rows, r => Assert.Equal("", r.Roles));
@@ -39,7 +39,7 @@ public sealed class KindDesignerRightsTests
     [Fact]
     public async Task A_right_is_given_changed_and_taken_out_in_the_draft_and_the_settings_stay()
     {
-        var (designer, service) = await WorldAsync("""{ "enabled": true, "order": 7 }""");
+        var (designer, service) = await WorldAsync("""{ "module": { "enabled": true, "order": 7 } }""");
         Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Agent, Lead", User)).Success);
         Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.approve", "Lead", User)).Success);
         Assert.Equal("Agent, Lead", Assert.Single(await designer.ModuleRightsAsync("help-desk", "help-desk.ticket.read")).Roles);
@@ -73,7 +73,7 @@ public sealed class KindDesignerRightsTests
     [Fact]
     public async Task A_module_that_is_its_settings_alone_keeps_every_one_of_them_when_it_gets_a_right()   // SCRUM-1412
     {
-        var (designer, service) = await WorldAsync("""{ "enabled": false, "enabledFrom": "Features:HelpDesk:Enabled", "order": 7, "license": "desk" }""");
+        var (designer, service) = await WorldAsync("""{ "module": { "slug": "help-desk", "enabled": false, "enabledFrom": "Features:HelpDesk:Enabled", "order": 7, "license": "desk" } }""");
         var (saved, error) = await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Agent", User);
         Assert.True(saved, error);
         var draft = await DraftAsync(service);
@@ -86,7 +86,7 @@ public sealed class KindDesignerRightsTests
     [InlineData("x", "X")]
     public async Task The_set_of_a_module_has_a_name_its_check_takes(string module, string name)   // SCRUM-1412
     {
-        var (designer, service, _) = await KindDesignerTests.WorldAsync(("module", module, """{ "enabled": true }"""), ("model", module + ".item", Model));
+        var (designer, service, _) = await KindDesignerTests.WorldAsync(("module", module, """{ "module": { "enabled": true } }"""), ("model", module + ".item", Model));
         Assert.True((await designer.SaveRightAsync(module, module + ".item.read", "Agent", User)).Success);
         var item = (await service.ListAsync(new DefinitionListQuery("module", "core", null, null, [], 1, 20))).Items.Single(d => d.Key == module);
         var draft = (JsonObject)JsonNode.Parse((await service.GetDraftAsync(item.Id)).Value!.PayloadJson)!;
@@ -98,7 +98,7 @@ public sealed class KindDesignerRightsTests
     [Fact]
     public async Task A_right_the_module_does_not_have_is_refused()
     {
-        var (designer, _) = await WorldAsync("""{ "enabled": true }""");
+        var (designer, _) = await WorldAsync("""{ "module": { "enabled": true } }""");
         foreach (var other in new[] { "shop.order.read", "help-desk.ticket.fly", "", "Users.Edit" })
             Assert.False((await designer.SaveRightAsync("help-desk", other, "Agent", User)).Success);
     }

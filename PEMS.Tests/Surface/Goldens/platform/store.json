@@ -2882,20 +2882,6 @@
         "en": "Store Requisitions",
         "fa": "درخواست‌های انبار"
       }
-    },
-    "redirect /store-requisition-details": {
-      "declared": "/p/store-requisition-details",
-      "definition": "store-requisition-details",
-      "goesTo": "/p/store-requisition-details",
-      "kind": "redirect",
-      "sample": "/store-requisition-details"
-    },
-    "redirect /store-requisitions": {
-      "declared": "/p/store-requisitions",
-      "definition": "store-requisitions",
-      "goesTo": "/p/store-requisitions",
-      "kind": "redirect",
-      "sample": "/store-requisitions"
     }
   },
   "appliers": {},

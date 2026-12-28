@@ -1,0 +1,32 @@
+{
+  "models-gone": {
+    "admin.definition-grant": null,
+    "admin.definition-reference": null,
+    "admin.model": null,
+    "admin.module": null,
+    "admin.screen": null,
+    "admin.workflow": null,
+    "core.role-permission": null
+  },
+  "supply-keys": {
+    "core.avl-entry": "supply.avl-entry",
+    "core.avl-version": "supply.avl-version",
+    "core.bid": "supply.bid",
+    "core.bid-evaluation": "supply.bid-evaluation",
+    "core.bid-negotiation": "supply.bid-negotiation",
+    "core.po-authority-rule": "supply.po-authority-rule",
+    "core.po-line": "supply.po-line",
+    "core.procurement-approval": "supply.procurement-approval",
+    "core.procurement-communication": "supply.procurement-communication",
+    "core.procurement-communication-response": "supply.procurement-communication-response",
+    "core.procurement-package": "supply.procurement-package",
+    "core.procurement-settings": "supply.procurement-settings",
+    "core.purchase-order": "supply.purchase-order",
+    "core.tender": "supply.tender",
+    "core.tender-invitation-dispatch": "supply.tender-invitation-dispatch",
+    "core.tender-invited-vendor": "supply.tender-invited-vendor",
+    "core.vendor": "supply.vendor",
+    "core.vendor-qualification": "supply.vendor-qualification",
+    "core.vendor-risk-settings": "supply.vendor-risk-settings"
+  }
+}

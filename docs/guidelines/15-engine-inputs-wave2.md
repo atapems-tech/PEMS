@@ -1631,8 +1631,6 @@ Read by `MenuSection.cs`, `MenuDefinitions.cs`, `MenuVisibility.cs`; spec tests 
 **Order and columns of a list**
 - `orderBy` of a record list now also works with `limit`: the order by an expression is made in the database before the rows are cut. An option list takes `order`: one to three fields, `-` for descending.
 - Grid column `formerKey: "revisionNo"`: the name the column had before; a view a user saved with it keeps its place, width and filter.
-- **Setting `Routes:OldAddressesUntil`** (`yyyy-MM-dd`, empty = no end): the last day the old addresses answer, that is the rows of the route definition `legacy-redirects` and the naming rule. The public `route` of a page and every other route definition go on.
-- A route row with `filters: true` hands the filters of an old address (`?type=In`) on to the target as `f.type=In`.
 - `path: { separator, own: true }` of a lookup or option list: the own code before the path (`P-101 (Unit 1 / Area 2)`).
 
 **Links that follow a right**

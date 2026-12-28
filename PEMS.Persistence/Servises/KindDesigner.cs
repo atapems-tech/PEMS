@@ -225,9 +225,8 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         }
     }
 
-    /// <summary>The definition of a reference with its draft (otherwise its published version) and its published version, parsed. An old key held by a
-    /// container reads as its old document; the summary is the container's row (its id and revision), under the old kind and key (<see
-    /// cref="ServedDefinitions"/>).</summary>
+    /// <summary>The definition of a reference with its draft (otherwise its published version) and its published version, parsed. A part reads
+    /// as its own document; the summary is the row that holds it (its id and revision), under the part's kind and key (<see cref="ServedDefinitions"/>).</summary>
     internal async Task<(DefinitionSummary? Found, JsonObject? Current, JsonObject? Published)> ReadAsync(string reference)
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (null, null, null);
@@ -240,9 +239,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
     private async Task<DefinitionSummary?> FindAsync(string reference)
     {
         var parts = (reference ?? "").Split(':', 3);
-        if (parts.Length != 3 || parts[2].Length == 0) return null;
-        var page = await definitions.ListAsync(new DefinitionListQuery(parts[1], parts[0], parts[2], null, [], 1, 50));
-        return page.Items.FirstOrDefault(d => d.Kind == parts[1] && d.Key == parts[2] && d.AppKey == parts[0]);
+        return parts.Length != 3 || parts[2].Length == 0 ? null : await definitions.FindAsync(parts[0], parts[1], parts[2]);
     }
 
     /// <summary>Changes the open draft of a definition (opened from the published version when there is none) and saves it; the change answers the first

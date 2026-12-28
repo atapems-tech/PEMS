@@ -3183,34 +3183,6 @@
         "en": "Criticality assessment queue",
         "fa": "صف ارزیابی بحرانی‌بودن"
       }
-    },
-    "redirect /CriticalityAssessment/Dashboard": {
-      "declared": "/p/criticality-assessment-dashboard",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/criticality-assessment-dashboard",
-      "kind": "redirect",
-      "sample": "/CriticalityAssessment/Dashboard"
-    },
-    "redirect /criticality-assessment-dashboard": {
-      "declared": "/p/criticality-assessment-dashboard",
-      "definition": "criticality-assessment-dashboard",
-      "goesTo": "/p/criticality-assessment-dashboard",
-      "kind": "redirect",
-      "sample": "/criticality-assessment-dashboard"
-    },
-    "redirect /criticality-assessment-details": {
-      "declared": "/p/criticality-assessment-details",
-      "definition": "criticality-assessment-details",
-      "goesTo": "/p/criticality-assessment-details",
-      "kind": "redirect",
-      "sample": "/criticality-assessment-details"
-    },
-    "redirect /criticality-assessments": {
-      "declared": "/p/criticality-assessments",
-      "definition": "criticality-assessments",
-      "goesTo": "/p/criticality-assessments",
-      "kind": "redirect",
-      "sample": "/criticality-assessments"
     }
   },
   "appliers": {},

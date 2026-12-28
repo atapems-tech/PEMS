@@ -199,13 +199,6 @@
         "en": "Notifications",
         "fa": "اعلان‌ها"
       }
-    },
-    "redirect /notifications": {
-      "declared": "/p/notifications",
-      "definition": "notifications",
-      "goesTo": "/p/notifications",
-      "kind": "redirect",
-      "sample": "/notifications"
     }
   },
   "appliers": {},

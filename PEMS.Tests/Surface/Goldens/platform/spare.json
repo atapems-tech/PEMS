@@ -1226,20 +1226,6 @@
         "en": "Spare parts at or below the reorder point",
         "fa": "قطعات در نقطه‌ی سفارش یا کمتر"
       }
-    },
-    "redirect /spare-parts": {
-      "declared": "/p/spare-parts",
-      "definition": "spare-parts",
-      "goesTo": "/p/spare-parts",
-      "kind": "redirect",
-      "sample": "/spare-parts"
-    },
-    "redirect /spare-parts-low-stock": {
-      "declared": "/p/spare-parts-low-stock",
-      "definition": "spare-parts-low-stock",
-      "goesTo": "/p/spare-parts-low-stock",
-      "kind": "redirect",
-      "sample": "/spare-parts-low-stock"
     }
   },
   "appliers": {},

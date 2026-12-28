@@ -16,8 +16,9 @@ public sealed partial class DefinitionDesigner
         OperationAnswer saved = await EditAsync(reference, actor, "Designer: part " + pointer, root =>
         {
             if (root is not System.Text.Json.Nodes.JsonObject document) return T("پیش‌نویس یک شیء JSON نیست.", "The draft is not a JSON object.");
-            DefinitionParts.Grow(served.Summary.Kind, document, pointer);
-            refused = DefinitionParts.Write(document, pointer, posted, DefinitionParts.ShortOf(served.Summary.Kind, document, pointer));
+            var (kind, stored) = (served.Summary.Kind, served.Held is null);
+            DefinitionParts.Grow(kind, document, pointer, stored);
+            refused = DefinitionParts.Write(document, pointer, posted, DefinitionParts.ShortOf(kind, document, pointer, stored));
             return refused?.Error;
         });
         return refused ?? saved;

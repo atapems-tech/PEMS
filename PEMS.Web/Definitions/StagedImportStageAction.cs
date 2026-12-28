@@ -15,8 +15,8 @@ namespace PEMS.Web.Definitions;
 public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUploadGuard guard) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Stage)
 {
     public const string HandlerKey = "record.import.stage";
-    public const string BatchRecordType = "staged-import-batch";
-    public const string RowRecordType = "staged-import-row";
+    public const string BatchRecordType = "core.staged-import-batch";
+    public const string RowRecordType = "core.staged-import-row";
     public const int DefaultMaxRows = 5000;
 
     private static readonly Regex FolderRegex = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);

@@ -4,208 +4,137 @@ For module builders (developers and agents). Pattern: **Robust Flexible DEC** (d
 
 ## 0. Before you start
 
-1. Pick the **module key**: lowercase letters, digits and `-`, for example `tool-loans`. Every file of the module lives in `PEMS.Persistence/Definitions/System/{kind}/core/{module}-{name}.json`: `appKey` stays `core` (the hosts `/p`, `/f`, `/a`, `/d` resolve `core`) and every key starts with `{module}-`.
+1. Pick the **module key**: lowercase letters, digits and `-`, for example `tool-loans`. Every key of the module starts with it, and the key says the module: nobody writes it a second time.
 2. Search Jira and `PEMS.Persistence/Definitions/System` for an existing module, list or page that already covers part of it (no overlap with what PEMS has).
-3. Check the kinds you need are on `main`: `record-type` with its providers and handlers (SCRUM-34/38), `permission-set` (SCRUM-1000), `workflow` with `workflow.start` (SCRUM-999) and `reference-data` with `recordType`/`sample` (SCRUM-1001) and `help-article` (SCRUM-985) are there. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
+3. There are **four kinds of definition and no other**: model, module, flow (the workflow) and screen. Start with the model; what belongs where is [chapter 10 section 0.2a](../guidelines/10-module-development-pattern.md), every section is in [chapter 14](../guidelines/14-four-kinds-structure.md).
 
 ## 1. The envelope (every file)
 
 ```json
 {
-  "kind": "record-type",
-  "key": "tool-loans-loan",
+  "kind": "model",
+  "key": "tool-loans.loan",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "امانت ابزار", "en": "Tool loan" },
-  "description": { "fa": "...", "en": "..." },
   "payload": { }
 }
 ```
 
-The path must be `record-type/core/tool-loans-loan.json`. Unknown envelope properties are refused; every text has `fa` and `en`, not empty. No script, inline style or external address anywhere.
+The path is `model/core/tool-loans.loan.json`: kind and key. `appKey` stays `core`. Unknown properties are refused; every text has `fa` and `en`, not empty. No script, inline style or external address anywhere.
 
-**Bilingual rule (guideline 10 section 7a):** everything you ship is in fa and en, or the application does not start and the guard fails. Texts in a definition are `{ "fa", "en" }` (the `title` too, never a plain string); texts stored in records are twins `x` + `xFa` (a list row fills both); workflow stages have `name` + `nameFa` and a transition `label` comes with `labelFa`; help articles have title, summary and body in both.
+**Bilingual rule (guideline 10 section 7a):** everything you ship is in fa and en, or the application does not start and the guard fails. Texts in a definition are `{ "fa", "en" }`; texts stored in records are two fields, the second named by `twin`.
 
 ## 2. Worked example: a tool loan register
 
-Requirement: staff borrow tools; a loan is requested, approved by the store keeper and closed on return; a list page, a form, a detail page, a dashboard tile, a menu entry, permissions, a help article and demo rows.
+Requirement: staff borrow tools; a loan is requested, approved by the store keeper and closed on return; a list page, a form, a detail page, a menu entry, permissions, a help article and starting rows. It takes three files: a model, its flow and the module. A shipped example of the same size to read beside it: `model/core/supply.annual-plan.json`, `flow/core/supply.annual-plan.json`.
 
-### 2.1 Permissions and roles - `permission-set/core/tool-loans-access.json` (payload)
-
-```json
-{
-  "module": "ToolLoans",
-  "permissions": [
-    { "name": "ToolLoans.View",    "title": { "fa": "مشاهده امانت‌ها", "en": "View loans" } },
-    { "name": "ToolLoans.Create",  "title": { "fa": "ثبت امانت", "en": "Request a loan" } },
-    { "name": "ToolLoans.Approve", "title": { "fa": "تایید امانت", "en": "Approve a loan" } }
-  ],
-  "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { "fa": "انباردار ابزار", "en": "Tool store keeper" } } ],
-  "grants": [
-    { "permission": "ToolLoans.View",    "roles": ["ToolLoans.StoreKeeper"] },
-    { "permission": "ToolLoans.Approve", "roles": ["ToolLoans.StoreKeeper"] }
-  ]
-}
-```
-
-Every permission and role name starts with `module` and a dot. A set grants only the permissions it declares, to its own roles or to roles that already exist (for example `Admin`). At start the permissions, roles and grants that are missing are added; nothing is renamed or removed, and a grant an administrator switched off stays off.
-
-### 2.2 A value list - `reference-data/core/tool-loans-tool-category.json` (payload)
+### 2.1 The model: `model/core/tool-loans.loan.json` (payload)
 
 ```json
 {
-  "list": "tool-loans-tool-category",
-  "recordType": "tool-loans-tool-category",
-  "owner": "platform",
-  "rows": [
-    { "key": "HAND", "values": { "code": "HAND", "title": "Hand tools", "titleFa": "ابزار دستی" } },
-    { "key": "POWER", "values": { "code": "POWER", "title": "Power tools", "titleFa": "ابزار برقی" } }
-  ]
-}
-```
-
-(`tool-loans-tool-category` is itself a small `record-type` with `code`, `title`, `titleFa`: `titleFa` is the Persian twin of `title`, so each row fills both, and a select or list that shows `title` shows `titleFa` to a Persian reader.) The row `key` becomes the record's `RecordKey`. `owner: platform` rows are updated by later releases while nobody edited them; an edited row, an `application` row and a row the customer added are never overwritten; a row the product stops shipping is made inactive, never deleted.
-
-### 2.3 The records - `record-type/core/tool-loans-loan.json` (payload)
-
-```json
-{
-  "titleField": "toolName",
+  "model": { "module": "tool-loans", "slug": "loan", "titleField": "tool-name" },
+  "menu": { "in": "tool-loans", "order": 10, "page": "tool-loans" },
   "fields": [
-    { "name": "code",       "type": "text", "maxLength": 30, "required": true, "unique": true, "title": { "fa": "شماره", "en": "Number" } },
-    { "name": "toolName",   "type": "text", "maxLength": 200, "required": true, "title": { "fa": "ابزار", "en": "Tool" } },
-    { "name": "categoryId", "type": "lookup", "target": "tool-loans-tool-category", "title": { "fa": "گروه", "en": "Category" } },
-    { "name": "borrower",   "type": "user", "required": true, "title": { "fa": "امانت‌گیرنده", "en": "Borrower" } },
-    { "name": "dueDate",    "type": "date", "title": { "fa": "سررسید بازگشت", "en": "Due back" } },
-    { "name": "quantity",   "type": "number", "default": 1, "min": 1, "title": { "fa": "تعداد", "en": "Quantity" } },
-    { "name": "receipt",    "type": "file", "title": { "fa": "رسید", "en": "Receipt" } },
-    { "name": "status",     "type": "status", "workflow": "tool-loans-loan-approval", "title": { "fa": "وضعیت", "en": "Status" } }
+    { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "TL-{jyyyy}-{seq:4}" },
+    { "slug": "tool-name", "title": { "fa": "ابزار", "en": "Tool" }, "maxLength": 200, "required": true },
+    { "slug": "borrower", "type": "user", "title": { "fa": "امانت‌گیرنده", "en": "Borrower" }, "required": true },
+    { "slug": "due-date", "type": "date", "title": { "fa": "سررسید بازگشت", "en": "Due back" } },
+    { "slug": "quantity", "type": "number", "title": { "fa": "تعداد", "en": "Quantity" }, "default": 1, "min": 1 },
+    { "slug": "status", "type": "status" }
   ],
-  "permissions": { "read": "ToolLoans.View", "create": "ToolLoans.Create", "edit": "ToolLoans.Create", "delete": "ToolLoans.Approve" }
+  "access": { "permissions": { "read": "ToolLoans.View", "create": "ToolLoans.Create", "edit": "ToolLoans.Create", "delete": "ToolLoans.Approve" }, "derived": "read" },
+  "list": {
+    "page": "/p/tool-loans",
+    "tool-loans": {
+      "title": { "fa": "امانت‌ها", "en": "Loans" },
+      "permission": "ToolLoans.View",
+      "columns": ["code", { "key": "toolName" }, { "key": "borrower" }, { "key": "dueDate" }, { "key": "status" }],
+      "buttons": [{ "key": "edit", "url": "/f/tool-loan/{id}" }],
+      "args": { "newUrl": "/f/tool-loan" },
+      "rows": { "key": "tool-loans-grid", "fields": ["code", "toolName", "borrower", "dueDate", "status"], "search": ["code", "tool-name"], "sort": ["-code"] }
+    }
+  },
+  "form": {
+    "tool-loan": {
+      "openIn": "dialog",
+      "create": { "title": { "fa": "درخواست امانت", "en": "Request a loan" } },
+      "edit": { "title": { "fa": "ویرایش امانت", "en": "Edit loan" }, "warnOnLeave": true },
+      "fields": ["tool-name", "borrower", "due-date", "quantity"]
+    }
+  }
 }
 ```
 
-The table `mod.tool_loans_loan` with the system columns (`Id`, `RecordKey`, `IsActive`, created and updated stamps, `RowVersion`) is created at start; a new field later adds a column, nothing is ever dropped.
+The table `[tool-loans].[loan]` with the system columns is created at start; a new field later adds a column, nothing is ever dropped. The addresses are the keys: `/p/tool-loans`, `/f/tool-loan`, `/f/tool-loan/{id}`; there is no route to write. The rows of a page and the save of a form stand in the page and the form themselves (`rows`, `reads`, `save`, `actions`); `sources` and `actions` of the model are for what several of its entries use. A detail page stands in `detail`, further pages of this model in `views`.
 
 **Numbers and computed values (SCRUM-35).** `"numbering": "TL-{jyyyy}-{seq:4}"` on a text field: when the form leaves it empty, `record.create` writes the next number of that prefix (`TL-1405-0001`, restarting each Jalali year; `{yyyy}` `{mm}` `{jyyyy}` `{jmm}` and fixed letters, digits, `- / . _`, ending with `{seq:N}`), under a lock so two users never get the same number; required is not checked for it. `"compute": "values.likelihood * values.impact"` on a text, number, decimal, date, bool or choice field: worked out on every create and update from the record's values (ADR-0015 expressions, root `values`; a later computed field sees the earlier ones; a posted value is replaced). Use a computed field for a score, a level (`values.score >= 15 ? 'high' : 'low'`) or a total of the record's own values. A computed field that needs a customer value names the settings record type: `"compute": "values.hours * settings.hourRate", "settings": "tool-loans-settings"` reads the newest active row of that type (SCRUM-1027); while there is no such row the field is left empty and the save goes on.
 
 **Totals of child records (SCRUM-35 rollup).** `"rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "sum", "field": "amount", "where": { "isActive": true } }` on a number or decimal field keeps the total of the child rows whose lookup `parent` points to the record; `measure` is `count` (no `field`), `sum`, `min`, `max`, `avg` or `latest` (SCRUM-1206: `field` of the newest child row, the highest optional `order` field such as a period or a date, then the highest id; for a latest reading compared with the parent's own limits). The computed fields of a parent whose total changed are worked out again with it, so a state or flag that reads a rollup follows the child rows. The total is a column like any field, so a grid sorts and filters it, an export carries it, and a rule or a computed field reads it (`values.itemCount`). Only the engine writes it: `record.create`, `record.createFrom`, `record.update`, `record.delete` and `record.toggle` of a child work it out again for the parent before and after the write; a new record starts at 0 for `count` and `sum`; a rollup added to a type that already has rows is worked out at start; a total over a child's own rollup follows up to three levels. A form or an action that maps a value to a rollup field is not set up. A total counts every child row the `where` admits, whatever the reader may see. For a chart or a total that is not kept on the record, read a `record-aggregate`.
 
-### 2.4 The process - `workflow/core/tool-loans-loan-approval.json` (payload)
+### 2.2 The flow: `flow/core/tool-loans.loan.json` (payload)
 
 ```json
 {
-  "module": "ToolLoans",
-  "context": "LoanApproval",
-  "name": "Tool loan approval",
-  "stages": [
-    { "key": "requested", "name": "Requested", "nameFa": "درخواست شده", "order": 1, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "FirstResponse", "isMandatory": true },
-    { "key": "on-loan",   "name": "On loan",   "nameFa": "در امانت",    "order": 2, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "FirstResponse", "isMandatory": true }
+  "flow": { "slug": "approval", "model": "loan" },
+  "statuses": [
+    { "slug": "requested", "title": { "fa": "درخواست‌شده", "en": "Requested" }, "initial": true },
+    { "slug": "on-loan", "title": { "fa": "در امانت", "en": "On loan" } },
+    { "slug": "returned", "title": { "fa": "بازگشته", "en": "Returned" }, "final": true },
+    { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
   ],
   "transitions": [
-    { "from": null,        "to": "requested", "action": "Start",   "priority": 0 },
-    { "from": "requested", "to": "on-loan",   "action": "Approve", "priority": 0 },
-    { "from": "requested", "to": null,        "action": "Reject",  "priority": 0 },
-    { "from": "on-loan",   "to": null,        "action": "Approve", "priority": 0 }
+    { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["requested"], "to": "on-loan", "action": "Approve", "roles": ["ToolLoans.StoreKeeper"] },
+    { "slug": "reject", "title": { "fa": "رد", "en": "Reject" }, "from": ["requested"], "to": "rejected", "action": "Reject", "roles": ["ToolLoans.StoreKeeper"] },
+    { "slug": "return", "title": { "fa": "بازگشت", "en": "Returned" }, "from": ["on-loan"], "to": "returned", "action": "Approve", "roles": ["ToolLoans.StoreKeeper"] }
   ]
 }
 ```
 
-At start the workflow is shipped like the product's own workflow documents: created and published the first time; a later change is stored as a draft for an administrator to publish. Every stage needs `nameFa`; its `key` becomes the record's `status` value while the record is in that stage (`businessStatus` names another value), `completed` or `rejected` at the end. The record's `status` field follows by itself; no code writes it. Buttons that approve or reject use `workflow.execute` with `"objectTypes": ["tool-loans-loan"]` (the record type key is the business object type).
+The flow names its model; the model names no flow. The `status` field of the record follows by itself. Separation of duties applies: the requester is never their own approver.
 
-A stage can name its owner as data instead of a role (SCRUM-1019): `"responsible": { "kind": "requester-manager", "level": 1 }` (the requester's manager; 1 = direct, up to 3) or `"responsible": { "kind": "record-field", "field": "receiver" }` (the user named in a `user` field of the record). At start the shipper gives the stage the stable key `requester-manager-1` or `record-field.receiver` and creates that platform responsibility row once; an administrator may then tune it (selection, scope, permission), and the change is kept. The record's fields are also facts of the workflow (`record.{field}`), so an entry or transition condition can test them. Separation of duties still applies: the requester is never their own approver.
-
-### 2.5 Reads - `data-source/core/tool-loans-grid.json` (payload)
-
-```json
-{ "kind": "grid", "provider": "record",
-  "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName", "borrower", "dueDate", "status", "isActive"], "search": ["code", "toolName", "borrower"], "sort": ["dueDate"] } }
-```
-
-`id` is always returned. `where` fixes filters (`"$user"` is the signed-in user, for "my loans"); `lookups: [ { "name": "categoryName", "field": "categoryId", "label": "title" } ]` adds the label of the row a lookup field points to. The grid's column filters, quick search, sort and paging work on the listed fields. Options for a select: provider `record-options` (`recordType`, `value` default `id`, `label` default the title field, `activeOnly` default true, `where`). Counts and sums for a dashboard: provider `record-aggregate` (`recordType`, `groupBy`, `measures` with `name`, `fn` and `field`, `where`). A field name the record type does not have is reported in the start-up log and the read or write refuses ("not set up").
-
-### 2.6 Writes - `action/core/tool-loans-create.json` (payload)
+### 2.3 The module: `module/core/tool-loans.json` (payload)
 
 ```json
 {
-  "kind": "handler", "handler": "action.steps",
-  "parameters": { "steps": [
-    { "handler": "file.upload", "as": "receipt", "parameters": { "field": "receipt", "profile": "attachment", "folder": "tool-loans" } },
-    { "handler": "record.create", "as": "loan", "values": { "receiptKey": "step:receipt.key" }, "parameters": {
-        "recordType": "tool-loans-loan",
-        "map": { "code": "code", "toolName": "toolName", "categoryId": "categoryId", "dueDate": "dueDate", "quantity": "quantity", "receiptKey": "receipt" },
-        "defaults": { "borrower": "$user" },
-        "required": ["code", "toolName"],
-        "unique": [ { "fields": ["code"], "message": { "fa": "این شماره قبلا ثبت شده است.", "en": "This number already exists." } } ] } },
-    { "handler": "workflow.start", "values": { "recordId": "step:loan.id" }, "parameters": { "workflow": "tool-loans-loan-approval", "recordType": "tool-loans-loan" } }
-  ] },
-  "success": { "fa": "درخواست امانت ثبت شد.", "en": "Loan requested." },
-  "redirect": "/p/tool-loans"
+  "module": { "slug": "tool-loans", "enabled": true },
+  "menu": { "title": { "en": "Tool loans", "fa": "امانت ابزار" }, "icon": "bi-tools", "order": 900 },
+  "permissions": {
+    "tool-loans-access": {
+      "title": { "fa": "امانت ابزار: مجوزها و نقش‌ها", "en": "Tool loans: permissions and roles" },
+      "payload": {
+        "module": "ToolLoans",
+        "permissions": [
+          { "name": "ToolLoans.View", "title": { "fa": "مشاهده امانت‌ها", "en": "View loans" } },
+          { "name": "ToolLoans.Create", "title": { "fa": "ثبت امانت", "en": "Request a loan" } },
+          { "name": "ToolLoans.Approve", "title": { "fa": "تأیید امانت", "en": "Approve a loan" } }
+        ],
+        "roles": [{ "name": "ToolLoans.StoreKeeper", "title": { "fa": "انباردار ابزار", "en": "Tool store keeper" } }],
+        "grants": [{ "roles": ["ToolLoans.StoreKeeper"], "permissions": ["ToolLoans.View", "ToolLoans.Approve"] }]
+      }
+    }
+  }
 }
 ```
 
-A step's `values` add posted values for that step (`field:name`, `literal:text`, `step:as.key`); `map` then writes posted values to fields. `defaults` (create) take a literal, `$now`, `$utcnow` or `$user` (the signed-in user name). The record's `Id` is returned as `id`. Approve and reject buttons use the existing `workflow.execute` handler (`instanceId`, `actionType`, `comment`). Edit, delete and toggle use `record.update`, `record.delete`, `record.toggle` with the same `map`, `required` and `unique` rules as the `entity.*` handlers (chapter 4 section 7); the posted `id` names the row.
+A set grants only the permissions it declares, to its own roles or to roles that already exist (for example `Admin`). At start what is missing is added; nothing is renamed or removed, and a grant an administrator switched off stays off. `contents` is written only for a model, flow or screen whose key starts with the name of another module.
 
-### 2.7 The form - `form/core/tool-loans-create.json` (payload)
+**Starting rows** stand in `seed` of the module: a list with `recordType` (the model), `owner` and `rows` (`key`, `values`). Rows of `owner: platform` are updated by later releases while nobody edited them; an edited row, an `application` row and a row the customer added are never overwritten; a row the product stops shipping is made inactive, never deleted. Demo rows say `"sample": true`, are synthetic only, and are applied where `Definitions__Samples__Apply=true`. A lookup value may name the `key` of the target row.
 
-```json
-{ "id": "tool-loans-create", "openIn": "dialog", "title": { "fa": "درخواست امانت", "en": "Request a loan" }, "submitLabel": { "fa": "ثبت", "en": "Submit" },
-  "actionKey": "tool-loans-create", "columns": 2,
-  "fields": [
-    { "name": "code", "label": { "fa": "شماره", "en": "Number" }, "kind": "text", "maxLength": 30, "required": true },
-    { "name": "toolName", "label": { "fa": "ابزار", "en": "Tool" }, "kind": "text", "maxLength": 200, "required": true },
-    { "name": "categoryId", "label": { "fa": "گروه", "en": "Category" }, "kind": "select", "optionsFrom": "tool-loans-category-options" },
-    { "name": "dueDate", "label": { "fa": "سررسید بازگشت", "en": "Due back" }, "kind": "date" },
-    { "name": "quantity", "label": { "fa": "تعداد", "en": "Quantity" }, "kind": "number", "min": 1 },
-    { "name": "receipt", "label": { "fa": "رسید", "en": "Receipt" }, "kind": "file", "span": 2 } ] }
-```
+**Help articles** stand in `help` of the module: `code`, `category`, `type`, `title`, `summary` and `body` in fa and en. The body is HTML and is sanitized like an article written in the Help Center. An article the administrator edited is kept; an article you stop shipping is unpublished, not deleted.
 
-### 2.8 The page, the address and the menu
+### 2.4 A screen, only when no model can hold the page
 
-`page/core/tool-loans.json` uses the list template exactly like `page/core/departments.json` (layout `list-page`, template `entity-list`, `url` = `/d/tool-loans-grid`, columns, `newUrl` = `/f/tool-loans-create`). A detail page uses layout `detail-page` with the status stepper, tabs and attachments components (SCRUM-600). A dashboard page uses layout `dashboard-page` with tiles fed by a `record-aggregate` data source.
-
-`route/core/tool-loans.json`: `{ "pattern": "ToolLoans/{*rest}", "target": "/p/tool-loans", "permanent": false }` (only when an old address must keep working; `/p/tool-loans` works without a route).
-
-`menu/core/tool-loans-menu.json`:
-
-```json
-{ "items": [
-  { "key": "tool-loans", "kind": "section", "order": 900, "title": { "fa": "امانت ابزار", "en": "Tool loans" }, "icon": "bi-tools", "rule": "Perm:ToolLoans.View" },
-  { "key": "tool-loans-list", "parent": "tool-loans", "kind": "link", "order": 1, "title": { "fa": "امانت‌ها", "en": "Loans" }, "page": "tool-loans", "rule": "Perm:ToolLoans.View" } ] }
-```
-
-An item may take `"hidden": true` (SCRUM-1142): the start-up sync inserts it switched off, so it and its children are not shown, and an administrator shows it from the navigation menu page. It applies on the first insert only; after that the row belongs to the administrator and later syncs never switch it on or off. Leave it out (or `false`) for an entry that should show at once. Other optional item inputs: `newTab`, `badge`, `activeControllers` and `activeArea` (the route names and area that mark the entry active).
-
-### 2.9 Help - `help-article/core/tool-loans-procedure.json` (payload)
-
-```json
-{ "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { "fa": "امانت ابزار", "en": "Tool loans" }, "categoryIcon": "bi-tools",
-  "type": "Workflow", "order": 1, "roles": ["ToolLoans.StoreKeeper"],
-  "title": { "fa": "روش اجرایی امانت ابزار", "en": "Tool loan procedure" },
-  "summary": { "fa": "...", "en": "..." },
-  "body": { "fa": "<h2>هدف</h2><p>...</p>", "en": "<h2>Purpose</h2><p>...</p>" },
-  "keywords": { "fa": "امانت، ابزار", "en": "loan, tool" }, "related": ["TL-PROC-02"] }
-```
-
-`code` is the stable key (letters, digits, `.`, `_`, `-`); `type` is one of the Help Center types `Module`, `Page`, `Field`, `Action`, `Workflow` (a procedure or work instruction), `Faq`, `Glossary`, `Troubleshooting`, `RoleGuide`, `Concept`, `DisciplineGuide`, `StandardReference`; `title`, `summary` and `body` are required in **both** fa and en (a missing language stops the start). The body is HTML and is sanitized like an article written in the Help Center. A missing category is created from `categoryTitle`/`categoryIcon`. `related` adds links to other article codes (never removes one). An article the administrator edited is kept; an article you stop shipping is unpublished, not deleted.
-
-### 2.10 Demo rows - `reference-data/core/tool-loans-sample-loans.json` (payload)
-
-```json
-{ "list": "tool-loans-sample-loans", "recordType": "tool-loans-loan", "owner": "application", "sample": true,
-  "rows": [ { "key": "DEMO-001", "values": { "code": "DEMO-001", "toolName": "Torque wrench 40-200 Nm", "borrower": "demo.user", "quantity": 1 } } ] }
-```
-
-Synthetic only. Applied where `Definitions__Samples__Apply=true` (demo, UAT, local). A lookup value may name the target row's key (`"categoryId": "HAND"`); it is stored as that row's id. Value lists are applied before sample lists.
+A dashboard over several models is a screen: `screen/core/tool-loans.dashboard.json` with one page in `pages` and the sources only it uses in that page. Its figures come from `record-aggregate`.
 
 ## 3. Check and ship
 
-1. `python tools/module-guard/guard.py --base origin/main` (envelope, kinds, languages, no module code).
+1. `python tools/unify/convert.py --check` and `python tools/unify/homes.py --check` (sections, one home for everything), `python tools/module-guard/guard.py --base origin/main` (languages, no module code).
 2. `python tools/definition-audit/audit.py` shows no new compiled screen.
 3. Pull request: title and branch with the Jira key; description with `definitions:` (the files), `migration: none`, `feed:` none or the package; no `engine-change:` (a module needs none).
 4. QA in the browser (chapter 7): the menu entry, list, form, approval, detail, dashboard tile, help article and demo rows, in fa and en.
 
-5. Ship the switch of the module: `module/core/{module}.json` with `"enabled": true` (SCRUM-1030). To switch the module off in an installation, publish its module definition with `"enabled": false` (chapter 10 section 5a); never delete its files and never use an env setting.
+5. To switch the module off in an installation, publish its module definition with `"enabled": false` (chapter 10 section 5a); never delete its files and never use an env setting.
 
 ## 4. When something is missing
 
@@ -215,23 +144,23 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 
 | Need | Use | Status |
 |---|---|---|
-| Records with text, number, decimal, Jalali date, choice, lookup, person (`user`), file, status | `record-type` (dates show in Jalali in fa through the date component) | on `main` (SCRUM-34/38) |
-| Value lists without C# | `reference-data` with `recordType` (twins `name`/`nameFa`) | on `main` (SCRUM-1001) |
-| Child rows (lines, actions, controls) | a child `record-type` with a `lookup` to the parent; the detail page lists them with a `record` grid filtered by the parent id; quick lines inside one form: `itemRows` field (SCRUM-996) | on `main` |
+| Records with text, number, decimal, Jalali date, choice, lookup, person (`user`), file, status | a model (dates show in Jalali in fa through the date component) | on `main` (SCRUM-34/38) |
+| Value lists without C# | `seed` of the module with `recordType` | on `main` (SCRUM-1001) |
+| Child rows (lines, actions, controls) | a child model with a `lookup` to the parent; the detail page lists them with a `record` grid filtered by the parent id; quick lines inside one form: `itemRows` field (SCRUM-996) | on `main` |
 | Totals of child rows | kept on the parent: field `rollup` (`count`, `sum`, `min`, `max`, `avg` or `latest` by `order` of a child field, with `where`); read on demand: `record-aggregate` filtered by the parent; a total of the record's own values: `compute` | on `main` (rollup: SCRUM-35) |
-| Computed fields (score, level, saving) | record-type field `compute`; a weight, rate or threshold from the settings row with `"settings": "<settings record type>"` and `settings.x` in the expression | on `main` (SCRUM-35 slice 1, SCRUM-1027) |
-| Auto-numbering (RSK-1405-0001) | record-type text field `numbering` | on `main` (SCRUM-35 slice 1) |
+| Computed fields (score, level, saving) | model field `compute`; a weight, rate or threshold from the settings row with `"settings": "<settings record type>"` and `settings.x` in the expression | on `main` (SCRUM-35 slice 1, SCRUM-1027) |
+| Auto-numbering (RSK-1405-0001) | text field `numbering` | on `main` (SCRUM-35 slice 1) |
 | Dependent select (list B filtered by A) | form field `dependsOn`, `dependsSource`, `dependsArg` | on `main` |
 | Field visible, required or read-only per workflow state or role | form field `visible`, `requiredWhen`, `readOnlyWhen` (roots `values`, `user.roles`; put `status` in the form as a hidden field) and, for enforcement, the action's `deny` rules (roots `row`, `values`, `user`) | on `main`; designer UI and state-scoped validation: #47, #460 |
 | Workflow guards, separation of duties | transition `permission`, `condition`, `forbidInitiator`; action `deny` | on `main` (SCRUM-999) |
 | Workflow on a detail page: stage stepper, approve/return/reject buttons with a comment, history | a data source `{ "kind": "grid", "provider": "record-workflow", "parameters": { "recordType": "x-item", "workflow": "x-item-approval" } }` and on the `/p/` page `def:entity-workflow` with `url` `/d/x-item-workflow?f.id={{params.id\|url}}`, `action` `/a/x-item-workflow-execute` (a `workflow.execute` action, `objectTypes: ["x-item"]`) and `history` (default true). The parts are rows with `part` = instance, stage, action, history (`f.part=stages\|actions\|history`); bindings `steps`, `workflowActions`, `workflowHistory` feed `stepper`, `workflow-action-bar`, `workflow-history` one by one. Read right and row access of the record type are checked; the engine checks the action again; the bar comes back to the page | on `main` (SCRUM-1012) |
 | Stage owner: the requester's manager, or the user in a record field | stage `responsible`: `{ "kind": "requester-manager", "level": 1 }` or `{ "kind": "record-field", "field": "receiver" }`; record facts `record.{field}` in conditions | on `main` (SCRUM-1019) |
 | "My rows" filter | data-source `where` with `"$user"` | on `main` |
-| Row access by level or own rows for every read and write | record-type `rowAccess`: `[ { "roles": ["Administrator"] }, { "roles": ["RiskOfficer"], "where": { "level": { "in": ["public", "internal"] } } }, { "roles": ["Staff"], "where": { "owner": "$user" } } ]`; a rule without `where` sees every row, a role with no rule sees nothing; applied to the record grid and its lookups, record-options, record-aggregate, the form loader, record.createFrom sources, record.update/delete/toggle and workflow.start. Own unit: `"where": { "unitId": "$userDepartment" }` on a lookup or number field holding a department id (the department of the user's employee; no employee = no row). Open default: `{ "default": "all", "rules": [ ... ] }` lets a role no rule names see every row (`"none"` = the array form) | on `main` (SCRUM-1005, SCRUM-1032) |
-| Rows found by the global search (command palette, search page) | record-type `search`: `{ "fields": ["title", "titleFa", "keywords"], "label": "title", "subLabel": "code", "where": { "status": "Published" }, "url": "/p/x-view?id={id}", "title": { fa, en } }`; read live by `RecordSearchProvider` (group "Module records"), never copied into an index: the record type's read permission and roles, its `rowAccess`, active rows and `where` apply on every search, so an unpublished, deactivated or confidential row is not found. `url` is a local address with `{id}` | on `main` (SCRUM-1014) |
+| Row access by level or own rows for every read and write | `access.rowAccess` of the model: `[ { "roles": ["Administrator"] }, { "roles": ["RiskOfficer"], "where": { "level": { "in": ["public", "internal"] } } }, { "roles": ["Staff"], "where": { "owner": "$user" } } ]`; a rule without `where` sees every row, a role with no rule sees nothing; applied to the record grid and its lookups, record-options, record-aggregate, the form loader, record.createFrom sources, record.update/delete/toggle and workflow.start. Own unit: `"where": { "unitId": "$userDepartment" }` on a lookup or number field holding a department id (the department of the user's employee; no employee = no row). Open default: `{ "default": "all", "rules": [ ... ] }` lets a role no rule names see every row (`"none"` = the array form) | on `main` (SCRUM-1005, SCRUM-1032) |
+| Rows found by the global search (command palette, search page) | `search` of the model: `{ "fields": ["title", "titleFa", "keywords"], "label": "title", "subLabel": "code", "where": { "status": "Published" }, "url": "/p/x-view?id={id}", "title": { fa, en } }`; read live by `RecordSearchProvider` (group "Module records"), never copied into an index: the record type's read permission and roles, its `rowAccess`, active rows and `where` apply on every search, so an unpublished, deactivated or confidential row is not found. `url` is a local address with `{id}` | on `main` (SCRUM-1014) |
 | Checklist rows generated from a template list | step `record.createFrom` after the parent's `record.create`: `source` (`recordType` of the template list, fixed `where`, `match` of a source field to a value of the step such as the parent's category, `order`), `map` (template field to child field), `parent` (the child lookup, set from the step value `parentId`, e.g. `"values": { "parentId": "step:audit.id" }`), `defaults`, `limit` (at most 500); one transaction, returns `count`; the copied rows are then the record's own | on `main` (SCRUM-1004) |
 | Lookup to a platform row (unit, employee, project, equipment ...) | `lookup` with the model as `target`: `"organization.department"`; `"entity:Name"` only for a platform table without a model. A label the user may not read stays empty | on `main` |
-| Thresholds as settings; count against a setting | record-type `rules`: `[ { "when": "values.visits < settings.minVisits", "message": { fa, en }, "field": "visits", "settings": "<settings record type>" }, { "when": "counts.open >= settings.maxOpen", "settings": "...", "counts": { "open": { "recordType": "...", "match": { "unit": "unit" }, "where": { ... }, "parent": "<lookup to this record>" } }, "message": ... } ]`; `when` true refuses the save (record.create, record.update, record.createFrom, after the computed fields); `settings` is the newest active row of the settings record type (the customer edits it, no release); a rule whose settings row is missing or empty does not block; a count leaves the record itself out | on `main` (SCRUM-1007) |
+| Thresholds as settings; count against a setting | `rules` of the model: `[ { "when": "values.visits < settings.minVisits", "message": { fa, en }, "field": "visits", "settings": "<settings record type>" }, { "when": "counts.open >= settings.maxOpen", "settings": "...", "counts": { "open": { "recordType": "...", "match": { "unit": "unit" }, "where": { ... }, "parent": "<lookup to this record>" } }, "message": ... } ]`; `when` true refuses the save (record.create, record.update, record.createFrom, after the computed fields); `settings` is the newest active row of the settings record type (the customer edits it, no release); a rule whose settings row is missing or empty does not block; a count leaves the record itself out | on `main` (SCRUM-1007) |
 | Quota or limit per group, category or unit (a field of the looked-up row) | a rule's `"lookups": { "group": "personGroupId" }` gives `lookups.group.quota` (the row the lookup field points to), with a count matched on the same field: `"when": "counts.mine >= lookups.group.quota"`; a rule whose looked-up row is missing does not apply | on `main` (SCRUM-1027) |
 | Fixed filter by a value-list row | a text in a fixed `where` on a lookup field is the target row's key (`RecordKey`, as in reference data): `"where": { "groupId": "STAFF" }`; a number stays an id; no such row matches nothing | on `main` (SCRUM-1027) |
 | Scoring grid, weekday matrix (editable) | `matrix` component (SCRUM-782, SCRUM-932) | on `main` |
@@ -271,9 +200,9 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | Copy a value from a related record on save, or work a value out | `action.steps`: `record.read` of the related record, `values.compute`, then the write with `"values": { "date": "step:reading.reading-date" }` | on `main` |
 | Indicator bank, maturity model, survey | SCRUM-956, SCRUM-954, SCRUM-984 | planned |
 | Hierarchy (RBS, OBS, knowledge tree) | record type with a `parentId` lookup to itself; the `record` grid reads it in tree order with `"tree": { "parent": "parentId", "label": "title" }` (children after their parent, siblings in the grid sort, each row with `depth` and `treeLabel`, the label indented by its depth and in the reader's language; a row whose parent is filtered out stands at the top; at most 2000 rows); the list column is `treeLabel` (not sortable or filterable), and "add under this node" is a row action to the create form with the parent prefilled (`/f/{form}?parentId={id}`). Moving a node is editing its parent | on `main` (SCRUM-1034) |
-| Time-based reminders and escalations | record-type `reminders` (SCRUM-1210): `[ { "name", "when" (an expression over `values`, `today()`, `diffDays`), "to" (1 to 3 user fields), "title"/"message" (fa and en, `{field}` is the row's value, the Persian twin in Persian), "url" (local, `{field}` allowed), "where" } ]`; a daily run (`RecordReminders:RunAtLocalTime`, 07:00, on unless `Enabled` is false) sends an in-app notification to each person, one active per row and reminder (yesterday's is resolved first); workflow stage `timeoutHours`/`escalationRole` for a stage timeout; a notification designer is #61 | reminders and stage timeout on `main` |
+| Time-based reminders and escalations | `reminders` of the model (SCRUM-1210): `[ { "name", "when" (an expression over `values`, `today()`, `diffDays`), "to" (1 to 3 user fields), "title"/"message" (fa and en, `{field}` is the row's value, the Persian twin in Persian), "url" (local, `{field}` allowed), "where" } ]`; a daily run (`RecordReminders:RunAtLocalTime`, 07:00, on unless `Enabled` is false) sends an in-app notification to each person, one active per row and reminder (yesterday's is resolved first); workflow stage `timeoutHours`/`escalationRole` for a stage timeout; a notification designer is #61 | reminders and stage timeout on `main` |
 | Report designer, snapshot and export | `file.export`, `pdf`; a snapshot that stays as it was is a child record type filled by a `record.createFrom` step after the report's `record.create` (source = the live register, `where`, `order`, `map`, `parent`, at most 500 rows), with rollup counts on the report (enterprise risk `erm-report-line`); designer #59 | export and snapshot on `main`; #59 planned |
-| Help articles and reference procedures | `help-article` | on `main` (SCRUM-985) |
+| Help articles and reference procedures | `help` of the module | on `main` (SCRUM-985) |
 | Reuse of another module's record | a `lookup` to its record type (same `appKey` core) | on `main` |
 
 ## 5. A table without a model (SCRUM-1398)

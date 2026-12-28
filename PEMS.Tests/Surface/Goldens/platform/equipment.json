@@ -13924,48 +13924,6 @@
         "en": "Digital equipment passport",
         "fa": "شناسنامه دیجیتال تجهیز"
       }
-    },
-    "redirect /Equipment/Details/{id}": {
-      "declared": "/p/equipment-passport?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/equipment-passport?id=1",
-      "kind": "redirect",
-      "sample": "/Equipment/Details/1"
-    },
-    "redirect /EquipmentImport/ScanPdfForm": {
-      "declared": "/f/equipment-scan-pdf",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/equipment-scan-pdf",
-      "kind": "redirect",
-      "sample": "/EquipmentImport/ScanPdfForm"
-    },
-    "redirect /equipment-criticalities": {
-      "declared": "/p/equipment-criticalities",
-      "definition": "equipment-criticalities",
-      "goesTo": "/p/equipment-criticalities",
-      "kind": "redirect",
-      "sample": "/equipment-criticalities"
-    },
-    "redirect /equipment-hierarchy": {
-      "declared": "/p/equipment-hierarchy",
-      "definition": "equipment-hierarchy",
-      "goesTo": "/p/equipment-hierarchy",
-      "kind": "redirect",
-      "sample": "/equipment-hierarchy"
-    },
-    "redirect /equipment-import": {
-      "declared": "/p/equipment-import",
-      "definition": "equipment-import",
-      "goesTo": "/p/equipment-import",
-      "kind": "redirect",
-      "sample": "/equipment-import"
-    },
-    "redirect /equipment-passport": {
-      "declared": "/p/equipment-passport",
-      "definition": "equipment-passport",
-      "goesTo": "/p/equipment-passport",
-      "kind": "redirect",
-      "sample": "/equipment-passport"
     }
   },
   "appliers": {},

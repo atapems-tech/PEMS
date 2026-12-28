@@ -145,7 +145,7 @@ def fold_page(m: ms.Model, section: str, key: str, old: dict, rows: dict | None)
         else:
             out["parts"] = ms.shown_parts(regions, lambda fields, source: [
                 fold_line(f, lambda n: m.detail_field(n, m.names_shown(source, names)), "key") for f in fields])
-    return out | without(ms.over({"layout": ms.PAGES.get(section), "route": key}, {}), p)
+    return out | without(ms.over({"layout": ms.PAGES.get(section)}, {}), p)
 
 
 def fold_form(m: ms.Model, key: str, old: dict, save_of) -> dict:

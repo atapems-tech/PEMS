@@ -119,7 +119,7 @@ public sealed class DefinitionPartFormTests
 
         // a field written by its name alone grows when something is written under it
         var root = P("""{"form":{"new-task":{"fields":["lines"]}}}""");
-        DefinitionParts.Grow("model", root, "/form/new-task/fields/0/itemRows/columns");
+        DefinitionParts.Grow("model", root, "/form/new-task/fields/0/itemRows/columns", stored: true);
         Assert.Equal("""[{"name":"lines"}]""", Texts(root["form"]!["new-task"]!["fields"]));
     }
 

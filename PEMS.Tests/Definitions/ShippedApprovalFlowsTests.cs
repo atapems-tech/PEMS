@@ -99,11 +99,10 @@ public sealed class ShippedApprovalFlowsTests
     [Fact]
     public void No_flow_of_the_old_shape_is_left()
     {
-        var kind = new WorkflowDefinitionKind();
         foreach (var file in Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, DefinitionSections.Flow, "core"), "*.json"))
         {
             var head = ShippedFlows.Head(Path.GetFileNameWithoutExtension(file));
-            Assert.True(kind.Runs(head.Key, head.PayloadJson), head.Key);
+            Assert.True(SlugWorkflowShape.IsSlugShape((JsonObject)JsonNode.Parse(head.PayloadJson)!), head.Key);
         }
     }
 }

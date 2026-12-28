@@ -296,9 +296,8 @@ public sealed class ModelFieldLines
         };
     }
 
-    /// <summary>The source of the choices of a model, a field or an old value list.</summary>
-    public static string? OptionsOf(string? of)
-        => of is null ? null : of + (of.Contains('.', StringComparison.Ordinal) ? ".options" : DerivedDataSources.OptionsSuffix);
+    /// <summary>The source of the choices of a model or of one of its fields.</summary>
+    public static string? OptionsOf(string? of) => of is null ? null : of + ".options";
 
     /// <summary>A button of a row of the list <paramref name="list"/>; a name of its own is a link unless it says post.</summary>
     public static JsonObject Button(string? name, string list) => name switch

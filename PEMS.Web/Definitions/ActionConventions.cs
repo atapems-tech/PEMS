@@ -7,26 +7,35 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The standard actions of a model come from the model and its form, not from a file. A key no screen uses is not derived, so a model never gains an
-/// action (a delete, say) that it did not offer.</summary>
+/// <summary>The standard actions of a model come from the model and its form, not from a file: <c>m.x.create</c>, and <c>{entry}-create</c> for an entry (a
+/// form, a list) that stands in the model. A key no screen uses is not derived, so a model never gains an action (a delete, say) that it did not
+/// offer.</summary>
 public sealed class ActionConventions(IDefinitionStore store, ActionConventions.UsageCache? usages = null)
 {
     public const string Kind = "convention";
 
-    private static readonly Regex KeyPattern = new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*?)-(?<verb>create|edit|update|toggle|delete)$",
+    private static readonly Regex EntryKeyPattern = new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*?)-(?<verb>create|edit|update|toggle|delete)$",
         RegexOptions.Compiled);
 
     private static readonly Regex ModelKeyPattern =
         new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\\.(?<verb>create|edit|update|toggle|delete)$", RegexOptions.Compiled);
 
-    /// <summary>The model address m.x and the verb a conventional key names; false for any other key.</summary>
-    public static bool TryParse(string? key, out string recordType, out string verb)
+    /// <summary>What a conventional key names, a model (m.x) or an entry of one, and the verb; false for any other key.</summary>
+    public static bool TryParse(string? key, out string named, out string verb)
     {
-        var m = KeyPattern.Match(key ?? "");
+        var m = EntryKeyPattern.Match(key ?? "");
         if (!m.Success) m = ModelKeyPattern.Match(key ?? "");
-        recordType = m.Success ? m.Groups["type"].Value : "";
+        named = m.Success ? m.Groups["type"].Value : "";
         verb = m.Success ? m.Groups["verb"].Value : "";
         return m.Success;
+    }
+
+    /// <summary>The model a conventional key writes: the one it names, or the one its form or page stands in; null when neither is there.</summary>
+    public static async Task<RecordType?> ModelOfAsync(IDefinitionStore store, string named, string appKey, CancellationToken ct)
+    {
+        if (!RecordSql.IsModelKey(named, out _, out _))
+            named = (await store.GetPublishedAsync("form", named, appKey, ct))?.Model ?? (await store.GetPublishedAsync("page", named, appKey, ct))?.Model ?? "";
+        return await new RecordTypeRegistry(store).GetAsync(named, ct);
     }
 
     public static string HandlerOf(string verb) => verb switch
@@ -37,30 +46,15 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         _ => "record.delete",
     };
 
-    /// <summary>True when a stored action says no more than the convention of its key would (the shipper retires such a System row once its file is no longer
-    /// shipped).</summary>
-    public static bool IsRecordActionOfKey(string key, JsonObject root)
-    {
-        if (!TryParse(key, out var type, out var verb)) return false;
-        var handler = Str(root["handler"]);
-        var parameters = root["parameters"] as JsonObject;
-        if (handler == "action.steps" && parameters?["steps"] is JsonArray { Count: 1 } steps && steps[0] is JsonObject step)
-        {
-            handler = Str(step["handler"]);
-            parameters = step["parameters"] as JsonObject;
-        }
-        return handler == HandlerOf(verb) && Str(parameters?["recordType"]) == type;
-    }
-
     /// <summary>The action to run for <paramref name="key"/>: the stored one when it is a full action, the derived one (with the stored override merged over
     /// it) when the key is conventional, else null.</summary>
     public async Task<JsonObject?> ResolveAsync(string key, JsonObject? stored, string appKey = "core", CancellationToken ct = default)
     {
         if (stored is not null && Str(stored["kind"]) != Kind) return stored;
-        if (!TryParse(key, out var typeKey, out var verb)) return null;
+        if (!TryParse(key, out var named, out var verb)) return null;
         // only an action a screen uses exists by convention: a model never gets a delete (or a toggle) that no form or page offers
         if (stored is null && !(await IndexAsync(appKey, ct)).Referenced.Contains(key)) return null;
-        if (await new RecordTypeRegistry(store).GetAsync(typeKey, ct) is not { } type
+        if (await ModelOfAsync(store, named, appKey, ct) is not { } type
             || !RecordSql.IsModelKey(type.Key, out var module, out var model)) return null;
 
         var parameters = new JsonObject { ["recordType"] = type.Key };

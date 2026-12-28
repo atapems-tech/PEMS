@@ -27,13 +27,6 @@
         "en": "Definition studio",
         "fa": "استودیوی تعریف‌ها"
       }
-    },
-    "redirect /definition-studio": {
-      "declared": "/p/definition-studio",
-      "definition": "definition-studio",
-      "goesTo": "/p/definition-studio",
-      "kind": "redirect",
-      "sample": "/definition-studio"
     }
   },
   "appliers": {},

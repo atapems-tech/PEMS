@@ -31,18 +31,15 @@ def as_before(text: str, doc: dict) -> str:
 
 
 def without_screens(text: str, keys: list[str]) -> str:
-    """The file of a module whose `contents` no longer lists these screens; the rest of the text stays as it is."""
+    """The file of a module whose `contents` no longer lists these screens."""
     doc = json.loads(text)
-    doc["payload"]["contents"]["screens"] = [k for k in doc["payload"]["contents"]["screens"] if k not in keys]
-    start = text.index('"screens"', text.index('"contents"'))
-    end = text.index("]", start)
-    part = text[start:end]
-    for key in keys:
-        part = re.sub(r'"%s"\s*,\s*|,\s*"%s"(?=\s*$)|"%s"' % ((re.escape(key),) * 3), "", part, count=1)
-    text = text[:start] + part + text[end:]
-    if not ms.same(json.loads(text), doc):
-        raise cv.ConvertError(f"the screens {keys} could not be taken out of the module {doc['key']}")
-    return text
+    contents = doc["payload"].get("contents") or {}
+    left = [k for k in contents.pop("screens", []) if k not in keys]
+    if left:
+        contents["screens"] = left
+    elif not contents:
+        doc["payload"].pop("contents", None)
+    return as_before(text, doc)
 
 
 def without_members(text: str, gone: set[tuple[str, str]]) -> str:

@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
-using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Seed;
@@ -356,15 +355,11 @@ public sealed class ReferenceDataApplierTests
         Assert.Equal("Kilogram", (await db.MaterialUOMs.SingleAsync()).Name);
     }
 
-    [Theory]   // an old row of the list next to the bundle that carries it now
-    [InlineData(false, "Bundle")]
-    [InlineData(true, "Old row")]
-    public async Task SCRUM_1250_an_old_stored_list_counts_only_when_it_was_customized(bool customized, string expected)
+    [Fact]
+    public async Task SCRUM_1250_the_list_of_a_bundle_counts_over_a_list_of_the_same_key_beside_it()
     {
         var db = Db();
-        db.Definitions.Add(new Definition { Kind = "reference-data", Key = "material-uom", Origin = DefinitionOrigin.System, IsCustomized = customized });
-        await db.SaveChangesAsync();
-        await ReferenceDataCatalog.ApplyStoredAsync(App(db, ("material-uom", Uom(("KG", "Old row"))), ("platform", Bundle(Uom(("KG", "Bundle"))))), "material-uom");
-        Assert.Equal(expected, (await db.MaterialUOMs.SingleAsync()).Name);
+        await ReferenceDataCatalog.ApplyStoredAsync(App(db, ("material-uom", Uom(("KG", "Single"))), ("platform", Bundle(Uom(("KG", "Bundle"))))), "material-uom");
+        Assert.Equal("Bundle", (await db.MaterialUOMs.SingleAsync()).Name);
     }
 }

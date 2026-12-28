@@ -6539,13 +6539,6 @@
         "en": "Permit",
         "fa": "مجوز کار"
       }
-    },
-    "redirect /permit-details": {
-      "declared": "/p/permit-details",
-      "definition": "permit-details",
-      "goesTo": "/p/permit-details",
-      "kind": "redirect",
-      "sample": "/permit-details"
     }
   },
   "appliers": {},

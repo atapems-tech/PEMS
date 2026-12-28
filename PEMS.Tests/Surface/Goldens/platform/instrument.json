@@ -7220,20 +7220,6 @@
         "en": "Instrument passport",
         "fa": "شناسنامه ابزار دقیق"
       }
-    },
-    "redirect /Instrument/Passport/{id}": {
-      "declared": "/p/instrument-passport?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/instrument-passport?id=1",
-      "kind": "redirect",
-      "sample": "/Instrument/Passport/1"
-    },
-    "redirect /instrument-passport": {
-      "declared": "/p/instrument-passport",
-      "definition": "instrument-passport",
-      "goesTo": "/p/instrument-passport",
-      "kind": "redirect",
-      "sample": "/instrument-passport"
     }
   },
   "appliers": {},

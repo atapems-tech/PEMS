@@ -3,87 +3,23 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-// who owns a definition kind, and the run-time pipeline every page and form goes through.
+// the run-time pipeline every page and form goes through
 
-/// <summary>Where a kind of definition lives.</summary>
-public enum DefinitionOwner
-{
-    /// <summary>Not owned: nothing is stored or served for the kind.</summary>
-    None,
-    /// <summary>JSON files in the data layer (Sprint 2; the UI kinds are born here).</summary>
-    Files,
-    Database,
-    /// <summary>Produced at start-up from code (for example the entity definitions from the EF model); read-only.</summary>
-    Generated,
-    /// <summary>Kept in its own tables and read by its own service (for example workflows); not routed through the definition store.</summary>
-    Native
-}
-
-/// <summary>The ownership list, one owner per kind.</summary>
-public sealed class DefinitionOwnership
-{
-    private readonly Dictionary<string, DefinitionOwner> _owners;
-
-    public static readonly IReadOnlyDictionary<string, DefinitionOwner> Defaults = new Dictionary<string, DefinitionOwner>(StringComparer.Ordinal)
-    {
-        // Every UI kind is read from the definition tables; the product's own definitions are installed there by SystemDefinitionSeeder. A kind can still be
-        // set to files for development (Definitions:Ownership:{kind}=files, hot reload of a folder); one owner per kind, never both.
-        ["layout"] = DefinitionOwner.Database, ["page"] = DefinitionOwner.Database, ["form"] = DefinitionOwner.Database, ["view"] = DefinitionOwner.Database,
-        ["dashboard"] = DefinitionOwner.Database, ["action"] = DefinitionOwner.Database, ["data-source"] = DefinitionOwner.Database,
-        ["option-set"] = DefinitionOwner.Database, ["menu"] = DefinitionOwner.Database, ["route"] = DefinitionOwner.Database,
-            ["component"] = DefinitionOwner.Database,
-        // The kinds of module-as-data and the theme are shipped into the definition tables like the UI kinds, so the database serves them too.
-        ["record-type"] = DefinitionOwner.Database, ["reference-data"] = DefinitionOwner.Database, ["permission-set"] = DefinitionOwner.Database,
-        ["workflow"] = DefinitionOwner.Database, ["theme"] = DefinitionOwner.Database,
-        ["module"] = DefinitionOwner.Database,   // the switch of a module is data
-        ["model"] = DefinitionOwner.Database, ["screen"] = DefinitionOwner.Database,   // two of the four kinds of the redesign (module and workflow are above)
-        ["entity"] = DefinitionOwner.Generated, ["workflow-ref"] = DefinitionOwner.Native
-    };
-
-    public DefinitionOwnership(IReadOnlyDictionary<string, string>? overrides = null)
-    {
-        _owners = new Dictionary<string, DefinitionOwner>(Defaults, StringComparer.Ordinal);
-        if (overrides is null) return;
-        foreach (var (kind, value) in overrides)
-        {
-            if (!Enum.TryParse<DefinitionOwner>(value, ignoreCase: true, out var owner))
-                throw new InvalidOperationException($"Definitions:Ownership:{kind} = \"{value}\" is not one of none, files, database, generated, native.");
-            _owners[kind] = owner;
-        }
-    }
-
-    public DefinitionOwner OwnerOf(string kind) => _owners.TryGetValue(kind, out var o) ? o : DefinitionOwner.None;
-    public IReadOnlyDictionary<string, DefinitionOwner> All => _owners;
-
-    /// <summary>Reading a kind from the files is the development hot reload only; every other environment reads the database.</summary>
-    public void EnsureAllowedIn(bool isDevelopment)
-    {
-        if (isDevelopment) return;
-        var kinds = _owners.Where(p => p.Value == DefinitionOwner.Files).Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
-        if (kinds.Count == 0) return;
-        var (en, fa) = InBoth("definition.filesOnlyInDevelopment", string.Join(", ", kinds));
-        throw new InvalidOperationException($"{en} | {fa}");
-    }
-}
-
-/// <summary>The one store the runtime reads: each kind is routed to its single owner; a kind nobody serves gives nothing.</summary>
-public sealed class RoutedDefinitionStore(DefinitionOwnership ownership, IReadOnlyDictionary<DefinitionOwner, IDefinitionStore> providers) : IDefinitionStore
+/// <summary>The store with the details pages: one that is not stored is served from the details block of its list page; a stored one wins.</summary>
+public sealed class PageDetailsStore(IDefinitionStore inner) : IDefinitionStore
 {
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
-        if (!providers.TryGetValue(ownership.OwnerOf(kind), out var provider)) return null;
-        var found = await provider.GetPublishedAsync(kind, key, appKey, ct);
-        // a details page not stored is served from the details block of its list page; a stored one wins
+        var found = await inner.GetPublishedAsync(kind, key, appKey, ct);
         if (found is null && kind == "page" && PageDetails.TryListKey(key, out var listKey)
-            && await provider.GetPublishedAsync(kind, listKey, appKey, ct) is { } list)
+            && await inner.GetPublishedAsync(kind, listKey, appKey, ct) is { } list)
             found = PageDetails.Derive(list);
         return found;
     }
 
     public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
     {
-        if (!providers.TryGetValue(ownership.OwnerOf(kind), out var provider)) return [];
-        var all = await provider.ListPublishedAsync(kind, appKey, ct);
+        var all = await inner.ListPublishedAsync(kind, appKey, ct);
         return kind == "page" ? PageDetails.WithDerived(all) : all;   // the route rule, the menus and the designers see the held details pages too
     }
 }
@@ -128,12 +64,6 @@ public interface IDefinitionAccess
     /// first.</summary>
     Task<bool> CanOpenAsync(string kind, IReadOnlyList<string> keys, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
         => CanOpenAsync(kind, keys[0], permission, roles, ct);
-
-    /// <summary>The same question for a definition converted from another one: a deny stored for the <paramref name="former"/> name still closes it, an allow
-    /// stored there opens nothing. Null when it had no other name.</summary>
-    Task<bool> CanOpenAsync((string Kind, string Key) own, (string Kind, string Key)? former, string? permission, IReadOnlyCollection<string> roles,
-        CancellationToken ct = default)
-        => CanOpenAsync(own.Kind, own.Key, permission, roles, ct);
 }
 
 /// <summary>A further check of stage 2 that a definition names in its payload (a page's <c>grant</c>), asked after its permission and grants allowed it. Every
@@ -183,9 +113,8 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         var clock = Stopwatch.StartNew();
         var published = await store.GetPublishedAsync(request.Kind, request.Key, request.AppKey, ct);
         string? forcedMode = null;
-        // An old {base}-create / {base}-edit form key that is no longer stored opens the merged form {base} in that mode (links, bookmarks, customer
-        // definitions)
-        if (published is null && request.Kind == "form" && FormModes.TryOldKey(request.Key, out var mergedKey, out var oldMode)
+        // /f/{form}-create and /f/{form}-edit open the form in that mode
+        if (published is null && request.Kind == "form" && FormModes.TryModeKey(request.Key, out var mergedKey, out var oldMode)
             && await store.GetPublishedAsync(request.Kind, mergedKey, request.AppKey, ct) is { } merged
                 && FormModes.HasModes(JsonNode.Parse(merged.PayloadJson)))
         { published = merged; forcedMode = oldMode; }
@@ -204,7 +133,7 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         }
         clock.Restart();
         var permission = payload is JsonObject o ? Str(o["permission"]) : null;
-        // the grants of the definition found (the merged form for an old key)
+        // the grants of the definition found (the form for a key with a mode)
         var allowed = await access.CanOpenAsync(request.Kind, await GrantedKeysAsync(published, mode, ct), permission, request.Roles, ct);
         if (allowed) allowed = await GatesAllowAsync(request.Kind, published.Key, payload, request.Roles, ct);
         if (timings is not null) timings["authorize"] = clock.Elapsed;

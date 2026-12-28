@@ -759,13 +759,6 @@
         "en": "Engineering Dashboard",
         "fa": "داشبورد مهندسی"
       }
-    },
-    "redirect /engineering-dashboard": {
-      "declared": "/p/engineering-dashboard",
-      "definition": "engineering-dashboard",
-      "goesTo": "/p/engineering-dashboard",
-      "kind": "redirect",
-      "sample": "/engineering-dashboard"
     }
   },
   "appliers": {},

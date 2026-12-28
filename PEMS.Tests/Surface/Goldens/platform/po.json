@@ -4341,27 +4341,6 @@
         "en": "PO authority levels",
         "fa": "سطوح اختیار سفارش خرید"
       }
-    },
-    "redirect /Admin/PurchaseOrderAuthority/{*rest}": {
-      "declared": "/p/po-authority",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/po-authority",
-      "kind": "redirect",
-      "sample": "/Admin/PurchaseOrderAuthority"
-    },
-    "redirect /PurchaseOrder/Create": {
-      "declared": "/f/po-create",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/po-create",
-      "kind": "redirect",
-      "sample": "/PurchaseOrder/Create"
-    },
-    "redirect /po-authority": {
-      "declared": "/p/po-authority",
-      "definition": "po-authority",
-      "goesTo": "/p/po-authority",
-      "kind": "redirect",
-      "sample": "/po-authority"
     }
   },
   "appliers": {},

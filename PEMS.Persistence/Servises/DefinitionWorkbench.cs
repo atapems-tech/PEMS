@@ -16,7 +16,7 @@ namespace PEMS.Persistence.Services;
 /// <c>IDefinitionService.ValidateAsync</c> and <c>PublishAsync</c>, so validate and publish here refuse what the REST API and the change sets refuse.
 /// With <paramref name="sets"/>, a module, model, screen or workflow is published through the change set that holds its draft
 /// (<see cref="IDefinitionSetPublisher"/>), never on its own. A reference is found by <see cref="ServedDefinitions"/>, the lookup the editor and
-/// the designers use, so a form or a page inside a container is worked on by its own key.
+/// the designers use, so a form or a page is worked on by its own key. One created on its own starts as a screen that holds it.
 /// </remarks>
 public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact,
     Microsoft.Extensions.Configuration.IConfiguration? configuration = null,
@@ -26,41 +26,26 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         string? changeSummary, string actor)
     {
         var title = JsonSerializer.Serialize(new Dictionary<string, string> { ["en"] = titleEn?.Trim() ?? "", ["fa"] = titleFa?.Trim() ?? "" });
-        var outcome = await definitions.CreateAsync(new CreateDefinition(kind, key, string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim(), title, null,
-            payloadJson, changeSummary), actor);
+        var screen = ServedDefinitions.Parse(payloadJson) is { } part ? DefinitionSections.ScreenOf(kind, key, part) : null;
+        var outcome = await definitions.CreateAsync(new CreateDefinition(screen is null ? DefinitionSections.HeadedBy(kind) ?? kind : DefinitionSections.Screen,
+            key, string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim(), title, null, screen?.ToJsonString() ?? payloadJson, changeSummary), actor);
         return ServedDefinitions.Answer(outcome);
     }
 
     public async Task<OperationAnswer> SaveDraftAsync(string kind, string key, string? appKey, string payloadJson, string? changeSummary, string actor)
     {
-        var app = string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim();
-        if (await ServedDefinitions.FindAsync(definitions, app, kind, key) is not { } served) return (false, NotFound(kind, key));
-        // A definition inside a container is put back at its place there; only a whole container given for its own row is saved as it is
-        if (served.Held is not null && (served.IsMember || !DefinitionSections.IsStoredContainer(kind, payloadJson)))
+        var reference = $"{(string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim())}:{kind}:{key}";
+        if (await ServedDefinitions.FindAsync(definitions, reference) is null) return (false, NotFound(kind, ServedDefinitions.Plain(key)));
+        JsonObject? document;
+        try { document = JsonNode.Parse(payloadJson ?? "") as JsonObject; }
+        catch (JsonException ex) { return (false, "/payload " + ex.Message); }
+        if (document is null) return (false, "/payload The payload must be a JSON object.");
+        return await ServedDefinitions.EditAsync(definitions, reference, actor, changeSummary, (current, _) =>
         {
-            JsonObject? document;
-            try { document = JsonNode.Parse(payloadJson ?? "") as JsonObject; }
-            catch (JsonException ex) { return (false, "/payload " + ex.Message); }
-            if (document is null) return (false, "/payload The payload must be a JSON object.");
-            return await ServedDefinitions.EditAsync(definitions, $"{app}:{kind}:{key}", actor, changeSummary, (current, _) =>
-            {
-                current.Clear();
-                foreach (var (name, value) in document) current[name] = value?.DeepClone();
-                return null;
-            });
-        }
-        // a container without a document of its own has no place for a flat one: saved as it is, it would take out everything the container holds
-        if (served.Held is null && ServedDefinitions.Parse(payloadJson) is not null && !DefinitionSections.IsStoredContainer(kind, payloadJson)
-            && await ServedDefinitions.PublishedAsync(definitions, served.Row) is { } now && DefinitionSections.IsStoredContainer(kind, now.PayloadJson))
-            return Told(false, "workbench.flatOverContainer", kind, key);
-        var id = served.Row.Id;
-        var draft = await definitions.GetDraftAsync(id);
-        if (!draft.Success)
-        {
-            draft = await definitions.CreateDraftAsync(id, null, served.Row.Revision, actor);
-            if (!draft.Success) return Answer(draft);
-        }
-        return Answer(await definitions.SaveDraftAsync(id, payloadJson, changeSummary, draft.Value!.Info.Revision, actor));
+            current.Clear();
+            foreach (var (name, value) in document) current[name] = value?.DeepClone();
+            return null;
+        });
     }
 
     public async Task<OperationAnswer> ValidateAsync(string reference, string actor)
@@ -137,7 +122,8 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return [];
         if (await ServedDefinitions.CurrentAsync(definitions, served) is not { OwnJson: { } document } version) return [];
         var summary = served.Summary;
-        return [new DefinitionDraftRow($"{summary.AppKey}:{summary.Kind}:{summary.Key}", summary.Kind, summary.Key, summary.AppKey, Indented(document),
+        var key = summary.Key + (ServedDefinitions.IsStored(reference) ? ServedDefinitions.StoredMark : "");   // saved the way it was opened
+        return [new DefinitionDraftRow($"{summary.AppKey}:{summary.Kind}:{key}", summary.Kind, key, summary.AppKey, Indented(document),
             version.IsDraft, version.Info.ChangeSummary, version.Root is { } root ? ReadOnlyPlaces.Of(served, version).Told(root, "/") : "")];
     }
 
@@ -162,11 +148,9 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
 
     private const int Named = 5;
 
-    /// <summary>A success that names what the draft of a container changes (it may hold changes of other definitions than the one it was asked for); without
-    /// a text for a row of its own.</summary>
+    /// <summary>A success that names what the draft changes: it may hold changes of other parts than the one it was asked for.</summary>
     private async Task<OperationAnswer> DoneAsync(string text, DefinitionSummary row, string draftJson)
     {
-        if (!DefinitionSections.IsStoredContainer(row.Kind, draftJson)) return new(true);
         var changed = DefinitionMembers.Changed(row.Kind, row.Key, (await ServedDefinitions.PublishedAsync(definitions, row))?.PayloadJson, draftJson)
             .Select(c => c.Kind + " " + c.Key).ToList();
         if (changed.Count == 0) return new(true);

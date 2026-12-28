@@ -1295,62 +1295,6 @@
         "en": "Permission simulator",
         "fa": "شبیه‌ساز مجوز"
       }
-    },
-    "redirect /Admin/Authorization/EffectiveRole/{*rest}": {
-      "declared": "/p/authorization-effective-role",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/authorization-effective-role",
-      "kind": "redirect",
-      "sample": "/Admin/Authorization/EffectiveRole"
-    },
-    "redirect /Admin/Authorization/EffectiveUser/{*rest}": {
-      "declared": "/p/authorization-effective-user",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/authorization-effective-user",
-      "kind": "redirect",
-      "sample": "/Admin/Authorization/EffectiveUser"
-    },
-    "redirect /Admin/Authorization/Simulate/{*rest}": {
-      "declared": "/p/authorization-simulate",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/authorization-simulate",
-      "kind": "redirect",
-      "sample": "/Admin/Authorization/Simulate"
-    },
-    "redirect /Admin/AuthorizationAudit/{*rest}": {
-      "declared": "/p/authorization-audit",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/authorization-audit",
-      "kind": "redirect",
-      "sample": "/Admin/AuthorizationAudit"
-    },
-    "redirect /authorization-audit": {
-      "declared": "/p/authorization-audit",
-      "definition": "authorization-audit",
-      "goesTo": "/p/authorization-audit",
-      "kind": "redirect",
-      "sample": "/authorization-audit"
-    },
-    "redirect /authorization-effective-role": {
-      "declared": "/p/authorization-effective-role",
-      "definition": "authorization-effective-role",
-      "goesTo": "/p/authorization-effective-role",
-      "kind": "redirect",
-      "sample": "/authorization-effective-role"
-    },
-    "redirect /authorization-effective-user": {
-      "declared": "/p/authorization-effective-user",
-      "definition": "authorization-effective-user",
-      "goesTo": "/p/authorization-effective-user",
-      "kind": "redirect",
-      "sample": "/authorization-effective-user"
-    },
-    "redirect /authorization-simulate": {
-      "declared": "/p/authorization-simulate",
-      "definition": "authorization-simulate",
-      "goesTo": "/p/authorization-simulate",
-      "kind": "redirect",
-      "sample": "/authorization-simulate"
     }
   },
   "appliers": {},

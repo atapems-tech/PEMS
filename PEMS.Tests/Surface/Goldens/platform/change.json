@@ -1349,27 +1349,6 @@
         "en": "Change sets",
         "fa": "بسته‌های تغییر"
       }
-    },
-    "redirect /change-set": {
-      "declared": "/p/change-set",
-      "definition": "change-set",
-      "goesTo": "/p/change-set",
-      "kind": "redirect",
-      "sample": "/change-set"
-    },
-    "redirect /change-set-queue": {
-      "declared": "/p/change-set-queue",
-      "definition": "change-set-queue",
-      "goesTo": "/p/change-set-queue",
-      "kind": "redirect",
-      "sample": "/change-set-queue"
-    },
-    "redirect /change-sets": {
-      "declared": "/p/change-sets",
-      "definition": "change-sets",
-      "goesTo": "/p/change-sets",
-      "kind": "redirect",
-      "sample": "/change-sets"
     }
   },
   "appliers": {},

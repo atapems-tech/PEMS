@@ -2748,13 +2748,6 @@
         "en": "Transmittal",
         "fa": "ترنسمیتال"
       }
-    },
-    "redirect /transmittal-details": {
-      "declared": "/p/transmittal-details",
-      "definition": "transmittal-details",
-      "goesTo": "/p/transmittal-details",
-      "kind": "redirect",
-      "sample": "/transmittal-details"
     }
   },
   "appliers": {},

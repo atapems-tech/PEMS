@@ -411,13 +411,6 @@
         "en": "Employees",
         "fa": "کارکنان"
       }
-    },
-    "redirect /employees": {
-      "declared": "/p/employees",
-      "definition": "employees",
-      "goesTo": "/p/employees",
-      "kind": "redirect",
-      "sample": "/employees"
     }
   },
   "appliers": {},

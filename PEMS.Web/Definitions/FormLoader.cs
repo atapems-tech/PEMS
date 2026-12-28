@@ -23,10 +23,6 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
     public static bool NamesRecord(JsonObject? actionParameters)
         => Source(actionParameters) is { } source && (source["operation"] is JsonObject || Str(source["recordType"]) is not null);
 
-    /// <summary><see cref="RecordFormLoader.OldNamesAsync"/> of the action of a form; none when it saves no record.</summary>
-    public async Task<IReadOnlyDictionary<string, string>> OldNamesAsync(JsonObject? actionParameters, CancellationToken ct)
-        => records is null ? new Dictionary<string, string>() : await records.OldNamesAsync(actionParameters, ct);
-
     private static async Task<IReadOnlyDictionary<string, string?>?> ReadAsync(OperationReader operations, JsonObject operation, string id,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {

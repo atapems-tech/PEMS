@@ -21,7 +21,7 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
     {
         var status = await SavedAsync(id, ct);
         if (status != DataStatus.Ok) return status;
-        await FromAddressAsync(ct);
+        FromAddress();
         foreach (var f in form.Fields)
             if (!string.IsNullOrEmpty(f.Default) && _values.TryGetValue(f.Name, out var current) && string.IsNullOrEmpty(current)) _values[f.Name] = f.Default;
         return DataStatus.Ok;
@@ -86,14 +86,10 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
             if (_values.ContainsKey(name)) _values[name] = Shown(value, form.Fields.First(f => f.Name == name).Kind);
     }
 
-    /// <summary>A link may fill a field in advance, also by the name the field had before its model was converted.</summary>
-    private async Task FromAddressAsync(CancellationToken ct)
+    /// <summary>A link may fill a field in advance.</summary>
+    private void FromAddress()
     {
-        var query = http.Request.Query;
-        foreach (var (name, value) in query) if (_values.ContainsKey(name)) _values[name] = value.ToString();
-        if (records is null || form.ActionKey is not { } action || query.All(q => _values.ContainsKey(q.Key))) return;
-        foreach (var (name, old) in await records.OldNamesAsync(await actions.ParametersAsync(action, "core", ct), ct))
-            if (_values.ContainsKey(name) && !query.ContainsKey(name) && query.TryGetValue(old, out var given)) _values[name] = given.ToString();
+        foreach (var (name, value) in http.Request.Query) if (_values.ContainsKey(name)) _values[name] = value.ToString();
     }
 
     /// <summary>A loaded value as the text of a field: a date field takes the date only; a text field keeps the time of a date and time.</summary>

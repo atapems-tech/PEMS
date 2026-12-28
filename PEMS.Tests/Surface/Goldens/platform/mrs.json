@@ -1574,20 +1574,6 @@
         "en": "MRS Import",
         "fa": "ورود MRS"
       }
-    },
-    "redirect /Warehouse/MrsImport/Review": {
-      "declared": "/p/mrs-import",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/mrs-import",
-      "kind": "redirect",
-      "sample": "/Warehouse/MrsImport/Review"
-    },
-    "redirect /mrs-import": {
-      "declared": "/p/mrs-import",
-      "definition": "mrs-import",
-      "goesTo": "/p/mrs-import",
-      "kind": "redirect",
-      "sample": "/mrs-import"
     }
   },
   "appliers": {},

@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>The places of a container: which documents it holds, what a change of one of them writes, and what no reader knows.</summary>
+/// <summary>The places of a definition: which parts it holds, what a change of one of them writes, and what no reader knows.</summary>
 public static partial class DefinitionSections
 {
     /// <summary>Claims (kind, key) for <paramref name="source"/> in <paramref name="owners"/>: false, with the other source, when another file or container
@@ -26,42 +26,33 @@ public static partial class DefinitionSections
         return duplicates;
     }
 
-    /// <summary>What a stored row of <paramref name="kind"/> serves as itself. A row of an old kind, or a container of today's flat shape, is its own
-    /// payload.</summary>
-    public static string? FlatOf(string kind, string key, string payloadJson)
-    {
-        if (!IsContainerKind(kind)) return payloadJson;
-        JsonObject? payload;
-        try { payload = JsonNode.Parse(payloadJson) as JsonObject; }
-        catch (System.Text.Json.JsonException) { return payloadJson; }
-        if (payload is null || !IsSectioned(kind, payload)) return payloadJson;
-        return Head(kind, key, WrittenOut(payload, [])) is { } head && head.Kind == kind && head.Key == key ? head.PayloadJson : null;
-    }
+    /// <summary>The kind whose head the engines ask for as <paramref name="head"/>, or null.</summary>
+    public static string? HeadedBy(string head) => HeadNames.FirstOrDefault(h => h.Value == head).Key;
 
-    /// <summary>True when a stored row is a sectioned container (served only by the definitions it gives, never as itself).</summary>
-    public static bool IsStoredContainer(string kind, string payloadJson)
-    {
-        if (!IsContainerKind(kind)) return false;
-        try { return JsonNode.Parse(payloadJson) is JsonObject payload && IsSectioned(kind, payload); }
-        catch (System.Text.Json.JsonException) { return false; }
-    }
+    /// <summary>The head of a stored payload as the engines read it, or null.</summary>
+    public static string? HeadOf(string kind, string key, string payloadJson)
+        => JsonNode.Parse(payloadJson) is JsonObject payload ? Head(kind, key, WrittenOut(payload, []))?.PayloadJson : null;
 
-    /// <summary>The old definition (<paramref name="kind"/>, <paramref name="key"/>) the container holds (a member or its head), or null.</summary>
+    /// <summary>The part (<paramref name="kind"/>, <paramref name="key"/>) the definition holds (a member or its head), or null.</summary>
     public static SectionedDefinition? Locate(string containerKind, string containerKey, JsonObject payload, string kind, string key)
         => Expand(containerKind, containerKey, payload).Definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key);
 
-    /// <summary>Puts the old document <paramref name="flat"/> back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>. The old-key
-    /// edit path uses it, so an edit of an old key lands in its container.</summary>
+    /// <summary>A new screen that holds one part, for a part made on its own (a page, form, data source, action or component); null for a kind no screen
+    /// holds.</summary>
+    public static JsonObject? ScreenOf(string kind, string key, JsonObject payload)
+        => Contained.FirstOrDefault(c => c.Value == kind && Sections[Screen].Contains(c.Key)).Key is { } section
+            ? new JsonObject { [section] = new JsonObject { [key] = new JsonObject { ["payload"] = payload.DeepClone() } } } : null;
+
+    /// <summary>Puts the document <paramref name="flat"/> of a part back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>.</summary>
     public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
         if (!held.Own) return ReplaceMember(containerKind, payload, held, flat);
-        if (!IsContainerKind(containerKind) || payload[containerKind] is not JsonObject head || !Heads.TryGetValue(held.Kind, out var rows))
-            return $"The {held.Kind} '{held.Key}' is not the head of this {containerKind}.";
-        var origin = head["origin"] as JsonObject;
+        if (HeadNames.GetValueOrDefault(containerKind) != held.Kind) return $"The {held.Kind} '{held.Key}' is not the head of this {containerKind}.";
         var before = JsonNode.Parse(held.PayloadJson) as JsonObject ?? [];
-        if (rows is null)
+        if (Heads[held.Kind] is not { } rows)
         {
+            if (payload[containerKind] is not JsonObject head) payload[containerKind] = head = [];
             var written = head.Where(p => !HeadOwn.Contains(p.Key)).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
             foreach (var name in written.Keys) head.Remove(name);
             foreach (var (name, value) in flat)
@@ -71,17 +62,9 @@ public static partial class DefinitionSections
         {
             if (flat.Select(p => p.Key).FirstOrDefault(n => !rows.ContainsKey(n)) is { } unknown)
                 return $"'{unknown}' has no section for a {held.Kind} (the mapping table of chapter 14).";
-            var named = (origin?["props"] as JsonArray)?.Select(Word).ToHashSet(StringComparer.Ordinal);
             WriteOutPieces(payload, rows, before, flat);
-            foreach (var place in rows.GroupBy(r => r.Value, r => r.Key)) ReplaceSection(payload, place, held, before, flat, containerKind == Model, named);
+            foreach (var (name, row) in rows) ReplaceSection(payload, name, row, before, flat, containerKind == Model);
             if (containerKind == Model) AdoptedColumns.KeepOwn((payload["storage"] as JsonObject)?["adopt"] as JsonObject, flat);
-        }
-        if (origin is not null)
-        {
-            // the names keep their order and new ones follow, so a document that comes back with its properties sorted (an import) gives the same container
-            var old = (origin["props"] as JsonArray ?? []).Select(Word).OfType<string>().Where(flat.ContainsKey).ToList();
-            origin["props"] = new JsonArray(old.Concat(flat.Select(p => p.Key)).Distinct(StringComparer.Ordinal).Select(p => (JsonNode?)JsonValue.Create(p))
-                .ToArray());
         }
         return null;
     }
@@ -99,18 +82,15 @@ public static partial class DefinitionSections
         return null;
     }
 
-    private static void ReplaceSection(JsonObject payload, IGrouping<(string Section, string? Property), string> place, SectionedDefinition held,
-        JsonObject before, JsonObject flat, bool isModel, HashSet<string?>? named)
+    private static void ReplaceSection(JsonObject payload, string name, (string Section, string? Property) place, JsonObject before, JsonObject flat,
+        bool isModel)
     {
-        var (section, property) = place.Key;
-        var name = place.FirstOrDefault(flat.ContainsKey);
-        if (name is not null && property is not null && JsonNode.DeepEquals(before[name], flat[name])
+        var (section, property) = place;
+        if (flat.ContainsKey(name) && property is not null && JsonNode.DeepEquals(before[name], flat[name])
             && (payload[section] is JsonObject written ? !written.ContainsKey(property) : !payload.ContainsKey(section)))
             return;   // the section says it in its short form, or the module does
-        if (name is null)
+        if (!flat.ContainsKey(name))
         {
-            // a record workflow's legacy is the converter's stage map, not a property of the old document: it stays
-            if (section == "legacy" && held.Kind == "workflow" && named is not null && !named.Contains("legacy")) return;
             if (property is null) payload.Remove(section);
             else (payload[section] as JsonObject)?.Remove(property);
             return;
@@ -143,25 +123,26 @@ public static partial class DefinitionSections
         }
     }
 
-    /// <summary>Changes the old definition (<paramref name="kind"/>, <paramref name="key"/>) inside the container <paramref name="payload"/>:
-    /// <paramref name="change"/> gets its old document and answers a problem or null.</summary>
+    /// <summary>Changes the part (<paramref name="kind"/>, <paramref name="key"/>) inside <paramref name="payload"/>: <paramref name="change"/> gets its
+    /// document and answers a problem or null.</summary>
     public static string? Edit(string containerKind, string containerKey, JsonObject payload, string kind, string key, Func<JsonObject, string?> change)
     {
-        if (Locate(containerKind, containerKey, payload, kind, key) is not { } held)
-            return $"The {kind} '{key}' is not in the {containerKind} '{containerKey}'.";
+        var held = Locate(containerKind, containerKey, payload, kind, key);
+        if (held is null && HeadNames.GetValueOrDefault(containerKind) == kind && containerKey == key)
+            held = new(kind, key, "{}", null, null, null, "");   // the first word a definition says of itself makes its head
+        if (held is null) return $"The {kind} '{key}' is not in the {containerKind} '{containerKey}'.";
         if (JsonNode.Parse(held.PayloadJson) is not JsonObject flat) return $"The {kind} '{key}' is not a JSON object.";
         return change(flat) ?? Replace(containerKind, payload, held, flat);
     }
 
-    /// <summary>The places of a sectioned container that nothing reads. A place whose value is the same in <paramref name="published"/> is not named: a row
+    /// <summary>The places of a definition that nothing reads. A place whose value is the same in <paramref name="published"/> is not named: a row
     /// already stored is never refused for it (the start only logs it).</summary>
     public static IReadOnlyList<UnreadPlace> Unread(string kind, JsonObject payload, JsonObject? published = null)
     {
         var found = new List<UnreadPlace>();
-        if (!IsContainerKind(kind) || !IsSectioned(kind, payload)) return found;
+        if (!IsContainerKind(kind)) return found;
         (payload, published) = (SharedPieces.Whole(payload, []), published is null ? null : SharedPieces.Whole(published, []));
-        if (HeadKind(kind, payload) is not { } oldKind) return found;
-        var rows = oldKind == "page" ? null : Heads[oldKind];
+        var rows = Heads[HeadNames[kind]];
         var whole = (rows?.Values ?? []).Where(r => r.Property is null).Select(r => r.Section).ToHashSet(StringComparer.Ordinal);
         var parts = (rows?.Values ?? []).Where(r => r.Property is not null).GroupBy(r => r.Section, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.Select(r => r.Property!).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
@@ -174,7 +155,7 @@ public static partial class DefinitionSections
         }
         foreach (var (name, value) in payload)
         {
-            // an unknown section is told by Expand; a member section by its old kind
+            // an unknown section is told by Expand; a member section by its part
             if (!Sections[kind].Contains(name) || Contained.ContainsKey(name) || !Filled(value)) continue;
             if (kind == Model && name == ModelImportSection.Name) continue;   // read whole by ModelImportSection
             var at = "/" + Escape(name);
@@ -196,10 +177,8 @@ public static partial class DefinitionSections
             if (kind == Module && name == "contents") { Unknown(value, name, [], ModuleContents.Lists.Keys.ToHashSet(StringComparer.Ordinal), at); continue; }
             if (name == kind)
             {
-                if (oldKind == "screen") continue;   // reads everything
-                // the converter's own properties, then what the head's old kind reads
+                if (rows is null) continue;   // reads everything
                 var known = new HashSet<string>(HeadOwn.Concat(parts.GetValueOrDefault(name) ?? []), StringComparer.Ordinal);
-                if (oldKind == "record-type") known.Add("legacy");
                 Unknown(value, name, [], known, at);
                 continue;
             }
@@ -209,10 +188,6 @@ public static partial class DefinitionSections
         }
         return found;
     }
-
-    private static string? HeadKind(string kind, JsonObject payload)
-        => (payload[kind] as JsonObject)?["origin"] is not { } origin ? DefaultOrigin[kind]
-            : Word((origin as JsonObject)?["kind"]) is { } named && (Heads.ContainsKey(named) || named == "page") ? named : null;
 
     private static bool Filled(JsonNode? value) => value switch
     {

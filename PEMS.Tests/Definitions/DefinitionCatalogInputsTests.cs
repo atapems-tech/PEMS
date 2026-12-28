@@ -177,7 +177,7 @@ public sealed partial class DefinitionCatalogInputsTests
     public void The_editor_shows_the_inputs_of_the_handler_and_provider_of_the_edited_part()
     {
         IReadOnlyList<SchemaProperty> At(string kind, JsonObject document, string pointer, string culture = "en")
-            => DefinitionSchemas.FromSchema(DefinitionCatalog.Root, DefinitionCatalog.SchemaFor(kind, document), pointer, culture);
+            => DefinitionSchemas.FromSchema(DefinitionCatalog.Root, DefinitionCatalog.SchemaFor(kind, document, stored: false), pointer, culture);
 
         // an action: its own properties, and under parameters the inputs of its handler with their descriptions
         var upload = new JsonObject { ["kind"] = "handler", ["handler"] = "file.upload", ["parameters"] = new JsonObject { ["field"] = "file" } };

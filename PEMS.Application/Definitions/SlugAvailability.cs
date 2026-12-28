@@ -100,7 +100,7 @@ public interface ISlugDrafts
 {
     Task<IReadOnlyList<string>> KeysAsync(string kind, string appKey, CancellationToken ct = default);
 
-    /// <summary>The payload of the open draft of the definition, or null when it has none.</summary>
+    /// <summary>The definition's own document in its open draft, or null when it has none.</summary>
     Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default);
 }
 
@@ -114,18 +114,16 @@ public sealed class DefinitionSlugDrafts(IDefinitionService definitions) : ISlug
         var keys = new List<string>();
         for (var page = 1; ; page++)
         {
-            var found = await definitions.ListAsync(new DefinitionListQuery(kind, appKey, null, null, [], page, PageSize), ct);
-            keys.AddRange(found.Items.Where(d => d.Kind == kind && d.AppKey == appKey).Select(d => d.Key));
+            var found = await definitions.ListAsync(new DefinitionListQuery(DefinitionSections.HeadedBy(kind), appKey, null, null, [], page, PageSize), ct);
+            keys.AddRange(found.Items.Select(d => d.Key));
             if (found.Items.Count < PageSize || page * PageSize >= found.Total) return keys;
         }
     }
 
     public async Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default)
     {
-        var item = (await definitions.ListAsync(new DefinitionListQuery(kind, appKey, key, null, [], 1, 50), ct)).Items
-            .FirstOrDefault(d => d.Kind == kind && d.Key == key && d.AppKey == appKey);
-        if (item is not { HasDraft: true }) return null;
-        var draft = await definitions.GetDraftAsync(item.Id, ct);
-        return draft.Success ? draft.Value!.PayloadJson : null;
+        if (await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct) is not { HasDraft: true } row) return null;
+        return await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft } ? DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson)
+            : null;
     }
 }

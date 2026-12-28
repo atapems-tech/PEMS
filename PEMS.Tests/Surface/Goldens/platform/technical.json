@@ -1166,20 +1166,6 @@
         "en": "TQ / TSR / RFI",
         "fa": "TQ / TSR / RFI"
       }
-    },
-    "redirect /technical-queries": {
-      "declared": "/p/technical-queries",
-      "definition": "technical-queries",
-      "goesTo": "/p/technical-queries",
-      "kind": "redirect",
-      "sample": "/technical-queries"
-    },
-    "redirect /technical-query-details": {
-      "declared": "/p/technical-query-details",
-      "definition": "technical-query-details",
-      "goesTo": "/p/technical-query-details",
-      "kind": "redirect",
-      "sample": "/technical-query-details"
     }
   },
   "appliers": {},

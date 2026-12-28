@@ -2566,48 +2566,6 @@
         "en": "Navigation seen by a user",
         "fa": "ناوبری قابل مشاهده برای یک کاربر"
       }
-    },
-    "redirect /Admin/NavigationMenu/{*rest}": {
-      "declared": "/p/navigation-menu",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/navigation-menu",
-      "kind": "redirect",
-      "sample": "/Admin/NavigationMenu"
-    },
-    "redirect /Admin/NavigationVisibility/{*rest}": {
-      "declared": "/p/navigation-visibility",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/navigation-visibility",
-      "kind": "redirect",
-      "sample": "/Admin/NavigationVisibility"
-    },
-    "redirect /navigation-menu": {
-      "declared": "/p/navigation-menu",
-      "definition": "navigation-menu",
-      "goesTo": "/p/navigation-menu",
-      "kind": "redirect",
-      "sample": "/navigation-menu"
-    },
-    "redirect /navigation-visibility": {
-      "declared": "/p/navigation-visibility",
-      "definition": "navigation-visibility",
-      "goesTo": "/p/navigation-visibility",
-      "kind": "redirect",
-      "sample": "/navigation-visibility"
-    },
-    "redirect /navigation-visibility-role": {
-      "declared": "/p/navigation-visibility-role",
-      "definition": "navigation-visibility-role",
-      "goesTo": "/p/navigation-visibility-role",
-      "kind": "redirect",
-      "sample": "/navigation-visibility-role"
-    },
-    "redirect /navigation-visibility-user": {
-      "declared": "/p/navigation-visibility-user",
-      "definition": "navigation-visibility-user",
-      "goesTo": "/p/navigation-visibility-user",
-      "kind": "redirect",
-      "sample": "/navigation-visibility-user"
     }
   },
   "appliers": {},

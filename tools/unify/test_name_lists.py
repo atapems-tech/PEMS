@@ -44,23 +44,12 @@ class NameLists(unittest.TestCase):
         whole = {"number": "number", "from": "supplier"}
         self.assertEqual(whole, nl.short_names(whole, str))
 
-    def test_a_converted_model_names_only_the_old_names_that_are_not_the_camel_case_of_the_field(self):
-        legacy = {"recordType": "shop-order", "choices": [{"column": "kindId", "field": "order-kind"}], "columns": {"no": "number"}}
-        fields = [{"slug": "order-kind", "type": "choice"}, *M.payload["fields"]]
-        whole = ac.whole_legacy({"model": {"slug": "order", "legacy": legacy}, "fields": fields}, OWN)
-        self.assertEqual({"no": "number", "issueDate": "issue-date", "supplierId": "supplier"}, whole["model"]["legacy"]["columns"])
-        self.assertEqual({k: v for k, v in legacy.items() if k != "recordType"}, ac.short_legacy(whole, OWN)["model"]["legacy"])
-
     def test_an_old_name_that_can_be_guessed_is_not_written(self):
-        for payload, said, whole in (
-            ({"model": {}}, True, {"recordType": "shop-order"}),
-            ({"model": {}}, {"views": ["orders", {"key": "late", "columns": {"no": "number"}}]},
-             {"recordType": "shop-order", "views": [{"key": "orders"}, {"key": "late", "columns": {"no": "number"}}]}),
-            ({"flow": {}}, {"stages": ["planned"], "completed": "done"},
+        for said, whole in (
+            ({"stages": ["planned"], "completed": "done"},
              {"recordType": "shop-order", "workflow": "shop-order", "stages": {"planned": "planned"}, "completed": "done"}),
-            ({"flow": {}}, {"stages": ["planned"], "objectTypes": ["Order"]}, {"stages": {"planned": "planned"}, "objectTypes": ["Order"]})):
-            short = {**payload, "legacy": said} if "flow" in payload else {"model": {"legacy": said}}
-            long = {**payload, "legacy": whole} if "flow" in payload else {"model": {"legacy": whole}}
+            ({"stages": ["planned"], "objectTypes": ["Order"]}, {"stages": {"planned": "planned"}, "objectTypes": ["Order"]})):
+            short, long = {"flow": {}, "legacy": said}, {"flow": {}, "legacy": whole}
             self.assertEqual(long, ac.whole_legacy(short, OWN))
             self.assertEqual(short, ac.short_legacy(long, OWN))
 

@@ -78,38 +78,6 @@ public sealed class HelpSeedTests
     }
 
     [Fact]
-    public void A_list_that_moved_from_the_old_kind_names_the_values_the_old_fingerprint_held()
-    {
-        foreach (var (_, payload) in Lists("help.article"))
-        {
-            var legacy = ReferenceDataKind.Options(payload.ToJsonString()).Legacy!;
-            Assert.Equal("help-article", legacy.List);
-            Assert.Equal(new[] { "body.en", "body.fa", "category", "helpKey", "keywords.en", "keywords.fa", "order", "roles", "summary.en", "summary.fa", "title.en", "title.fa", "type" },
-                legacy.Names.Values.Select(v => v!).Order(StringComparer.Ordinal));
-            Assert.Equal(new[] { "category" }, legacy.Keys);
-        }
-    }
-
-    [Fact]
-    public void The_old_shape_of_a_stored_article_is_rebuilt_from_its_values()
-    {
-        var legacy = ReferenceDataKind.Options(Lists("help.article").First().Payload.ToJsonString()).Legacy!;
-        var stored = new Dictionary<string, string?>
-        {
-            ["category"] = "7", ["article-type"] = "Concept", ["help-key"] = null, ["display-order"] = "3", ["relevant-roles"] = "",
-            ["title"] = "T", ["title-fa"] = "ت", ["summary"] = "S", ["summary-fa"] = "", ["content"] = "<p>B</p>", ["content-fa"] = "<p>ب</p>", ["keywords"] = null, ["keywords-fa"] = "k",
-        };
-        var shape = RecordReferenceDataApplier.LegacyShape(legacy, slug => stored[slug], new Dictionary<string, IReadOnlyDictionary<string, string>> { ["category"] = new Dictionary<string, string> { ["7"] = "concepts" } });
-        // what HelpArticleKind.Values gave for an article with no help key and no roles: the code of the category, empty texts as nothing
-        var old = new SortedDictionary<string, string?>(StringComparer.Ordinal)
-        {
-            ["category"] = "concepts", ["type"] = "Concept", ["helpKey"] = null, ["order"] = "3", ["roles"] = null, ["title.fa"] = "ت", ["title.en"] = "T", ["summary.fa"] = null, ["summary.en"] = "S",
-            ["body.fa"] = "<p>ب</p>", ["body.en"] = "<p>B</p>", ["keywords.fa"] = "k", ["keywords.en"] = null,
-        };
-        Assert.Equal(ReferenceDataSync.Fingerprint(old), ReferenceDataSync.Fingerprint(shape));
-    }
-
-    [Fact]
     public void The_seed_inputs_are_checked_and_only_for_a_model()
     {
         static IReadOnlyList<DefinitionFieldError> Check(string json) => new ReferenceDataKind().Validate(json, new DefinitionLimits());

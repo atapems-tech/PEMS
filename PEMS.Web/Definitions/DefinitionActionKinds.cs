@@ -144,9 +144,4 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         if (parameters["field"] is { } f && !Regex.IsMatch(Str(f) ?? "", "^[a-zA-Z][a-zA-Z0-9]*$"))
             errors.InvalidName("/parameters/field", "field is a bool field (isActive when omitted).");
     }
-
-    /// <summary>The shipper may retire a System action that is no longer shipped when the convention of its key says the same (a record action of the key's
-    /// verb and model).</summary>
-    public bool SupersededByConvention(string key, string payloadJson)
-        => JsonNode.Parse(payloadJson) is JsonObject root && ActionConventions.IsRecordActionOfKey(key, root);
 }

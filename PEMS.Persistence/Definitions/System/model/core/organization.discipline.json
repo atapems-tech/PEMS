@@ -202,7 +202,6 @@
       "disciplines-details": {
         "title": { "en": "Disciplines details", "fa": "جزئیات دیسیپلین‌ها" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "disciplines-record",
           "url": "/d/disciplines-grid",

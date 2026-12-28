@@ -203,13 +203,6 @@
         "en": "Barcode",
         "fa": "بارکد"
       }
-    },
-    "redirect /barcodes": {
-      "declared": "/p/barcodes",
-      "definition": "barcodes",
-      "goesTo": "/p/barcodes",
-      "kind": "redirect",
-      "sample": "/barcodes"
     }
   },
   "appliers": {},

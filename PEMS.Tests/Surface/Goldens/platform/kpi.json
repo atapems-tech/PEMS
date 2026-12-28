@@ -4544,27 +4544,6 @@
         "en": "Executive KPI dashboard",
         "fa": "داشبورد مدیریتی KPI"
       }
-    },
-    "redirect /Kpi/Executive": {
-      "declared": "/p/kpi-executive",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/kpi-executive",
-      "kind": "redirect",
-      "sample": "/Kpi/Executive"
-    },
-    "redirect /kpi": {
-      "declared": "/p/kpi",
-      "definition": "kpi",
-      "goesTo": "/p/kpi",
-      "kind": "redirect",
-      "sample": "/kpi"
-    },
-    "redirect /kpi-executive": {
-      "declared": "/p/kpi-executive",
-      "definition": "kpi-executive",
-      "goesTo": "/p/kpi-executive",
-      "kind": "redirect",
-      "sample": "/kpi-executive"
     }
   },
   "appliers": {},

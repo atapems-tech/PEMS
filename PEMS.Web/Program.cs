@@ -29,8 +29,6 @@ builder.AddPemsFiles();
 builder.Services.AddPemsAi(builder.Configuration);
 
 var app = builder.Build();
-// Reads and checks the definition files now, so a broken file stops the start and not the first request that needs it
-_ = app.Services.GetRequiredService<IDefinitionFiles>();
 await app.UpdatePemsDatabaseAsync();
 app.UsePemsPipeline();
 app.MapPemsAddresses();

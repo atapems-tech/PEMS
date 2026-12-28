@@ -1049,13 +1049,6 @@
         "en": "Add an attachment",
         "fa": "افزودن پیوست"
       }
-    },
-    "redirect /TechnicalQuery/Raise": {
-      "declared": "/f/tq-raise",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/tq-raise",
-      "kind": "redirect",
-      "sample": "/TechnicalQuery/Raise"
     }
   },
   "appliers": {},

@@ -49,7 +49,7 @@ public sealed record ExistingTable(IReadOnlyDictionary<string, string> Columns, 
 public sealed record RequiredColumn(string Field, string Table, string Column, string Declared, bool Keyed);
 
 /// <summary>The planner: the additive changes from what the table has to what the model says, and what may not be done live. Pure.</summary>
-public static partial class ModelSchemaPlanner
+public static class ModelSchemaPlanner
 {
     public static (IReadOnlyList<SchemaChange> Changes, IReadOnlyList<string> Problems) Plan(ModelTable model, ExistingTable? existing)
     {

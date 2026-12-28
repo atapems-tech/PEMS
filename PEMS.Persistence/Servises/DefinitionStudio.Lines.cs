@@ -110,8 +110,7 @@ public sealed partial class DefinitionStudio
     /// model, which does not have the field. Of several records it writes, the new record of the model itself gets the field.</summary>
     private static bool Saves(JsonObject owner, string key, string field, string model)
     {
-        // a converted model may still be named as before: shop-order
-        bool OfModel(JsonObject write) => Str(write["recordType"]) is not { } written || written == model || written == model.Replace('.', '-');
+        bool OfModel(JsonObject write) => Str(write["recordType"]) is not { } written || written == model;
         List<JsonObject> Kept(JsonObject way)
         {
             var all = Writes(way).ToList();

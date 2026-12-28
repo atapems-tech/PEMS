@@ -526,13 +526,6 @@
         "en": "Master instrument list",
         "fa": "فهرست اصلی ابزار دقیق"
       }
-    },
-    "redirect /instruments": {
-      "declared": "/p/instruments",
-      "definition": "instruments",
-      "goesTo": "/p/instruments",
-      "kind": "redirect",
-      "sample": "/instruments"
     }
   },
   "appliers": {},

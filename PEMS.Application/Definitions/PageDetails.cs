@@ -29,7 +29,7 @@ public static class PageDetails
     {
         if (list.Kind != "page" || BlockOf(list.PayloadJson) is not { } block) return null;
         return new PublishedDefinition("page", list.Key + Suffix, list.AppKey, list.VersionNumber,
-            block["payload"]!.ToJsonString(), list.ContentHash + Property, block["title"]?.ToJsonString()) { Module = list.Module };
+            block["payload"]!.ToJsonString(), list.ContentHash + Property, block["title"]?.ToJsonString()) { Module = list.Module, Model = list.Model };
     }
 
     /// <summary>The list with the details pages its list pages hold, unless a page of that key is in the list already.</summary>

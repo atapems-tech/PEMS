@@ -444,13 +444,6 @@
         "en": "Qualifications",
         "fa": "صلاحیت‌ها"
       }
-    },
-    "redirect /qualifications": {
-      "declared": "/p/qualifications",
-      "definition": "qualifications",
-      "goesTo": "/p/qualifications",
-      "kind": "redirect",
-      "sample": "/qualifications"
     }
   },
   "appliers": {},

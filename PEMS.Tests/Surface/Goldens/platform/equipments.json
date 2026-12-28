@@ -655,13 +655,6 @@
         "en": "Equipment",
         "fa": "تجهیزات"
       }
-    },
-    "redirect /equipments": {
-      "declared": "/p/equipments",
-      "definition": "equipments",
-      "goesTo": "/p/equipments",
-      "kind": "redirect",
-      "sample": "/equipments"
     }
   },
   "appliers": {},

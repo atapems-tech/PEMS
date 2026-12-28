@@ -447,13 +447,6 @@
         "en": "Warehouses",
         "fa": "انبارها"
       }
-    },
-    "redirect /warehouses": {
-      "declared": "/p/warehouses",
-      "definition": "warehouses",
-      "goesTo": "/p/warehouses",
-      "kind": "redirect",
-      "sample": "/warehouses"
     }
   },
   "appliers": {},

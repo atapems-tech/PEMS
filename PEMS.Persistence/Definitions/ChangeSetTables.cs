@@ -23,7 +23,7 @@ public sealed record ChangeSetItem(int Id, string Kind, string Module, string? M
     string? Summary, string? CreatedBy,
     DateTime CreatedAt, string? PublishedBy, DateTime? PublishedAt)
 {
-    /// <summary>The key of the definition in the store (<c>m</c>, <c>m.x</c>, <c>m.x.s</c> or <c>m.s</c>, a workflow <c>m.x</c>).</summary>
+    /// <summary>The key of the definition in the store (<c>m</c>, <c>m.x</c>, <c>m.x.s</c> or <c>m.s</c>, a flow <c>m.x</c>).</summary>
     public string Key => PEMS.Application.Definitions.Slug.KeyOf(Kind, Module, Model, Slug) ?? Slug;
 
     /// <summary>The reference of the definition in the workbench, <c>core:kind:key</c>.</summary>
@@ -36,8 +36,8 @@ public static class ChangeSetTables
     public const string SetTable = "[admin].[change-set]";
     public const string VersionTable = "[admin].[definition-version]";
 
-    /// <summary>The order in which the kinds of a set are published: a module before its models, a model before its workflow and screens.</summary>
-    public static int Order(string kind) => kind switch { SlugKinds.Module => 0, SlugKinds.Model => 1, SlugKinds.Workflow => 2, _ => 3 };
+    /// <summary>The order in which the kinds of a set are published: a module before its models, a model before its flow and screens.</summary>
+    public static int Order(string kind) => kind switch { SlugKinds.Module => 0, SlugKinds.Model => 1, DefinitionSections.Flow => 2, _ => 3 };
 
     private const string SameItem = "[kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3";
 
@@ -92,11 +92,10 @@ public static class ChangeSetTables
         """;
 
     /// <summary>Links a saved draft of the four kinds to a change set: the set its draft row already names, else the open set of the author (made when there
-    /// is none). A discarded draft leaves its set. False when the definition is not one of the four kinds with a slug address (an old key stays outside the
-    /// change sets).</summary>
+    /// is none). A discarded draft leaves its set. False when the key is not a slug address: that definition stays outside the change sets.</summary>
     public static async Task<bool> TrackAsync(PEMSDbContext db, DefinitionDraft d, CancellationToken ct)
     {
-        if (d.AppKey != "core" || !AdminDefinitionTables.TryAddress(d.Kind, d.Key, d.PayloadJson, out var module, out var model, out var slug)) return false;
+        if (d.AppKey != "core" || !Slug.TryParseKey(d.Kind, d.Key, out var module, out var model, out var slug)) return false;
         if (d.Discarded)
         {
             await AdminDb.ExecuteAsync(db, $"DELETE FROM {VersionTable} WHERE {SameItem} AND [version] = @p4 AND [status] = @p5;",
@@ -115,9 +114,9 @@ public static class ChangeSetTables
 
     /// <summary>The change set that holds the draft row of one item (its version <paramref name="version"/>), or null when no set holds
     /// it.</summary>
-    public static async Task<int?> SetOfDraftAsync(PEMSDbContext db, string kind, string key, string? payloadJson, int version, CancellationToken ct)
+    public static async Task<int?> SetOfDraftAsync(PEMSDbContext db, string kind, string key, int version, CancellationToken ct)
     {
-        if (!AdminDefinitionTables.TryAddress(kind, key, payloadJson, out var module, out var model, out var slug)) return null;
+        if (!Slug.TryParseKey(kind, key, out var module, out var model, out var slug)) return null;
         var rows = await AdminDb.RowsAsync(db, $"SELECT TOP (1) [change-set] FROM {VersionTable} WHERE {SameItem} AND [version] = @p4 AND [status] = @p5;",
             [kind, module, model, slug, version, ChangeSetItemStatus.Draft], ct);
         return rows.Count > 0 && rows[0][0] is { } set ? (int?)Convert.ToInt32(set, CultureInfo.InvariantCulture) : null;
@@ -168,14 +167,14 @@ public static class ChangeSetTables
             .Select(SetRow).FirstOrDefault();
     }
 
-    /// <summary>The versions of a set in publishing order (modules, models, workflows, screens).</summary>
+    /// <summary>The versions of a set in publishing order (modules, models, flows, screens).</summary>
     public static async Task<IReadOnlyList<ChangeSetItem>> ItemsAsync(PEMSDbContext db, int id, CancellationToken ct)
     {
         if (!await ReadyAsync(db, ct)) return [];
         var sql = $"SELECT [id], [kind], [module], [model], [slug], [version], [status], [payload], [hash], [summary], [created-by], [created-at], "
             + $"[published-by], [published-at] FROM {VersionTable} " +
                   "WHERE [change-set] = @p0 AND [is-active] = 1 "
-                      + "ORDER BY CASE [kind] WHEN N'module' THEN 0 WHEN N'model' THEN 1 WHEN N'workflow' THEN 2 ELSE 3 END, "
+                      + "ORDER BY CASE [kind] WHEN N'module' THEN 0 WHEN N'model' THEN 1 WHEN N'flow' THEN 2 ELSE 3 END, "
                       + "[module], [model], [slug], [version];";
         return (await AdminDb.RowsAsync(db, sql, [id], ct))
             .Select(r => new ChangeSetItem(Convert.ToInt32(r[0], CultureInfo.InvariantCulture), r[1] as string ?? "", r[2] as string ?? "", r[3] as string,
@@ -217,26 +216,17 @@ public static class ChangeSetTables
         return await AdminDb.ExecuteAsync(db, sql, parameters, ct) == 1;
     }
 
-    /// <summary>The undo of a definition a change set published first (it had no published version before): it is published no more, in the old tables and in
-    /// its <c>[admin]</c> row; its versions stay (the history). The table of a model stays with its data. False when it has no published version.</summary>
-    public static async Task<bool> UnpublishAsync(PEMSDbContext db, DefinitionStore store, string kind, string key, string actor, CancellationToken ct)
+    /// <summary>The rows of one item after a publish: <paramref name="version"/> is the published one, the one before it is retired. Without a version the
+    /// definition is published no more.</summary>
+    public static async Task PublishedAsync(PEMSDbContext db, string kind, string key, int? version, string actor, CancellationToken ct)
     {
-        var def = await db.Definitions.Include(d => d.PublishedVersion).FirstOrDefaultAsync(d => d.AppKey == "core" && d.Kind == kind && d.Key == key, ct);
-        if (def?.PublishedVersion is not { } published) return false;
-        published.Status = DefinitionStatus.Retired;
-        published.RetiredAtUtc = DateTime.UtcNow;
-        def.PublishedVersion = null;
-        def.PublishedVersionId = null;
-        db.Entry(def).Property(d => d.Revision).OriginalValue = def.Revision;
-        def.Revision++;
-        await db.SaveChangesAsync(ct);
-        if (AdminDefinitionTables.TryAddress(kind, key, published.PayloadJson, out var module, out var model, out var slug))
-            await AdminDb.ExecuteAsync(db,
-                $"UPDATE {VersionTable} SET [status] = @p5, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4 WHERE {SameItem} AND [status] = @p6;",
-                [kind, module, model, slug, actor, ChangeSetItemStatus.Retired, ChangeSetItemStatus.Published], ct);
-        await AdminDefinitionTables.RetireAsync(db, kind, key, actor, ct);
-        await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
-        return true;
+        if (!Slug.TryParseKey(kind, key, out var module, out var model, out var slug)) return;
+        await AdminDb.ExecuteAsync(db,
+            $"UPDATE {VersionTable} SET [status] = @p6, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p5 "
+                + $"WHERE {SameItem} AND [status] = @p7 AND (@p4 IS NULL OR [version] <> @p4); "
+                + $"UPDATE {VersionTable} SET [status] = @p7, [published-at] = SYSUTCDATETIME(), [published-by] = @p5, [updated-at] = SYSUTCDATETIME(), "
+                + $"[updated-by] = @p5 WHERE {SameItem} AND [version] = @p4;",
+            [kind, module, model, slug, version, actor, ChangeSetItemStatus.Retired, ChangeSetItemStatus.Published], ct);
     }
 
     /// <summary>A new name and description of an open or ready set.</summary>
@@ -251,20 +241,27 @@ public static class ChangeSetTables
     private static string? Cut(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
 }
 
-/// <summary>A saved draft of a module, model, screen or workflow goes into a change set (the one its draft row names, else the author's open set, made when
-/// there is none); a discarded draft leaves it. The drafts an undo makes inside <see cref="DefinitionPublishScope"/> are not put into a set. A database
-/// without the admin tables yet is left alone.</summary>
-public sealed class ChangeSetDraftTracker(PEMSDbContext db, ILogger<ChangeSetDraftTracker>? log = null) : IDefinitionDrafted
+/// <summary>A saved draft goes into a change set (the one its draft row names, else the author's open set, made when there is none); a discarded draft
+/// leaves it, a publish or a rollback marks the version the set holds. The drafts an undo makes inside <see cref="DefinitionPublishScope"/> are not put into
+/// a set. A database without the change set tables yet is left alone.</summary>
+public sealed class ChangeSetTracker(PEMSDbContext db, ILogger<ChangeSetTracker>? log = null) : IDefinitionDrafted, IDefinitionPublished
 {
     public async Task DraftedAsync(DefinitionDraft draft, CancellationToken ct = default)
     {
-        if (DefinitionPublishScope.Current is not null || draft.AppKey != "core" || !AdminDefinitionTables.Holds(draft.Kind) || !db.Database.IsSqlServer())
-            return;
+        if (DefinitionPublishScope.Current is not null || draft.AppKey != "core") return;
         try
         {
-            if (!await ChangeSetTables.ReadyAsync(db, ct)) return;
-            await ChangeSetTables.TrackAsync(db, draft, ct);
+            if (await ChangeSetTables.ReadyAsync(db, ct)) await ChangeSetTables.TrackAsync(db, draft, ct);
         }
         catch (DbException ex) { log?.LogError(ex, "The draft {Kind} {Key} could not be linked to a change set.", draft.Kind, draft.Key); }
+    }
+
+    public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
+    {
+        if (appKey != "core" || !await ChangeSetTables.ReadyAsync(db, ct)) return [];
+        var version = await db.Definitions.AsNoTracking().Where(d => d.AppKey == appKey && d.Kind == kind && d.Key == key)
+            .Select(d => (int?)d.PublishedVersion!.VersionNumber).FirstOrDefaultAsync(ct);
+        await ChangeSetTables.PublishedAsync(db, kind, key, version, actor, ct);
+        return [];
     }
 }

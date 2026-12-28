@@ -18,7 +18,7 @@ Database (definitions + records)  ->  Engines (page, form, data, action, workflo
 
 ### 0.2 The seven rules
 
-1. **The database holds everything**: page, form, dashboard, workflow, menu, route, data-source, action, permission and reference-data definitions, record types and their fields, access rules, and the records. JSON files are only the **install package**: `SystemDefinitionSeeder` writes `PEMS.Persistence/Definitions/System/{kind}/{appKey}/{key}.json` into the definition tables at every start, the migrator package does the same for a customer (section 5).
+1. **The database holds everything**: models, modules, workflows and screens with every part they are made of (section 0.2a), and the records. JSON files are only the **install package**: `SystemDefinitionSeeder` writes `PEMS.Persistence/Definitions/System/{kind}/{appKey}/{key}.json` into the definition tables at every start, the migrator package does the same for a customer (section 5).
 2. **The engines read only the database and know no module.** No module key, screen key, route or entity name in engine code; a module differs from another only by its definitions. There is no slug exception (section 0.2a rule 4).
 3. **The engines build the page, form, dashboard or flow by choosing a registered component** from the library and passing it the inputs the definition gives.
 4. **Nothing is hard-coded.** A list, menu item, label, threshold, role, status, workflow stage or layout that a user or a customer could want different is data. A change is a change of data, not of code.
@@ -40,7 +40,17 @@ Database (definitions + records)  ->  Engines (page, form, data, action, workflo
    | **model** | storage, fields, choices, rules, access and row access, forms, lists, detail page, actions, numbering, reminders, search, print layout, import, measures over this model, texts |
    | **flow** (workflow) | the life cycle of the model: statuses, transitions, conditions, approvers, timers, effects |
    | **screen** | only a page that joins several models or none (home, dashboards). It refers to parts of the models and never repeats them |
-   | **module** | only what belongs to no single model: menu, roles and grants, module settings |
+   | **module** | only what belongs to no single model: menu group, roles and grants, starting rows, module settings |
+
+   **There is no fifth kind (owner 2026-12-28, SCRUM-1496).** Only these four are registered, stored, versioned, published and shown, in the order model, module, workflow, screen. A page, a form, a source, an action, a menu entry, a permission set, a starting row, a component made of parts and a layout are **parts**: each stands in a section of one of the four, is read from there by its own key, and has no row and no version of its own.
+
+   **The home of a part** is the first that fits: (a) what one page or form uses stands in that page or form (`rows`, `reads`, `save`, `actions` of its entry); (b) what several use and reads or writes one model stands in that model; (c) what several use and reads several models stands in the one that uses it, else in the module; (d) who decides, what follows and when stands in the flow; (e) a screen is one page over several models, or a page of the program that shows no model, with what only that page uses. A part does not go to another module than its users'.
+
+   **Nothing is said twice.** The module of a thing is the first word of its key; `contents` of a module names only what has another first word. A flow names its model, the model does not name the flow. The address of a page is its key (`/p/{page}`, `/f/{form}`, `/{module}/{model}`); there is no route table and no redirect. Starting rows stand in the module, which writes them in their order.
+
+   **An old name or shape has one reader: the conversion at the start** (`PEMS.Persistence/Definitions/Conversion`), which runs once per database, keeps a copy of all it changes (`[dbo].[ConversionUndo]`) and is taken back with `tools/definitions/conversion-undo.sql`. When a word of the definitions changes, change the files, add the old word to `StoredWords` and take it out of every engine in the same pull request. When a key moves or gets another name, add a block to `moved-keys.json`; nothing else is written for it.
+
+   Checked by `python tools/unify/convert.py --check` (kinds, sections, everything held once, nothing said twice) and `python tools/unify/homes.py --check` (every source and action at its home; `--move` puts them there and proves that the engines are given the same).
 
 2. **Only engines, components and controllers stay in code**, with what they need. They take the definition as their input, nothing more. No module code lives outside them: `PEMS.Web/Functions` was emptied and deleted.
 3. **Calculations, file parsers, stock posting and calls to outside services are parts of an engine**, which a definition names. Their limits, weights and thresholds are data.
@@ -162,11 +172,11 @@ A controller, Razor view, script, style or handler written for one screen; `if (
 
 ### 0.6 The development loop (improvement for development)
 
-- **Production, test, demo and customer installations: the database is the only source.** Every kind is owned by `database` (`DefinitionOwnership.Defaults`, `PEMS.Application/Definitions/DefinitionPipeline.cs`); an administrator changes a definition in the workbench and designers (draft, impact, publish, roll back), never in a file.
-- **Development only: hot reload from the files.** To edit a definition without a build or a restart, set in your own `env/local.secrets.env` (never committed) `Definitions__Files__Folder=<repo>/PEMS.Persistence/Definitions/System` and `Definitions__Ownership__{kind}=files` for the kinds you are editing (`page`, `form`, `data-source`, ...). `FileDefinitionStore` watches the folder: save the JSON, reload the browser. A file that becomes invalid keeps its last good version and is listed with its pointer. One owner per kind: a kind set to `files` is not read from the database at all.
+- **Production, test, demo and customer installations: the database is the only source.** An administrator changes a definition in the workbench, the editor and the designers (draft, impact, publish, roll back), never in a file.
+- **Development only: hot reload from the files.** To edit a definition without a build or a restart, set in your own `env/local.secrets.env` (never committed) `Definitions__Files__Folder=<repo>/PEMS.Persistence/Definitions/System` and `Definitions__Files__Serve=true`. `FileDefinitionStore` watches the folder: save the JSON, reload the browser. A file that becomes invalid keeps its last good version and is listed with its pointer. With it no definition is read from the database.
 - **Before the pull request, prove the database path:** remove the overrides and start once with the defaults, so the seeder ships your file into the tables and the start check (envelope, kind validation, fa and en) runs on it.
 - **Checks that need no build:** at the start of a module task `python tools/module-guard/plan_check.py <plan>` (the pattern for each need, SCRUM-1250), before pushing `python tools/module-guard/module_code.py --explain`, and `python tools/module-guard/guard.py --base origin/main` (module code, engine-change declaration, envelopes, bilingual texts), `python tools/module-guard/g3_literals.py` (no new Persian-only C# string literal; the per-file baseline only goes down, `--update` after removing some, SCRUM-1099), `python tools/definition-audit/audit.py` (inventory) and `python tools/definition-audit/service_inventory.py --family <name>` (the operations, services and seeders of a legacy family, SCRUM-1097). Inventory for the ladder: the `PEMS.UI` registry (`UiKeys`, `grep -rn "HtmlTargetElement" PEMS.UI/TagHelpers`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), `graphify query`.
-- **Never** set `files` ownership in a committed `env/*.env`, a deployment or a customer installation: outside the Development environment the start refuses it and names the kinds (`DefinitionOwnership.EnsureAllowedIn`, SCRUM-1040).
+- **Never** set `Definitions__Files__Serve` in a committed `env/*.env`, a deployment or a customer installation: outside the Development environment the start refuses it (SCRUM-1040).
 
 ### 0.7 One line in every pull request
 
@@ -178,23 +188,23 @@ The state of `main` against Robust Flexible DEC is the audit snapshot [docs/audi
 
 ## 1. The rule in one paragraph
 
-A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/Definitions/System/{kind}/core/{module}-{name}.json`: `appKey` stays `core` (the page, form, action, data and file hosts resolve `core`) and the **module key** (lowercase letters, digits and `-`, for example `strategy`) is the prefix of every key, so `{module}-` names the module's files, addresses (`/p/{module}-...`) and record types that the system seeder ships into the database tables at every start (and the migrator package ships to a customer). Its records, value lists, sample records, forms, pages, reads, writes, routes, menu, process, permissions and help are all definitions. **Code changes are allowed only in the component library and the engines**, and only when no existing capability can express the need; every such change is generic and serves every module. Edits and creations for a module are limited to the **inputs** of components and engines that come from those definitions.
+A new PEMS module is **only definitions**: JSON files `PEMS.Persistence/Definitions/System/{model|module|flow|screen}/core/{key}.json`: `appKey` stays `core` (the page, form, action, data and file hosts resolve `core`) and the **module key** (lowercase letters, digits and `-`, for example `strategy`) is the prefix of every key, so `{module}-` names the module's files, addresses (`/p/{module}-...`) and record types that the system seeder ships into the database tables at every start (and the migrator package ships to a customer). Its records, value lists, sample records, forms, pages, reads, writes, routes, menu, process, permissions and help are all definitions. **Code changes are allowed only in the component library and the engines**, and only when no existing capability can express the need; every such change is generic and serves every module. Edits and creations for a module are limited to the **inputs** of components and engines that come from those definitions.
 
 ## 2. What a module is made of
 
-| You need | Write this definition | Notes |
+| You need | Write it here | Notes |
 |---|---|---|
 | A table of records | `model` ([chapter 14](14-four-kinds-structure.md)) | table `[module].[slug]`, additive schema |
-| A value list (status, category, type) | `reference-data` with `recordType` (a model `m.x` keyed by its unique field, `keyField` or `record-key`; rule in [chapter 15](15-engine-inputs-wave2.md), SCRUM-1267) or a platform list | rows with stable `key`; customer rows are never touched |
-| Demo rows | `reference-data` with `sample: true` | synthetic only, applied when `Definitions:Samples:Apply` is on |
-| A list, detail, dashboard or text page | `page` (+ `layout`) | page templates are components (ListPage, DetailPage, DashboardPage, content blocks) |
-| A form | `form` | fields, validation, messages, conditions, steps |
-| A read (grid, options, aggregate) | `data-source` (`record`, `record-options`, `record-aggregate`) | rights of the user, paging, search, sort |
-| A write | `action` (`record.create`, `record.update`, `record.delete`, `record.createFrom`, `action.steps`, `file.upload`, `file.export`, `pdf`) | `unique`, `deny`, `required`, `defaults` rules; one action for several writes; child rows from a template list with `record.createFrom` |
-| An address | `route` | `/p/{page}`, `/f/{form}`, `/a/{action}`, `/d/{data-source}` |
-| A menu entry | `menu` | visibility by the permission rule language |
+| A value list (status, category, type) | `seed` of the module: a list with `recordType` (a model `m.x` keyed by its unique field, `keyField` or `record-key`; rule in [chapter 15](15-engine-inputs-wave2.md), SCRUM-1267) or a platform list | rows with stable `key`; customer rows are never touched |
+| Demo rows | `seed` of the module with `sample: true` | synthetic only, applied when `Definitions:Samples:Apply` is on |
+| A list, detail, dashboard or text page | `list`, `detail`, `views` of the model; over several models a `screen` | page templates are components (ListPage, DetailPage, DashboardPage, content blocks) |
+| A form | `form` of the model it saves | fields, validation, messages, conditions, steps |
+| A read (grid, options, aggregate) | `rows` or `reads` of the entry that uses it, `sources` for several (`record`, `record-options`, `record-aggregate`) | rights of the user, paging, search, sort |
+| A write | `save` or `actions` of the entry that uses it, `actions` of the model for several (`record.create`, `record.update`, `record.delete`, `record.createFrom`, `action.steps`, `file.upload`, `file.export`, `pdf`) | `unique`, `deny`, `required`, `defaults` rules; one action for several writes; child rows from a template list with `record.createFrom` |
+| An address | nothing: the key says it | `/p/{page}`, `/f/{form}`, `/a/{action}`, `/d/{source}`, `/{module}/{model}` |
+| A menu entry | `menu` of the model or screen it opens: `{ in, order }` | visibility by the permission rule language |
 | A process (states, approvals) | a `flow` of the model, or beside it (`flow.of`) + steps `workflow.start` / `workflow.transition` / `workflow.cancel` | statuses and transitions with roles, votes, hours and effects |
-| Permissions and roles | `permission-set` | `Module.Action` permissions, roles, default grants; `DefinitionGrants` for per-definition access |
+| Permissions and roles | `access` of the model, `permissions` of the module | `Module.Action` permissions, roles, default grants; `DefinitionGrants` for per-definition access |
 | Save rules over thresholds the customer keeps and counts of other records | `rules` of the model (`when`, `message`, `field`, `settings`, `counts`) | checked by the engine on every create and update after the computed fields; thresholds live in a settings model the customer edits |
 | Which rows a role may see (confidentiality level, own rows, own unit) | `rowAccess` of the model: `[ { "roles": [...], "where": { field: value, "$user", "$userDepartment" or { "in": [...] } } } ]`, or `{ "default": "none" \| "all", "rules": [ ... ] }` | the engine applies it to every read and every write by id, so no data source or action can bypass it; a role with no rule sees nothing; a row the user may not see is "not found" |
 | Rows found by the global search | `search` of the model (`fields`, `label`, `subLabel`, `where`, `url`, `title`) | read live with the read permission, `rowAccess`, active rows and `where`; no index to keep in step |

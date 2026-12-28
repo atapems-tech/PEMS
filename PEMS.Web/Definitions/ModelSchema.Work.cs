@@ -59,11 +59,7 @@ public static partial class ModelSchemaApplier
                 return;
             }
             var (found, existing) = schemaExists || model.Adopted ? await ReadingAsync(where, () => ReadAsync(db, model, ct)) : (true, null);
-            if (found && model.Legacy is { } legacy) (found, existing) = await MoveAsync(model, legacy, existing, where);
-            if (!found || !await ChangeAsync(model, existing) || existing is null) return;
-            foreach (var choice in ModelSchemaPlanner.Fills(model, existing)) await FillAsync(model, choice, existing);
-            if (dryRun) return;
-            foreach (var choice in ModelSchemaPlanner.Fills(model, existing)) await ReportHeldAsync(model, choice);
+            if (found) await ChangeAsync(model, existing);
         }
 
         // what a question to the database answers; a refusal of the database is a problem of this model only

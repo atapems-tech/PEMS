@@ -3,9 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>A model, one of the four definition kinds. A field's <c>shortTitle</c> (fa and en, the header of its list column; the title otherwise),
-/// <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was converted from, <see cref="ModelLegacy"/>). a
-/// field's <c>unique</c> and <c>numbering</c>, and the model's <c>unique</c> rules over several fields, checked and read as a record type's.</summary>
+/// <summary>A model, the first of the four definition kinds: its fields, its rules and what it says of its rows, checked before it is published.</summary>
 public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefinitionKind
 {
     private static readonly Lazy<EntityCatalog> PlatformCatalog = new(EntityCatalog.Default);
@@ -117,7 +115,6 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         ModelLinks.ValidatePalette(root[ModelLinks.PaletteProperty], "/" + ModelLinks.PaletteProperty, errors);
         ModelSystemTables.Validate(root, errors);
         ValidateUnique(root["unique"], parsed, errors);
-        ModelLegacy.Validate(root["legacy"], BySlug(fields.OfType<JsonObject>(), f => Str(f["type"])), errors);
     }
 
     private static Dictionary<string, T> BySlug<T>(IEnumerable<JsonObject> fields, Func<JsonObject, T> value)
@@ -135,8 +132,6 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
                 if (options[name] is { } read && !(Str(read) is { } text && RecordLookups.Names(text).All(known.Contains)))
                     errors.UnknownField("/options/" + name, $"{name} is a field of the model, or a template of them.");
         }
-        if (root["workflow"] is { } workflow && !IsSlug(workflow))
-            errors.Add(new("/workflow", "slug", "Def_Err_Type", "workflow is the slug of the model's workflow."));
         if (root["indexes"] is not { } node) return;
         if (node is not JsonArray indexes) { errors.WrongType("/indexes", "indexes is a list."); return; }
         foreach (var (index, at) in errors.EachObject(indexes, "/indexes", "An index is an object."))

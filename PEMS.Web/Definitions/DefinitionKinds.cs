@@ -18,8 +18,6 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, LayoutDefinitionKind>();
         services.AddSingleton<IDefinitionKind, DataSourceDefinitionKind>();
         services.AddSingleton<IDefinitionKind, ActionDefinitionKind>();
-        // the route table (a URL pattern to a generic host), asked only when no controller answered
-        services.AddSingleton<IDefinitionKind, RouteDefinitionKind>();
         // components as definitions (a parameterized fragment of registered components; a page template or an inline component)
         services.AddSingleton<IDefinitionKind, ComponentDefinitionKind>();
         // the menu as a definition (shipped by the migrator feed, synced into the sidebar table with its ownership rule)
@@ -35,7 +33,6 @@ public static class DefinitionKindExtensions
         // the model (its table [module].[model] made by ModelSchemaApplier) and the screen, two of the four kinds; module and workflow are above
         services.AddSingleton<IDefinitionKind, ModelDefinitionKind>();
         services.AddSingleton<IDefinitionKind, ScreenDefinitionKind>();
-        services.AddScoped<RouteTable>();
         // the standard actions of a model come from the model and its form
         services.AddScoped<ActionConventions>();
         // posted values of a stored form are cleaned before use: rich-text HTML sanitized, undeclared names dropped
@@ -178,7 +175,6 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
 
     private static void ValidateHead(JsonObject root, List<DefinitionFieldError> errors)
     {
-        errors.Expect(root["route"], IsWord, "/route", "The route must be text.");
         errors.Expect(root["permission"], IsWord, "/permission", "The permission must be text.");
         errors.Expect(root[RowGrantOpenGate.Property], grant => !string.IsNullOrWhiteSpace(Str(grant)), "/" + RowGrantOpenGate.Property,
             "grant is the name of a row grant source: the page opens only for a user it grants a value.");

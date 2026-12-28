@@ -534,13 +534,6 @@
         "en": "Separation of duties details",
         "fa": "جزئیات تفکیک وظایف"
       }
-    },
-    "redirect /sod-policies": {
-      "declared": "/p/sod-policies",
-      "definition": "sod-policies",
-      "goesTo": "/p/sod-policies",
-      "kind": "redirect",
-      "sample": "/sod-policies"
     }
   },
   "appliers": {},

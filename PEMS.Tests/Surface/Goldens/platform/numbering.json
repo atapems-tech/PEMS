@@ -1873,34 +1873,6 @@
         "en": "VDR document numbers",
         "fa": "شماره‌ی مدارک VDR"
       }
-    },
-    "redirect /Admin/Numbering/{*rest}": {
-      "declared": "/p/numbering",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/numbering",
-      "kind": "redirect",
-      "sample": "/Admin/Numbering"
-    },
-    "redirect /numbering": {
-      "declared": "/p/numbering",
-      "definition": "numbering",
-      "goesTo": "/p/numbering",
-      "kind": "redirect",
-      "sample": "/numbering"
-    },
-    "redirect /numbering-preview": {
-      "declared": "/p/numbering-preview",
-      "definition": "numbering-preview",
-      "goesTo": "/p/numbering-preview",
-      "kind": "redirect",
-      "sample": "/numbering-preview"
-    },
-    "redirect /numbering-vdr": {
-      "declared": "/p/numbering-vdr",
-      "definition": "numbering-vdr",
-      "goesTo": "/p/numbering-vdr",
-      "kind": "redirect",
-      "sample": "/numbering-vdr"
     }
   },
   "appliers": {},

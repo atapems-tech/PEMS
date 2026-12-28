@@ -1,24 +1,20 @@
 {
   "about": "SCRUM-1358: the one catalog of the four definition kinds (docs/guidelines/14-four-kinds-structure.md). The section names and their order are the engines' own (DefinitionSections.Sections reads them from here); the definition editor shows every section and declared input from here, with its description in fa and en, and adds what the published definitions use. A new section or a new input of a section is written here once. SCRUM-1455: readOnly lists the basics the engines rely on, which no draft changes (ReadOnlyParts): in every published definition, or with platform in a model with access.fixed or of the admin module only. SCRUM-1362: inputs is the one place an engine input is declared: each entry is the inputs of one engine part by its key, the engines check a name against it (CatalogInputs.Of) and the editor shows the same lines; documents is the schema of the old kinds (an action, a data source, a page), and a property with select { by, in } takes the entry of its own handler or provider.",
   "discriminators": [ "handler", "provider", "component", "kind", "type" ],
-  "heads": { "record-type": "model", "model": "model", "workflow": "flow", "screen": "screen", "module": "module" },
+  "heads": { "model": "model", "workflow": "flow", "screen": "screen", "module": "module" },
   "readOnly": [
     { "kind": "model", "at": "/model/module", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "model", "at": "/model/slug", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
-    { "kind": "model", "at": "/model/origin", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "model", "at": "/storage/adopt/entity", "reason": { "en": "the records are kept there; with another table or system column they would be lost from view.", "fa": "رکوردها آنجا نگه داشته می‌شوند؛ با جدول یا ستونِ سیستمیِ دیگر، دیده نمی‌شدند." } },
     { "kind": "model", "at": "/storage/adopt/table", "reason": { "en": "the records are kept there; with another table or system column they would be lost from view.", "fa": "رکوردها آنجا نگه داشته می‌شوند؛ با جدول یا ستونِ سیستمیِ دیگر، دیده نمی‌شدند." } },
     { "kind": "model", "at": "/storage/adopt/base", "reason": { "en": "the records are kept there; with another table or system column they would be lost from view.", "fa": "رکوردها آنجا نگه داشته می‌شوند؛ با جدول یا ستونِ سیستمیِ دیگر، دیده نمی‌شدند." } },
     { "kind": "model", "at": "/storage/adopt/system", "reason": { "en": "the records are kept there; with another table or system column they would be lost from view.", "fa": "رکوردها آنجا نگه داشته می‌شوند؛ با جدول یا ستونِ سیستمیِ دیگر، دیده نمی‌شدند." } },
     { "kind": "flow", "at": "/flow/module", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "flow", "at": "/flow/slug", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
-    { "kind": "flow", "at": "/flow/origin", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "flow", "at": "/flow/model", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "flow", "at": "/flow/of", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "screen", "at": "/screen/module", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "screen", "at": "/screen/slug", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
-    { "kind": "screen", "at": "/screen/origin", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
-    { "kind": "screen", "at": "/screen/replaces", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "module", "at": "/module/slug", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "module", "at": "/permissions/*/payload/entities", "reason": { "en": "the program reads from the product who may use the tables behind the models, so a change here would have no effect.", "fa": "برنامه از خودِ محصول می‌خواند چه کسی جدول‌های پشت مدل‌ها را به کار می‌برد، پس تغییر اینجا اثری نداشت." } },
     { "kind": "model", "at": "/access", "platform": true, "reason": { "en": "who reads and writes a table of the platform itself (users, roles, rights, definitions, logs, storage) comes with the product.", "fa": "اینکه چه کسی جدولِ خودِ سکو (کاربران، نقش‌ها، مجوزها، تعریف‌ها، سابقه‌ها، انبار فایل) را می‌خواند و می‌نویسد همراه محصول می‌آید." } },
@@ -128,16 +124,13 @@
       "properties": {
         "model": {
           "type": "object",
-          "description": { "en": "The head of the model: its module, slug, title field, flow and flags.", "fa": "سرِ مدل: ماژول، نامک، فیلد عنوان، گردش‌کار و نشانه‌های آن." },
+          "description": { "en": "The head of the model: its module, slug, title field and flags.", "fa": "سرِ مدل: ماژول، نامک، فیلد عنوان، گردش‌کار و نشانه‌های آن." },
           "properties": {
             "module": { "type": "string", "description": { "en": "The slug of the module that owns the model.", "fa": "نامک ماژولی که مالک مدل است." } },
             "slug": { "type": "string", "description": { "en": "The model's slug inside its module.", "fa": "نامک مدل در ماژول خودش." } },
             "titleField": { "type": "string", "description": { "en": "The field whose value names a record.", "fa": "فیلدی که مقدارش نام رکورد است." } },
             "options": { "$ref": "#/inputs/model.options", "description": { "en": "What the choices of the model say: value, label and order.", "fa": "آنچه گزینه‌های مدل می‌گویند: مقدار، برچسب و ترتیب." } },
-            "workflow": { "type": "string", "description": { "en": "The slug of the flow of this model.", "fa": "نامک گردش‌کار این مدل." } },
-            "system": { "type": "boolean", "description": { "en": "A platform model: not offered as a business record.", "fa": "مدل سکویی: به‌عنوان رکورد کسب‌وکاری عرضه نمی‌شود." } },
-            "legacy": { "description": { "en": "The old record type or entity key the model came from; true when only the name changed (shop-order for shop.order).", "fa": "کلید نوع رکورد یا موجودیت قدیمی که مدل از آن آمده است؛ true وقتی فقط نام عوض شده است (shop-order برای shop.order)." } },
-            "origin": { "type": "object", "description": { "en": "Written by the converter: the old kind, key and property names of the head.", "fa": "نوشته مبدل: نوع، کلید و نام ویژگی‌های قدیمیِ سر." } }
+            "system": { "type": "boolean", "description": { "en": "A platform model: not offered as a business record.", "fa": "مدل سکویی: به‌عنوان رکورد کسب‌وکاری عرضه نمی‌شود." } }
           }
         },
         "shared": {
@@ -236,7 +229,7 @@
       "type": "object",
       "properties": {
         "flow": { "type": "object", "description": { "en": "The head of the flow: its model, or the model it stands beside, and its slug.", "fa": "سرِ گردش‌کار: مدل آن، یا مدلی که کنار آن است، و نامک آن." },
-          "properties": { "model": { "type": "string" }, "of": { "type": "string" }, "slug": { "type": "string" }, "origin": { "type": "object" } } },
+          "properties": { "model": { "type": "string" }, "of": { "type": "string" }, "slug": { "type": "string" } } },
         "shared": {
           "type": "object",
           "description": { "en": "Pieces that stand in several places of this definition, each written once with a name; { \"use\": \"name\" } stands for one, with what differs beside it.", "fa": "تکه‌هایی که در چند جای این تعریف می‌آیند؛ هرکدام یک بار و با یک نام نوشته می‌شود و { \"use\": \"name\" } به جای آن می‌ایستد، با آنچه فرق دارد کنارش." }
@@ -257,9 +250,7 @@
         "screen": { "type": "object", "description": { "en": "The head of the screen: its module, slug and the screens it replaces.", "fa": "سرِ صفحه: ماژول، نامک و صفحه‌هایی که جایگزینشان شده است." },
           "properties": {
             "module": { "type": "string" }, "slug": { "type": "string" },
-            "replaces": { "type": "array", "description": { "en": "The old screens this screen took over (a slug of the module, or module.slug); archived at start.", "fa": "صفحه‌های قدیمی که این صفحه جایشان را گرفته (نامک در همین ماژول یا module.slug)؛ هنگام شروع بایگانی می‌شوند." } },
-            "purpose": { "type": "string" }, "page": { "type": "string" }, "form": { "type": "string" }, "openIn": { "type": "string" },
-            "origin": { "type": "object" }
+            "purpose": { "type": "string" }, "page": { "type": "string" }, "form": { "type": "string" }, "openIn": { "type": "string" }
           } },
         "shared": {
           "type": "object",
@@ -277,12 +268,12 @@
       "type": "object",
       "properties": {
         "module": { "type": "object", "description": { "en": "The head of the module: slug, enabled, order and licence.", "fa": "سرِ ماژول: نامک، فعال‌بودن، ترتیب و مجوز." },
-          "properties": { "slug": { "type": "string" }, "enabled": { "type": "boolean" }, "enabledFrom": { "type": "string" }, "order": { "type": "integer" }, "license": { "type": "string" }, "origin": { "type": "object" } } },
+          "properties": { "slug": { "type": "string" }, "enabled": { "type": "boolean" }, "enabledFrom": { "type": "string" }, "order": { "type": "integer" }, "license": { "type": "string" } } },
         "shared": {
           "type": "object",
           "description": { "en": "Pieces that stand in several places of this definition, each written once with a name; { \"use\": \"name\" } stands for one, with what differs beside it.", "fa": "تکه‌هایی که در چند جای این تعریف می‌آیند؛ هرکدام یک بار و با یک نام نوشته می‌شود و { \"use\": \"name\" } به جای آن می‌ایستد، با آنچه فرق دارد کنارش." }
         },
-        "contents": { "type": "object", "description": { "en": "The container keys of the module's models, flows and screens.", "fa": "کلید ظرف‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول." },
+        "contents": { "type": "object", "description": { "en": "The models, flows and screens of the module whose key starts with the name of another module.", "fa": "مدل‌ها، گردش‌کارها و صفحه‌هایی از ماژول که کلیدشان با نام ماژول دیگری آغاز می‌شود." },
           "properties": { "models": { "type": "array" }, "flows": { "type": "array" }, "screens": { "type": "array" } } },
         "access": {
           "type": "object",
@@ -301,7 +292,6 @@
           } },
         "permissions": { "$ref": "#/definitions/members", "description": { "en": "The permission sets of the module (permissions, roles, grants: the permissions matrix), by key.", "fa": "مجموعه‌های مجوز ماژول (مجوزها، نقش‌ها، اعطاها: ماتریس دسترسی)، به تفکیک کلید." } },
         "settings": { "$ref": "#/inputs/module.settings", "description": { "en": "The settings groups of the module, read by the shell and the engines.", "fa": "گروه‌های تنظیمات ماژول که پوسته و موتورها می‌خوانند." } },
-        "routes": { "$ref": "#/definitions/members", "description": { "en": "Route tables and legacy redirects, by key.", "fa": "جدول‌های مسیر و تغییر مسیرهای قدیمی، به تفکیک کلید." } },
         "seed": { "$ref": "#/definitions/members", "description": { "en": "Shipped reference data that belongs to no single model, by key.", "fa": "داده مرجع عرضه‌شده‌ای که به یک مدل تنها تعلق ندارد، به تفکیک کلید." } },
         "pages": { "$ref": "#/definitions/pageMembers", "description": { "en": "Pages shared across the module, by key.", "fa": "صفحه‌های مشترک ماژول، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/formMembers", "description": { "en": "Forms shared across the module, by key.", "fa": "فرم‌های مشترک ماژول، به تفکیک کلید." } },
@@ -394,7 +384,6 @@
       "retire": { "$ref": "#/inputs/reference-data.retire", "description": { "en": "The field and value that switch off a row that is gone.", "fa": "فیلد و مقداری که ردیف حذف‌شده را خاموش می‌کند." } },
       "defaults": { "type": "object", "description": { "en": "Values every row of the list gets.", "fa": "مقدارهایی که هر ردیف فهرست می‌گیرد." } },
       "ensure": { "type": "array", "items": { "$ref": "#/inputs/reference-data.ensure" }, "description": { "en": "Rows of other models that have to be there first.", "fa": "ردیف‌هایی از مدل‌های دیگر که باید از پیش باشند." } },
-      "legacy": { "$ref": "#/inputs/reference-data.legacy", "description": { "en": "The names an older version remembered the rows under.", "fa": "نام‌هایی که نسخه‌ی پیشین ردیف‌ها را با آن‌ها به یاد داشت." } },
       "addMissing": { "type": "array", "description": { "en": "The fields that tell a row is there already; only the others are added.", "fa": "فیلدهایی که نشان می‌دهند ردیف از پیش هست؛ فقط بقیه افزوده می‌شوند." } },
       "onlyEmpty": { "type": "boolean", "description": { "en": "true: written only into an empty table.", "fa": "true: فقط در جدول خالی نوشته می‌شود." } },
       "file": { "$ref": "#/inputs/reference-data.file", "description": { "en": "A shipped data file in place of rows.", "fa": "فایل داده‌ی همراه محصول به‌جای rows." } },
@@ -408,11 +397,6 @@
       "recordType": { "type": "string", "required": true, "description": { "en": "The model of the row.", "fa": "مدل ردیف." } },
       "key": { "type": "string", "required": true, "description": { "en": "The stable key of the row.", "fa": "کلید پایدار ردیف." } },
       "values": { "type": "object", "required": true, "description": { "en": "Field to value.", "fa": "فیلد به مقدار." } }
-    } },
-    "reference-data.legacy": { "type": "object", "description": { "en": "The names an older version remembered the rows under.", "fa": "نام‌هایی که نسخه‌ی پیشین ردیف‌ها را با آن‌ها به یاد داشت." }, "properties": {
-      "list": { "type": "string", "required": true, "description": { "en": "The old key of the list.", "fa": "کلید پیشین فهرست." } },
-      "names": { "type": "object", "required": true, "description": { "en": "Field to the value name it was remembered under.", "fa": "فیلد به نام مقداری که با آن ثبت شده بود." } },
-      "keys": { "type": "array", "description": { "en": "The lookups remembered by the key of their row.", "fa": "ارجاع‌هایی که با کلید ردیفشان ثبت شده بودند." } }
     } },
     "reference-data.file": { "type": "object", "description": { "en": "A shipped data file in place of rows.", "fa": "فایل داده‌ی همراه محصول به‌جای ردیف‌ها." }, "properties": {
       "name": { "type": "string", "required": true, "description": { "en": "The name of the file.", "fa": "نام فایل." } },
@@ -710,7 +694,6 @@
     "page": { "type": "object", "description": { "en": "The inputs of page.", "fa": "ورودی‌های page." }, "properties": {
       "layout": { "type": "string", "description": { "en": "The key of the layout the page or document uses.", "fa": "کلید چیدمانی که صفحه یا سند به‌کار می‌برد." } },
       "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." } },
-      "route": { "type": "string", "description": { "en": "The address of the page.", "fa": "نشانی صفحه." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
       "template": { "type": "string", "description": { "en": "The template this part is made from.", "fa": "الگویی که این بخش از آن ساخته می‌شود." } },
       "args": { "type": "object", "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." } },
@@ -1059,7 +1042,6 @@
       "reminders": { "type": "array", "items": { "$ref": "#/inputs/reminder" }, "description": { "en": "Reminders sent for a record by a date field.", "fa": "یادآورهایی که بر پایه یک فیلد تاریخ برای رکورد فرستاده می‌شوند." } },
       "index": { "type": "object", "description": { "en": "The entry a written record leaves in the knowledge base.", "fa": "مدخلی که رکورد نوشته‌شده در پایگاه دانش می‌گذارد." } },
       "rowAccess": { "type": ["object", "array"], "description": { "en": "Which rows a reader sees.", "fa": "خواننده کدام ردیف‌ها را می‌بیند." } },
-      "legacy": { "type": "object", "description": { "en": "What the old definition or old data was: keys and maps kept for carry-over.", "fa": "تعریف یا داده قدیمی: کلیدها و نگاشت‌هایی که برای انتقال نگه داشته شده‌اند." } },
       "unique": { "type": "array", "description": { "en": "Fields, or a rule, whose values may not repeat.", "fa": "فیلدها یا قاعده‌ای که مقدارشان نباید تکرار شود." } },
       "adopt": { "$ref": "#/inputs/model.adopt", "description": { "en": "An existing table the model reads and writes.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد." } },
       "changed": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.changed" }, "description": { "en": "The fields whose type changed after they were published, and what becomes of their values.", "fa": "فیلدهایی که نوعشان پس از انتشار عوض شده و سرنوشت مقدارهایشان." } },
@@ -1097,7 +1079,6 @@
       "required": { "type": "boolean", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
       "default": { "type": ["string", "number", "boolean", "object"], "description": { "en": "The value used when none is given.", "fa": "مقداری که هنگام نبودن مقدار به‌کار می‌رود." } },
       "choices": { "type": ["array", "string"], "items": { "$ref": "#/inputs/model.field.choice" }, "description": { "en": "The choices, or the field of a model of the module that has them (module.model.field). Forms and filters offer them (m.x.f.options): a choice field takes no other value, a text or number field does.", "fa": "گزینه‌ها، یا فیلدی از مدلی در همین ماژول که آن‌ها را دارد (module.model.field). گزینه‌هایی که فرم‌ها و فیلترها نشان می‌دهند (m.x.f.options): فیلد انتخابی مقدار دیگری نمی‌پذیرد، فیلد متنی یا عددی می‌پذیرد." } },
-      "formerOptions": { "type": "string", "description": { "en": "The key of the choice list the choices of this field replaced: a customised form or page that still names it gets these choices.", "fa": "کلید فهرستی که گزینه‌های این فیلد جای آن را گرفته‌اند: فرم یا صفحه‌ی سفارشی‌شده‌ای که هنوز آن را نام می‌برد همین گزینه‌ها را می‌گیرد." } },
       "list": { "type": "string", "description": { "en": "The value list a choice field takes its choices from: the key of a list whose rows an administrator edits. Not beside choices.", "fa": "فهرست مقداری که فیلد انتخابی گزینه‌هایش را از آن می‌گیرد: کلید فهرستی که مدیر سیستم ردیف‌هایش را ویرایش می‌کند. همراه choices نمی‌آید." } },
       "target": { "of": "models", "type": "string", "description": { "en": "A lookup's target: a model (module.slug) or a platform entity.", "fa": "مقصد جست‌وجو: یک مدل (module.slug) یا موجودیت سکو." } },
       "retired": { "type": "boolean", "description": { "en": "No longer offered; old rows keep it.", "fa": "دیگر عرضه نمی‌شود؛ ردیف‌های قدیمی آن را نگه می‌دارند." } },
@@ -1231,22 +1212,6 @@
       "kind": { "type": "string", "description": { "en": "Which kind of part this is; it decides the other inputs.", "fa": "اینکه این بخش از چه گونه‌ای است؛ ورودی‌های دیگر را تعیین می‌کند." } },
       "field": { "type": "string", "of": "fields", "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
       "value": { "type": ["string", "number", "boolean", "null"], "description": { "en": "The value: a literal, a text or an expression.", "fa": "مقدار: یک مقدار ثابت، متن یا عبارت." } }
-    } },
-    "model.legacy": { "type": "object", "description": { "en": "The inputs of model.legacy.", "fa": "ورودی‌های model.legacy." }, "properties": {
-      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "columns": { "type": "object", "description": { "en": "The old names: old field name to field. Only those that are not the camel case of the field (issueDate of issue-date, supplierId of the lookup supplier).", "fa": "نام‌های قدیمی: نام فیلد قدیمی به فیلد. فقط آن‌ها که شکل camel نام فیلد نیستند (issueDate برای issue-date، supplierId برای ارجاع supplier)." } },
-      "choices": { "type": "array", "description": { "en": "The choices offered: of a choice field, or of a vote.", "fa": "گزینه‌های ارائه‌شده: گزینه‌های فیلد انتخابی یا رأی‌گیری." } },
-      "views": { "type": "array", "items": { "$ref": "#/inputs/model.legacy.view" }, "description": { "en": "The old named views and their columns; one whose columns kept their names is its key alone.", "fa": "نماهای نام‌دار قدیمی و ستون‌هایشان؛ نمایی که نام ستون‌هایش عوض نشده فقط کلیدش می‌آید." } }
-    } },
-    "model.legacy.view": { "type": "object", "description": { "en": "The inputs of model.legacy.view.", "fa": "ورودی‌های model.legacy.view." }, "properties": {
-      "key": { "type": "string", "description": { "en": "The key: the column, field or name that identifies the row or entry.", "fa": "کلید: ستون، فیلد یا نامی که ردیف یا مدخل را مشخص می‌کند." } },
-      "columns": { "type": "object", "description": { "en": "The columns: of the file, the export or the adopted table.", "fa": "ستون‌ها: ستون‌های فایل، خروجی یا جدول پذیرفته‌شده." } }
-    } },
-    "model.legacy.choice": { "type": "object", "description": { "en": "The inputs of model.legacy.choice.", "fa": "ورودی‌های model.legacy.choice." }, "properties": {
-      "column": { "type": "string", "description": { "en": "The column that holds the value.", "fa": "ستونی که مقدار را نگه می‌دارد." } },
-      "field": { "type": "string", "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
-      "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "value": { "type": "string", "description": { "en": "The value: a literal, a text or an expression.", "fa": "مقدار: یک مقدار ثابت، متن یا عبارت." } }
     } },
     "module": { "type": "object", "description": { "en": "The inputs of module.", "fa": "ورودی‌های module." }, "properties": {
       "enabled": { "type": "boolean", "description": { "en": "Whether the module is on.", "fa": "اینکه ماژول روشن است." } },
@@ -1989,17 +1954,6 @@
         "not": {"type": "array", "description": {"en": "The values the parameter may not have; it also holds when the request gives none.", "fa": "مقدارهایی که پارامتر نباید داشته باشد؛ وقتی درخواست مقداری ندهد نیز برقرار است."}},
         "given": {"type": "boolean", "description": {"en": "true: the request gives any value; false: it gives none.", "fa": "true: درخواست هر مقداری بدهد؛ false: درخواست مقداری ندهد."}}
       } },
-    "route": { "type": "object", "description": { "en": "The inputs of route.", "fa": "ورودی‌های route." }, "properties": {
-      "pattern": { "type": "string", "description": { "en": "The pattern: of an address, or of a number.", "fa": "الگو: الگوی نشانی یا شماره." } },
-      "target": { "type": "string", "description": { "en": "The target: the model or entity a lookup points to, or the address a route leads to.", "fa": "مقصد: مدل یا موجودیتی که جست‌وجو به آن اشاره می‌کند، یا نشانی‌ای که مسیر به آن می‌رسد." } },
-      "permanent": { "type": "boolean", "description": { "en": "A permanent redirect.", "fa": "تغییر مسیر دائمی." } },
-      "fromQuery": { "type": "array", "description": { "en": "Query parameters carried into the target.", "fa": "پارامترهای پرس‌وجو که به مقصد برده می‌شوند." } },
-      "oldAddress": { "type": "boolean", "description": { "en": "The pattern is an old address kept as a redirect.", "fa": "الگو یک نشانی قدیمی است که به‌صورت تغییر مسیر نگه داشته شده است." } },
-      "filters": { "type": "boolean", "description": { "en": "The query of the request is handed on as filters of the list: name becomes f.name.", "fa": "پارامترهای درخواست به‌صورت پالایه فهرست برده می‌شوند: name به f.name تبدیل می‌شود." } }
-    } },
-    "routes": { "type": "object", "description": { "en": "The inputs of routes.", "fa": "ورودی‌های routes." }, "properties": {
-      "routes": { "type": "array", "items": { "$ref": "#/inputs/route" }, "description": { "en": "The routes of the table.", "fa": "مسیرهای این جدول." } }
-    } },
     "flow": { "type": "object", "description": { "en": "The inputs of flow.", "fa": "ورودی‌های flow." }, "properties": {
       "slug": { "type": "string", "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
       "model": { "type": "string", "of": "models", "description": { "en": "The model (module.slug) this part reads or writes.", "fa": "مدلی (module.slug) که این بخش می‌خواند یا می‌نویسد." } },
@@ -2914,7 +2868,6 @@
     } },
     "source:flow-options": { "type": "object", "description": { "en": "The parameters of the data provider flow-options.", "fa": "پارامترهای فراهم‌کننده داده flow-options." }, "properties": {} },
     "source:grid-views": { "type": "object", "description": { "en": "The parameters of the data provider grid-views.", "fa": "پارامترهای فراهم‌کننده داده grid-views." }, "properties": {} },
-    "source:menu-tree": { "type": "object", "description": { "en": "The parameters of the data provider menu-tree.", "fa": "پارامترهای فراهم‌کننده داده menu-tree." }, "properties": {} },
     "source:migrator-history": { "type": "object", "description": { "en": "The parameters of the data provider migrator-history.", "fa": "پارامترهای فراهم‌کننده داده migrator-history." }, "properties": {} },
     "source:operation": { "type": "object", "description": { "en": "The parameters of the data provider operation.", "fa": "پارامترهای فراهم‌کننده داده operation." }, "properties": {
       "model": { "type": "string", "description": { "en": "The model (module.slug) this part reads or writes.", "fa": "مدلی (module.slug) که این بخش می‌خواند یا می‌نویسد." } },

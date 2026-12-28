@@ -1342,13 +1342,6 @@
         "en": "Dashboard",
         "fa": "داشبورد"
       }
-    },
-    "redirect /home": {
-      "declared": "/p/home",
-      "definition": "home",
-      "goesTo": "/p/home",
-      "kind": "redirect",
-      "sample": "/home"
     }
   },
   "appliers": {},
