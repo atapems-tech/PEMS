@@ -303,6 +303,14 @@
     "basics.persons": { "en": "Responsible persons", "fa": "اشخاص مسئول" },
     "basics.index": { "en": "Knowledge index", "fa": "نمایه دانش" },
     "basics.reminders": { "en": "Reminders", "fa": "یادآوری‌ها" },
+    "designer.valuesNotCounted": {
+      "en": "The stored values could not be read, so the new type was not checked. The administrator finds the reason in the log.",
+      "fa": "مقدارهای ذخیره‌شده خوانده نشد و نوع تازه بررسی نشد. مدیر سامانه علت را در گزارش سامانه می‌بیند."
+    },
+    "designer.draftNotShown": {
+      "en": "The draft is not complete yet, so it cannot be shown. Check it to see which part is missing or wrong.",
+      "fa": "پیش‌نویس هنوز کامل نیست و نمایش داده نمی‌شود. آن را بررسی کنید تا بخش ناقص یا نادرست را ببینید."
+    },
     "designer.confirmType": {
       "en": "The field '{0}' is published as {1} and may have values. Confirm what becomes of them: convert (what fits the new type is taken over) or empty (the field starts empty); the old values are kept.",
       "fa": "فیلد «{0}» با نوع {1} منتشر شده و شاید مقدار دارد. تأیید کنید با آن‌ها چه شود: convert (آنچه در نوع تازه جا شود منتقل می‌شود) یا empty (فیلد خالی شروع می‌کند)؛ مقدارهای پیشین نگه داشته می‌شوند."

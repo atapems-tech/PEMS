@@ -41,7 +41,11 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
         var whole = ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(served.Row, null)))?.RowPayload) ?? now;
         var answer = new FieldTypeChange(from, type, 0, 0, 0, [], !await SeesEveryValueAsync(key, field), await PlacesAsync(key, whole, field), null);
         try { return [await CountedAsync(ModelTable.Parse(module, model, next), field, answer)]; }
-        catch (DbException ex) { return [answer with { Problem = ex.Message }]; }
+        catch (DbException fault)
+        {
+            SideWork.Failed(services.GetService<ILoggerFactory>(), fault, "The count of a type change");
+            return [answer with { Problem = EngineText("designer.valuesNotCounted").Resolve(CultureInfo.CurrentUICulture) }];
+        }
     }
 
     private async Task<bool> SeesEveryValueAsync(string key, string field)
