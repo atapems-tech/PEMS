@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("file-preview", Category = "content", Icon = "bi-file-earmark-richtext")]
 @inject IPemsLocale Locale
-@* SCRUM-530: a file shown inline in the page. The source is a same-site preview URL (Files/Preview/{id}, SCRUM-202), which
+@* A file shown inline in the page. The source is a same-site preview URL (Files/Preview/{id}), which
    serves PDF, images and text inline under its own Content-Security-Policy and downloads every other type. No source: the
    empty text. Styles: pems-ui.css (pems-file-preview*). *@
 @if (string.IsNullOrWhiteSpace(Src))
@@ -25,7 +25,7 @@ else
     /// <summary>Shown when there is no source.</summary>
     [Parameter] public TranslatableText? EmptyText { get; set; }
     [Parameter] public string? Id { get; set; }
-    /// <summary>SCRUM-775: GET url of the pins of the file (a data source, <c>{ items: [{ id, page, x, y, note }] }</c>). With this or <see
+    /// <summary>GET url of the pins of the file (a data source, <c>{ items: [{ id, page, x, y, note }] }</c>). With this or <see
     /// cref="SaveUrl"/> the preview gets a page bar and a pin layer; without both its output is unchanged.</summary>
     [Parameter] public string? AnnotationsUrl { get; set; }
     /// <summary>POST url that saves a pin <c>{ id, fileId, page, x, y, note }</c>: a stored action (<c>/a/{action}</c>) that applies the record

@@ -169,7 +169,6 @@
               "id": "filters",
               "filters": [{ "name": "roleName", "kind": "select", "valueField": "name", "source": "/d/navigation-visibility-roles", "labelField": "displayName" }],
               "inputId": "effective-role-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/authorization-effective-role"
             },
             { "id": "list", "list": "def:entity-list" }
@@ -203,7 +202,6 @@
               "id": "filters",
               "filters": [{ "name": "roleName", "kind": "select", "valueField": "name", "source": "/d/navigation-visibility-roles", "labelField": "displayName" }],
               "inputId": "navvis-role-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/navigation-visibility-role"
             },
             { "id": "list", "list": "def:entity-list" }

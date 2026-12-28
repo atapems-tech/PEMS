@@ -8,7 +8,7 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.UI.Manifest;
 
-/// <summary>One field error in the shape of the API error contract (ADR-0009): JSON Pointer, constraint code, message key, parameters.</summary>
+/// <summary>One field error in the shape of the API error contract: JSON Pointer, constraint code, message key, parameters.</summary>
 public sealed record OptionsError(string Pointer, string Code, string MessageKey, string Message);
 
 public sealed record OptionsValidationResult(bool IsValid, IReadOnlyList<OptionsError> Errors)
@@ -36,7 +36,7 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         return (manifest, new JsonValidator(manifest.Options.ToJsonString()), type);
     });
 
-    /// <summary>The schema of a component without the required properties a binding of the page supplies at render time (SCRUM-835/836: the steps of a
+    /// <summary>The schema of a component without the required properties a binding of the page supplies at render time (the steps of a
     /// stepper, the rows and columns of a matrix).</summary>
     private JsonValidator Relaxed(ComponentManifest manifest, IReadOnlyCollection<string> supplied)
     {
@@ -56,22 +56,22 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
             return new OptionsValidationResult(false, [new OptionsError("", "type", "validation.type", "The options must be a JSON object.")]);
 
         var (manifest, validator, _) = Entry(key);
-        // SCRUM-934, Typed Baseline: every component takes a variant and a size (SCRUM-1024: variant, before named type); one whose options do not declare
+        // Typed Baseline: every component takes a variant and a size (before: type); one whose options do not declare
         // them gets them checked here and stamped by the page engine
         var errors = new List<OptionsError>();
         if (instance is JsonObject withLook)
         {
             foreach (var pointer in FormerInputs.TakeOut(key, withLook))
                 errors.Add(Make(pointer, "unknown-property", "The component no longer has this input; take it out."));
-            // SCRUM-1024: a definition written before the rename keeps its look
+            // A definition written before the rename keeps its look
             ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));
-            // SCRUM-936: one name check for every component, also those that declare the option as their own look (data grid, stepper); null means none.
+            // One name check for every component, also those that declare the option as their own look (data grid, stepper); null means none.
             // A declared option with its own fixed values (a size enum) is left to the component's schema.
             foreach (var option in ComponentLook.Options)
                 if (withLook[option] is not null && (!Declares(manifest, option) || IsFreeText(manifest, option))
                     && !ComponentLook.IsValid(ComponentLook.Of(withLook, option)))
                     errors.Add(new OptionsError("/" + option, "pattern", "validation.pattern", ComponentLook.NameRule));
-            // SCRUM-1217: an engine-provided css setting is class names only
+            // An engine-provided css setting is class names only
             if (withLook[ComponentLook.Css] is not null && !Declares(manifest, ComponentLook.Css)
                 && !ComponentLook.IsValidCss(ComponentLook.Of(withLook, ComponentLook.Css)))
                 errors.Add(new OptionsError("/" + ComponentLook.Css, "pattern", "validation.pattern", "css is class names separated by spaces."));
@@ -106,8 +106,8 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         var (manifest, _, type) = Entry(key);
         if (JsonNode.Parse(optionsJson) is JsonObject withLook)
         {
-            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
-            optionsJson = WithoutLook(manifest, withLook);   // SCRUM-934: an undeclared variant or size is stamped by the page engine, not a parameter
+            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));   // A legacy type is the variant
+            optionsJson = WithoutLook(manifest, withLook);   // An undeclared variant or size is stamped by the page engine, not a parameter
         }
         var result = new Dictionary<string, object?>();
         var parameters = ComponentManifestGenerator.ParametersOf(type);
@@ -127,7 +127,7 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     /// <summary>
     /// Whether the component's own options declare the option (<c>variant</c> or <c>size</c>: it then maps it itself, its variant table; <c>type</c>: its
     /// own meaning, such as a button's HTML type).
-    /// SCRUM-1213: the <c>variant</c> the generator adds to every other manifest is marked engine-provided and does not count, so the page engine keeps
+    /// The <c>variant</c> the generator adds to every other manifest is marked engine-provided and does not count, so the page engine keeps
     /// stamping it.
     /// </summary>
     public static bool Declares(ComponentManifest manifest, string option) =>

@@ -1,4 +1,4 @@
-// PEMS.UI form engine in the browser (SCRUM-578, #578): <form data-pems-rules='{...}'> is written by the form component for a stored form definition.
+// PEMS.UI form engine in the browser : <form data-pems-rules='{...}'> is written by the form component for a stored form definition.
 // This file repeats, while the user types, the same conditions the server evaluates (visible, requiredWhen, readOnlyWhen; ADR-0015, pems-expr.js), so
 // a field appears, becomes required or read only as soon as its condition changes. The server stays the authority: it evaluates the same conditions
 // on the post, drops the values of hidden fields and refuses a missing required value, whatever this script did. Without the script the form still

@@ -136,21 +136,24 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
             : new JsonObject { ["name"] = tokens.FormFieldName ?? "__RequestVerificationToken", ["token"] = tokens.RequestToken };
     }
 
-    public Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct = default)
-        => RenderAsync(page, request, culture, null, ct);
+    /// <param name="drawn">Regions of the layout that are drawn already, as their markup.</param>
+    public Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct = default,
+        IReadOnlyDictionary<string, string>? drawn = null)
+        => RenderAsync(page, request, culture, null, ct, drawn);
 
     /// <summary>The same render, with <paramref name="observer"/> told what was decided about each part (<see cref="IPagePartObserver"/>); the markup is the
     /// same with or without it.</summary>
     public async Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, IPagePartObserver? observer,
-        CancellationToken ct = default)
+        CancellationToken ct = default, IReadOnlyDictionary<string, string>? drawn = null)
     {
         var previous = CurrentObserver.Value;
         CurrentObserver.Value = observer;
-        try { return await RenderCoreAsync(page, request, culture, ct); }
+        try { return await RenderCoreAsync(page, request, culture, ct, drawn); }
         finally { CurrentObserver.Value = previous; }
     }
 
-    private async Task<RenderedPage> RenderCoreAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct)
+    private async Task<RenderedPage> RenderCoreAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct,
+        IReadOnlyDictionary<string, string>? drawn)
     {
         var problems = new List<string>();
         var root = (JsonObject)page.Payload;
@@ -167,7 +170,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
             problems.Add($"The page fills the region \"{name}\", which the layout \"{layoutKey}\" does not have.");
 
         var render = new PageRender(request, page.Source.AppKey, culture, BuildContext(page, request), problems, ct)
-            { Parts = new PageParts(renderer, culture) };
+            { Parts = new PageParts(renderer, culture), Drawn = drawn };
         var html = new StringBuilder();
         await WriteNodeAsync(layoutRoot, regions, render, html);
         return new RenderedPage(await render.Parts.FillAsync(html.ToString()), TitleOf(page.Source.TitleJson, culture), problems);

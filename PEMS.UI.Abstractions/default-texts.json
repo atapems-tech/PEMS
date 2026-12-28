@@ -1468,6 +1468,650 @@
     "changed.stillAdopted": {
       "en": "'{0}' still names its old column in adopt.columns; take that entry away, so the field gets a column of its new type.",
       "fa": "«{0}» هنوز ستونِ پیشینش را در adopt.columns نام می‌برد؛ آن را بردارید تا فیلد ستونی از نوعِ تازه بگیرد."
-    }
+    },
+    "ui.cardList.earlier": {
+      "en": "Move earlier",
+      "fa": "بردن به پیش"
+    },
+    "ui.cardList.later": {
+      "en": "Move later",
+      "fa": "بردن به پس"
+    },
+    "ui.cardList.drag": {
+      "en": "Drag to change the order",
+      "fa": "برای تغییر ترتیب بکشید"
+    },
+    "ui.chatPanel.placeholder": {
+      "en": "Type a question...",
+      "fa": "پرسش خود را بنویسید..."
+    },
+    "ui.chatPanel.label": "columns.question",
+    "ui.chatPanel.send": {
+      "en": "Send",
+      "fa": "ارسال"
+    },
+    "ui.chatPanel.clear": {
+      "en": "Clear",
+      "fa": "پاک کردن"
+    },
+    "ui.chatPanel.empty": {
+      "en": "No messages yet.",
+      "fa": "هنوز پیامی نیست."
+    },
+    "ui.chatPanel.loading": {
+      "en": "Loading...",
+      "fa": "در حال بارگذاری..."
+    },
+    "ui.chatPanel.thinking": {
+      "en": "Thinking...",
+      "fa": "در حال پاسخ..."
+    },
+    "ui.chatPanel.error": {
+      "en": "The message could not be sent.",
+      "fa": "پیام ارسال نشد."
+    },
+    "ui.chatPanel.you": {
+      "en": "You",
+      "fa": "شما"
+    },
+    "ui.chatPanel.assistant": {
+      "en": "Assistant",
+      "fa": "دستیار"
+    },
+    "ui.contentLink.label": "rowActions.open",
+    "ui.contentBlocks.empty": {
+      "en": "Nothing to show",
+      "fa": "موردی برای نمایش نیست"
+    },
+    "ui.contextButton.label": {
+      "en": "Info",
+      "fa": "اطلاعات"
+    },
+    "ui.contextButton.hint": {
+      "en": "Information about this page",
+      "fa": "اطلاعات این صفحه"
+    },
+    "ui.contextDrawer.title": "rowActions.details",
+    "ui.contextDrawer.closeLabel": {
+      "en": "Close",
+      "fa": "بستن"
+    },
+    "ui.contextDrawer.noContentText": {
+      "en": "Nothing is recorded for this page yet.",
+      "fa": "هنوز چیزی برای این صفحه ثبت نشده."
+    },
+    "ui.contextDrawer.browseText": {
+      "en": "Browse all",
+      "fa": "مرور همه"
+    },
+    "ui.contextDrawer.diagramText": {
+      "en": "View the diagram in the full text",
+      "fa": "مشاهده‌ی نمودار در متن کامل"
+    },
+    "ui.contextDrawer.relatedText": {
+      "en": "Related",
+      "fa": "مرتبط"
+    },
+    "ui.contextDrawer.openText": {
+      "en": "Open the full text",
+      "fa": "باز کردن متن کامل"
+    },
+    "ui.contextDrawer.errorText": {
+      "en": "Could not load the content.",
+      "fa": "بارگذاری محتوا ممکن نشد."
+    },
+    "ui.grid.search": "columns.search",
+    "ui.grid.columns": {
+      "en": "Columns",
+      "fa": "ستون‌ها"
+    },
+    "ui.grid.density": {
+      "en": "Density",
+      "fa": "تراکم"
+    },
+    "ui.grid.compact": {
+      "en": "Compact",
+      "fa": "فشرده"
+    },
+    "ui.grid.comfortable": {
+      "en": "Comfortable",
+      "fa": "راحت"
+    },
+    "ui.grid.export": "texts.screen.export",
+    "ui.grid.views": {
+      "en": "Views",
+      "fa": "نماها"
+    },
+    "ui.grid.saveView": {
+      "en": "Save view",
+      "fa": "ذخیره نما"
+    },
+    "ui.grid.viewName": {
+      "en": "View name",
+      "fa": "نام نما"
+    },
+    "ui.grid.loading": "texts.screen.loading",
+    "ui.grid.empty": {
+      "en": "No rows",
+      "fa": "ردیفی نیست"
+    },
+    "ui.grid.error": "texts.screen.couldNotLoad",
+    "ui.grid.rows": {
+      "en": "{0} rows",
+      "fa": "{0} ردیف"
+    },
+    "ui.grid.selected": {
+      "en": "{0} selected",
+      "fa": "{0} انتخاب شد"
+    },
+    "ui.grid.selectRows": {
+      "en": "Select rows to act on them",
+      "fa": "برای انجام عملیات، ردیف‌ها را انتخاب کنید"
+    },
+    "ui.grid.selectAllMatching": {
+      "en": "Select all {0}",
+      "fa": "انتخاب همه {0}"
+    },
+    "ui.grid.clearSelection": "texts.ui.chatPanel.clear",
+    "ui.grid.filter": {
+      "en": "Filter",
+      "fa": "فیلتر"
+    },
+    "ui.grid.delete": "rowActions.delete",
+    "ui.grid.more": {
+      "en": "More actions",
+      "fa": "عملیات بیشتر"
+    },
+    "ui.grid.summary": {
+      "en": "Summary counts",
+      "fa": "خلاصه آمار"
+    },
+    "ui.grid.previous": {
+      "en": "Previous page",
+      "fa": "صفحه قبل"
+    },
+    "ui.grid.next": {
+      "en": "Next page",
+      "fa": "صفحه بعد"
+    },
+    "ui.grid.page": {
+      "en": "Page {0} of {1}",
+      "fa": "صفحه {0} از {1}"
+    },
+    "ui.grid.pageSize": {
+      "en": "Rows per page",
+      "fa": "تعداد ردیف در صفحه"
+    },
+    "ui.grid.viewScopeMe": {
+      "en": "Only me",
+      "fa": "فقط من"
+    },
+    "ui.grid.all": {
+      "en": "All",
+      "fa": "همه"
+    },
+    "ui.grid.resetColumns": {
+      "en": "Reset columns",
+      "fa": "بازنشانی ستون‌ها"
+    },
+    "ui.grid.first": {
+      "en": "First page",
+      "fa": "صفحه اول"
+    },
+    "ui.grid.last": {
+      "en": "Last page",
+      "fa": "صفحه آخر"
+    },
+    "ui.grid.showing": {
+      "en": "Showing {0}-{1} of {2} records",
+      "fa": "نمایش {0} تا {1} از {2} رکورد"
+    },
+    "ui.grid.dayOverdue": {
+      "en": "{0} day overdue",
+      "fa": "{0} روز معوق"
+    },
+    "ui.grid.daysOverdue": {
+      "en": "{0} days overdue",
+      "fa": "{0} روز معوق"
+    },
+    "ui.grid.dueToday": {
+      "en": "Due today",
+      "fa": "امروز"
+    },
+    "ui.grid.dayLeft": {
+      "en": "{0} day left",
+      "fa": "{0} روز مانده"
+    },
+    "ui.grid.daysLeft": {
+      "en": "{0} days left",
+      "fa": "{0} روز مانده"
+    },
+    "ui.gridSettings.settings": {
+      "en": "Settings",
+      "fa": "تنظیمات"
+    },
+    "ui.gridSettings.readingPane": {
+      "en": "Reading pane",
+      "fa": "پنل خواندن"
+    },
+    "ui.gridSettings.paneOff": {
+      "en": "Off",
+      "fa": "خاموش"
+    },
+    "ui.gridSettings.paneSide": {
+      "en": "Beside the list",
+      "fa": "کنار فهرست"
+    },
+    "ui.gridSettings.markRead": {
+      "en": "Mark as read when opened",
+      "fa": "هنگام باز کردن، خوانده‌شده علامت بخورد"
+    },
+    "ui.gridSettings.confirm": {
+      "en": "Ask before deleting",
+      "fa": "پیش از حذف بپرس"
+    },
+    "ui.gridSettings.shortcuts": {
+      "en": "Keyboard shortcuts",
+      "fa": "میان‌برهای صفحه‌کلید"
+    },
+    "ui.gridSettings.openPage": {
+      "en": "Open in its page",
+      "fa": "باز کردن در صفحه خودش"
+    },
+    "ui.gridSettings.close": {
+      "en": "Close the reading pane",
+      "fa": "بستن پنل خواندن"
+    },
+    "ui.view.invalidMove": {
+      "en": "This move is not allowed.",
+      "fa": "این انتقال مجاز نیست."
+    },
+    "ui.view.collapse": {
+      "en": "Collapse",
+      "fa": "بستن"
+    },
+    "ui.view.expand": {
+      "en": "Expand",
+      "fa": "باز کردن"
+    },
+    "ui.fieldWatch.ambiguous": {
+      "en": "{0} matches: choose one",
+      "fa": "{0} مورد پیدا شد: یکی را انتخاب کنید"
+    },
+    "ui.filePreview.annotate": {
+      "en": "Add note",
+      "fa": "افزودن یادداشت"
+    },
+    "ui.filePreview.previous": "texts.ui.grid.previous",
+    "ui.filePreview.next": "texts.ui.grid.next",
+    "ui.filePreview.page": {
+      "en": "Page",
+      "fa": "صفحه"
+    },
+    "ui.filePreview.pin": {
+      "en": "Note",
+      "fa": "یادداشت"
+    },
+    "ui.filePreview.note": {
+      "en": "Note text",
+      "fa": "متن یادداشت"
+    },
+    "ui.filePreview.save": "texts.save",
+    "ui.filePreview.remove": "rowActions.delete",
+    "ui.filePreview.cancel": {
+      "en": "Cancel",
+      "fa": "انصراف"
+    },
+    "ui.filePreview.loading": {
+      "en": "Loading notes...",
+      "fa": "در حال بارگیری یادداشت‌ها..."
+    },
+    "ui.filePreview.error": {
+      "en": "The note could not be saved or loaded.",
+      "fa": "یادداشت ذخیره یا بارگیری نشد."
+    },
+    "ui.itemRows.add": {
+      "en": "Add item",
+      "fa": "افزودن قلم"
+    },
+    "ui.itemRows.remove": "rowActions.remove",
+    "ui.itemRows.notCatalogued": {
+      "en": "{0} (not catalogued)",
+      "fa": "{0} (خارج از فهرست کالا)"
+    },
+    "ui.layeredDiagram.empty": {
+      "en": "Nothing to show yet",
+      "fa": "هنوز چیزی برای نمایش نیست"
+    },
+    "ui.layeredDiagram.summary": {
+      "en": "The boxes and their links",
+      "fa": "جعبه‌ها و پیوندهایشان"
+    },
+    "ui.layeredDiagram.leadsTo": {
+      "en": "leads to",
+      "fa": "منجر می‌شود به"
+    },
+    "ui.matrix.saving": {
+      "en": "Saving",
+      "fa": "در حال ذخیره"
+    },
+    "ui.matrix.saved": {
+      "en": "Saved",
+      "fa": "ذخیره شد"
+    },
+    "ui.matrix.error": {
+      "en": "Could not save; the value was restored",
+      "fa": "ذخیره نشد؛ مقدار برگشت"
+    },
+    "ui.matrix.empty": {
+      "en": "No cells",
+      "fa": "سلولی نیست"
+    },
+    "ui.notificationList.title": {
+      "en": "Notifications",
+      "fa": "اعلان‌ها"
+    },
+    "ui.notificationList.markAll": {
+      "en": "Mark all as read",
+      "fa": "خواندن همه"
+    },
+    "ui.notificationList.dismiss": {
+      "en": "Dismiss",
+      "fa": "حذف"
+    },
+    "ui.notificationList.noNew": {
+      "en": "No new notifications",
+      "fa": "اعلان جدیدی نیست"
+    },
+    "ui.notificationList.viewAll": {
+      "en": "View all",
+      "fa": "مشاهده‌ی همه"
+    },
+    "ui.notificationList.loading": "texts.ui.chatPanel.loading",
+    "ui.notificationList.error": {
+      "en": "The notifications could not be loaded.",
+      "fa": "بارگذاری اعلان‌ها ممکن نشد."
+    },
+    "ui.orgChart.empty": {
+      "en": "There is nothing to show yet.",
+      "fa": "هنوز چیزی برای نمایش نیست."
+    },
+    "ui.orgChart.error": {
+      "en": "Loading the organization chart failed. Try again.",
+      "fa": "بارگذاری نمودار سازمانی با خطا مواجه شد. دوباره تلاش کنید."
+    },
+    "ui.orgChart.root": {
+      "en": "Organization",
+      "fa": "سازمان"
+    },
+    "ui.orgChart.vacant": {
+      "en": "Vacant",
+      "fa": "خالی (Vacant)"
+    },
+    "ui.orgChart.viewDetails": "rowActions.open",
+    "ui.orgChart.filterEmpty": {
+      "en": "No position matches this filter.",
+      "fa": "هیچ سمتی با این فیلتر وجود ندارد."
+    },
+    "ui.orgChart.filterAll": "texts.ui.grid.all",
+    "ui.orgChart.back": "texts.assistant.back",
+    "ui.orgChart.filterSearch": {
+      "en": "Search the filter...",
+      "fa": "جستجو در فیلتر..."
+    },
+    "ui.orgChart.filter": "texts.ui.grid.filter",
+    "ui.orgChart.toolbar": {
+      "en": "Organization chart tools",
+      "fa": "ابزار نمودار سازمانی"
+    },
+    "ui.orgChart.expandAll": {
+      "en": "Expand all",
+      "fa": "باز کردن همه"
+    },
+    "ui.orgChart.collapseAll": {
+      "en": "Collapse all",
+      "fa": "بستن همه"
+    },
+    "ui.orgChart.zoomOut": {
+      "en": "Zoom out",
+      "fa": "کوچک‌نمایی"
+    },
+    "ui.orgChart.zoomIn": {
+      "en": "Zoom in",
+      "fa": "بزرگ‌نمایی"
+    },
+    "ui.orgChart.fit": {
+      "en": "Fit to the page",
+      "fa": "تناسب با صفحه"
+    },
+    "ui.orgChart.summaryTitle": {
+      "en": "Position occupancy",
+      "fa": "خلاصه‌ی اشغال سمت‌ها"
+    },
+    "ui.orgChart.showPositions": {
+      "en": "Show positions",
+      "fa": "نمایش سمت‌ها"
+    },
+    "ui.orgChart.all": "texts.ui.grid.all",
+    "ui.orgChart.filled": {
+      "en": "Filled",
+      "fa": "تکمیل‌شده"
+    },
+    "ui.orgChart.vacantShort": {
+      "en": "Vacant",
+      "fa": "خالی"
+    },
+    "ui.orgChart.totalPositions": {
+      "en": "Total positions",
+      "fa": "کل سمت‌ها"
+    },
+    "ui.orgChart.occupancy": {
+      "en": "Occupancy rate",
+      "fa": "نرخ اشغال"
+    },
+    "ui.orgChart.inactiveNote": {
+      "en": "Inactive positions are not counted.",
+      "fa": "سمت‌های غیرفعال در شمارش نیامده‌اند."
+    },
+    "ui.orgChart.loading": {
+      "en": "Loading the organization chart...",
+      "fa": "در حال بارگذاری نمودار سازمانی..."
+    },
+    "ui.orgChart.retry": {
+      "en": "Try again",
+      "fa": "تلاش دوباره"
+    },
+    "ui.orgChart.chartLabel": {
+      "en": "Organization chart",
+      "fa": "نمودار سازمانی"
+    },
+    "ui.orgChart.legendTitle": {
+      "en": "Chart legend",
+      "fa": "راهنمای نمودار"
+    },
+    "ui.orgChart.noSelection": {
+      "en": "Click a node to see its details.",
+      "fa": "روی یک گره کلیک کنید تا جزئیاتش را ببینید."
+    },
+    "ui.orgChart.search": {
+      "en": "Search chart...",
+      "fa": "جستجو در نمودار..."
+    },
+    "ui.orgChart.layout": {
+      "en": "Layout",
+      "fa": "چیدمان"
+    },
+    "ui.orgChart.compact": {
+      "en": "Compact layout",
+      "fa": "چیدمان فشرده"
+    },
+    "ui.orgChart.fullscreen": {
+      "en": "Fullscreen",
+      "fa": "تمام‌صفحه"
+    },
+    "ui.orgChart.exportImage": {
+      "en": "Export image",
+      "fa": "خروجی تصویر"
+    },
+    "ui.orgChart.exportSvg": {
+      "en": "Export SVG",
+      "fa": "خروجی SVG"
+    },
+    "ui.orgChart.top": {
+      "en": "Top to bottom",
+      "fa": "از بالا به پایین"
+    },
+    "ui.orgChart.bottom": {
+      "en": "Bottom to top",
+      "fa": "از پایین به بالا"
+    },
+    "ui.orgChart.left": {
+      "en": "Left to right",
+      "fa": "از چپ به راست"
+    },
+    "ui.orgChart.right": {
+      "en": "Right to left",
+      "fa": "از راست به چپ"
+    },
+    "ui.pageFilters.submit": {
+      "en": "Show",
+      "fa": "نمایش"
+    },
+    "ui.pageFilters.all": "texts.ui.grid.all",
+    "ui.commentsThread.expandAll": "texts.ui.orgChart.expandAll",
+    "ui.commentsThread.collapseAll": "texts.ui.orgChart.collapseAll",
+    "ui.contextDrawer.loading": "texts.ui.chatPanel.loading",
+    "ui.holds.matrixSelectAll": {
+      "en": "Select all",
+      "fa": "انتخاب همه"
+    },
+    "ui.holds.matrixFilterRows": {
+      "en": "Filter rows",
+      "fa": "فیلتر ردیف‌ها"
+    },
+    "ui.holds.revealText": {
+      "en": "Show or hide the password",
+      "fa": "نمایش یا پنهان کردن رمز عبور"
+    },
+    "ui.field.treeChoose": {
+      "en": "Select",
+      "fa": "انتخاب کنید"
+    },
+    "ui.field.treeSearch": "columns.search",
+    "ui.field.treeLoading": {
+      "en": "Loading…",
+      "fa": "در حال بارگذاری…"
+    },
+    "ui.field.treeNoResults": {
+      "en": "Nothing found.",
+      "fa": "موردی یافت نشد."
+    },
+    "ui.field.treeMore": "texts.screen.more",
+    "ui.field.treeClear": "texts.ui.chatPanel.clear",
+    "ui.id.reset": {
+      "en": "Reset",
+      "fa": "بازنشانی"
+    },
+    "ui.scriptTemplates.closeText": "texts.ui.contextDrawer.closeLabel",
+    "ui.scriptTemplates.railCollapse": {
+      "en": "Collapse side panel",
+      "fa": "جمع کردن منوی کارتابل"
+    },
+    "ui.scriptTemplates.railExpand": {
+      "en": "Expand side panel",
+      "fa": "باز کردن منوی کارتابل"
+    },
+    "ui.secretReveal.copy": {
+      "en": "Copy",
+      "fa": "کپی"
+    },
+    "ui.secretReveal.copied": {
+      "en": "Copied",
+      "fa": "کپی شد"
+    },
+    "ui.secretReveal.print": {
+      "en": "Print",
+      "fa": "چاپ"
+    },
+    "ui.secretReveal.download": {
+      "en": "Download",
+      "fa": "دانلود"
+    },
+    "ui.recordView.yes": "texts.engine.yes",
+    "ui.recordView.no": "texts.engine.no",
+    "ui.recordView.notFound": {
+      "en": "The record was not found.",
+      "fa": "رکورد پیدا نشد."
+    },
+    "ui.sidePanel.close": "texts.ui.contextDrawer.closeLabel",
+    "ui.sidePanel.discard": {
+      "en": "Leave without saving what you changed?",
+      "fa": "بدون ذخیره‌ی تغییرات رها شود؟"
+    },
+    "ui.sidePanel.loading": "texts.ui.field.treeLoading",
+    "ui.sidePanel.saved": "texts.success.saved",
+    "ui.sidePanel.failed": {
+      "en": "That failed. Try again, or reload the page.",
+      "fa": "انجام نشد. دوباره تلاش کنید یا صفحه را تازه کنید."
+    },
+    "ui.slug.frozen": {
+      "en": "Published: the slug is fixed. Renaming changes only the title.",
+      "fa": "منتشر شده است: نامک ثابت است و تغییر نام فقط عنوان را عوض می‌کند."
+    },
+    "ui.slug.taken": {
+      "en": "\"{0}\" is already used here, so \"{1}\" is used instead.",
+      "fa": "«{0}» پیش‌تر در این بخش به کار رفته است، پس «{1}» به جای آن به کار می‌رود."
+    },
+    "ui.statusPanel.backLabel": "texts.assistant.back",
+    "ui.statusPanel.homeLabel": {
+      "en": "Home",
+      "fa": "صفحه‌ی اصلی"
+    },
+    "ui.statusPanel.codeLabel": "columns.code",
+    "ui.statusPanel.requestIdLabel": {
+      "en": "Reference",
+      "fa": "شناسه‌ی پیگیری"
+    },
+    "ui.stepDiagram.add": {
+      "en": "Add what comes after",
+      "fa": "افزودن آنچه پس از این می‌آید"
+    },
+    "ui.stepDiagram.connect": {
+      "en": "Click + for a new box, or drag it to another box for a step between them",
+      "fa": "برای جعبه‌ی تازه روی + بزنید، یا آن را تا جعبه‌ی دیگری بکشید تا گامی میانشان ساخته شود"
+    },
+    "ui.stepDiagram.larger": {
+      "en": "Larger",
+      "fa": "بزرگ‌تر"
+    },
+    "ui.stepDiagram.smaller": {
+      "en": "Smaller",
+      "fa": "کوچک‌تر"
+    },
+    "ui.stepDiagram.fit": {
+      "en": "Fit to the page",
+      "fa": "اندازه‌ی صفحه"
+    },
+    "ui.stepDiagram.asList": {
+      "en": "The same as a list",
+      "fa": "همین به‌صورت فهرست"
+    },
+    "ui.uploader.drop": {
+      "en": "Drop the file here or",
+      "fa": "فایل را اینجا رها کنید یا"
+    },
+    "ui.uploader.choose": {
+      "en": "choose",
+      "fa": "انتخاب کنید"
+    },
+    "ui.uploader.tooBig": {
+      "en": "{0} is larger than {1} MB.",
+      "fa": "اندازه‌ی {0} از {1} مگابایت بیشتر است."
+    },
+    "ui.uploader.wrongType": {
+      "en": "{0}: this file type is not allowed ({1}).",
+      "fa": "{0}: این نوع فایل مجاز نیست ({1})."
+    },
+    "ui.uploader.remove": "rowActions.remove"
   }
 }

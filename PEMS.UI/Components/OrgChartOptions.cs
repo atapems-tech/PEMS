@@ -2,63 +2,52 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// The organization chart: the element carries the addresses and the texts, pems-org-chart.js reads and draws. Its rows come from a data source (Rows), or are
-// made from a nested tree of groups, teams and positions (TreeUrl, narrowed by ?disciplineId=, with its choices from DisciplinesUrl).
+// A chart of rows that stand under each other: the element carries the addresses and the texts, pems-org-chart.js reads and draws. The rows come from a list
+// (Rows) or from a nested tree whose levels the definition describes (Tree).
 
 /// <summary>The texts of the organization chart (inputs, ADR-0008); the defaults are the platform's two languages.</summary>
 public sealed record OrgChartTexts
 {
-    private static TranslatableText T(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    public TranslatableText Empty { get; init; } = T(
-        "No maintenance organization has been configured yet.", "هیچ ساختار سازمانی تعمیرونگهداری هنوز پیکربندی نشده.");
-    public TranslatableText Error { get; init; } = T(
-        "Loading the organization chart failed. Try again.", "بارگذاری نمودار سازمانی با خطا مواجه شد. دوباره تلاش کنید.");
+    public TranslatableText Empty { get; init; } = DefaultTexts.Text("ui.orgChart.empty");
+    public TranslatableText Error { get; init; } = DefaultTexts.Text("ui.orgChart.error");
     /// <summary>The node above the first ones.</summary>
-    public TranslatableText Root { get; init; } = T("Organization", "سازمان");
-    public TranslatableText Vacant { get; init; } = T("Vacant", "خالی (Vacant)");
-    public TranslatableText Positions { get; init; } = T("Positions", "سمت‌ها");
-    public TranslatableText Members { get; init; } = T("Members", "اعضا");
-    public TranslatableText ViewDetails { get; init; } = T("View team details", "مشاهده‌ی جزئیات تیم");
-    public TranslatableText FilterEmpty { get; init; } = T("No position matches this filter.", "هیچ سمتی با این فیلتر وجود ندارد.");
-    public TranslatableText NoDiscipline { get; init; } = T("No discipline found", "هیچ دیسیپلینی یافت نشد");
-    public TranslatableText AllDisciplines { get; init; } = T("All disciplines", "همه‌ی دیسیپلین‌ها");
-    public TranslatableText Back { get; init; } = T("Back to the teams", "بازگشت به تیم‌ها");
-    public TranslatableText SearchDiscipline { get; init; } = T("Search discipline...", "جستجوی دیسیپلین...");
-    public TranslatableText Discipline { get; init; } = T("Discipline", "دیسیپلین");
-    public TranslatableText Toolbar { get; init; } = T("Organization chart tools", "ابزار نمودار سازمانی");
-    public TranslatableText ExpandAll { get; init; } = T("Expand all", "باز کردن همه");
-    public TranslatableText CollapseAll { get; init; } = T("Collapse all", "بستن همه");
-    public TranslatableText ZoomOut { get; init; } = T("Zoom out", "کوچک‌نمایی");
-    public TranslatableText ZoomIn { get; init; } = T("Zoom in", "بزرگ‌نمایی");
-    public TranslatableText Fit { get; init; } = T("Fit to the page", "تناسب با صفحه");
-    public TranslatableText SummaryTitle { get; init; } = T("Position occupancy", "خلاصه‌ی اشغال سمت‌ها");
-    public TranslatableText ShowPositions { get; init; } = T("Show positions", "نمایش سمت‌ها");
-    public TranslatableText All { get; init; } = T("All", "همه");
-    public TranslatableText Filled { get; init; } = T("Filled", "تکمیل‌شده");
-    public TranslatableText VacantShort { get; init; } = T("Vacant", "خالی");
-    public TranslatableText TotalPositions { get; init; } = T("Total positions", "کل سمت‌ها");
-    public TranslatableText Occupancy { get; init; } = T("Occupancy rate", "نرخ اشغال");
-    public TranslatableText InactiveNote { get; init; } = T("Inactive positions are not counted.", "سمت‌های غیرفعال در شمارش نیامده‌اند.");
-    public TranslatableText Loading { get; init; } = T("Loading the organization chart...", "در حال بارگذاری نمودار سازمانی...");
-    public TranslatableText Retry { get; init; } = T("Try again", "تلاش دوباره");
-    public TranslatableText ChartLabel { get; init; } = T("Maintenance organization chart", "نمودار سازمانی تعمیرونگهداری");
-    public TranslatableText LegendTitle { get; init; } = T("Chart legend", "راهنمای نمودار");
-    public TranslatableText Group { get; init; } = T("Maintenance group", "گروه نگهداری");
-    public TranslatableText Team { get; init; } = T("Team", "تیم");
-    public TranslatableText Shift { get; init; } = T("Shift / sub-team / unit", "شیفت / زیرتیم / واحد");
-    public TranslatableText Occupied { get; init; } = T("Filled position", "سمت تکمیل‌شده");
-    public TranslatableText VacantPosition { get; init; } = T("Vacant position", "سمت خالی");
-    public TranslatableText NoSelection { get; init; } = T("Click a node to see its details.", "روی یک گره کلیک کنید تا جزئیاتش را ببینید.");
-    public TranslatableText Search { get; init; } = T("Search chart...", "جستجو در نمودار...");
-    public TranslatableText Layout { get; init; } = T("Layout", "چیدمان");
-    public TranslatableText Compact { get; init; } = T("Compact layout", "چیدمان فشرده");
-    public TranslatableText Fullscreen { get; init; } = T("Fullscreen", "تمام‌صفحه");
-    public TranslatableText ExportImage { get; init; } = T("Export image", "خروجی تصویر");
-    public TranslatableText ExportSvg { get; init; } = T("Export SVG", "خروجی SVG");
-    public TranslatableText Top { get; init; } = T("Top to bottom", "از بالا به پایین");
-    public TranslatableText Bottom { get; init; } = T("Bottom to top", "از پایین به بالا");
-    public TranslatableText Left { get; init; } = T("Left to right", "از چپ به راست");
-    public TranslatableText Right { get; init; } = T("Right to left", "از راست به چپ");
+    public TranslatableText Root { get; init; } = DefaultTexts.Text("ui.orgChart.root");
+    public TranslatableText Vacant { get; init; } = DefaultTexts.Text("ui.orgChart.vacant");
+    public TranslatableText ViewDetails { get; init; } = DefaultTexts.Text("ui.orgChart.viewDetails");
+    public TranslatableText FilterEmpty { get; init; } = DefaultTexts.Text("ui.orgChart.filterEmpty");
+    public TranslatableText FilterAll { get; init; } = DefaultTexts.Text("ui.orgChart.filterAll");
+    public TranslatableText Back { get; init; } = DefaultTexts.Text("ui.orgChart.back");
+    public TranslatableText FilterSearch { get; init; } = DefaultTexts.Text("ui.orgChart.filterSearch");
+    public TranslatableText Filter { get; init; } = DefaultTexts.Text("ui.orgChart.filter");
+    public TranslatableText Toolbar { get; init; } = DefaultTexts.Text("ui.orgChart.toolbar");
+    public TranslatableText ExpandAll { get; init; } = DefaultTexts.Text("ui.orgChart.expandAll");
+    public TranslatableText CollapseAll { get; init; } = DefaultTexts.Text("ui.orgChart.collapseAll");
+    public TranslatableText ZoomOut { get; init; } = DefaultTexts.Text("ui.orgChart.zoomOut");
+    public TranslatableText ZoomIn { get; init; } = DefaultTexts.Text("ui.orgChart.zoomIn");
+    public TranslatableText Fit { get; init; } = DefaultTexts.Text("ui.orgChart.fit");
+    public TranslatableText SummaryTitle { get; init; } = DefaultTexts.Text("ui.orgChart.summaryTitle");
+    public TranslatableText ShowPositions { get; init; } = DefaultTexts.Text("ui.orgChart.showPositions");
+    public TranslatableText All { get; init; } = DefaultTexts.Text("ui.orgChart.all");
+    public TranslatableText Filled { get; init; } = DefaultTexts.Text("ui.orgChart.filled");
+    public TranslatableText VacantShort { get; init; } = DefaultTexts.Text("ui.orgChart.vacantShort");
+    public TranslatableText TotalPositions { get; init; } = DefaultTexts.Text("ui.orgChart.totalPositions");
+    public TranslatableText Occupancy { get; init; } = DefaultTexts.Text("ui.orgChart.occupancy");
+    public TranslatableText InactiveNote { get; init; } = DefaultTexts.Text("ui.orgChart.inactiveNote");
+    public TranslatableText Loading { get; init; } = DefaultTexts.Text("ui.orgChart.loading");
+    public TranslatableText Retry { get; init; } = DefaultTexts.Text("ui.orgChart.retry");
+    public TranslatableText ChartLabel { get; init; } = DefaultTexts.Text("ui.orgChart.chartLabel");
+    public TranslatableText LegendTitle { get; init; } = DefaultTexts.Text("ui.orgChart.legendTitle");
+    public TranslatableText NoSelection { get; init; } = DefaultTexts.Text("ui.orgChart.noSelection");
+    public TranslatableText Search { get; init; } = DefaultTexts.Text("ui.orgChart.search");
+    public TranslatableText Layout { get; init; } = DefaultTexts.Text("ui.orgChart.layout");
+    public TranslatableText Compact { get; init; } = DefaultTexts.Text("ui.orgChart.compact");
+    public TranslatableText Fullscreen { get; init; } = DefaultTexts.Text("ui.orgChart.fullscreen");
+    public TranslatableText ExportImage { get; init; } = DefaultTexts.Text("ui.orgChart.exportImage");
+    public TranslatableText ExportSvg { get; init; } = DefaultTexts.Text("ui.orgChart.exportSvg");
+    public TranslatableText Top { get; init; } = DefaultTexts.Text("ui.orgChart.top");
+    public TranslatableText Bottom { get; init; } = DefaultTexts.Text("ui.orgChart.bottom");
+    public TranslatableText Left { get; init; } = DefaultTexts.Text("ui.orgChart.left");
+    public TranslatableText Right { get; init; } = DefaultTexts.Text("ui.orgChart.right");
 }
 
 /// <summary>Inputs of <see cref="PemsOrgChart"/>.</summary>
@@ -66,18 +55,15 @@ public sealed record OrgChartOptions : FrameOptions
 {
     /// <summary>The id of the element; none is written when it is left out, so a page may show several charts.</summary>
     public string? Id { get; init; }
-    /// <summary>The address of the JSON tree (a file-host source, <c>?disciplineId=</c> narrows it). Not used when <see cref="Rows"/> is given.</summary>
-    public string? TreeUrl { get; init; }
-    /// <summary>The address of the list of disciplines as <c>[{ value, label }]</c>; without it the discipline filter has no choices.</summary>
-    public string? DisciplinesUrl { get; init; }
-    /// <summary>With <see cref="TreeUrl"/>: the page of a team; the chart adds <c>?teamId=</c>. Left out, a node has no link.</summary>
-    public string? DetailsUrl { get; init; }
     /// <summary>The page the back link opens; left out, there is no back link.</summary>
     public string? BackUrl { get; init; }
     public OrgChartTexts Texts { get; init; } = new();
-    /// <summary>The chart is drawn from the flat rows of a data source instead of the team tree;
-    /// null keeps the team tree of <see cref="TreeUrl"/>.</summary>
+    /// <summary>The rows of a data source, each naming its parent. It comes before <see cref="Tree"/>.</summary>
     public OrgChartRows? Rows { get; init; }
+    /// <summary>A nested tree of any levels.</summary>
+    public OrgChartTree? Tree { get; init; }
+    /// <summary>What the kinds of the nodes mean, under the chart; null shows no legend.</summary>
+    public IReadOnlyList<OrgChartKind>? Legend { get; init; }
     /// <summary>The shared css setting: extra classes after the component's own.</summary>
     public string? Css { get; init; }
 }
@@ -89,7 +75,7 @@ public sealed record OrgChartOptions : FrameOptions
 /// named and empty,
 /// the vacant badge: a position nobody holds) and <see cref="Badge"/>; a selected node links to <see cref="ItemUrl"/> (<c>{id}</c> replaced; a path
 /// of this site).
-/// The filter and the staffing summary are shown only when <see cref="Filter"/> and <see cref="Summary"/> name them; the legend belongs to the nested tree.
+/// The filter and the staffing summary are shown only when <see cref="Filter"/> and <see cref="Summary"/> name them.
 /// </summary>
 public sealed record OrgChartRows
 {
@@ -121,4 +107,52 @@ public sealed record OrgChartRowsSummary
     /// <summary>The field values a counted row has (e.g. <c>{ "node-type": "Position" }</c>), so groups and teams are not counted; null counts every
     /// row.</summary>
     public IReadOnlyDictionary<string, string>? Where { get; init; }
+}
+
+/// <summary>A kind of node in the legend. The style sheet has colours for Group, Team, Shift, Position-Occupied and Position-Vacant.</summary>
+public sealed record OrgChartKind
+{
+    public required string Kind { get; init; }
+    public required TranslatableText Label { get; init; }
+}
+
+/// <summary>A nested tree from a file-host source: a list of rows whose fields hold the rows under them.</summary>
+public sealed record OrgChartTree
+{
+    public required string Url { get; init; }
+    /// <summary>The level of the rows of the source itself.</summary>
+    public required string First { get; init; }
+    public required IReadOnlyDictionary<string, OrgChartLevel> Levels { get; init; }
+    /// <summary>The choices the source is narrowed by; null hides the filter.</summary>
+    public OrgChartChoices? Filter { get; init; }
+}
+
+/// <summary>What a row of one level shows and which of its fields hold more rows. In <see cref="Badge"/> and <see cref="ItemUrl"/> <c>{field}</c> is a value
+/// of the row.</summary>
+public sealed record OrgChartLevel
+{
+    /// <summary>The field of the id. A row that stands in several places is counted once in the summary.</summary>
+    public required string Id { get; init; }
+    public required string Title { get; init; }
+    public string? Subtitle { get; init; }
+    public TranslatableText? Badge { get; init; }
+    public required string Kind { get; init; }
+    /// <summary>The field that gives the kind of a row; empty in the row, the kind is <see cref="Kind"/>.</summary>
+    public string? KindField { get; init; }
+    /// <summary>The field that is true on a vacant row. The rows of this level are the ones the summary counts, their kind is <c>{Kind}-Vacant</c> or
+    /// <c>{Kind}-Occupied</c>.</summary>
+    public string? Vacant { get; init; }
+    /// <summary>The field that is false on a row the summary does not count.</summary>
+    public string? Active { get; init; }
+    /// <summary>The page of a row; a row without one of its values has no link.</summary>
+    public string? ItemUrl { get; init; }
+    /// <summary>The fields that hold more rows, each with the level of these.</summary>
+    public IReadOnlyDictionary<string, string>? Lists { get; init; }
+}
+
+/// <summary>Choices as <c>[{ value, label }]</c>; the chosen value is asked of the tree as <see cref="Parameter"/>.</summary>
+public sealed record OrgChartChoices
+{
+    public required string Url { get; init; }
+    public required string Parameter { get; init; }
 }

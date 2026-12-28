@@ -211,7 +211,7 @@
                 href = k.Href is { } h && h.StartsWith('/') && !h.StartsWith("//", StringComparison.Ordinal) ? h : null }),
             fit = Options.Fit,
             facets = Options.Facets is { } fc ? new { field = fc.Field, source = fc.Source } : null,
-            // SCRUM-845 (R2 F-e): written only when the list has personal settings, so a grid without them keeps its configuration byte for byte
+            // Written only when the list has personal settings, so a grid without them keeps its configuration byte for byte
             settings = Options.Settings is { } st ? Settings(st) : null,
             texts = new
             {

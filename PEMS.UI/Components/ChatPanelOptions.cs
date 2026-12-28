@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-778: the chat panel. A message log that reads the history from a data source, a box that posts the question to a stored action and a clear button
+// The chat panel. A message log that reads the history from a data source, a box that posts the question to a stored action and a clear button
 // that posts to another one; the page that is the chat assistant is a definition that names the three keys, so no controller, view or script belongs to one
 // assistant. pems-chat.js reads the history (GET /d/{source}), posts (POST /a/{action}, JSON, antiforgery token of the page) and shows the history again,
 // where the answer of the assistant has been stored by the action.
@@ -18,16 +18,16 @@ public sealed record ChatFields
 /// <summary>The texts of the chat panel (inputs, ADR-0008); the defaults are the platform's two languages.</summary>
 public sealed record ChatPanelTexts
 {
-    public TranslatableText Placeholder { get; init; } = TranslatableText.Of(("en", "Type a question..."), ("fa", "پرسش خود را بنویسید..."));
-    public TranslatableText Label { get; init; } = TranslatableText.Of(("en", "Question"), ("fa", "پرسش"));
-    public TranslatableText Send { get; init; } = TranslatableText.Of(("en", "Send"), ("fa", "ارسال"));
-    public TranslatableText Clear { get; init; } = TranslatableText.Of(("en", "Clear"), ("fa", "پاک کردن"));
-    public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "No messages yet."), ("fa", "هنوز پیامی نیست."));
-    public TranslatableText Loading { get; init; } = TranslatableText.Of(("en", "Loading..."), ("fa", "در حال بارگذاری..."));
-    public TranslatableText Thinking { get; init; } = TranslatableText.Of(("en", "Thinking..."), ("fa", "در حال پاسخ..."));
-    public TranslatableText Error { get; init; } = TranslatableText.Of(("en", "The message could not be sent."), ("fa", "پیام ارسال نشد."));
-    public TranslatableText You { get; init; } = TranslatableText.Of(("en", "You"), ("fa", "شما"));
-    public TranslatableText Assistant { get; init; } = TranslatableText.Of(("en", "Assistant"), ("fa", "دستیار"));
+    public TranslatableText Placeholder { get; init; } = DefaultTexts.Text("ui.chatPanel.placeholder");
+    public TranslatableText Label { get; init; } = DefaultTexts.Text("ui.chatPanel.label");
+    public TranslatableText Send { get; init; } = DefaultTexts.Text("ui.chatPanel.send");
+    public TranslatableText Clear { get; init; } = DefaultTexts.Text("ui.chatPanel.clear");
+    public TranslatableText Empty { get; init; } = DefaultTexts.Text("ui.chatPanel.empty");
+    public TranslatableText Loading { get; init; } = DefaultTexts.Text("ui.chatPanel.loading");
+    public TranslatableText Thinking { get; init; } = DefaultTexts.Text("ui.chatPanel.thinking");
+    public TranslatableText Error { get; init; } = DefaultTexts.Text("ui.chatPanel.error");
+    public TranslatableText You { get; init; } = DefaultTexts.Text("ui.chatPanel.you");
+    public TranslatableText Assistant { get; init; } = DefaultTexts.Text("ui.chatPanel.assistant");
 }
 
 /// <summary>Inputs of <see cref="PemsChatPanel"/>.</summary>

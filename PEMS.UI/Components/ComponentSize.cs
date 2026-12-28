@@ -1,7 +1,7 @@
 namespace PEMS.UI.Components;
 
 /// <summary>
-/// SCRUM-1217 (guideline 10 section 0.4a): the shared <c>size</c> setting of every component that has a size. Its values are <c>sm</c>, <c>md</c>
+/// The shared <c>size</c> setting of every component that has a size. Its values are <c>sm</c>, <c>md</c>
 /// (the default) and <c>lg</c> in definitions, manifests and tag-helper attributes; C# keeps the <see cref="Size"/> enum. A modal also has
 /// <c>xl</c>. Any other name is refused (no aliases: the old small/medium/large and <c>scale</c> are gone).
 /// </summary>

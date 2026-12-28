@@ -2,7 +2,7 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("content-blocks", Category = "content", Icon = "bi-card-text")]
 @inject IPemsLocale Locale
 @inject IServiceProvider Services
-@* SCRUM-666..757: static text pages as a definition. Each block is escaped text (heading, text, alert, list, code, link, divider); no markup comes from a
+@* Static text pages as a definition. Each block is escaped text (heading, text, alert, list, code, link, divider); no markup comes from a
     definition. Link targets are paths of this site only. *@
 @if (Options.Blocks.Count == 0)
 {

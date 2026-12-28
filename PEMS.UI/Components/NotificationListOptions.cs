@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-841: the list of the bell dropdown. The component writes the header, the list element and the footer; pems-notification-list.js reads the items
+// The list of the bell dropdown. The component writes the header, the list element and the footer; pems-notification-list.js reads the items
 // (GET {Source}, a list of
 // { notificationId, title, message, created, isRead, openUrl }) and fills the list from the notif-item templates. The mark-all and dismiss buttons are the
 // ones notifications-hub.js already serves (data-notif-action).
@@ -10,14 +10,13 @@ namespace PEMS.UI.Components;
 /// <summary>The texts of the notification list (inputs, ADR-0008).</summary>
 public sealed record NotificationListTexts
 {
-    private static TranslatableText T(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    public TranslatableText Title { get; init; } = T("Notifications", "اعلان‌ها");
-    public TranslatableText MarkAll { get; init; } = T("Mark all as read", "خواندن همه");
-    public TranslatableText Dismiss { get; init; } = T("Dismiss", "حذف");
-    public TranslatableText NoNew { get; init; } = T("No new notifications", "اعلان جدیدی نیست");
-    public TranslatableText ViewAll { get; init; } = T("View all", "مشاهده‌ی همه");
-    public TranslatableText Loading { get; init; } = T("Loading...", "در حال بارگذاری...");
-    public TranslatableText Error { get; init; } = T("The notifications could not be loaded.", "بارگذاری اعلان‌ها ممکن نشد.");
+    public TranslatableText Title { get; init; } = DefaultTexts.Text("ui.notificationList.title");
+    public TranslatableText MarkAll { get; init; } = DefaultTexts.Text("ui.notificationList.markAll");
+    public TranslatableText Dismiss { get; init; } = DefaultTexts.Text("ui.notificationList.dismiss");
+    public TranslatableText NoNew { get; init; } = DefaultTexts.Text("ui.notificationList.noNew");
+    public TranslatableText ViewAll { get; init; } = DefaultTexts.Text("ui.notificationList.viewAll");
+    public TranslatableText Loading { get; init; } = DefaultTexts.Text("ui.notificationList.loading");
+    public TranslatableText Error { get; init; } = DefaultTexts.Text("ui.notificationList.error");
 }
 
 /// <summary>Inputs of <see cref="PemsNotificationList"/>.</summary>

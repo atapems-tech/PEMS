@@ -8,5 +8,5 @@ internal sealed record ItemColumnJson(string key, string label, string kind, str
     IReadOnlyDictionary<string, string>? fill,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IEnumerable<ItemOptionJson>? options);
 
-/// <summary>SCRUM-1419: one choice of a select column.</summary>
+/// <summary>One choice of a select column.</summary>
 internal sealed record ItemOptionJson(string value, string label);

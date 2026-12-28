@@ -2,7 +2,7 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("status-panel", Category = "content", Icon = "bi-compass")]
 @inject IPemsLocale Locale
 @inject IServiceProvider Services
-@* SCRUM-841: the friendly page of a 4xx or 5xx answer. The variant is chosen by the status code of the request; the trace id is the one the response carries
+@* The friendly page of a 4xx or 5xx answer. The variant is chosen by the status code of the request; the trace id is the one the response carries
     (X-Trace-Id). *@
 @{
     var http = (Services.GetService(typeof(Microsoft.AspNetCore.Http.IHttpContextAccessor)) as Microsoft.AspNetCore.Http.IHttpContextAccessor)?.HttpContext;

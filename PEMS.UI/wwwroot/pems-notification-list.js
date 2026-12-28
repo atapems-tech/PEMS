@@ -1,4 +1,4 @@
-// SCRUM-841: fills the list of the bell dropdown (component notification-list) from its source: a list of { notificationId, title, message, created,
+// Fills the list of the bell dropdown (component notification-list) from its source: a list of { notificationId, title, message, created,
 // isRead, openUrl }.
 // The markup comes from the notif-item and notif-empty templates (pems-template.js); the dismiss and mark-all buttons are served by notifications-hub.js.
 (function () {

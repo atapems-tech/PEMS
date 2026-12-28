@@ -93,8 +93,8 @@ public static class ComponentManifestGenerator
     }
 
     /// <summary>
-    /// SCRUM-1213, Typed Baseline: every component shows the variant input, default "default"; one that does not declare it gets it engine-provided.
-    /// SCRUM-1217: the same for the other two shared settings, size (sm, md, lg) and css (extra classes after the component's own).
+    /// Typed Baseline: every component shows the variant input, default "default"; one that does not declare it gets it engine-provided.
+    /// The same for the other two shared settings, size (sm, md, lg) and css (extra classes after the component's own).
     /// </summary>
     private static void AddSharedSettings(JsonObject properties)
     {

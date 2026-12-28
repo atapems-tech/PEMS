@@ -131,7 +131,6 @@
                 }
               ],
               "inputId": "avl-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/avl"
             },
             { "id": "entries", "list": "data-grid", "settings": { "pageSize": 50, "height": 580, "variant": "minimal" } }

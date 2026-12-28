@@ -1,10 +1,10 @@
-// PEMS.UI form side panel (SCRUM-995, TB-10: the baseline register-incoming side panel as a generic input of every form). The form component writes
+// PEMS.UI form side panel (TB-10: the baseline register-incoming side panel as a generic input of every form). The form component writes
 // <div data-pems-form-panels> with one tab pane per panel: data-pems-panel="files|rows", data-pems-panel-field names the field that feeds it.
 //  - files: the files chosen in that file field are previewed in the browser (object URLs; a pdf in a frame, an image as an image, any other file by
 //    its name and size). Nothing is uploaded until the form is posted.
 //  - rows: when the field's value changes, the local data source data-pems-panel-source ({value} takes the value, encoded) is read ({ items }) and each
 //    item is listed by data-pems-panel-label and data-pems-panel-sub, as a link to data-pems-panel-href ({name} takes a value of the item) when given.
-// SCRUM-1022: the markup is the form's panel-* script templates (pems-template.js), rendered only inside a form that has panels.
+// The markup is the form's panel-* script templates (pems-template.js), rendered only inside a form that has panels.
 // The empty text of a pane shows while it has nothing to show. Listeners are delegated, so a form opened in the shared dialog works the same way.
 (function () {
     'use strict';
@@ -123,7 +123,7 @@
 
     function start() {
         initPanels();
-        // a form opened later (the shared form dialog) fills its panes too (SCRUM-996)
+        // a form opened later (the shared form dialog) fills its panes too
         new MutationObserver(function (mutations) {
             mutations.forEach(function (m) {
                 m.addedNodes.forEach(function (n) {

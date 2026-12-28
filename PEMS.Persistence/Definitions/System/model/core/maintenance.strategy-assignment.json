@@ -326,7 +326,6 @@
                 { "name": "tagSearch", "label": { "en": "Tag contains", "fa": "شامل تگ" }, "kind": "text" },
                 { "name": "tagList", "label": { "en": "Tag list (comma or line separated)", "fa": "فهرست تگ‌ها (با ویرگول یا خط جدید)" }, "kind": "text" }
               ],
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/strategy-bulk-assign"
             },
             { "id": "list", "list": "def:entity-list" }

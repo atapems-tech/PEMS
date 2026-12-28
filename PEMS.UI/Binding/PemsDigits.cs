@@ -3,7 +3,7 @@ namespace PEMS.UI.Binding;
 /// <summary>
 /// Turns what a Persian or Arabic user may type into what the parsers understand: Persian (۰-۹) and Arabic-Indic (٠-٩) digits become
 /// Latin digits, the Persian decimal mark (٫) becomes a dot and the Persian thousands mark (٬) is dropped. Input only; display formatting
-/// is <c>IPemsLocale</c> (ADR-0008).
+/// is <c>IPemsLocale</c>.
 /// </summary>
 public static class PemsDigits
 {

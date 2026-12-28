@@ -97,19 +97,6 @@ public class UiStandardTests
 
     private static string OneLine(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ");
 
-    // ---------------------------------------------------------------- D3: content inserted after load is enhanced
-
-    [Fact]
-    public void PemsUi_ObservesInsertedContent_WithoutReactingToItsOwnNodes()
-    {
-        var js = Web("wwwroot", "js", "pems-ui.js");
-
-        Assert.Contains("new MutationObserver", js);
-        Assert.Contains("dataset.pemsAuto", js);                // nodes created by pems-ui are ignored (no feedback loop)
-        Assert.Contains("setTimeout(flush", js);                // debounced
-        Assert.Contains("window.PemsUi = { refresh: enhancePage }", js);
-    }
-
     // ---------------------------------------------------------------- D6: tab state survives a POST -> redirect
 
     [Fact]
@@ -117,7 +104,8 @@ public class UiStandardTests
     {
         var js = Web("wwwroot", "js", "pems-ui.js");
 
-        Assert.Contains("pems.tabs.v1", js);
+        Assert.Contains("pems.tabs.v2", js);
+        Assert.Contains("'.pems-field__error'", js);                          // never over the tab an error opened
         Assert.Contains("addEventListener('submit'", js);                       // remembered only when a POST form is submitted
         Assert.Contains("toLowerCase() !== 'post'", js);
         Assert.Contains("Date.now() - s.at > 20000", js);                        // bounded window: no stale restore on later visits

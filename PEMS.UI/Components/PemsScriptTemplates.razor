@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("script-templates", Category = "display", Icon = "bi-file-earmark-code")]
 @inject IPemsLocale Locale
-@* The markup a page script clones (SCRUM-508 item 6, pems-template.js): inert <template>s, no text of their own (scripts fill the slots). *@
+@* The markup a page script clones (pems-template.js): inert <template>s, no text of their own (scripts fill the slots). *@
 @switch (Options.Set)
 {
     case ScriptTemplateSet.OrgChart:
@@ -46,7 +46,7 @@
             data-bs-dismiss="toast"></button></div></div></template>
         break;
     case ScriptTemplateSet.FieldWatch:
-        @* SCRUM-1022: pems-field-watch.js (a field with a suggestion or a check renders these next to itself) *@
+        @* Pems-field-watch.js (a field with a suggestion or a check renders these next to itself) *@
         <template data-pems-template="fw-box"><div class="pems-field-watch" aria-live="polite" hidden></div></template>
         <template data-pems-template="fw-suggest"><div class="pems-field-watch__suggest"><div class="pems-field-watch__note text-warning"
             data-slot="note"></div><div class="pems-field-watch__candidates" data-slot="list"></div></div></template>
@@ -57,9 +57,10 @@
         <template data-pems-template="fw-line"><li class="pems-field-watch__line" data-slot="text"></li></template>
         break;
     case ScriptTemplateSet.ItemRows:
-        @* SCRUM-1022: pems-item-rows.js (a text area with item rows renders these next to itself) *@
-        <template data-pems-template="ir-box"><div class="pems-item-rows"><table class="table table-sm pems-item-rows__table"><thead><tr data-slot="head"><th
-            class="pems-item-rows__tools"></th></tr></thead><tbody data-slot="body"></tbody></table><button type="button"
+        @* Pems-item-rows.js (a text area with item rows renders these next to itself) *@
+        <template data-pems-template="ir-box"><div class="pems-item-rows"><div class="table-responsive"><table
+            class="table table-sm pems-item-rows__table"><thead><tr data-slot="head"><th class="pems-item-rows__tools"></th></tr></thead><tbody
+            data-slot="body"></tbody></table></div><button type="button"
             class="btn btn-sm btn-outline-secondary pems-item-rows__add" data-slot="add"></button></div></template>
         <template data-pems-template="ir-head"><th scope="col" data-slot="text"></th></template>
         <template data-pems-template="ir-row"><tr><td class="pems-item-rows__tools"><button type="button" class="btn btn-sm btn-outline-danger"
@@ -70,7 +71,7 @@
         <template data-pems-template="ir-flag"><small class="pems-item-rows__flag" hidden></small></template>
         break;
     case ScriptTemplateSet.FormPanels:
-        @* SCRUM-1022: pems-form-panels.js (a form with side panels renders these inside them) *@
+        @* Pems-form-panels.js (a form with side panels renders these inside them) *@
         <template data-pems-template="panel-file"><figure class="pems-form-panels__file"><figcaption class="pems-form-panels__caption"><span
             data-slot="name"></span><span class="pems-form-panels__sub" data-slot="size"></span></figcaption></figure></template>
         <template data-pems-template="panel-pdf"><iframe class="pems-form-panels__preview"></iframe></template>
@@ -81,7 +82,7 @@
         <template data-pems-template="panel-link"><a class="pems-form-panels__label"></a></template>
         break;
     case ScriptTemplateSet.Slug:
-        @* SCRUM-1251: pems-slug.js (a draft slug field with a check renders this next to itself): the note shown when the slug is taken *@
+        @* Pems-slug.js (a draft slug field with a check renders this next to itself): the note shown when the slug is taken *@
         <template data-pems-template="slug-note"><div class="pems-field__slug-note" aria-live="polite" hidden data-slot="text"></div></template>
         break;
     case ScriptTemplateSet.Shell:
@@ -108,15 +109,14 @@
         <template data-pems-template="sb-search"><div class="pems-sb-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search"
             class="pems-sb-search-input" autocomplete="off" aria-controls="pemsSidebar" /></div></template>
         <template data-pems-template="sb-status"><div class="pems-sb-status" role="status" aria-live="polite"></div></template>
-        <template data-pems-template="auto-icon"><i class="bi" aria-hidden="true" data-pems-auto="1"></i></template>
-        <template data-pems-template="auto-table-wrap"><div class="table-responsive" data-pems-auto="1"></div></template>
+        <template data-pems-template="badge-icon"><i class="bi bi-dash-circle" aria-hidden="true"></i></template>
         <template data-pems-template="nav-label"><span class="nav-label"></span></template>
-        @* SCRUM-1280: the collapse toggle pems-sidebar.js puts at the top of a mailbox rail (layout mailbox-page); SCRUM-1282: its two labels (tooltip and
+        @* The collapse toggle pems-sidebar.js puts at the top of a mailbox rail (layout mailbox-page); Its two labels (tooltip and
             aria-label) are here, the script only picks one *@
         <template data-pems-template="mailbox-rail-toggle"><button type="button" class="pems-mailbox__rail-toggle" aria-expanded="true"
             data-label-collapse="@Locale.Text(RailCollapse)" data-label-expand="@Locale.Text(RailExpand)"><i class="bi" aria-hidden="true"
             data-slot="icon"></i></button></template>
-        @* SCRUM-1291: the expand/collapse toggle pems-sidebar.js puts before a parent node of a hierarchical side-panel-nav list (SCRUM-1249) *@
+        @* The expand/collapse toggle pems-sidebar.js puts before a parent node of a hierarchical side-panel-nav list *@
         <template data-pems-template="sidenav-tree-toggle"><button type="button" class="pems-sidenav__tree-toggle" aria-expanded="true"><i
             class="bi bi-chevron-down" aria-hidden="true"></i></button></template>
         <template data-pems-template="sel-no-results"><div class="no-results" data-slot="text"></div></template>
@@ -149,10 +149,10 @@
         <template data-pems-template="dg-cell"><div class="pems-grid__cell" role="gridcell" data-slot="text"></div></template>
         <template data-pems-template="dg-subtitle"><div class="pems-grid__subtitle" data-slot="text"></div></template>
         <template data-pems-template="dg-cell-link"><div class="pems-grid__cell" role="gridcell"><a data-slot="text"></a></div></template>
-        <template data-pems-template="dg-cell-badge"><div class="pems-grid__cell" role="gridcell"><span class="badge text-bg-secondary"
+        <template data-pems-template="dg-cell-badge"><div class="pems-grid__cell" role="gridcell"><span class="badge pems-badge--neutral"
             data-slot="text"></span></div></template>
         <template data-pems-template="dg-cell-badge-icon"><div class="pems-grid__cell" role="gridcell"><span
-            class="badge text-bg-secondary pems-grid__badge-pill" data-slot="badge"><i class="pems-grid__badge-icon" aria-hidden="true"
+            class="badge pems-badge--neutral pems-grid__badge-pill" data-slot="badge"><i class="pems-grid__badge-icon" aria-hidden="true"
             data-slot="icon"></i><span data-slot="text"></span></span></div></template>
         <template data-pems-template="dg-cell-avatar"><div class="pems-grid__cell pems-grid__cell--avatar" role="gridcell"><span class="pems-grid__avatar"
             aria-hidden="true" data-slot="av"></span><span class="pems-grid__avatar-text" data-slot="text"></span></div></template>
@@ -210,11 +210,11 @@
         <template data-pems-template="dv-cards"><div class="pems-view__cards" data-slot="cards"></div></template>
         <template data-pems-template="dv-card"><a class="pems-view__card" data-slot="card"><img class="pems-view__image" alt=""
             data-slot="image"><div class="pems-view__card-body"><div class="pems-view__card-title"
-            data-slot="title"></div><div class="pems-view__card-sub text-muted small" data-slot="subtitle"></div><span class="badge text-bg-secondary"
+            data-slot="title"></div><div class="pems-view__card-sub text-muted small" data-slot="subtitle"></div><span class="badge pems-badge--neutral"
             data-slot="badge"></span></div></a></template>
         <template data-pems-template="dv-board"><div class="pems-view__board" data-slot="board"></div></template>
         <template data-pems-template="dv-col"><section class="pems-view__col" data-slot="col"><header class="pems-view__col-head"><span
-            data-slot="label"></span><span class="badge text-bg-light" data-slot="count"></span></header><div class="pems-view__col-list"
+            data-slot="label"></span><span class="badge pems-badge--neutral" data-slot="count"></span></header><div class="pems-view__col-list"
             data-slot="list"></div></section></template>
         <template data-pems-template="dv-cal"><div class="pems-view__cal" role="grid" data-slot="cal"><div class="pems-view__cal-week" role="row"
             data-slot="weekdays"></div><div class="pems-view__cal-grid" data-slot="grid"></div></div></template>
@@ -258,7 +258,7 @@
             data-slot="label"></a><div class="pems-view__g-track" data-slot="track"><a class="pems-view__bar" data-slot="bar"></a></div></div></template>
         <template data-pems-template="dv-tree"><ul class="pems-view__tree" role="tree"></ul></template>
         <template data-pems-template="dv-tree-node"><li class="pems-view__node" role="treeitem"><div class="pems-view__node-row"><button type="button"
-            class="pems-view__toggle" data-slot="toggle"></button><a class="pems-view__node-title" data-slot="title"></a><span class="badge text-bg-secondary"
+            class="pems-view__toggle" data-slot="toggle"></button><a class="pems-view__node-title" data-slot="title"></a><span class="badge pems-badge--neutral"
             data-slot="badge"></span></div><ul class="pems-view__children" role="group" data-slot="children"></ul></li></template>
         <template data-pems-template="dv-more"><div class="pems-view__more"><button type="button" class="btn btn-sm btn-outline-secondary"
             data-slot="button"></button></div></template>
@@ -302,7 +302,7 @@
 }
 @code {
     [Parameter, EditorRequired] public ScriptTemplatesOptions Options { get; set; } = default!;
-    private static readonly TranslatableText CloseText = TranslatableText.Of(("en", "Close"), ("fa", "بستن"));
-    private static readonly TranslatableText RailCollapse = TranslatableText.Of(("en", "Collapse side panel"), ("fa", "جمع کردن منوی کارتابل"));
-    private static readonly TranslatableText RailExpand = TranslatableText.Of(("en", "Expand side panel"), ("fa", "باز کردن منوی کارتابل"));
+    private static TranslatableText CloseText => DefaultTexts.Text("ui.scriptTemplates.closeText");
+    private static TranslatableText RailCollapse => DefaultTexts.Text("ui.scriptTemplates.railCollapse");
+    private static TranslatableText RailExpand => DefaultTexts.Text("ui.scriptTemplates.railExpand");
 }

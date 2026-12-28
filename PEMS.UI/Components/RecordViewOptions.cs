@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-600: the read-only display of one record (the body of a details page). A definition names the fields; the values arrive with the options (the
+// The read-only display of one record (the body of a details page). A definition names the fields; the values arrive with the options (the
 // page host reads the record through the
 // permission-checked data source of the page, so nothing here reads data). Reuses the label/value look of info-grid.
 
@@ -19,14 +19,14 @@ public sealed record RecordField
     /// <summary>Shown in a monospace, left-to-right face (codes, numbers).</summary>
     public bool Mono { get; init; }
     /// <summary>A text with merge fields, <c>Dear {{name}}, your order {{code}} is ready</c>: each {{key}} is replaced by that property of the record
-    /// (as text, never markup); the field's own key is ignored (SCRUM-624).</summary>
+    /// (as text, never markup); the field's own key is ignored.</summary>
     public string? Template { get; init; }
     /// <summary>Optional link template (e.g. <c>/p/equipment-passport?id={{parentEquipmentId}}</c>); when its merged value is non-empty, renders the
     /// field value as a link.</summary>
     public string? HrefTemplate { get; init; }
     /// <summary>When true and <see cref="HrefTemplate"/> is set, opens the link inside the shared modal dialog instead of full-page navigation.</summary>
     public bool Modal { get; init; }
-    /// <summary>SCRUM-889: the heading of the group this field belongs to; consecutive fields with the same Section are drawn together under that
+    /// <summary>The heading of the group this field belongs to; consecutive fields with the same Section are drawn together under that
     /// heading. Null on every field keeps the plain list.</summary>
     public TranslatableText? Section { get; init; }
     /// <summary>A Bootstrap icon class shown before the heading of <see cref="Section"/> (the first field of the group sets it).</summary>
@@ -48,10 +48,10 @@ public sealed record RecordHeroBadge
     public TranslatableText? Prefix { get; init; }
     /// <summary>success, warning, danger, info, or neutral (default).</summary>
     public string Tone { get; init; } = "neutral";
-    /// <summary>SCRUM-889: the tone by value (<c>Approved</c> to success, <c>Rejected</c> to danger); a value without an entry uses <see
+    /// <summary>The tone by value (<c>Approved</c> to success, <c>Rejected</c> to danger); a value without an entry uses <see
     /// cref="Tone"/>.</summary>
     public IReadOnlyDictionary<string, string>? Tones { get; init; }
-    /// <summary>SCRUM-1426: for a badge that shows a translated text: the record property whose value picks the tone; empty = the value shown (as the
+    /// <summary>For a badge that shows a translated text: the record property whose value picks the tone; empty = the value shown (as the
     /// toneField of a grid column).</summary>
     public string? ToneField { get; init; }
 }
@@ -63,15 +63,15 @@ public sealed record RecordHeroAction
     public string? Icon { get; init; }
     public bool Primary { get; init; }
     public bool Modal { get; init; }
-    /// <summary>SCRUM-889: a record property that must be true for the action to show (the record says whether the user may do it); empty shows it
+    /// <summary>A record property that must be true for the action to show (the record says whether the user may do it); empty shows it
     /// always.</summary>
     public string? When { get; init; }
-    /// <summary>SCRUM-1385: the permission the page of the link asks (Module.Action): the page engine leaves the action out for a user without it.
+    /// <summary>The permission the page of the link asks (Module.Action): the page engine leaves the action out for a user without it.
     /// The server decides again when the page opens.</summary>
     public string? Permission { get; init; }
 }
 
-/// <summary>SCRUM-889: a message of the hero taken from a record property (a frozen note, the next step): shown only while the property has a value,
+/// <summary>A message of the hero taken from a record property (a frozen note, the next step): shown only while the property has a value,
 /// with an optional prefix, an icon and actions.</summary>
 public sealed record RecordNotice
 {
@@ -112,10 +112,10 @@ public sealed record RecordHeroOptions
 /// <summary>The texts of the record view: the yes and no of a bool, the text of an empty value and of a record that is not found.</summary>
 public sealed record RecordViewTexts
 {
-    public TranslatableText Yes { get; init; } = TranslatableText.Of(("en", "Yes"), ("fa", "بله"));
-    public TranslatableText No { get; init; } = TranslatableText.Of(("en", "No"), ("fa", "خیر"));
+    public TranslatableText Yes { get; init; } = DefaultTexts.Text("ui.recordView.yes");
+    public TranslatableText No { get; init; } = DefaultTexts.Text("ui.recordView.no");
     public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "-"), ("fa", "-"));
-    public TranslatableText NotFound { get; init; } = TranslatableText.Of(("en", "The record was not found."), ("fa", "رکورد پیدا نشد."));
+    public TranslatableText NotFound { get; init; } = DefaultTexts.Text("ui.recordView.notFound");
 }
 
 /// <summary>Inputs of <see cref="PemsRecordView"/>. <see cref="Values"/> is the row (property to value as text; the page host fills it from the data

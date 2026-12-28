@@ -116,7 +116,6 @@
                 { "name": "equipmentClass", "kind": "select", "valueField": "label", "source": "/d/equipment-class-filter", "labelField": "label" }
               ],
               "inputId": "criticality-assessment-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/criticality-assessments"
             },
             {

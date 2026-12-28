@@ -66,7 +66,8 @@
 
         <pems-flex align="center" gap="3">
             <div class="dropdown">
-                <pems-link href="#" class="text-secondary dropdown-toggle" data-bs-toggle="dropdown" title="@Localizer["Shell_ChangeTheme"]">
+                <pems-link href="#" class="text-secondary dropdown-toggle" data-bs-toggle="dropdown" title="@Localizer["Shell_ChangeTheme"]"
+                      aria-label="@Localizer["Shell_ChangeTheme"]">
                     <pems-icon name="bi-palette-fill" css="fs-5" />
                 </pems-link>
                 <pems-dropdown-menu end="true">
@@ -86,21 +87,7 @@
                 </pems-dropdown-menu>
             </div>
 
-            <div class="dropdown">
-                <pems-link href="#" class="text-secondary dropdown-toggle" data-bs-toggle="dropdown" title="@Localizer["Shell_Language"]">
-                    <pems-icon name="bi-translate" css="fs-5" />
-                </pems-link>
-                <pems-dropdown-menu end="true">
-                    <pems-bullet>
-                        <pems-link class="dropdown-item @(!isRtl ? "active" : "") culture-switch"
-                              href="@Url.Action("SetCulture", "Culture", new { area = "", culture = "en", returnUrl = currentUrl })">English</pems-link>
-                    </pems-bullet>
-                    <pems-bullet>
-                        <pems-link class="dropdown-item @(isRtl ? "active" : "") culture-switch"
-                              href="@Url.Action("SetCulture", "Culture", new { area = "", culture = "fa", returnUrl = currentUrl })">فارسی</pems-link>
-                    </pems-bullet>
-                </pems-dropdown-menu>
-            </div>
+            <pems-language-switch label="@Localizer["Shell_Language"]" return-url="@currentUrl" />
 
             @* the context button shows only when the page sets ViewData["ContextKey"] and a module has settings.context *@
             @if (contextSettings is not null)
@@ -112,17 +99,19 @@
             @foreach (var topbarLink in await ModuleSettings.ListAsync(DefinitionStore, ModuleSettings.TopbarLinks))
             {
                 <pems-link href="@((string?)topbarLink["url"])" class="text-secondary"
-                      title="@ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")">
+                      title="@ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")"
+                      aria-label="@ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")">
                     <pems-icon name="@((string?)topbarLink["icon"])" css="fs-5" />
                 </pems-link>
             }
 
             <div class="dropdown">
                 <pems-link href="#" class="text-secondary position-relative dropdown-toggle" data-bs-toggle="dropdown" id="notifBell"
-                      title="@Localizer["Notifications"]" data-pems-click="call" data-pems-fn="loadNotifDropdown" data-pems-arg="none">
+                      title="@Localizer["Notifications"]" aria-label="@Localizer["Notifications"]"
+                      data-pems-click="call" data-pems-fn="loadNotifDropdown" data-pems-arg="none">
                     <pems-icon name="bi-bell" css="fs-5" />
-                    <pems-badge tone="danger"
-                          css="rounded-pill position-absolute top-0 start-100 translate-middle @(unreadCount > 0 ? "" : "d-none")"
+                    <pems-badge tone="none"
+                          css="bg-danger rounded-pill position-absolute top-0 start-100 translate-middle @(unreadCount > 0 ? "" : "d-none")"
                           id="notifBadge">@(unreadCount > 0 ? unreadCount.ToString() : "")</pems-badge>
                 </pems-link>
                 <pems-dropdown-menu class="pems-notif-menu" as="div" end="true" css="p-0" id="notifDropdownBody">

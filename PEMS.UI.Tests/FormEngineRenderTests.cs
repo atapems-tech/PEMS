@@ -103,16 +103,15 @@ public sealed class FormEngineRenderTests
             ]
         };
         var html = Render(def);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "data-pems-section-tabs").Cast<System.Text.RegularExpressions.Match>());
-        Assert.Contains("data-bs-target=\"#f-section-en\"", html);
-        Assert.Contains("data-bs-target=\"#f-section-fa\"", html);
-        Assert.Matches("class=\"nav-link active\"[^>]*data-bs-target=\"#f-section-en\"|data-bs-target=\"#f-section-en\"[^>]*class=\"nav-link active\"|class=\"nav-link active\"[^>]*id=\"f-section-en-tab\"", html);
-        Assert.Matches("class=\"tab-pane active\"[^>]*id=\"f-section-en\"", html);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "pems-tabs pems-form-tabs\"").Cast<System.Text.RegularExpressions.Match>());
+        Assert.Contains("id=\"f-tabs-en-tab-en\" class=\"nav-link active\" data-tab-key=\"en\" aria-controls=\"f-tabs-en-panel-en\" aria-selected=\"true\"", html);
+        Assert.DoesNotMatch("id=\"f-tabs-en-panel-en\"[^>]* hidden", html);
+        Assert.Matches("id=\"f-tabs-en-panel-fa\"[^>]* hidden", html);
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "pems-form-section pems-form-section--tab").Count);
         Assert.Contains("pems-form-section__title visually-hidden", html);   // the tab names the section
         Assert.True(html.IndexOf("titleEn", StringComparison.Ordinal) > html.IndexOf("name=\"code\"", StringComparison.Ordinal));
         Assert.True(html.IndexOf("name=\"note\"", StringComparison.Ordinal) > html.IndexOf("titleFa", StringComparison.Ordinal));
-        Assert.DoesNotContain("data-pems-section-tabs", Render(def with { Sections = [.. def.Sections!.Select(s => s with { Presentation = FormSectionPresentation.Plain })] }));
+        Assert.DoesNotContain("data-pems-tabs", Render(def with { Sections = [.. def.Sections!.Select(s => s with { Presentation = FormSectionPresentation.Plain })] }));
     }
 
     [Fact]
@@ -127,11 +126,11 @@ public sealed class FormEngineRenderTests
             ]
         };
         var html = Render(def, new FormState { Errors = new Dictionary<string, TranslatableText> { ["titleFa"] = T("Required", "لازم است") } });
-        Assert.Matches("class=\"tab-pane active\"[^>]*id=\"f-section-fa\"", html);
-        Assert.DoesNotMatch("class=\"tab-pane active\"[^>]*id=\"f-section-en\"", html);
+        Assert.DoesNotMatch("id=\"f-tabs-en-panel-fa\"[^>]* hidden", html);
+        Assert.Matches("id=\"f-tabs-en-panel-en\"[^>]* hidden", html);
         var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-form.js"));
         Assert.Contains("document.addEventListener('invalid', function (e) {", js);
-        Assert.Contains("closest('[data-pems-section-tabs] .tab-pane:not(.active)')", js);
+        Assert.Contains("closest('[role=\"tabpanel\"][hidden]')", js);
     }
 
     [Fact]
@@ -161,8 +160,8 @@ public sealed class FormEngineRenderTests
 
         var html = System.Net.WebUtility.HtmlDecode(Render(plain));
         Assert.Contains("data-pems-form-panels", html);
-        Assert.Contains("data-bs-target=\"#f-panel-files\"", html);
-        Assert.Contains("id=\"f-panel-thread\"", html);
+        Assert.Contains("aria-controls=\"f-panels-panel-files\"", html);
+        Assert.Contains("id=\"f-panels-panel-thread\"", html);
         Assert.Contains("data-pems-panel=\"files\" data-pems-panel-field=\"scan\"", html);
         Assert.Contains("data-pems-panel-source=\"/d/party-letters?f.partyId=eq:{value}\" data-pems-panel-label=\"subject\" data-pems-panel-sub=\"number\" data-pems-panel-href=\"/p/letter?id={id}\"", html);
         Assert.Contains("No file yet.", html);

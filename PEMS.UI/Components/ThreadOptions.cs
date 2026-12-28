@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-339 (#325): the two record-level page parts every Details page repeats: the comments thread (replies, a status per comment, an action per comment
+// The two record-level page parts every Details page repeats: the comments thread (replies, a status per comment, an action per comment
 // such as "answer") and the audit trail (who changed which field, from what to what, when). Both only draw: the page, a hydrator or the workflow mapper
 // gives them already localized entries; the data of comments and audit stays in its own module.
 

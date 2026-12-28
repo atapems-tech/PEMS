@@ -1,4 +1,4 @@
-// PEMS.UI card list (SCRUM-1419, <section data-pems-card-list="/a/{key}">): puts a card in another place, by dragging it or with its two arrow
+// PEMS.UI card list (<section data-pems-card-list="/a/{key}">): puts a card in another place, by dragging it or with its two arrow
 // buttons. The stored action gets rowId (the card's key) and to (its new place, from 0); then "pems:changed" on the window reads the page's parts
 // again (pems-side-panel.js), or the page is loaded again when nothing listens.
 (function (root, factory) {

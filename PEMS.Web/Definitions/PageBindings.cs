@@ -19,6 +19,9 @@ internal sealed record PageRender(PipelineRequest Request, string AppKey, Cultur
     /// <summary>The parts written so far; what belongs into a list is put there when the page is whole.</summary>
     public required PageParts Parts { get; init; }
 
+    /// <summary>The regions that came drawn already, as their markup.</summary>
+    public IReadOnlyDictionary<string, string>? Drawn { get; init; }
+
     /// <summary>The containers around the part, each ended by a slash, the innermost one last.</summary>
     public string At { get; init; } = "";
 

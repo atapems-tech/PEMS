@@ -1199,15 +1199,6 @@
   <data name="Login_Err_Invalid" xml:space="preserve"><value>نام کاربری یا رمز عبور نادرست است.</value></data>
   <data name="Login_Err_LockedMinutes" xml:space="preserve"><value>حساب کاربری به دلیل تلاش‌های ناموفق متعدد موقتاً قفل شده است. لطفاً پس از {0} دقیقه مجدداً تلاش کنید.</value></data>
   <data name="Login_Err_Locked" xml:space="preserve"><value>حساب کاربری به دلیل تلاش‌های ناموفق متعدد موقتاً قفل شده است.</value></data>
-  <data name="Auth_HeroTitle" xml:space="preserve"><value>سامانه مدیریت یکپارچه سازمانی پارمیس</value></data>
-  <data name="Auth_HeroDescription" xml:space="preserve"><value>پلتفرم جامع مدیریت فرآیندها، منابع، عملیات و عملکرد سازمان در محیطی امن، یکپارچه و هوشمند</value></data>
-  <data name="Auth_FeatureOperations" xml:space="preserve"><value>مدیریت عملیات</value></data>
-  <data name="Auth_FeatureResources" xml:space="preserve"><value>مدیریت منابع</value></data>
-  <data name="Auth_FeaturePeople" xml:space="preserve"><value>مدیریت منابع انسانی</value></data>
-  <data name="Auth_FeatureFinance" xml:space="preserve"><value>مدیریت مالی</value></data>
-  <data name="Auth_FeatureReports" xml:space="preserve"><value>گزارش‌ها و تحلیل‌ها</value></data>
-  <data name="Auth_BrandName" xml:space="preserve"><value>سامانه مدیریت سازمانی پارمیس</value></data>
-  <data name="Auth_Footer" xml:space="preserve"><value>مرکز فرماندهی مهندسی</value></data>
   <data name="Part Catalogue Reports" xml:space="preserve"><value>گزارش‌های کاتالوگ قطعه</value></data>
   
   <data name="Inspection and Test Plans" xml:space="preserve"><value>طرح‌های بازرسی و آزمون</value></data>

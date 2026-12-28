@@ -265,8 +265,7 @@
                   { "field": "projectId", "source": "/d/vdr-projects", "valueField": "projectId", "labelField": "projectName" },
                   { "field": "vendorId", "source": "/d/vdr-vendors", "valueField": "vendorId", "labelField": "name" }
                 ]
-              },
-              "settings": { "variant": "minimal" }
+              }
             },
             { "id": "vdr-counts", "component": "def:vdr-dashboard", "inputs": { "asked": "?f.projectId={{params.projectId|url}}" }, "filtered": ["projectId"] },
             {

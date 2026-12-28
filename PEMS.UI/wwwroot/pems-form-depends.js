@@ -1,8 +1,9 @@
-// PEMS.UI dependent select (SCRUM-826): <select data-pems-depends-on="parentField" data-pems-depends-source="data-source-key"
+// PEMS.UI dependent select: <select data-pems-depends-on="parentField" data-pems-depends-source="data-source-key"
 // data-pems-depends-arg="argName"> is written by the form field component.
 // The select is rendered with the full list (what the server validates against). When the parent field has a value the choices are the rows of GET
 // /d/{source}?f.{arg}={value} ({ items: [{ value, label }] });
-// without a value the full list is back. The chosen value stays when it is still a choice. No markup is written here other than <option> elements.
+// without a value the full list is back. The chosen value stays when it is still a choice; the stored one the form opens with stays in any case, until the
+// parent field changes. No markup is written here other than <option> elements.
 (function () {
     'use strict';
 
@@ -41,9 +42,13 @@
             var chosen = select.value;
             var value = parent.value;
             var mine = ++token;
+            var stored = initial && chosen ? full.filter(function (o) { return o.value === chosen; }) : [];
+            function withStored(items) {
+                return items.some(function (o) { return String(o.value) === chosen; }) ? items : items.concat(stored);
+            }
             if (!value) { setOptions(select, full, chosen); return; }
             Dom.getJson(rowsUrl(source, arg, value))
-                .then(function (data) { if (mine === token) setOptions(select, (data && data.items) || [], chosen); })
+                .then(function (data) { if (mine === token) setOptions(select, withStored((data && data.items) || []), chosen); })
                 .catch(function () { if (mine === token) setOptions(select, full, chosen); });
         }
         parent.addEventListener('change', function () { refreshOptions(false); });

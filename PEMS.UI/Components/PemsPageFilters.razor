@@ -7,7 +7,7 @@
     @attributes="Options.Attributes">
     @foreach (var field in Options.Fields.Where(f => f.Hidden))
     {
-        @* SCRUM-845: a value the page keeps (the record id of a details page) when the filters are applied *@
+        @* A value the page keeps (the record id of a details page) when the filters are applied *@
         <input type="hidden" name="@field.Name" value="@field.Value" />
     }
     @foreach (var field in Options.Fields.Where(f => !f.Hidden))
@@ -43,7 +43,7 @@
 @code {
     [Parameter, EditorRequired] public PageFiltersOptions Options { get; set; } = default!;
 
-    private static readonly TranslatableText Reset = TranslatableText.Of(("en", "Reset"), ("fa", "بازنشانی"));
+    private static TranslatableText Reset => DefaultTexts.Text("ui.id.reset");
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 

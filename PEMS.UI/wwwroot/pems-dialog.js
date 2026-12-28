@@ -37,6 +37,7 @@
             var on = t === tab;
             t.setAttribute('aria-selected', on ? 'true' : 'false');
             t.tabIndex = on ? 0 : -1;
+            if (t.classList.contains('nav-link')) t.classList.toggle('active', on);
             var panel = document.getElementById(t.getAttribute('aria-controls'));
             if (panel) panel.hidden = !on;
         });
@@ -269,7 +270,7 @@
 
     function gotoTab(e) {
         var button = closest(e, '[data-goto-tab]');
-        var tab = button && document.querySelector('.pems-tabs__tab[data-tab-key="' + button.getAttribute('data-goto-tab') + '"]');
+        var tab = button && document.querySelector('[role="tab"][data-tab-key="' + button.getAttribute('data-goto-tab') + '"]');
         if (!tab) return false;
         e.preventDefault();
         tab.hidden = false;

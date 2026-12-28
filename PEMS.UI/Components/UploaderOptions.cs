@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-580 (#580): the uploader. It is a real <input type="file"> inside the page's form, so it posts and works without scripting; pems-upload.js adds
+// The uploader. It is a real <input type="file"> inside the page's form, so it posts and works without scripting; pems-upload.js adds
 // drag and drop, a list of the chosen files with their sizes, and the same size and type check the server guard makes (UploadOptions), so a user learns
 // before the post and not after it.
 
@@ -18,17 +18,17 @@ public sealed record UploaderTexts
     public required TranslatableText WrongType { get; init; }
     public required TranslatableText Remove { get; init; }
 
-    public static UploaderTexts Default { get; } = new()
+    public static UploaderTexts Default => new()
     {
-        Drop = TranslatableText.Of(("en", "Drop the file here or"), ("fa", "فایل را اینجا رها کنید یا")),
-        Choose = TranslatableText.Of(("en", "choose"), ("fa", "انتخاب کنید")),
-        TooBig = TranslatableText.Of(("en", "{0} is larger than {1} MB."), ("fa", "اندازه‌ی {0} از {1} مگابایت بیشتر است.")),
-        WrongType = TranslatableText.Of(("en", "{0}: this file type is not allowed ({1})."), ("fa", "{0}: این نوع فایل مجاز نیست ({1}).")),
-        Remove = TranslatableText.Of(("en", "Remove"), ("fa", "حذف"))
+        Drop = DefaultTexts.Text("ui.uploader.drop"),
+        Choose = DefaultTexts.Text("ui.uploader.choose"),
+        TooBig = DefaultTexts.Text("ui.uploader.tooBig"),
+        WrongType = DefaultTexts.Text("ui.uploader.wrongType"),
+        Remove = DefaultTexts.Text("ui.uploader.remove")
     };
 }
 
-/// <summary>Inputs of <see cref="PemsUploader"/> (since SCRUM-1222 rendered only by pems-field for <c>FieldDescriptor.Upload</c>).</summary>
+/// <summary>Inputs of <see cref="PemsUploader"/> (rendered only by pems-field for <c>FieldDescriptor.Upload</c>).</summary>
 public sealed record UploaderOptions : FrameOptions
 {
     public required string Name { get; init; }

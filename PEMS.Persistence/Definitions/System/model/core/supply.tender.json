@@ -188,7 +188,6 @@
               "id": "filters",
               "filters": [{ "name": "procurementPackageId", "label": { "en": "Package id", "fa": "شناسه‌ی پکیج" }, "kind": "text" }],
               "inputId": "tender-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/tenders"
             },
             { "id": "tenders", "list": "def:entity-list" }

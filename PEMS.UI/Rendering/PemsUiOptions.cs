@@ -10,7 +10,7 @@ public enum CalendarMode
 
 /// <summary>
 /// Defaults of the locale service. The host sets them (PEMS.Web will read them from the env files when the first page uses a component,
-/// SCRUM-418); nothing here is read from a file by the library itself.
+/// not yet); nothing here is read from a file by the library itself.
 /// </summary>
 public sealed class PemsUiOptions
 {

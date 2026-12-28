@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// B12 (SCRUM-1172): the context content of a page is two registered components. The button sits in the topbar and shows only when the page names a context
+// B12: the context content of a page is two registered components. The button sits in the topbar and shows only when the page names a context
 // key; the drawer is rendered outside the topbar header (its z-index must not be caught in the header's stacking context). The script
 // (shared-context-drawer.js) finds the drawer, its body and the button by the ids and data attributes below and fills the body from the context endpoint.
 // The defaults are neutral: the addresses, icons and texts of a product area come from the settings of its module (ModuleSettings, group context), which
@@ -16,9 +16,9 @@ public sealed record ContextButtonOptions : FrameOptions
     /// <summary>The id of the context drawer the button opens.</summary>
     public string Target { get; init; } = "pemsContextDrawer";
     public string Icon { get; init; } = "bi-info-circle";
-    public TranslatableText Label { get; init; } = TranslatableText.Of(("en", "Info"), ("fa", "اطلاعات"));
+    public TranslatableText Label { get; init; } = DefaultTexts.Text("ui.contextButton.label");
     /// <summary>The tooltip of the button.</summary>
-    public TranslatableText Hint { get; init; } = TranslatableText.Of(("en", "Information about this page"), ("fa", "اطلاعات این صفحه"));
+    public TranslatableText Hint { get; init; } = DefaultTexts.Text("ui.contextButton.hint");
     /// <summary>The shared css setting: extra classes after the component's own.</summary>
     public string? Css { get; init; }
 }
@@ -38,16 +38,14 @@ public sealed record ContextDrawerOptions : FrameOptions
     /// <summary>The page the "browse" link opens when a page has no content yet (empty: no link).</summary>
     public string IndexUrl { get; init; } = "";
     public string Icon { get; init; } = "bi-info-circle";
-    public TranslatableText Title { get; init; } = TranslatableText.Of(("en", "Details"), ("fa", "جزئیات"));
-    public TranslatableText CloseLabel { get; init; } = TranslatableText.Of(("en", "Close"), ("fa", "بستن"));
-    public TranslatableText NoContentText { get; init; } = TranslatableText.Of(("en", "Nothing is recorded for this page yet."),
-        ("fa", "هنوز چیزی برای این صفحه ثبت نشده."));
-    public TranslatableText BrowseText { get; init; } = TranslatableText.Of(("en", "Browse all"), ("fa", "مرور همه"));
-    public TranslatableText DiagramText { get; init; } = TranslatableText.Of(("en", "View the diagram in the full text"),
-        ("fa", "مشاهده‌ی نمودار در متن کامل"));
-    public TranslatableText RelatedText { get; init; } = TranslatableText.Of(("en", "Related"), ("fa", "مرتبط"));
-    public TranslatableText OpenText { get; init; } = TranslatableText.Of(("en", "Open the full text"), ("fa", "باز کردن متن کامل"));
-    public TranslatableText ErrorText { get; init; } = TranslatableText.Of(("en", "Could not load the content."), ("fa", "بارگذاری محتوا ممکن نشد."));
+    public TranslatableText Title { get; init; } = DefaultTexts.Text("ui.contextDrawer.title");
+    public TranslatableText CloseLabel { get; init; } = DefaultTexts.Text("ui.contextDrawer.closeLabel");
+    public TranslatableText NoContentText { get; init; } = DefaultTexts.Text("ui.contextDrawer.noContentText");
+    public TranslatableText BrowseText { get; init; } = DefaultTexts.Text("ui.contextDrawer.browseText");
+    public TranslatableText DiagramText { get; init; } = DefaultTexts.Text("ui.contextDrawer.diagramText");
+    public TranslatableText RelatedText { get; init; } = DefaultTexts.Text("ui.contextDrawer.relatedText");
+    public TranslatableText OpenText { get; init; } = DefaultTexts.Text("ui.contextDrawer.openText");
+    public TranslatableText ErrorText { get; init; } = DefaultTexts.Text("ui.contextDrawer.errorText");
     /// <summary>The shared css setting: extra classes after the component's own.</summary>
     public string? Css { get; init; }
 }

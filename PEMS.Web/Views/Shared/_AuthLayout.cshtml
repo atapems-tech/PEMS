@@ -1,6 +1,7 @@
 ﻿@using Microsoft.Extensions.Localization
 @using PEMS.Web.Resources
 @inject IStringLocalizer<SharedResource> Localizer
+@inject PEMS.Web.Definitions.CodePages Pages
 @using System.Globalization
 @{
     // SCRUM-477: the sign-in pages follow the current language like the main layout (Persian = right to left).
@@ -10,15 +11,7 @@
     // ثابت (گرادیان navy) داشت. همان Cookie/منطق ThemeController موجود این‌جا هم خوانده می‌شود -
     // بدون مکانیزم موازی تازه.
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
-    var showcase = ViewData["Frame"] as string == "showcase";   // SCRUM-1370: the wide frame a page definition asks for ("frame"); "card" is the small one
-    var features = new (string Icon, LocalizedString Text)[]
-    {
-        ("bi-gear-fill", Localizer["Auth_FeatureOperations"]),
-        ("bi-boxes", Localizer["Auth_FeatureResources"]),
-        ("bi-people-fill", Localizer["Auth_FeaturePeople"]),
-        ("bi-database-fill", Localizer["Auth_FeatureFinance"]),
-        ("bi-graph-up-arrow", Localizer["Auth_FeatureReports"]),
-    };
+    var frame = ViewData["Frame"] as string ?? "card";   // the frame a page definition asks for; AcceptedPages/auth-frames.json
 }
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme"
@@ -47,69 +40,9 @@
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-views.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
 </head>
-<body class="auth-body @(showcase ? "auth-body-login" : "")">
+<body class="auth-body auth-body-@frame">
 
-    <div class="auth-wrapper @(showcase ? "auth-wrapper-login" : "")">
-
-        <div class="auth-brand @(showcase ? "auth-brand-login" : "")">
-            @if (showcase)
-            {
-                <div class="auth-hero-header">
-                    <div class="auth-brand-logo-wrap">
-                        <pems-image src="~/images/pems-logo-transparent.png" alt="PEMS" css="auth-hero-logo" />
-                        <div class="auth-brand-title-group">
-                            <div class="auth-brand-pems">PEMS</div>
-                            <div class="auth-brand-full">@Localizer.In("Auth_BrandName", "en")</div>
-                            <div class="auth-brand-glow-bar"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="auth-hero-banner">
-                    <pems-heading level="2" css="auth-story-title">
-                        <span class="title-fa">@Localizer["Auth_HeroTitle"]</span>
-                        <span class="title-sep">|</span>
-                        <span class="title-en">@Localizer.In("Auth_HeroTitle", "en") (PEMS)</span>
-                    </pems-heading>
-                    <pems-text css="auth-story-description">@Localizer["Auth_HeroDescription"]</pems-text>
-                </div>
-
-                <div class="auth-features-row">
-                    @foreach (var feature in features)
-                    {
-                    <pems-card css="auth-feature-card">
-                        <div class="feature-icon"><pems-icon name="@feature.Icon" aria-hidden="true" /></div>
-                        <div class="feature-name">@feature.Text</div>
-                        <div class="feature-sub">@Localizer.In(feature.Text.Name, "en")</div>
-                    </pems-card>
-                    }
-                </div>
-
-                <div class="auth-hero-graphic-wrap">
-                    <pems-image src="~/images/pems-refinery-hud-hd.png" alt="PEMS Industrial HUD" css="auth-refinery-hud-img" />
-                </div>
-            }
-            else
-            {
-                <div class="auth-brand-icon" aria-hidden="true">
-                    <pems-icon name="bi-diagram-3-fill" aria-hidden="true" />
-                </div>
-                <div class="auth-brand-text">
-                    <pems-heading level="1">@Localizer["PEMS"]</pems-heading>
-                    <span>@Localizer["Auth_BrandName"]</span>
-                </div>
-            }
-        </div>
-
-        <div class="auth-card @(showcase ? "auth-card-login" : "")">
-            @RenderBody()
-        </div>
-
-        <div class="auth-footer @(showcase ? "auth-footer-login" : "")">
-            &copy; @DateTime.Now.Year PEMS &mdash; @Localizer["Auth_Footer"]
-        </div>
-
-    </div>
+    @await Pages.FrameAsync(frame, RenderBody())
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

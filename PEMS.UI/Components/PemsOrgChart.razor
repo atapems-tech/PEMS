@@ -6,12 +6,12 @@
 @{
     var t = Options.Texts;
     var rows = RowsSource;
-    var noFilter = rows is not null && FilterOf(rows) is null;
+    var tree = rows is null ? TreeSource : null;
+    var noFilter = rows is not null ? FilterOf(rows) is null : tree?.Filter is null;
 }
 <div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.Css)" id="@Options.Id" data-pems-org-chart
-     data-tree-url="@(rows is null ? Options.TreeUrl : null)" data-disciplines-url="@(rows is null ? Options.DisciplinesUrl : null)"
-     data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-details-url-template="@Options.DetailsUrl"
-     data-empty-text="@X(t.Empty)" data-error-text="@X(t.Error)" data-vacant-text="@X(t.Vacant)" data-positions-text="@X(t.Positions)"
+     data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-tree="@TreeJson(tree)"
+     data-empty-text="@X(t.Empty)" data-error-text="@X(t.Error)" data-vacant-text="@X(t.Vacant)"
      data-root-text="@X(t.Root)" data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)">
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -21,9 +21,9 @@
                 <a class="btn btn-sm btn-outline-secondary" href="@Options.BackUrl"><i class="@BackIcon" aria-hidden="true"></i> @X(t.Back)</a>
             }
             <input class="form-control form-control-sm pems-w-170" type="search" data-org="filterSearch" hidden="@noFilter"
-                   placeholder="@X(t.SearchDiscipline)" aria-label="@X(t.SearchDiscipline)" autocomplete="off" />
-            <select class="form-select form-select-sm pems-minw-200" data-org="filter" hidden="@noFilter" aria-label="@X(t.Discipline)" data-pems-select="off">
-                <option value="">@X(t.AllDisciplines)</option>
+                   placeholder="@X(t.FilterSearch)" aria-label="@X(t.FilterSearch)" autocomplete="off" />
+            <select class="form-select form-select-sm pems-minw-200" data-org="filter" hidden="@noFilter" aria-label="@X(t.Filter)" data-pems-select="off">
+                <option value="">@X(t.FilterAll)</option>
             </select>
         </div>
         <div class="d-flex align-items-center gap-1" role="toolbar" aria-label="@X(t.Toolbar)">
@@ -105,12 +105,11 @@
                 </div>
             </div></div>
 
-            <div class="pems-org-legend" aria-label="@X(t.LegendTitle)" hidden="@(rows is not null)">
+            <div class="pems-org-legend" aria-label="@X(t.LegendTitle)" hidden="@(Options.Legend is null)">
                 <span class="pems-org-legend-title">@X(t.LegendTitle)</span>
-                @foreach (var (kind, label) in new[] { ("Group", t.Group), ("Team", t.Team), ("Shift", t.Shift),
-                             ("Position-Occupied", t.Occupied), ("Position-Vacant", t.VacantPosition) })
+                @foreach (var item in Options.Legend ?? [])
                 {
-                    <span class="pems-org-legend-item"><span class="pems-org-swatch" data-kind="@kind"></span>@X(label)</span>
+                    <span class="pems-org-legend-item"><span class="pems-org-swatch" data-kind="@item.Kind"></span>@X(item.Label)</span>
                 }
             </div>
         </div>
@@ -141,6 +140,17 @@
     /// <summary>The rows source only as a data source of this site (<c>/d/</c>), the item link only as a path of this site.</summary>
     private OrgChartRows? RowsSource
         => Options.Rows is { } r && r.Url.StartsWith("/d/", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(r.Title) ? r : null;
+    private OrgChartTree? TreeSource => Options.Tree is { } tree && PemsContentBlocks.SafeHref(tree.Url) is not null ? tree : null;
+
+    private string? TreeJson(OrgChartTree? tree) => tree is null ? null : System.Text.Json.JsonSerializer.Serialize(tree with
+    {
+        Filter = tree.Filter is { } choices && PemsContentBlocks.SafeHref(choices.Url) is not null ? choices : null,
+        Levels = tree.Levels.ToDictionary(l => l.Key, l => l.Value with
+        {
+            Badge = l.Value.Badge is null ? null : X(l.Value.Badge), ItemUrl = PemsContentBlocks.SafeHref(l.Value.ItemUrl)
+        })
+    }, PemsJson.Options);
+
     /// <summary><c>filter</c> and <c>summary</c> are written only when they are named.</summary>
     private string? RowsJson(OrgChartRows? r)
     {

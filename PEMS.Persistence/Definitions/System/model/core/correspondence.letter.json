@@ -1323,6 +1323,7 @@
           "filters": [
             {
               "id": "letters-filters",
+              "settings": { "variant": "default" },
               "filters": [
                 { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text" },
                 { "name": "letterType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/correspondence.letter.letter-type.options" },

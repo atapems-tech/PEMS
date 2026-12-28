@@ -1,0 +1,87 @@
+{
+  "kind": "layout",
+  "key": "auth-frame-showcase",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "The wide sign-in frame",
+    "fa": "قاب پهن ورود"
+  },
+  "payload": {
+    "root": {
+      "tag": "div",
+      "css": "auth-wrapper auth-wrapper-login",
+      "children": [
+        {
+          "tag": "div",
+          "css": "auth-brand auth-brand-login",
+          "children": [
+            {
+              "tag": "div",
+              "css": "auth-hero-header",
+              "children": [
+                {
+                  "tag": "div",
+                  "css": "auth-brand-logo-wrap",
+                  "children": [
+                    {
+                      "region": "logo"
+                    },
+                    {
+                      "tag": "div",
+                      "css": "auth-brand-title-group",
+                      "children": [
+                        {
+                          "region": "name"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "css": "auth-hero-banner",
+              "children": [
+                {
+                  "region": "banner"
+                }
+              ]
+            },
+            {
+              "region": "features"
+            },
+            {
+              "tag": "div",
+              "css": "auth-hero-graphic-wrap",
+              "children": [
+                {
+                  "region": "picture"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "css": "auth-card auth-card-login",
+          "children": [
+            {
+              "region": "page"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "css": "auth-footer auth-footer-login",
+          "children": [
+            {
+              "region": "footer"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

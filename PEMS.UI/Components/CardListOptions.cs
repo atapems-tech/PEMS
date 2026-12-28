@@ -12,7 +12,7 @@ public sealed record CardButton
     public IReadOnlyDictionary<string, string> Values { get; init; } = new Dictionary<string, string>();
 }
 
-/// <summary>SCRUM-1419: one card: what it is (icon, title, a line under it, marks), where a click leads, what is wrong with it, and its buttons.</summary>
+/// <summary>One card: what it is (icon, title, a line under it, marks), where a click leads, what is wrong with it, and its buttons.</summary>
 public sealed record CardItem
 {
     public required string Key { get; init; }
@@ -30,9 +30,9 @@ public sealed record CardItem
 
 public sealed record CardListTexts
 {
-    public TranslatableText Earlier { get; init; } = TranslatableText.Of(("en", "Move earlier"), ("fa", "بردن به پیش"));
-    public TranslatableText Later { get; init; } = TranslatableText.Of(("en", "Move later"), ("fa", "بردن به پس"));
-    public TranslatableText Drag { get; init; } = TranslatableText.Of(("en", "Drag to change the order"), ("fa", "برای تغییر ترتیب بکشید"));
+    public TranslatableText Earlier { get; init; } = DefaultTexts.Text("ui.cardList.earlier");
+    public TranslatableText Later { get; init; } = DefaultTexts.Text("ui.cardList.later");
+    public TranslatableText Drag { get; init; } = DefaultTexts.Text("ui.cardList.drag");
 }
 
 /// <summary>
