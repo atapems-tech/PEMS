@@ -293,7 +293,7 @@ public class StartConversionTests
 
     [Fact]
     public void A_legend_of_a_chart_says_the_state_of_a_node_beside_its_kind()
-        => Assert.Equal("""{"legend":[{"kind":"Team","label":{"en":"Team"}},{"kind":"Position","state":"filled","label":{"en":"Mine"}},{"kind":"Position","state":"vacant","label":{"en":"Free"}}]}""",
+        => Assert.Equal("""{"legend":[{"kind":"Team","label":{"en":"Team"}},{"state":"filled","kind":"Position","label":{"en":"Mine"}},{"state":"vacant","kind":"Position","label":{"en":"Free"}}]}""",
             MovedWord.Read(O("""{"legend":[{"kind":"Team","label":{"en":"Team"}},{"kind":"Position-Occupied","label":{"en":"Mine"}},{"kind":"Position-Vacant","label":{"en":"Free"}}]}"""),
                 MovedWordsStep.Words.Single(w => w.Key == "state-of-a-chart-node").Value, O("{}"), []).ToJsonString());
 
