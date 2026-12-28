@@ -16,7 +16,6 @@
         "handler": "record.read",
         "id": "field:id",
         "permission": "AIExtraction.Approve",
-        "match": { "id": "id" },
         "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
       },
       "decided": {

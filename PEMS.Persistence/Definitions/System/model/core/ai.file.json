@@ -1171,7 +1171,6 @@
                 "handler": "record.read",
                 "id": "field:attachmentId",
                 "permission": "TableExtraction.Create",
-                "match": { "id": "id" },
                 "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." }
               },
               {

@@ -233,7 +233,6 @@
               "recordType": "documents.item",
               "id": "field:id",
               "gate": "create",
-              "match": { "id": "id" },
               "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." }
             },
             {

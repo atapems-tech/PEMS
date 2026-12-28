@@ -240,7 +240,6 @@
               "when": "not isEmpty(values.documentId)",
               "recordType": "documents.item",
               "id": "field:documentId",
-              "match": { "id": "id" },
               "missing": { "fa": "مدرک پیوندشده یافت نشد.", "en": "The linked document was not found." }
             },
             {

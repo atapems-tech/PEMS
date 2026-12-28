@@ -80,7 +80,6 @@
                 "handler": "record.read",
                 "id": "field:id",
                 "permission": "AIExtraction.Create",
-                "match": { "id": "id" },
                 "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
               },
               {

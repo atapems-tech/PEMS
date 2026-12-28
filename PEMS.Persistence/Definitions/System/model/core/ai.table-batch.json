@@ -19,7 +19,6 @@
         "recordType": "ai.table-row",
         "id": "field:rowId",
         "permission": "TableExtraction.Approve",
-        "match": { "id": "id" },
         "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
       }
     },
@@ -109,7 +108,6 @@
               "recordType": "assets.equipment",
               "id": "field:equipmentId",
               "permission": "TableExtraction.Approve",
-              "match": { "id": "id" },
               "missing": { "en": "The selected equipment was not found.", "fa": "تجهیز انتخاب‌شده پیدا نشد." }
             },
             {

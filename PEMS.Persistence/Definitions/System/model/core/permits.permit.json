@@ -117,7 +117,20 @@
           "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
         }
       ],
-      "permit-id": { "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }
+      "permit-id": { "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
+      "answer-of-the-gate": [
+        { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:{case}" } },
+        { "use": "permits.allowed-by-the-permit-rules" },
+        {
+          "as": "gate",
+          "handler": "rows.read",
+          "id": "field:permitId",
+          "source": "permit-gate-{case}",
+          "args": { "id": "param:id" },
+          "first": { "failed": "failed", "text": "text" }
+        }
+      ],
+      "read-of-the-gate": { "opensRows": true, "provider": "record-checks", "list": "permit-gate-checks", "when": "true", "summary": { "join": "؛ " }, "recordType": null }
     },
     "menu": { "in": "sec.cmms", "order": 220, "key": "cmms.permit", "title": { "en": "Permits", "fa": "مجوزهای کار" }, "icon": "bi-shield-check", "page": "permits" },
     "storage": {
@@ -636,60 +649,37 @@
         "title": { "en": "Emergency override of the execution gate", "fa": "عبور اضطراری از دروازه‌ی اجرا" },
         "submitLabel": { "en": "Override", "fa": "عبور اضطراری" },
         "warnOnLeave": true,
-        "step": { "take": "emergency-override", "id": "permitId", "permission": "ExecutionGate.EmergencyOverride", "values": { "reasons": "step:passed.reasons" } },
+        "step": {
+          "take": "emergency-override",
+          "id": "permitId",
+          "permission": "ExecutionGate.EmergencyOverride",
+          "values": { "reasons": "step:passed.reasons" },
+          "deny": [
+            {
+              "when": "isEmpty(trim(coalesce(values.reason, '')))",
+              "message": { "fa": "دلیل Emergency Override الزامی است.", "en": "The reason of the emergency override is required." }
+            },
+            {
+              "when": "not (row.state in ['issued', 'suspended'])",
+              "message": {
+                "fa": "وضعیت «{row.state}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد.",
+                "en": "The status \"{row.state}\" does not allow an emergency override either: it must be Issued or Suspended."
+              }
+            },
+            {
+              "when": "row['valid-to'] < now()",
+              "message": {
+                "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد.",
+                "en": "The permit has expired: an emergency override cannot pass over that."
+              }
+            }
+          ]
+        },
         "success": { "en": "Emergency override recorded and work started.", "fa": "Emergency Override ثبت و کار آغاز شد." },
         "stepUp": { "resource": "ExecutionGate", "action": "EmergencyOverride" },
         "save": {
           "steps": [
-            { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:override" } },
-            { "use": "permits.allowed-by-the-permit-rules" },
-            {
-              "as": "given",
-              "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "isEmpty(trim(coalesce(values.reason, '')))",
-                  "message": { "fa": "دلیل Emergency Override الزامی است.", "en": "The reason of the emergency override is required." }
-                }
-              ],
-              "values": { "reason": "field:reason" }
-            },
-            {
-              "as": "permit",
-              "handler": "record.read",
-              "id": "field:permitId",
-              "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
-              "permission": "ExecutionGate.EmergencyOverride"
-            },
-            {
-              "as": "fit",
-              "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "not (values.state in ['issued', 'suspended'])",
-                  "message": {
-                    "fa": "وضعیت «{status}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد.",
-                    "en": "The status \"{status}\" does not allow an emergency override either: it must be Issued or Suspended."
-                  }
-                },
-                {
-                  "when": "not isEmpty(values.validto) and values.validto < now()",
-                  "message": {
-                    "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد.",
-                    "en": "The permit has expired: an emergency override cannot pass over that."
-                  }
-                }
-              ],
-              "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "validto": "step:permit.valid-to" }
-            },
-            {
-              "as": "gate",
-              "handler": "rows.read",
-              "id": "field:permitId",
-              "source": "permit-gate-override",
-              "args": { "id": "param:id" },
-              "first": { "failed": "failed", "text": "text" }
-            },
+            { "use": "answer-of-the-gate", "with": { "case": "override" } },
             {
               "as": "words",
               "handler": "values.compute",
@@ -700,7 +690,6 @@
             {
               "as": "passed",
               "handler": "values.compute",
-              "refuse": [{ "when": "isEmpty(values.failed)", "message": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." } }],
               "compute": { "reasons": "if(values.failed == '0', values.none, values.text)" },
               "values": { "failed": "step:gate.failed", "text": "step:gate.text", "none": "step:words.none" }
             }
@@ -710,18 +699,10 @@
           "permit-gate-override": {
             "title": { "fa": "پاسخ دروازه برای عبور اضطراری", "en": "Answer of the gate to an emergency override" },
             "permission": "ExecutionGate.EmergencyOverride",
-            "opensRows": true,
-            "provider": "record-checks",
-            "list": "permit-gate-checks",
-            "when": "true",
-            "summary": { "join": "؛ " },
-            "recordType": null
+            "use": "read-of-the-gate"
           }
         },
-        "fields": [
-          { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
-          { "name": "reason", "maxLength": 1000, "required": true }
-        ]
+        "fields": [{ "use": "permit-id", "name": "permitId" }, { "name": "reason", "maxLength": 1000, "required": true }]
       },
       "execution-gate-start-work": {
         "title": { "en": "Start work", "fa": "شروع کار" },
@@ -731,22 +712,13 @@
         "stepUp": { "resource": "ExecutionGate", "action": "StartWork" },
         "save": {
           "steps": [
-            { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:start" } },
-            { "use": "permits.allowed-by-the-permit-rules" },
+            { "use": "answer-of-the-gate", "with": { "case": "start" } },
             {
               "as": "permit",
               "handler": "record.read",
               "id": "field:permitId",
               "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
               "permission": "ExecutionGate.StartWork"
-            },
-            {
-              "as": "gate",
-              "handler": "rows.read",
-              "id": "field:permitId",
-              "source": "permit-gate-start",
-              "args": { "id": "param:id" },
-              "first": { "failed": "failed", "text": "text" }
             },
             {
               "as": "blocked",
@@ -771,15 +743,10 @@
           "permit-gate-start": {
             "title": { "fa": "پاسخ دروازه برای شروع کار", "en": "Answer of the gate to a start of work" },
             "permission": "ExecutionGate.StartWork",
-            "opensRows": true,
-            "provider": "record-checks",
-            "list": "permit-gate-checks",
-            "when": "true",
-            "summary": { "join": "؛ " },
-            "recordType": null
+            "use": "read-of-the-gate"
           }
         },
-        "fields": [{ "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }]
+        "fields": [{ "use": "permit-id", "name": "permitId" }]
       },
       "permit-cancel": {
         "title": { "en": "Cancel the permit", "fa": "لغو مجوز" },
