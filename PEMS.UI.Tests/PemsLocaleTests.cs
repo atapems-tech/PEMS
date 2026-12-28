@@ -21,6 +21,23 @@ public sealed class PemsLocaleTests
         return new PemsLocale(o);
     }
 
+    private sealed class Words : IStoredWords
+    {
+        public string? Of(string stored) => stored == "Safety" ? "ایمنی" : null;
+    }
+
+    [Fact]
+    public void A_stored_word_the_host_knows_is_shown_with_its_text_and_every_other_text_as_it_is()
+    {
+        var locale = new PemsLocale(new PemsUiOptions(), new Words());
+        Assert.Equal("ایمنی", InCulture("fa", () => locale.Stored("Safety")));
+        Assert.Equal("Pump 7", InCulture("fa", () => locale.Stored("Pump 7")));
+        Assert.Equal("Own", InCulture("en", () => locale.Stored(TranslatableText.Of(("en", "Own"), ("fa", "ایمنی")))));
+        Assert.Equal("Safety", InCulture("fa", () => locale.Text("Safety")));
+        Assert.Equal("", locale.Stored(null));
+        Assert.Equal("Safety", new PemsLocale(new PemsUiOptions()).Stored("Safety"));
+    }
+
     [Fact]
     public void Text_follows_the_current_ui_culture_and_the_default_language()
     {

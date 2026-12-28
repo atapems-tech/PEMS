@@ -7,7 +7,7 @@
     var state = FieldState.From(Descriptor, hasError);
     var label = Locale.Text(Descriptor.Label);
     var help = Locale.Text(Descriptor.HelpText);
-    var error = Locale.Text(Error);
+    var error = Locale.Stored(Error);
     var placeholder = Locale.Text(Descriptor.Placeholder);
     string? placeholderAttr = placeholder.Length > 0 ? placeholder : null;
     // SCRUM-776: the merge fields of a RichText field as JSON for pems-rte.js (no merge fields: no attribute, the output is unchanged)
@@ -112,7 +112,7 @@ else
                     @* SCRUM-845: known choices (optionsFrom) only label the chosen values; the rest come from the search *@
                     @foreach (var o in (Descriptor.Options ?? []).Where(o => IsChosen(o.Value)))
                     {
-                        <option value="@o.Value" selected>@Locale.Text(o.Label)</option>
+                        <option value="@o.Value" selected>@Locale.Stored(o.Label)</option>
                     }
                 </select>
             }
@@ -124,7 +124,7 @@ else
                         aria-invalid="@(state.Invalid ? "true" : null)">
                     @foreach (var o in OrderedOptions())
                     {
-                        <option value="@o.Value" selected="@IsChosen(o.Value)">@Locale.Text(o.Label)</option>
+                        <option value="@o.Value" selected="@IsChosen(o.Value)">@Locale.Stored(o.Label)</option>
                     }
                 </select>
             }
@@ -165,7 +165,7 @@ else
                                 {
                                     <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-col
                                         aria-label="@(Locale.Text(MatrixSelectAll) + ": " + Locale.Text(c.Label))" />
-                                }@Locale.Text(c.Label)</th>
+                                }@Locale.Stored(c.Label)</th>
                         }
                     </tr>
                 </thead>
@@ -177,7 +177,7 @@ else
                                 {
                                     <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-row
                                         aria-label="@(Locale.Text(MatrixSelectAll) + ": " + Locale.Text(r.Label))" />
-                                }@Locale.Text(r.Label)</th>
+                                }@Locale.Stored(r.Label)</th>
                             @foreach (var c in Descriptor.Columns ?? [])
                             {
                                 <td><input type="checkbox" name="@Descriptor.Name" value="@(r.Value + "|" + c.Value)" checked="@IsChecked(r.Value, c.Value)"
@@ -246,7 +246,7 @@ else
                     }
                     @foreach (var o in Descriptor.Options ?? [])
                     {
-                        <option value="@o.Value" selected="@(o.Value == Value)">@Locale.Text(o.Label)</option>
+                        <option value="@o.Value" selected="@(o.Value == Value)">@Locale.Stored(o.Label)</option>
                     }
                 </select>
                 break;
@@ -289,7 +289,7 @@ else
         <datalist id="@(state.Id + "-list")">
             @foreach (var o in Descriptor.Options!)
             {
-                <option value="@o.Value">@Locale.Text(o.Label)</option>
+                <option value="@o.Value">@Locale.Stored(o.Label)</option>
             }
         </datalist>
     }

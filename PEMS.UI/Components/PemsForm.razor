@@ -19,7 +19,7 @@
     @if (State.FormErrors.Count > 0)
     {
         <div class="pems-form__errors" role="alert">
-            @foreach (var e in State.FormErrors) { <div class="pems-pre-line">@Locale.Text(e)</div> }
+            @foreach (var e in State.FormErrors) { <div class="pems-pre-line">@Locale.Stored(e)</div> }
         </div>
     }
     @if (HasSections)

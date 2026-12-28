@@ -8,7 +8,7 @@ namespace PEMS.UI.Rendering;
 /// Dates are shown as yyyy/MM/dd in the Persian calendar for Persian cultures and as ISO yyyy-MM-dd otherwise; numbers use the culture's
 /// separators. Date and time values are shown as given: converting a stored UTC value to the user's time zone is the caller's job.
 /// </summary>
-public sealed class PemsLocale(PemsUiOptions options) : IPemsLocale
+public sealed class PemsLocale(PemsUiOptions options, IStoredWords? words = null) : IPemsLocale
 {
     private static readonly PersianCalendar Persian = new();
 
@@ -17,6 +17,9 @@ public sealed class PemsLocale(PemsUiOptions options) : IPemsLocale
     public bool IsRightToLeft => Culture.TextInfo.IsRightToLeft;
 
     public string Text(TranslatableText? text) => text?.Resolve(Culture, options.DefaultLanguage) ?? "";
+
+    public string Stored(TranslatableText? text)
+        => text is { Texts.Count: 1 } && text.Texts.TryGetValue(TranslatableText.NeutralKey, out var stored) ? words?.Of(stored) ?? stored : Text(text);
 
     public string Format(object? value, ValueKind kind = ValueKind.Auto)
     {

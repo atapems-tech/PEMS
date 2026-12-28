@@ -55,7 +55,7 @@ public partial class PemsField
     {
         var tree = Descriptor.Tree!;
         var chosen = string.IsNullOrEmpty(Value) ? null : (Descriptor.Options ?? []).FirstOrDefault(x => x.Value == Value) is { } option
-            ? Locale.Text(option.Label) : Value;
+            ? Locale.Stored(option.Label) : Value;
         return new TreeSelectOptions
         {
             Name = Descriptor.Name, Id = state.Id, Value = Value, SelectedText = chosen, Url = tree.Source,
