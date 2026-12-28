@@ -2105,17 +2105,9 @@
       "key": { "description": { "en": "The key: the column, field or name that identifies the row or entry.", "fa": "کلید: ستون، فیلد یا نامی که ردیف یا مدخل را مشخص می‌کند." } }
     } },
     "flow.timer": { "type": "object", "description": { "en": "The inputs of flow.timer.", "fa": "ورودی‌های flow.timer." }, "properties": {
-      "status": { "of": "statuses", "description": { "en": "The status the part applies to.", "fa": "وضعیتی که این بخش به آن اعمال می‌شود." } },
-      "afterHours": { "description": { "en": "Hours after which the timer fires.", "fa": "ساعت‌هایی که پس از آن زمان‌سنج عمل می‌کند." } },
-      "repeatHours": { "description": { "en": "Hours between repeats.", "fa": "ساعت‌های میان تکرارها." } },
-      "notify": { "$ref": "#/inputs/flow.timer.notify", "description": { "en": "Who is told, and with which text.", "fa": "به چه کسی و با چه متنی خبر داده می‌شود." } },
-      "transition": { "description": { "en": "The transition taken or named.", "fa": "جابه‌جایی‌ای که انجام یا نام برده می‌شود." } },
-        "where": {"description": {"en": "The rows that take the transition, in place of a status; param:cutoff is now minus the age.", "fa": "ردیف‌هایی که جابه‌جایی را انجام می‌دهند، به‌جای وضعیت؛ param:cutoff یعنی اکنون منهای سن."}},
-        "age": {"$ref": "#/inputs/flow.timer.age", "description": {"en": "The age of a timer with a where.", "fa": "سنِ زمان‌سنجِ دارای where."}}
-      } },
-    "flow.timer.notify": { "type": "object", "description": { "en": "The inputs of flow.timer.notify.", "fa": "ورودی‌های flow.timer.notify." }, "properties": {
-      "roles": { "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." } },
-      "text": { "description": { "en": "The text, in fa and en where it is shown to a user.", "fa": "متن؛ اگر به کاربر نشان داده شود به فارسی و انگلیسی." } }
+      "where": { "type": "object", "description": { "en": "The rows that take the transition; param:cutoff is now minus the age.", "fa": "ردیف‌هایی که جابه‌جایی را انجام می‌دهند؛ param:cutoff یعنی اکنون منهای سن." } },
+      "age": { "$ref": "#/inputs/flow.timer.age", "description": { "en": "How old the rows are when they take it.", "fa": "سنی که ردیف‌ها در آن جابه‌جا می‌شوند." } },
+      "transition": { "type": "string", "description": { "en": "The transition the rows take.", "fa": "جابه‌جایی‌ای که ردیف‌ها انجام می‌دهند." } }
     } },
     "flow.vote": { "type": "object", "description": { "en": "The inputs of flow.vote.", "fa": "ورودی‌های flow.vote." }, "properties": {
       "participants": { "description": { "en": "Who votes: roles, a field, a function, each with voters, or given: the roles the step that enters the status names.", "fa": "چه کسانی رأی می‌دهند: نقش‌ها، یک فیلد، یک تابع، یا each با voters." } },

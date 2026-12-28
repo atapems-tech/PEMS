@@ -712,10 +712,6 @@
       "fa": "permissions برای هر یک از read، create، edit و delete یک مجوز Module.Action نام می‌برد و بدون rights می‌آید."
     },
     "model.rankBelongsDecimalField": { "en": "rank belongs to a decimal field.", "fa": "rank متعلق به فیلد اعشاری است." },
-    "model.recordBeenMoreThanHours": {
-      "en": "{0} record {1} has been in '{2}' for more than {3} hours.",
-      "fa": "رکورد {1} از {0} بیش از {3} ساعت در مرحله‌ی «{2}» مانده است."
-    },
     "model.recordNoStartOrEnd": { "en": "The record has no start or end to move.", "fa": "رکورد شروع یا پایانی برای جابه‌جایی ندارد." },
     "model.referenceMoreThanOneTarget": {
       "en": "A reference with more than one target maps the type (or module) column too.",
@@ -1420,7 +1416,6 @@
     "file.ftpUploadFailed": { "en": "The upload to the FTP server failed.", "fa": "آپلود روی FTP ناموفق بود." },
     "operation.confirmFirst": { "en": "Confirm first.", "fa": "ابتدا تأیید کنید." },
     "notification.record": { "en": "{0} record {1}: {2}", "fa": "رکورد {1} از {0}: {2}" },
-    "flow.timePassed": { "en": "The time of the step '{0}' has passed", "fa": "زمان مرحله‌ی «{0}» گذشته است" },
     "flow.noRuleFits": { "en": "No approval rule fits this record; the step is blocked until one is set up.", "fa": "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است." },
     "flow.needsRole": { "en": "This step needs the role {0}.", "fa": "این گام به نقش «{0}» نیاز دارد." },
     "model.entityOfCatalog": { "en": "entity is one of the catalog: {0}.", "fa": "entity یکی از موجودیت‌های کاتالوگ است: {0}." },

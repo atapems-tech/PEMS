@@ -223,7 +223,6 @@ public static partial class SlugWorkflowShape
     public const int MaxChain = 10;
 
     private static readonly CatalogInputs TimerProperties = CatalogInputs.Of("flow.timer");
-    private static readonly CatalogInputs NotifyProperties = CatalogInputs.Of("flow.timer.notify");
 
     public const int MaxTimers = 20;
 
