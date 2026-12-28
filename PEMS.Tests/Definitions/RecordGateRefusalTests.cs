@@ -22,7 +22,7 @@ public sealed class RecordGateRefusalTests
     [Fact]
     public void A_gate_may_say_what_a_refusal_writes()
         => Assert.Empty(Errors("""
-            { "permission": "Order.Edit", "where": { "stage": ["open"] },
+            { "permission": "Order.Edit", "where": { "stage": "open" },
               "refused": { "model": "shop.order-change", "values": { "part": "posted.part", "code": "step.by == 'row' ? 'Closed' : 'NoRight'", "stage": "step.title", "ip": "user.ip" },
                            "denial": { "when": "step.by == 'permission'", "resource": "'Order'", "action": "'Edit'", "reason": "record.title" } } }
             """));

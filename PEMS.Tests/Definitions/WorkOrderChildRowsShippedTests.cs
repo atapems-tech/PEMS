@@ -68,7 +68,7 @@ public sealed class WorkOrderChildRowsShippedTests
         var type = Type(S(parameters["recordType"])!);
         var fields = parameters["fields"]!.AsArray().Select(f => (string)f!).ToList();
         Assert.All(fields, f => Assert.NotNull(type.Field(f)));
-        var given = fields.Concat(((JsonObject)parameters["as"]!).Select(a => a.Key)).Concat(((JsonObject)parameters["phase"]!["columns"]!).Select(c => c.Key))
+        var given = fields.Concat(((JsonObject)parameters["as"]!).Select(a => a.Key))
             .Concat((parameters["computed"] as JsonArray ?? []).Select(c => (string)c!["name"]!)).ToHashSet();
         Assert.All(names.Split(','), n => Assert.Contains(n, given));
         Assert.Equal("param:workOrderId", S(parameters["where"]!["work-order"]));
@@ -120,9 +120,8 @@ public sealed class WorkOrderChildRowsShippedTests
     [InlineData("work-order-add-required-material", "work.work-order-material", "material-item")]
     public void A_skill_or_a_material_is_added_once_to_an_order(string action, string model, string field)
     {
-        var parameters = (JsonObject)Steps(action).Single(s => S(s["handler"]) == "record.create")["parameters"]!;
+        var parameters = (JsonObject)Steps(action).Single(s => S(s["handler"]) == "record.create" && S(s["parameters"]!["recordType"]) == model)["parameters"]!;
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(parameters));
-        Assert.Equal(model, S(parameters["recordType"]));
         var rule = Assert.Single(ShippedDefinitions.Payload("model", model)["unique"]!.AsArray())!;
         Assert.Equal(S(rule["set"]), S(parameters["rules"]));   // the form asks the rule; an order made from a job plan takes the rows of the plan as they are
         Assert.Equal(["work-order", field], rule["fields"]!.AsArray().Select(f => (string)f!));
