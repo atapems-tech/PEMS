@@ -46,7 +46,8 @@
           { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
         ],
         "as": { "equipmentId": "id" }
-      }
+      },
+      "point-count": { "recordType": "reliability.condition-reading", "parent": "point", "on": "id", "everyRow": true }
     },
     "menu": {
       "links": [
@@ -1164,7 +1165,7 @@
             "fields": ["variableType", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipment", "hidden": true }],
             "where": { "is-active": true, "equipment": "param:id" },
             "counts": [
-              { "name": "readingCount", "recordType": "reliability.condition-reading", "parent": "point", "on": "id", "everyRow": true },
+              { "use": "point-count", "name": "readingCount" },
               {
                 "name": "lastReadingDate",
                 "recordType": "reliability.condition-reading",
@@ -1175,26 +1176,8 @@
                 "order": "reading-date",
                 "everyRow": true
               },
-              {
-                "name": "lastValue",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "on": "id",
-                "measure": "latest",
-                "field": "value",
-                "order": "reading-date",
-                "everyRow": true
-              },
-              {
-                "name": "lastIsAlarm",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "on": "id",
-                "measure": "latest",
-                "field": "is-alarm",
-                "order": "reading-date",
-                "everyRow": true
-              },
+              { "use": "point-count", "name": "lastValue", "measure": "latest", "field": "value", "order": "reading-date" },
+              { "use": "point-count", "name": "lastIsAlarm", "measure": "latest", "field": "is-alarm", "order": "reading-date" },
               {
                 "name": "lastStatus",
                 "recordType": "reliability.condition-reading",
@@ -1205,16 +1188,7 @@
                 "order": "reading-date",
                 "everyRow": true
               },
-              {
-                "name": "lastReadingId",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "on": "id",
-                "measure": "latest",
-                "field": "id",
-                "order": "reading-date",
-                "everyRow": true
-              },
+              { "use": "point-count", "name": "lastReadingId", "measure": "latest", "field": "id", "order": "reading-date" },
               { "name": "cbmStrategyCount", "recordType": "maintenance.strategy", "parent": "condition-point", "where": { "is-active": true }, "everyRow": true }
             ],
             "allRows": true,

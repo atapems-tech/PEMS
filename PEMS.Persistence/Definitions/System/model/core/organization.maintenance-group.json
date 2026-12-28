@@ -64,7 +64,7 @@
       "gates": {
         "all-disciplines": { "roles": ["SystemAdmin", "EngineeringManager"] },
         "own-discipline": { "where": { "discipline": "$userDisciplines" } },
-        "scope": { "anyOf": ["all-disciplines", "own-discipline"], "message": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." } },
+        "scope": { "anyOf": ["all-disciplines", "own-discipline"] },
         "create": { "permission": "MaintenanceMasterData.Create" },
         "edit": { "permission": "MaintenanceMasterData.Edit" }
       },

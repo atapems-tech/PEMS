@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "mechanical-equipment", "titleField": "tag-number" },
+    "shared": { "mechanical-count": { "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true } },
     "storage": {
       "adopt": {
         "entity": "MechanicalEquipment",
@@ -173,35 +174,11 @@
           "sort": ["id"],
           "limit": 1,
           "counts": [
-            { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
+            { "use": "mechanical-count", "name": "rotatingCount" },
             { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
-            {
-              "name": "flowRate",
-              "recordType": "assets.rotating-equipment",
-              "parent": "mechanical-equipment",
-              "measure": "latest",
-              "field": "flow-rate",
-              "where": { "is-active": true },
-              "everyRow": true
-            },
-            {
-              "name": "speedRPM",
-              "recordType": "assets.rotating-equipment",
-              "parent": "mechanical-equipment",
-              "measure": "latest",
-              "field": "speed-rpm",
-              "where": { "is-active": true },
-              "everyRow": true
-            },
-            {
-              "name": "rotatingPowerKW",
-              "recordType": "assets.rotating-equipment",
-              "parent": "mechanical-equipment",
-              "measure": "latest",
-              "field": "power-kw",
-              "where": { "is-active": true },
-              "everyRow": true
-            },
+            { "use": "mechanical-count", "name": "flowRate", "measure": "latest", "field": "flow-rate" },
+            { "use": "mechanical-count", "name": "speedRPM", "measure": "latest", "field": "speed-rpm" },
+            { "use": "mechanical-count", "name": "rotatingPowerKW", "measure": "latest", "field": "power-kw" },
             {
               "name": "staticVolume",
               "recordType": "assets.static-equipment",

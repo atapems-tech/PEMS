@@ -45,6 +45,12 @@
           "employee": "user.employee",
           "transaction-date": "now()"
         }
+      },
+      "closed-line": {
+        "kind": "update-records",
+        "model": "warehouse.irn-disposition",
+        "match": { "irn": "id" },
+        "where": { "workflow-outcome": "Pending", "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" } } }
       }
     },
     "statuses": [
@@ -191,33 +197,18 @@
             }
           },
           {
-            "kind": "update-records",
-            "model": "warehouse.irn-disposition",
-            "match": { "irn": "id" },
-            "where": {
-              "workflow-outcome": "Pending",
-              "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" }, "expr": "row['accepted-quantity'] != 0 or row['rejected-quantity'] != 0" }
-            },
+            "use": "closed-line",
+            "where": { "notExists": { "expr": "row['accepted-quantity'] != 0 or row['rejected-quantity'] != 0" } },
             "set": { "overall-result": "'Hold'" }
           },
           {
-            "kind": "update-records",
-            "model": "warehouse.irn-disposition",
-            "match": { "irn": "id" },
-            "where": {
-              "workflow-outcome": "Pending",
-              "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" }, "expr": "row['accepted-quantity'] != 0 or row['hold-quantity'] != 0" }
-            },
+            "use": "closed-line",
+            "where": { "notExists": { "expr": "row['accepted-quantity'] != 0 or row['hold-quantity'] != 0" } },
             "set": { "overall-result": "'Rejected'" }
           },
           {
-            "kind": "update-records",
-            "model": "warehouse.irn-disposition",
-            "match": { "irn": "id" },
-            "where": {
-              "workflow-outcome": "Pending",
-              "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" }, "expr": "row['rejected-quantity'] != 0 or row['hold-quantity'] != 0" }
-            },
+            "use": "closed-line",
+            "where": { "notExists": { "expr": "row['rejected-quantity'] != 0 or row['hold-quantity'] != 0" } },
             "set": { "overall-result": "'Accepted'" }
           },
           { "use": "log-decision" }

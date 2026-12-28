@@ -123,6 +123,10 @@
         "sort": ["-changed-date"],
         "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}" }],
         "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
+      },
+      "master-entity": {
+        "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
+        "fields": { "Code": "read-write", "Name": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
       }
     },
     "contents": {
@@ -281,42 +285,9 @@
         "payload": {
           "module": "Warehouse",
           "entities": {
-            "MaterialUOM": {
-              "key": "MaterialUOMId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "Description": "read-write",
-                "ConversionFactor": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
-            },
-            "MaterialCategory": {
-              "key": "MaterialCategoryId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "Description": "read-write",
-                "ParentCategoryId": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
-            },
-            "StorageLocation": {
-              "key": "StorageLocationId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "WarehouseId": "read-write",
-                "ParentLocationId": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
-            },
+            "MaterialUOM": { "use": "master-entity", "key": "MaterialUOMId", "fields": { "Description": "read-write", "ConversionFactor": "read-write" } },
+            "MaterialCategory": { "use": "master-entity", "key": "MaterialCategoryId", "fields": { "Description": "read-write", "ParentCategoryId": "read-write" } },
+            "StorageLocation": { "use": "master-entity", "key": "StorageLocationId", "fields": { "WarehouseId": "read-write", "ParentLocationId": "read-write" } },
             "MaterialItem": {
               "key": "MaterialItemId",
               "permissions": { "read": "MaterialItem.View" },
@@ -366,11 +337,7 @@
                 "CreatedDate": "read-write"
               }
             },
-            "Warehouse": {
-              "key": "WarehouseId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": { "Code": "read-write", "Name": "read-write", "Description": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
-            },
+            "Warehouse": { "use": "master-entity", "key": "WarehouseId", "fields": { "Description": "read-write" } },
             "MaterialStock": {
               "key": "MaterialStockId",
               "permissions": { "read": "MaterialItem.View" },

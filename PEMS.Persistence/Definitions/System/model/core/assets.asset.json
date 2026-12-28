@@ -27,6 +27,15 @@
           { "name": "functionalLocation", "field": "functional-location", "label": "code", "path": true }
         ],
         "counts": [{ "use": "criticality" }]
+      },
+      "last-maintenance": {
+        "recordType": "work.maintenance-history",
+        "parent": "equipment",
+        "on": "equipment",
+        "measure": "latest",
+        "order": "execution-date",
+        "where": { "is-active": true },
+        "everyRow": true
       }
     },
     "menu": {
@@ -308,50 +317,10 @@
                   "where": { "is-active": true },
                   "everyRow": true
                 },
-                {
-                  "name": "latestMaintenanceDate",
-                  "recordType": "work.maintenance-history",
-                  "parent": "equipment",
-                  "on": "equipment",
-                  "measure": "latest",
-                  "field": "execution-date",
-                  "order": "execution-date",
-                  "where": { "is-active": true },
-                  "everyRow": true
-                },
-                {
-                  "name": "latestAction",
-                  "recordType": "work.maintenance-history",
-                  "parent": "equipment",
-                  "on": "equipment",
-                  "measure": "latest",
-                  "field": "action-taken",
-                  "order": "execution-date",
-                  "where": { "is-active": true },
-                  "everyRow": true
-                },
-                {
-                  "name": "latestTechnician",
-                  "recordType": "work.maintenance-history",
-                  "parent": "equipment",
-                  "on": "equipment",
-                  "measure": "latest",
-                  "field": "technician",
-                  "order": "execution-date",
-                  "where": { "is-active": true },
-                  "everyRow": true
-                },
-                {
-                  "name": "latestHours",
-                  "recordType": "work.maintenance-history",
-                  "parent": "equipment",
-                  "on": "equipment",
-                  "measure": "latest",
-                  "field": "duration-hours",
-                  "order": "execution-date",
-                  "where": { "is-active": true },
-                  "everyRow": true
-                }
+                { "use": "last-maintenance", "name": "latestMaintenanceDate", "field": "execution-date" },
+                { "use": "last-maintenance", "name": "latestAction", "field": "action-taken" },
+                { "use": "last-maintenance", "name": "latestTechnician", "field": "technician" },
+                { "use": "last-maintenance", "name": "latestHours", "field": "duration-hours" }
               ]
             }
           },

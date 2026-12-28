@@ -64,7 +64,8 @@
         "match": { "id": "packageId" },
         "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
         "values": { "packageId": "step:tender.package" }
-      }
+      },
+      "pipeline-count": { "recordType": "supply.contract", "permission": "ProcurementPackage.View", "parent": "id", "on": "contract", "measure": "latest", "everyRow": true }
     },
     "menu": { "in": "proc.sub.purchasing", "order": 30, "key": "proc.tender", "title": { "en": "Tender", "fa": "مناقصه" }, "icon": "bi-clipboard-check", "page": "tenders" },
     "storage": {
@@ -307,46 +308,10 @@
                 "where": { "evaluation-type": "Commercial" },
                 "everyRow": true
               },
-              {
-                "name": "contractNo",
-                "recordType": "supply.contract",
-                "permission": "ProcurementPackage.View",
-                "parent": "id",
-                "on": "contract",
-                "measure": "latest",
-                "field": "contract-no",
-                "everyRow": true
-              },
-              {
-                "name": "contractState",
-                "recordType": "supply.contract",
-                "permission": "ProcurementPackage.View",
-                "parent": "id",
-                "on": "contract",
-                "measure": "latest",
-                "field": "state",
-                "everyRow": true
-              },
-              {
-                "name": "currentValue",
-                "recordType": "supply.contract",
-                "permission": "ProcurementPackage.View",
-                "parent": "id",
-                "on": "contract",
-                "measure": "latest",
-                "field": "current-value",
-                "everyRow": true
-              },
-              {
-                "name": "signedValue",
-                "recordType": "supply.contract",
-                "permission": "ProcurementPackage.View",
-                "parent": "id",
-                "on": "contract",
-                "measure": "latest",
-                "field": "contract-value",
-                "everyRow": true
-              },
+              { "use": "pipeline-count", "name": "contractNo", "field": "contract-no" },
+              { "use": "pipeline-count", "name": "contractState", "field": "state" },
+              { "use": "pipeline-count", "name": "currentValue", "field": "current-value" },
+              { "use": "pipeline-count", "name": "signedValue", "field": "contract-value" },
               {
                 "name": "poNumber",
                 "recordType": "core.purchase-order",

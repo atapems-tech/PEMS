@@ -163,6 +163,10 @@
             "inventoryTransactionId": "inventory-transaction"
           }
         }
+      },
+      "run-line-entity": {
+        "permissions": { "read": "Production.View" },
+        "fields": { "ProductionRunId": "read", "Quantity": "read", "UomId": "read", "EmployeeId": "read", "TransactionDate": "read", "Notes": "read" }
       }
     },
     "permissions": {
@@ -228,26 +232,11 @@
               }
             },
             "ProductionOutput": {
+              "use": "run-line-entity",
               "key": "ProductionOutputId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "ProductionRunId": "read",
-                "MaterialItemId": "read",
-                "ProductionBatchId": "read",
-                "Quantity": "read",
-                "UomId": "read",
-                "OutputClassification": "read",
-                "InventoryTransactionId": "read",
-                "EmployeeId": "read",
-                "TransactionDate": "read",
-                "Notes": "read"
-              }
+              "fields": { "MaterialItemId": "read", "ProductionBatchId": "read", "OutputClassification": "read", "InventoryTransactionId": "read" }
             },
-            "ProductionLoss": {
-              "key": "ProductionLossId",
-              "permissions": { "read": "Production.View" },
-              "fields": { "ProductionRunId": "read", "Quantity": "read", "UomId": "read", "LossCategory": "read", "EmployeeId": "read", "TransactionDate": "read", "Notes": "read" }
-            },
+            "ProductionLoss": { "use": "run-line-entity", "key": "ProductionLossId", "fields": { "LossCategory": "read" } },
             "ProductionRecipeItem": {
               "key": "ProductionRecipeItemId",
               "permissions": { "read": "Production.View", "create": "Production.Edit" },
@@ -335,19 +324,9 @@
               "fields": { "ProductionOrderId": "read", "ProductionRunId": "read", "EventType": "read", "EventDate": "read", "EmployeeId": "read", "Details": "read" }
             },
             "ProductionInput": {
+              "use": "run-line-entity",
               "key": "ProductionInputId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "ProductionRunId": "read",
-                "MaterialItemId": "read",
-                "Quantity": "read",
-                "UomId": "read",
-                "SourceProductionBatchId": "read",
-                "InventoryTransactionId": "read",
-                "EmployeeId": "read",
-                "TransactionDate": "read",
-                "Notes": "read"
-              }
+              "fields": { "MaterialItemId": "read", "SourceProductionBatchId": "read", "InventoryTransactionId": "read" }
             },
             "ProductionRecipe": {
               "key": "ProductionRecipeId",

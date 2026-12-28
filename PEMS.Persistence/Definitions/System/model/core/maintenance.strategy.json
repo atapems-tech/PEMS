@@ -614,32 +614,16 @@
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "MaintenanceStrategy.View" }] },
       "gates": {
-        "edit": { "permission": "MaintenanceStrategy.Edit", "where": { "use": "open" }, "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
-        "submit": {
-          "permission": "MaintenanceStrategy.Edit",
-          "where": { "status": "Draft" },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "review": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "status": "InReview" },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "activate": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "status": "Approved" },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "retire": { "permission": "MaintenanceStrategy.Approve", "where": { "use": "open" }, "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
-        "assign": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "status": { "in": ["Approved", "Active"] } },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
+        "edit": { "permission": "MaintenanceStrategy.Edit", "where": { "use": "open" } },
+        "submit": { "permission": "MaintenanceStrategy.Edit", "where": { "status": "Draft" } },
+        "review": { "permission": "MaintenanceStrategy.Approve", "where": { "status": "InReview" } },
+        "activate": { "permission": "MaintenanceStrategy.Approve", "where": { "status": "Approved" } },
+        "retire": { "permission": "MaintenanceStrategy.Approve", "where": { "use": "open" } },
+        "assign": { "permission": "MaintenanceStrategy.Approve", "where": { "status": { "in": ["Approved", "Active"] } } },
         "fromDecision": { "permission": "RCMFMEA.Approve" },
         "fromCondition": { "permission": "Reliability.Edit" },
-        "create": { "permission": "MaintenanceStrategy.Create", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
-        "newVersion": { "permission": "MaintenanceStrategy.Edit", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } }
+        "create": { "permission": "MaintenanceStrategy.Create" },
+        "newVersion": { "permission": "MaintenanceStrategy.Edit" }
       }
     },
     "list": {

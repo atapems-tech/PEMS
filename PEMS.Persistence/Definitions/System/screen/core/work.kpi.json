@@ -24,7 +24,8 @@
           "groupBy": "equipment",
           "measures": [{ "name": "number", "fn": "sum", "field": "cost" }]
         }
-      }
+      },
+      "kpi-figure": { "source": "kpi-work-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } }
     },
     "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": { "en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها" }, "icon": "bi-speedometer2" },
     "pages": {
@@ -499,17 +500,17 @@
             "parameters": {
               "permission": "Reliability.View",
               "figures": {
-                "totalCost": { "source": "kpi-work-totals", "column": "totalCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "laborCost": { "source": "kpi-work-totals", "column": "laborCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "materialCost": { "source": "kpi-work-totals", "column": "materialCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "contractorCost": { "source": "kpi-work-totals", "column": "contractorCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "backlogHours": { "source": "kpi-work-totals", "column": "backlogHours", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "plans": { "source": "kpi-work-totals", "column": "plans", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "plansOverdue": { "source": "kpi-work-totals", "column": "plansOverdue", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "backlog": { "source": "kpi-work-totals", "column": "backlog", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "orders": { "source": "kpi-work-totals", "column": "orders", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "ordersDone": { "source": "kpi-work-totals", "column": "ordersDone", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
-                "agingDays": { "source": "kpi-work-totals", "column": "agingDays", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                "totalCost": { "use": "kpi-figure", "column": "totalCost" },
+                "laborCost": { "use": "kpi-figure", "column": "laborCost" },
+                "materialCost": { "use": "kpi-figure", "column": "materialCost" },
+                "contractorCost": { "use": "kpi-figure", "column": "contractorCost" },
+                "backlogHours": { "use": "kpi-figure", "column": "backlogHours" },
+                "plans": { "use": "kpi-figure", "column": "plans" },
+                "plansOverdue": { "use": "kpi-figure", "column": "plansOverdue" },
+                "backlog": { "use": "kpi-figure", "column": "backlog" },
+                "orders": { "use": "kpi-figure", "column": "orders" },
+                "ordersDone": { "use": "kpi-figure", "column": "ordersDone" },
+                "agingDays": { "use": "kpi-figure", "column": "agingDays" },
                 "fleetEquipment": { "source": "rel-fleet-summary", "column": "equipmentCount" },
                 "failures": { "source": "rel-fleet-summary", "column": "failureCount" },
                 "availability": { "source": "rel-fleet-summary", "column": "availabilityPercent" }

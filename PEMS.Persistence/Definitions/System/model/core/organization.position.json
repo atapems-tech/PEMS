@@ -104,7 +104,7 @@
       "gates": {
         "all-disciplines": { "roles": ["SystemAdmin", "EngineeringManager"] },
         "own-discipline": { "where": { "team.maintenance-group.discipline": "$userDisciplines" } },
-        "scope": { "anyOf": ["all-disciplines", "own-discipline"], "message": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." } },
+        "scope": { "anyOf": ["all-disciplines", "own-discipline"] },
         "administrators": {
           "roles": ["SystemAdmin"],
           "message": {

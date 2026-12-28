@@ -61,7 +61,7 @@ public sealed class OrganizationTeamShippedTests
         Assert.Equal(new[] { "SystemAdmin", "EngineeringManager" }, gates["all-disciplines"]!["roles"]!.AsArray().Select(r => (string?)r));
         Assert.Equal("$userDisciplines", (string?)gates["own-discipline"]!["where"]![path]);
         Assert.Equal(new[] { "all-disciplines", "own-discipline" }, gates["scope"]!["anyOf"]!.AsArray().Select(r => (string?)r));
-        Assert.Equal("You may not do this.", (string?)gates["scope"]!["message"]!["en"]);
+        Assert.Null(gates["scope"]!["message"]);   // the engine says "You may not do this."
     }
 
     [Fact]

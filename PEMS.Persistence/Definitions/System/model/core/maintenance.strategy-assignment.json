@@ -22,6 +22,15 @@
           "fields": ["tagNumber", "name", "equipment-class", "functional-location"],
           "as": { "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" }
         }
+      },
+      "place-choices": {
+        "permission": "MaintenanceStrategy.Approve",
+        "parameters": {
+          "recordType": "assets.functional-location",
+          "permission": "MaintenanceStrategy.Approve",
+          "where": { "is-active": true },
+          "measures": [{ "name": "rows", "fn": "count" }]
+        }
       }
     },
     "storage": {
@@ -101,23 +110,11 @@
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "MaintenanceStrategy.View" }] },
       "gates": {
-        "requestOverride": {
-          "permission": "MaintenanceStrategy.Edit",
-          "where": { "override-status": "None", "strategy.status": { "in": ["Approved", "Active"] } },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "decideOverride": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "override-status": "Pending" },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "unassign": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "is-active": true },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
+        "requestOverride": { "permission": "MaintenanceStrategy.Edit", "where": { "override-status": "None", "strategy.status": { "in": ["Approved", "Active"] } } },
+        "decideOverride": { "permission": "MaintenanceStrategy.Approve", "where": { "override-status": "Pending" } },
+        "unassign": { "permission": "MaintenanceStrategy.Approve", "where": { "is-active": true } },
         "fromDecision": { "permission": "RCMFMEA.Approve" },
-        "assign": { "permission": "MaintenanceStrategy.Approve", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } }
+        "assign": { "permission": "MaintenanceStrategy.Approve" }
       }
     },
     "list": {
@@ -412,26 +409,14 @@
             "parameters": { "recordType": "organization.discipline", "fields": ["name", "isActive"], "permission": "MaintenanceStrategy.Approve", "as": { "disciplineId": "id" } }
           },
           "strategy-bulk-areas": {
+            "use": "place-choices",
             "title": { "en": "Areas", "fa": "نواحی" },
-            "permission": "MaintenanceStrategy.Approve",
-            "parameters": {
-              "recordType": "assets.functional-location",
-              "permission": "MaintenanceStrategy.Approve",
-              "groupBy": "area",
-              "where": { "is-active": true, "$expr": "row.area != null and row.area != ''" },
-              "measures": [{ "name": "rows", "fn": "count" }]
-            }
+            "parameters": { "groupBy": "area", "where": { "$expr": "row.area != null and row.area != ''" } }
           },
           "strategy-bulk-plants": {
+            "use": "place-choices",
             "title": { "en": "Plants", "fa": "کارخانه‌ها" },
-            "permission": "MaintenanceStrategy.Approve",
-            "parameters": {
-              "recordType": "assets.functional-location",
-              "permission": "MaintenanceStrategy.Approve",
-              "groupBy": "plant",
-              "where": { "is-active": true, "$expr": "row.plant != null and row.plant != ''" },
-              "measures": [{ "name": "rows", "fn": "count" }]
-            }
+            "parameters": { "groupBy": "plant", "where": { "$expr": "row.plant != null and row.plant != ''" } }
           },
           "strategy-bulk-types": {
             "title": { "en": "Equipment types", "fa": "انواع تجهیز" },
@@ -446,15 +431,9 @@
             }
           },
           "strategy-bulk-units": {
+            "use": "place-choices",
             "title": { "en": "Units", "fa": "واحدها" },
-            "permission": "MaintenanceStrategy.Approve",
-            "parameters": {
-              "recordType": "assets.functional-location",
-              "permission": "MaintenanceStrategy.Approve",
-              "groupBy": "unit",
-              "where": { "is-active": true, "$expr": "row.unit != null and row.unit != ''" },
-              "measures": [{ "name": "rows", "fn": "count" }]
-            }
+            "parameters": { "groupBy": "unit", "where": { "$expr": "row.unit != null and row.unit != ''" } }
           },
           "strategy-strategies-opts": {
             "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
