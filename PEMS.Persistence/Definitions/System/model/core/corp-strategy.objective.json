@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "objective", "titleField": "title", "workflow": "approval", "legacy": { "recordType": "corp-strategy-objective" } },
+    "model": { "module": "corp-strategy", "slug": "objective", "titleField": "title", "workflow": "approval", "legacy": true },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 38, "key": "corp-strategy-weights-link", "page": "corp-strategy-weights" },
@@ -44,17 +44,7 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-objective": {
-        "columns": [
-          { "key": "code" },
-          "perspectiveName",
-          "title",
-          { "key": "titleFa" },
-          "indicatorCode",
-          "approvedWeight",
-          "unitImportance",
-          "status",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["code", "perspectiveName", "title", "titleFa", "indicatorCode", "approvedWeight", "unitImportance", "status", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "هدف راهبردی جدید", "en": "New strategic objective" },
@@ -70,13 +60,13 @@
         "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "perspectiveName", "header": { "en": "Perspective", "fa": "منظر" } },
           "title",
           "titleFa",
-          { "key": "indicatorCode" },
-          { "key": "approvedWeight", "header": { "fa": "وزن مصوب", "en": "Approved weight" }, "type": "number" },
-          { "key": "unitImportance", "header": { "fa": "میانگین اهمیت از دید واحدها", "en": "Mean importance by the units" }, "type": "number" },
+          "indicatorCode",
+          { "key": "approvedWeight", "type": "number" },
+          { "key": "unitImportance", "type": "number" },
           "status"
         ],
         "width": 160,
@@ -125,14 +115,14 @@
         "edit": { "title": { "fa": "ویرایش: هدف راهبردی", "en": "Edit: Strategic objective" }, "actionKey": "corp-strategy-objective-update", "warnOnLeave": true },
         "fields": [
           "code",
-          { "name": "perspective", "optionsFrom": "corp-strategy-perspective-options" },
+          "perspective",
           "title",
           "title-fa",
           "macro-strategy",
           "indicator-code",
           "indicator",
           "unit-of-measure",
-          { "name": "direction", "optionsFrom": "corp-strategy-direction-options" },
+          "direction",
           "baseline",
           "approved-weight",
           "swot-importance"

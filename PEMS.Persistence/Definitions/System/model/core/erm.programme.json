@@ -9,7 +9,7 @@
     "en": "Main programmes declared by the strategy office and the result of their risk assessment."
   },
   "payload": {
-    "model": { "module": "erm", "slug": "programme", "titleField": "title", "legacy": { "recordType": "erm-programme" } },
+    "model": { "module": "erm", "slug": "programme", "titleField": "title", "legacy": true },
     "menu": { "in": "erm", "order": 14, "key": "erm-programme-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "required": true },
@@ -17,16 +17,16 @@
       { "slug": "title-fa", "title": { "fa": "برنامه (فارسی)", "en": "Programme (Persian)" }, "maxLength": 300, "required": true },
       { "slug": "perspective", "title": { "fa": "منظر (انگلیسی)", "en": "Perspective (English)" }, "maxLength": 100, "twin": "perspective-fa" },
       { "slug": "perspective-fa", "title": { "fa": "منظر (فارسی)", "en": "Perspective (Persian)" }, "maxLength": 100 },
-      { "slug": "declaration-result", "type": "choice", "list": "erm-declaration-result", "title": { "fa": "نتیجه‌ی اعلام", "en": "Declaration" } },
+      { "slug": "declaration-result", "type": "choice", "list": "erm.declaration-result", "title": { "fa": "نتیجه‌ی اعلام", "en": "Declaration" } },
       { "slug": "declared-on", "type": "date", "title": { "fa": "تاریخ اعلام", "en": "Declared on" } },
       { "slug": "assessed-on", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed on" } },
-      { "slug": "highest-level", "type": "choice", "list": "erm-level", "title": { "fa": "بالاترین سطح", "en": "Highest level" } },
+      { "slug": "highest-level", "type": "choice", "list": "erm.level", "title": { "fa": "بالاترین سطح", "en": "Highest level" } },
       { "slug": "owner", "type": "user", "title": { "fa": "مالک ریسک", "en": "Risk owner" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "list": {
       "erm-programme": {
-        "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "declarationResult", "declaredOn", "assessedOn", "highestLevel"],
+        "columns": ["code", { "key": "title", "width": 280 }, "declarationResult", "declaredOn", "assessedOn", "highestLevel"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اعلام ریسک برنامه‌ها", "en": "New: Programme risk declarations" },
         "rows": {

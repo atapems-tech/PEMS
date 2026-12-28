@@ -5,20 +5,14 @@
   "version": 1,
   "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "corrective-action",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": { "recordType": "corp-strategy-corrective-action" }
-    },
+    "model": { "module": "corp-strategy", "slug": "corrective-action", "titleField": "code", "workflow": "approval", "legacy": true },
     "shared": {
       "action-columns": [
         { "key": "code" },
         { "key": "levelName", "header": { "en": "Level", "fa": "سطح" } },
         { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" } },
         { "key": "unitCode" },
-        { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" } },
+        { "key": "caOwner" },
         { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "type": "date" },
         { "key": "status" }
       ]
@@ -54,7 +48,7 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-corrective-action": {
-        "columns": [{ "key": "code" }, "levelName", "objectiveName", "unitCode", "caOwner", "dueDate", { "key": "status" }, { "key": "isActive", "width": 90 }],
+        "columns": ["code", "levelName", "objectiveName", "unitCode", "caOwner", "dueDate", "status", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "اقدام اصلاحی جدید", "en": "New corrective action" },
@@ -104,12 +98,12 @@
         "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "levelName", "header": { "en": "Level", "fa": "سطح" } },
-          { "key": "unitCode" },
-          { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" } },
+          "unitCode",
+          "caOwner",
           { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "type": "date" },
-          { "key": "status" }
+          "status"
         ],
         "width": 160,
         "args": { "url": "/d/corp-strategy-corrective-action-grid", "id": "corp-strategy-objective-corrective-action" }
@@ -126,7 +120,7 @@
         "edit": { "title": { "fa": "ویرایش: اقدام اصلاحی", "en": "Edit: Corrective action" }, "actionKey": "corp-strategy-corrective-action-update", "warnOnLeave": true },
         "fields": [
           "code",
-          { "name": "level", "optionsFrom": "corp-strategy-ca-level-options" },
+          "level",
           "objective",
           "micro-objective",
           "measurement",

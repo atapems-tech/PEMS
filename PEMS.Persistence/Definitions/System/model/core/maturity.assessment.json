@@ -9,13 +9,7 @@
     "fa": "ارزیابی سالانه‌ی بلوغ یک فرآیند (فرم F14). سطح کلی = پایین‌ترین سطحی که همه‌ی معیارهایش احراز شده."
   },
   "payload": {
-    "model": {
-      "module": "maturity",
-      "slug": "assessment",
-      "titleField": "code",
-      "workflow": "assessment",
-      "legacy": { "recordType": "maturity-assessment", "views": [{ "key": "maturity-assessments" }] }
-    },
+    "model": { "module": "maturity", "slug": "assessment", "titleField": "code", "workflow": "assessment", "legacy": { "views": ["maturity-assessments"] } },
     "menu": {
       "links": [
         { "in": "erm", "order": 50, "key": "erm-maturity-link", "icon": "bi-bar-chart-steps" },
@@ -88,23 +82,16 @@
             },
             "redirect": "/maturity/assessment",
             "steps": [
+              { "as": "rec", "handler": "record.create", "defaults": { "assessor": "$user" } },
               {
-                "as": "rec",
-                "handler": "record.create",
-                "parameters": { "map": ["process", "period", "assess-date", "assessor", "approver"], "required": ["process", "period"], "defaults": { "assessor": "$user" } }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "rows",
-                "values": { "parentId": "step:rec.id" },
-                "parameters": {
-                  "recordType": "maturity.row",
-                  "source": { "recordType": "maturity.criterion", "where": { "is-active": true, "level": 1 }, "match": { "process": "process" }, "order": "sub-process" },
-                  "map": ["sub-process"],
-                  "parent": "assessment",
-                  "defaults": { "current-level": 1 },
-                  "limit": 100
-                }
+                "handler": "record.createFrom",
+                "recordType": "maturity.row",
+                "source": { "recordType": "maturity.criterion", "where": { "is-active": true, "level": 1 }, "match": { "process": "process" }, "order": "sub-process" },
+                "parent": "assessment",
+                "defaults": { "current-level": 1 },
+                "limit": 100,
+                "values": { "parentId": "step:rec.id" }
               }
             ]
           }
@@ -172,10 +159,10 @@
               "table": "/d/maturity.row?f.assessment={{params.id|url}}",
               "title": { "en": "Sub-processes", "fa": "زیرفرآیندها" },
               "columns": [
-                { "key": "sub-process", "header": { "en": "Sub-process", "fa": "زیرفرآیند" }, "width": 160 },
-                { "key": "current-level", "header": { "en": "Current level", "fa": "سطح فعلی" }, "width": 160 },
-                { "key": "target-level", "header": { "en": "Target level", "fa": "سطح هدف" }, "width": 160 },
-                { "key": "action", "header": { "en": "Action to rise", "fa": "اقدام ارتقا" }, "width": 160 }
+                { "key": "sub-process", "width": 160 },
+                { "key": "current-level", "width": 160 },
+                { "key": "target-level", "width": 160 },
+                { "key": "action", "width": 160 }
               ]
             }
           ]

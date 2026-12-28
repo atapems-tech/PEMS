@@ -6,15 +6,15 @@
   "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
   "description": { "fa": "شاخص‌های ریسک‌های بالا با هدف و حدود.", "en": "KRIs of high risks with target and limits." },
   "payload": {
-    "model": { "module": "erm", "slug": "kri", "titleField": "title", "legacy": { "recordType": "erm-kri" } },
+    "model": { "module": "erm", "slug": "kri", "titleField": "title", "legacy": true },
     "menu": { "in": "erm", "order": 10, "key": "erm-kri-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "KRI-{seq:3}" },
       { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد مالک", "en": "Owner unit" } },
-      { "slug": "period", "type": "choice", "list": "erm-period" },
-      { "slug": "direction", "type": "choice", "list": "erm-direction", "title": { "fa": "جهت", "en": "Direction" } },
+      { "slug": "period", "type": "choice", "list": "erm.period" },
+      { "slug": "direction", "type": "choice", "list": "erm.direction", "title": { "fa": "جهت", "en": "Direction" } },
       { "slug": "target", "type": "decimal" },
       { "slug": "warning", "type": "decimal", "title": { "fa": "حد هشدار", "en": "Warning limit" } },
       { "slug": "tolerance", "type": "decimal", "title": { "fa": "حد تحمل", "en": "Tolerance limit" } },
@@ -39,7 +39,7 @@
         "type": "choice",
         "list": "erm-kri-state",
         "title": { "fa": "وضعیت", "en": "State" },
-        "formula": "if(let.latest == null, 'NO_DATA', if(let.breached, 'BREACH', if(let.out-of-tolerance, 'TOLERANCE', if(let.warned, 'WARNING', 'NORMAL'))))"
+        "formula": "if(let.latest == null, 'NO_DATA', let.breached, 'BREACH', let.out-of-tolerance, 'TOLERANCE', let.warned, 'WARNING', 'NORMAL')"
       },
       { "slug": "indicator", "type": "lookup", "target": "indicators.indicator", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" } }
     ],
@@ -47,7 +47,7 @@
     "list": {
       "erm-kri": {
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "title", "width": 280 },
           { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
           "period",
@@ -72,7 +72,7 @@
         "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "title", "width": 280 },
           { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" } },
           "period",
@@ -80,13 +80,8 @@
           "warning",
           "tolerance",
           "breach",
-          { "key": "lastValue", "header": { "fa": "آخرین مقدار", "en": "Latest value" }, "type": "number" },
-          {
-            "key": "kriState",
-            "header": { "fa": "وضعیت", "en": "State" },
-            "type": "badge",
-            "tones": { "NO_DATA": "neutral", "NORMAL": "success", "WARNING": "warning", "TOLERANCE": "warning", "BREACH": "danger" }
-          }
+          { "key": "lastValue", "type": "number" },
+          { "key": "kriState", "type": "badge", "tones": { "NO_DATA": "neutral", "NORMAL": "success", "WARNING": "warning", "TOLERANCE": "warning", "BREACH": "danger" } }
         ],
         "args": { "id": "erm-entry-kri" }
       }

@@ -11,7 +11,6 @@
       "slug": "input",
       "titleField": "description",
       "legacy": {
-        "recordType": "productivity-input",
         "choices": [{ "column": "source", "field": "source-choice", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-inputs", "columns": { "sourceName": "source-choice", "source": "source-choice", "projectIdName": "project" } }]
       }

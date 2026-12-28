@@ -10,7 +10,6 @@
       "slug": "menu-plan",
       "titleField": "menu",
       "legacy": {
-        "recordType": "services-menu-plan",
         "choices": [
           { "column": "mealId", "field": "meal", "recordType": "services-meal", "value": "code" },
           { "column": "approvalId", "field": "approval", "recordType": "services-menu-approval", "value": "code" }
@@ -40,7 +39,7 @@
       "services.menu-plan.list": {
         "title": { "fa": "برنامه‌ی غذایی", "en": "Menu plan" },
         "new": { "fa": "ردیف منوی جدید", "en": "New menu row" },
-        "buttons": [{ "key": "approve", "label": { "fa": "تأیید یا درخواست اصلاح", "en": "Approve or ask for a change" } }, "edit"],
+        "buttons": ["approve", "edit"],
         "columns": [
           { "key": "menu-date", "width": 120 },
           { "key": "meal_label", "width": 110 },

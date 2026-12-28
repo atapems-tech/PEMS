@@ -133,7 +133,7 @@
             "header": { "en": "Status", "fa": "وضعیت" },
             "type": "badge",
             "tones": { "true": "success", "false": "neutral" },
-            "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
+            "labels": { "use": "correspondence.active-or-not" }
           },
           { "key": "sortOrder", "width": 75 },
           { "key": "matchLetterTypeText", "width": 90, "header": { "en": "Type", "fa": "نوع" } },
@@ -273,13 +273,8 @@
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/letter-rules",
           "steps": [
-            {
-              "as": "new",
-              "handler": "record.create",
-              "when": "isEmpty(values.id)",
-              "parameters": { "defaults": { "owner": "$userId" }, "map": { "use": "rule-fields" } }
-            },
-            { "as": "changed", "handler": "record.update", "when": "not isEmpty(values.id)", "parameters": { "map": { "use": "rule-fields" } } }
+            { "as": "new", "handler": "record.create", "when": "isEmpty(values.id)", "defaults": { "owner": "$userId" }, "map": { "use": "rule-fields" } },
+            { "as": "changed", "handler": "record.update", "when": "not isEmpty(values.id)", "map": { "use": "rule-fields" } }
           ]
         },
         "reads": {

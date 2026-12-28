@@ -1,11 +1,11 @@
 {
   "kind": "screen",
-  "key": "core.dcc",
+  "key": "correspondence.dcc",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Document Control Center (DCC)", "fa": "مرکز کنترل مدارک (DCC)" },
   "payload": {
-    "screen": { "module": "core", "slug": "dcc" },
+    "screen": { "module": "correspondence", "slug": "dcc" },
     "menu": { "in": "sec.correspondence", "order": 30, "key": "corr.dcc", "title": { "en": "DCC", "fa": "DCC" }, "icon": "bi-building-gear" },
     "pages": {
       "dcc": {

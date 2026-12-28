@@ -130,7 +130,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": {
         "default": "none",
         "rules": [{ "permission": "AIExtraction.View" }, { "everyone": true, "where": { "uploaded-by": "$userEmployee", "intake-stage": { "null": false } } }]
@@ -181,18 +181,16 @@
           "key": "table-extraction-attachments",
           "title": { "en": "Uploaded files", "fa": "فایل‌های بارگذاری‌شده" },
           "permission": "TableExtraction.View",
-          "parameters": {
-            "fields": ["id", "fileName", "fileExtension", "created-at", "aiStatus"],
-            "permission": "TableExtraction.View",
-            "search": ["file-name", "file-extension", "ai-status"],
-            "where": { "is-active": true },
-            "sort": ["-created-at", "-id"],
-            "computed": [
-              { "name": "canNoAi", "expression": "lower(row['file-extension']) == '.pdf'" },
-              { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }
-            ],
-            "as": { "attachmentId": "id", "uploadDate": "created-at" }
-          }
+          "opensRows": true,
+          "fields": ["id", "fileName", "fileExtension", "created-at", "aiStatus"],
+          "search": ["file-name", "file-extension", "ai-status"],
+          "where": { "is-active": true },
+          "sort": ["-created-at", "-id"],
+          "computed": [
+            { "name": "canNoAi", "expression": "lower(row['file-extension']) == '.pdf'" },
+            { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }
+          ],
+          "as": { "attachmentId": "id", "uploadDate": "created-at" }
         }
       },
       "eng-doc-files": {
@@ -203,7 +201,7 @@
           "revisionNo",
           { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 130 },
           { "key": "officialText", "header": { "en": "Official", "fa": "رسمی" } },
-          { "key": "size" },
+          "size",
           { "key": "aiStatusText", "width": 110, "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
           { "key": "uploaded", "width": 110, "type": "date", "header": { "en": "Uploaded", "fa": "بارگذاری‌شده" } },
           { "key": "verified", "header": { "en": "Verified", "fa": "تأییدشده" }, "width": null }
@@ -233,31 +231,29 @@
         "args": { "id": "files", "title": null, "showToolbar": false },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "fields": [
-              "id",
-              "fileName",
-              "file-role",
-              "aiStatus",
-              "created-at",
-              { "name": "revision", "hidden": true },
-              { "name": "official", "hidden": true },
-              { "name": "file-size", "hidden": true },
-              { "name": "file-hash", "hidden": true }
-            ],
-            "permission": "EngineeringDocuments.View",
-            "where": { "document": "param:id", "is-active": true, "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
-            "sort": ["id"],
-            "lookups": { "revisionNo": "revision.revision-no" },
-            "computed": [
-              { "name": "officialText", "expression": "if(row.official, 'Official', '')", "texts": { "Official": { "en": "Official", "fa": "رسمی" } } },
-              { "name": "size", "expression": "before(text(coalesce(row['file-size'], 0) / 1024), '.') + ' KB'" },
-              { "name": "aiDone", "expression": "row['ai-status'] == 'Completed'" },
-              { "name": "verified", "expression": "if(isEmpty(row['file-hash']), '', 'SHA-256 ' + left(row['file-hash'], 8))" },
-              { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }
-            ],
-            "as": { "role": "file-role", "uploaded": "created-at" }
-          }
+          "opensRows": true,
+          "fields": [
+            "id",
+            "fileName",
+            "file-role",
+            "aiStatus",
+            "created-at",
+            { "name": "revision", "hidden": true },
+            { "name": "official", "hidden": true },
+            { "name": "file-size", "hidden": true },
+            { "name": "file-hash", "hidden": true }
+          ],
+          "where": { "document": "param:id", "is-active": true, "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
+          "sort": ["id"],
+          "lookups": { "revisionNo": "revision.revision-no" },
+          "computed": [
+            { "name": "officialText", "expression": "if(row.official, 'Official', '')", "texts": { "Official": { "en": "Official", "fa": "رسمی" } } },
+            { "name": "size", "expression": "before(text(coalesce(row['file-size'], 0) / 1024), '.') + ' KB'" },
+            { "name": "aiDone", "expression": "row['ai-status'] == 'Completed'" },
+            { "name": "verified", "expression": "if(isEmpty(row['file-hash']), '', 'SHA-256 ' + left(row['file-hash'], 8))" },
+            { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }
+          ],
+          "as": { "role": "file-role", "uploaded": "created-at" }
         }
       },
       "ai-extraction": {
@@ -288,19 +284,17 @@
           "ai-extraction-files-read": {
             "title": { "en": "AI analysed files (read)", "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی (خواندن)" },
             "permission": "AIExtraction.View",
-            "parameters": {
-              "fields": ["id", "fileName", "document", "ai-summary", "ai-confidence", "ai-processed-at"],
-              "permission": "AIExtraction.View",
-              "where": { "ai-status": "Completed" },
-              "sort": ["-ai-processed-at"],
-              "lookups": [{ "name": "documentNo", "field": "document", "label": "document-no", "labelAccess": "grid" }],
-              "counts": [
-                { "name": "pendingTags", "recordType": "ai.extracted-tag", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } },
-                { "name": "pendingSpecs", "recordType": "ai.extracted-spec", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } }
-              ],
-              "computed": [{ "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')" }],
-              "as": { "attachmentId": "id", "summary": "ai-summary" }
-            }
+            "opensRows": true,
+            "fields": ["id", "fileName", "document", "ai-summary", "ai-confidence", "ai-processed-at"],
+            "where": { "ai-status": "Completed" },
+            "sort": ["-ai-processed-at"],
+            "lookups": [{ "name": "documentNo", "field": "document", "label": "document-no", "labelAccess": "grid" }],
+            "counts": [
+              { "name": "pendingTags", "recordType": "ai.extracted-tag", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } },
+              { "name": "pendingSpecs", "recordType": "ai.extracted-spec", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } }
+            ],
+            "computed": [{ "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')" }],
+            "as": { "attachmentId": "id", "summary": "ai-summary" }
           }
         }
       },
@@ -429,29 +423,25 @@
           "key": "ocr-queue",
           "title": { "en": "OCR and AI queue", "fa": "صف OCR و AI" },
           "permission": "OCRProcessing.View",
-          "parameters": {
-            "fields": ["id", "fileName", "fileExtension", "fileSize", "aiStatus", "aiSummary", "aiError", "created-at", { "name": "document", "hidden": true }],
-            "permission": "OCRProcessing.View",
-            "where": { "ai-status": "param:status?" },
-            "sort": ["-created-at", "-id"],
-            "lookups": [{ "name": "documentNo", "field": "document", "label": "document-no", "labelAccess": "grid" }],
-            "computed": [{ "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }],
-            "as": { "attachmentId": "id", "uploadDate": "created-at" }
-          }
+          "opensRows": true,
+          "fields": ["id", "fileName", "fileExtension", "fileSize", "aiStatus", "aiSummary", "aiError", "created-at", { "name": "document", "hidden": true }],
+          "where": { "ai-status": "param:status?" },
+          "sort": ["-created-at", "-id"],
+          "lookups": [{ "name": "documentNo", "field": "document", "label": "document-no", "labelAccess": "grid" }],
+          "computed": [{ "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }],
+          "as": { "attachmentId": "id", "uploadDate": "created-at" }
         },
         "reads": {
           "ocr-counts": {
             "title": { "en": "OCR and AI queue counts", "fa": "شمارنده‌های صف OCR و AI" },
             "permission": "OCRProcessing.View",
-            "parameters": {
-              "permission": "OCRProcessing.View",
-              "measures": [
-                { "name": "pending", "fn": "count", "where": { "ai-status": "Pending" } },
-                { "name": "processing", "fn": "count", "where": { "ai-status": "Processing" } },
-                { "name": "completed", "fn": "count", "where": { "ai-status": "Completed" } },
-                { "name": "failed", "fn": "count", "where": { "ai-status": "Failed" } }
-              ]
-            }
+            "opensRows": true,
+            "measures": [
+              { "name": "pending", "fn": "count", "where": { "ai-status": "Pending" } },
+              { "name": "processing", "fn": "count", "where": { "ai-status": "Processing" } },
+              { "name": "completed", "fn": "count", "where": { "ai-status": "Completed" } },
+              { "name": "failed", "fn": "count", "where": { "ai-status": "Failed" } }
+            ]
           }
         }
       }
@@ -624,7 +614,7 @@
                     "message": { "en": "Nothing was recognised in the file.", "fa": "چیزی در فایل تشخیص داده نشد." }
                   }
                 ],
-                "compute": { "category": "if(isEmpty(values.read), 'Other', values.read)" },
+                "compute": { "category": "given(values.read, 'Other')" },
                 "values": { "success": "step:h.success", "described": "step:h.described", "error": "step:h.error", "read": "step:h.category" }
               },
               {
@@ -650,8 +640,8 @@
                 "as": "v",
                 "handler": "values.compute",
                 "compute": {
-                  "level": "if(number(values.high) > 0, 'High', if(number(values.medium) > 0, 'Medium', 'Low'))",
-                  "target": "if(isEmpty(values.routed), 'Unrouted', values.routed)",
+                  "level": "if(number(values.high) > 0, 'High', number(values.medium) > 0, 'Medium', 'Low')",
+                  "target": "given(values.routed, 'Unrouted')",
                   "stage": "if(number(values.high) == 0 and number(values.medium) > 0, 'PendingEngineeringReview', 'PendingManualClassification')"
                 },
                 "values": { "high": "step:m.high", "medium": "step:m.medium", "routed": "step:r.target-module" }
@@ -814,7 +804,7 @@
               "id": "head",
               "record": "/d/table-extraction-analysis",
               "inputId": "table-extraction-head",
-              "bindings": { "record": { "source": "/d/table-extraction-analysis", "idField": "id", "id": "{{params.attachmentId}}" } },
+              "bindings": { "record": { "source": "/d/table-extraction-analysis", "id": "{{params.attachmentId}}" } },
               "fields": [
                 "file",
                 { "key": "error", "label": { "en": "Error", "fa": "خطا" }, "wide": true },
@@ -889,292 +879,284 @@
           "table-extraction-analysis": {
             "title": { "en": "Extraction result", "fa": "نتیجه استخراج" },
             "permission": "TableExtraction.View",
-            "parameters": {
-              "source": "table-extraction-read-head",
-              "args": { "id": "param:attachmentId", "mode": "param:mode?", "hint": "param:hint?" },
-              "permission": "TableExtraction.View",
-              "stages": [
-                { "join": { "source": "table-extraction-file", "args": { "id": "param:attachmentId" }, "columns": { "file": "file-name", "fileId": "id" } } },
-                {
-                  "compute": {
-                    "shown": "text(round(coalesce(row.confidence, 0) * 100, 0)) + ' %'",
-                    "ocr": "if(row.usedOcr, 'Yes', 'No')",
-                    "place": "if(row.described, if(isEmpty(row.area), 'N/A', row.area) + ' / ' + if(isEmpty(row.unit), 'N/A', row.unit), '')",
-                    "canStage": "row.success and row.rowsCount > 0"
-                  }
-                },
-                { "texts": { "ocrText": { "of": "ocr", "texts": { "Yes": { "fa": "بله", "en": "Yes" }, "No": { "fa": "خیر", "en": "No" } } } } },
-                {
-                  "select": {
-                    "id": "fileId",
-                    "file": "file",
-                    "success": "success",
-                    "error": "error",
-                    "summary": "summary",
-                    "rows": "rowsCount",
-                    "confidence": "shown",
-                    "usedOcr": "ocrText",
-                    "warnings": "warningCount",
-                    "documentNo": "documentNo",
-                    "title": "title",
-                    "type": "documentType",
-                    "discipline": "discipline",
-                    "revision": "revisionNo",
-                    "vendor": "vendorName",
-                    "areaUnit": "place",
-                    "system": "system",
-                    "canStage": "canStage"
-                  }
+            "opensRows": true,
+            "source": "table-extraction-read-head",
+            "args": { "id": "param:attachmentId", "mode": "param:mode?", "hint": "param:hint?" },
+            "stages": [
+              { "join": { "source": "table-extraction-file", "args": { "id": "param:attachmentId" }, "columns": { "file": "file-name", "fileId": "id" } } },
+              {
+                "compute": {
+                  "shown": "text(round(coalesce(row.confidence, 0) * 100, 0)) + ' %'",
+                  "ocr": "if(row.usedOcr, 'Yes', 'No')",
+                  "place": "if(row.described, given(row.area, 'N/A') + ' / ' + given(row.unit, 'N/A'), '')",
+                  "canStage": "row.success and row.rowsCount > 0"
                 }
-              ]
-            }
+              },
+              { "texts": { "ocrText": { "of": "ocr", "texts": { "Yes": { "fa": "بله", "en": "Yes" }, "No": { "fa": "خیر", "en": "No" } } } } },
+              {
+                "select": {
+                  "id": "fileId",
+                  "file": "file",
+                  "success": "success",
+                  "error": "error",
+                  "summary": "summary",
+                  "rows": "rowsCount",
+                  "confidence": "shown",
+                  "usedOcr": "ocrText",
+                  "warnings": "warningCount",
+                  "documentNo": "documentNo",
+                  "title": "title",
+                  "type": "documentType",
+                  "discipline": "discipline",
+                  "revision": "revisionNo",
+                  "vendor": "vendorName",
+                  "areaUnit": "place",
+                  "system": "system",
+                  "canStage": "canStage"
+                }
+              }
+            ]
           },
           "table-extraction-rows": {
             "title": { "en": "Extracted rows", "fa": "ردیف‌های استخراج‌شده" },
             "permission": "TableExtraction.View",
-            "parameters": {
-              "source": "table-extraction-read-rows",
-              "args": { "id": "param:attachmentId", "mode": "param:mode?", "hint": "param:hint?" },
-              "permission": "TableExtraction.View",
-              "stages": [
-                {
-                  "compute": {
-                    "tag": "if(isEmpty(row.tagNumber), '-', row.tagNumber)",
-                    "about": "if(isEmpty(row.description), if(isEmpty(row.service), '-', row.service), row.description)",
-                    "signal": "trim(if(isEmpty(row.signalType), '-', row.signalType) + if(isEmpty(row.signalClass), '', ' (' + row.signalClass + ')'))",
-                    "box": "if(isEmpty(row.junctionBox), '-', row.junctionBox) + ' / ' + if(isEmpty(row.terminal), '-', row.terminal)",
-                    "cable": "if(isEmpty(row.cableNo), '-', row.cableNo)",
-                    "cabinet": "if(isEmpty(row.marshallingCabinet), '-', row.marshallingCabinet) + ' / ' + if(isEmpty(row.marshallingTerminal), '-', row.marshallingTerminal)",
-                    "card": "if(isEmpty(row.ioCard), '-', row.ioCard) + ' / ' + if(isEmpty(row.ioChannel), '-', row.ioChannel)",
-                    "loop": "if(isEmpty(row.loopNo), '-', row.loopNo)",
-                    "sys": "if(isEmpty(row.system), '-', row.system)",
-                    "spare": "if(row.spareOrHotSpare == true, 'Yes', '-')",
-                    "note": "if(isEmpty(row.remarks), '-', row.remarks)",
-                    "extra": "if(isEmpty(row.rawExtraText), '-', row.rawExtraText)"
-                  }
-                },
-                { "texts": { "spareText": { "of": "spare", "texts": { "Yes": { "fa": "بله", "en": "Yes" } } } } },
-                {
-                  "select": {
-                    "id": "id",
-                    "tag": "tag",
-                    "description": "about",
-                    "signal": "signal",
-                    "junctionBoxTerminal": "box",
-                    "cable": "cable",
-                    "marshalling": "cabinet",
-                    "ioCard": "card",
-                    "loop": "loop",
-                    "system": "sys",
-                    "spare": "spareText",
-                    "remarks": "note",
-                    "rawExtra": "extra"
-                  }
+            "opensRows": true,
+            "source": "table-extraction-read-rows",
+            "args": { "id": "param:attachmentId", "mode": "param:mode?", "hint": "param:hint?" },
+            "stages": [
+              {
+                "compute": {
+                  "tag": "given(row.tagNumber, '-')",
+                  "about": "given(row.description, row.service, '-')",
+                  "signal": "trim(given(row.signalType, '-') + if(isEmpty(row.signalClass), '', ' (' + row.signalClass + ')'))",
+                  "box": "given(row.junctionBox, '-') + ' / ' + given(row.terminal, '-')",
+                  "cable": "given(row.cableNo, '-')",
+                  "cabinet": "given(row.marshallingCabinet, '-') + ' / ' + given(row.marshallingTerminal, '-')",
+                  "card": "given(row.ioCard, '-') + ' / ' + given(row.ioChannel, '-')",
+                  "loop": "given(row.loopNo, '-')",
+                  "sys": "given(row.system, '-')",
+                  "spare": "if(row.spareOrHotSpare == true, 'Yes', '-')",
+                  "note": "given(row.remarks, '-')",
+                  "extra": "given(row.rawExtraText, '-')"
                 }
-              ]
-            }
+              },
+              { "texts": { "spareText": { "of": "spare", "texts": { "Yes": { "fa": "بله", "en": "Yes" } } } } },
+              {
+                "select": {
+                  "id": "id",
+                  "tag": "tag",
+                  "description": "about",
+                  "signal": "signal",
+                  "junctionBoxTerminal": "box",
+                  "cable": "cable",
+                  "marshalling": "cabinet",
+                  "ioCard": "card",
+                  "loop": "loop",
+                  "system": "sys",
+                  "spare": "spareText",
+                  "remarks": "note",
+                  "rawExtra": "extra"
+                }
+              }
+            ]
           },
           "table-extraction-warnings": {
             "title": { "en": "Extraction warnings", "fa": "هشدارهای استخراج" },
             "permission": "TableExtraction.View",
-            "parameters": {
-              "source": "table-extraction-read-warnings",
-              "args": { "id": "param:attachmentId", "mode": "param:mode?", "hint": "param:hint?" },
-              "permission": "TableExtraction.View",
-              "stages": [{ "select": { "id": "id", "warning": "text" } }]
-            }
+            "opensRows": true,
+            "source": "table-extraction-read-warnings",
+            "args": { "id": "param:attachmentId", "mode": "param:mode?", "hint": "param:hint?" },
+            "stages": [{ "select": { "id": "id", "warning": "text" } }]
           },
           "table-extraction-read-warnings": {
             "title": { "en": "What was read: warnings", "fa": "آنچه خوانده شد: هشدارها" },
             "permission": "TableExtraction.View",
+            "opensRows": true,
             "provider": "file-analysis",
-            "parameters": { "setup": "table-extraction-read-head", "permission": "TableExtraction.View", "part": "warnings" }
+            "setup": "table-extraction-read-head",
+            "part": "warnings"
           },
           "table-extraction-staged-rows": {
             "title": { "en": "Rows to review", "fa": "ردیف‌های آماده بازبینی" },
             "permission": "TableExtraction.View",
-            "parameters": {
-              "source": "table-extraction-read-rows",
-              "args": { "id": "param:id", "mode": "param:mode?", "hint": "param:hint?" },
-              "permission": "TableExtraction.View",
-              "maxRows": 50000,
-              "stages": [
-                { "compute": { "key": "upper(alphanumeric(coalesce(row['tagNumber'], '')))" } },
-                { "join": { "source": "table-extraction-equipment-keys", "match": { "key": "key" }, "columns": { "equipment": "id", "instruments": "instruments" } } },
-                { "compute": { "status": "if(isEmpty(row.equipment), 'Unmatched', if(row.instruments > 0, 'MatchedHasInstrument', 'MatchedNoInstrument'))" } }
-              ]
-            }
+            "opensRows": true,
+            "source": "table-extraction-read-rows",
+            "args": { "id": "param:id", "mode": "param:mode?", "hint": "param:hint?" },
+            "maxRows": 50000,
+            "stages": [
+              { "compute": { "key": "upper(alphanumeric(coalesce(row['tagNumber'], '')))" } },
+              { "join": { "source": "table-extraction-equipment-keys", "match": { "key": "key" }, "columns": { "equipment": "id", "instruments": "instruments" } } },
+              { "compute": { "status": "if(isEmpty(row.equipment), 'Unmatched', row.instruments > 0, 'MatchedHasInstrument', 'MatchedNoInstrument')" } }
+            ]
           },
           "table-extraction-read-rows": {
             "title": { "en": "What was read: rows", "fa": "آنچه خوانده شد: ردیف‌ها" },
             "permission": "TableExtraction.View",
+            "opensRows": true,
             "provider": "file-analysis",
-            "parameters": { "setup": "table-extraction-read-head", "permission": "TableExtraction.View", "part": "rows" }
+            "setup": "table-extraction-read-head",
+            "part": "rows"
           },
           "table-extraction-equipment-keys": {
             "title": { "en": "Equipment by the letters and digits of the tag", "fa": "تجهیزات بر پایه حروف و ارقام تگ" },
             "permission": "TableExtraction.View",
-            "parameters": {
-              "source": "table-extraction-equipment",
-              "permission": "TableExtraction.View",
-              "maxRows": 50000,
-              "stages": [{ "compute": { "key": "upper(alphanumeric(coalesce(row['tag-number'], '')))" } }]
-            }
+            "opensRows": true,
+            "source": "table-extraction-equipment",
+            "maxRows": 50000,
+            "stages": [{ "compute": { "key": "upper(alphanumeric(coalesce(row['tag-number'], '')))" } }]
           },
           "table-extraction-read-head": {
             "title": { "en": "What was read: result", "fa": "آنچه خوانده شد: نتیجه" },
             "permission": "TableExtraction.View",
+            "opensRows": true,
             "provider": "file-analysis",
-            "parameters": {
-              "source": "table-extraction-file",
-              "args": { "id": "param:id" },
-              "permission": "TableExtraction.View",
-              "file": "file-path",
-              "name": "file-name",
-              "read": "ask",
-              "readWhen": { "table": "param.mode == 'nai'" },
-              "hint": "hint",
-              "ask": {
-                "prompt": "You are an expert instrumentation engineer extracting structured data from industrial engineering tables\n(Wiring Connection Diagrams, Instrument Index, Marshalling Lists, I/O Lists, Loop Drawings).\n\nYour job is to read the table text below and return ONLY one valid JSON object.\nNo markdown, no code fences, no explanation before or after the JSON.\n\nRules:\n1. Extract EVERY instrument/tag row you can find. Do not skip rows.\n2. Prefer exact tag numbers as written (e.g. 80-ZX-33700, 80-TT-100101, ESD-3001).\n3. If a column value is missing or unreadable, use null. Never invent values.\n4. Normalize empty cells to null.\n5. One row in the source table = one object in \"rows\".\n6. If a row has no tag number and is only a continuation of the previous row's text (e.g. a wrapped\n   description line), do NOT invent a tag number for it - either merge its text into the previous row's\n   \"remarks\"/\"description\", or omit the row entirely. Never fabricate a tagNumber to satisfy the schema.\n7. If the text is only a partial page/chunk, still extract all complete rows visible in this chunk, and\n   add a note to \"warnings\" if the chunk appears to be cut off mid-table.\n8. Keep original spelling of cabinets, cables, terminals (e.g. 80-EM-001, 80-EM-003).\n\nTarget JSON shape:\n\n{shape}\n\nMapping guidance (common column headers → fields):\n- Instrument Tag No / Tag No / Tag → tagNumber\n- Description / Service / Function → description or service\n- Signal Type / Signal → signalType\n- AI/AO/DI/DO → signalClass\n- Junction Box / JB → junctionBox\n- Terminal / TB → terminal\n- Cable No / Cable → cableNo\n- Marshalling Cabinet / Marshaling / MC → marshallingCabinet\n- System Cabinet / System Cab → systemCabinet\n- I/O Card / Module / Slot → ioCard\n- Channel / Ch → ioChannel\n- Address → ioAddress\n- DCS Tag / System Tag → dcsTagNo\n- Loop No / Loop → loopNo\n- HOT SPARE / Spare → spareOrHotSpare = true\n\nDocument context (use as hint, do not invent data): {hint}\n\nTable / document text:\n---START---\n{text}\n---END---\n\nReturn only the JSON object now.\n",
-                "chars": 12000,
-                "pieces": true
+            "source": "table-extraction-file",
+            "args": { "id": "param:id" },
+            "file": "file-path",
+            "name": "file-name",
+            "read": "ask",
+            "readWhen": { "table": "param.mode == 'nai'" },
+            "hint": "hint",
+            "ask": {
+              "prompt": "You are an expert instrumentation engineer extracting structured data from industrial engineering tables\n(Wiring Connection Diagrams, Instrument Index, Marshalling Lists, I/O Lists, Loop Drawings).\n\nYour job is to read the table text below and return ONLY one valid JSON object.\nNo markdown, no code fences, no explanation before or after the JSON.\n\nRules:\n1. Extract EVERY instrument/tag row you can find. Do not skip rows.\n2. Prefer exact tag numbers as written (e.g. 80-ZX-33700, 80-TT-100101, ESD-3001).\n3. If a column value is missing or unreadable, use null. Never invent values.\n4. Normalize empty cells to null.\n5. One row in the source table = one object in \"rows\".\n6. If a row has no tag number and is only a continuation of the previous row's text (e.g. a wrapped\n   description line), do NOT invent a tag number for it - either merge its text into the previous row's\n   \"remarks\"/\"description\", or omit the row entirely. Never fabricate a tagNumber to satisfy the schema.\n7. If the text is only a partial page/chunk, still extract all complete rows visible in this chunk, and\n   add a note to \"warnings\" if the chunk appears to be cut off mid-table.\n8. Keep original spelling of cabinets, cables, terminals (e.g. 80-EM-001, 80-EM-003).\n\nTarget JSON shape:\n\n{shape}\n\nMapping guidance (common column headers → fields):\n- Instrument Tag No / Tag No / Tag → tagNumber\n- Description / Service / Function → description or service\n- Signal Type / Signal → signalType\n- AI/AO/DI/DO → signalClass\n- Junction Box / JB → junctionBox\n- Terminal / TB → terminal\n- Cable No / Cable → cableNo\n- Marshalling Cabinet / Marshaling / MC → marshallingCabinet\n- System Cabinet / System Cab → systemCabinet\n- I/O Card / Module / Slot → ioCard\n- Channel / Ch → ioChannel\n- Address → ioAddress\n- DCS Tag / System Tag → dcsTagNo\n- Loop No / Loop → loopNo\n- HOT SPARE / Spare → spareOrHotSpare = true\n\nDocument context (use as hint, do not invent data): {hint}\n\nTable / document text:\n---START---\n{text}\n---END---\n\nReturn only the JSON object now.\n",
+              "chars": 12000,
+              "pieces": true
+            },
+            "table": {
+              "list": "rows",
+              "heading": {
+                "words": [
+                  "tag",
+                  "no",
+                  "description",
+                  "service",
+                  "junction",
+                  "box",
+                  "cable",
+                  "terminal",
+                  "marshalling",
+                  "cabinet",
+                  "equipment",
+                  "type",
+                  "channel",
+                  "address",
+                  "dcs",
+                  "loop",
+                  "system",
+                  "signal",
+                  "note",
+                  "remark",
+                  "spare",
+                  "position",
+                  "module",
+                  "base",
+                  "field",
+                  "instrument"
+                ],
+                "least": 3,
+                "counting": ["no", "no.", "sno", "s.no", "s.no.", "sl.no", "sl.no.", "item", "item no", "item no.", "#"]
               },
-              "table": {
-                "list": "rows",
-                "heading": {
-                  "words": [
-                    "tag",
-                    "no",
-                    "description",
-                    "service",
-                    "junction",
-                    "box",
-                    "cable",
-                    "terminal",
-                    "marshalling",
-                    "cabinet",
-                    "equipment",
-                    "type",
-                    "channel",
-                    "address",
-                    "dcs",
-                    "loop",
-                    "system",
-                    "signal",
-                    "note",
-                    "remark",
-                    "spare",
-                    "position",
-                    "module",
-                    "base",
-                    "field",
-                    "instrument"
-                  ],
-                  "least": 3,
-                  "counting": ["no", "no.", "sno", "s.no", "s.no.", "sl.no", "sl.no.", "item", "item no", "item no.", "#"]
-                },
-                "columns": {
-                  "dcsTagNo": "dcs.*tag|tag.*dcs",
-                  "tagNumber": "tag",
-                  "description": "description|service",
-                  "junctionBox": "junction",
-                  "marshallingTerminal": "marshalling.*terminal|terminal.*marshalling",
-                  "marshallingCabinet": "marshalling",
-                  "systemCabinet": "system.*cabinet|cabinet.*system",
-                  "cableNo": "cable",
-                  "terminal": "terminal",
-                  "ioCard": "i/?o.*(card|base|module)|(card|base|module).*i/?o",
-                  "ioChannel": "channel",
-                  "ioAddress": "address",
-                  "loopNo": "loop",
-                  "remarks": "note|remark",
-                  "signalClass": "signal.*(class|type)|(class|type).*signal",
-                  "system": "system"
-                },
-                "anchor": "tagNumber",
-                "flags": { "spareOrHotSpare": "SPARE" },
-                "moves": [{ "from": ["junctionBox", "cableNo", "marshallingCabinet"], "pattern": "\\b\\d+\\s*\\([+-]\\)", "to": "terminal" }],
-                "overlap": { "tagNumber": "description" },
-                "about": { "documentNo": ["Doc. No.:", "Doc No:"], "revisionNo": ["Rev :", "Rev:"] }
+              "columns": {
+                "dcsTagNo": "dcs.*tag|tag.*dcs",
+                "tagNumber": "tag",
+                "description": "description|service",
+                "junctionBox": "junction",
+                "marshallingTerminal": "marshalling.*terminal|terminal.*marshalling",
+                "marshallingCabinet": "marshalling",
+                "systemCabinet": "system.*cabinet|cabinet.*system",
+                "cableNo": "cable",
+                "terminal": "terminal",
+                "ioCard": "i/?o.*(card|base|module)|(card|base|module).*i/?o",
+                "ioChannel": "channel",
+                "ioAddress": "address",
+                "loopNo": "loop",
+                "remarks": "note|remark",
+                "signalClass": "signal.*(class|type)|(class|type).*signal",
+                "system": "system"
               },
-              "answer": {
-                "about": {
-                  "name": "documentInfo",
-                  "fields": {
-                    "documentNo": "string or null",
-                    "title": "string or null",
-                    "documentType": "one of [\"Wiring Diagram\", \"Instrument Index\", \"I/O List\", \"Marshalling List\", \"Loop Drawing\", \"Other\"] or null",
-                    "discipline": "one of [\"Instrumentation\", \"Electrical\", \"Process\", \"Other\"] or null",
-                    "revisionNo": "string or null",
-                    "vendorName": "string or null",
-                    "area": "string or null",
-                    "unit": "string or null",
-                    "system": "string or null"
-                  }
-                },
-                "lists": {
-                  "rows": {
-                    "fields": {
-                      "tagNumber": "string or null",
-                      "description": "string or null",
-                      "instrumentType": "string or null",
-                      "service": "string or null",
-                      "signalType": "string or null",
-                      "signalClass": "one of [\"AI\", \"AO\", \"DI\", \"DO\", \"Pulse\", \"Communication\", \"Other\"] or null",
-                      "junctionBox": "string or null",
-                      "terminal": "string or null",
-                      "cableNo": "string or null",
-                      "marshallingCabinet": "string or null",
-                      "marshallingTerminal": "string or null",
-                      "systemCabinet": "string or null",
-                      "ioCard": "string or null",
-                      "ioChannel": "string or null",
-                      "ioAddress": "string or null",
-                      "dcsTagNo": "string or null",
-                      "loopNo": "string or null",
-                      "location": "string or null",
-                      "system": "one of [\"DCS\", \"ESD\", \"F&G\", \"PLC\", \"Other\"] or null",
-                      "spareOrHotSpare": "boolean or null",
-                      "remarks": "string or null",
-                      "rawExtra": "{ \"anyOtherColumnName\": \"value\" }"
-                    },
-                    "needs": ["tagNumber", "description", "dcsTagNo", "loopNo", "cableNo", "remarks"],
-                    "key": "tagNumber",
-                    "rest": "rawExtra"
-                  }
+              "anchor": "tagNumber",
+              "flags": { "spareOrHotSpare": "SPARE" },
+              "moves": [{ "from": ["junctionBox", "cableNo", "marshallingCabinet"], "pattern": "\\b\\d+\\s*\\([+-]\\)", "to": "terminal" }],
+              "overlap": { "tagNumber": "description" },
+              "about": { "documentNo": ["Doc. No.:", "Doc No:"], "revisionNo": ["Rev :", "Rev:"] }
+            },
+            "answer": {
+              "about": {
+                "name": "documentInfo",
+                "fields": {
+                  "documentNo": "string or null",
+                  "title": "string or null",
+                  "documentType": "one of [\"Wiring Diagram\", \"Instrument Index\", \"I/O List\", \"Marshalling List\", \"Loop Drawing\", \"Other\"] or null",
+                  "discipline": "one of [\"Instrumentation\", \"Electrical\", \"Process\", \"Other\"] or null",
+                  "revisionNo": "string or null",
+                  "vendorName": "string or null",
+                  "area": "string or null",
+                  "unit": "string or null",
+                  "system": "string or null"
                 }
               },
-              "head": {
-                "let": {
-                  "base": "settings['ai.settings']['confidence-base']",
-                  "rowsFound": "if(row.rowsCount > 0, settings['ai.settings']['confidence-rows'], 0)",
-                  "readAsText": "if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])",
-                  "noWarnings": "if(row.warningCount == 0, settings['ai.settings']['confidence-no-warnings'], 0)"
-                },
-                "summary": {
-                  "en": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' rows read from ' + text(row.understood) + ' of ' + text(row.pieces) + (row.read == 'table' ? ' pages, without AI' : ' parts')",
-                  "fa": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' ردیف از ' + text(row.understood) + ' تا از ' + text(row.pieces) + (row.read == 'table' ? ' صفحه، بدون هوش مصنوعی' : ' بخش سند')"
-                },
-                "confidence": "if(row.read == 'table', 1, round(let.base + let.rowsFound + let.readAsText + let.noWarnings, 1))"
+              "lists": {
+                "rows": {
+                  "fields": {
+                    "tagNumber": "string or null",
+                    "description": "string or null",
+                    "instrumentType": "string or null",
+                    "service": "string or null",
+                    "signalType": "string or null",
+                    "signalClass": "one of [\"AI\", \"AO\", \"DI\", \"DO\", \"Pulse\", \"Communication\", \"Other\"] or null",
+                    "junctionBox": "string or null",
+                    "terminal": "string or null",
+                    "cableNo": "string or null",
+                    "marshallingCabinet": "string or null",
+                    "marshallingTerminal": "string or null",
+                    "systemCabinet": "string or null",
+                    "ioCard": "string or null",
+                    "ioChannel": "string or null",
+                    "ioAddress": "string or null",
+                    "dcsTagNo": "string or null",
+                    "loopNo": "string or null",
+                    "location": "string or null",
+                    "system": "one of [\"DCS\", \"ESD\", \"F&G\", \"PLC\", \"Other\"] or null",
+                    "spareOrHotSpare": "boolean or null",
+                    "remarks": "string or null",
+                    "rawExtra": "{ \"anyOtherColumnName\": \"value\" }"
+                  },
+                  "needs": ["tagNumber", "description", "dcsTagNo", "loopNo", "cableNo", "remarks"],
+                  "key": "tagNumber",
+                  "rest": "rawExtra"
+                }
+              }
+            },
+            "head": {
+              "let": {
+                "base": "settings['ai.settings']['confidence-base']",
+                "rowsFound": "if(row.rowsCount > 0, settings['ai.settings']['confidence-rows'], 0)",
+                "readAsText": "if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])",
+                "noWarnings": "if(row.warningCount == 0, settings['ai.settings']['confidence-no-warnings'], 0)"
               },
-              "part": "head"
-            }
+              "summary": {
+                "en": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' rows read from ' + text(row.understood) + ' of ' + text(row.pieces) + (row.read == 'table' ? ' pages, without AI' : ' parts')",
+                "fa": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' ردیف از ' + text(row.understood) + ' تا از ' + text(row.pieces) + (row.read == 'table' ? ' صفحه، بدون هوش مصنوعی' : ' بخش سند')"
+              },
+              "confidence": "if(row.read == 'table', 1, round(let.base + let.rowsFound + let.readAsText + let.noWarnings, 1))"
+            },
+            "part": "head"
           },
           "table-extraction-equipment": {
             "title": { "en": "Equipment by tag", "fa": "تجهیزات بر پایه تگ" },
             "permission": "TableExtraction.View",
-            "parameters": {
-              "recordType": "assets.equipment",
-              "permission": "TableExtraction.View",
-              "fields": ["id", "tag-number"],
-              "sort": ["id"],
-              "counts": [{ "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "permission": "TableExtraction.View", "everyRow": true }]
-            }
+            "opensRows": true,
+            "recordType": "assets.equipment",
+            "fields": ["id", "tag-number"],
+            "sort": ["id"],
+            "counts": [{ "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "permission": "TableExtraction.View", "everyRow": true }]
           },
           "table-extraction-file": {
             "title": { "en": "File to read", "fa": "فایلی که خوانده می‌شود" },
             "permission": "TableExtraction.View",
-            "parameters": { "permission": "TableExtraction.View", "fields": ["id", "file-name", "file-path"], "where": { "id": "param:id" } }
+            "opensRows": true,
+            "fields": ["id", "file-name", "file-path"],
+            "where": { "id": "param:id" }
           }
         },
         "actions": {
@@ -1189,7 +1171,6 @@
                 "handler": "record.read",
                 "id": "field:attachmentId",
                 "permission": "TableExtraction.Create",
-                "match": { "id": "id" },
                 "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." }
               },
               {
@@ -1286,13 +1267,11 @@
           "ai-extraction-review": {
             "title": { "en": "AI extraction review header", "fa": "سرتیتر بازبینی استخراج هوش مصنوعی" },
             "permission": "AIExtraction.View",
-            "parameters": {
-              "fields": ["id", "fileName", "documentId", "ai-summary", "ai-confidence"],
-              "permission": "AIExtraction.View",
-              "where": { "id": "param:id" },
-              "computed": [{ "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')" }],
-              "as": { "summary": "ai-summary" }
-            }
+            "opensRows": true,
+            "fields": ["id", "fileName", "documentId", "ai-summary", "ai-confidence"],
+            "where": { "id": "param:id" },
+            "computed": [{ "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')" }],
+            "as": { "summary": "ai-summary" }
           }
         }
       },
@@ -1309,12 +1288,12 @@
               "id": "record",
               "record": "/d/intake-detail",
               "inputId": "intake-record",
-              "bindings": { "record": { "source": "/d/intake-detail", "idField": "attachmentId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/intake-detail", "idField": "attachmentId" } },
               "fields": [
                 { "key": "fileName", "wide": true },
                 "project",
                 { "key": "aiStatusText", "label": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
-                { "key": "aiError", "label": { "en": "AI error", "fa": "خطای هوش مصنوعی" }, "wide": true },
+                { "key": "aiError", "wide": true },
                 "stageText",
                 { "key": "routedModuleText", "label": { "en": "Routed to", "fa": "مسیریابی به" } },
                 "confidence",
@@ -1493,15 +1472,13 @@
       "eng-doc-preview": {
         "title": { "en": "The newest PDF of a document", "fa": "تازه‌ترین PDF مدرک" },
         "permission": "EngineeringDocuments.View",
-        "parameters": {
-          "fields": ["id", "file-name", { "name": "created-at", "hidden": true }],
-          "permission": "EngineeringDocuments.View",
-          "where": { "document": "param:id", "is-active": true, "document.is-active": true, "file-extension": ".pdf", "$when": [{ "use": "documents.own-disciplines" }] },
-          "sort": ["-created-at", "-id"],
-          "limit": 1,
-          "computed": [{ "name": "src", "expression": "'/Files/Preview/' + text(row.id)" }],
-          "as": { "title": "file-name" }
-        }
+        "opensRows": true,
+        "fields": ["id", "file-name", { "name": "created-at", "hidden": true }],
+        "where": { "document": "param:id", "is-active": true, "document.is-active": true, "file-extension": ".pdf", "$when": [{ "use": "documents.own-disciplines" }] },
+        "sort": ["-created-at", "-id"],
+        "limit": 1,
+        "computed": [{ "name": "src", "expression": "'/Files/Preview/' + text(row.id)" }],
+        "as": { "title": "file-name" }
       }
     },
     "actions": {

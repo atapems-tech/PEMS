@@ -10,7 +10,6 @@
       "slug": "quota-delivery-line",
       "titleField": "note",
       "legacy": {
-        "recordType": "services-quota-delivery-line",
         "choices": [{ "column": "itemId", "field": "item", "recordType": "services-quota-item", "value": "code" }],
         "views": [{ "key": "services-quota-delivery-line", "columns": { "itemName": "item" } }]
       }
@@ -50,13 +49,7 @@
           "actionKey": "services.quota-delivery-line.edit",
           "fields": { "delivery": null }
         },
-        "fields": [
-          { "name": "delivery", "label": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" }, "kind": "number", "hidden": true, "optionsFrom": null },
-          "item",
-          "quantity",
-          "confirmed",
-          { "name": "note", "span": 2 }
-        ]
+        "fields": [{ "name": "delivery", "kind": "number", "hidden": true, "optionsFrom": null }, "item", "quantity", "confirmed", { "name": "note", "span": 2 }]
       }
     },
     "sources": {

@@ -16,7 +16,6 @@
         "handler": "record.read",
         "id": "field:id",
         "permission": "AIExtraction.Approve",
-        "match": { "id": "id" },
         "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
       },
       "decided": {
@@ -55,9 +54,9 @@
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
-          { "key": "relatedTag", "header": { "en": "Related tag", "fa": "تگ مرتبط" }, "width": 160 },
-          { "key": "field", "header": { "en": "Field", "fa": "فیلد" }, "width": 180 },
-          { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 },
+          { "key": "relatedTag", "width": 160 },
+          { "key": "field", "width": 180 },
+          { "key": "value", "width": 200 },
           { "key": "unit", "width": 100 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
         ],
@@ -75,14 +74,12 @@
         "args": { "id": "ai-specs", "idField": "extractedSpecificationId" },
         "rows": {
           "permission": "AIExtraction.View",
-          "parameters": {
-            "fields": ["id", "file", "relatedTag", "field-name", "field-value", "unit", "review-status"],
-            "permission": "AIExtraction.View",
-            "where": { "file": "param:id" },
-            "sort": ["id"],
-            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-spec.review-status" }],
-            "as": { "extractedSpecificationId": "id", "attachmentId": "file", "field": "field-name", "value": "field-value", "status": "review-status" }
-          }
+          "opensRows": true,
+          "fields": ["id", "file", "relatedTag", "field-name", "field-value", "unit", "review-status"],
+          "where": { "file": "param:id" },
+          "sort": ["id"],
+          "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-spec.review-status" }],
+          "as": { "extractedSpecificationId": "id", "attachmentId": "file", "field": "field-name", "value": "field-value", "status": "review-status" }
         },
         "actions": {
           "ai-spec-approve": {

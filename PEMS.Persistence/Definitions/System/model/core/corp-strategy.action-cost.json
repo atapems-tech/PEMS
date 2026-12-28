@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "action-cost",
-      "titleField": "action",
-      "legacy": { "recordType": "corp-strategy-action-cost", "columns": { "costType": "cost-type" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "action-cost", "titleField": "action", "legacy": { "columns": { "costType": "cost-type" } } },
     "menu": { "in": "corp-strategy", "order": 45, "key": "corp-strategy-action-cost-link" },
     "fields": [
       { "slug": "action", "type": "lookup", "target": "corp-strategy.action", "required": true },
@@ -46,7 +41,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "هزینه‌ی اقدام جدید", "en": "New action cost line" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هزینه‌ی اقدام", "en": "Edit: Action cost line" }, "actionKey": "corp-strategy-action-cost-update", "warnOnLeave": true },
-        "fields": ["action", { "name": "cost-type", "optionsFrom": "corp-strategy-cost-type-options" }, "amount", "note", "note-fa"]
+        "fields": ["action", "cost-type", "amount", "note", "note-fa"]
       }
     },
     "detail": {

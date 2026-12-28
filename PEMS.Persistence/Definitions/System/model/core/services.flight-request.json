@@ -10,7 +10,6 @@
       "slug": "flight-request",
       "titleField": "person",
       "legacy": {
-        "recordType": "services-flight-request",
         "choices": [
           { "column": "travellerId", "field": "traveller", "recordType": "services-traveller", "value": "code" },
           { "column": "resultId", "field": "result", "recordType": "services-flight-result", "value": "code" }
@@ -57,7 +56,7 @@
     "rules": {
       "validation": [
         {
-          "when": "values.result == 'approved' and lookups.group['flight-quota-per-year'] != null and counts.used >= lookups.group['flight-quota-per-year']",
+          "when": "values.result == 'approved' and counts.used >= lookups.group['flight-quota-per-year']",
           "field": "result",
           "lookups": { "group": "person-group" },
           "counts": { "used": { "recordType": "services.flight-request", "match": { "person": "person", "quota-period": "quota-period" }, "where": { "result": "approved" } } },
@@ -67,7 +66,7 @@
           }
         },
         {
-          "when": "values.result == 'approved' and lookups.group['flight-quota-per-year'] == null and settings['flight-quota-per-year'] != null and counts.used >= settings['flight-quota-per-year']",
+          "when": "values.result == 'approved' and lookups.group['flight-quota-per-year'] == null and counts.used >= settings['flight-quota-per-year']",
           "field": "result",
           "settings": "services.settings",
           "lookups": { "group": "person-group" },
@@ -87,14 +86,14 @@
         "buttonsWidth": 160,
         "width": 120,
         "columns": [
-          { "key": "register-date", "header": { "fa": "تاریخ ثبت", "en": "Registered" } },
+          "register-date",
           { "key": "person", "width": 150 },
           { "key": "person-group_label", "width": 150 },
           { "key": "traveller_label", "width": 110 },
           { "key": "route", "width": 180 },
           "flight-date",
           "result_label",
-          { "key": "quota-period", "header": { "fa": "دوره‌ی سهمیه", "en": "Quota period" } }
+          "quota-period"
         ],
         "page": {}
       }
@@ -104,17 +103,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت پرواز", "en": "New flight" }, "submitLabel": { "fa": "ثبت", "en": "Submit" }, "actionKey": "services.flight-request.create" },
         "edit": { "title": { "fa": "ویرایش: ثبت پرواز", "en": "Edit: Flight register" }, "actionKey": "services.flight-request.edit" },
-        "fields": [
-          "person",
-          "person-group",
-          "traveller",
-          "route",
-          "flight-date",
-          "external-request-no",
-          "result",
-          { "name": "quota-period", "label": { "fa": "دوره‌ی سهمیه", "en": "Quota period" } },
-          "notes"
-        ]
+        "fields": ["person", "person-group", "traveller", "route", "flight-date", "external-request-no", "result", "quota-period", "notes"]
       }
     },
     "sources": {

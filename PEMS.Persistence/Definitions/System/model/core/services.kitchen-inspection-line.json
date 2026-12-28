@@ -10,7 +10,6 @@
       "slug": "kitchen-inspection-line",
       "titleField": "note",
       "legacy": {
-        "recordType": "services-kitchen-inspection-line",
         "choices": [{ "column": "resultId", "field": "result", "recordType": "services-conformity", "value": "code" }],
         "views": [{ "key": "services-kitchen-inspection-line", "columns": { "resultName": "result", "itemName": "item" } }]
       }
@@ -35,18 +34,7 @@
           "actionKey": "services.kitchen-inspection-line.edit",
           "fields": { "inspection": null }
         },
-        "fields": [
-          {
-            "name": "inspection",
-            "label": { "fa": "بازرسی آشپزخانه و سالن", "en": "Kitchen and dining-hall inspection" },
-            "kind": "number",
-            "hidden": true,
-            "optionsFrom": null
-          },
-          "item",
-          { "name": "result", "required": true },
-          { "name": "note", "span": 2 }
-        ]
+        "fields": [{ "name": "inspection", "kind": "number", "hidden": true, "optionsFrom": null }, "item", { "name": "result", "required": true }, { "name": "note", "span": 2 }]
       }
     },
     "sources": {

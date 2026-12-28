@@ -84,11 +84,6 @@
           }
         }
       ],
-      "step-title": {
-        "name": "title",
-        "expression": "if(row.transition != null, row.transition, if(row.legacy == true or row.action != null, row.action, 'created'))",
-        "texts": { "use": "documents.step-words" }
-      },
       "step-fields": [
         "id",
         "comment",
@@ -105,16 +100,6 @@
       ],
       "this-document": { "id": "param:id", "is-active": true, "$when": [{ "use": "own-disciplines" }] },
       "ai-stage": { "name": "stage", "expression": "row['ai-stage']", "texts": { "use": "ai-stage-texts" } },
-      "document-link": {
-        "source-type": "'Document'",
-        "source-id": "number(values.made)",
-        "target-type": "row.type",
-        "target-id": "row.target",
-        "relationship-type": "'References'",
-        "confidence": "row.confidence",
-        "ai-proposed": "true",
-        "review-status": "'Draft'"
-      },
       "own-active-documents": { "is-active": true, "$when": [{ "use": "own-disciplines" }] },
       "own-disciplines": {
         "without": "EngineeringDocuments.ViewAllDisciplines",
@@ -185,7 +170,22 @@
       },
       "asked": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
       "of-the-period": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
-      "document-id": { "name": "documentId", "kind": "number", "required": true, "hidden": true }
+      "document-id": { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+      "a-step": [
+        { "name": "when", "expression": "localTime(row['created-at'])" },
+        {
+          "name": "title",
+          "expression": "if(row.transition != null, row.transition, row.legacy == true or row.action != null, row.action, 'created')",
+          "texts": { "use": "documents.step-words" }
+        },
+        { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
+        { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
+        { "name": "by", "expression": "given(row.employeeName, row['created-by'])" },
+        {
+          "name": "tone",
+          "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info')"
+        }
+      ]
     },
     "menu": {
       "links": [
@@ -522,48 +522,44 @@
         "rows": {
           "key": "document-register-list",
           "permission": "DocumentRegister.View",
-          "parameters": {
-            "fields": [{ "use": "register-fields" }],
-            "permission": "DocumentRegister.View",
-            "where": {
-              "is-active": true,
-              "project": "param:project?",
-              "status": "param:status?",
-              "$when": [
-                { "use": "own-disciplines" },
-                { "param": "discipline", "not": ["none"], "where": { "discipline": "param:discipline?" } },
-                { "param": "discipline", "equals": "none", "where": { "discipline": null } }
-              ]
+          "opensRows": true,
+          "fields": [{ "use": "register-fields" }],
+          "where": {
+            "is-active": true,
+            "project": "param:project?",
+            "status": "param:status?",
+            "$when": [
+              { "use": "own-disciplines" },
+              { "param": "discipline", "not": ["none"], "where": { "discipline": "param:discipline?" } },
+              { "param": "discipline", "equals": "none", "where": { "discipline": null } }
+            ]
+          },
+          "search": ["document-no", "title"],
+          "sort": ["-created-at", "-id"],
+          "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
+          "computed": [
+            { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
+            { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
+            { "name": "disciplineText", "expression": "coalesce(row.disciplineName, '-')", "texts": { "-": { "en": "Unassigned", "fa": "تخصیص‌نیافته" } } },
+            {
+              "name": "delayDays",
+              "expression": "if(diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1, diffDays(coalesce(row['actual-date'], now()), row['planned-date']), null)"
             },
-            "search": ["document-no", "title"],
-            "sort": ["-created-at", "-id"],
-            "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
-            "computed": [
-              { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
-              { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
-              { "name": "disciplineText", "expression": "coalesce(row.disciplineName, '-')", "texts": { "-": { "en": "Unassigned", "fa": "تخصیص‌نیافته" } } },
-              {
-                "name": "delayDays",
-                "expression": "if(diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1, diffDays(coalesce(row['actual-date'], now()), row['planned-date']), null)"
-              },
-              { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" },
-              { "name": "issuePurposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" }
-            ],
-            "searchParam": "search",
-            "as": { "documentNo": "document-no", "documentType": "documentTypeText", "commentStatus": "comment-status", "created": "created-at" }
-          }
+            { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" },
+            { "name": "issuePurposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" }
+          ],
+          "searchParam": "search",
+          "as": { "documentNo": "document-no", "documentType": "documentTypeText", "commentStatus": "comment-status", "created": "created-at" }
         },
         "reads": {
           "document-register-projects": {
             "title": { "en": "Projects of the document register", "fa": "پروژه‌های فهرست ثبت مدارک" },
             "permission": "DocumentRegister.View",
-            "parameters": {
-              "permission": "DocumentRegister.View",
-              "groupBy": ["project"],
-              "where": { "use": "own-active-documents" },
-              "measures": [{ "name": "documents", "fn": "count" }],
-              "lookups": { "projectName": "project.project-name" }
-            }
+            "opensRows": true,
+            "groupBy": ["project"],
+            "where": { "use": "own-active-documents" },
+            "measures": [{ "name": "documents", "fn": "count" }],
+            "lookups": { "projectName": "project.project-name" }
           },
           "document-register-disciplines": {
             "title": { "en": "Disciplines of the document register", "fa": "دیسیپلین‌های فهرست ثبت مدارک" },
@@ -589,43 +585,37 @@
           "document-register-discipline-rows": {
             "title": { "en": "Disciplines with documents", "fa": "دیسیپلین‌های دارای مدرک" },
             "permission": "DocumentRegister.View",
-            "parameters": {
-              "permission": "DocumentRegister.View",
-              "groupBy": ["discipline"],
-              "where": { "use": "own-active-documents" },
-              "measures": [{ "name": "documents", "fn": "count" }],
-              "lookups": { "disciplineName": "discipline.name" }
-            }
+            "opensRows": true,
+            "groupBy": ["discipline"],
+            "where": { "use": "own-active-documents" },
+            "measures": [{ "name": "documents", "fn": "count" }],
+            "lookups": { "disciplineName": "discipline.name" }
           },
           "document-register-status-rows": {
             "title": { "en": "Statuses with documents", "fa": "وضعیت‌های دارای مدرک" },
             "permission": "DocumentRegister.View",
-            "parameters": {
-              "permission": "DocumentRegister.View",
-              "groupBy": ["status"],
-              "where": { "use": "own-active-documents" },
-              "measures": [{ "name": "documents", "fn": "count" }]
-            }
+            "opensRows": true,
+            "groupBy": ["status"],
+            "where": { "use": "own-active-documents" },
+            "measures": [{ "name": "documents", "fn": "count" }]
           },
           "document-register-selected": {
             "title": { "en": "The selected documents of the register", "fa": "مدارک انتخاب‌شده‌ی فهرست ثبت" },
             "permission": "DocumentRegister.View",
-            "parameters": {
-              "fields": [{ "use": "register-fields" }],
-              "permission": "DocumentRegister.View",
-              "where": { "is-active": true, "id": { "in": "param:ids" }, "$when": [{ "use": "own-disciplines" }] },
-              "search": ["document-no", "title"],
-              "sort": ["-created-at", "-id"],
-              "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
-              "computed": [
-                { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
-                { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
-                { "name": "disciplineText", "expression": "coalesce(row.disciplineName, '-')", "texts": { "-": { "en": "Unassigned", "fa": "تخصیص‌نیافته" } } },
-                { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" },
-                { "name": "issuePurposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" }
-              ],
-              "as": { "documentNo": "document-no", "documentType": "documentTypeText", "commentStatus": "comment-status", "created": "created-at" }
-            }
+            "opensRows": true,
+            "fields": [{ "use": "register-fields" }],
+            "where": { "is-active": true, "id": { "in": "param:ids" }, "$when": [{ "use": "own-disciplines" }] },
+            "search": ["document-no", "title"],
+            "sort": ["-created-at", "-id"],
+            "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
+            "computed": [
+              { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
+              { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
+              { "name": "disciplineText", "expression": "coalesce(row.disciplineName, '-')", "texts": { "-": { "en": "Unassigned", "fa": "تخصیص‌نیافته" } } },
+              { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" },
+              { "name": "issuePurposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" }
+            ],
+            "as": { "documentNo": "document-no", "documentType": "documentTypeText", "commentStatus": "comment-status", "created": "created-at" }
           }
         },
         "actions": {
@@ -740,59 +730,57 @@
         "rows": {
           "key": "eng-docs-list",
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "fields": [
-              "id",
-              "documentNo",
-              "title",
-              "document-type",
-              "area",
-              "commentStatus",
-              "frozen",
-              { "name": "revision-no", "hidden": true },
-              "created-at",
-              { "name": "project", "hidden": true },
-              { "name": "discipline", "hidden": true },
-              { "name": "status", "hidden": true },
-              { "name": "planned-date", "hidden": true },
-              { "name": "actual-date", "hidden": true }
-            ],
-            "permission": "EngineeringDocuments.View",
-            "where": {
-              "is-active": true,
-              "project": "param:projectId?",
-              "discipline": "param:disciplineId?",
-              "$when": [
-                { "use": "own-disciplines" },
-                { "param": "status", "not": ["Frozen", "Overdue"], "where": { "status": "param:status?" } },
-                { "param": "status", "equals": "Frozen", "where": { "frozen": true } },
-                {
-                  "param": "status",
-                  "equals": "Overdue",
-                  "where": {
-                    "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
-                  }
-                }
-              ]
-            },
-            "search": ["document-no", "title"],
-            "sort": ["-created-at", "-id"],
-            "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
-            "computed": [
-              { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
-              { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
+          "opensRows": true,
+          "fields": [
+            "id",
+            "documentNo",
+            "title",
+            "document-type",
+            "area",
+            "commentStatus",
+            "frozen",
+            { "name": "revision-no", "hidden": true },
+            "created-at",
+            { "name": "project", "hidden": true },
+            { "name": "discipline", "hidden": true },
+            { "name": "status", "hidden": true },
+            { "name": "planned-date", "hidden": true },
+            { "name": "actual-date", "hidden": true }
+          ],
+          "where": {
+            "is-active": true,
+            "project": "param:projectId?",
+            "discipline": "param:disciplineId?",
+            "$when": [
+              { "use": "own-disciplines" },
+              { "param": "status", "not": ["Frozen", "Overdue"], "where": { "status": "param:status?" } },
+              { "param": "status", "equals": "Frozen", "where": { "frozen": true } },
               {
-                "name": "delayDays",
-                "expression": "if(diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1, diffDays(coalesce(row['actual-date'], now()), row['planned-date']), null)"
-              },
-              { "name": "statusKey", "expression": "coalesce(row['status'], 'Draft')" },
-              { "name": "frozenText", "expression": "if(row.frozen, 'Yes', '')" },
-              { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" }
-            ],
-            "searchParam": "search",
-            "counts": [{ "name": "revisions", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }],
-            "as": { "documentType": "documentTypeText", "created": "created-at" }
-          }
+                "param": "status",
+                "equals": "Overdue",
+                "where": {
+                  "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
+                }
+              }
+            ]
+          },
+          "search": ["document-no", "title"],
+          "sort": ["-created-at", "-id"],
+          "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
+          "computed": [
+            { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
+            { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
+            {
+              "name": "delayDays",
+              "expression": "if(diffDays(coalesce(row['actual-date'], now()), row['planned-date']) >= 1, diffDays(coalesce(row['actual-date'], now()), row['planned-date']), null)"
+            },
+            { "name": "statusKey", "expression": "coalesce(row['status'], 'Draft')" },
+            { "name": "frozenText", "expression": "if(row.frozen, 'Yes', '')" },
+            { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" }
+          ],
+          "searchParam": "search",
+          "counts": [{ "name": "revisions", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }],
+          "as": { "documentType": "documentTypeText", "created": "created-at" }
         },
         "reads": {
           "eng-docs-disciplines": {
@@ -830,13 +818,7 @@
                   "name": "status",
                   "label": { "en": "Status (empty = waiting)", "fa": "وضعیت (خالی = در انتظار)" },
                   "kind": "select",
-                  "options": [
-                    { "value": "Submitted", "label": { "fa": "ارسال‌شده", "en": "Submitted" } },
-                    { "value": "Checked", "label": { "fa": "بررسی‌شده", "en": "Checked" } },
-                    { "value": "Approved", "label": { "fa": "تاییدشده", "en": "Approved" } },
-                    { "value": "Rejected", "label": { "fa": "ردشده", "en": "Rejected" } },
-                    { "value": "Issued", "label": { "fa": "صادرشده", "en": "Issued" } }
-                  ]
+                  "options": { "of": "documents.item.state", "only": ["submitted", "checked", "approved", "rejected", "issued"] }
                 }
               ],
               "inputId": "document-workflow-filters",
@@ -885,29 +867,17 @@
           "document-history-steps": {
             "title": { "fa": "آخرین گام‌های گردش‌کار", "en": "The last workflow steps" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "recordType": "admin.workflow-history",
-              "fields": [{ "use": "step-fields" }],
-              "permission": "EngineeringDocuments.View",
-              "where": { "module": "documents", "model": "item", "transition": { "null": false } },
-              "sort": ["-created-at", "-id"],
-              "limit": 30,
-              "lookups": [
-                { "name": "employeeName", "from": "employee", "target": "organization.employee", "label": "{first-name} {last-name}", "labelAccess": "grid" },
-                { "name": "documentNo", "from": "record", "target": "documents.item", "label": "document-no", "labelAccess": "grid" }
-              ],
-              "computed": [
-                { "name": "when", "expression": "localTime(row['created-at'])" },
-                { "use": "step-title" },
-                { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
-                { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
-                { "name": "by", "expression": "if(isEmpty(trim(row.employeeName)), row['created-by'], row.employeeName)" },
-                {
-                  "name": "tone",
-                  "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', if(row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info'))"
-                }
-              ]
-            }
+            "opensRows": true,
+            "recordType": "admin.workflow-history",
+            "fields": [{ "use": "step-fields" }],
+            "where": { "module": "documents", "model": "item", "transition": { "null": false } },
+            "sort": ["-created-at", "-id"],
+            "limit": 30,
+            "lookups": [
+              { "name": "employeeName", "from": "employee", "target": "organization.employee", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+              { "name": "documentNo", "from": "record", "target": "documents.item", "label": "document-no", "labelAccess": "grid" }
+            ],
+            "computed": [{ "use": "a-step" }]
           }
         }
       },
@@ -1091,7 +1061,6 @@
           },
           "report-engineering-chart-by-status": {
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
-            "description": { "en": "The active documents by status", "fa": "مدارک فعال به تفکیک وضعیت" },
             "permission": "EngineeringDocuments.View",
             "source": "report-engineering-status-counts",
             "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
@@ -1099,7 +1068,6 @@
           },
           "report-engineering-status-counts": {
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
-            "description": { "en": "The active documents by status", "fa": "مدارک فعال به تفکیک وضعیت" },
             "permission": "EngineeringDocuments.View",
             "where": { "use": "of-the-period" },
             "groupBy": "status",
@@ -1303,127 +1271,122 @@
         "args": { "id": "eng-doc-actions" },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "fields": [
-              "id",
-              "documentNo",
-              "title",
-              "document-type",
-              "area",
-              "created-at",
-              "description",
-              "issuePurpose",
-              "prepared-by-name",
-              "commentStatus",
-              { "name": "revision-no", "hidden": true },
-              "frozen",
-              "onHold",
-              "status",
-              "clientStatus",
-              "equipmentId",
-              "contractId",
-              { "name": "project", "hidden": true },
-              { "name": "discipline", "hidden": true },
-              { "name": "checked-by-name", "hidden": true },
-              { "name": "checked-date", "hidden": true },
-              { "name": "approved-by-name", "hidden": true },
-              { "name": "approved-date", "hidden": true },
-              { "name": "client-comment", "hidden": true },
-              { "name": "checked-by", "hidden": true },
-              { "name": "approved-by", "hidden": true },
-              { "name": "frozen-by", "hidden": true },
-              { "name": "frozen-date", "hidden": true },
-              { "name": "freeze-reason", "hidden": true }
-            ],
-            "permission": "EngineeringDocuments.View",
-            "where": { "use": "this-document" },
-            "lookups": [
-              { "name": "projectName", "field": "project", "label": "project-name" },
-              { "name": "disciplineName", "field": "discipline", "label": "name" },
-              { "name": "equipmentTag", "field": "equipment", "label": "tag-number" },
-              { "name": "contractNo", "field": "contract", "label": "contract-no" },
-              { "name": "frozenByName", "field": "frozen-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
-              { "name": "checkedSignature", "from": "checked-by", "target": "organization.employee", "label": "signature", "labelAccess": "grid" },
-              { "name": "approvedSignature", "from": "approved-by", "target": "organization.employee", "label": "signature", "labelAccess": "grid" }
-            ],
-            "counts": [
-              { "name": "idcPending", "recordType": "documents.idc-referral", "parent": "document", "where": { "status": "Pending" } },
-              { "name": "idcMine", "recordType": "documents.idc-referral", "parent": "document", "where": { "status": "Pending", "discipline": "$userDisciplines" } }
-            ],
-            "nearest": [
-              {
-                "name": "pidOf",
-                "field": "document-no",
-                "recordType": "assets.equipment",
-                "code": "pid-number",
-                "list": "tag-number",
-                "match": { "project": "project" },
-                "where": { "is-active": true }
-              }
-            ],
-            "computed": [
-              { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
-              { "name": "statusText", "expression": "coalesce(row.status, 'Draft')", "texts": "documents.item.state" },
-              {
-                "name": "nextStep",
-                "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']), null, if(coalesce(row.status, 'Draft') in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft')))",
-                "texts": {
-                  "Draft": {
-                    "fa": "برای شروع مرحله‌ی Check، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تایید مدرک را بررسی می‌کنند.",
-                    "en": "Submit for review to start the Check stage. Any IDC disciplines you select in the submit dialog review the document before Approval."
-                  },
-                  "Submitted": { "fa": "منتظر بررسی (Check) توسط سرپرست / مدیر مهندسی.", "en": "Waiting for the Check by the Eng. Supervisor / Manager." },
-                  "IDC Review": { "fa": "منتظر پایان بازبینی IDC توسط دیسیپلین‌ها.", "en": "Waiting for the disciplines to finish their IDC review." },
-                  "Checked": { "fa": "منتظر تایید توسط مدیر مهندسی.", "en": "Waiting for Approval by the Eng. Manager." },
-                  "Approved": {
-                    "fa": "آماده‌ی صدور است. کنترل مدارک آن را صادر و واحد دریافت‌کننده را انتخاب می‌کند.",
-                    "en": "Ready to issue. The Document Controller issues it and picks the receiving unit."
-                  },
-                  "Issued": { "fa": "صادر شد. پاسخ کارفرما را هنگام دریافت ثبت کنید.", "en": "Issued. Record the client response when it arrives." },
-                  "Rejected": { "fa": "مدرک را اصلاح کنید و دوباره ارسال کنید.", "en": "Revise the document and resubmit it." },
-                  "Revise & Resubmit": { "fa": "مدرک را اصلاح کنید و دوباره ارسال کنید.", "en": "Revise the document and resubmit it." }
-                }
-              },
-              { "name": "idcAwaited", "expression": "if(row.status == 'IDC Review', row.idcPending, null)" },
-              { "name": "canIdc", "expression": "row.status == 'IDC Review' and row.idcMine > 0" },
-              {
-                "name": "waiting",
-                "expression": "if(row.status == 'IDC Review' and row.idcMine == 0, 'others', null)",
-                "texts": { "others": { "fa": "در انتظار بازبینی دیسیپلین‌های دیگر (IDC)", "en": "Waiting for the review of the other disciplines (IDC)" } }
-              },
-              {
-                "name": "checkedBy",
-                "expression": "if(isEmpty(row['checked-by-name']), null, row['checked-by-name'] + if(row['checked-date'] == null, '', ' (' + left(text(row['checked-date']), 10) + ')'))"
-              },
-              {
-                "name": "approvedBy",
-                "expression": "if(isEmpty(row['approved-by-name']), null, row['approved-by-name'] + if(row['approved-date'] == null, '', ' (' + left(text(row['approved-date']), 10) + ')'))"
-              },
-              {
-                "name": "clientResponse",
-                "expression": "if(isEmpty(row['client-status']), null, trim(row['client-status'] + ' ' + coalesce(row['client-comment'], '')))"
-              },
-              {
-                "name": "frozenNote",
-                "let": {
-                  "person": "if(isEmpty(trim(row.frozenByName)), '', ' — ' + row.frozenByName)",
-                  "since": "if(row['frozen-date'] == null, '', ' — ' + left(text(row['frozen-date']), 10))",
-                  "because": "if(isEmpty(trim(row['freeze-reason'])), '', ' — ' + row['freeze-reason'])"
+          "opensRows": true,
+          "fields": [
+            "id",
+            "documentNo",
+            "title",
+            "document-type",
+            "area",
+            "created-at",
+            "description",
+            "issuePurpose",
+            "prepared-by-name",
+            "commentStatus",
+            { "name": "revision-no", "hidden": true },
+            "frozen",
+            "onHold",
+            "status",
+            "clientStatus",
+            "equipmentId",
+            "contractId",
+            { "name": "project", "hidden": true },
+            { "name": "discipline", "hidden": true },
+            { "name": "checked-by-name", "hidden": true },
+            { "name": "checked-date", "hidden": true },
+            { "name": "approved-by-name", "hidden": true },
+            { "name": "approved-date", "hidden": true },
+            { "name": "client-comment", "hidden": true },
+            { "name": "checked-by", "hidden": true },
+            { "name": "approved-by", "hidden": true },
+            { "name": "frozen-by", "hidden": true },
+            { "name": "frozen-date", "hidden": true },
+            { "name": "freeze-reason", "hidden": true }
+          ],
+          "where": { "use": "this-document" },
+          "lookups": [
+            { "name": "projectName", "field": "project", "label": "project-name" },
+            { "name": "disciplineName", "field": "discipline", "label": "name" },
+            { "name": "equipmentTag", "field": "equipment", "label": "tag-number" },
+            { "name": "contractNo", "field": "contract", "label": "contract-no" },
+            { "name": "frozenByName", "field": "frozen-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+            { "name": "checkedSignature", "from": "checked-by", "target": "organization.employee", "label": "signature", "labelAccess": "grid" },
+            { "name": "approvedSignature", "from": "approved-by", "target": "organization.employee", "label": "signature", "labelAccess": "grid" }
+          ],
+          "counts": [
+            { "name": "idcPending", "recordType": "documents.idc-referral", "parent": "document", "where": { "status": "Pending" } },
+            { "name": "idcMine", "recordType": "documents.idc-referral", "parent": "document", "where": { "status": "Pending", "discipline": "$userDisciplines" } }
+          ],
+          "nearest": [
+            {
+              "name": "pidOf",
+              "field": "document-no",
+              "recordType": "assets.equipment",
+              "code": "pid-number",
+              "list": "tag-number",
+              "match": { "project": "project" },
+              "where": { "is-active": true }
+            }
+          ],
+          "computed": [
+            { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
+            { "name": "statusText", "expression": "coalesce(row.status, 'Draft')", "texts": "documents.item.state" },
+            {
+              "name": "nextStep",
+              "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']) or row.status in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft'))",
+              "texts": {
+                "Draft": {
+                  "fa": "برای شروع مرحله‌ی Check، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تایید مدرک را بررسی می‌کنند.",
+                  "en": "Submit for review to start the Check stage. Any IDC disciplines you select in the submit dialog review the document before Approval."
                 },
-                "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + let.person + let.since + let.because, null)"
+                "Submitted": { "fa": "منتظر بررسی (Check) توسط سرپرست / مدیر مهندسی.", "en": "Waiting for the Check by the Eng. Supervisor / Manager." },
+                "IDC Review": { "fa": "منتظر پایان بازبینی IDC توسط دیسیپلین‌ها.", "en": "Waiting for the disciplines to finish their IDC review." },
+                "Checked": { "fa": "منتظر تایید توسط مدیر مهندسی.", "en": "Waiting for Approval by the Eng. Manager." },
+                "Approved": {
+                  "fa": "آماده‌ی صدور است. کنترل مدارک آن را صادر و واحد دریافت‌کننده را انتخاب می‌کند.",
+                  "en": "Ready to issue. The Document Controller issues it and picks the receiving unit."
+                },
+                "Issued": { "fa": "صادر شد. پاسخ کارفرما را هنگام دریافت ثبت کنید.", "en": "Issued. Record the client response when it arrives." },
+                "Rejected": { "fa": "مدرک را اصلاح کنید و دوباره ارسال کنید.", "en": "Revise the document and resubmit it." },
+                "Revise & Resubmit": { "fa": "مدرک را اصلاح کنید و دوباره ارسال کنید.", "en": "Revise the document and resubmit it." }
+              }
+            },
+            { "name": "idcAwaited", "expression": "if(row.status == 'IDC Review', row.idcPending, null)" },
+            { "name": "canIdc", "expression": "row.status == 'IDC Review' and row.idcMine > 0" },
+            {
+              "name": "waiting",
+              "expression": "if(row.status == 'IDC Review' and row.idcMine == 0, 'others', null)",
+              "texts": { "others": { "fa": "در انتظار بازبینی دیسیپلین‌های دیگر (IDC)", "en": "Waiting for the review of the other disciplines (IDC)" } }
+            },
+            {
+              "name": "checkedBy",
+              "expression": "if(isEmpty(row['checked-by-name']), null, row['checked-by-name'] + if(row['checked-date'] == null, '', ' (' + left(text(row['checked-date']), 10) + ')'))"
+            },
+            {
+              "name": "approvedBy",
+              "expression": "if(isEmpty(row['approved-by-name']), null, row['approved-by-name'] + if(row['approved-date'] == null, '', ' (' + left(text(row['approved-date']), 10) + ')'))"
+            },
+            { "name": "clientResponse", "expression": "if(isEmpty(row['client-status']), null, trim(row['client-status'] + ' ' + coalesce(row['client-comment'], '')))" },
+            {
+              "name": "frozenNote",
+              "let": {
+                "person": "if(isEmpty(row.frozenByName), '', ' — ' + row.frozenByName)",
+                "since": "if(row['frozen-date'] == null, '', ' — ' + left(text(row['frozen-date']), 10))",
+                "because": "if(isEmpty(row['freeze-reason']), '', ' — ' + row['freeze-reason'])"
               },
-              { "name": "mayFreeze", "gate": "freeze" },
-              { "name": "mayUnfreeze", "gate": "unfreeze" },
-              { "name": "mayHold", "gate": "hold" },
-              { "name": "mayRelease", "gate": "release" },
-              { "name": "canUnfreeze", "expression": "row.frozen == true and row.mayUnfreeze == true" },
-              { "name": "canRelease", "expression": "row['on-hold'] == true and row.mayRelease == true" },
-              { "name": "typeText", "expression": "row['document-type']", "texts": "documents.item.document-type" },
-              { "name": "purposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" },
-              { "name": "clientStatusText", "expression": "row['client-status']", "texts": "documents.item.client-status" }
-            ],
-            "as": { "type": "document-type", "created": "created-at", "preparedBy": "prepared-by-name" }
-          }
+              "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + let.person + let.since + let.because, null)"
+            },
+            { "name": "mayFreeze", "gate": "freeze" },
+            { "name": "mayUnfreeze", "gate": "unfreeze" },
+            { "name": "mayHold", "gate": "hold" },
+            { "name": "mayRelease", "gate": "release" },
+            { "name": "canUnfreeze", "expression": "row.frozen == true and row.mayUnfreeze == true" },
+            { "name": "canRelease", "expression": "row['on-hold'] == true and row.mayRelease == true" },
+            { "name": "typeText", "expression": "row['document-type']", "texts": "documents.item.document-type" },
+            { "name": "purposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" },
+            { "name": "clientStatusText", "expression": "row['client-status']", "texts": "documents.item.client-status" }
+          ],
+          "as": { "type": "document-type", "created": "created-at", "preparedBy": "prepared-by-name" }
         },
         "reads": {
           "eng-doc-alike": {
@@ -1444,13 +1407,7 @@
             "success": { "en": "The relationship analysis finished; see the Relationship Explorer.", "fa": "تحلیل روابط انجام شد؛ در Relationship Explorer ببینید." },
             "redirect": "/p/eng-doc-details?id={id}",
             "steps": [
-              {
-                "as": "d",
-                "handler": "record.read",
-                "id": "field:id",
-                "match": { "id": "id" },
-                "missing": { "en": "The document was not found.", "fa": "مدرک پیدا نشد." }
-              },
+              { "as": "d", "handler": "record.read", "missing": { "en": "The document was not found.", "fa": "مدرک پیدا نشد." } },
               {
                 "as": "c",
                 "handler": "values.compute",
@@ -1490,7 +1447,7 @@
           { "key": "title", "width": 260 },
           { "key": "projectName", "width": 160 },
           "disciplineName",
-          { "key": "revisionNo", "header": { "en": "Revision", "fa": "ویرایش" }, "width": 90 },
+          { "key": "revisionNo", "width": 90 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
         ],
         "buttons": [
@@ -1517,34 +1474,32 @@
         "args": { "id": "pending", "idField": "documentId" },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "fields": [
-              "id",
-              "documentNo",
-              "title",
-              "status",
-              "revisionNo",
-              { "name": "project", "hidden": true },
-              { "name": "discipline", "hidden": true },
-              { "name": "updated-at", "hidden": true }
-            ],
-            "permission": "EngineeringDocuments.View",
-            "where": {
-              "is-active": true,
-              "$when": [
-                { "param": "status", "given": true, "where": { "status": "param:status" } },
-                {
-                  "param": "status",
-                  "not": ["Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "Rejected", "Revise & Resubmit", "Client Approved", "Archived", "Superseded"],
-                  "where": { "status": { "in": ["Submitted", "Checked"] } }
-                }
-              ]
-            },
-            "sort": ["updated-at", "id"],
-            "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
-            "computed": [{ "name": "statusText", "expression": "row.status", "texts": "documents.item.state" }],
-            "as": { "documentId": "id" }
-          }
+          "opensRows": true,
+          "fields": [
+            "id",
+            "documentNo",
+            "title",
+            "status",
+            "revisionNo",
+            { "name": "project", "hidden": true },
+            { "name": "discipline", "hidden": true },
+            { "name": "updated-at", "hidden": true }
+          ],
+          "where": {
+            "is-active": true,
+            "$when": [
+              { "param": "status", "given": true, "where": { "status": "param:status" } },
+              {
+                "param": "status",
+                "not": ["Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "Rejected", "Revise & Resubmit", "Client Approved", "Archived", "Superseded"],
+                "where": { "status": { "in": ["Submitted", "Checked"] } }
+              }
+            ]
+          },
+          "sort": ["updated-at", "id"],
+          "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
+          "computed": [{ "name": "statusText", "expression": "row.status", "texts": "documents.item.state" }],
+          "as": { "documentId": "id" }
         },
         "actions": {
           "document-check": { "use": "check-the-document", "redirect": "/p/document-workflow" },
@@ -1594,7 +1549,7 @@
         "columns": [
           { "key": "documentNo", "header": { "en": "Document No", "fa": "شماره مدرک" } },
           { "key": "title", "width": 300 },
-          { "key": "stage" },
+          "stage",
           { "key": "pendingClassifications", "width": 170, "type": "number", "header": { "en": "Pending Classifications", "fa": "طبقه‌بندی‌های در انتظار" } },
           { "key": "pendingTags", "type": "number", "header": { "en": "Pending tags", "fa": "تگ‌های در انتظار" }, "width": null }
         ],
@@ -1604,31 +1559,29 @@
         "args": { "id": "pending", "title": null },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "permission": "EngineeringDocuments.View",
-            "fields": ["id", "documentNo", "title", { "name": "ai-stage", "hidden": true }],
-            "where": { "exists": { "model": "ai.classification", "match": { "document": "id" }, "where": { "review-status": "Draft" } } },
-            "sort": ["id"],
-            "counts": [
-              {
-                "name": "pendingClassifications",
-                "recordType": "ai.classification",
-                "parent": "document",
-                "on": "id",
-                "permission": "EngineeringDocuments.View",
-                "where": { "review-status": "Draft" }
-              },
-              {
-                "name": "pendingTags",
-                "recordType": "documents.tag-link",
-                "parent": "document",
-                "on": "id",
-                "permission": "EngineeringDocuments.View",
-                "where": { "review-status": "Draft", "ai-proposed": true }
-              }
-            ],
-            "computed": [{ "use": "ai-stage" }]
-          }
+          "opensRows": true,
+          "fields": ["id", "documentNo", "title", { "name": "ai-stage", "hidden": true }],
+          "where": { "exists": { "model": "ai.classification", "match": { "document": "id" }, "where": { "review-status": "Draft" } } },
+          "sort": ["id"],
+          "counts": [
+            {
+              "name": "pendingClassifications",
+              "recordType": "ai.classification",
+              "parent": "document",
+              "on": "id",
+              "permission": "EngineeringDocuments.View",
+              "where": { "review-status": "Draft" }
+            },
+            {
+              "name": "pendingTags",
+              "recordType": "documents.tag-link",
+              "parent": "document",
+              "on": "id",
+              "permission": "EngineeringDocuments.View",
+              "where": { "review-status": "Draft", "ai-proposed": true }
+            }
+          ],
+          "computed": [{ "use": "ai-stage" }]
         }
       },
       "equipment-documents": {
@@ -1703,7 +1656,7 @@
               "filters": [
                 { "name": "q", "label": { "en": "Search query", "fa": "عبارت جستجو" }, "kind": "text" },
                 { "name": "discipline", "kind": "select", "source": "/d/ai-search-disciplines" },
-                { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "kind": "select", "source": "/d/ai-search-document-types" },
+                { "name": "documentType", "kind": "select", "source": "/d/ai-search-document-types" },
                 { "name": "status", "kind": "select", "source": "/d/ai-search-statuses" }
               ],
               "inputId": "ai-search-filters",
@@ -1737,8 +1690,8 @@
             { "compute": { "term": "lower(trim(coalesce(param.q, '')))" } },
             {
               "compute": {
-                "byNumber": "if(row.term == '', '', if(lower(coalesce(row['document-no'], '')) == row.term, 'number', if(contains(lower(coalesce(row['document-no'], '')), row.term), 'numberPart', '')))",
-                "number": "if(row.byNumber == 'number', settings['ai.settings']['search-number'], if(row.byNumber == 'numberPart', settings['ai.settings']['search-number-part'], 0))",
+                "byNumber": "if(row.term == '', '', lower(coalesce(row['document-no'], '')) == row.term, 'number', contains(lower(coalesce(row['document-no'], '')), row.term), 'numberPart', '')",
+                "number": "if(row.byNumber == 'number', settings['ai.settings']['search-number'], row.byNumber == 'numberPart', settings['ai.settings']['search-number-part'], 0)",
                 "inTitle": "if(row.term != '' and contains(lower(coalesce(row['title'], '')), row.term), settings['ai.settings']['search-title'], 0)",
                 "inDescription": "if(row.term != '' and contains(lower(coalesce(row['description'], '')), row.term), settings['ai.settings']['search-description'], 0)"
               }
@@ -1858,16 +1811,14 @@
           "ai-search-files": {
             "title": { "en": "Files whose AI findings hold the text", "fa": "فایل‌هایی که یافته‌های هوش مصنوعی آن‌ها متن را دارد" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "recordType": "ai.file",
-              "permission": "EngineeringDocuments.View",
-              "fields": ["id", "document", "ai-summary", "ai-keywords", "ai-tags"],
-              "where": {
-                "document": { "null": false },
-                "$or": [{ "ai-summary": { "contains": "param:q" } }, { "ai-keywords": { "contains": "param:q" } }, { "ai-tags": { "contains": "param:q" } }]
-              },
-              "sort": ["id"]
-            }
+            "opensRows": true,
+            "recordType": "ai.file",
+            "fields": ["id", "document", "ai-summary", "ai-keywords", "ai-tags"],
+            "where": {
+              "document": { "null": false },
+              "$or": [{ "ai-summary": { "contains": "param:q" } }, { "ai-keywords": { "contains": "param:q" } }, { "ai-tags": { "contains": "param:q" } }]
+            },
+            "sort": ["id"]
           }
         }
       },
@@ -1912,32 +1863,26 @@
           "eng-intel-count-classifications": {
             "title": { "fa": "طبقه‌بندی‌های در انتظار بازبینی", "en": "Classifications waiting for the review" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "recordType": "ai.classification",
-              "permission": "EngineeringDocuments.View",
-              "where": { "review-status": "Draft" },
-              "measures": [{ "name": "pendingClassification", "fn": "count" }]
-            }
+            "opensRows": true,
+            "recordType": "ai.classification",
+            "where": { "review-status": "Draft" },
+            "measures": [{ "name": "pendingClassification", "fn": "count" }]
           },
           "eng-intel-count-tags": {
             "title": { "fa": "پیوندهای تگ در انتظار بازبینی", "en": "Tag links waiting for the review" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "recordType": "documents.tag-link",
-              "permission": "EngineeringDocuments.View",
-              "where": { "review-status": "Draft", "ai-proposed": true },
-              "measures": [{ "name": "pendingTags", "fn": "count" }]
-            }
+            "opensRows": true,
+            "recordType": "documents.tag-link",
+            "where": { "review-status": "Draft", "ai-proposed": true },
+            "measures": [{ "name": "pendingTags", "fn": "count" }]
           },
           "eng-intel-count-comments": {
             "title": { "fa": "نظرهای باز", "en": "Open comments" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "recordType": "vdr.comment",
-              "permission": "EngineeringDocuments.View",
-              "where": { "action-status": { "notIn": ["Closed", "NoActionRequired"] } },
-              "measures": [{ "name": "openComments", "fn": "count" }]
-            }
+            "opensRows": true,
+            "recordType": "vdr.comment",
+            "where": { "action-status": { "notIn": ["Closed", "NoActionRequired"] } },
+            "measures": [{ "name": "openComments", "fn": "count" }]
           },
           "eng-intel-stages": {
             "title": { "fa": "مدارک بر اساس مرحله گردش", "en": "Documents by workflow stage" },
@@ -1958,22 +1903,20 @@
           "eng-intel-documents": {
             "title": { "fa": "مدارک بر اساس مرحله‌ی بازبینی", "en": "Documents by stage of the review" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "permission": "EngineeringDocuments.View",
-              "where": { "is-active": true },
-              "measures": [
-                { "name": "total", "fn": "count" },
-                { "name": "Uploaded", "fn": "count", "where": { "ai-stage": "Uploaded" } },
-                { "name": "AIProcessing", "fn": "count", "where": { "ai-stage": "AIProcessing" } },
-                { "name": "Classified", "fn": "count", "where": { "ai-stage": "Classified" } },
-                { "name": "DisciplineAssigned", "fn": "count", "where": { "ai-stage": "DisciplineAssigned" } },
-                { "name": "UnderReview", "fn": "count", "where": { "ai-stage": "UnderReview" } },
-                { "name": "CommentOpen", "fn": "count", "where": { "ai-stage": "CommentOpen" } },
-                { "name": "Revision", "fn": "count", "where": { "ai-stage": "Revision" } },
-                { "name": "Approved", "fn": "count", "where": { "ai-stage": "Approved" } },
-                { "name": "KnowledgeBase", "fn": "count", "where": { "ai-stage": "KnowledgeBase" } }
-              ]
-            }
+            "opensRows": true,
+            "where": { "is-active": true },
+            "measures": [
+              { "name": "total", "fn": "count" },
+              { "name": "Uploaded", "fn": "count", "where": { "ai-stage": "Uploaded" } },
+              { "name": "AIProcessing", "fn": "count", "where": { "ai-stage": "AIProcessing" } },
+              { "name": "Classified", "fn": "count", "where": { "ai-stage": "Classified" } },
+              { "name": "DisciplineAssigned", "fn": "count", "where": { "ai-stage": "DisciplineAssigned" } },
+              { "name": "UnderReview", "fn": "count", "where": { "ai-stage": "UnderReview" } },
+              { "name": "CommentOpen", "fn": "count", "where": { "ai-stage": "CommentOpen" } },
+              { "name": "Revision", "fn": "count", "where": { "ai-stage": "Revision" } },
+              { "name": "Approved", "fn": "count", "where": { "ai-stage": "Approved" } },
+              { "name": "KnowledgeBase", "fn": "count", "where": { "ai-stage": "KnowledgeBase" } }
+            ]
           }
         }
       }
@@ -2009,23 +1952,21 @@
             {
               "as": "d",
               "handler": "record.create",
-              "writes": ["document-no", "title", "description", "document-type", "project", "discipline", "area", "equipment", "contract"],
-              "parameters": {
-                "gate": "create",
-                "required": ["title", "document-type", "project", "discipline"],
-                "takes": { "documentNo": { "when": "values.useManualNumber == 'true'", "permission": "EngineeringDocuments.ManualNumber" } },
-                "defaults": { "revision-no": "00", "document-kind": "Engineering", "frozen": false, "on-hold": false, "ai-stage": "Uploaded", "prepared-by": "$employee" },
-                "unique": [{ "fields": ["document-no"], "message": { "en": "This document number is already in use.", "fa": "این شماره‌ی مدرک قبلاً استفاده شده است." } }],
-                "seed": [
-                  {
-                    "recordType": "documents.revision",
-                    "parent": "document",
-                    "values": { "revision-no": "00", "status": "Draft", "comment": "Initial Revision", "revision-date": "$now" }
-                  }
-                ],
-                "map": { "preparedBy": "prepared-by-name" }
-              },
-              "values": { "useManualNumber": "field:useManualNumber", "preparedBy": "step:who.name" }
+              "gate": "create",
+              "required": ["title", "document-type", "discipline"],
+              "takes": { "documentNo": { "when": "values.useManualNumber == 'true'", "permission": "EngineeringDocuments.ManualNumber" } },
+              "defaults": { "revision-no": "00", "document-kind": "Engineering", "frozen": false, "on-hold": false, "ai-stage": "Uploaded", "prepared-by": "$employee" },
+              "unique": [{ "fields": ["document-no"], "message": { "en": "This document number is already in use.", "fa": "این شماره‌ی مدرک قبلاً استفاده شده است." } }],
+              "seed": [
+                {
+                  "recordType": "documents.revision",
+                  "parent": "document",
+                  "values": { "revision-no": "00", "status": "Draft", "comment": "Initial Revision", "revision-date": "$now" }
+                }
+              ],
+              "map": { "preparedBy": "prepared-by-name" },
+              "values": { "preparedBy": "step:who.name" },
+              "writes": ["document-no", "title", "description", "document-type", "project", "discipline", "area", "equipment", "contract"]
             },
             {
               "handler": "access.record",
@@ -2099,11 +2040,11 @@
               "where": { "is-active": true },
               "missing": { "fa": "نامه‌ی وارده‌ی انتخاب‌شده یافت نشد.", "en": "The incoming letter was not found." }
             },
-            { "as": "words", "handler": "values.compute", "texts": { "by": { "fa": "طبق نامه‌ی وارده شماره {{number}}", "en": "As in the incoming letter {{number}}" } } },
             {
               "as": "v",
               "handler": "values.compute",
               "id": "field:id",
+              "texts": { "by": { "fa": "طبق نامه‌ی وارده شماره {{number}}", "en": "As in the incoming letter {{number}}" } },
               "refuse": [
                 {
                   "when": "values.type != 'Incoming'",
@@ -2120,15 +2061,14 @@
               ],
               "compute": {
                 "transition": "if(upper(trim(values.code)) == 'A', 'client-approve', 'client-return')",
-                "comment": "if(isEmpty(trim(values.comment)), fillTokens(values.by, 'number', values.no), values.comment + ' (' + fillTokens(values.by, 'number', values.no) + ')')"
+                "comment": "if(isEmpty(values.comment), fillTokens(values.by, 'number', values.no), values.comment + ' (' + fillTokens(values.by, 'number', values.no) + ')')"
               },
               "values": {
                 "code": "field:clientStatus",
                 "comment": "field:clientComment",
                 "type": "step:letter.letter-type",
                 "of": "step:letter.related-document",
-                "no": "step:letter.letter-number",
-                "by": "step:words.by"
+                "no": "step:letter.letter-number"
               }
             },
             {
@@ -2169,15 +2109,13 @@
           "eng-doc-incoming-letters": {
             "title": { "en": "Incoming letters a client response may name", "fa": "نامه‌های وارده‌ی قابل انتخاب برای پاسخ کارفرما" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "recordType": "correspondence.letter",
-              "permission": "EngineeringDocuments.View",
-              "fields": ["id", "letter-number", "subject", "letter-date"],
-              "where": { "letter-type": "Incoming", "is-active": true, "$or": [{ "related-document": null }, { "related-document": "param:id" }] },
-              "sort": ["-letter-date"],
-              "limit": 30,
-              "computed": [{ "name": "label", "expression": "row['letter-number'] + ' - ' + row.subject + ' (' + left(text(row['letter-date']), 10) + ')'" }]
-            }
+            "opensRows": true,
+            "recordType": "correspondence.letter",
+            "fields": ["id", "letter-number", "subject", "letter-date"],
+            "where": { "letter-type": "Incoming", "is-active": true, "$or": [{ "related-document": null }, { "related-document": "param:id" }] },
+            "sort": ["-letter-date"],
+            "limit": 30,
+            "computed": [{ "name": "label", "expression": "row['letter-number'] + ' - ' + row.subject + ' (' + left(text(row['letter-date']), 10) + ')'" }]
           }
         },
         "fields": [
@@ -2201,7 +2139,7 @@
           "title": { "en": "Set the action status of a comment", "fa": "وضعیت اقدام نظر" },
           "success": { "en": "The comment was updated.", "fa": "نظر به‌روز شد." },
           "redirect": "/p/eng-doc-details?id={documentId}",
-          "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"], "parameters": { "recordType": "vdr.comment" } }]
+          "steps": [{ "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["action-status"] }]
         },
         "fields": [
           { "use": "document-id" },
@@ -2228,29 +2166,19 @@
             {
               "as": "comment",
               "handler": "record.create",
-              "writes": ["sheet", "zone", "reference", "required-action", "due-date", "comment-text", "page-number", "pin-x", "pin-y", "marks-revision-required"],
-              "parameters": {
-                "recordType": "vdr.comment",
-                "defaults": { "action-status": "OpenComment" },
-                "required": ["comment-text"],
-                "map": {
-                  "vdrItemId": "vdr-item",
-                  "vdrSubmissionId": "submission",
-                  "category": "comment-category",
-                  "severity": "comment-severity",
-                  "raisedByName": "raised-by",
-                  "attachment": "attachment"
-                }
+              "recordType": "vdr.comment",
+              "id": "literal:",
+              "defaults": { "action-status": "OpenComment" },
+              "map": {
+                "vdrItemId": "vdr-item",
+                "vdrSubmissionId": "submission",
+                "category": "comment-category",
+                "severity": "comment-severity",
+                "raisedByName": "raised-by",
+                "attachment": "attachment"
               },
-              "values": {
-                "id": "literal:",
-                "vdrItemId": "field:documentId",
-                "vdrSubmissionId": "field:vdrSubmissionId",
-                "category": "field:category",
-                "severity": "field:severity",
-                "raisedByName": "field:raisedByName",
-                "attachment": "step:att.id"
-              }
+              "values": { "vdrItemId": "field:documentId", "attachment": "step:att.id" },
+              "writes": ["sheet", "zone", "reference", "required-action", "due-date", "comment-text", "page-number", "pin-x", "pin-y", "marks-revision-required"]
             }
           ]
         },
@@ -2289,18 +2217,22 @@
             { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "engineering-comments/replies", "maxFileMb": 25 },
             { "use": "vdr.file-of-a-comment", "with": { "step": "ratt", "upload": "rup" } },
             { "as": "c", "handler": "record.read", "recordType": "vdr.comment", "id": "field:commentId" },
-            { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"], "parameters": { "recordType": "vdr.comment" } },
+            { "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["response-text"] },
             {
               "handler": "record.update",
               "when": "not isEmpty(steps.ratt.id)",
-              "parameters": { "recordType": "vdr.comment", "map": ["replyAttachment"] },
-              "values": { "id": "field:commentId", "replyAttachment": "step:ratt.id" }
+              "recordType": "vdr.comment",
+              "id": "field:commentId",
+              "values": { "replyAttachment": "step:ratt.id" },
+              "map": ["replyAttachment"]
             },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
-              "parameters": { "recordType": "vdr.comment", "map": ["actionStatus"] },
-              "values": { "id": "field:commentId", "actionStatus": "literal:Verified" }
+              "recordType": "vdr.comment",
+              "id": "field:commentId",
+              "values": { "actionStatus": "literal:Verified" },
+              "map": ["actionStatus"]
             }
           ]
         },
@@ -2328,14 +2260,12 @@
             {
               "as": "d",
               "handler": "record.update",
-              "parameters": {
-                "gate": "freeze",
-                "deny": [
-                  { "when": "isEmpty(trim(values.reason))", "message": { "en": "A freeze reason is required.", "fa": "دلیل انجماد (Freeze Reason) الزامی است." } },
-                  { "when": "row.frozen == true", "message": { "en": "The document {document-no} is already frozen.", "fa": "مدرک {document-no} از قبل منجمد است." } }
-                ],
-                "map": { "frozen": "frozen", "reason": "freeze-reason", "by": "frozen-by" }
-              },
+              "gate": "freeze",
+              "deny": [
+                { "when": "isEmpty(values.reason)", "message": { "en": "A freeze reason is required.", "fa": "دلیل انجماد (Freeze Reason) الزامی است." } },
+                { "when": "row.frozen == true", "message": { "en": "The document {document-no} is already frozen.", "fa": "مدرک {document-no} از قبل منجمد است." } }
+              ],
+              "map": { "frozen": "frozen", "reason": "freeze-reason", "by": "frozen-by" },
               "values": { "frozen": "literal:true", "reason": "field:reason", "by": "context:employeeId" }
             },
             { "handler": "record.update-where", "id": "field:id", "where": { "id": "param:id" }, "set": { "frozen-date": "now()" } }
@@ -2356,38 +2286,39 @@
             {
               "as": "item",
               "handler": "record.update",
-              "parameters": {
-                "gate": "hold",
-                "deny": [
-                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                  {
-                    "when": "row.frozen == true",
-                    "message": {
-                      "fa": "مدرک {document-no} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
-                      "en": "The document {document-no} is frozen: a hold on a frozen document means nothing."
-                    }
-                  },
-                  {
-                    "when": "row.status == 'Issued'",
-                    "message": {
-                      "fa": "مدرک {document-no} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
-                      "en": "The document {document-no} is issued: create a new revision to correct it, not a hold."
-                    }
-                  },
-                  {
-                    "when": "row['on-hold'] == true",
-                    "message": { "fa": "مدرک {document-no} از قبل در وضعیت Hold است.", "en": "The document {document-no} is already on hold." }
+              "gate": "hold",
+              "deny": [
+                { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                {
+                  "when": "row.frozen == true",
+                  "message": {
+                    "fa": "مدرک {document-no} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                    "en": "The document {document-no} is frozen: a hold on a frozen document means nothing."
                   }
-                ],
-                "map": ["onHold"]
-              },
-              "values": { "onHold": "literal:true", "reason": "field:reason" }
+                },
+                {
+                  "when": "row.status == 'Issued'",
+                  "message": {
+                    "fa": "مدرک {document-no} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                    "en": "The document {document-no} is issued: create a new revision to correct it, not a hold."
+                  }
+                },
+                {
+                  "when": "row['on-hold'] == true",
+                  "message": { "fa": "مدرک {document-no} از قبل در وضعیت Hold است.", "en": "The document {document-no} is already on hold." }
+                }
+              ],
+              "values": { "onHold": "literal:true", "reason": "field:reason" },
+              "map": ["onHold"]
             },
             {
               "handler": "record.create",
-              "writes": ["reason"],
-              "parameters": { "recordType": "vdr.hold-cycle", "gate": "engHold", "map": ["document", "holdBy", "responsibleDiscipline"] },
-              "values": { "id": "literal:", "document": "field:id", "holdBy": "context:employeeId", "responsibleDiscipline": "field:responsibleDisciplineId" }
+              "recordType": "vdr.hold-cycle",
+              "id": "literal:",
+              "gate": "engHold",
+              "values": { "document": "field:id", "holdBy": "context:employeeId", "responsibleDiscipline": "field:responsibleDisciplineId" },
+              "map": ["document", "holdBy", "responsibleDiscipline"],
+              "writes": ["reason"]
             }
           ]
         },
@@ -2502,7 +2433,7 @@
                   "message": { "fa": "نوع واحد تحویل نامعتبر است.", "en": "The delivery unit is not valid." }
                 },
                 {
-                  "when": "values.unit == 'External' and (isEmpty(trim(values.receiver)) or isEmpty(trim(values.subject)))",
+                  "when": "values.unit == 'External' and (isEmpty(values.receiver) or isEmpty(values.subject))",
                   "message": {
                     "fa": "برای تحویل به واحد بیرونی، نام گیرنده و موضوع نامه‌ی رسمی الزامی است.",
                     "en": "For a delivery outside the company, the receiver and the subject of the letter are required."
@@ -2514,7 +2445,7 @@
                 }
               ],
               "compute": {
-                "letter": "if(values.unit == 'External' or not isEmpty(trim(values.subject)), 'yes', 'no')",
+                "letter": "if(values.unit == 'External' or not isEmpty(values.subject), 'yes', 'no')",
                 "type": "if(values.unit == 'External', 'Outgoing', 'Internal')",
                 "state": "if(values.unit == 'External', 'draft', 'sent')",
                 "receiver": "if(values.unit == 'External', values.receiver, null)",
@@ -2535,20 +2466,15 @@
             },
             { "as": "d", "handler": "record.read", "when": "steps.v.letter == 'yes'" },
             {
-              "as": "words",
-              "handler": "values.compute",
-              "when": "steps.v.letter == 'yes'",
-              "texts": { "subject": { "fa": "صدور مدرک {{number}}", "en": "Issue of the document {{number}}" } }
-            },
-            {
               "as": "n",
               "handler": "values.compute",
               "when": "steps.v.letter == 'yes'",
+              "texts": { "issued": { "fa": "صدور مدرک {{number}}", "en": "Issue of the document {{number}}" } },
               "compute": {
-                "number": "if(isEmpty(trim(values.given)), 'OUT-' + values.no + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)), values.given)",
-                "subject": "if(isEmpty(trim(values.subject)), fillTokens(values.issued, 'number', values.no), values.subject)"
+                "number": "given(values.given, 'OUT-' + values.no + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)))",
+                "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))"
               },
-              "values": { "given": "field:letterNumber", "no": "step:d.document-no", "subject": "field:letterSubject", "issued": "step:words.subject" }
+              "values": { "given": "field:letterNumber", "no": "step:d.document-no", "subject": "field:letterSubject" }
             },
             {
               "as": "l",
@@ -2556,8 +2482,8 @@
               "when": "steps.v.letter == 'yes'",
               "parameters": {
                 "recordType": "correspondence.letter",
-                "map": ["state", "receiver", "subject", "body", "project", "discipline", { "type": "letter-type", "number": "letter-number", "document": "related-document" }],
-                "defaults": { "priority": "Normal", "letter-date": "$now", "registered-by": "$userId" }
+                "defaults": { "priority": "Normal", "letter-date": "$now", "registered-by": "$userId" },
+                "map": ["state", "receiver", "subject", "body", "project", "discipline", { "type": "letter-type", "number": "letter-number", "document": "related-document" }]
               },
               "values": {
                 "id": "literal:",
@@ -2578,8 +2504,8 @@
               "when": "steps.v.letter == 'yes' and values.deliveryUnitType != 'InternalDCC'",
               "parameters": {
                 "recordType": "correspondence.letter-recipient",
-                "map": ["letter", "department", { "receiver": "external-name" }],
-                "defaults": { "type": "To", "is-read": false }
+                "defaults": { "type": "To", "is-read": false },
+                "map": ["letter", "department", { "receiver": "external-name" }]
               },
               "values": { "id": "literal:", "letter": "step:l.id", "department": "step:v.department", "receiver": "step:v.receiver" }
             }
@@ -2641,15 +2567,13 @@
             {
               "as": "item",
               "handler": "record.update",
-              "parameters": {
-                "gate": "release",
-                "deny": [
-                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                  { "when": "row['on-hold'] != true", "message": { "fa": "مدرک {document-no} در وضعیت Hold نیست.", "en": "The document {document-no} is not on hold." } }
-                ],
-                "map": ["onHold"]
-              },
-              "values": { "onHold": "literal:false", "reason": "field:reason" }
+              "gate": "release",
+              "deny": [
+                { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                { "when": "row['on-hold'] != true", "message": { "fa": "مدرک {document-no} در وضعیت Hold نیست.", "en": "The document {document-no} is not on hold." } }
+              ],
+              "values": { "onHold": "literal:false", "reason": "field:reason" },
+              "map": ["onHold"]
             },
             {
               "as": "open",
@@ -2664,8 +2588,11 @@
             },
             {
               "handler": "record.update",
-              "parameters": { "recordType": "vdr.hold-cycle", "gate": "engRelease", "map": ["releaseReason", "releaseBy"] },
-              "values": { "id": "step:open.id", "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
+              "recordType": "vdr.hold-cycle",
+              "id": "step:open.id",
+              "gate": "engRelease",
+              "values": { "releaseReason": "field:reason", "releaseBy": "context:employeeId" },
+              "map": ["releaseReason", "releaseBy"]
             }
           ]
         },
@@ -2687,14 +2614,11 @@
           ]
         },
         "success": { "fa": "مدرک برای اصلاح بازگردانده شد.", "en": "Document returned for revision." },
-        "redirect": "/p/eng-doc-details?id={id}",
-        "fields": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "required": true }],
-        "columns": 1
+        "fields": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "required": true }]
       },
       "eng-doc-submit": {
         "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "openIn": "dialog",
-        "submitLabel": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "step": {
           "take": "submit",
           "deny": [
@@ -2708,32 +2632,21 @@
           ]
         },
         "success": { "fa": "مدرک برای بازبینی ارسال شد.", "en": "The document was submitted for review." },
-        "redirect": "/p/eng-doc-details?id={id}",
         "save": {
-          "steps": [
-            {
-              "as": "d",
-              "handler": "record.update",
-              "parameters": { "map": { "idcDisciplineIds": "review-disciplines" } },
-              "values": { "idcDisciplineIds": "field:idcDisciplineIds" }
-            }
-          ]
+          "steps": [{ "as": "d", "handler": "record.update", "map": { "idcDisciplineIds": "review-disciplines" }, "values": { "idcDisciplineIds": "field:idcDisciplineIds" } }]
         },
-        "columns": 1,
         "reads": {
           "eng-doc-submit-disciplines-opts": {
             "title": { "fa": "دیسیپلین‌های IDC", "en": "Disciplines for the IDC" },
             "permission": "EngineeringDocuments.View",
+            "opensRows": true,
             "kind": "provider",
             "provider": "record-options",
-            "parameters": {
-              "recordType": "organization.discipline",
-              "permission": "EngineeringDocuments.View",
-              "value": "id",
-              "label": "{name}",
-              "order": "name",
-              "where": { "is-active": true, "notExists": { "model": "documents.item", "match": { "discipline": "id" }, "where": { "id": "param:id" } } }
-            }
+            "recordType": "organization.discipline",
+            "value": "id",
+            "label": "{name}",
+            "order": "name",
+            "where": { "is-active": true, "notExists": { "model": "documents.item", "match": { "discipline": "id" }, "where": { "id": "param:id" } } }
           }
         },
         "fields": [
@@ -2765,17 +2678,12 @@
             {
               "as": "d",
               "handler": "record.update",
-              "parameters": {
-                "gate": "unfreeze",
-                "deny": [
-                  {
-                    "when": "isEmpty(trim(values.reason))",
-                    "message": { "en": "An unfreeze reason is required.", "fa": "دلیل رفع انجماد (Unfreeze Reason) الزامی است." }
-                  },
-                  { "when": "row.frozen != true", "message": { "en": "The document {document-no} is not frozen.", "fa": "مدرک {document-no} منجمد نیست." } }
-                ],
-                "map": { "frozen": "frozen", "reason": "unfreeze-reason", "by": "unfrozen-by" }
-              },
+              "gate": "unfreeze",
+              "deny": [
+                { "when": "isEmpty(values.reason)", "message": { "en": "An unfreeze reason is required.", "fa": "دلیل رفع انجماد (Unfreeze Reason) الزامی است." } },
+                { "when": "row.frozen != true", "message": { "en": "The document {document-no} is not frozen.", "fa": "مدرک {document-no} منجمد نیست." } }
+              ],
+              "map": { "frozen": "frozen", "reason": "unfreeze-reason", "by": "unfrozen-by" },
               "values": { "frozen": "literal:false", "reason": "field:reason", "by": "context:employeeId" }
             },
             { "handler": "record.update-where", "id": "field:id", "where": { "id": "param:id" }, "set": { "unfrozen-date": "now()" } }
@@ -2796,7 +2704,6 @@
               "handler": "record.read",
               "id": "field:documentId",
               "permission": "EngineeringDocuments.Edit",
-              "match": { "id": "id" },
               "missing": { "en": "The document was not found.", "fa": "مدرک پیدا نشد." }
             },
             {
@@ -2833,14 +2740,14 @@
               "handler": "record.create",
               "parameters": {
                 "recordType": "ai.file",
+                "defaults": { "ai-status": "Pending" },
                 "map": [
                   "document",
                   "revision",
                   "official",
                   "fileName",
                   { "role": "file-role", "key": "file-path", "extension": "file-extension", "size": "file-size", "contentType": "mime-type", "hash": "file-hash" }
-                ],
-                "defaults": { "ai-status": "Pending" }
+                ]
               },
               "values": {
                 "document": "field:documentId",
@@ -2899,16 +2806,15 @@
           "steps": [
             {
               "handler": "record.update",
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "not (values.newStage in ['Uploaded', 'AIProcessing', 'Classified', 'DisciplineAssigned', 'UnderReview', 'CommentOpen', 'Revision', 'Approved', 'KnowledgeBase'])",
-                    "message": { "fa": "مرحله‌ی نامعتبر.", "en": "This stage is not valid." }
-                  }
-                ],
-                "map": { "stage": "ai-stage" }
-              },
-              "values": { "stage": "field:newStage", "id": "field:documentId" }
+              "id": "field:documentId",
+              "deny": [
+                {
+                  "when": "not (values.newStage in ['Uploaded', 'AIProcessing', 'Classified', 'DisciplineAssigned', 'UnderReview', 'CommentOpen', 'Revision', 'Approved', 'KnowledgeBase'])",
+                  "message": { "fa": "مرحله‌ی نامعتبر.", "en": "This stage is not valid." }
+                }
+              ],
+              "map": { "stage": "ai-stage" },
+              "values": { "stage": "field:newStage" }
             }
           ]
         },
@@ -2945,11 +2851,11 @@
                 { "when": "isEmpty(values.projectId) and isEmpty(values.own)", "message": { "en": "The project is not known.", "fa": "پروژه مشخص نیست." } }
               ],
               "compute": {
-                "project": "if(isEmpty(values.projectId), values.own, values.projectId)",
+                "project": "given(values.projectId, values.own)",
                 "number": "if(not isEmpty(values.ending) and endsWith(lower(values.file), lower(values.ending)), left(values.file, len(values.file) - len(values.ending)), values.file)",
-                "docType": "if(isEmpty(values.type), 'Other', values.type)",
-                "rev": "if(isEmpty(values.revision), '00', values.revision)",
-                "by": "if(isEmpty(values.vendor), 'Unknown Vendor', values.vendor)"
+                "docType": "given(values.type, 'Other')",
+                "rev": "given(values.revision, '00')",
+                "by": "given(values.vendor, 'Unknown Vendor')"
               },
               "values": {
                 "targetModule": "field:targetModule",
@@ -2978,7 +2884,6 @@
               "as": "doc",
               "handler": "record.create",
               "when": "values.targetModule == 'MDR'",
-              "writes": ["area"],
               "parameters": {
                 "defaults": { "document-kind": "Engineering", "status": "Draft", "ai-stage": "Classified", "frozen": false, "on-hold": false },
                 "map": ["project", "discipline", "title", { "number": "document-no", "docType": "document-type", "rev": "revision-no", "purpose": "issue-purpose" }]
@@ -2991,7 +2896,8 @@
                 "docType": "step:c.docType",
                 "rev": "step:c.rev",
                 "purpose": "field:issuePurpose"
-              }
+              },
+              "writes": ["area"]
             },
             {
               "as": "vdr",
@@ -3012,7 +2918,7 @@
             {
               "as": "m",
               "handler": "values.compute",
-              "compute": { "made": "if(isEmpty(values.doc), coalesce(values.vdr, ''), values.doc)" },
+              "compute": { "made": "given(values.doc, coalesce(values.vdr, ''))" },
               "values": { "doc": "step:doc.id", "vdr": "step:vdr.item.id" }
             },
             {
@@ -3051,7 +2957,16 @@
                 "source": "{source}",
                 "args": { "id": "param:id", "project": "param:project" },
                 "maxRows": 2000,
-                "compute": { "use": "document-link" },
+                "compute": {
+                  "source-type": "'Document'",
+                  "source-id": "number(values.made)",
+                  "target-type": "row.type",
+                  "target-id": "row.target",
+                  "relationship-type": "'References'",
+                  "confidence": "row.confidence",
+                  "ai-proposed": "true",
+                  "review-status": "'Draft'"
+                },
                 "where": "not (row.type == 'Document' and text(row.target) == text(values.made))",
                 "values": { "project": "step:c.project", "made": "step:m.made" }
               }
@@ -3196,7 +3111,6 @@
             {
               "as": "d",
               "handler": "record.update",
-              "writes": ["document-no", "title", "description", "document-type", "project", "discipline", "area", "equipment", "contract", "issue-purpose", "checked-by-name"],
               "parameters": {
                 "gate": "edit",
                 "required": ["document-no", "title", "document-type", "project", "discipline"],
@@ -3210,7 +3124,8 @@
                 ],
                 "map": { "preparedBy": "prepared-by-name", "approvedBy": "approved-by-name", "relatedMRId": "related-mr" }
               },
-              "values": { "preparedBy": "field:preparedBy", "approvedBy": "field:approvedBy", "relatedMRId": "field:relatedMRId" }
+              "values": { "preparedBy": "field:preparedBy", "approvedBy": "field:approvedBy", "relatedMRId": "field:relatedMRId" },
+              "writes": ["document-no", "title", "description", "document-type", "project", "discipline", "area", "equipment", "contract", "issue-purpose", "checked-by-name"]
             },
             {
               "handler": "access.record",
@@ -3225,35 +3140,36 @@
           "eng-doc-edit-row": {
             "title": { "en": "The document of the edit form", "fa": "مدرک فرم ویرایش" },
             "permission": "EngineeringDocuments.Edit",
-            "parameters": {
-              "fields": [
-                "id",
-                "documentNo",
-                "documentType",
-                "title",
-                "description",
-                "projectId",
-                "disciplineId",
-                "area",
-                "issuePurpose",
-                "prepared-by-name",
-                "checked-by-name",
-                "approved-by-name",
-                "equipmentId",
-                "contractId",
-                "related-mr"
-              ],
-              "permission": "EngineeringDocuments.Edit",
-              "where": { "id": "param:id" },
-              "as": { "preparedBy": "prepared-by-name", "checkedBy": "checked-by-name", "approvedBy": "approved-by-name", "relatedMRId": "related-mr" }
-            }
+            "opensRows": true,
+            "fields": [
+              "id",
+              "documentNo",
+              "documentType",
+              "title",
+              "description",
+              "projectId",
+              "disciplineId",
+              "area",
+              "issuePurpose",
+              "prepared-by-name",
+              "checked-by-name",
+              "approved-by-name",
+              "equipmentId",
+              "contractId",
+              "related-mr"
+            ],
+            "where": { "id": "param:id" },
+            "as": { "preparedBy": "prepared-by-name", "checkedBy": "checked-by-name", "approvedBy": "approved-by-name", "relatedMRId": "related-mr" }
           },
           "eng-doc-form-requisitions-opts": {
             "title": { "en": "Material requisitions to choose", "fa": "درخواست‌های خرید برای انتخاب" },
             "permission": "EngineeringDocuments.View",
+            "opensRows": true,
             "kind": "provider",
             "provider": "record-options",
-            "parameters": { "recordType": "supply.material-requisition", "permission": "EngineeringDocuments.View", "label": "mr-number", "activeOnly": false }
+            "recordType": "supply.material-requisition",
+            "label": "mr-number",
+            "activeOnly": false
           }
         },
         "fields": [
@@ -3304,7 +3220,7 @@
                 { "key": "projectName", "section": { "en": "Identification", "fa": "شناسایی" } },
                 { "key": "disciplineName", "section": { "en": "Identification", "fa": "شناسایی" } },
                 { "key": "area", "section": { "en": "Identification", "fa": "شناسایی" } },
-                { "key": "created", "type": "date", "section": { "en": "Identification", "fa": "شناسایی" } },
+                { "key": "created", "type": "date", "section": { "en": "Identification", "fa": "شناسایی" }, "label": { "fa": "ایجاد", "en": "Created" } },
                 { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "section": { "en": "Identification", "fa": "شناسایی" } },
                 {
                   "key": "pidOf",
@@ -3397,14 +3313,7 @@
               "component": "file-preview",
               "settings": { "variant": "modal" },
               "inputs": { "id": "eng-doc-viewer", "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}", "saveUrl": "/a/eng-doc-comment-pin" },
-              "bindings": {
-                "record": {
-                  "source": "/d/eng-doc-preview?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "id": "{{params.id}}",
-                  "map": { "src": "src", "title": "title", "fileId": "id" }
-                }
-              },
+              "bindings": { "record": { "source": "/d/eng-doc-preview?f.id={{params.id|url}}", "map": { "src": "src", "title": "title", "fileId": "id" } } },
               "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip", "showCount": true }
             },
             { "id": "files", "tab": { "key": "files" }, "component": "def:eng-doc-files", "inputs": { "asked": "?f.id={{params.id|url}}" } },
@@ -3555,13 +3464,13 @@
               },
               {
                 "compute": {
-                  "Draft": "if(row.at > 0, 'done', if(row.at == 0, 'current', if(row.back, 'rejected', 'upcoming')))",
-                  "Submitted": "if(row.at > 1, 'done', if(row.at == 1, 'current', if(row.back, 'rejected', 'upcoming')))",
-                  "IDCReview": "if(row.at > 2, 'done', if(row.at == 2, 'current', if(row.back, 'rejected', 'upcoming')))",
-                  "Checked": "if(row.at > 3, 'done', if(row.at == 3, 'current', if(row.back, 'rejected', 'upcoming')))",
-                  "Approved": "if(row.at > 4, 'done', if(row.at == 4, 'current', if(row.back, 'rejected', 'upcoming')))",
-                  "Issued": "if(row.at > 5, 'done', if(row.at == 5, 'current', if(row.back, 'rejected', 'upcoming')))",
-                  "ClientReview": "if(row.at > 6, 'done', if(row.at == 6, 'current', if(row.back, 'rejected', 'upcoming')))"
+                  "Draft": "if(row.at > 0, 'done', row.at == 0, 'current', row.back, 'rejected', 'upcoming')",
+                  "Submitted": "if(row.at > 1, 'done', row.at == 1, 'current', row.back, 'rejected', 'upcoming')",
+                  "IDCReview": "if(row.at > 2, 'done', row.at == 2, 'current', row.back, 'rejected', 'upcoming')",
+                  "Checked": "if(row.at > 3, 'done', row.at == 3, 'current', row.back, 'rejected', 'upcoming')",
+                  "Approved": "if(row.at > 4, 'done', row.at == 4, 'current', row.back, 'rejected', 'upcoming')",
+                  "Issued": "if(row.at > 5, 'done', row.at == 5, 'current', row.back, 'rejected', 'upcoming')",
+                  "ClientReview": "if(row.at > 6, 'done', row.at == 6, 'current', row.back, 'rejected', 'upcoming')"
                 }
               },
               { "unpivot": { "columns": ["Draft", "Submitted", "IDCReview", "Checked", "Approved", "Issued", "ClientReview"], "name": "stage", "value": "step" } },
@@ -3619,66 +3528,54 @@
           "eng-doc-history-steps": {
             "title": { "en": "The steps of the document workflow", "fa": "گام‌های گردش‌کار مدرک" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "recordType": "admin.workflow-history",
-              "fields": [{ "use": "step-fields" }],
-              "permission": "EngineeringDocuments.View",
-              "where": {
-                "module": "documents",
-                "model": "item",
-                "record": "param:id",
-                "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "is-active": true } },
-                "$when": [{ "use": "step-of-own-discipline" }]
-              },
-              "sort": ["-created-at", "-id"],
-              "lookups": [{ "name": "employeeName", "from": "employee", "target": "organization.employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
-              "computed": [
-                { "name": "when", "expression": "localTime(row['created-at'])" },
-                { "use": "step-title" },
-                { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
-                { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
-                { "name": "by", "expression": "if(isEmpty(trim(row.employeeName)), row['created-by'], row.employeeName)" },
-                {
-                  "name": "tone",
-                  "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', if(row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info'))"
+            "opensRows": true,
+            "recordType": "admin.workflow-history",
+            "fields": [{ "use": "step-fields" }],
+            "where": {
+              "module": "documents",
+              "model": "item",
+              "record": "param:id",
+              "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "is-active": true } },
+              "$when": [{ "use": "step-of-own-discipline" }]
+            },
+            "sort": ["-created-at", "-id"],
+            "lookups": [{ "name": "employeeName", "from": "employee", "target": "organization.employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
+            "computed": [
+              { "use": "a-step" },
+              {
+                "name": "decision",
+                "let": {
+                  "approves": "row.transition in ['check', 'approve', 'client-approve']",
+                  "rejects": "row.transition in ['reject-check', 'reject-final']",
+                  "returns": "row.transition in ['revise-check', 'revise-final', 'client-return']"
                 },
-                {
-                  "name": "decision",
-                  "let": {
-                    "approves": "row.transition in ['check', 'approve', 'client-approve']",
-                    "rejects": "row.transition in ['reject-check', 'reject-final']",
-                    "returns": "row.transition in ['revise-check', 'revise-final', 'client-return']"
-                  },
-                  "expression": "if(row.legacy == true, row.action, if(let.approves, 'Approve', if(let.rejects, 'Reject', if(let.returns, 'Return', null))))",
-                  "texts": { "use": "answers" }
-                }
-              ]
-            }
+                "expression": "if(row.legacy == true, row.action, let.approves, 'Approve', let.rejects, 'Reject', let.returns, 'Return')",
+                "texts": { "use": "answers" }
+              }
+            ]
           },
           "eng-doc-history-answers": {
             "title": { "en": "The answers of the disciplines in every round", "fa": "پاسخ دیسیپلین‌ها در همه‌ی دورها" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "recordType": "admin.workflow-vote",
-              "fields": ["id", "comment", "who", { "name": "record", "hidden": true }, { "name": "decision", "hidden": true }, { "name": "when", "hidden": true }],
-              "permission": "EngineeringDocuments.View",
-              "where": {
-                "module": "documents",
-                "model": "item",
-                "record": "param:id",
-                "decision": { "ne": "Pending" },
-                "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "is-active": true } },
-                "$when": [{ "use": "step-of-own-discipline" }]
-              },
-              "sort": ["-when", "-id"],
-              "limit": 500,
-              "computed": [
-                { "name": "answeredAt", "expression": "localTime(row['when'])" },
-                { "name": "title", "expression": "'answer'", "texts": { "answer": { "en": "IDC answer", "fa": "پاسخ IDC" } } },
-                { "name": "answer", "expression": "row.decision", "texts": { "use": "answers" } },
-                { "name": "tone", "expression": "if(row.decision == 'Reject', 'danger', if(row.decision == 'Comment', 'warning', 'success'))" }
-              ]
-            }
+            "opensRows": true,
+            "recordType": "admin.workflow-vote",
+            "fields": ["id", "comment", "who", { "name": "record", "hidden": true }, { "name": "decision", "hidden": true }, { "name": "when", "hidden": true }],
+            "where": {
+              "module": "documents",
+              "model": "item",
+              "record": "param:id",
+              "decision": { "ne": "Pending" },
+              "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "is-active": true } },
+              "$when": [{ "use": "step-of-own-discipline" }]
+            },
+            "sort": ["-when", "-id"],
+            "limit": 500,
+            "computed": [
+              { "name": "answeredAt", "expression": "localTime(row['when'])" },
+              { "name": "title", "expression": "'answer'", "texts": { "answer": { "en": "IDC answer", "fa": "پاسخ IDC" } } },
+              { "name": "answer", "expression": "row.decision", "texts": { "use": "answers" } },
+              { "name": "tone", "expression": "if(row.decision == 'Reject', 'danger', row.decision == 'Comment', 'warning', 'success')" }
+            ]
           },
           "eng-doc-pins": {
             "title": { "en": "Pins of the viewer", "fa": "پین‌های نمایشگر" },
@@ -3693,7 +3590,9 @@
           "eng-doc-status": {
             "title": { "fa": "وضعیت مدرک مهندسی", "en": "The status of an engineering document" },
             "permission": "EngineeringDocuments.View",
-            "parameters": { "fields": ["id", "status"], "permission": "EngineeringDocuments.View", "where": { "use": "this-document" } }
+            "opensRows": true,
+            "fields": ["id", "status"],
+            "where": { "use": "this-document" }
           }
         },
         "actions": {
@@ -3709,8 +3608,7 @@
                 "gate": "engEdit",
                 "map": { "vdrItemId": "vdr-item", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" },
                 "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
-                "required": ["comment-text"],
-                "values": { "vdrItemId": "step:file.document", "note": "field:note", "page": "field:page", "x": "field:x", "y": "field:y" }
+                "values": { "vdrItemId": "step:file.document" }
               }
             ]
           }
@@ -3807,24 +3705,22 @@
           "eng-intel-review-head": {
             "title": { "en": "Document under review", "fa": "مدرک در حال بازبینی" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "permission": "EngineeringDocuments.View",
-              "fields": ["id", "documentNo", "title", "status", { "name": "ai-stage", "hidden": true }],
-              "where": { "id": "param:id" },
-              "counts": [
-                {
-                  "name": "aiStatus",
-                  "recordType": "ai.file",
-                  "parent": "document",
-                  "on": "id",
-                  "permission": "EngineeringDocuments.View",
-                  "measure": "latest",
-                  "field": "ai-status",
-                  "order": "ai-processed-at"
-                }
-              ],
-              "computed": [{ "name": "stageKey", "expression": "row['ai-stage']" }, { "use": "ai-stage" }]
-            }
+            "opensRows": true,
+            "fields": ["id", "documentNo", "title", "status", { "name": "ai-stage", "hidden": true }],
+            "where": { "id": "param:id" },
+            "counts": [
+              {
+                "name": "aiStatus",
+                "recordType": "ai.file",
+                "parent": "document",
+                "on": "id",
+                "permission": "EngineeringDocuments.View",
+                "measure": "latest",
+                "field": "ai-status",
+                "order": "ai-processed-at"
+              }
+            ],
+            "computed": [{ "name": "stageKey", "expression": "row['ai-stage']" }, { "use": "ai-stage" }]
           }
         }
       }
@@ -4010,7 +3906,7 @@
                     "oftenRevised": "row.revisions >= settings['documents.settings']['critical-revisions-from']"
                   },
                   "reason": "if(row.rejections > 0, 'rejections', 'revisions')",
-                  "severity": "if(let.oftenRejected or let.oftenRevised, 'Critical', if(row.rejections > 0, 'High', 'Medium'))"
+                  "severity": "if(let.oftenRejected or let.oftenRevised, 'Critical', row.rejections > 0, 'High', 'Medium')"
                 }
               },
               {
@@ -4127,24 +4023,22 @@
           "eng-dash-counts": {
             "title": { "en": "Status counts of the engineering documents", "fa": "شمار وضعیت مدارک مهندسی" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "permission": "EngineeringDocuments.View",
-              "where": { "use": "own-active-documents" },
-              "measures": [
-                { "name": "total", "fn": "count" },
-                { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
-                { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
-                { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
-                { "name": "frozen", "fn": "count", "where": { "frozen": true } },
-                {
-                  "name": "overdue",
-                  "fn": "count",
-                  "where": {
-                    "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
-                  }
+            "opensRows": true,
+            "where": { "use": "own-active-documents" },
+            "measures": [
+              { "name": "total", "fn": "count" },
+              { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
+              { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
+              { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
+              { "name": "frozen", "fn": "count", "where": { "frozen": true } },
+              {
+                "name": "overdue",
+                "fn": "count",
+                "where": {
+                  "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
                 }
-              ]
-            }
+              }
+            ]
           },
           "eng-dash-quality-totals": {
             "title": { "en": "Quality totals of the documents", "fa": "جمع کیفیت مدارک" },
@@ -4181,7 +4075,7 @@
                   "revisions": "max(0, row.issues - 1)",
                   "discipline": "coalesce(row.disciplineName, '-')",
                   "vendor": "coalesce(row.vendorName, '-')",
-                  "firstPass": "if(row.runs == 0, '-', if(row.first == 'Completed', 'Yes', 'No'))"
+                  "firstPass": "if(row.runs == 0, '-', row.first == 'Completed', 'Yes', 'No')"
                 }
               },
               { "where": "isEmpty(param.minRevisionCount) or row.revisions >= coalesce(number(param.minRevisionCount), 0)" }
@@ -4194,9 +4088,7 @@
             "maxRows": 50000,
             "stages": [
               {
-                "compute": {
-                  "what": "if(row.transition == 'submit' or row.action == 'Start', 'run', if(row.transition == 'issue' or row.action == 'Issue', 'Completed', 'Rejected'))"
-                }
+                "compute": { "what": "if(row.transition == 'submit' or row.action == 'Start', 'run', row.transition == 'issue' or row.action == 'Issue', 'Completed', 'Rejected')" }
               },
               { "sort": ["id"] },
               {
@@ -4215,56 +4107,52 @@
           "eng-dash-documents": {
             "title": { "en": "Documents of the engineering dashboard", "fa": "مدارک داشبورد مهندسی" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "permission": "EngineeringDocuments.View",
-              "fields": ["id", "documentNo", "status", { "name": "discipline", "hidden": true }, { "name": "vendor", "hidden": true }],
-              "where": {
-                "is-active": true,
-                "project": "param:projectId?",
-                "$when": [
-                  { "use": "own-disciplines" },
-                  {
-                    "with": "EngineeringDocuments.ViewAllDisciplines",
-                    "param": "disciplineId",
-                    "given": true,
-                    "where": { "$or": [{ "discipline": "param:disciplineId" }, { "discipline": null }] }
-                  },
-                  {
-                    "without": "EngineeringDocuments.ViewAllDisciplines",
-                    "param": "disciplineId",
-                    "given": true,
-                    "where": {
-                      "$or": [
-                        { "discipline": "param:disciplineId" },
-                        { "discipline": null },
-                        { "exists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
-                      ]
-                    }
+            "opensRows": true,
+            "fields": ["id", "documentNo", "status", { "name": "discipline", "hidden": true }, { "name": "vendor", "hidden": true }],
+            "where": {
+              "is-active": true,
+              "project": "param:projectId?",
+              "$when": [
+                { "use": "own-disciplines" },
+                {
+                  "with": "EngineeringDocuments.ViewAllDisciplines",
+                  "param": "disciplineId",
+                  "given": true,
+                  "where": { "$or": [{ "discipline": "param:disciplineId" }, { "discipline": null }] }
+                },
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "param": "disciplineId",
+                  "given": true,
+                  "where": {
+                    "$or": [
+                      { "discipline": "param:disciplineId" },
+                      { "discipline": null },
+                      { "exists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
+                    ]
                   }
-                ]
-              },
-              "sort": ["id"],
-              "lookups": { "disciplineName": "discipline.name", "vendorName": "vendor.name" },
-              "counts": [{ "name": "issues", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }]
-            }
+                }
+              ]
+            },
+            "sort": ["id"],
+            "lookups": { "disciplineName": "discipline.name", "vendorName": "vendor.name" },
+            "counts": [{ "name": "issues", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }]
           },
           "eng-doc-outcomes-steps": {
             "title": { "fa": "پایان دورهای تأیید", "en": "The ends of the approval runs" },
             "permission": "EngineeringDocuments.View",
-            "parameters": {
-              "recordType": "admin.workflow-history",
-              "fields": ["id", "record", "transition", "action"],
-              "permission": "EngineeringDocuments.View",
-              "where": {
-                "module": "documents",
-                "model": "item",
-                "$or": [
-                  { "transition": { "in": ["submit", "issue", "reject-check", "reject-final", "revise-check", "revise-final"] } },
-                  { "action": { "in": ["Start", "Issue", "Reject"] } }
-                ]
-              },
-              "sort": ["id"]
-            }
+            "opensRows": true,
+            "recordType": "admin.workflow-history",
+            "fields": ["id", "record", "transition", "action"],
+            "where": {
+              "module": "documents",
+              "model": "item",
+              "$or": [
+                { "transition": { "in": ["submit", "issue", "reject-check", "reject-final", "revise-check", "revise-final"] } },
+                { "action": { "in": ["Start", "Issue", "Reject"] } }
+              ]
+            },
+            "sort": ["id"]
           }
         }
       }
@@ -4343,9 +4231,7 @@
             "on-hold": false
           },
           "fill": {
-            "set": {
-              "state": "if(values.status == 'Approved', 'approved', if(values.status == 'Rejected', 'rejected', if(values.status == 'Submitted', 'submitted', 'draft')))"
-            }
+            "set": { "state": "if(values.status == 'Approved', 'approved', values.status == 'Rejected', 'rejected', values.status == 'Submitted', 'submitted', 'draft')" }
           },
           "warnWhen": [
             {
@@ -4556,16 +4442,22 @@
       "document-revisions-documents-filter": {
         "title": { "en": "Documents", "fa": "مدارک" },
         "permission": "EngineeringDocuments.View",
+        "opensRows": true,
         "kind": "provider",
         "provider": "record-options",
-        "parameters": { "permission": "EngineeringDocuments.View", "label": "{document-no} - {title}", "order": "document-no", "activeOnly": false }
+        "label": "{document-no} - {title}",
+        "order": "document-no",
+        "activeOnly": false
       },
       "eng-doc-form-contracts-opts": {
         "title": { "en": "Contracts", "fa": "قراردادها" },
         "permission": "EngineeringDocuments.View",
+        "opensRows": true,
         "kind": "provider",
         "provider": "record-options",
-        "parameters": { "recordType": "supply.contract", "permission": "EngineeringDocuments.View", "label": "contract-no", "activeOnly": false }
+        "recordType": "supply.contract",
+        "label": "contract-no",
+        "activeOnly": false
       },
       "eng-doc-form-disciplines-opts": {
         "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
@@ -4625,33 +4517,31 @@
       "eng-doc-letters": {
         "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
         "permission": "EngineeringDocuments.View",
-        "parameters": {
-          "recordType": "correspondence.letter",
-          "fields": ["id", "letter-type", "letter-number", "subject", "letter-date", "status"],
-          "permission": "EngineeringDocuments.View",
-          "where": {
-            "related-document": "param:id",
-            "is-active": true,
-            "$when": [
-              {
-                "without": "EngineeringDocuments.ViewAllDisciplines",
-                "where": {
-                  "$or": [
-                    { "related-document.discipline": "$userDisciplines" },
-                    { "related-document.discipline": null },
-                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
-                  ]
-                }
+        "opensRows": true,
+        "recordType": "correspondence.letter",
+        "fields": ["id", "letter-type", "letter-number", "subject", "letter-date", "status"],
+        "where": {
+          "related-document": "param:id",
+          "is-active": true,
+          "$when": [
+            {
+              "without": "EngineeringDocuments.ViewAllDisciplines",
+              "where": {
+                "$or": [
+                  { "related-document.discipline": "$userDisciplines" },
+                  { "related-document.discipline": null },
+                  { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
+                ]
               }
-            ]
-          },
-          "sort": ["-letter-date"],
-          "computed": [
-            { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-            { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
-          ],
-          "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
-        }
+            }
+          ]
+        },
+        "sort": ["-letter-date"],
+        "computed": [
+          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
+        ],
+        "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
       }
     },
     "actions": {

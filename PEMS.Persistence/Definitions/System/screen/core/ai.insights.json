@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.ai-insights",
+  "key": "ai.insights",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Engineering Copilot", "fa": "همیار مهندسی" },
   "description": { "en": "Recurring NCR patterns and the root cause of document delays", "fa": "الگوهای تکراری NCR و تحلیل ریشه‌ای تاخیر مدارک" },
   "payload": {
-    "screen": { "module": "core", "slug": "ai-insights" },
+    "screen": { "module": "ai", "slug": "insights" },
     "shared": {
       "delay-table": {
         "id": "by-{group}",

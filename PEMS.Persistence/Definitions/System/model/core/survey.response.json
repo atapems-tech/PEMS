@@ -9,7 +9,7 @@
       "module": "survey",
       "slug": "response",
       "titleField": "respondent",
-      "legacy": { "recordType": "survey-response", "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }] }
+      "legacy": { "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }] }
     },
     "menu": { "in": "survey", "order": 10, "key": "survey-response", "title": { "en": "My survey answers", "fa": "پاسخ‌های من به نظرسنجی" }, "icon": "bi-pencil-square" },
     "fields": [
@@ -57,17 +57,14 @@
             "success": { "fa": "ثبت شد. از «پاسخ‌ها» به هر پرسش امتیاز دهید.", "en": "Saved. Open Answers to score each question." },
             "redirect": "/survey/response",
             "steps": [
-              { "as": "head", "handler": "record.create", "parameters": { "map": ["campaign", "note"], "required": ["campaign"] } },
+              { "as": "head", "handler": "record.create" },
               {
-                "handler": "record.createFrom",
                 "as": "answers",
-                "parameters": {
-                  "recordType": "survey.answer",
-                  "source": { "recordType": "survey.campaign-question", "match": { "campaign": "campaign" }, "order": "item-order" },
-                  "map": ["campaign", "questionnaire", "item-order", "group-name", "group-name-fa", "kind", "scale-max", { "weight": "weight", "id": "question" }],
-                  "parent": "response",
-                  "defaults": { "respondent": "$user" }
-                },
+                "handler": "record.createFrom",
+                "recordType": "survey.answer",
+                "source": { "recordType": "survey.campaign-question", "match": { "campaign": "campaign" }, "order": "item-order" },
+                "parent": "response",
+                "defaults": { "respondent": "$user" },
                 "values": { "parentId": "step:head.id" }
               }
             ]
@@ -93,8 +90,8 @@
               "idField": "answers",
               "columns": [
                 { "key": "answers", "width": 90, "type": "number" },
-                { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
-                { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
+                { "key": "avgPct", "width": 110, "type": "number" },
+                { "key": "weightedPct", "width": 110, "type": "number" }
               ]
             },
             {
@@ -102,14 +99,14 @@
               "table": "/d/survey.answer?f.response={{params.id|url}}",
               "title": { "fa": "پاسخ‌ها", "en": "Answers" },
               "columns": [
-                { "key": "item-order", "header": { "fa": "ردیف", "en": "No." }, "width": 60, "type": "number" },
-                { "key": "question_label", "header": { "fa": "پرسش", "en": "Question" }, "width": 320 },
-                { "key": "group-name", "header": { "fa": "گروه", "en": "Group" }, "width": 120 },
-                { "key": "scale-max", "header": { "fa": "مقیاس", "en": "Scale" }, "width": 80, "type": "number" },
-                { "key": "rating", "header": { "fa": "امتیاز", "en": "Score" }, "width": 80, "type": "number" },
-                { "key": "comment", "header": { "fa": "پاسخ یا توضیح", "en": "Answer or comment" }, "width": 260 }
+                { "key": "item-order", "width": 60, "type": "number" },
+                { "key": "question_label", "width": 320 },
+                { "key": "group-name", "width": 120 },
+                { "key": "scale-max", "width": 80, "type": "number" },
+                { "key": "rating", "width": 80, "type": "number" },
+                { "key": "comment", "width": 260 }
               ],
-              "buttons": [{ "key": "edit", "label": { "fa": "پاسخ", "en": "Answer" }, "url": "/survey/answer/{id}/edit" }],
+              "buttons": [{ "key": "edit", "url": "/survey/answer/{id}/edit" }],
               "buttonsWidth": 120
             }
           ]

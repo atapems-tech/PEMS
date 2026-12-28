@@ -9,7 +9,7 @@
       "module": "services",
       "slug": "staff-evaluation-line",
       "titleField": "note",
-      "legacy": { "recordType": "services-staff-evaluation-line", "views": [{ "key": "services-staff-evaluation-line", "columns": { "criterionName": "criterion" } }] }
+      "legacy": { "views": [{ "key": "services-staff-evaluation-line", "columns": { "criterionName": "criterion" } }] }
     },
     "fields": [
       { "slug": "evaluation", "type": "lookup", "title": { "fa": "ارزیابی", "en": "Evaluation" }, "required": true, "target": "services.staff-evaluation" },
@@ -22,7 +22,7 @@
     "rules": {
       "validation": [
         {
-          "when": "values.score != null and values['max-score'] != null and values.score > values['max-score']",
+          "when": "values.score > values['max-score']",
           "field": "score",
           "message": { "fa": "امتیاز از وزن معیار بیشتر است.", "en": "The score is higher than the weight of the criterion." }
         }
@@ -42,13 +42,7 @@
           "fields": { "evaluation": null }
         },
         "fields": [
-          {
-            "name": "evaluation",
-            "label": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
-            "kind": "number",
-            "hidden": true,
-            "optionsFrom": null
-          },
+          { "name": "evaluation", "kind": "number", "hidden": true, "optionsFrom": null },
           "criterion",
           { "name": "score", "required": true },
           { "name": "note", "span": 2 }

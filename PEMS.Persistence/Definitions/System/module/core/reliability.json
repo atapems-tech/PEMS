@@ -91,7 +91,44 @@
         "gate": "reject",
         "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user" }]
       },
-      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+      "step-of-the-class": {
+        "step": { "take": "{take}", "id": "{record}", "permission": "{right}", "deny": [{ "when": "row.state != '{from}'", "message": "{refusal}" }] },
+        "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+        "columns": 2
+      },
+      "analysis-to-review": {
+        "use": "reliability.step-of-the-class",
+        "with": {
+          "take": "submit",
+          "record": "{record}",
+          "right": "RCMFMEA.Edit",
+          "from": "draft",
+          "refusal": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." }
+        },
+        "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." }
+      },
+      "analysis-approved": {
+        "use": "reliability.step-of-the-class",
+        "with": {
+          "take": "approve",
+          "record": "{record}",
+          "right": "RCMFMEA.Approve",
+          "from": "under-review",
+          "refusal": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." }
+        }
+      },
+      "analysis-back-to-draft": {
+        "use": "reliability.step-of-the-class",
+        "with": {
+          "take": "reject",
+          "record": "{record}",
+          "right": "RCMFMEA.Approve",
+          "from": "under-review",
+          "refusal": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." }
+        },
+        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." }
+      }
     },
     "permissions": {
       "reliability-defaults": {
@@ -221,7 +258,7 @@
         "reliability.settings"
       ],
       "flows": ["reliability.criticality-assessment", "reliability.fmea-analysis", "reliability.rcm-analysis", "reliability.rcm-decision"],
-      "screens": ["core.rcm-fmea", "core.rcm-fmea-class", "core.reliability-dashboard"]
+      "screens": ["reliability.rcm-fmea", "reliability.rcm-fmea-class", "reliability.dashboard"]
     },
     "access": {
       "functions-of-an-asset": {

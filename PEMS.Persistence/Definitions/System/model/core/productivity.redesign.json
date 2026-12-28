@@ -14,7 +14,6 @@
       "slug": "redesign",
       "titleField": "process-name",
       "legacy": {
-        "recordType": "productivity-redesign",
         "choices": [{ "column": "decision", "field": "decision-choice", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-redesigns", "columns": { "decisionName": "decision-choice", "decision": "decision-choice" } }]
       }

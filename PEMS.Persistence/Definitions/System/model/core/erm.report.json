@@ -6,7 +6,7 @@
   "title": { "fa": "فهرست گزارش‌های ریسک", "en": "Risk report register" },
   "description": { "fa": "گزارش‌های ریسک و بحران با وضعیت اعتبار.", "en": "Risk and crisis reports with validity status." },
   "payload": {
-    "model": { "module": "erm", "slug": "report", "titleField": "title", "legacy": { "recordType": "erm-report" } },
+    "model": { "module": "erm", "slug": "report", "titleField": "title", "legacy": true },
     "menu": { "in": "erm", "order": 16, "key": "erm-report-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "RPT-{jyyyy}-{seq:3}" },
@@ -16,7 +16,7 @@
       { "slug": "author", "type": "user", "title": { "fa": "تهیه‌کننده", "en": "Author" } },
       { "slug": "framework", "maxLength": 100, "title": { "fa": "چارچوب", "en": "Framework" } },
       { "slug": "file", "type": "file" },
-      { "slug": "validity", "type": "choice", "list": "erm-report-validity", "title": { "fa": "اعتبار", "en": "Validity" } },
+      { "slug": "validity", "type": "choice", "list": "erm.report-validity", "title": { "fa": "اعتبار", "en": "Validity" } },
       { "slug": "remark", "multiline": true, "title": { "fa": "ملاحظه", "en": "Remark" } },
       {
         "slug": "line-count",
@@ -34,7 +34,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "list": {
       "erm-report": {
-        "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "reportDate", "validity", "lineCount", "highCount"],
+        "columns": ["code", { "key": "title", "width": 280 }, "reportDate", "validity", "lineCount", "highCount"],
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
         "rows": {
@@ -58,26 +58,21 @@
             "steps": [
               { "as": "file", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "erm" },
               {
-                "handler": "record.create",
                 "as": "row",
-                "parameters": {
-                  "required": ["title", "title-fa"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
-                  "map": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", { "fileKey": "file" }]
-                },
-                "values": { "fileKey": "step:file.key" }
+                "handler": "record.create",
+                "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
+                "values": { "fileKey": "step:file.key" },
+                "map": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", { "fileKey": "file" }]
               },
               {
                 "as": "lines",
                 "handler": "record.createFrom",
+                "recordType": "erm.report-line",
+                "source": { "recordType": "erm.entry", "where": { "is-active": true }, "order": "code" },
+                "parent": "report",
+                "limit": 500,
                 "values": { "parentId": "step:row.id" },
-                "parameters": {
-                  "recordType": "erm.report-line",
-                  "source": { "recordType": "erm.entry", "where": { "is-active": true }, "order": "code" },
-                  "map": ["code", "unit", "entry-type", "description", "description-fa", "rpn", "level", "strategy", { "status": "entry-status" }],
-                  "parent": "report",
-                  "limit": 500
-                }
+                "map": ["code", "unit", "entry-type", "description", "description-fa", "rpn", "level", "strategy", { "status": "entry-status" }]
               }
             ]
           }

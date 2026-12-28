@@ -39,7 +39,6 @@
     },
     "access": {
       "everyone": ["read"],
-      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -56,7 +55,8 @@
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "type": "id" }, "employee": "reporter" } } },
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "type": "id" }, "userId": "assigned-by-user" } } }
         ]
-      }
+      },
+      "derived": "read"
     },
     "list": {
       "task-admin-types": {
@@ -94,7 +94,6 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={workSpaceId}",
           "handler": "record.create",
-          "map": ["workSpaceId", "name", "nameFa", "icon", "isSubtask"],
           "deny": [
             {
               "when": "isEmpty(values.icon) or not matches(trim(values.icon), '^bi-[a-z0-9-]{1,40}$')",
@@ -104,7 +103,7 @@
           "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
         },
         "fields": [
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "use": "tasks.space-id" },
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           { "field": "icon", "label": { "en": "Icon", "fa": "آیکون" }, "required": true, "default": "bi-check2-square", "pattern": "^bi-[a-z0-9-]+$", "maxLength": null },
@@ -121,7 +120,7 @@
           "steps": [{ "as": "type", "handler": "record.update", "id": "field:typeId", "writes": ["is-active"] }]
         },
         "fields": [
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "use": "tasks.space-id" },
           { "name": "typeId", "label": { "en": "Type id", "fa": "شناسه نوع" }, "kind": "number", "required": true },
           { "name": "isActive", "kind": "checkbox" }
         ]

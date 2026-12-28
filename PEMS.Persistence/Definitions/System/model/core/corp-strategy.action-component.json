@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "جزء اقدام", "en": "Action component" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "action-component",
-      "titleField": "action",
-      "legacy": { "recordType": "corp-strategy-action-component", "columns": { "componentType": "component-type" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "action-component", "titleField": "action", "legacy": { "columns": { "componentType": "component-type" } } },
     "menu": { "in": "corp-strategy", "order": 46, "key": "corp-strategy-action-component-link" },
     "fields": [
       { "slug": "action", "type": "lookup", "target": "corp-strategy.action", "required": true },
@@ -70,7 +65,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "جزء اقدام جدید", "en": "New action component" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: جزء اقدام", "en": "Edit: Action component" }, "actionKey": "corp-strategy-action-component-update", "warnOnLeave": true },
-        "fields": ["action", { "name": "component-type", "optionsFrom": "corp-strategy-component-type-options" }, "description", "description-fa", "detail", "detail-fa"]
+        "fields": ["action", "component-type", "description", "description-fa", "detail", "detail-fa"]
       }
     },
     "detail": {

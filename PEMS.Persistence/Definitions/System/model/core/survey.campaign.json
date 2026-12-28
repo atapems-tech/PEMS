@@ -9,7 +9,7 @@
       "module": "survey",
       "slug": "campaign",
       "titleField": "title",
-      "legacy": { "recordType": "survey-campaign", "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }] }
+      "legacy": { "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }] }
     },
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [
@@ -61,39 +61,20 @@
             "success": { "fa": "ثبت شد. پرسش‌های پرسشنامه در دوره کپی شد.", "en": "Saved. The questions of the questionnaire were copied to the campaign." },
             "redirect": "/survey/campaign",
             "steps": [
+              { "as": "head", "handler": "record.create" },
               {
-                "as": "head",
-                "handler": "record.create",
-                "parameters": {
-                  "map": ["questionnaire", "title", "title-fa", "period", "audience", "open-date", "close-date", "note"],
-                  "required": ["questionnaire", "title", "period", "open-date", "close-date"]
-                }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "questions",
-                "parameters": {
-                  "recordType": "survey.campaign-question",
-                  "source": { "recordType": "survey.question", "match": { "questionnaire": "questionnaire" }, "order": "item-order" },
-                  "map": ["questionnaire", "text", "text-fa", "item-order", "group-name", "group-name-fa", "kind", "scale-max", "weight"],
-                  "parent": "campaign"
-                },
+                "handler": "record.createFrom",
+                "recordType": "survey.campaign-question",
+                "source": { "recordType": "survey.question", "match": { "questionnaire": "questionnaire" }, "order": "item-order" },
+                "parent": "campaign",
                 "values": { "parentId": "step:head.id" }
               }
             ]
           }
         },
         "edit": { "title": { "fa": "ویرایش: دوره‌ی نظرسنجی", "en": "Edit: survey campaign" }, "fields": { "questionnaire": null } },
-        "fields": [
-          { "name": "questionnaire", "span": 2 },
-          "title",
-          "title-fa",
-          { "name": "period", "label": { "fa": "دوره (مثلاً ۱۴۰۵-فصل۱)", "en": "Period (for example 1405-Q1)" } },
-          "audience",
-          "open-date",
-          "close-date",
-          "note"
-        ]
+        "fields": [{ "name": "questionnaire", "span": 2 }, "title", "title-fa", "period", "audience", "open-date", "close-date", "note"]
       }
     },
     "detail": {
@@ -114,8 +95,8 @@
               "idField": "answers",
               "columns": [
                 { "key": "answers", "width": 90, "type": "number" },
-                { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
-                { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
+                { "key": "avgPct", "width": 110, "type": "number" },
+                { "key": "weightedPct", "width": 110, "type": "number" }
               ]
             },
             {
@@ -124,11 +105,11 @@
               "title": { "fa": "به تفکیک گروه", "en": "By group" },
               "idField": "group-name",
               "columns": [
-                { "key": "group-name", "header": { "fa": "گروه", "en": "Group" }, "width": 160 },
-                { "key": "group-name-fa", "header": { "fa": "گروه فارسی", "en": "Persian group" }, "width": 160 },
+                { "key": "group-name", "width": 160 },
+                { "key": "group-name-fa", "width": 160 },
                 { "key": "answers", "width": 90, "type": "number" },
-                { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
-                { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
+                { "key": "avgPct", "width": 110, "type": "number" },
+                { "key": "weightedPct", "width": 110, "type": "number" }
               ]
             },
             {
@@ -137,22 +118,18 @@
               "title": { "fa": "به تفکیک پرسش", "en": "By question" },
               "idField": "question",
               "columns": [
-                { "key": "questionName", "header": { "fa": "پرسش", "en": "Question" }, "width": 320 },
+                { "key": "questionName", "width": 320 },
                 { "key": "answers", "width": 90, "type": "number" },
-                { "key": "avgRating", "header": { "fa": "میانگین امتیاز", "en": "Average score" }, "width": 120, "type": "number" },
-                { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" }
+                { "key": "avgRating", "width": 120, "type": "number" },
+                { "key": "avgPct", "width": 110, "type": "number" }
               ]
             },
             {
               "id": "responses",
               "table": "/d/survey.response?f.campaign={{params.id|url}}",
               "title": { "fa": "پاسخ‌ها", "en": "Responses" },
-              "columns": [
-                { "key": "respondent", "header": { "fa": "پاسخ‌دهنده", "en": "Respondent" }, "width": 180 },
-                { "key": "response-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120, "type": "date" },
-                { "key": "note", "width": 260 }
-              ],
-              "buttons": [{ "key": "answers", "label": { "fa": "پاسخ‌ها", "en": "Answers" }, "url": "/survey/response/{id}" }],
+              "columns": [{ "key": "respondent", "width": 180 }, { "key": "response-date", "width": 120, "type": "date" }, { "key": "note", "width": 260 }],
+              "buttons": [{ "key": "answers", "url": "/survey/response/{id}" }],
               "buttonsWidth": 140
             }
           ]

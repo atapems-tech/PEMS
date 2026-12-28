@@ -98,21 +98,19 @@
           "steps": [
             {
               "handler": "record.save",
-              "parameters": {
-                "key": ["owner"],
-                "onExisting": "update",
-                "map": [
-                  "owner",
-                  "view",
-                  "density",
-                  "hiddenColumns",
-                  "frozenColumns",
-                  "confirmTrash",
-                  "pageSize",
-                  { "openPreviewPane": "open-preview", "markReadOnOpen": "mark-read" }
-                ]
-              },
-              "values": { "owner": "context:userId" }
+              "key": ["owner"],
+              "onExisting": "update",
+              "values": { "owner": "context:userId" },
+              "map": [
+                "owner",
+                "view",
+                "density",
+                "hiddenColumns",
+                "frozenColumns",
+                "confirmTrash",
+                "pageSize",
+                { "openPreviewPane": "open-preview", "markReadOnOpen": "mark-read" }
+              ]
             }
           ]
         },
@@ -128,12 +126,7 @@
         },
         "fields": [
           { "field": "view", "default": "flat" },
-          {
-            "field": "density",
-            "default": "normal",
-            "options": [{ "value": "normal", "label": { "en": "Comfortable", "fa": "راحت" } }, { "value": "compact", "label": { "en": "Compact", "fa": "فشرده" } }],
-            "optionsFrom": null
-          },
+          { "field": "density", "default": "normal", "options": { "of": "correspondence.cartable-setting.density", "only": ["normal", "compact"] } },
           {
             "name": "pageSize",
             "kind": "select",
@@ -161,6 +154,50 @@
           { "name": "markReadOnOpen", "kind": "switch", "label": { "en": "Mark as read when opened", "fa": "علامت‌گذاری خوانده‌شده هنگام باز کردن" }, "default": "true" },
           { "field": "confirm-trash", "kind": "switch", "label": { "en": "Ask before moving to trash", "fa": "پرسش پیش از انتقال به سطل زباله" }, "default": "true" }
         ]
+      }
+    },
+    "views": {
+      "letter-settings": {
+        "title": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
+        "description": { "en": "Personal display preferences and keyboard shortcuts for correspondence", "fa": "تنظیمات شخصی نمایش و میانبرهای صفحه‌کلید در بخش مکاتبات" },
+        "parts": {
+          "side": [
+            { "use": "correspondence.back-to-letters" },
+            {
+              "id": "settings",
+              "component": "side-panel-nav",
+              "settings": { "variant": "rail" },
+              "inputs": {
+                "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
+                "showHeading": true,
+                "current": "display",
+                "items": [{ "use": "correspondence.settings-pages" }]
+              }
+            }
+          ],
+          "content": [
+            {
+              "id": "open-settings",
+              "component": "button",
+              "settings": {},
+              "inputs": { "label": { "en": "Edit display & behavior preferences", "fa": "ویرایش تنظیمات نمایش و رفتار کارتابل" }, "href": "/f/cartable-settings" }
+            },
+            {
+              "id": "shortcuts-info",
+              "blocks": [
+                { "level": 5, "text": { "en": "Keyboard shortcuts (English & Persian layouts)", "fa": "میانبرهای صفحه‌کلید (فعال در چیدمان فارسی و انگلیسی)" } },
+                {
+                  "text": {
+                    "en": "J / K — Next / previous letter  |  Enter — Open letter  |  X — Select row  |  S — Star  |  E — Archive for me  |  C — Compose  |  / — Search  |  Esc — Close panel",
+                    "fa": "J / K — نامه‌ی بعدی / قبلی  |  Enter — باز کردن نامه  |  X — انتخاب ردیف  |  S — ستاره  |  E — بایگانی برای من  |  C — ایجاد نامه  |  / — جستجو  |  Esc — بستن پنل"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "layout": "mailbox-page",
+        "permission": "Correspondence.View"
       }
     }
   }

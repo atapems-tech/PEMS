@@ -10,7 +10,6 @@
       "slug": "sport-registration",
       "titleField": "person-name",
       "legacy": {
-        "recordType": "services-sport-registration",
         "choices": [{ "column": "disciplineId", "field": "discipline", "recordType": "services-sport-discipline", "value": "code" }],
         "views": [{ "key": "services-sport-registration", "columns": { "disciplineName": "discipline" } }]
       }
@@ -47,13 +46,7 @@
           "fields": { "activity": null }
         },
         "fields": [
-          {
-            "name": "activity",
-            "label": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
-            "kind": "number",
-            "hidden": true,
-            "optionsFrom": null
-          },
+          { "name": "activity", "kind": "number", "hidden": true, "optionsFrom": null },
           "person-name",
           "unit",
           "discipline",

@@ -35,8 +35,7 @@
     ],
     "legacy": {
       "workflow": "services-staff-evaluation-flow",
-      "recordType": "services-staff-evaluation",
-      "stages": { "scoring": "scoring", "manager-approval": "manager-approval" },
+      "stages": ["scoring", "manager-approval"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "scoring",

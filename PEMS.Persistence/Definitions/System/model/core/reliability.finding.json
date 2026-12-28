@@ -74,7 +74,7 @@
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 90 },
           { "key": "failureMode", "width": 150 },
           { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
-          { "key": "source" },
+          "source",
           { "key": "workRequestId", "width": 110, "type": "number" }
         ],
         "width": 130,
@@ -148,7 +148,6 @@
           "handler": "record.update",
           "parameters": {
             "permission": "CMFinding.Create",
-            "map": ["status"],
             "required": ["status"],
             "deny": [{ "when": "not (values.status == 'Closed')", "message": { "en": "A finding can only be closed here.", "fa": "در این فرم فقط می‌توان یافته را بست." } }]
           }
@@ -205,20 +204,11 @@
               "optional": true,
               "values": { "condition": "step:f.condition" }
             },
-            {
-              "as": "mOr",
-              "handler": "values.compute",
-              "compute": { "priority": "if(isEmpty(values.priority), 'Medium', values.priority)" },
-              "values": { "priority": "step:m.priority" }
-            },
+            { "as": "mOr", "handler": "values.compute", "compute": { "priority": "given(values.priority, 'Medium')" }, "values": { "priority": "step:m.priority" } },
             {
               "as": "wr",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.work-request",
-                "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", "sourceType", "sourceIdentifier", { "equipmentId": "equipment" }],
-                "required": ["title"]
-              },
+              "recordType": "work.work-request",
               "values": {
                 "title": "step:fTexts.title",
                 "description": "step:fTexts.reported",
@@ -228,13 +218,16 @@
                 "requestedPriority": "step:mOr.priority",
                 "sourceType": "literal:Finding",
                 "sourceIdentifier": "step:fTexts.source"
-              }
+              },
+              "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", "sourceType", "sourceIdentifier", { "equipmentId": "equipment" }]
             },
             {
               "as": "link",
               "handler": "record.update",
-              "parameters": { "permission": "WorkRequest.Create", "map": ["workRequestId", "status"] },
-              "values": { "id": "field:findingId", "workRequestId": "step:wr.id", "status": "literal:Linked" }
+              "id": "field:findingId",
+              "permission": "WorkRequest.Create",
+              "values": { "workRequestId": "step:wr.id", "status": "literal:Linked" },
+              "map": ["workRequestId", "status"]
             }
           ]
         },

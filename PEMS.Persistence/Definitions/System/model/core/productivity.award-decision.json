@@ -11,7 +11,6 @@
       "slug": "award-decision",
       "titleField": "period",
       "legacy": {
-        "recordType": "productivity-award-decision",
         "choices": [{ "column": "decision", "field": "decision-choice", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-award-decisions", "columns": { "decisionName": "decision-choice", "decision": "decision-choice" } }]
       }

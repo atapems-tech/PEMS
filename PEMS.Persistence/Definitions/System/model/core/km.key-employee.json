@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
   "payload": {
-    "model": { "module": "km", "slug": "key-employee", "titleField": "code", "legacy": { "recordType": "km-key-employee" } },
+    "model": { "module": "km", "slug": "key-employee", "titleField": "code", "legacy": true },
     "menu": { "in": "km", "order": 40, "icon": "bi-person-badge", "page": "km-key-employees" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KE-{seq:3}" },
@@ -32,7 +32,7 @@
         "slug": "transfer-priority",
         "type": "number",
         "title": { "fa": "اولویت انتقال (۱ بالاترین)", "en": "Transfer priority (1 highest)" },
-        "formula": "if(values['remaining-years'] < settings['years-first-under'], 1, if(values['remaining-years'] <= settings['years-second-up-to'], 2, 3))",
+        "formula": "if(values['remaining-years'] < settings['years-first-under'], 1, values['remaining-years'] <= settings['years-second-up-to'], 2, 3)",
         "settings": "km.limits"
       },
       { "slug": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" } },
@@ -57,9 +57,9 @@
       "km-key-employees": {
         "title": { "fa": "کارکنان کلیدی", "en": "Key employees" },
         "columns": [
-          { "key": "code" },
+          "code",
           "jobTitle",
-          { "key": "unit" },
+          "unit",
           { "key": "exitYear", "width": 120 },
           { "key": "remainingYears", "width": 120 },
           { "key": "transferPriority", "width": 120 },

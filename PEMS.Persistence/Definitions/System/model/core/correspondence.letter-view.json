@@ -56,7 +56,7 @@
           "where": { "letter": "param:id" },
           "sort": ["-last-viewed"],
           "lookups": { "fullName": "user.{full-name}" },
-          "computed": [{ "name": "userName", "expression": "if(isEmpty(row.fullName), row['user-name'], row.fullName)" }]
+          "computed": [{ "name": "userName", "expression": "given(row.fullName, row['user-name'])" }]
         }
       }
     }

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دانش حیاتی", "en": "Critical knowledge item" },
   "payload": {
-    "model": { "module": "km", "slug": "critical-item", "titleField": "title", "legacy": { "recordType": "km-critical-item" } },
+    "model": { "module": "km", "slug": "critical-item", "titleField": "title", "legacy": true },
     "shared": {
       "score-choices": [
         { "slug": "level-1", "value": "1", "title": { "fa": "۱", "en": "1" } },
@@ -65,7 +65,7 @@
         "slug": "priority",
         "type": "number",
         "title": { "fa": "اولویت (۱ بالاترین)", "en": "Priority (1 highest)" },
-        "formula": "if(values['loss-risk'] >= settings['risk-first-from'], 1, if(values['loss-risk'] >= settings['risk-second-from'], 2, 3))",
+        "formula": "if(values['loss-risk'] >= settings['risk-first-from'], 1, values['loss-risk'] >= settings['risk-second-from'], 2, 3)",
         "settings": "km.limits"
       },
       {
@@ -89,8 +89,8 @@
       "km-critical-map": {
         "title": { "fa": "نقشه‌ی دانش حیاتی", "en": "Critical knowledge map" },
         "columns": [
-          { "key": "code" },
-          { "key": "unit" },
+          "code",
+          "unit",
           { "key": "categoryLabel", "width": 200 },
           { "key": "title", "width": 220 },
           "knowledgeType",

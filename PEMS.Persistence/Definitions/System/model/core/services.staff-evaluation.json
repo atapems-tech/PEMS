@@ -10,11 +10,7 @@
       "slug": "staff-evaluation",
       "titleField": "number",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "services-staff-evaluation",
-        "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }],
-        "views": [{ "key": "services-staff-evaluation" }]
-      }
+      "legacy": { "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }], "views": ["services-staff-evaluation"] }
     },
     "menu": { "in": "services", "order": 54, "key": "services-staff-evaluation" },
     "fields": [
@@ -35,14 +31,8 @@
       "services.staff-evaluation.list": {
         "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
         "new": { "fa": "ارزیابی جدید", "en": "New staff evaluation" },
-        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
-        "columns": [
-          { "key": "number", "width": 130 },
-          { "key": "period", "header": { "fa": "ماه", "en": "Month" }, "width": 90 },
-          { "key": "staff-name", "width": 170 },
-          "evaluator",
-          "status"
-        ],
+        "buttons": ["details", "edit"],
+        "columns": [{ "key": "number", "width": 130 }, { "key": "period", "width": 90 }, { "key": "staff-name", "width": 170 }, "evaluator", "status"],
         "page": {}
       }
     },
@@ -60,20 +50,14 @@
             },
             "redirect": "/services/staff-evaluation",
             "steps": [
+              { "as": "row", "handler": "record.create", "defaults": { "evaluator": "$user" } },
               {
-                "as": "row",
-                "handler": "record.create",
-                "parameters": { "map": ["period", "staff-name", "position", "note"], "required": ["period", "staff-name", "position"], "defaults": { "evaluator": "$user" } }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.staff-evaluation-line",
-                  "source": { "recordType": "services.staff-criterion", "order": "display-order" },
-                  "map": { "id": "criterion", "max-score": "max-score", "display-order": "item-order" },
-                  "parent": "evaluation"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.staff-evaluation-line",
+                "source": { "recordType": "services.staff-criterion", "order": "display-order" },
+                "map": { "id": "criterion", "max-score": "max-score", "display-order": "item-order" },
+                "parent": "evaluation",
                 "values": { "parentId": "step:row.id" }
               }
             ]
@@ -104,19 +88,16 @@
               "table": "/d/services.staff-evaluation-line.staff-evaluation-totals?f.evaluation={{params.id|url}}",
               "title": { "fa": "جمع", "en": "Totals" },
               "idField": "evaluation",
-              "columns": [
-                { "key": "criteria", "header": { "fa": "معیارها", "en": "Criteria" }, "width": 90, "type": "number" },
-                { "key": "total", "header": { "fa": "جمع (از ۱۰۰)", "en": "Total (out of 100)" }, "type": "number" }
-              ]
+              "columns": [{ "key": "criteria", "width": 90, "type": "number" }, { "key": "total", "type": "number" }]
             },
             {
               "id": "rows",
               "table": "/d/services.staff-evaluation-line?f.evaluation={{params.id|url}}",
               "title": { "fa": "ردیف‌ها", "en": "Rows" },
               "columns": [
-                { "key": "criterion_label", "header": { "fa": "معیار", "en": "Criterion" }, "width": 240 },
-                { "key": "score", "header": { "fa": "امتیاز", "en": "Score" }, "width": 90, "type": "number" },
-                { "key": "max-score", "header": { "fa": "وزن", "en": "Weight" }, "width": 80, "type": "number" },
+                { "key": "criterion_label", "width": 240 },
+                { "key": "score", "width": 90, "type": "number" },
+                { "key": "max-score", "width": 80, "type": "number" },
                 { "key": "note", "width": 240 }
               ],
               "buttons": [

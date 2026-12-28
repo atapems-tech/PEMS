@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "measurement", "titleField": "indicator-code", "legacy": { "recordType": "corp-strategy-measurement" } },
+    "model": { "module": "corp-strategy", "slug": "measurement", "titleField": "indicator-code", "legacy": true },
     "shared": {
       "scores-of-the-year": {
         "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }, { "name": "score", "fn": "avg", "field": "weighted-score" }],
@@ -14,10 +14,7 @@
       },
       "period-filter": {
         "id": "period",
-        "filters": [
-          { "name": "periodYear", "label": { "fa": "سال", "en": "Year" }, "kind": "text" },
-          { "name": "quarter", "kind": "select", "source": "/d/corp-strategy.measurement.quarter.options" }
-        ]
+        "filters": [{ "name": "periodYear", "kind": "text" }, { "name": "quarter", "kind": "select", "source": "/d/corp-strategy.measurement.quarter.options" }]
       }
     },
     "menu": {
@@ -75,7 +72,7 @@
         "maxLength": 40,
         "settings": "corp-strategy.settings",
         "let": { "near": "if(values.achievement >= settings['near-threshold'], 'Near target', 'Needs corrective action')" },
-        "formula": "if(values.achievement == null, null, if(values.achievement >= settings['achieved-threshold'], 'Achieved', let.near))",
+        "formula": "if(values.achievement == null, null, values.achievement >= settings['achieved-threshold'], 'Achieved', let.near)",
         "twin": "result-fa",
         "choices": [
           { "slug": "achieved", "value": "Achieved", "title": { "fa": "محقق", "en": "Achieved" } },
@@ -89,7 +86,7 @@
         "type": "bool",
         "title": { "fa": "پیشنهاد اقدام اصلاحی", "en": "Corrective action proposed" },
         "settings": "corp-strategy.settings",
-        "formula": "values.achievement != null and values.achievement < settings['near-threshold']"
+        "formula": "values.achievement < settings['near-threshold']"
       },
       { "slug": "recorded-by", "type": "user", "title": { "fa": "ثبت‌کننده", "en": "Recorded by" } }
     ],
@@ -182,12 +179,12 @@
         "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
         "table": "def:related-table",
         "columns": [
-          { "key": "indicatorCode" },
+          "indicatorCode",
           { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" } },
-          { "key": "periodYear", "header": { "fa": "سال", "en": "Year" }, "type": "number" },
+          { "key": "periodYear", "type": "number" },
           "quarter",
           "achievement",
-          { "key": "weightedScore", "header": { "fa": "امتیاز وزنی (تحقق × وزن)", "en": "Weighted score (achievement × weight)" }, "type": "number" },
+          { "key": "weightedScore", "type": "number" },
           "result"
         ],
         "width": 160,
@@ -196,14 +193,7 @@
       "corp-strategy-objective-details-measurement": {
         "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "indicatorCode" },
-          { "key": "periodYear", "header": { "fa": "سال", "en": "Year" }, "type": "number" },
-          "quarter",
-          "achievement",
-          { "key": "weightedScore", "header": { "fa": "امتیاز وزنی (تحقق × وزن)", "en": "Weighted score (achievement × weight)" }, "type": "number" },
-          "result"
-        ],
+        "columns": ["indicatorCode", { "key": "periodYear", "type": "number" }, "quarter", "achievement", { "key": "weightedScore", "type": "number" }, "result"],
         "width": 160,
         "args": { "url": "/d/corp-strategy-measurement-grid", "id": "corp-strategy-objective-measurement" }
       }

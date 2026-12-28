@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "گروه پرسنلی (سهمیه)", "en": "Person groups (quota)" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "person-group",
-      "titleField": "title",
-      "legacy": { "recordType": "services-person-group", "views": [{ "key": "services-person-group" }] }
-    },
+    "model": { "module": "services", "slug": "person-group", "titleField": "title", "legacy": { "views": ["services-person-group"] } },
     "menu": {
       "in": "services",
       "order": 91,
@@ -36,12 +31,7 @@
         "new": { "fa": "گروه پرسنلی جدید", "en": "New person group" },
         "buttons": ["edit"],
         "width": 200,
-        "columns": [
-          { "key": "code", "width": 120 },
-          "title",
-          "title-fa",
-          { "key": "flight-quota-per-year", "header": { "fa": "سهمیه‌ی پرواز در سال", "en": "Flight quota per year" }, "width": 160 }
-        ],
+        "columns": [{ "key": "code", "width": 120 }, "title", "title-fa", { "key": "flight-quota-per-year", "width": 160 }],
         "page": {}
       }
     },

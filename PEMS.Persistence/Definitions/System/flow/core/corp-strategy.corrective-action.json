@@ -50,11 +50,9 @@
       }
     ],
     "legacy": {
-      "workflow": "corp-strategy-corrective-action",
       "module": "CorpStrategy",
       "context": "CorrectiveAction",
-      "recordType": "corp-strategy-corrective-action",
-      "stages": { "in-progress": "in-progress", "effectiveness-check": "effectiveness-check" },
+      "stages": ["in-progress", "effectiveness-check"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "in-progress",

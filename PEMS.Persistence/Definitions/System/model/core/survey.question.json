@@ -9,7 +9,7 @@
       "module": "survey",
       "slug": "question",
       "titleField": "text",
-      "legacy": { "recordType": "survey-question", "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
+      "legacy": { "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
     },
     "fields": [
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },
@@ -49,7 +49,7 @@
           { "name": "text-fa", "span": 2 },
           "group-name",
           "group-name-fa",
-          { "name": "scale-max", "label": { "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)", "en": "Scale (highest score, 2 to 10)" }, "default": 5 },
+          { "name": "scale-max", "default": 5 },
           { "name": "weight", "default": 1 }
         ]
       }

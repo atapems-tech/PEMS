@@ -52,7 +52,7 @@
         },
         { "use": "corp-strategy.decision-of-the-council" }
       ],
-      "choices-in-their-order": { "kind": "provider", "provider": "record-options", "label": "title", "order": "display-order" },
+      "in-their-order": { "order": "display-order" },
       "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }
     },
     "contents": {
@@ -1329,7 +1329,6 @@
     "sources": {
       "corp-strategy-department-options": {
         "title": { "fa": "واحدهای سازمانی", "en": "Organisation units" },
-        "description": { "fa": "گزینه‌های انتخاب واحد سازمانی", "en": "Organisation unit choices" },
         "kind": "provider",
         "provider": "record-options",
         "recordType": "organization.department",

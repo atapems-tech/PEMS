@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "پاسخ مصاحبه", "en": "Interview answer" },
   "payload": {
-    "model": { "module": "km", "slug": "interview-answer", "titleField": "answer", "legacy": { "recordType": "km-interview-answer" } },
+    "model": { "module": "km", "slug": "interview-answer", "titleField": "answer", "legacy": true },
     "fields": [
       { "slug": "interview", "type": "lookup", "title": { "fa": "مصاحبه", "en": "Interview" }, "required": true, "target": "km.interview" },
       { "slug": "question", "type": "lookup", "required": true, "target": "km.question" },

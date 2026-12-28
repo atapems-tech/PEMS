@@ -1,11 +1,11 @@
 {
   "kind": "screen",
-  "key": "core.rcm-fmea-class",
+  "key": "reliability.rcm-fmea-class",
   "appKey": "core",
   "version": 1,
   "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
   "payload": {
-    "screen": { "module": "core", "slug": "rcm-fmea-class" },
+    "screen": { "module": "reliability", "slug": "rcm-fmea-class" },
     "pages": {
       "rcm-fmea-class": {
         "parts": {
@@ -14,7 +14,7 @@
               "id": "record",
               "record": "/d/rcm-fmea-class-rows",
               "inputId": "rcm-class-record",
-              "bindings": { "record": { "source": "/d/rcm-fmea-class-rows", "idField": "equipmentClassId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/rcm-fmea-class-rows", "idField": "equipmentClassId" } },
               "fields": [
                 { "key": "name", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
                 "code",

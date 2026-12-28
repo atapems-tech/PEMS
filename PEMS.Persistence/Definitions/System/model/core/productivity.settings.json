@@ -9,12 +9,7 @@
     "fa": "وزن‌ها، ضریب‌ها و آستانه‌های محاسبات بهره‌وری؛ جدیدترین ردیف فعال اعمال می‌شود."
   },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "settings",
-      "titleField": "title",
-      "legacy": { "recordType": "productivity-settings", "views": [{ "key": "productivity-settings" }] }
-    },
+    "model": { "module": "productivity", "slug": "settings", "titleField": "title", "legacy": { "views": ["productivity-settings"] } },
     "menu": { "in": "productivity", "order": 17, "key": "productivity-settings", "title": { "en": "Settings", "fa": "تنظیمات" } },
     "fields": [
       { "slug": "title", "maxLength": 100, "required": true },

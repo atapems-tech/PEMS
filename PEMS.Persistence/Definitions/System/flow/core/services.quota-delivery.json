@@ -27,8 +27,7 @@
     ],
     "legacy": {
       "workflow": "services-quota-delivery-flow",
-      "recordType": "services-quota-delivery",
-      "stages": { "delivery": "delivery", "receipt": "receipt" },
+      "stages": ["delivery", "receipt"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "delivery",

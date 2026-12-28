@@ -50,8 +50,6 @@
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "title", "equipmentClassId", "description", "requiredFunction"],
-          "required": ["equipment-class", "code", "title"],
           "unique": [
             {
               "fields": ["equipment-class", "code"],

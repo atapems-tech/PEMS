@@ -127,13 +127,7 @@
         "title": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" },
         "openIn": "dialog",
         "submitLabel": { "en": "Schedule", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Meeting scheduled.", "fa": "جلسه برنامه‌ریزی شد." },
-          "redirect": "/p/meetings",
-          "handler": "record.create",
-          "map": ["title", "meetingDate", "location", "organizerName", "projectId", "agenda"],
-          "required": ["title", "meeting-date"]
-        },
+        "save": { "success": { "en": "Meeting scheduled.", "fa": "جلسه برنامه‌ریزی شد." }, "redirect": "/p/meetings", "handler": "record.create" },
         "columns": 1,
         "fields": [
           { "field": "title", "maxLength": 200 },
@@ -159,9 +153,8 @@
           "redirect": "/p/meeting-details?id={meeting}",
           "handler": "record.create",
           "recordType": "tasks.attendee",
-          "map": ["meeting", "employee", "external-name"],
-          "required": ["meeting"],
-          "defaults": { "is-required": true }
+          "defaults": { "is-required": true },
+          "map": ["meeting", "employee", "external-name"]
         },
         "fields": [
           { "name": "meeting", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "kind": "number", "required": true },
@@ -204,7 +197,6 @@
           "success": { "en": "The minutes were updated.", "fa": "صورت‌جلسه به‌روزرسانی شد." },
           "redirect": "/p/meeting-details?id={meetingId}",
           "handler": "record.update",
-          "map": ["minutesNotes", "status"],
           "required": ["minutes-notes", "status"]
         },
         "columns": 1,
@@ -229,7 +221,7 @@
                 "status",
                 { "key": "meetingDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                 "location",
-                { "key": "organizerName", "label": { "en": "Organizer", "fa": "برگزارکننده" } },
+                "organizerName",
                 "projectName",
                 "agenda",
                 { "key": "minutesNotes", "label": { "en": "Minutes", "fa": "صورتجلسه" }, "wide": true }
@@ -270,7 +262,7 @@
           "sort": ["-created-at"],
           "lookups": { "assigneeName": "assigned-to.{first-name} {last-name}" },
           "computed": [
-            { "name": "overdue", "expression": "row['due-date'] != null and row['due-date'] < today() and row.status != 'completed' and row.status != 'cancelled'" },
+            { "name": "overdue", "expression": "row['due-date'] < today() and row.status != 'completed' and row.status != 'cancelled'" },
             { "name": "statusText", "expression": "row.status", "texts": "tasks.item.status" },
             { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" }
           ],

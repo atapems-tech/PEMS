@@ -43,11 +43,7 @@
       "task-admin-members": {
         "title": { "en": "Members of a space", "fa": "اعضای فضا" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "name", "width": 240, "header": null },
-          { "key": "role" },
-          { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }
-        ],
+        "columns": [{ "key": "name", "width": 240, "header": null }, "role", { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }],
         "buttons": [
           {
             "key": "change",
@@ -84,14 +80,16 @@
               "as": "member",
               "handler": "record.save",
               "id": "literal:",
-              "writes": ["work-space", "employee", "role"],
-              "parameters": { "key": ["work-space", "employee"], "onExisting": "update", "map": ["isActive"] },
-              "values": { "isActive": "literal:true" }
+              "key": ["work-space", "employee"],
+              "onExisting": "update",
+              "values": { "isActive": "literal:true" },
+              "map": ["isActive"],
+              "writes": ["work-space", "employee", "role"]
             }
           ]
         },
         "fields": [
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "use": "tasks.space-id" },
           {
             "field": "employee",
             "optionsSource": {
@@ -121,7 +119,7 @@
           "steps": [{ "as": "member", "handler": "record.update", "id": "field:memberId", "writes": ["role", "is-active"] }]
         },
         "fields": [
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "use": "tasks.space-id" },
           { "name": "memberId", "kind": "number", "label": { "en": "Member id", "fa": "شناسه عضو" }, "required": true },
           { "field": "role", "maxLength": null },
           { "name": "isActive", "kind": "checkbox" }

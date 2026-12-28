@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "اقلام بازرسی اسکان", "en": "Accommodation inspection items" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "accommodation-item",
-      "titleField": "title",
-      "legacy": { "recordType": "services-accommodation-item", "views": [{ "key": "services-accommodation-item" }] }
-    },
+    "model": { "module": "services", "slug": "accommodation-item", "titleField": "title", "legacy": { "views": ["services-accommodation-item"] } },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 100, "required": true },

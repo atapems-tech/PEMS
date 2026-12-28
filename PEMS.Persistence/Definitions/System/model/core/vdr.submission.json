@@ -223,7 +223,7 @@
             {
               "name": "dueKind",
               "let": { "commentDue": "row['comment-date'] == null and row.contractorDue != null", "returnDue": "row['reply-sheet-date'] == null and row.returnDue != null" },
-              "expression": "if(let.commentDue, if(now() > row.contractorDue, 'contractorLate', 'contractor'), if(let.returnDue, if(now() > row.returnDue, 'returnLate', 'return'), null))"
+              "expression": "if(let.commentDue, if(now() > row.contractorDue, 'contractorLate', 'contractor'), let.returnDue, if(now() > row.returnDue, 'returnLate', 'return'))"
             },
             { "name": "overdueWord", "expression": "'x'", "texts": { "x": { "fa": "(تاخیر)", "en": "(overdue)" } } },
             {
@@ -336,8 +336,9 @@
             {
               "handler": "record.update",
               "when": "not isEmpty(steps.csatt.id)",
-              "parameters": { "map": { "file": "comment-sheet-file" } },
-              "values": { "id": "field:submissionId", "file": "step:csatt.id" }
+              "id": "field:submissionId",
+              "map": { "file": "comment-sheet-file" },
+              "values": { "file": "step:csatt.id" }
             }
           ]
         },
@@ -369,8 +370,9 @@
             {
               "handler": "record.update",
               "when": "not isEmpty(steps.rsatt.id)",
-              "parameters": { "map": { "file": "reply-sheet-file" } },
-              "values": { "id": "field:submissionId", "file": "step:rsatt.id" }
+              "id": "field:submissionId",
+              "map": { "file": "reply-sheet-file" },
+              "values": { "file": "step:rsatt.id" }
             }
           ]
         },
@@ -411,8 +413,11 @@
             {
               "handler": "record.update",
               "when": "values.kind == 'Main' and not isEmpty(steps.Mainatt.id)",
-              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": { "file": "main-file" } },
-              "values": { "id": "field:submissionId", "file": "step:Mainatt.id", "vdrItemId": "field:vdrItemId" }
+              "id": "field:submissionId",
+              "gate": "edit",
+              "deny": [{ "use": "of-this-item" }],
+              "map": { "file": "main-file" },
+              "values": { "file": "step:Mainatt.id", "vdrItemId": "field:vdrItemId" }
             },
             {
               "as": "CommentSheetup",
@@ -441,8 +446,11 @@
             {
               "handler": "record.update",
               "when": "values.kind == 'CommentSheet' and not isEmpty(steps.CommentSheetatt.id)",
-              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": { "file": "comment-sheet-file" } },
-              "values": { "id": "field:submissionId", "file": "step:CommentSheetatt.id", "vdrItemId": "field:vdrItemId" }
+              "id": "field:submissionId",
+              "gate": "edit",
+              "deny": [{ "use": "of-this-item" }],
+              "map": { "file": "comment-sheet-file" },
+              "values": { "file": "step:CommentSheetatt.id", "vdrItemId": "field:vdrItemId" }
             },
             {
               "as": "ReplySheetup",
@@ -471,8 +479,11 @@
             {
               "handler": "record.update",
               "when": "values.kind == 'ReplySheet' and not isEmpty(steps.ReplySheetatt.id)",
-              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": { "file": "reply-sheet-file" } },
-              "values": { "id": "field:submissionId", "file": "step:ReplySheetatt.id", "vdrItemId": "field:vdrItemId" }
+              "id": "field:submissionId",
+              "gate": "edit",
+              "deny": [{ "use": "of-this-item" }],
+              "map": { "file": "reply-sheet-file" },
+              "values": { "file": "step:ReplySheetatt.id", "vdrItemId": "field:vdrItemId" }
             }
           ]
         },
@@ -504,8 +515,11 @@
             {
               "as": "check",
               "handler": "record.update",
-              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": ["vdrItem"] },
-              "values": { "id": "field:submissionId", "vdrItem": "field:vdrItemId", "vdrItemId": "field:vdrItemId" }
+              "id": "field:submissionId",
+              "gate": "edit",
+              "deny": [{ "use": "of-this-item" }],
+              "values": { "vdrItem": "field:vdrItemId", "vdrItemId": "field:vdrItemId" },
+              "map": ["vdrItem"]
             },
             {
               "handler": "record.number",
@@ -527,8 +541,10 @@
             },
             {
               "handler": "record.update",
-              "parameters": { "gate": "edit", "map": { "remotePath": "ftp-remote-path" } },
-              "values": { "id": "field:submissionId", "remotePath": "step:ftp.remotePath" }
+              "id": "field:submissionId",
+              "gate": "edit",
+              "map": { "remotePath": "ftp-remote-path" },
+              "values": { "remotePath": "step:ftp.remotePath" }
             }
           ]
         },

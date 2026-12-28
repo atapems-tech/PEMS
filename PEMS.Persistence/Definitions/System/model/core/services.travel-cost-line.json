@@ -10,7 +10,6 @@
       "slug": "travel-cost-line",
       "titleField": "person",
       "legacy": {
-        "recordType": "services-travel-cost-line",
         "choices": [{ "column": "natureId", "field": "nature", "recordType": "services-trip-nature", "value": "code" }],
         "views": [{ "key": "services-travel-cost-line", "columns": { "natureName": "nature" } }]
       }

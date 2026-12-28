@@ -10,7 +10,6 @@
       "slug": "kitchen-inspection",
       "titleField": "inspection-date",
       "legacy": {
-        "recordType": "services-kitchen-inspection",
         "choices": [{ "column": "mealId", "field": "meal", "recordType": "services-meal", "value": "code" }],
         "views": [{ "key": "services-kitchen-inspection", "columns": { "mealName": "meal" } }]
       }
@@ -37,7 +36,7 @@
       "services.kitchen-inspection.list": {
         "title": { "fa": "بازرسی آشپزخانه و سالن", "en": "Kitchen and dining-hall inspection" },
         "new": { "fa": "بازرسی جدید", "en": "New inspection" },
-        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
+        "buttons": ["details", "edit"],
         "columns": [{ "key": "inspection-date", "width": 120 }, { "key": "meal_label", "width": 110 }, { "key": "inspector", "width": 160 }, { "key": "note", "width": 260 }],
         "page": {}
       }
@@ -53,20 +52,14 @@
             "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/kitchen-inspection",
             "steps": [
+              { "as": "head", "handler": "record.create", "defaults": { "inspector": "$user" } },
               {
-                "as": "head",
-                "handler": "record.create",
-                "parameters": { "map": ["inspection-date", "meal", "note"], "required": ["inspection-date", "meal"], "defaults": { "inspector": "$user" } }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.kitchen-inspection-line",
-                  "source": { "recordType": "services.kitchen-item", "order": "display-order" },
-                  "map": { "id": "item", "display-order": "item-order" },
-                  "parent": "inspection"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.kitchen-inspection-line",
+                "source": { "recordType": "services.kitchen-item", "order": "display-order" },
+                "map": { "id": "item", "display-order": "item-order" },
+                "parent": "inspection",
                 "values": { "parentId": "step:head.id" }
               }
             ]
@@ -97,21 +90,13 @@
               "table": "/d/services.kitchen-inspection-line.kitchen-inspection-results?f.inspection={{params.id|url}}",
               "title": { "fa": "جمع", "en": "Totals" },
               "idField": "result",
-              "columns": [
-                { "key": "result", "width": 160 },
-                { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 100, "type": "number" },
-                { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
-              ]
+              "columns": [{ "key": "result", "width": 160 }, { "key": "items", "width": 100, "type": "number" }, { "key": "share", "width": 150, "type": "number" }]
             },
             {
               "id": "rows",
               "table": "/d/services.kitchen-inspection-line?f.inspection={{params.id|url}}",
               "title": { "fa": "ردیف‌ها", "en": "Rows" },
-              "columns": [
-                { "key": "item_label", "header": { "fa": "مورد", "en": "Item" }, "width": 260 },
-                { "key": "result_label", "header": { "fa": "نتیجه", "en": "Result" }, "width": 130 },
-                { "key": "note", "width": 260 }
-              ],
+              "columns": [{ "key": "item_label", "width": 260 }, { "key": "result_label", "width": 130 }, { "key": "note", "width": 260 }],
               "buttons": [
                 { "key": "edit", "url": "/services/kitchen-inspection-line/{id}/edit" },
                 { "key": "delete", "url": "/a/services.kitchen-inspection-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }

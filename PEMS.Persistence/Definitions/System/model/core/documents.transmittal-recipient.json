@@ -60,7 +60,7 @@
           { "key": "name", "width": 200 },
           { "key": "type", "width": 110 },
           { "key": "organization", "width": 180 },
-          { "key": "responseRequired", "width": 130, "header": { "en": "Response required", "fa": "نیازمند پاسخ" } },
+          { "key": "responseRequired", "width": 130 },
           { "key": "acknowledgement", "width": 280, "header": { "en": "Acknowledgement", "fa": "تأیید دریافت" } }
         ],
         "buttons": [
@@ -109,7 +109,6 @@
     "form": {
       "transmittal-acknowledge": {
         "title": { "en": "Record the acknowledgement", "fa": "ثبت تأیید دریافت" },
-        "submitLabel": { "en": "Record the acknowledgement", "fa": "ثبت تأیید دریافت" },
         "step": { "take": "acknowledge", "when": "number(steps.open.pending) == 0", "recordType": "documents.transmittal" },
         "success": { "fa": "تأیید دریافت ثبت شد.", "en": "Acknowledgement recorded" },
         "redirect": "/p/transmittal-details?id={id}",
@@ -130,17 +129,16 @@
             {
               "as": "ack",
               "handler": "record.update",
-              "parameters": {
-                "gate": "acknowledge",
-                "deny": [
-                  {
-                    "when": "row['acknowledged-at'] != null",
-                    "message": { "fa": "این گیرنده قبلاً تایید دریافت کرده است.", "en": "This recipient has already acknowledged receipt." }
-                  }
-                ],
-                "map": { "note": "acknowledgement-note", "ackBy": "acknowledged-by", "ackAt": "acknowledged-at" }
-              },
-              "values": { "id": "field:recipientId", "note": "field:note", "ackBy": "context:employeeId", "ackAt": "literal:$now" }
+              "id": "field:recipientId",
+              "gate": "acknowledge",
+              "deny": [
+                {
+                  "when": "row['acknowledged-at'] != null",
+                  "message": { "fa": "این گیرنده قبلاً تایید دریافت کرده است.", "en": "This recipient has already acknowledged receipt." }
+                }
+              ],
+              "map": { "note": "acknowledgement-note", "ackBy": "acknowledged-by", "ackAt": "acknowledged-at" },
+              "values": { "note": "field:note", "ackBy": "context:employeeId", "ackAt": "literal:$now" }
             },
             {
               "as": "open",
@@ -152,6 +150,7 @@
             }
           ]
         },
+        "columns": 2,
         "fields": [
           { "field": "transmittal", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
           { "name": "recipientId", "kind": "number", "label": { "en": "Recipient", "fa": "گیرنده" }, "required": true, "hidden": true },

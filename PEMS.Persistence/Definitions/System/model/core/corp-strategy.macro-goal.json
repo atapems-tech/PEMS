@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "هدف کلان", "en": "Macro goal" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "macro-goal", "titleField": "title", "legacy": { "recordType": "corp-strategy-macro-goal" } },
+    "model": { "module": "corp-strategy", "slug": "macro-goal", "titleField": "title", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 12, "key": "corp-strategy-macro-goal-link" },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
@@ -18,7 +18,7 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-macro-goal": {
-        "columns": [{ "key": "code" }, "perspectiveName", "title", { "key": "titleFa" }, "startYear", "endYear", { "key": "isActive", "width": 90 }],
+        "columns": ["code", "perspectiveName", "title", "titleFa", "startYear", "endYear", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "هدف کلان جدید", "en": "New macro goal" },
@@ -36,7 +36,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "هدف کلان جدید", "en": "New macro goal" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هدف کلان", "en": "Edit: Macro goal" }, "actionKey": "corp-strategy-macro-goal-update", "warnOnLeave": true },
-        "fields": ["code", { "name": "perspective", "optionsFrom": "corp-strategy-perspective-options" }, "title", "title-fa", "start-year", "end-year"]
+        "fields": ["code", "perspective", "title", "title-fa", "start-year", "end-year"]
       }
     },
     "detail": {

@@ -1,11 +1,11 @@
 {
   "kind": "screen",
-  "key": "core.relationship-gap-report",
+  "key": "ai.relationship-gap-report",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Relationship gap report", "fa": "گزارش شکاف روابط" },
   "payload": {
-    "screen": { "module": "core", "slug": "relationship-gap-report" },
+    "screen": { "module": "ai", "slug": "relationship-gap-report" },
     "pages": {
       "relationship-gap-report": {
         "buttons": [{ "key": "explore", "label": { "en": "Explore", "fa": "کاوش" }, "url": "/p/relationship-explorer?kind=equipment&id={id}" }],

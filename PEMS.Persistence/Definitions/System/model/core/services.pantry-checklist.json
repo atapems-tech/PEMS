@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "چک‌لیست آبدارخانه", "en": "Pantry checklist" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "pantry-checklist",
-      "titleField": "pantry",
-      "legacy": { "recordType": "services-pantry-checklist", "views": [{ "key": "services-pantry-checklist" }] }
-    },
+    "model": { "module": "services", "slug": "pantry-checklist", "titleField": "pantry", "legacy": { "views": ["services-pantry-checklist"] } },
     "menu": { "in": "services", "order": 52, "key": "services-pantry-checklist" },
     "fields": [
       { "slug": "period", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
@@ -23,13 +18,8 @@
       "services.pantry-checklist.list": {
         "title": { "fa": "چک‌لیست آبدارخانه", "en": "Pantry checklist" },
         "new": { "fa": "چک‌لیست آبدارخانه‌ی جدید", "en": "New pantry checklist" },
-        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
-        "columns": [
-          { "key": "period", "header": { "fa": "ماه", "en": "Month" }, "width": 90 },
-          { "key": "staff-name", "width": 160 },
-          { "key": "pantry", "width": 180 },
-          { "key": "officer", "header": { "fa": "مسئول", "en": "Officer" } }
-        ],
+        "buttons": ["details", "edit"],
+        "columns": [{ "key": "period", "width": 90 }, { "key": "staff-name", "width": 160 }, { "key": "pantry", "width": 180 }, "officer"],
         "page": {}
       }
     },
@@ -44,20 +34,14 @@
             "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/pantry-checklist",
             "steps": [
+              { "as": "head", "handler": "record.create", "defaults": { "officer": "$user" } },
               {
-                "as": "head",
-                "handler": "record.create",
-                "parameters": { "map": ["period", "staff-name", "pantry", "note"], "required": ["period", "staff-name", "pantry"], "defaults": { "officer": "$user" } }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.pantry-checklist-line",
-                  "source": { "recordType": "services.pantry-item", "order": "display-order" },
-                  "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" },
-                  "parent": "checklist"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.pantry-checklist-line",
+                "source": { "recordType": "services.pantry-item", "order": "display-order" },
+                "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" },
+                "parent": "checklist",
                 "values": { "parentId": "step:head.id" }
               }
             ]
@@ -90,8 +74,8 @@
               "idField": "checklist",
               "columns": [
                 { "key": "items", "width": 90, "type": "number" },
-                { "key": "avgRating", "header": { "fa": "میانگین امتیاز", "en": "Average rating" }, "width": 130, "type": "number" },
-                { "key": "minRating", "header": { "fa": "کمترین امتیاز", "en": "Lowest rating" }, "width": 120, "type": "number" }
+                { "key": "avgRating", "width": 130, "type": "number" },
+                { "key": "minRating", "width": 120, "type": "number" }
               ]
             },
             {
@@ -99,9 +83,9 @@
               "table": "/d/services.pantry-checklist-line?f.checklist={{params.id|url}}",
               "title": { "fa": "ردیف‌ها", "en": "Rows" },
               "columns": [
-                { "key": "item_label", "header": { "fa": "مورد خدمت", "en": "Service item" }, "width": 220 },
-                { "key": "frequency_label", "header": { "fa": "تناوب", "en": "Frequency" }, "width": 110 },
-                { "key": "rating", "header": { "fa": "امتیاز", "en": "Rating" }, "width": 90, "type": "number" },
+                { "key": "item_label", "width": 220 },
+                { "key": "frequency_label", "width": 110 },
+                { "key": "rating", "width": 90, "type": "number" },
                 { "key": "remarks", "width": 220 }
               ],
               "buttons": [

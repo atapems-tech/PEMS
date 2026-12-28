@@ -110,7 +110,7 @@
         "title": { "en": "Task manager administration", "fa": "مدیریت فضاهای کاری" },
         "permission": "Task.View",
         "columns": [
-          { "key": "key" },
+          "key",
           { "key": "name", "width": 260 },
           { "key": "department", "width": 200, "header": { "en": "Department", "fa": "واحد" } },
           { "key": "members", "type": "number" },
@@ -162,7 +162,7 @@
         "title": { "en": "Task manager", "fa": "مدیریت وظایف" },
         "permission": "Task.View",
         "columns": [
-          { "key": "key" },
+          "key",
           { "key": "name", "width": 260 },
           { "key": "ownerDepartment", "width": 200, "header": { "en": "Owner Department", "fa": "واحد مالک" } },
           "role",
@@ -364,7 +364,6 @@
           "redirect": "/p/task-admin-space?id={id}",
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "handler": "record.create",
-          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive", "key"],
           "deny": [
             {
               "when": "not matches(upper(trim(coalesce(values.key, ''))), '^[A-Z][A-Z0-9]{1,9}$')",
@@ -423,7 +422,8 @@
               "values": { "name": "Subtask", "name-fa": "زیروظیفه", "icon": "bi-diagram-2", "is-subtask": true, "sort-order": 5 }
             }
           ],
-          "seedPairs": { "recordType": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "review", "done"], "from": "from-status", "to": "to-status" }
+          "seedPairs": { "recordType": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "review", "done"], "from": "from-status", "to": "to-status" },
+          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive", "key"]
         },
         "fields": [
           {
@@ -540,7 +540,7 @@
           "steps": [{ "handler": "rank.set-scope", "recordType": "tasks.item", "id": "field:id", "field": "rank", "scope": "sprint", "values": { "sprint": "field:sprintId" } }]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
+          { "use": "tasks.task-id" },
           { "use": "space-key" },
           {
             "name": "sprintId",
@@ -765,7 +765,7 @@
             "computed": [
               { "name": "cardTitle", "expression": "if(isEmpty(row['item-key']), row.title, row['item-key'] + ' ' + row.title)" },
               { "name": "who", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-              { "name": "late", "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'" },
+              { "name": "late", "expression": "row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'" },
               { "name": "lateWord", "expression": "if(row.late == true, '@overdue', '')", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
               {
                 "name": "cardDue",
@@ -785,7 +785,7 @@
             "fields": ["name", "category", "sort-order"],
             "where": { "work-space.key": "param:key", "is-active": true },
             "sort": ["sort-order"],
-            "computed": [{ "name": "toneText", "expression": "if(row.category == 'Done', 'success', if(row.category == 'InProgress', 'info', 'neutral'))" }],
+            "computed": [{ "name": "toneText", "expression": "if(row.category == 'Done', 'success', row.category == 'InProgress', 'info', 'neutral')" }],
             "as": { "value": "id", "label": "name", "tone": "toneText" }
           }
         },
@@ -844,10 +844,7 @@
           { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
           { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
           { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-          {
-            "name": "overdue",
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
-          },
+          { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
           { "name": "archived", "expression": "row['is-active'] != true" },
           { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },
           { "name": "sprintIdValue", "expression": "coalesce(row.sprint, 0)" },

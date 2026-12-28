@@ -53,9 +53,9 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-      "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+      "gates": { "create": { "permission": "RCMFMEA.Edit" } },
+      "derived": "read"
     },
     "form": {
       "rcm-fmea-add-item": {
@@ -85,25 +85,22 @@
             {
               "as": "open",
               "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
+              "compute": { "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))" },
               "values": { "state": "step:analysis.state" }
             },
             {
               "as": "draft",
               "handler": "values.compute",
-              "values": { "state": "step:analysis.state", "status": "step:open.status" },
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.state != 'draft'",
-                    "message": {
-                      "en": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable.",
-                      "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
-                    }
+              "refuse": [
+                {
+                  "when": "values.state != 'draft'",
+                  "message": {
+                    "en": "Cannot add items to an FMEA analysis with status '{status}'. Only DRAFT analyses are editable.",
+                    "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
                   }
-                ],
-                "values": { "ok": "'true'" }
-              }
+                }
+              ],
+              "values": { "state": "step:analysis.state", "status": "step:open.status" }
             },
             {
               "as": "first",
@@ -128,27 +125,11 @@
             {
               "as": "new",
               "handler": "record.create",
-              "writes": [
-                "failure-mode",
-                "functional-failure",
-                "detection-method",
-                "existing-control",
-                "recommended-action",
-                "severity",
-                "occurrence",
-                "detectability",
-                "strategy-type"
-              ],
-              "parameters": { "gate": "create", "map": ["cause", "mechanism", "effect", "consequence", { "fmeaAnalysisId": "analysis", "standardReferenceId": "standard-reference" }] },
-              "values": {
-                "id": "literal:",
-                "fmeaAnalysisId": "field:fmeaAnalysisId",
-                "standardReferenceId": "field:standardReferenceId",
-                "cause": "step:first.cause",
-                "mechanism": "step:way.mechanism",
-                "effect": "step:mode.effect",
-                "consequence": "step:mode.consequence"
-              }
+              "parameters": {
+                "gate": "create",
+                "map": ["*", "cause", "mechanism", "effect", "consequence", { "fmeaAnalysisId": "analysis", "standardReferenceId": "standard-reference" }]
+              },
+              "values": { "id": "literal:", "cause": "step:first.cause", "mechanism": "step:way.mechanism", "effect": "step:mode.effect", "consequence": "step:mode.consequence" }
             }
           ]
         },
@@ -214,7 +195,7 @@
         "stages": [
           {
             "compute": {
-              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', if(row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState)))",
+              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState))",
               "riskPriorityNumber": "if(row.severity == null or row.occurrence == null or row.detectability == null, null, row.severity * row.occurrence * row.detectability)"
             }
           }

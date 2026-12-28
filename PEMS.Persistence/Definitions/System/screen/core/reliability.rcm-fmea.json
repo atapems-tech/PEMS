@@ -1,11 +1,11 @@
 {
   "kind": "screen",
-  "key": "core.rcm-fmea",
+  "key": "reliability.rcm-fmea",
   "appKey": "core",
   "version": 1,
   "title": { "en": "RCM / FMEA / FMECA dashboard", "fa": "داشبورد RCM / FMEA / FMECA" },
   "payload": {
-    "screen": { "module": "core", "slug": "rcm-fmea" },
+    "screen": { "module": "reliability", "slug": "rcm-fmea" },
     "menu": { "in": "sec.cmms", "order": 160, "key": "cmms.rcm", "title": { "en": "RCM / FMEA", "fa": "RCM / FMEA" }, "icon": "bi-clipboard2-pulse" },
     "pages": {
       "rcm-fmea": {

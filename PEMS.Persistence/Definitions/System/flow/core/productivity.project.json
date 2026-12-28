@@ -65,9 +65,7 @@
       }
     ],
     "legacy": {
-      "workflow": "productivity-project",
-      "recordType": "productivity-project",
-      "stages": { "charter-review": "charter-review", "running": "running", "closing-review": "closing-review", "standardization": "standardization" },
+      "stages": ["charter-review", "running", "closing-review", "standardization"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "charter-review",

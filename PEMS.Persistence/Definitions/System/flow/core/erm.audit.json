@@ -53,11 +53,9 @@
       }
     ],
     "legacy": {
-      "workflow": "erm-audit",
       "module": "Erm",
       "context": "Audit",
-      "recordType": "erm-audit",
-      "stages": { "planned": "planned", "in-progress": "in-progress", "reported": "reported" },
+      "stages": ["planned", "in-progress", "reported"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "planned",

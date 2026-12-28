@@ -10,7 +10,6 @@
       "slug": "accommodation-inspection-line",
       "titleField": "note",
       "legacy": {
-        "recordType": "services-accommodation-inspection-line",
         "choices": [{ "column": "resultId", "field": "result", "recordType": "services-conformity", "value": "code" }],
         "views": [{ "key": "services-accommodation-inspection-line", "columns": { "resultName": "result", "itemName": "item" } }]
       }
@@ -43,12 +42,7 @@
           "actionKey": "services.accommodation-inspection-line.edit",
           "fields": { "inspection": null }
         },
-        "fields": [
-          { "name": "inspection", "label": { "fa": "بازرسی اسکان", "en": "Accommodation inspection" }, "kind": "number", "hidden": true, "optionsFrom": null },
-          "item",
-          { "name": "result", "required": true },
-          { "name": "note", "span": 2 }
-        ]
+        "fields": [{ "name": "inspection", "kind": "number", "hidden": true, "optionsFrom": null }, "item", { "name": "result", "required": true }, { "name": "note", "span": 2 }]
       }
     },
     "sources": {

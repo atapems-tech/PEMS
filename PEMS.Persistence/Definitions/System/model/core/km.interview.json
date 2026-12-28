@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview" },
   "payload": {
-    "model": { "module": "km", "slug": "interview", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "km-interview" } },
+    "model": { "module": "km", "slug": "interview", "titleField": "code", "workflow": "approval", "legacy": true },
     "menu": { "in": "km", "order": 60, "title": { "en": "Tacit interviews", "fa": "مصاحبه‌های دانش ضمنی" }, "icon": "bi-mic", "page": "km-interviews" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "INT-{seq:3}" },
@@ -29,13 +29,13 @@
       "km-interviews": {
         "title": { "fa": "مصاحبه‌های دانش ضمنی", "en": "Tacit knowledge interviews" },
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "keyEmployeeLabel", "width": 200 },
           { "key": "criticalItemLabel", "width": 200 },
           "interviewer",
           { "key": "interviewDate", "width": 130 },
           { "key": "recordingConsent", "width": 110 },
-          { "key": "status" },
+          "status",
           { "key": "isActive", "width": 90 }
         ],
         "width": 150,

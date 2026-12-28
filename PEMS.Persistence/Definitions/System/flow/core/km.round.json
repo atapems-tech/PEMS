@@ -48,8 +48,7 @@
       "workflow": "km-round-approval",
       "module": "Knowledge",
       "context": "IdentificationRound",
-      "recordType": "km-round",
-      "stages": { "unit-review": "unit-review", "owner-approval": "owner-approval" },
+      "stages": ["unit-review", "owner-approval"],
       "completed": "completed",
       "returned": "unit-review"
     }

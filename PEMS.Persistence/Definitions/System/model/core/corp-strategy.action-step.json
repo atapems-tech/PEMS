@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گام اقدام", "en": "Action step" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "action-step", "titleField": "title", "legacy": { "recordType": "corp-strategy-action-step" } },
+    "model": { "module": "corp-strategy", "slug": "action-step", "titleField": "title", "legacy": true },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 44, "key": "corp-strategy-action-step-link", "page": "corp-strategy-action-step" },
@@ -33,7 +33,7 @@
     ],
     "list": {
       "corp-strategy-action-step": {
-        "columns": ["actionName", "rowNo", "title", { "key": "titleFa" }, "startDate", "endDate", "weight", { "key": "isActive", "width": 90 }],
+        "columns": ["actionName", "rowNo", "title", "titleFa", "startDate", "endDate", "weight", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "گام اقدام جدید", "en": "New action step" },
@@ -73,7 +73,7 @@
         "title": { "fa": "گام اقدام", "en": "Action step" },
         "table": "def:related-table",
         "columns": [
-          { "key": "rowNo", "header": { "fa": "ردیف", "en": "Row" }, "type": "number" },
+          { "key": "rowNo", "type": "number" },
           "title",
           "titleFa",
           { "key": "startDate", "header": { "fa": "شروع", "en": "Start" }, "type": "date" },

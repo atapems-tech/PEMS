@@ -103,7 +103,7 @@
             {
               "name": "calibrationStatus",
               "let": { "due": "row['instrument-calibration-due']", "soon": "addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)" },
-              "expression": "if(let.due == null, 'Unknown', if(let.due < now(), 'Overdue', if(let.due < let.soon, 'DueSoon', 'OK')))"
+              "expression": "if(let.due == null, 'Unknown', let.due < now(), 'Overdue', let.due < let.soon, 'DueSoon', 'OK')"
             },
             {
               "name": "calibrationText",
@@ -115,7 +115,7 @@
                 "OK": { "fa": "معتبر", "en": "OK" }
               }
             },
-            { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] and row['valid-until'] != null and row['valid-until'] < now()" },
+            { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] and row['valid-until'] < now()" },
             { "name": "canInvalidate", "expression": "row.state != 'invalidated'" }
           ],
           "as": { "tester": "testerName", "instrument": "instrument-tag", "status": "statusWord" }
@@ -147,7 +147,7 @@
               "handler": "values.compute",
               "refuse": [
                 { "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee belongs to this user." } },
-                { "when": "isEmpty(trim(coalesce(values.location, '')))", "message": { "fa": "محل انجام تست الزامی است.", "en": "The place of the test is required." } },
+                { "when": "isEmpty(values.location)", "message": { "fa": "محل انجام تست الزامی است.", "en": "The place of the test is required." } },
                 {
                   "when": "isEmpty(values.o2) and isEmpty(values.lel) and isEmpty(values.h2s) and isEmpty(values.co) and isEmpty(values.other)",
                   "message": { "fa": "حداقل یک قرائت گاز الزامی است.", "en": "At least one gas reading is required." }
@@ -210,9 +210,10 @@
             {
               "as": "made",
               "handler": "record.create",
-              "writes": ["permit", "equipment", "functional-location", "tested-at", "instrument-tag"],
-              "parameters": { "gate": "create", "map": ["location", "validUntil", { "calibrationDue": "instrument-calibration-due" }] },
-              "values": { "location": "step:given.location", "calibrationDue": "field:instrumentCalibrationDueDate", "validUntil": "step:valid.until" }
+              "gate": "create",
+              "values": { "location": "step:given.location", "calibrationDue": "field:instrumentCalibrationDueDate", "validUntil": "step:valid.until" },
+              "map": ["location", "validUntil", { "calibrationDue": "instrument-calibration-due" }],
+              "writes": ["permit", "equipment", "functional-location", "tested-at", "instrument-tag"]
             },
             { "use": "stored-reading", "with": { "name": "o2", "gas": "O2", "unit": "literal:%VOL" } },
             { "use": "stored-reading", "with": { "name": "lel", "gas": "LEL", "unit": "literal:%LEL" } },
@@ -259,15 +260,13 @@
             "title": { "fa": "حد مجاز یک گاز", "en": "The limit of a gas" },
             "description": { "fa": "حد ویژه‌ی نوع مجوز، وگرنه حد عمومی", "en": "The limit of the permit type, else the general one" },
             "permission": "GasTest.Create",
-            "parameters": {
-              "recordType": "permits.gas-limit",
-              "fields": ["id", "min-value", "max-value", { "name": "permit-type", "hidden": true }],
-              "where": { "parameter": "param:parameter", "is-active": true, "$or": [{ "permit-type": "param:type" }, { "permit-type": { "null": true } }] },
-              "sort": ["-permit-type"],
-              "limit": 1,
-              "permission": "GasTest.Create",
-              "as": { "min": "min-value", "max": "max-value" }
-            }
+            "opensRows": true,
+            "recordType": "permits.gas-limit",
+            "fields": ["id", "min-value", "max-value", { "name": "permit-type", "hidden": true }],
+            "where": { "parameter": "param:parameter", "is-active": true, "$or": [{ "permit-type": "param:type" }, { "permit-type": { "null": true } }] },
+            "sort": ["-permit-type"],
+            "limit": 1,
+            "as": { "min": "min-value", "max": "max-value" }
           }
         },
         "fields": [
@@ -285,54 +284,21 @@
         ]
       },
       "gas-test-invalidate": {
+        "use": "permits.step-of-its-permit",
         "title": { "en": "Invalidate the gas test", "fa": "ابطال تست گاز" },
         "submitLabel": { "en": "Invalidate", "fa": "ابطال" },
-        "warnOnLeave": true,
-        "step": { "take": "invalidate", "permission": "GasTest.Invalidate", "values": { "reason": "field:reason" } },
-        "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
-        "redirect": "/p/permit-details?id={permitId}",
-        "save": {
+        "step": {
+          "take": "invalidate",
           "permission": "GasTest.Invalidate",
-          "steps": [
+          "deny": [
+            { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل ابطال الزامی است.", "en": "The reason of the invalidation is required." } },
             {
-              "as": "given",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(trim(coalesce(values.reason, '')))",
-                    "message": { "fa": "دلیل ابطال الزامی است.", "en": "The reason of the invalidation is required." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "reason": "field:reason" }
-            },
-            {
-              "as": "test",
-              "handler": "record.read",
-              "match": { "id": "rowId" },
-              "missing": { "fa": "تست گاز پیدا نشد.", "en": "The gas test was not found." },
-              "permission": "GasTest.Invalidate",
-              "values": { "rowId": "field:id" }
-            },
-            {
-              "as": "own",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "number(values.permit) != number(values.posted)",
-                    "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "permit": "step:test.permit", "posted": "field:permitId" }
+              "when": "number(row.permit) != number(values.permitId)",
+              "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }
             }
           ]
         },
-        "columns": 1,
+        "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Gas test id", "fa": "شناسه‌ی تست گاز" }, "required": true },
           { "field": "permit", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "optionsFrom": null },

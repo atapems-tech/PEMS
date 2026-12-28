@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "برنامه‌ی انتقال دانش", "en": "Knowledge transfer plan" },
   "payload": {
-    "model": { "module": "km", "slug": "transfer-plan", "titleField": "code", "legacy": { "recordType": "km-transfer-plan" } },
+    "model": { "module": "km", "slug": "transfer-plan", "titleField": "code", "legacy": true },
     "menu": { "in": "km", "order": 50, "title": { "en": "Transfer plans", "fa": "برنامه‌های انتقال" }, "icon": "bi-arrow-left-right", "page": "km-transfer-plans" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KT-{seq:3}" },
@@ -27,14 +27,7 @@
       "page": "/p/km-transfer-plans",
       "km-transfer-plans": {
         "title": { "fa": "برنامه‌های انتقال دانش", "en": "Knowledge transfer plans" },
-        "columns": [
-          { "key": "code" },
-          { "key": "keyEmployeeLabel", "width": 200 },
-          "successor",
-          { "key": "startDate", "width": 130 },
-          "planStatus",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["code", { "key": "keyEmployeeLabel", "width": 200 }, "successor", { "key": "startDate", "width": 130 }, "planStatus", { "key": "isActive", "width": 90 }],
         "width": 150,
         "buttons": [
           { "key": "view", "label": { "fa": "باز کردن", "en": "Open" }, "url": "/p/km-transfer-plan-view?id={id}" },

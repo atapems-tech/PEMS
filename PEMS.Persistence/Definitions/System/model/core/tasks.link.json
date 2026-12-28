@@ -36,7 +36,6 @@
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Task.View", "from": "source" }, { "permission": "Task.View", "from": "target" }] },
       "gates": {
         "add": {
@@ -48,7 +47,8 @@
           "anyOf": [{ "on": "source", "gate": "edit" }, { "on": "target", "gate": "edit" }],
           "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         }
-      }
+      },
+      "derived": "read"
     },
     "list": {
       "task-links": {
@@ -88,25 +88,20 @@
             },
             {
               "handler": "record.create",
-              "writes": ["link-type"],
-              "parameters": {
-                "gate": "add",
-                "deny": [
-                  { "when": "not (values.linkType in choices['tasks.link.link-type'])", "message": { "fa": "نوع پیوند نامعتبر است.", "en": "Invalid link type." } },
-                  {
-                    "when": "values.sourceId == values.targetId",
-                    "message": { "fa": "وظیفه نمی‌تواند به خودش پیوند داشته باشد.", "en": "A task cannot link to itself." }
-                  }
-                ],
-                "unique": [{ "fields": ["source", "link-type", "target"], "message": { "fa": "این پیوند از قبل وجود دارد.", "en": "This link already exists." } }],
-                "map": ["sourceId", "targetId"]
-              },
-              "values": { "sourceId": "field:id", "targetId": "step:other.id", "id": "literal:" }
+              "id": "literal:",
+              "gate": "add",
+              "deny": [
+                { "when": "not (values.linkType in choices['tasks.link.link-type'])", "message": { "fa": "نوع پیوند نامعتبر است.", "en": "Invalid link type." } },
+                { "when": "values.sourceId == values.targetId", "message": { "fa": "وظیفه نمی‌تواند به خودش پیوند داشته باشد.", "en": "A task cannot link to itself." } }
+              ],
+              "unique": [{ "fields": ["source", "link-type", "target"], "message": { "fa": "این پیوند از قبل وجود دارد.", "en": "This link already exists." } }],
+              "map": ["*", "sourceId", "targetId", { "target": null }],
+              "values": { "sourceId": "field:id", "targetId": "step:other.id" }
             }
           ]
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
+          { "use": "tasks.task-id" },
           { "field": "link-type", "maxLength": null },
           { "name": "target", "label": { "en": "Target (key or #id)", "fa": "مقصد (کلید یا #شناسه)" }, "kind": "text", "maxLength": 30, "optionsFrom": null }
         ]
@@ -121,10 +116,7 @@
           "redirectBack": true,
           "steps": [{ "handler": "record.delete", "id": "field:linkId", "gate": "remove" }]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
-          { "name": "linkId", "kind": "number", "label": { "en": "Link id", "fa": "شناسه پیوند" }, "required": true }
-        ]
+        "fields": [{ "use": "tasks.task-id" }, { "name": "linkId", "kind": "number", "label": { "en": "Link id", "fa": "شناسه پیوند" }, "required": true }]
       }
     }
   }

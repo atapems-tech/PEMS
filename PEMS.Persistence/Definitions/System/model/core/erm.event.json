@@ -6,7 +6,7 @@
   "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
   "description": { "fa": "رخدادهای گزارش‌شده با پیامد، زیان و درس‌آموخته.", "en": "Reported events with consequence, loss and lesson learned." },
   "payload": {
-    "model": { "module": "erm", "slug": "event", "titleField": "description", "workflow": "approval", "legacy": { "recordType": "erm-event" } },
+    "model": { "module": "erm", "slug": "event", "titleField": "description", "workflow": "approval", "legacy": true },
     "menu": { "in": "erm", "order": 12, "key": "erm-event-link" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "EVT-{jyyyy}-{seq:4}" },
@@ -25,14 +25,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "list": {
       "erm-event": {
-        "columns": [
-          { "key": "code" },
-          "occurredOn",
-          { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" } },
-          { "key": "description", "width": 280 },
-          "loss",
-          { "key": "status" }
-        ],
+        "columns": ["code", "occurredOn", { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" } }, { "key": "description", "width": 280 }, "loss", "status"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
         "rows": {
@@ -46,13 +39,7 @@
       "erm-event-grid": {
         "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "occurredOn", "header": { "fa": "تاریخ رخداد", "en": "Occurred on" }, "type": "date" },
-          { "key": "description", "width": 280 },
-          "loss",
-          { "key": "status" }
-        ],
+        "columns": ["code", { "key": "occurredOn", "type": "date" }, { "key": "description", "width": 280 }, "loss", "status"],
         "args": { "id": "erm-entry-event" }
       },
       "erm-events-by-risk": {

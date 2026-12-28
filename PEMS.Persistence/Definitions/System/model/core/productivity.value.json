@@ -6,7 +6,7 @@
   "title": { "fa": "ارزش سازمانی", "en": "Organizational value" },
   "description": { "en": "The organization's values; each has behaviour codes and adherence results.", "fa": "ارزش‌های سازمان؛ هر ارزش کدهای رفتاری و نتیجه‌ی پایبندی دارد." },
   "payload": {
-    "model": { "module": "productivity", "slug": "value", "titleField": "name", "legacy": { "recordType": "productivity-value", "views": [{ "key": "productivity-values" }] } },
+    "model": { "module": "productivity", "slug": "value", "titleField": "name", "legacy": { "views": ["productivity-values"] } },
     "menu": { "in": "productivity", "order": 14, "key": "productivity-values", "title": { "en": "Values and behaviour codes", "fa": "ارزش‌ها و کدهای رفتاری" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
@@ -62,21 +62,13 @@
               "id": "productivity-behaviour-code",
               "table": "/d/productivity.behaviour-code?f.value={{params.id|url}}",
               "title": { "en": "Behaviour codes", "fa": "کدهای رفتاری" },
-              "columns": [
-                { "key": "code", "width": 160 },
-                { "key": "statement", "header": { "en": "Behaviour", "fa": "رفتار" }, "width": 160 },
-                { "key": "display-order", "header": { "en": "Order", "fa": "ترتیب" }, "width": 160 }
-              ]
+              "columns": [{ "key": "code", "width": 160 }, { "key": "statement", "width": 160 }, { "key": "display-order", "width": 160 }]
             },
             {
               "id": "productivity-adherence",
               "table": "/d/productivity.adherence?f.value={{params.id|url}}",
               "title": { "en": "Adherence", "fa": "پایبندی" },
-              "columns": [
-                { "key": "period", "width": 160 },
-                { "key": "score-pct", "header": { "en": "Adherence (%)", "fa": "پایبندی (٪)" }, "width": 160 },
-                { "key": "method", "width": 160 }
-              ]
+              "columns": [{ "key": "period", "width": 160 }, { "key": "score-pct", "width": 160 }, { "key": "method", "width": 160 }]
             }
           ]
         }

@@ -85,7 +85,7 @@
           { "name": "canReassign", "expression": "'SystemAdmin' in user.roles and row.letterStatus == 'PendingApproval' and row.status == 'Pending'" },
           {
             "name": "stepState",
-            "expression": "if(row.status == 'Approved', 'done', if(row.status == 'Rejected', 'rejected', if(row.letterStatus == 'PendingApproval' and row['step-order'] == row.firstPending, 'current', 'upcoming')))"
+            "expression": "pick(row.status, 'Approved', 'done', 'Rejected', 'rejected', if(row.letterStatus == 'PendingApproval' and row['step-order'] == row.firstPending, 'current', 'upcoming'))"
           },
           { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-approval-step.status" }
         ],

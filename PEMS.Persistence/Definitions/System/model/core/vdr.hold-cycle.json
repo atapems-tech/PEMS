@@ -59,7 +59,7 @@
         "columns": [
           { "key": "reason", "width": 240 },
           { "key": "held", "width": 130, "type": "datetime", "header": { "en": "Held", "fa": "نگه‌داشته" } },
-          { "key": "by" },
+          "by",
           "discipline",
           { "key": "released", "width": 130, "type": "datetime", "header": { "en": "Released", "fa": "آزادشده" } },
           { "key": "releasedBy", "header": { "en": "Released By", "fa": "آزادکننده" } },

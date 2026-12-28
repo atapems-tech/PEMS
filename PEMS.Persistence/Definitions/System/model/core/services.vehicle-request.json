@@ -11,7 +11,6 @@
       "titleField": "number",
       "workflow": "approval",
       "legacy": {
-        "recordType": "services-vehicle-request",
         "choices": [
           { "column": "vehicleTypeId", "field": "vehicle-type", "recordType": "services-vehicle-type", "value": "code" },
           { "column": "feasibilityId", "field": "feasibility", "recordType": "services-feasibility", "value": "code" }
@@ -58,12 +57,12 @@
     "list": {
       "services.vehicle-request.list": {
         "title": { "fa": "درخواست خودرو", "en": "Vehicle request" },
-        "buttons": [{ "key": "allocate", "label": { "fa": "تخصیص خودرو", "en": "Allocate a vehicle" } }],
+        "buttons": ["allocate"],
         "buttonsWidth": 160,
         "width": 130,
         "columns": [
           { "key": "number", "width": 140 },
-          { "key": "request-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120 },
+          { "key": "request-date", "width": 120 },
           "vehicle-type_label",
           { "key": "unit", "width": 140 },
           { "key": "requester", "width": 140 },
@@ -94,17 +93,7 @@
           "title": { "fa": "ثبت: درخواست خودرو", "en": "Create: Vehicle request" },
           "success": { "fa": "ثبت شد.", "en": "Saved." },
           "redirect": "/services/vehicle-request",
-          "steps": [
-            {
-              "as": "row",
-              "handler": "record.create",
-              "parameters": {
-                "map": ["vehicle-type", "unit", "use-from", "return-by", "origin", "destination", "notes"],
-                "required": ["vehicle-type", "unit", "use-from", "origin", "destination"],
-                "defaults": { "request-date": "$now", "requester": "$user" }
-              }
-            }
-          ]
+          "steps": [{ "as": "row", "handler": "record.create", "defaults": { "request-date": "$now", "requester": "$user" } }]
         },
         "fields": ["vehicle-type", "unit", "use-from", "return-by", "origin", "destination", "notes"]
       }

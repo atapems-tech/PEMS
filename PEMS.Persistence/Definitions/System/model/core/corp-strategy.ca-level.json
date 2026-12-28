@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "سطح اقدام اصلاحی", "en": "Corrective action level" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "ca-level", "titleField": "title", "legacy": { "recordType": "corp-strategy-ca-level" } },
+    "model": { "module": "corp-strategy", "slug": "ca-level", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" }, "legacy": true },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
@@ -19,9 +19,6 @@
         "buttons": ["new", "edit", "toggle"],
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
       }
-    },
-    "sources": {
-      "corp-strategy-ca-level-options": { "title": { "fa": "گزینه‌های سطح اقدام اصلاحی", "en": "Corrective action level options" }, "use": "corp-strategy.choices-in-their-order" }
     }
   }
 }

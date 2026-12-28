@@ -113,10 +113,7 @@
           { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
           { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
           { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
-          {
-            "name": "overdue",
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
-          },
+          { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
           { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
           { "name": "relatedText", "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))" },
           { "name": "canTransition", "gate": "transition" },
@@ -143,10 +140,7 @@
         { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
         { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
         { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-        {
-          "name": "overdue",
-          "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
-        },
+        { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
         { "name": "archived", "expression": "row['is-active'] != true" }
       ],
       "space-tasks-keys": {
@@ -161,8 +155,25 @@
       },
       "row-version": { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
       "task-ids": { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-      "task-id": { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-      "changed-by-someone-else": { "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.", "en": "Someone else changed this task. Reload and try again." }
+      "changed-by-someone-else": { "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.", "en": "Someone else changed this task. Reload and try again." },
+      "change-of-status": {
+        "title": { "en": "Change the status", "fa": "تغییر وضعیت" },
+        "submitLabel": { "en": "Change the status", "fa": "تغییر وضعیت" },
+        "actionKey": "tm-transition",
+        "fields": [
+          { "use": "tasks.task-id" },
+          { "use": "row-version" },
+          {
+            "name": "{chosen}",
+            "label": { "en": "Move to", "fa": "انتقال به" },
+            "kind": "select",
+            "required": true,
+            "optionsSource": { "kind": "provider", "provider": "transition-options", "permission": "Task.View", "parameters": { "recordType": "tasks.item" } },
+            "optionsArgs": { "id": "id" }
+          },
+          { "name": "note", "label": { "en": "Completion note (optional)", "fa": "یادداشت پایان (اختیاری)" }, "maxLength": 2000, "span": 2 }
+        ]
+      }
     },
     "menu": {
       "in": "sec.projctrl",
@@ -286,7 +297,7 @@
         },
         { "when": "true", "missing": true, "lookups": { "spaceGone": "work-space" }, "field": "work-space", "message": { "fa": "یافت نشد.", "en": "Not found." } },
         {
-          "when": "values.type != null and (row.type == null or values.type != row.type) and (lookups.typeRow['work-space'] != values['work-space'] or not lookups.typeRow['is-active'])",
+          "when": "values.type != null and values.type != row.type and (lookups.typeRow['work-space'] != values['work-space'] or not lookups.typeRow['is-active'])",
           "field": "type",
           "lookups": { "typeRow": "type" },
           "message": { "fa": "نوع وظیفه نامعتبر است.", "en": "Invalid work item type." }
@@ -298,13 +309,13 @@
           "message": { "fa": "زیروظیفه به وظیفه‌ی والد نیاز دارد.", "en": "A subtask needs a parent task." }
         },
         {
-          "when": "values.parent != null and (row.parent == null or values.parent != row.parent) and (lookups.parentRow['work-space'] != values['work-space'] or not lookups.parentRow['is-active'])",
+          "when": "values.parent != null and values.parent != row.parent and (lookups.parentRow['work-space'] != values['work-space'] or not lookups.parentRow['is-active'])",
           "field": "parent",
           "lookups": { "parentRow": "parent" },
           "message": { "fa": "وظیفه‌ی والد نامعتبر است.", "en": "Invalid parent task." }
         },
         {
-          "when": "values['start-date'] != null and values['due-date'] != null and values['start-date'] > values['due-date']",
+          "when": "values['start-date'] > values['due-date']",
           "field": "start-date",
           "message": { "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد.", "en": "Start date must not be after the end/due date." }
         },
@@ -314,7 +325,7 @@
           "message": { "fa": "اولویت نامعتبر است.", "en": "Invalid priority." }
         },
         {
-          "when": "values.sprint != null and (row.sprint == null or values.sprint != row.sprint) and (lookups.sprintRow['work-space'] != values['work-space'] or lookups.sprintRow.status == 'closed')",
+          "when": "values.sprint != null and values.sprint != row.sprint and (lookups.sprintRow['work-space'] != values['work-space'] or lookups.sprintRow.status == 'closed')",
           "field": "sprint",
           "lookups": { "sprintRow": "sprint" },
           "message": { "fa": "اسپرینت نامعتبر است.", "en": "Invalid sprint." }
@@ -482,7 +493,7 @@
           "key",
           { "key": "space", "width": 100, "header": { "en": "Space", "fa": "فضا" } },
           { "key": "title", "width": 320 },
-          { "key": "type" },
+          "type",
           { "key": "status", "width": 120 },
           { "key": "priority", "width": 100 },
           { "key": "assignee", "width": 160 },
@@ -735,12 +746,9 @@
             { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
             {
               "name": "statusCategory",
-              "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', if(row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo')))"
+              "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo'))"
             },
-            {
-              "name": "overdue",
-              "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
-            },
+            { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
             { "name": "archived", "expression": "row['is-active'] != true" },
             { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
             { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },
@@ -749,7 +757,7 @@
             { "name": "relatedText", "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))" },
             {
               "name": "relatedLink",
-              "expression": "if(row['related-type'] == 'Letter', '/p/letter-details?id=' + text(row['related-id']), if(row['related-type'] == 'Meeting', '/p/meeting-details?id=' + text(row['related-id']), null))"
+              "expression": "if(row['related-type'] == 'Letter', '/p/letter-details?id=' + text(row['related-id']), row['related-type'] == 'Meeting', '/p/meeting-details?id=' + text(row['related-id']))"
             },
             { "name": "isLegacy", "expression": "row['work-space'] == null" },
             { "name": "watchNext", "expression": "if(row.watching > 0, 'false', 'true')" },
@@ -791,7 +799,7 @@
         "columns": [
           "key",
           { "key": "title", "width": 320 },
-          { "key": "type" },
+          "type",
           { "key": "status", "width": 120 },
           { "key": "priority", "width": 100 },
           { "key": "assignee", "width": 160 },
@@ -846,8 +854,8 @@
           { "key": "title", "width": 300 },
           { "key": "assignedTo", "header": { "en": "Assigned to", "fa": "مسئول" }, "width": 180 },
           { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-          { "key": "priority" },
-          { "key": "status" },
+          "priority",
+          "status",
           { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" }
         ],
         "width": 100,
@@ -860,7 +868,7 @@
         "columns": [
           "key",
           { "key": "title", "width": 320 },
-          { "key": "type" },
+          "type",
           { "key": "status", "width": 120 },
           { "key": "priority", "width": 100 },
           { "key": "assignee", "width": 160 },
@@ -893,21 +901,11 @@
     "form": {
       "task-update-status": {
         "title": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "submitLabel": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "save": {
-          "title": { "en": "Change the status of a task", "fa": "تغییر وضعیت وظیفه" },
-          "success": { "en": "The status was changed.", "fa": "وضعیت تغییر کرد." },
-          "redirect": "/p/task-actions",
-          "steps": [
-            {
-              "handler": "workflow.transition",
-              "id": "field:taskItemId",
-              "version": "rowVersion",
-              "stale": { "use": "changed-by-someone-else" },
-              "values": { "transition": "field:status", "comment": "field:completionNote" }
-            }
-          ]
-        },
+        "step": { "take": "field:status", "id": "taskItemId", "comment": "completionNote", "version": "rowVersion", "stale": { "use": "changed-by-someone-else" } },
+        "success": { "en": "The status was changed.", "fa": "وضعیت تغییر کرد." },
+        "redirect": "/p/task-actions",
+        "save": { "title": { "en": "Change the status of a task", "fa": "تغییر وضعیت وظیفه" } },
+        "columns": 2,
         "fields": [
           { "name": "taskItemId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
           {
@@ -972,55 +970,15 @@
         ]
       },
       "tm-transition-item": {
-        "title": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "submitLabel": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "actionKey": "tm-transition",
-        "save": {
-          "title": { "en": "Change the status of a task", "fa": "تغییر وضعیت وظیفه" },
-          "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
-          "redirect": "/p/task-details?id={id}",
-          "redirectBack": true,
-          "steps": [
-            {
-              "handler": "workflow.transition",
-              "version": "rowVersion",
-              "stale": { "use": "changed-by-someone-else" },
-              "values": { "to": "field:statusId", "transition": "field:legacyStatus", "comment": "field:note" }
-            }
-          ]
-        },
-        "fields": [
-          { "use": "task-id" },
-          { "use": "row-version" },
-          {
-            "name": "statusId",
-            "label": { "en": "Move to", "fa": "انتقال به" },
-            "kind": "select",
-            "required": true,
-            "optionsSource": { "kind": "provider", "provider": "transition-options", "permission": "Task.View", "parameters": { "recordType": "tasks.item" } },
-            "optionsArgs": { "id": "id" }
-          },
-          { "name": "note", "label": { "en": "Completion note (optional)", "fa": "یادداشت پایان (اختیاری)" }, "maxLength": 2000, "span": 2 }
-        ]
+        "use": "change-of-status",
+        "with": { "chosen": "statusId" },
+        "step": { "take": "field:legacyStatus", "values": { "to": "field:statusId" }, "comment": "note", "version": "rowVersion", "stale": { "use": "changed-by-someone-else" } },
+        "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
+        "redirect": "/p/task-details?id={id}",
+        "save": { "title": { "en": "Change the status of a task", "fa": "تغییر وضعیت وظیفه" }, "redirectBack": true },
+        "columns": 2
       },
-      "tm-transition-legacy": {
-        "title": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "submitLabel": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "actionKey": "tm-transition",
-        "fields": [
-          { "use": "task-id" },
-          { "use": "row-version" },
-          {
-            "name": "legacyStatus",
-            "label": { "en": "Move to", "fa": "انتقال به" },
-            "kind": "select",
-            "required": true,
-            "optionsSource": { "kind": "provider", "provider": "transition-options", "permission": "Task.View", "parameters": { "recordType": "tasks.item" } },
-            "optionsArgs": { "id": "id" }
-          },
-          { "name": "note", "label": { "en": "Completion note (optional)", "fa": "یادداشت پایان (اختیاری)" }, "maxLength": 2000, "span": 2 }
-        ]
-      },
+      "tm-transition-legacy": { "use": "change-of-status", "with": { "chosen": "legacyStatus" } },
       "tm-all-bulk-archive": {
         "title": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
@@ -1088,12 +1046,10 @@
               "as": "item",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": {
-                "gate": "create-personal",
-                "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
-                "after": [{ "use": "assignee-told" }],
-                "map": ["title", "description", "dueDate", "priority", "relatedType", "relatedId", { "assignedToEmployeeId": "assigned-to" }]
-              }
+              "gate": "create-personal",
+              "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
+              "after": [{ "use": "assignee-told" }],
+              "map": ["title", "description", "dueDate", "priority", "relatedType", "relatedId", { "assignedToEmployeeId": "assigned-to" }]
             },
             { "use": "watcher-added" },
             { "use": "watcher-added", "values": { "employeeId": "field:assignedToEmployeeId" }, "when": "not isEmpty(values.assignedToEmployeeId)" }
@@ -1140,7 +1096,7 @@
           ]
         },
         "fields": [
-          { "use": "task-id" },
+          { "use": "tasks.task-id" },
           { "name": "archived", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "required": true }
         ]
       },
@@ -1156,23 +1112,21 @@
             {
               "as": "item",
               "handler": "record.update",
-              "writes": ["assigned-to"],
-              "parameters": {
-                "gate": "assign",
-                "version": "rowVersion",
-                "stale": { "use": "changed-by-someone-else" },
-                "after": [
-                  {
-                    "kind": "notify",
-                    "to": [{ "employee": "assigned-to" }],
-                    "exceptActor": true,
-                    "when": "values['assigned-to'] != null and values['assigned-to'] != row['assigned-to']",
-                    "title": { "fa": "وظیفه‌ای به شما محول شد", "en": "A task was assigned to you" },
-                    "text": { "fa": "{title}", "en": "{title}" },
-                    "link": "/p/task-details?id={id}"
-                  }
-                ]
-              }
+              "gate": "assign",
+              "version": "rowVersion",
+              "stale": { "use": "changed-by-someone-else" },
+              "after": [
+                {
+                  "kind": "notify",
+                  "to": [{ "employee": "assigned-to" }],
+                  "exceptActor": true,
+                  "when": "values['assigned-to'] != null and values['assigned-to'] != row['assigned-to']",
+                  "title": { "fa": "وظیفه‌ای به شما محول شد", "en": "A task was assigned to you" },
+                  "text": { "fa": "{title}", "en": "{title}" },
+                  "link": "/p/task-details?id={id}"
+                }
+              ],
+              "writes": ["assigned-to"]
             },
             { "use": "watcher-added", "values": { "itemId": "field:id", "employeeId": "field:assigneeEmployeeId" }, "when": "not isEmpty(values.assigneeEmployeeId)" }
           ]
@@ -1194,9 +1148,9 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
+          { "use": "tasks.task-id" },
           { "use": "row-version" },
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "use": "tasks.space-id" },
           { "field": "assigned-to", "name": "assigneeEmployeeId", "optionsFrom": "tm-item-assignee-options-opts", "optionsArgs": { "id": "workSpaceId", "taskId": "id" } }
         ]
       },
@@ -1224,17 +1178,7 @@
           "title": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-details?id={id}",
-          "steps": [
-            {
-              "handler": "record.update",
-              "parameters": {
-                "gate": "edit",
-                "version": "rowVersion",
-                "stale": { "use": "changed-by-someone-else" },
-                "map": ["title", "description", "typeId", "priority", "dueDate", "startDate", "parentId", "storyPoints"]
-              }
-            }
-          ]
+          "steps": [{ "handler": "record.update", "gate": "edit", "version": "rowVersion", "stale": { "use": "changed-by-someone-else" } }]
         },
         "reads": {
           "tm-item-type-options-opts": {
@@ -1250,7 +1194,7 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
+          { "use": "tasks.task-id" },
           { "use": "row-version" },
           { "field": "parent", "label": { "en": "Parent id", "fa": "شناسه والد" }, "kind": "number", "optionsFrom": null },
           { "field": "title", "span": 2 },
@@ -1290,7 +1234,7 @@
                 { "key": "dueDate", "type": "date" },
                 { "key": "overdue", "type": "bool" },
                 { "key": "archived", "label": { "en": "Archived", "fa": "بایگانی‌شده" }, "type": "bool" },
-                { "key": "created", "type": "date" },
+                { "key": "created", "type": "date", "label": { "fa": "ایجاد", "en": "Created" } },
                 { "key": "completed", "label": { "en": "Completed", "fa": "تکمیل" }, "type": "date" },
                 { "key": "related", "label": { "en": "Related", "fa": "مرتبط" } },
                 { "key": "watchers", "label": { "en": "Watchers", "fa": "ناظران" }, "wide": true },
@@ -1437,7 +1381,7 @@
           },
           {
             "name": "statusShown",
-            "expression": "if(row.visible, if(row.otherStatus0 == 'in-progress', 'InProgress', if(row.otherStatus0 == 'completed' or row.otherStatus0 == 'cancelled', 'Done', 'ToDo')), null)",
+            "expression": "if(row.visible, pick(row.otherStatus0, 'in-progress', 'InProgress', 'completed', 'Done', 'cancelled', 'Done', 'ToDo'), null)",
             "texts": "tasks.status.category"
           },
           { "name": "otherIdShown", "expression": "if(row.visible, row.other, 0)" },

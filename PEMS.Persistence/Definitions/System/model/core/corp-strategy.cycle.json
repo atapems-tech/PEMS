@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "cycle", "titleField": "title", "legacy": { "recordType": "corp-strategy-cycle" } },
+    "model": { "module": "corp-strategy", "slug": "cycle", "titleField": "title", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 24, "key": "corp-strategy-cycle-link" },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
@@ -57,14 +57,14 @@
         "slug": "ie-column",
         "type": "number",
         "title": { "fa": "ستون IE (۱ قوی تا ۳ ضعیف)", "en": "IE column (1 strong to 3 weak)" },
-        "formula": "if(values.ife == null, null, if(values.ife >= settings['matrix-strong-from'], 1, if(values.ife >= settings['matrix-average-from'], 2, 3)))",
+        "formula": "if(values.ife == null, null, values.ife >= settings['matrix-strong-from'], 1, values.ife >= settings['matrix-average-from'], 2, 3)",
         "settings": "corp-strategy.limits"
       },
       {
         "slug": "ie-row",
         "type": "number",
         "title": { "fa": "سطر IE (۱ زیاد تا ۳ کم)", "en": "IE row (1 high to 3 low)" },
-        "formula": "if(values.efe == null, null, if(values.efe >= settings['matrix-strong-from'], 1, if(values.efe >= settings['matrix-average-from'], 2, 3)))",
+        "formula": "if(values.efe == null, null, values.efe >= settings['matrix-strong-from'], 1, values.efe >= settings['matrix-average-from'], 2, 3)",
         "settings": "corp-strategy.limits"
       },
       {
@@ -77,7 +77,7 @@
         "slug": "zone",
         "title": { "fa": "راهبرد خانه (انگلیسی)", "en": "Cell strategy (English)" },
         "maxLength": 60,
-        "formula": "if(isEmpty(values['ie-cell']), null, if(values['ie-cell'] in [1, 2, 4], 'Grow and build', if(values['ie-cell'] in [3, 5, 7], 'Hold and maintain', 'Harvest or divest')))",
+        "formula": "if(isEmpty(values['ie-cell']), null, values['ie-cell'] in [1, 2, 4], 'Grow and build', values['ie-cell'] in [3, 5, 7], 'Hold and maintain', 'Harvest or divest')",
         "twin": "zone-fa",
         "choices": [
           { "slug": "grow-and-build", "value": "Grow and build", "title": { "fa": "رشد و توسعه", "en": "Grow and build" } },
@@ -90,7 +90,7 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-cycle": {
-        "columns": [{ "key": "code" }, "title", { "key": "titleFa" }, "startYear", "endYear", "ife", "efe", "ieCell", { "key": "isActive", "width": 90 }],
+        "columns": ["code", "title", "titleFa", "startYear", "endYear", "ife", "efe", "ieCell", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "دوره‌ی برنامه‌ریزی جدید", "en": "New planning cycle" },

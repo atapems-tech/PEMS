@@ -31,7 +31,7 @@ public sealed class RelationshipShippedTests
 
         Assert.Equal([("P-1", "MR", "70"), ("P-10", "MR", "70"), ("P-10", "VDR", "500")], rows.Select(r => ((string)r["equipmentTag"]!, (string)r["nodeType"]!, Convert.ToString(r["targetId"])!)));
         Assert.Equal(rows.Count, rows.Select(r => Convert.ToString(r["id"])).Distinct().Count());
-        Assert.Equal("VDR", Assert.Single(Links().Read("relationship-suggestions", ("id", "5")))["nodeType"]);   // the id a confirmation posts
+        Assert.Equal("VDR", Assert.Single(Links().Read("relationship-suggestions", ("id", "2-vdr")))["nodeType"]);   // the id a confirmation posts
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class RelationshipShippedTests
         var parameters = (JsonObject)Source("relationship-suggestion-choices")["parameters"]!;
         var options = RowsOptionsProvider.Options(Links().Read("relationship-suggestions"), (string)parameters["value"]!, (string)parameters["label"]!);
 
-        Assert.Equal(["2", "4", "5"], options.Select(o => o.Value));
+        Assert.Equal(["1-mr", "2-mr", "2-vdr"], options.Select(o => o.Value));
         Assert.Equal("P-10 → VDR: VD-1 (PO-3)", options[2].Label.Texts.Values.Single());
         Assert.Empty(RowsOptionsProvider.Options([Row(("name", "x"))], "id", "{name}"));   // a row without a value is no choice
     }

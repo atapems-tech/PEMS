@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دسته‌های دانش", "en": "Knowledge categories" },
   "payload": {
-    "model": { "module": "km", "slug": "category", "titleField": "title", "legacy": { "recordType": "km-category" } },
+    "model": { "module": "km", "slug": "category", "titleField": "title", "legacy": true },
     "menu": { "in": "km", "order": 130, "icon": "bi-tags" },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

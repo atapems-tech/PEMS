@@ -85,10 +85,7 @@
           "sort": ["id"],
           "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.name" },
           "computed": [
-            {
-              "name": "name",
-              "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, coalesce(row['external-name'], '-')))"
-            },
+            { "name": "name", "expression": "given(row.employeeName, row.departmentName, coalesce(row['external-name'], '-'))" },
             { "name": "readWord", "expression": "'read'", "texts": { "read": { "fa": "خوانده‌شده", "en": "Read" } } },
             { "name": "read", "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), row.readWord, left(row['read-date'], 10)), '')" },
             { "name": "typeText", "expression": "row.type", "texts": "correspondence.letter-recipient.type" }
@@ -105,13 +102,7 @@
         "where": { "letter": "param:id" },
         "sort": ["id"],
         "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.{name}" },
-        "computed": [
-          {
-            "name": "person",
-            "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, if(not isEmpty(row['external-name']), row['external-name'], '-')))"
-          },
-          { "name": "readerIs", "relation": "employee" }
-        ],
+        "computed": [{ "name": "person", "expression": "given(row.employeeName, row.departmentName, row['external-name'], '-')" }, { "name": "readerIs", "relation": "employee" }],
         "rowsFrom": { "columns": ["created-at", "read-date"], "name": "event", "value": "when", "skipEmpty": true, "with": { "who": ["nobody", "readerIs"] } }
       },
       "letter-report-people-letters": {
@@ -122,7 +113,7 @@
           "employee": { "null": false },
           "letter.is-active": true,
           "letter.letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } },
-          "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
+          "letter.status": { "use": "correspondence.already-sent" }
         },
         "groupBy": "employee",
         "measures": [

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "stakeholder-review", "titleField": "stakeholder", "legacy": { "recordType": "corp-strategy-stakeholder-review" } },
+    "model": { "module": "corp-strategy", "slug": "stakeholder-review", "titleField": "stakeholder", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 23, "key": "corp-strategy-stakeholder-review-link" },
     "fields": [
       { "slug": "stakeholder", "type": "lookup", "title": { "fa": "ذی‌نفع", "en": "Stakeholder" }, "target": "corp-strategy.stakeholder", "required": true },
@@ -55,12 +55,7 @@
       "corp-strategy-stakeholder-review-grid": {
         "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "reviewYear", "header": { "fa": "سال", "en": "Year" }, "type": "number" },
-          "half",
-          "satisfaction",
-          { "key": "trendName", "header": { "fa": "روند", "en": "Trend" } }
-        ],
+        "columns": [{ "key": "reviewYear", "type": "number" }, "half", "satisfaction", { "key": "trendName", "header": { "fa": "روند", "en": "Trend" } }],
         "width": 160,
         "args": { "id": "corp-strategy-stakeholder-stakeholder-review" }
       }
@@ -70,17 +65,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "پایش ذی‌نفع جدید", "en": "New stakeholder review" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: پایش ذی‌نفع", "en": "Edit: Stakeholder review" }, "actionKey": "corp-strategy-stakeholder-review-update", "warnOnLeave": true },
-        "fields": [
-          "stakeholder",
-          "review-year",
-          "half",
-          "satisfaction",
-          { "name": "trend", "optionsFrom": "corp-strategy-trend-options" },
-          "finding",
-          "finding-fa",
-          "follow-up",
-          "follow-up-fa"
-        ]
+        "fields": ["stakeholder", "review-year", "half", "satisfaction", "trend", "finding", "finding-fa", "follow-up", "follow-up-fa"]
       }
     },
     "detail": {
