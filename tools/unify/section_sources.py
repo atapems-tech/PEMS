@@ -142,11 +142,12 @@ class Model:
         if f is None:
             return over({"name": name, "label": standard(name), "kind": "text"}, {})
         listed = bool(f.get("choices"))   # a field with its own choices offers them (m.x.f.options)
+        typed = f.get("newValues") or f.get("choices") == "used"   # a new word may be typed: a text box that offers them
         long = f["type"] == "text" and f.get("multiline") and not listed
         source = f"{self.record}.{name}" if listed else f.get("target") if f["type"] == "lookup" else f.get("list") if f["type"] == "choice" else None
         if source and source.startswith("entity:"):
             source = None
-        return over({"name": name, "label": f.get("title"), "kind": "select" if listed else "textarea" if long else INPUT.get(f["type"], "text"),
+        return over({"name": name, "label": f.get("title"), "kind": "select" if listed and not typed else "textarea" if long else INPUT.get(f["type"], "text"),
             "span": 2 if long else None,
                      "optionsFrom": source + (".options" if "." in source else "-options") if source else None, "required": True if f.get("required") else None,
                      "maxLength": f.get("maxLength"), "min": f.get("min"), "max": f.get("max")}, {})
