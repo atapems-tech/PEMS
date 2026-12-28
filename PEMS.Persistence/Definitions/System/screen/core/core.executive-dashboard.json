@@ -179,24 +179,24 @@
       },
       "executive-packages": {
         "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" },
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "where": { "is-active": true, "project": "param:projectId?" },
         "measures": [{ "name": "packages", "fn": "count" }]
       },
       "executive-tenders": {
         "title": { "en": "Tenders of the packages", "fa": "مناقصه‌های بسته‌ها" },
-        "recordType": "core.tender",
-        "where": { "package": { "inRows": { "model": "core.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } },
+        "recordType": "supply.tender",
+        "where": { "package": { "inRows": { "model": "supply.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } },
         "measures": [{ "name": "tenders", "fn": "count" }]
       },
       "executive-bids": {
         "title": { "en": "Bids of the packages", "fa": "پیشنهادهای بسته‌ها" },
-        "recordType": "core.bid",
+        "recordType": "supply.bid",
         "where": {
           "tender": {
             "inRows": {
-              "model": "core.tender",
-              "where": { "package": { "inRows": { "model": "core.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } }
+              "model": "supply.tender",
+              "where": { "package": { "inRows": { "model": "supply.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } }
             }
           }
         },
@@ -208,9 +208,9 @@
         "where": {
           "id": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
-              "where": { "package": { "inRows": { "model": "core.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } }
+              "where": { "package": { "inRows": { "model": "supply.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } }
             }
           }
         },
@@ -222,9 +222,9 @@
         "where": {
           "contract": {
             "inRows": {
-              "model": "core.tender",
+              "model": "supply.tender",
               "take": "contract",
-              "where": { "package": { "inRows": { "model": "core.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } }
+              "where": { "package": { "inRows": { "model": "supply.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } }
             }
           }
         },
@@ -250,13 +250,13 @@
       },
       "executive-orders": {
         "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" },
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "where": { "is-active": true, "project-id": "param:projectId?", "state": { "notIn": ["draft", "cancelled"] } },
         "measures": [{ "name": "purchaseOrders", "fn": "count" }]
       },
       "executive-order-value": {
         "title": { "en": "Value of the purchase orders by currency", "fa": "ارزش سفارش‌های خرید به تفکیک ارز" },
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "where": { "is-active": true, "project-id": "param:projectId?", "state": { "notIn": ["draft", "cancelled"] } },
         "groupBy": "currency",
         "sort": ["-amount"],
