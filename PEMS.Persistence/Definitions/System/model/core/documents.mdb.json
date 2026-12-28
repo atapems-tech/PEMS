@@ -81,7 +81,6 @@
                 { "name": "projectId", "kind": "select", "valueField": "projectId", "source": "/d/mdb-projects", "labelField": "projectName" },
                 { "name": "vendorId", "kind": "select", "valueField": "vendorId", "source": "/d/mdb-vendors", "labelField": "name" }
               ],
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/mdb"
             },
             { "id": "list", "list": "def:entity-list" }

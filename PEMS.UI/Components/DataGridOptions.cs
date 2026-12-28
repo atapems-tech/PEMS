@@ -88,8 +88,8 @@ public sealed record GridRowAction
     /// <summary>A Bootstrap icon class (<c>bi-pencil</c>): the action is drawn as a compact icon button with the label as its tooltip. Empty: the
     /// standard icon of the action key (<see cref="DefaultTexts.RowActionIcon"/>), or the text.</summary>
     public string? Icon { get; init; }
-    /// <summary>The heading over the action in the menu of a one-row strip; actions of one group stand together. Empty: a heading by the words of the
-    /// action key, or none.</summary>
+    /// <summary>The heading over the action in the menu of a one-row strip; actions of one group stand together. Empty: no
+    /// heading.</summary>
     public TranslatableText? Group { get; init; }
     /// <summary>Whether opening a row (a click, Enter) follows this link; the first shown one is followed. Empty: true for the keys view, details,
     /// open and show.</summary>

@@ -208,7 +208,6 @@
                 { "name": "source", "kind": "select", "source": "/d/supply.demand.source-type.options", "allText": { "en": "All sources", "fa": "همه‌ی منابع" } }
               ],
               "inputId": "ppr-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/pre-procurement"
             },
             { "id": "queue", "list": "def:entity-list" }

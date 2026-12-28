@@ -92,7 +92,6 @@
               "id": "filters",
               "filters": [{ "name": "userId", "kind": "select", "valueField": "id", "source": "/d/users-grid", "labelField": "userName" }],
               "inputId": "effective-user-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/authorization-effective-user"
             },
             {
@@ -188,7 +187,6 @@
               "id": "filters",
               "filters": [{ "name": "userId", "kind": "select", "valueField": "id", "source": "/d/users-grid", "labelField": "userName" }],
               "inputId": "navvis-user-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/navigation-visibility-user"
             },
             { "id": "list", "list": "def:entity-list" }

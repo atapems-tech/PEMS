@@ -3,7 +3,7 @@
 (function () {
     'use strict';
 
-    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, isFa = Dom.isFa;
+    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot;
     var Grid = window.PemsGridParts = window.PemsGridParts || {};
 
     /** True when a condition over the row holds; one that cannot be read hides nothing. */
@@ -133,23 +133,11 @@
         return el;
     }
 
-    /** The heading of an action in a grouped menu; one that names no group has the heading of the words in its key. */
-    function groupOf(a) {
-        if (a.group) return a.group;
-        var k = String(a.key || '').toLowerCase();
-        if (k === 'edit') return isFa() ? 'ویرایش' : 'Edit';
-        if (/revision|freeze|hold|delete/.test(k)) return isFa() ? 'کنترل سند' : 'Document control';
-        if (/analyz|ai/.test(k)) return isFa() ? 'هوش مصنوعی' : 'AI';
-        if (/upload|comment|file/.test(k)) return isFa() ? 'فایل‌ها و نظرات' : 'Files & comments';
-        if (/contract|link/.test(k)) return isFa() ? 'پیوندها' : 'Links';
-        return null;
-    }
-
     /** The menu with the actions that have no place of their own; grouped: under the headings of their groups. */
     function moreMenu(g, actions, item, grouped) {
         var more = tpl('dg-row-more', { toggle: { attrs: { title: g.T.more, 'aria-label': g.T.more } } }), menu = slot(more, 'menu'), last = null;
         actions.forEach(function (a) {
-            var group = grouped ? groupOf(a) : null;
+            var group = grouped ? a.group : null;
             if (group && group !== last) { menu.appendChild(tpl('dg-menu-group', { text: group })); last = group; }
             append(g, menu, a, item, 'menu');
         });

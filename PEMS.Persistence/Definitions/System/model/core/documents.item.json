@@ -479,7 +479,6 @@
                 { "name": "discipline", "kind": "select", "source": "/d/document-register-disciplines", "labelField": "label" },
                 { "name": "status", "kind": "select", "source": "/d/document-register-statuses", "labelField": "label" }
               ],
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/document-register"
             },
             { "id": "list", "list": "def:entity-list" }
@@ -678,7 +677,6 @@
                 },
                 { "name": "area", "kind": "text" }
               ],
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/eng-docs"
             },
             { "id": "eng-docs-counts", "component": "def:eng-docs-counts" },

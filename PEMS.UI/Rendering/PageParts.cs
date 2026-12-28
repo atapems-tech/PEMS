@@ -59,7 +59,7 @@ public sealed class PageParts(IPemsComponentRenderer renderer, CultureInfo cultu
     private async Task<GridPlaces?> PlacesAsync(Part list, DataGridOptions options)
     {
         var before = _taken.Count;
-        var places = options.TakesPageParts ? await PagePlacesAsync(list) : new GridPlaces();
+        var places = options.TakesPageParts ? await PagePlacesAsync(list, options) : new GridPlaces();
         if (options.DockLinks is { } dock) places = places with { Links = LinksOf(dock) };
         if (options.IconTools && Take(list, p => p.Options is SidePanelNavOptions { Variant: "segmented" }) is { } views)
             places = places with { Switch = await DrawAsync(views, views.Options, "pems-grid__view-switch") };
@@ -72,13 +72,14 @@ public sealed class PageParts(IPemsComponentRenderer renderer, CultureInfo cultu
     private const string Strip = "toolbar-strip";
 
     /// <summary>The filter bar and the counts of the list's own part of the page, and the create button of the page.</summary>
-    private async Task<GridPlaces> PagePlacesAsync(Part list)
+    private async Task<GridPlaces> PagePlacesAsync(Part list, DataGridOptions options)
     {
         var places = new GridPlaces();
         if (Take(list, p => p.Options is PageFiltersOptions && Within(p, list)) is { } filters)
         {
             var bar = (PageFiltersOptions)filters.Options;
-            places = places with { Filters = await DrawAsync(filters, bar with { Attributes = Hidden(bar) }, "pems-grid__pf-pop"),
+            var look = filters.Look with { Variant = filters.Look.Variant ?? options.Variant };   // the bar looks like its list
+            places = places with { Filters = await DrawAsync(filters with { Look = look }, bar with { Attributes = Hidden(bar) }, "pems-grid__pf-pop"),
                 UsedFilters = bar.Fields.Count(f => f.InUse) };
         }
         if (Take(list, p => p.Options is DataGridOptions { OneRow: true, IsActionBar: false } && Within(p, list)) is { } counts)

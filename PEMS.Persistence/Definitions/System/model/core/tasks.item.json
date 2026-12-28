@@ -530,7 +530,6 @@
                 { "name": "includeArchived", "label": { "en": "Include archived", "fa": "شامل بایگانی‌شده" }, "kind": "select" }
               ],
               "inputId": "task-all-work-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/task-all-work"
             },
             { "id": "items", "list": "data-grid", "settings": { "variant": "minimal", "selectable": true } }

@@ -123,7 +123,6 @@
                 }
               ],
               "inputId": "failure-mode-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/failure-mode-catalog"
             },
             { "id": "catalog", "list": "def:entity-list" }
