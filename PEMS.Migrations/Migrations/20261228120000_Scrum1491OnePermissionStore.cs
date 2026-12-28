@@ -22,7 +22,7 @@ namespace PEMS.Persistence.Migrations
 DECLARE @first bit = CASE WHEN EXISTS (SELECT 1 FROM [dbo].[RolePermissionGrants]) THEN 0 ELSE 1 END;
 DECLARE @old TABLE ([Role] nvarchar(256), [Resource] nvarchar(100), [Action] nvarchar(100), [Held] int);
 INSERT INTO @old SELECT m.[RoleName], m.[ModuleName], f.[Action], f.[Held] FROM [dbo].[RolePermissions] m
-    CROSS APPLY (VALUES (N'View', m.[CanView]), (N'Create', m.[CanCreate]), (N'Edit', m.[CanEdit]), (N'Delete', m.[CanDelete]), (N'Approve', m.[CanApprove]), (N'ManualNumber', m.[CanManualNumber]), 
+    CROSS APPLY (VALUES (N'View', m.[CanView]), (N'Create', m.[CanCreate]), (N'Edit', m.[CanEdit]), (N'Delete', m.[CanDelete]), (N'Approve', m.[CanApprove]), (N'ManualNumber', m.[CanManualNumber]),
         (N'Freeze', m.[CanFreeze]), (N'Unfreeze', m.[CanUnfreeze]), (N'Hold', m.[CanHold]), (N'ReleaseHold', m.[CanReleaseHold])) f([Action], [Held]);
 INSERT INTO @old SELECT a.[RoleName], a.[Module], a.[Action], 1 FROM [dbo].[RoleModuleActions] a;
 
