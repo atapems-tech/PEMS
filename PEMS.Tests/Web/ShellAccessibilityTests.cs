@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Tests.TestSupport;
@@ -168,16 +167,13 @@ public class ShellAccessibilityTests
         // ------------------------------------------------------------------ localization
 
     [Theory]
-    [InlineData("PEMS.Web/Resources/SharedResource.resx")]
-    [InlineData("PEMS.Web/Resources/SharedResource.fa.resx")]
-    public void ShellStrings_ExistInBothLanguages(string resx)
+    [InlineData("shell.skipToContent")]
+    [InlineData("shell.sidebarSearch")]
+    [InlineData("shell.sidebarSearchResults")]
+    [InlineData("shell.sidebarSearchEmpty")]
+    public void The_words_of_the_frame_are_engine_texts(string key)
     {
-        var keys = XDocument.Load(RepoFile(resx)).Descendants("data").Select(d => (string?)d.Attribute("name")).ToHashSet();
-
-        foreach (var key in new[]
-        {
-            "Shell_SkipToContent", "Shell_SidebarSearch", "Shell_SidebarSearchResults", "Shell_SidebarSearchEmpty"
-        })
-            Assert.Contains(key, keys);
+        Assert.NotNull(PEMS.UI.Abstractions.DefaultTexts.Shipped(key));
+        Assert.Contains($"@T(\"{key}\")", PEMS.Tests.TestSupport.StyleSheets.Layout + File.ReadAllText(RepoFile("PEMS.Web/Views/Shared/_Shell.cshtml")));
     }
 }

@@ -18,13 +18,18 @@ function bufferToBase64url(buffer) {
     return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// the texts of the page (<body data-pems-passkey-texts>); what the browser itself says about a stop is not shown
+function passkeyText(key) {
+    try { return JSON.parse(document.body.getAttribute("data-pems-passkey-texts"))[key] || ""; } catch (e) { return ""; }
+}
+
 async function pemsRegisterPasskey(nickname, antiForgeryToken) {
     if (!window.PublicKeyCredential) {
-        return { success: false, error: "این مرورگر از WebAuthn/Passkey پشتیبانی نمی‌کند." };
+        return { success: false, error: passkeyText("unsupported") };
     }
 
     const optionsResp = await fetch("/WebAuthn/GetRegistrationOptions");
-    if (!optionsResp.ok) return { success: false, error: "دریافت گزینه‌های ثبت ناموفق بود." };
+    if (!optionsResp.ok) return { success: false, error: passkeyText("options") };
     const optionsJson = await optionsResp.text();
     const options = JSON.parse(optionsJson);
 
@@ -39,7 +44,7 @@ async function pemsRegisterPasskey(nickname, antiForgeryToken) {
     try {
         credential = await navigator.credentials.create({ publicKey });
     } catch (e) {
-        return { success: false, error: "ثبت Passkey لغو شد یا ناموفق بود: " + e.message };
+        return { success: false, error: passkeyText("registerStopped") };
     }
 
     const attestationResponseJson = JSON.stringify({
@@ -64,12 +69,12 @@ async function pemsRegisterPasskey(nickname, antiForgeryToken) {
 
 async function pemsPerformStepUp() {
     if (!window.PublicKeyCredential) {
-        return { success: false, error: "این مرورگر از WebAuthn/Passkey پشتیبانی نمی‌کند." };
+        return { success: false, error: passkeyText("unsupported") };
     }
 
     const optionsResp = await fetch("/WebAuthn/GetAssertionOptions");
     if (!optionsResp.ok) {
-        let error = "هیچ Passkey ای برای این حساب ثبت نشده - قبل از این اقدام از بخش Manage Passkeys یک Passkey ثبت کنید.";
+        let error = passkeyText("none");
         try { const body = await optionsResp.json(); if (body.error) error = body.error; } catch { /* ignore */ }
         return { success: false, error };
     }
@@ -86,7 +91,7 @@ async function pemsPerformStepUp() {
     try {
         assertion = await navigator.credentials.get({ publicKey });
     } catch (e) {
-        return { success: false, error: "احراز هویت Passkey لغو شد یا ناموفق بود: " + e.message };
+        return { success: false, error: passkeyText("confirmStopped") };
     }
 
     const assertionResponseJson = JSON.stringify({

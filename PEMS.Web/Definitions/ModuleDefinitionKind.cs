@@ -51,7 +51,8 @@ public sealed class ModuleDefinitionKind : IDefinitionPart
             errors.WrongType("/settings/permissionMatrix", "permissionMatrix is a list of resource names.");
         ModelLinks.ValidatePalette(groups[ModuleSettings.PaletteActions], "/settings/paletteActions", errors);   // the same shape as a model's palette
         if (groups[ModuleSettings.Texts] is { } own) CheckTexts(own, "/settings/texts", errors);
-        if (groups[ModuleSettings.TopbarLinks] is { } links) CheckTopbarLinks(links, "/settings/topbarLinks", errors);
+        if (groups[ModuleSettings.TopbarLinks] is { } links) CheckLinks(links, ModuleSettings.TopbarLinks, "module.topbarLink", errors);
+        if (groups[ModuleSettings.UserMenu] is { } menu) CheckLinks(menu, ModuleSettings.UserMenu, "module.userLink", errors);
     }
 
     private static readonly System.Text.RegularExpressions.Regex Place = new(@"\{[A-Za-z0-9]+(:[^{}]*)?\}");
@@ -135,17 +136,19 @@ public sealed class ModuleDefinitionKind : IDefinitionPart
         else if (steps.Contains("alias") && m["aliases"] is null) errors.Required($"{at}/aliases", "The alias step reads the aliases property.");
     }
 
-    private static void CheckTopbarLinks(JsonNode links, string at, List<DefinitionFieldError> errors)
+    private static void CheckLinks(JsonNode links, string group, string inputs, List<DefinitionFieldError> errors)
     {
+        var at = "/settings/" + group;
         if (links is not JsonArray list || list.Count > 20)
         {
-            errors.WrongType(at, "topbarLinks is a list of at most 20 links: { url, icon, title }.");
+            errors.WrongType(at, $"{group} is a list of at most 20 links: {{ url, icon, title }}.");
             return;
         }
         foreach (var (link, place) in errors.EachObject(list, at, "A link is { url, icon, title }."))
         {
-            errors.ExpectOnly(link, CatalogInputs.Of("module.topbarLink"), place);
+            errors.ExpectOnly(link, CatalogInputs.Of(inputs), place);
             errors.ExpectLink(link, place);
+            if (link["role"] is { } role && Str(role) is not { Length: > 0 }) errors.WrongType($"{place}/role", "role is the name of a role.");
         }
     }
 

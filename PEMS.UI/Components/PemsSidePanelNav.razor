@@ -1,7 +1,8 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("side-panel-nav", Category = "navigation", Icon = "bi-layout-sidebar")]
 @inject IPemsLocale Locale
-<nav class="pems-sidenav" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" aria-label="@Locale.Text(Options.Label)">
+<nav class="pems-sidenav" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" aria-label="@Locale.Text(Options.Label)"
+    data-pems-fold="@Locale.Text(DefaultTexts.Text("ui.sidePanelNav.fold"))">
     @if (Options.ShowHeading)
     {
         <div class="pems-sidenav__head">

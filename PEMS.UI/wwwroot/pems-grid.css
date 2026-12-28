@@ -15,7 +15,7 @@
 .pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell--actions .btn { font-size: 0.8rem;
     font-weight: 500; border-radius: 6px; padding: 0.25rem 0.65rem; }
 .pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell--actions :is(a.btn-primary, a.btn-danger) {
-    color: var(--bs-white) !important; text-decoration: none; }
+    color: var(--bs-white); text-decoration: none; }
 .pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell a { color: var(--bs-emphasis-color);
     text-decoration: none; }
 .pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell a:hover { color: var(--bs-primary); }
@@ -23,10 +23,10 @@
 aside .pems-grid--single-row[data-pems-variant="toolbar"] :is(.pems-grid__head, .pems-grid__row, .pems-grid__spacer, .pems-grid__rows) {
     inline-size: 100% !important; min-inline-size: 0 !important; }
 aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__head { display: none; }
-aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__row { display: flex !important; flex-wrap: wrap; align-items: center;
+aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__row { display: flex; flex-wrap: wrap; align-items: center;
     gap: 0.4rem; padding: 0.5rem 0.65rem; block-size: auto !important; }
 aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell { inline-size: auto !important; min-inline-size: 0 !important;
-    padding: 0 !important; border: 0 !important; }
+    padding: 0; border: 0; }
 aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty { display: none; }
 .pems-content-blocks[data-pems-variant="floating-strip"] ~ .pems-grid[data-pems-variant="minimal"] { margin-block-start: 2.75rem; }
 .pems-grid { --grid-border: var(--pems-surface-border); --grid-border-strong: var(--pems-surface-border); --grid-hover: var(--pems-row-hover,
@@ -158,24 +158,14 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 .vs-page .pems-tabs__panel > .pems-grid:last-child,
 .lp-page > .lp-panel > .pems-grid:last-child { flex: 1 1 auto; min-block-size: 14rem; }
 .vs-page .pems-tabs__panel > .pems-grid:last-child .pems-grid__scroller,
-.lp-page > .lp-panel > .pems-grid:last-child .pems-grid__scroller { flex: 1 1 0; block-size: 0 !important; max-block-size: none !important; min-block-size: 12rem; }
+.lp-page > .lp-panel > .pems-grid:last-child .pems-grid__scroller { flex: 1 1 0; block-size: 0 !important;
+    max-block-size: none !important; min-block-size: 12rem; }
 .pems-grid__pane-title { font-weight: 600; font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     margin-inline-end: auto; }
 @media (max-width: 720px) {
     .pems-grid__cell.is-pinned-start, .pems-grid__hcell.is-pinned-start, .pems-grid__fcell.is-pinned-start, .pems-grid__cell.is-pinned-end,
     .pems-grid__hcell.is-pinned-end, .pems-grid__fcell.is-pinned-end { position: static; }
 }
-.pems-grid__summary-dock .pems-grid__shell { border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
-    background: transparent !important; }
-.pems-grid__summary-dock .pems-grid__head { display: none !important; }
-.pems-grid__summary-dock .pems-grid__spacer, .pems-grid__summary-dock .pems-grid__rows { inline-size: 100% !important; min-inline-size: 0 !important;
-    min-block-size: 0 !important; }
-.pems-grid__summary-dock .pems-grid__row { display: flex !important; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.25rem;
-    padding: 0.45rem 0.85rem; inline-size: 100% !important; block-size: auto !important; border: 0 !important; }
-.pems-grid__summary-dock .pems-grid__cell { display: inline-flex !important; align-items: baseline; gap: 0.3rem; inline-size: auto !important;
-    min-inline-size: 0 !important; padding: 0 !important; border: 0 !important; font-size: 0.88rem !important; font-weight: 700; }
-.pems-grid__summary-dock .pems-grid__cell[data-label]::before { content: attr(data-label) ":"; font-size: 0.78rem; font-weight: 500;
-    color: var(--bs-secondary-color); }
 /* Solid opaque sticky header so scrolling rows never bleed through */
 .pems-grid__head { background: var(--pems-surface); z-index: 6; }
 .pems-grid__hcell { background: var(--pems-surface); }
@@ -212,3 +202,15 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 .pems-grid[data-pems-variant="cards"] .pems-grid__head, .pems-grid[data-pems-variant="cards"] .pems-grid__filters { display: none; }
 .pems-grid[data-pems-variant="cards"] .pems-grid__scroller { block-size: auto !important; max-block-size: none !important; overflow: visible; }
 .pems-grid[data-pems-variant="cards"] .pems-grid__rows { position: static; display: flex; flex-direction: column; gap: 1.25rem; }
+/* a strip of counts in the foot of a list: its values in one line, without the box, head and padding of a list
+   (last, and named with the list around it, so it wins over the look of that list; forced only against the sizes the script writes) */
+.pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__shell { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__head { display: none; }
+.pems-grid .pems-grid.pems-grid__summary-dock :is(.pems-grid__spacer, .pems-grid__rows) { inline-size: 100% !important; min-inline-size: 0 !important;
+    min-block-size: 0 !important; }
+.pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.25rem;
+    padding: 0.45rem 0.85rem; inline-size: 100% !important; block-size: auto !important; border: 0; }
+.pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__cell { display: inline-flex; align-items: baseline; gap: 0.3rem; inline-size: auto !important;
+    min-inline-size: 0 !important; padding: 0; border: 0; font-size: 0.88rem; font-weight: 700; }
+.pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__cell[data-label]::before { content: attr(data-label) ":"; font-size: 0.78rem; font-weight: 500;
+    color: var(--bs-secondary-color); }

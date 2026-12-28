@@ -185,6 +185,13 @@
         "bindings": { "fill": { "source": "/d/designer-{kind}-state?f.ref=eq:core:{kind}:{{params.key|url}}@stored&f.done=eq:{{params.done|url}}" } }
       }
     },
+    "settings": {
+      "userMenu": [
+        { "url": "/p/my-profile", "icon": "bi-person-badge", "title": { "en": "My profile", "fa": "پروفایل من" } },
+        { "url": "/Account/ManagePasskeys", "icon": "bi-key", "title": { "en": "Manage passkeys", "fa": "مدیریت پس‌کی‌ها" } },
+        { "url": "/RecoveryCodes", "icon": "bi-shield-lock", "title": { "en": "Recovery codes", "fa": "کدهای بازیابی" }, "role": "SystemAdmin" }
+      ]
+    },
     "menu": {
       "servedAs": "sidebar-menu",
       "menuTitle": { "en": "Sidebar menu", "fa": "منوی کناری" },

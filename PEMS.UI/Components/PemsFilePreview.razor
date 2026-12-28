@@ -13,8 +13,9 @@
 }
 else
 {
-    <div class="pems-file-preview" id="@Id" data-pems-annotate="@AnnotateConfig()">
-        <iframe class="pems-file-preview__frame" src="@Src" title="@Locale.Text(Title)" loading="lazy" referrerpolicy="same-origin"></iframe>
+    <div class="pems-file-preview" id="@Id" data-pems-annotate="@AnnotateConfig()"
+        data-pems-open="@Locale.Text((Texts ?? new()).Open)">
+        <iframe class="pems-file-preview__frame" src="@Src" title="@FrameTitle" loading="lazy" referrerpolicy="same-origin"></iframe>
     </div>
 }
 @code {
@@ -36,6 +37,8 @@ else
     /// <summary>The id of the file, posted with every pin.</summary>
     [Parameter] public string? FileId { get; set; }
     [Parameter] public FilePreviewTexts? Texts { get; set; }
+
+    private string FrameTitle => Locale.Text(Title) is { Length: > 0 } title ? title : Locale.Text((Texts ?? new()).Title);
 
     private string? AnnotateConfig()
     {

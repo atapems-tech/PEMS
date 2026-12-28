@@ -3,8 +3,11 @@
 @using Microsoft.Extensions.Localization
 @using PEMS.Web.Resources
 @inject IStringLocalizer<SharedResource> Localizer
+@inject PEMS.UI.Abstractions.IPemsLocale Words
 @inject PEMS.Application.Definitions.IDefinitionStore DefinitionStore
 @{
+    // an engine text by its key; an administrator may change it (the page definition-texts)
+    string T(string key) => Words.Text(PEMS.UI.Abstractions.DefaultTexts.Text(key));
     var isRtl = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
     string LocalizedPageTitle(string? s) { if (string.IsNullOrWhiteSpace(s)) return s ?? ""; var l = Localizer[s]; return l.ResourceNotFound ? s : l.Value; }
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
@@ -77,21 +80,22 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body data-user-id="@User.FindFirst(ClaimTypes.NameIdentifier)?.Value"
-      data-pems-date-invalid="@Localizer["Date_Invalid"]" data-pems-error-generic="@Localizer["Err_Generic"]"
-      data-pems-error-offline="@Localizer["Err_Offline"]" data-pems-error-timeout="@Localizer["Err_Timeout"]"
-      data-pems-error-signin="@Localizer["Err_SignIn"]" data-pems-error-forbidden="@Localizer["Err_Forbidden"]"
-      data-pems-error-notfound="@Localizer["Err_NotFound"]" data-pems-error-conflict="@Localizer["Err_Conflict"]"
-      data-pems-error-invalid="@Localizer["Err_Invalid"]" data-pems-error-toomany="@Localizer["Err_TooMany"]"
-      data-pems-error-unavailable="@Localizer["Err_Unavailable"]" data-pems-error-server="@Localizer["Err_Server"]"
-      data-pems-error-reference="@Localizer["Err_Reference"]" data-pems-error-copy="@Localizer["Err_Copy"]"
-      data-pems-error-copied="@Localizer["Err_Copied"]" data-pems-error-close="@Localizer["Err_Close"]"
-      data-pems-confirm-title="@Localizer["Confirm_Title"]" data-pems-confirm-ok="@Localizer["Confirm_Ok"]"
-      data-pems-confirm-cancel="@Localizer["Confirm_Cancel"]" data-pems-confirm-discard="@Localizer["Confirm_DiscardChanges"]"
+      data-pems-date-invalid="@T("date.invalid")" data-pems-error-generic="@T("error.generic")"
+      data-pems-error-offline="@T("error.offline")" data-pems-error-timeout="@T("error.timeout")"
+      data-pems-error-signin="@T("error.signIn")" data-pems-error-forbidden="@T("error.forbidden")"
+      data-pems-error-notfound="@T("error.notFound")" data-pems-error-conflict="@T("error.conflict")"
+      data-pems-error-invalid="@T("error.invalid")" data-pems-error-toomany="@T("error.tooMany")"
+      data-pems-error-unavailable="@T("error.unavailable")" data-pems-error-server="@T("error.server")"
+      data-pems-error-reference="@T("error.reference")" data-pems-error-copy="@T("error.copy")"
+      data-pems-error-copied="@T("error.copied")" data-pems-error-close="@T("error.close")"
+      data-pems-confirm-title="@T("confirm.title")" data-pems-confirm-ok="@T("confirm.ok")"
+      data-pems-confirm-cancel="@T("confirm.cancel")" data-pems-confirm-discard="@T("confirm.discardChanges")"
       data-pems-dialog-forms="@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))"
-      data-pems-select-no-results="@Localizer["Sel_NoResults"]" data-pems-select-loading="@Localizer["Sel_Loading"]"
-      data-pems-select-placeholder="@Localizer["Sel_Placeholder"]" data-pems-skeleton-label="@Localizer["Loading"]"
-      data-pems-rte-texts="@PEMS.Web.Helpers.RichTextEditorTexts.Json(Localizer)" data-pems-rte-lib="@Url.Content("~/lib/quill/")">
-    <pems-link class="pems-skip-link" href="#pemsMainContent">@Localizer["Shell_SkipToContent"]</pems-link>
+      data-pems-select-no-results="@T("select.noResults")" data-pems-select-loading="@T("select.loading")"
+      data-pems-select-placeholder="@T("select.placeholder")" data-pems-skeleton-label="@T("shell.loading")"
+      data-pems-rte-texts="@PEMS.Web.Helpers.ScriptTexts.Json(Words, "richText.")" data-pems-rte-lib="@Url.Content("~/lib/quill/")"
+      data-pems-passkey-texts="@PEMS.Web.Helpers.ScriptTexts.Json(Words, "passkey.")">
+    <pems-link class="pems-skip-link" href="#pemsMainContent">@T("shell.skipToContent")</pems-link>
     @await RenderSectionAsync("Topbar", required: false)
 
     <div class="pems-shell">
@@ -107,7 +111,7 @@
         </main>
     </div>
 
-    <div class="toast-container position-fixed bottom-0 end-0 p-3 pems-s-fe1fc042" aria-live="polite" aria-atomic="false">
+    <div class="toast-container position-fixed bottom-0 end-0 p-3 pems-toasts" aria-live="polite" aria-atomic="false">
         @if (TempData["Message"] != null)
         {
             <pems-toast tone="success" role="alert" data-bs-delay="5000" data-bs-autohide="true">

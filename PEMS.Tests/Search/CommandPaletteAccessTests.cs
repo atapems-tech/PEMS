@@ -27,7 +27,7 @@ public class CommandPaletteAccessTests
     // ---------------------------------------------------------------- (1) the texts of the page
 
     [Fact]
-    public void Layout_LoadsThePaletteFromPemsUi_WithTextsFromResources()
+    public void Layout_LoadsThePaletteFromPemsUi_WithEngineTexts()
     {
         var layout = StyleSheets.Layout;
         Assert.Contains("~/_content/PEMS.UI/pems-command-palette.js", layout);
@@ -36,11 +36,9 @@ public class CommandPaletteAccessTests
 
         var js = File.ReadAllText(RepoFile("PEMS.UI", "wwwroot", "pems-command-palette.js"));
         Assert.DoesNotMatch(@"https?://", js);   // offline: no external call
-        foreach (var key in Regex.Matches(layout, @"Localizer\[""(Palette_\w+)""\]").Select(m => m.Groups[1].Value).Distinct())
-        {
-            Assert.Contains($"name=\"{key}\"", File.ReadAllText(RepoFile("PEMS.Web", "Resources", "SharedResource.resx")));
-            Assert.Contains($"name=\"{key}\"", File.ReadAllText(RepoFile("PEMS.Web", "Resources", "SharedResource.fa.resx")));
-        }
+        var asked = Regex.Matches(layout, @"@T\(""(palette\.\w+)""\)").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Assert.NotEmpty(asked);
+        Assert.Empty(asked.Where(key => PEMS.UI.Abstractions.DefaultTexts.Shipped(key) is null));
     }
 
     // ---------------------------------------------------------------- (2) the central check

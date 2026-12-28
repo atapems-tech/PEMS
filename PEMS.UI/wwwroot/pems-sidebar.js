@@ -67,8 +67,8 @@
     function initBranch(li, descendants, folded) {
         var link = li.querySelector(':scope > .pems-sidenav__item'), toggle = window.PemsTemplate.clone('sidenav-tree-toggle');
         var label = link ? (link.querySelector('.pems-sidenav__label span:not(.pems-sidenav__dot)') || link).textContent.trim() : '';
-        var isFa = document.documentElement.lang.toLowerCase().indexOf('fa') === 0, key = (link && link.getAttribute('href')) || label;
-        var tip = (isFa ? 'باز یا بسته کردن: ' : 'Expand or collapse: ') + label;
+        var key = (link && link.getAttribute('href')) || label;
+        var tip = (li.closest('.pems-sidenav').getAttribute('data-pems-fold') || '{0}').replace('{0}', function () { return label; });
         li.classList.add('pems-sidenav__li--branch');
         toggle.setAttribute('aria-label', tip);
         toggle.setAttribute('title', tip);

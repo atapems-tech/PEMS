@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Tests;
 
@@ -26,9 +27,8 @@ public sealed class DateFieldTests
         foreach (var file in new[] { "lib/jalalidatepicker/jalalidatepicker.min.js", "lib/jalalidatepicker/jalalidatepicker.min.css", "_content/PEMS.UI/pems-date.js", "_content/PEMS.UI/pems-date.css" })
             Assert.Equal(1, Regex.Matches(html, Regex.Escape(file)).Count);
         Assert.True(html.IndexOf("jalalidatepicker.min.js", StringComparison.Ordinal) < html.IndexOf("pems-date.js", StringComparison.Ordinal), "the library loads before the script");
-        Assert.Contains("data-pems-date-invalid=\"@Localizer[\"Date_Invalid\"]\"", html);
-        Assert.Contains("name=\"Date_Invalid\"", Read("PEMS.Web", "Resources", "SharedResource.resx"));
-        Assert.Contains("name=\"Date_Invalid\"", Read("PEMS.Web", "Resources", "SharedResource.fa.resx"));
+        Assert.Contains("data-pems-date-invalid=\"@T(\"date.invalid\")\"", html);
+        Assert.NotNull(DefaultTexts.Shipped("date.invalid"));
     }
 
     [Fact]

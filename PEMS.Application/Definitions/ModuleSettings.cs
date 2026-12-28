@@ -6,7 +6,7 @@ namespace PEMS.Application.Definitions;
 /// (<see cref="ModuleSwitch"/>) gives none.</summary>
 public static class ModuleSettings
 {
-    public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers",
+    public const string Context = "context", TopbarLinks = "topbarLinks", UserMenu = "userMenu", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers",
         NumberingTypes = "numberingTypes", PermissionMatrix = "permissionMatrix", PaletteActions = "paletteActions",
         Texts = "texts";
 

@@ -47,9 +47,7 @@
     --auth-login-card-glow: rgba(14, 165, 233, .25);
     --auth-login-card-line: rgba(56, 189, 248, .45);
     --auth-login-card-shadow: rgba(0, 6, 20, .65);
-    --auth-login-check-bg: rgba(12, 34, 58, .8);
     --auth-login-check-fill: #00b4d8;
-    --auth-login-check-line: rgba(56, 189, 248, .6);
     --auth-login-check-text: #c2dcf2;
     --auth-login-cta-end: #ffa500;
     --auth-login-cta-middle: #ff8c00;
