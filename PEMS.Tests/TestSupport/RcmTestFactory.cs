@@ -73,22 +73,22 @@ public sealed class RcmEnv
     /// <summary>The history rows of the family of a strategy, newest first (what the source strategy-history shows).</summary>
     public async Task<List<MaintenanceStrategyHistory>> HistoryAsync(int strategyId)
     {
-        var family = await Ctx.MaintenanceStrategies.AsNoTracking().Where(s => s.MaintenanceStrategyId == strategyId).Select(s => s.FamilyId).SingleAsync();
-        var versions = Ctx.MaintenanceStrategies.Where(s => s.FamilyId == family).Select(s => s.MaintenanceStrategyId);
+        var family = await Ctx.Set<MaintenanceStrategy>().AsNoTracking().Where(s => s.MaintenanceStrategyId == strategyId).Select(s => s.FamilyId).SingleAsync();
+        var versions = Ctx.Set<MaintenanceStrategy>().Where(s => s.FamilyId == family).Select(s => s.MaintenanceStrategyId);
         return await Ctx.Set<MaintenanceStrategyHistory>().AsNoTracking().Where(h => versions.Contains(h.MaintenanceStrategyId))
             .OrderByDescending(h => h.Timestamp).ThenByDescending(h => h.MaintenanceStrategyHistoryId).ToListAsync();
     }
     /// <summary>A calendar maintenance plan of an assignment, as the create action of the model work.pm-plan writes it (the tag and the strategy come from the assignment).</summary>
     public async Task<MaintenancePlan> AddPlanAsync(int assignmentId, string title, int intervalDays, DateTime nextDue, int jobPlanId)
     {
-        var assignment = await Ctx.MaintenanceStrategyAssignments.AsNoTracking().SingleAsync(a => a.MaintenanceStrategyAssignmentId == assignmentId);
+        var assignment = await Ctx.Set<MaintenanceStrategyAssignment>().AsNoTracking().SingleAsync(a => a.MaintenanceStrategyAssignmentId == assignmentId);
         var plan = new MaintenancePlan
         {
             EquipmentId = assignment.EquipmentId, MaintenanceStrategyId = assignment.MaintenanceStrategyId, MaintenanceStrategyAssignmentId = assignmentId,
             PlanNumber = "PM-" + Guid.NewGuid().ToString("N")[..6], Title = title, TriggerType = "Calendar", IntervalDays = intervalDays, NextDueDate = nextDue,
             JobPlanId = jobPlanId, ScheduleMode = "Fixed", IsActive = true
         };
-        Ctx.MaintenancePlans.Add(plan);
+        Ctx.Set<MaintenancePlan>().Add(plan);
         await Ctx.SaveChangesAsync();
         return plan;
     }
@@ -197,7 +197,7 @@ public static class RcmTestFactory
 
     public static async Task AddCriticalityAsync(PEMSDbContext ctx, int equipmentId, string cls)
     {
-        ctx.EquipmentCriticalities.Add(new EquipmentCriticality { EquipmentId = equipmentId, CriticalityClass = cls, IsActive = true });
+        ctx.Set<EquipmentCriticality>().Add(new EquipmentCriticality { EquipmentId = equipmentId, CriticalityClass = cls, IsActive = true });
         await ctx.SaveChangesAsync();
     }
 
@@ -236,7 +236,7 @@ public static class RcmTestFactory
     public static async Task<JobPlan> AddJobPlanAsync(PEMSDbContext ctx)
     {
         var jp = new JobPlan { JobPlanNumber = "JP-" + Guid.NewGuid().ToString("N")[..6], Title = "Test job plan", IsActive = true };
-        ctx.JobPlans.Add(jp);
+        ctx.Set<JobPlan>().Add(jp);
         await ctx.SaveChangesAsync();
         return jp;
     }

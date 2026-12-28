@@ -85,10 +85,5 @@ public sealed class PMTemplateConfiguration() : Mapping<PMTemplate>(builder =>
 
     builder.HasIndex(x => x.Code).IsUnique();
 
-    builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceStrategyType, x => x.MaintenanceType, x => x.JobPlan, x => x.StandardReference);
-});
-
-public sealed class JobPlanMasterDataLinkConfiguration() : Mapping<JobPlan>(builder =>
-{
-    builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceActivity, x => x.StandardReference);
+    builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceStrategyType, x => x.MaintenanceType, x => x.StandardReference);
 });

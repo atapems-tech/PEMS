@@ -112,7 +112,6 @@ public class Letter : BaseEntity
     public string? ReceiptChannel { get; set; }
 
     public int? CorrespondentPartyId { get; set; }
-    public CorrespondentParty? CorrespondentParty { get; set; }
 
     public int? ContractId { get; set; }
     public Contract? Contract { get; set; }
@@ -124,8 +123,6 @@ public class Letter : BaseEntity
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
     public ICollection<DocumentAttachment> Attachments { get; set; } = new List<DocumentAttachment>();
-
-    public ICollection<LetterReferral> Referrals { get; set; } = new List<LetterReferral>();
 
     public ICollection<LetterLink> Links { get; set; } = new List<LetterLink>();
 }

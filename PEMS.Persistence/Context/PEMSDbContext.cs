@@ -42,7 +42,6 @@ public partial class PEMSDbContext
     public DbSet<NavigationVisibilityOverride> NavigationVisibilityOverrides { get; set; }
     public DbSet<DefinitionGrant> DefinitionGrants { get; set; }
     public DbSet<ReferenceDataRowState> ReferenceDataRowStates { get; set; }
-    public DbSet<DefinitionGrantSummary> DefinitionGrantSummaries { get; set; }   // a database view, read-only
     public DbSet<AppliedPackage> AppliedPackages { get; set; }
     public DbSet<GridSavedView> GridSavedViews { get; set; }
 
@@ -69,39 +68,16 @@ public partial class PEMSDbContext
     public DbSet<DocumentRevision> DocumentRevisions { get; set; }
     public DbSet<DocumentWorkflow> DocumentWorkflows { get; set; }
     public DbSet<Equipment> Equipments { get; set; }
-    public DbSet<EquipmentTag> EquipmentTags { get; set; }
-    public DbSet<Instrument> Instruments { get; set; }
-    public DbSet<CalibrationHistory> CalibrationHistories { get; set; }
-    public DbSet<IOPoint> IOPoints { get; set; }
-    public DbSet<ControlLoop> ControlLoops { get; set; }
-    public DbSet<Alarm> Alarms { get; set; }
-    public DbSet<CauseEffect> CauseEffects { get; set; }
-    public DbSet<MechanicalEquipment> MechanicalEquipments { get; set; }
-    public DbSet<RotatingEquipment> RotatingEquipments { get; set; }
-    public DbSet<StaticEquipment> StaticEquipments { get; set; }
-    public DbSet<Valve> Valves { get; set; }
     public DbSet<Asset> Assets { get; set; }
-    public DbSet<FunctionalLocation> FunctionalLocations { get; set; }
-    public DbSet<EquipmentCriticality> EquipmentCriticalities { get; set; }
-    public DbSet<MaintenanceStrategy> MaintenanceStrategies { get; set; }
-    public DbSet<MaintenanceStrategyAssignment> MaintenanceStrategyAssignments { get; set; }
-    public DbSet<MaintenancePlan> MaintenancePlans { get; set; }
     public DbSet<WorkOrder> WorkOrders { get; set; }
     public DbSet<SparePart> SpareParts { get; set; }
-    public DbSet<MaintenanceSpareUsage> MaintenanceSpareUsages { get; set; }
 
     public DbSet<MaterialCategory> MaterialCategories { get; set; }
     public DbSet<MaterialUOM> MaterialUOMs { get; set; }
-    public DbSet<MaterialItem> MaterialItems { get; set; }
     public DbSet<Warehouse> Warehouses { get; set; }
     public DbSet<StorageLocation> StorageLocations { get; set; }
-    public DbSet<MaterialStock> MaterialStocks { get; set; }
-    public DbSet<InventoryTransaction> InventoryTransactions { get; set; }
 
     public DbSet<PartCatalogueRequestAttribute> PartCatalogueRequestAttributes { get; set; }
-    public DbSet<WorkOrderMaterial> WorkOrderMaterials { get; set; }
-    public DbSet<MrsImportBatch> MrsImportBatches { get; set; }
-    public DbSet<MrsImportRow> MrsImportRows { get; set; }
     public DbSet<NumberingSequence> NumberingSequences { get; set; }
 
     public DbSet<NumberingScheme> NumberingSchemes { get; set; }
@@ -109,21 +85,11 @@ public partial class PEMSDbContext
     public DbSet<IrnReceipt> IrnReceipts { get; set; }
 
     public DbSet<ProductionWorkCenter> ProductionWorkCenters { get; set; }
-    public DbSet<ShiftDefinition> ShiftDefinitions { get; set; }
-    public DbSet<ProductionOrder> ProductionOrders { get; set; }
     public DbSet<ProductionProduct> ProductionProducts { get; set; }
     public DbSet<ProductionRecipe> ProductionRecipes { get; set; }
     public DbSet<ProductionRecipeItem> ProductionRecipeItems { get; set; }
-    public DbSet<ProductionRun> ProductionRuns { get; set; }
-    public DbSet<ProductionBatch> ProductionBatches { get; set; }
-    public DbSet<ProductionInput> ProductionInputs { get; set; }
-    public DbSet<ProductionOutput> ProductionOutputs { get; set; }
-    public DbSet<ProductionLoss> ProductionLosses { get; set; }
-    public DbSet<ProductionEvent> ProductionEvents { get; set; }
 
-    public DbSet<ProductionTarget> ProductionTargets { get; set; }
 
-    public DbSet<JobPlan> JobPlans { get; set; }
     public DbSet<MaintenanceTask> MaintenanceTasks { get; set; }
     public DbSet<JobPlanRequiredSkill> JobPlanRequiredSkills { get; set; }
     public DbSet<JobPlanRequiredMaterial> JobPlanRequiredMaterials { get; set; }
@@ -134,9 +100,7 @@ public partial class PEMSDbContext
     public DbSet<ShiftHandoverItem> ShiftHandoverItems { get; set; }
     public DbSet<ShiftHandoverStatusHistory> ShiftHandoverStatusHistories { get; set; }
     public DbSet<WebAuthnCredential> WebAuthnCredentials { get; set; }
-    public DbSet<InspectionRecord> InspectionRecords { get; set; }
     public DbSet<Transmittal> Transmittals { get; set; }
-    public DbSet<TransmittalRecipient> TransmittalRecipients { get; set; }
     public DbSet<TransmittalItem> TransmittalItems { get; set; }
     public DbSet<MaterialRequisition> MaterialRequisitions { get; set; }
     public DbSet<MaterialRequisitionQuotation> MaterialRequisitionQuotations { get; set; }
@@ -177,7 +141,6 @@ public partial class PEMSDbContext
     public DbSet<FunctionalFailure> FunctionalFailures { get; set; }
 
     public DbSet<ConditionMonitoringPoint> ConditionMonitoringPoints { get; set; }
-    public DbSet<ConditionReading> ConditionReadings { get; set; }
 
     public DbSet<EvaluationProfile> EvaluationProfiles { get; set; }
     public DbSet<EvaluationLimit> EvaluationLimits { get; set; }
@@ -187,8 +150,6 @@ public partial class PEMSDbContext
 
     public DbSet<StorageProvider> StorageProviders { get; set; }
     public DbSet<StorageRoute> StorageRoutes { get; set; }
-    public DbSet<Team> Teams { get; set; }
-    public DbSet<TeamMember> TeamMembers { get; set; }
 
     public DbSet<EmployeeAssignment> EmployeeAssignments { get; set; }
 
@@ -197,7 +158,6 @@ public partial class PEMSDbContext
     public DbSet<Qualification> Qualifications { get; set; }
     public DbSet<Certification> Certifications { get; set; }
 
-    public DbSet<WorkOrderLabor> WorkOrderLabors { get; set; }
 
     public DbSet<WorkOrderChangeLog> WorkOrderChangeLogs { get; set; }
 
@@ -215,23 +175,16 @@ public partial class PEMSDbContext
     public DbSet<WorkflowBinding> WorkflowBindings { get; set; }
     public DbSet<KnowledgeBaseEntry> KnowledgeBaseEntries { get; set; }
     public DbSet<LetterTemplate> LetterTemplates { get; set; }
-    public DbSet<CorrespondentParty> CorrespondentParties { get; set; }
     public DbSet<LetterLink> LetterLinks { get; set; }
 
     public DbSet<Tag> Tags { get; set; }
 
     public DbSet<Letter> Letters { get; set; }
-    public DbSet<LetterReferral> LetterReferrals { get; set; }
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<ProcurementPackage> ProcurementPackages { get; set; }
-    public DbSet<ProcurementApproval> ProcurementApprovals { get; set; }
 
     public DbSet<Tender> Tenders { get; set; }
-    public DbSet<TenderInvitedVendor> TenderInvitedVendors { get; set; }
-    public DbSet<Bid> Bids { get; set; }
 
-    public DbSet<BidEvaluation> BidEvaluations { get; set; }
-    public DbSet<ContractNTP> ContractNTPs { get; set; }
     public DbSet<ContractApprovalAuthorityRule> ContractApprovalAuthorityRules { get; set; }
     public DbSet<DisciplineTask> DisciplineTasks { get; set; }
 

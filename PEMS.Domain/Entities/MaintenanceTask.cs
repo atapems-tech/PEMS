@@ -7,7 +7,6 @@ public class MaintenanceTask : BaseEntity
     public int MaintenanceTaskId { get; set; }
 
     public int JobPlanId { get; set; }
-    public JobPlan? JobPlan { get; set; }
 
     public int TaskNumber { get; set; }
 

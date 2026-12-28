@@ -20,7 +20,6 @@ public class Permit : BaseEntity
     public Equipment? Equipment { get; set; }
 
     public int? FunctionalLocationId { get; set; }
-    public FunctionalLocation? FunctionalLocation { get; set; }
 
     public int? WorkOrderId { get; set; }
     public WorkOrder? WorkOrder { get; set; }

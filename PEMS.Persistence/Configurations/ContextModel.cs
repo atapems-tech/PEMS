@@ -21,7 +21,6 @@ internal static class ContextModel
         model.Entity<IdentityUserLogin<int>>().Property(x => x.ProviderKey).IsSecret();
 
         Documents(model);
-        Assets(model);
         Work(model);
         Permits(model);
         ShiftHandovers(model);
@@ -35,9 +34,8 @@ internal static class ContextModel
 
         model.Entity<Transmittal>().Restrict(x => x.Project, x => x.SentBy, x => x.SupersedesTransmittal);
         model.Entity<TransmittalItem>().Restrict(x => x.Document).PartOf(x => x.Transmittal, x => x.Items);
-        model.Entity<TransmittalRecipient>().PartOf(x => x.Transmittal, x => x.Recipients);
 
-        model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.CreatedTag, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence)
+        model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence)
             .PartOf(x => x.Attachment, x => x.ExtractedTags);
         model.Entity<DocumentAttachment>().Restrict(x => x.IntakeProject, x => x.UploadedBy).Precision(5, 4, x => x.AIConfidence)
             .RowOf(x => x.Document, x => x.Attachments);
@@ -50,39 +48,13 @@ internal static class ContextModel
         model.Entity<DisciplineTask>().Restrict(x => x.Discipline, x => x.Project, x => x.ResponsibleEmployee);
     }
 
-    /// <summary>A deleted location or parent would leave its equipment without a place, so it is refused.</summary>
-    private static void Assets(ModelBuilder model)
-    {
-        model.Entity<FunctionalLocation>().RowOf(x => x.Parent, x => x.Children);
-        model.Entity<Asset>().HasOne(x => x.FunctionalLocationRef).WithMany().HasForeignKey(x => x.FunctionalLocationId).OnDelete(DeleteBehavior.Restrict);
-        var equipment = model.Entity<Equipment>();
-        equipment.HasOne(x => x.FunctionalLocationRef).WithMany().HasForeignKey(x => x.FunctionalLocationId).OnDelete(DeleteBehavior.Restrict);
-        equipment.RowOf(x => x.ParentEquipment, x => x.ChildEquipments);
-
-        // An equipment has one instrument profile and one mechanical profile at most, and a mechanical profile one rotating and one static part. Rows
-        // without an equipment are not limited.
-        model.Entity<Instrument>().Precision(18, 3, x => x.RangeMin, x => x.RangeMax, x => x.AlarmSetpoint, x => x.TripSetpoint)
-            .HasIndex(x => x.EquipmentId).IsUnique();
-        model.Entity<MechanicalEquipment>().Precision(18, 3, x => x.DesignPressure, x => x.DesignTemperature, x => x.OperatingPressure,
-            x => x.OperatingTemperature)
-            .HasIndex(x => x.EquipmentId).IsUnique();
-        model.Entity<RotatingEquipment>().Precision(18, 3, x => x.FlowRate, x => x.Head, x => x.PowerKW).HasIndex(x => x.MechanicalEquipmentId).IsUnique();
-        model.Entity<StaticEquipment>().Precision(18, 3, x => x.DesignPressure, x => x.DesignTemperature, x => x.Volume)
-            .HasIndex(x => x.MechanicalEquipmentId).IsUnique();
-
-        model.Entity<Alarm>().Precision(18, 3, x => x.SetPoint);
-    }
-
-    /// <summary>A request, an order and a plan name other records only where they apply; none of them goes while it is named.</summary>
+    /// <summary>A request, an order and an equipment name other records only where they apply; none of them goes while it is named.</summary>
     private static void Work(ModelBuilder model)
     {
-        model.Entity<MaintenancePlan>().Restrict(x => x.JobPlan, x => x.MaintenanceStrategy);
-        model.Entity<WorkRequest>().Restrict(x => x.Equipment, x => x.Asset, x => x.FunctionalLocation, x => x.SuggestedDiscipline,
+        model.Entity<Equipment>().RowOf(x => x.ParentEquipment, x => x.ChildEquipments);
+        model.Entity<WorkRequest>().Restrict(x => x.Equipment, x => x.Asset, x => x.SuggestedDiscipline,
             x => x.RequestedBy, x => x.ReviewedBy, x => x.ApprovedBy, x => x.LinkedWorkOrder);
         model.Entity<WorkOrder>().Restrict(x => x.SourceWorkRequest).Precision(18, 2, x => x.ContractorCost);
-        model.Entity<MaintenanceSpareUsage>().Restrict(x => x.WorkOrder, x => x.MaterialItem).Precision(18, 3, x => x.Quantity)
-            .Precision(18, 2, x => x.UnitCost, x => x.TotalCost);
-        model.Entity<InspectionRecord>().Precision(18, 4, x => x.MeasurementValue, x => x.LowerLimit, x => x.UpperLimit);
 
         // The people that are not internal name a vendor. The default of the column gives the rows from before it the value the class gives a new one.
         var employee = model.Entity<Employee>();
@@ -92,7 +64,7 @@ internal static class ContextModel
 
     private static void Permits(ModelBuilder model)
     {
-        model.Entity<Permit>().Restrict(x => x.Equipment, x => x.FunctionalLocation, x => x.WorkOrder,
+        model.Entity<Permit>().Restrict(x => x.Equipment, x => x.WorkOrder,
             x => x.RequestedByEmployee, x => x.PermitIssuerEmployee, x => x.PermitReceiverEmployee);
 
         model.Entity<WebAuthnCredential>().HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);

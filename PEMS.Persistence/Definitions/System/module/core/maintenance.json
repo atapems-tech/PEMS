@@ -259,12 +259,6 @@
               "use": "master-entity",
               "key": "ConditionPriorityMappingId",
               "fields": { "Condition": "read-write", "Priority": "read-write", "IsSystemDefault": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
-            },
-            "MaintenanceRole": {
-              "key": "MaintenanceRoleId",
-              "permissions": { "read": "Crew.View" },
-              "fields": { "Name": "read", "DisciplineId": "read", "Level": "read", "IsCrewLeadRole": "read", "IsActive": "read", "CreatedDate": "read" },
-              "grants": [{ "permission": "Team.View", "fields": ["Name", "DisciplineId", "IsActive"] }]
             }
           }
         }

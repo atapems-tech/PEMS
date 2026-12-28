@@ -8,7 +8,7 @@ namespace PEMS.Persistence.Configurations;
 /// مناسب نیست چون Finding یک فرزند انحصاری هیچ‌کدام از این والدین نیست.</summary>
 public sealed class FindingConfiguration() : Mapping<Finding>(builder =>
 {
-    builder.Restrict(x => x.Equipment, x => x.ConditionReading, x => x.InspectionRecord, x => x.FailureMode, x => x.FailureCause, x => x.WorkRequest);
+    builder.Restrict(x => x.Equipment, x => x.FailureMode, x => x.FailureCause, x => x.WorkRequest);
 
     builder.HasIndex(x => x.EquipmentId)
         .HasDatabaseName("IX_Findings_EquipmentId");

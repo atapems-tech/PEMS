@@ -331,22 +331,6 @@
                 "CreatedDate": "read-write"
               },
               "grants": [{ "permission": "Team.View", "fields": ["Name", "IsActive", "DisciplineId"] }]
-            },
-            "Team": {
-              "key": "TeamId",
-              "permissions": { "read": "Team.View", "create": "Team.Create", "edit": "Team.Edit" },
-              "fields": {
-                "Code": "read",
-                "Name": "read",
-                "MaintenanceGroupId": "read",
-                "SupervisorEmployeeId": "read",
-                "Shift": "read",
-                "ParentTeamId": "read",
-                "NodeKind": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [{ "permission": "WorkOrder.View", "fields": ["Name", "IsActive"] }]
             }
           }
         }

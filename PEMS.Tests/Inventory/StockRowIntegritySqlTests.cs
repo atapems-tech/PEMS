@@ -38,13 +38,14 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
         await cmd.ExecuteNonQueryAsync();
     }
 
-    private PEMSDbContext NewCtx() => new(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(_connection).Options);
+    private DbContextOptions<PEMSDbContext> Options => new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(_connection).Options;
+
+    private PEMSDbContext NewCtx() => new TestTables(Options);
 
     private async Task<PEMSDbContext> MigratedAsync()
     {
-        var ctx = NewCtx();
-        await ctx.Database.MigrateAsync();
-        return ctx;
+        await using (var schema = new PEMSDbContext(Options)) await schema.Database.MigrateAsync();
+        return NewCtx();
     }
 
     private static async Task<(int Item, int Wh)> SeedKeysAsync(PEMSDbContext ctx)
@@ -76,13 +77,13 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
         ctx.StorageLocations.Add(loc);
         await ctx.SaveChangesAsync();
 
-        ctx.MaterialStocks.Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, IsActive = true });
+        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, IsActive = true });
         await ctx.SaveChangesAsync();
-        ctx.MaterialStocks.Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, StorageLocationId = loc.StorageLocationId, IsActive = true });   // محل متفاوت: مجاز
-        ctx.MaterialStocks.Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh2, IsActive = true });                                             // انبار متفاوت: مجاز
+        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, StorageLocationId = loc.StorageLocationId, IsActive = true });   // محل متفاوت: مجاز
+        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh2, IsActive = true });                                             // انبار متفاوت: مجاز
         await ctx.SaveChangesAsync();
 
-        ctx.MaterialStocks.Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, IsActive = true });                                              // تکراری NULL-location
+        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, IsActive = true });                                              // تکراری NULL-location
         var ex = await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());
         Assert.Contains((ex.InnerException as SqlException)?.Number ?? 0, new[] { 2601, 2627 });
     }
@@ -93,11 +94,12 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
     public async Task Migration_WithPreExistingDuplicates_FailsPreflight_ChangesNothing_AndSucceedsAfterManualReconciliation()
     {
         await using var ctx = NewCtx();
-        var migrator = ctx.GetService<IMigrator>();
+        await using var schema = new PEMSDbContext(Options);
+        var migrator = schema.GetService<IMigrator>();
         await migrator.MigrateAsync(PreviousMigration);
 
         var (item, wh) = await SeedKeysAsync(ctx);
-        ctx.MaterialStocks.AddRange(
+        ctx.Set<MaterialStock>().AddRange(
             new MaterialStock { MaterialItemId = item, WarehouseId = wh, OnHandQuantity = 5, IsActive = true },
             new MaterialStock { MaterialItemId = item, WarehouseId = wh, OnHandQuantity = 9, IsActive = true });
         await ctx.SaveChangesAsync();
@@ -110,7 +112,7 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
         Assert.False(await IndexExistsAsync());
         await using (var check = NewCtx())
         {
-            Assert.Equal(new[] { 5m, 9m }, (await check.MaterialStocks.Where(x => x.MaterialItemId == item).OrderBy(x => x.MaterialStockId).Select(x => x.OnHandQuantity).ToListAsync()).ToArray());
+            Assert.Equal(new[] { 5m, 9m }, (await check.Set<MaterialStock>().Where(x => x.MaterialItemId == item).OrderBy(x => x.MaterialStockId).Select(x => x.OnHandQuantity).ToListAsync()).ToArray());
             Assert.DoesNotContain("20261010141504_MaterialStockNoLocationUniqueness", await check.Database.GetAppliedMigrationsAsync());
         }
 
@@ -124,10 +126,11 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
     public async Task Migration_OnCleanData_CreatesTheFilteredUniqueIndex_AndDownRemovesIt_LeavingDataUntouched()
     {
         await using var ctx = NewCtx();
-        var migrator = ctx.GetService<IMigrator>();
+        await using var schema = new PEMSDbContext(Options);
+        var migrator = schema.GetService<IMigrator>();
         await migrator.MigrateAsync(PreviousMigration);
         var (item, wh) = await SeedKeysAsync(ctx);
-        ctx.MaterialStocks.Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, OnHandQuantity = 7, IsActive = true });
+        ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, OnHandQuantity = 7, IsActive = true });
         await ctx.SaveChangesAsync();
 
         await migrator.MigrateAsync();
@@ -142,7 +145,7 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
         await migrator.MigrateAsync(PreviousMigration);                 // Down
         Assert.False(await IndexExistsAsync());
         await using var after = NewCtx();
-        Assert.Equal(7m, (await after.MaterialStocks.SingleAsync(x => x.MaterialItemId == item)).OnHandQuantity);
+        Assert.Equal(7m, (await after.Set<MaterialStock>().SingleAsync(x => x.MaterialItemId == item)).OnHandQuantity);
     }
 
     private static string Flatten(Exception ex)

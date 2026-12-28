@@ -285,30 +285,6 @@
                 { "permission": "Correspondence.Create", "fields": ["MRNumber", "CreatedDate"] }
               ]
             },
-            "Contract": {
-              "key": "ContractId",
-              "permissions": { "read": "Contracts.View" },
-              "fields": {
-                "ContractNo": "read",
-                "ProjectId": "read",
-                "VendorId": "read",
-                "ScopeOfWork": "read",
-                "ContractValue": "read",
-                "Currency": "read",
-                "StartDate": "read",
-                "EndDate": "read",
-                "Status": "read",
-                "RequiresInspection": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [{ "permission": "Vendors.View", "fields": ["VendorId"] }]
-            },
-            "ContractNTP": {
-              "key": "ContractNTPId",
-              "permissions": { "read": "Contracts.View" },
-              "fields": { "ContractId": "read", "NTPNumber": "read", "IssuedDate": "read", "EffectiveStartDate": "read", "Status": "read" }
-            },
             "ContractDocument": {
               "key": "DocumentId",
               "permissions": { "read": "Contracts.View", "create": "Contracts.Edit" },
@@ -374,75 +350,6 @@
                 "CreatedDate": "read-write"
               },
               "grants": [{ "permission": "Relationship.View", "fields": ["PoNumber"] }, { "permission": "IRN.Create", "fields": ["PoNumber", "VendorId", "Status", "IsActive"] }]
-            },
-            "ProcurementPackage": {
-              "key": "ProcurementPackageId",
-              "permissions": { "read": "ProcurementPackage.View" },
-              "fields": {
-                "PackageNumber": "read",
-                "ProjectId": "read",
-                "DisciplineId": "read",
-                "Title": "read",
-                "Stage": "read",
-                "Status": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ProcurementApproval": {
-              "key": "ProcurementApprovalId",
-              "permissions": { "read": "ProcurementPackage.View" },
-              "fields": { "ProcurementPackageId": "read", "ApproverName": "read", "Decision": "read", "Comment": "read", "ApprovalDate": "read" }
-            },
-            "Tender": {
-              "key": "TenderId",
-              "permissions": { "read": "Tender.View" },
-              "fields": {
-                "TenderNumber": "read",
-                "ProcurementPackageId": "read",
-                "Title": "read",
-                "IssueDate": "read",
-                "ResponseDeadline": "read",
-                "RequiresVendorQualification": "read",
-                "Status": "read",
-                "AwardedBidId": "read",
-                "AwardedDate": "read",
-                "ContractId": "read",
-                "IsActive": "read"
-              },
-              "grants": [
-                {
-                  "permission": "ProcurementPackage.View",
-                  "fields": ["TenderNumber", "ProcurementPackageId", "Title", "Status", "AwardedBidId", "AwardedDate", "ContractId"]
-                }
-              ]
-            },
-            "TenderInvitedVendor": {
-              "key": "TenderInvitedVendorId",
-              "permissions": { "read": "Tender.View" },
-              "fields": { "TenderId": "read", "VendorId": "read", "InvitedDate": "read", "QualificationConfirmed": "read", "IsActive": "read" }
-            },
-            "Bid": {
-              "key": "BidId",
-              "permissions": { "read": "Tender.View" },
-              "fields": {
-                "BidNumber": "read",
-                "TenderId": "read",
-                "VendorId": "read",
-                "SubmittedDate": "read",
-                "OriginalValue": "read",
-                "Currency": "read",
-                "NegotiatedValue": "read",
-                "FinalValue": "read",
-                "Status": "read",
-                "IsActive": "read"
-              },
-              "grants": [{ "permission": "ProcurementPackage.View", "fields": ["BidNumber"] }]
-            },
-            "BidEvaluation": {
-              "key": "BidEvaluationId",
-              "permissions": { "read": "Tender.View" },
-              "fields": { "BidId": "read", "EvaluationType": "read", "DisciplineRole": "read", "Decision": "read", "EvaluationDate": "read", "IsActive": "read" }
             }
           }
         }

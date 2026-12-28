@@ -28,7 +28,6 @@ public class Tender : BaseEntity
     public string Status { get; set; } = "Draft";
 
     public int? AwardedBidId { get; set; }
-    public Bid? AwardedBid { get; set; }
 
     public DateTime? AwardedDate { get; set; }
 
@@ -40,6 +39,4 @@ public class Tender : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public ICollection<TenderInvitedVendor> InvitedVendors { get; set; } = new List<TenderInvitedVendor>();
-    public ICollection<Bid> Bids { get; set; } = new List<Bid>();
 }

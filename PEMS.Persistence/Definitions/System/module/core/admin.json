@@ -34,8 +34,7 @@
                 "IsSystemRole": "read",
                 "SortOrder": "read"
               }
-            },
-            "ApplicationUser": { "key": "Id", "roles": { "read": ["SystemAdmin"] }, "fields": { "UserName": "read", "FullName": "read", "EmployeeId": "read" } }
+            }
           }
         }
       },

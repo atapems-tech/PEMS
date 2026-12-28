@@ -21,7 +21,7 @@ public sealed class JobPlanModelShippedTests
         var adopt = (JsonObject)Flat()["adopt"]!;   // the flat payload the engines read: storage.adopt is adopt
         Assert.Equal("JobPlan", (string?)adopt["entity"]);
         Assert.True((bool)adopt["write"]!);
-        var entity = typeof(PEMS.Domain.Entities.JobPlan);
+        var entity = typeof(JobPlan);
         foreach (var (slug, column) in (JsonObject)adopt["columns"]!)
         {
             Assert.NotNull(entity.GetProperty((string)column!));

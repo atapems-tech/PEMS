@@ -3,9 +3,6 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-// پیکربندی‌های تازه‌ی خودارجاعِ MaintenanceGroup/ Team/Position به کلاس‌های IEntityTypeConfiguration موجودشان (MaintenanceWorkforceConfigurations.cs،
-// DepartmentEmployeeConfigurations.cs) اضافه شدند - نه این‌جا، چون آن‌ها از قبل configuration اختصاصی داشتند (این فایل اولیه اشتباهاً فرض کرده بود که ندارند
-// - اصلاح شد پیش از هر Migration). EmployeeAssignment یک Entity کاملاً تازه است؛ فقط همین یکی این‌جا پیکربندی می‌شود.
 public sealed class EmployeeAssignmentConfiguration() : Mapping<EmployeeAssignment>(builder =>
 {
     builder.Length(500, x => x.Notes);

@@ -21,11 +21,11 @@ public class WorkOrderAuditFixTests : WorkOrderGovernanceTestBase
         Assert.Contains("No normal hourly rate is defined for employee " + emp, (await LaborAsync(id, Executor, emp, 4)).Error);
         await RateAsync(emp, 100);
         Assert.Contains("No overtime hourly rate is defined for employee " + emp, (await LaborAsync(id, Executor, emp, 4, 2)).Error);
-        Assert.Empty(Ctx.WorkOrderLabors);
+        Assert.Empty(Ctx.Set<WorkOrderLabor>());
 
         var (ok, error) = await LaborAsync(id, Executor, emp, 4);                                    // normal hours only: the normal rate is enough
         Assert.True(ok, error);
-        var row = await Ctx.WorkOrderLabors.AsNoTracking().SingleAsync();
+        var row = await Ctx.Set<WorkOrderLabor>().AsNoTracking().SingleAsync();
         Assert.Equal((100m, 400m), (row.Rate, row.LaborCost));                                       // the rate is kept as it was
     }
 

@@ -157,37 +157,6 @@
         "payload": {
           "module": "Documents",
           "entities": {
-            "EngineeringDocument": {
-              "key": "DocumentId",
-              "permissions": { "read": "EngineeringDocuments.View" },
-              "fields": {
-                "ProjectId": "read",
-                "DisciplineId": "read",
-                "DocumentNo": "read",
-                "Title": "read",
-                "Status": "read",
-                "CommentStatus": "read",
-                "IsActive": "read",
-                "CreatedDate": "read",
-                "ModifiedDate": "read",
-                "ApprovedDate": "read",
-                "PlannedDate": "read",
-                "ActualDate": "read",
-                "EquipmentId": "read"
-              },
-              "grants": [
-                { "permission": "Relationship.View", "fields": ["EquipmentId", "IsActive"] },
-                { "permission": "DisciplineMaster.View", "fields": ["DisciplineId"] },
-                { "permission": "DisciplineWorkspace.View", "fields": ["DisciplineId", "ProjectId", "DocumentNo", "Title", "Status", "IsActive", "CreatedDate"] },
-                { "permission": "DCC.View", "fields": ["DocumentNo", "Title", "Status", "IsActive", "ModifiedDate"] }
-              ]
-            },
-            "Document": {
-              "key": "DocumentId",
-              "roles": { "read": ["SystemAdmin"] },
-              "fields": { "DocumentNo": "read", "Title": "read", "IsActive": "read", "CreatedDate": "read" },
-              "grants": [{ "permission": "Correspondence.Create", "fields": ["DocumentNo", "Title", "IsActive", "CreatedDate"] }]
-            },
             "DocumentRevision": {
               "key": "RevisionId",
               "permissions": { "read": "EngineeringDocuments.View" },
@@ -218,11 +187,6 @@
                 "Comment": "write",
                 "IsActive": "write"
               }
-            },
-            "DocumentAttachment": {
-              "key": "AttachmentId",
-              "permissions": { "read": "OCRProcessing.View" },
-              "fields": { "AIStatus": "read", "IntakeStage": "read", "IsActive": "read", "FileName": "read", "FileExtension": "read", "UploadDate": "read" }
             },
             "Transmittal": {
               "key": "TransmittalId",

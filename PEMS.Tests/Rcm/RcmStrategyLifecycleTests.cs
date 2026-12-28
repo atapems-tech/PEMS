@@ -32,7 +32,7 @@ public class RcmStrategyLifecycleTests
         Assert.True(Has(await env.CreateAsync(input, RcmTestFactory.Actor(1)), "must be at least 20 characters"));
         input.Justification = RcmTestFactory.GoodJustification;
         Assert.True(Has(await env.CreateAsync(input, RcmTestFactory.Actor(1)), "Run-to-failure is not permitted when the consequence is Safety."));
-        Assert.Empty(env.Ctx.MaintenanceStrategies);
+        Assert.Empty(env.Ctx.Set<MaintenanceStrategy>());
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class RcmStrategyLifecycleTests
         await Refused("The discipline was not found or is inactive.", i => i.OwnerDisciplineId = 997);
         await Refused("The failure cause was not found or is inactive.", i => i.FailureCauseId = 996);
         await Refused("The equipment class is required.", i => i.EquipmentClassId = null);
-        Assert.Empty(env.Ctx.MaintenanceStrategies);
+        Assert.Empty(env.Ctx.Set<MaintenanceStrategy>());
     }
 
     /// <summary>The rules of the set content over the values of the form, in the order of the old validation.</summary>
@@ -78,7 +78,7 @@ public class RcmStrategyLifecycleTests
         var refused = await env.RunAsync("strategy-create", RcmTestFactory.Actor(1), values);
 
         Assert.Contains(text, refused);
-        Assert.Empty(env.Ctx.MaintenanceStrategies);
+        Assert.Empty(env.Ctx.Set<MaintenanceStrategy>());
     }
 
     /// <summary>JA1011: a consequence that needs a proactive task refuses the reactive types, whatever else the strategy says.</summary>
@@ -121,7 +121,7 @@ public class RcmStrategyLifecycleTests
         Assert.Contains("Run-to-failure is not permitted", await Answer("RunToFailure", "Operational", i => i.IsHiddenFailure = true));
         Assert.Null(await Answer("RunToFailure", "NonOperational", i => i.Frequency = null));
         Assert.Null(await Answer("CBM", "Hidden", i => { i.Frequency = null; i.PfIntervalDays = 60; }));
-        Assert.True(env.Ctx.MaintenanceStrategies.AsNoTracking().Single(s => s.StrategyType == "CBM").IsHiddenFailure);   // the category Hidden is a hidden failure
+        Assert.True(env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single(s => s.StrategyType == "CBM").IsHiddenFailure);   // the category Hidden is a hidden failure
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public class RcmStrategyLifecycleTests
 
         Assert.True((await env.CreateAsync(input, RcmTestFactory.Actor(7))).Success);
 
-        var s = env.Ctx.MaintenanceStrategies.AsNoTracking().Single();
+        var s = env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single();
         Assert.Equal((30, "Calendar", "Greasing", "Draft", 1, 7), (s.DefaultIntervalDays, s.RecommendedTriggerType, s.Title, s.Status, s.VersionNumber, s.AuthorEmployeeId));
         Assert.Equal("PUMP_T_LEAK", s.FailureModeCode);
         Assert.False(string.IsNullOrEmpty(Convert.ToString(s.FamilyId)));
@@ -195,7 +195,7 @@ public class RcmStrategyLifecycleTests
 
         Assert.True(result.Success);
         Assert.Equal(id, result.Id);
-        Assert.Equal(1, await env.Ctx.MaintenanceStrategies.CountAsync()); // درجا، نه ردیف جدید
+        Assert.Equal(1, await env.Ctx.Set<MaintenanceStrategy>().CountAsync()); // درجا، نه ردیف جدید
         var history = await env.HistoryAsync(id);
         var edited = history.Single(h => h.Action == "Edited");
         Assert.Equal("alice", edited.ActorName);
@@ -212,7 +212,7 @@ public class RcmStrategyLifecycleTests
         var actor = RcmTestFactory.Actor(1);
         var id = (await env.CreateAsync(RcmTestFactory.ValidInput(classId, modeId), actor)).Id!.Value;
 
-        var row = env.Ctx.MaintenanceStrategies.Single();
+        var row = env.Ctx.Set<MaintenanceStrategy>().Single();
         row.RowVersion = new byte[] { 0, 0, 0, 0, 0, 0, 0, 7 }; // نسخه‌ی فعلی ردیف (پس از تغییر کاربر دوم)
         await env.Ctx.SaveChangesAsync();
 
@@ -222,7 +222,7 @@ public class RcmStrategyLifecycleTests
         var result = await env.UpdateAsync(id, stale, actor);
 
         Assert.True(Has(result, "was changed by another user"));
-        Assert.Equal(RcmTestFactory.GoodJustification, env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Justification);
+        Assert.Equal(RcmTestFactory.GoodJustification, env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single().Justification);
     }
 
     [Fact]
@@ -238,8 +238,8 @@ public class RcmStrategyLifecycleTests
 
         Assert.True(result.Success);
         Assert.NotEqual(v1, result.Id);
-        var old = await env.Ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(x => x.MaintenanceStrategyId == v1);
-        var next = await env.Ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(x => x.MaintenanceStrategyId == result.Id);
+        var old = await env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().SingleAsync(x => x.MaintenanceStrategyId == v1);
+        var next = await env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().SingleAsync(x => x.MaintenanceStrategyId == result.Id);
         Assert.Equal(("Active", "Monthly", 1), (old.Status, old.Frequency, old.VersionNumber));
         Assert.Equal(("Draft", "Weekly", 2), (next.Status, next.Frequency, next.VersionNumber));
         Assert.Equal(old.FamilyId, next.FamilyId);
@@ -283,7 +283,7 @@ public class RcmStrategyLifecycleTests
 
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
 
-        var s = await env.Ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(x => x.MaintenanceStrategyId == id);
+        var s = await env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().SingleAsync(x => x.MaintenanceStrategyId == id);
         Assert.Equal("Active", s.Status);
         Assert.Equal(2, s.ApprovedByEmployeeId);
         Assert.NotNull(s.ApprovedAt);
@@ -303,7 +303,7 @@ public class RcmStrategyLifecycleTests
 
         Assert.True(Has(await env.ReviewAsync(id, true, null, author), "Separation of duties"));
         Assert.True(Has(await env.ReviewAsync(id, true, null, submitter), "Separation of duties"));
-        Assert.Equal("InReview", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
+        Assert.Equal("InReview", env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single().Status);
 
         Assert.Null(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2, "reviewer")));
     }
@@ -321,7 +321,7 @@ public class RcmStrategyLifecycleTests
         var rejected = await env.ReviewAsync(id, false, "Justification is not convincing.", RcmTestFactory.Actor(2));
 
         Assert.Null(rejected);
-        Assert.Equal("Draft", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
+        Assert.Equal("Draft", env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single().Status);
         Assert.Contains((await env.HistoryAsync(id)), h => h.Action == "Rejected" && h.Comment == "Justification is not convincing.");
     }
 
@@ -336,12 +336,12 @@ public class RcmStrategyLifecycleTests
         var book = InMemoryFlowBook.For(env.Ctx);
         book.Start(ShippedFlows.MaintenanceStrategy, id, "strategyreview", 1);   // a review that still runs
         Assert.True(Has(await env.SubmitAsync(id, author), "already running"));
-        Assert.Equal("Draft", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
+        Assert.Equal("Draft", env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single().Status);
 
         book.Take(ShippedFlows.MaintenanceStrategy, id, "reject", "strategyreview", "rejected", 2, "Not yet.");
         Assert.Null(await env.SubmitAsync(id, author));
         Assert.NotNull(await env.ReviewAsync(id, true, null, RcmTestFactory.Actor(2, "viewer", "Viewer")));   // a role the step does not name
-        Assert.Equal("InReview", env.Ctx.MaintenanceStrategies.AsNoTracking().Single().Status);
+        Assert.Equal("InReview", env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single().Status);
     }
 
     [Fact]
@@ -366,7 +366,7 @@ public class RcmStrategyLifecycleTests
         var v1 = await RcmTestFactory.CreateActiveStrategyAsync(env, classId, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "P-1", classId);
         await env.AssignAsync(v1, new[] { tag.EquipmentId }, RcmTestFactory.Actor(5));
-        var assignmentId = env.Ctx.MaintenanceStrategyAssignments.Single().MaintenanceStrategyAssignmentId;
+        var assignmentId = env.Ctx.Set<MaintenanceStrategyAssignment>().Single().MaintenanceStrategyAssignmentId;
         var jp = await RcmTestFactory.AddJobPlanAsync(env.Ctx);
         var plan = await env.AddPlanAsync(assignmentId, "Monthly lubrication P-1", 30, DateTime.Today.AddDays(5), jp.JobPlanId);
 
@@ -381,12 +381,12 @@ public class RcmStrategyLifecycleTests
         var moved = env.Ctx.Set<MaintenanceStrategyHistory>().AsNoTracking().Single(h => h.MaintenanceStrategyId == v2 && h.Action == "Assigned");
         Assert.Equal(("P-1 (moved from v1)", (int?)assignmentId, 2), (moved.Comment, moved.MaintenanceStrategyAssignmentId, moved.VersionNumber));
         Assert.Equal("-> v2", env.Ctx.Set<MaintenanceStrategyHistory>().AsNoTracking().Single(h => h.MaintenanceStrategyId == v1 && h.Action == "Superseded").Comment);
-        Assert.Equal("Superseded", env.Ctx.MaintenanceStrategies.AsNoTracking().Single(x => x.MaintenanceStrategyId == v1).Status);
-        Assert.Equal(v2, env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single().MaintenanceStrategyId);
+        Assert.Equal("Superseded", env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single(x => x.MaintenanceStrategyId == v1).Status);
+        Assert.Equal(v2, env.Ctx.Set<MaintenanceStrategyAssignment>().AsNoTracking().Single().MaintenanceStrategyId);
 
-        var family = env.Ctx.MaintenanceStrategies.AsNoTracking().Single(x => x.MaintenanceStrategyId == v2).FamilyId;
-        Assert.Equal(new[] { 1, 2 }, env.Ctx.MaintenanceStrategies.AsNoTracking().Where(x => x.FamilyId == family).Select(x => x.VersionNumber).OrderBy(x => x).ToArray());
-        var usage = env.Ctx.MaintenancePlans.AsNoTracking().Single(p => p.MaintenancePlanId == plan.MaintenancePlanId);
+        var family = env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single(x => x.MaintenanceStrategyId == v2).FamilyId;
+        Assert.Equal(new[] { 1, 2 }, env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Where(x => x.FamilyId == family).Select(x => x.VersionNumber).OrderBy(x => x).ToArray());
+        var usage = env.Ctx.Set<MaintenancePlan>().AsNoTracking().Single(p => p.MaintenancePlanId == plan.MaintenancePlanId);
         Assert.Equal(v1, usage.MaintenanceStrategyId); // the plan stays on version 1 while its assignment is on version 2: the source strategy-plans shows it as out of sync
         Assert.Equal(assignmentId, usage.MaintenanceStrategyAssignmentId);
     }
@@ -410,7 +410,7 @@ public class RcmStrategyLifecycleTests
         var activation = await env.ActivateAsync(v2, true, RcmTestFactory.Actor(2));
 
         Assert.True(Has(activation, "Class A (critical) equipment cannot use a RunToFailure strategy."));
-        Assert.Equal("Active", env.Ctx.MaintenanceStrategies.AsNoTracking().Single(x => x.MaintenanceStrategyId == v1).Status);
+        Assert.Equal("Active", env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single(x => x.MaintenanceStrategyId == v1).Status);
     }
 
     // ---------- C13: retirement / audit ----------
@@ -427,9 +427,9 @@ public class RcmStrategyLifecycleTests
         var refused = await env.RetireAsync(id, "plant decommissioned", RcmTestFactory.Actor(2, "manager"));
 
         Assert.Null(refused);
-        var s = env.Ctx.MaintenanceStrategies.AsNoTracking().Single();
+        var s = env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().Single();
         Assert.Equal(("Retired", false), (s.Status, s.IsActive));
-        var a = env.Ctx.MaintenanceStrategyAssignments.AsNoTracking().Single();
+        var a = env.Ctx.Set<MaintenanceStrategyAssignment>().AsNoTracking().Single();
         Assert.Equal(("Retired", false), (a.Status, a.IsActive));
         var retired = (await env.HistoryAsync(id)).First();
         Assert.Equal(("Retired", "manager", "plant decommissioned"), (retired.Action, retired.ActorName, retired.Comment));

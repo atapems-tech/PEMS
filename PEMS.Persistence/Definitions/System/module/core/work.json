@@ -201,12 +201,6 @@
         "payload": {
           "module": "Work",
           "entities": {
-            "WorkRequest": {
-              "key": "WorkRequestId",
-              "roles": { "read": ["SystemAdmin"] },
-              "fields": { "Status": "read", "IsActive": "read" },
-              "grants": [{ "permission": "WorkOrder.View", "fields": ["Status", "IsActive"] }]
-            },
             "ShiftHandoverItem": {
               "key": "ShiftHandoverItemId",
               "permissions": { "read": "ShiftHandover.View", "create": "ShiftHandover.Prepare" },
@@ -248,21 +242,6 @@
                 "Reason": "read-write"
               }
             },
-            "WorkOrderLabor": {
-              "key": "WorkOrderLaborId",
-              "permissions": { "read": "WorkOrder.View" },
-              "fields": {
-                "WorkOrderId": "read",
-                "EmployeeId": "read",
-                "TeamId": "read",
-                "WorkDate": "read",
-                "RegularHours": "read",
-                "OvertimeHours": "read",
-                "LaborCost": "read",
-                "Notes": "read",
-                "IsActive": "read"
-              }
-            },
             "MaintenanceTask": {
               "use": "job-plan-entity",
               "key": "MaintenanceTaskId",
@@ -277,91 +256,6 @@
               "use": "job-plan-entity",
               "key": "JobPlanRequiredMaterialId",
               "fields": { "MaterialItemId": "read-write", "RequiredQuantity": "read-write", "UomId": "read", "CreatedDate": "read" }
-            },
-            "JobPlan": {
-              "key": "JobPlanId",
-              "permissions": { "read": "JobPlan.View" },
-              "fields": {
-                "JobPlanNumber": "read",
-                "Title": "read",
-                "Scope": "read",
-                "EstimatedDurationHours": "read",
-                "SafetyRequirements": "read",
-                "EquipmentClassId": "read",
-                "PermitRequired": "read",
-                "LOTORequired": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [
-                { "permission": "MaintenancePlan.Create", "fields": ["JobPlanNumber", "Title", "IsActive"] },
-                { "permission": "MaintenanceMasterData.View", "fields": ["EquipmentClassId", "JobPlanNumber", "Title", "IsActive"] }
-              ]
-            },
-            "MaintenancePlan": {
-              "key": "MaintenancePlanId",
-              "permissions": { "read": "MaintenancePlan.View" },
-              "fields": { "JobPlanId": "read", "IsActive": "read" },
-              "grants": [{ "permission": "JobPlan.View", "fields": ["JobPlanId", "IsActive"] }]
-            },
-            "WorkOrder": {
-              "key": "WorkOrderId",
-              "permissions": { "read": "WorkOrder.View" },
-              "fields": {
-                "EquipmentId": "read",
-                "MaintenancePlanId": "read",
-                "DueDate": "read",
-                "SourceWorkRequestId": "read",
-                "WorkOrderNumber": "read",
-                "WorkOrderType": "read",
-                "Priority": "read",
-                "Status": "read",
-                "AssignedTo": "read",
-                "AssignedTeamId": "read",
-                "AssignedEmployeeId": "read",
-                "FailureModeCode": "read",
-                "FailureCauseCode": "read",
-                "FailureModeId": "read",
-                "FailureCauseId": "read",
-                "RootCause": "read",
-                "FailureEffect": "read",
-                "IsHseRelated": "read",
-                "DowntimeHours": "read",
-                "ContractorCost": "read",
-                "ContractorName": "read",
-                "StartDate": "read",
-                "CompletionDate": "read",
-                "PlannedStart": "read",
-                "PlannedFinish": "read",
-                "Description": "read",
-                "CreatedDate": "read",
-                "IsActive": "read",
-                "OriginatingOrganization": "read",
-                "OriginatingDisciplineId": "read",
-                "OriginatingRequestedById": "read",
-                "ResponsibleOrganization": "read",
-                "ResponsibleDisciplineId": "read"
-              },
-              "grants": [
-                { "permission": "Crew.View", "fields": ["WorkOrderNumber", "Status", "IsActive", "CreatedDate"] },
-                { "permission": "Relationship.View", "fields": ["EquipmentId"] }
-              ]
-            },
-            "MaintenanceSpareUsage": {
-              "key": "MaintenanceSpareUsageId",
-              "permissions": { "read": "WorkOrder.View" },
-              "fields": {
-                "WorkOrderId": "read",
-                "MaterialItemId": "read",
-                "Quantity": "read",
-                "UnitCost": "read",
-                "TotalCost": "read",
-                "ReturnedQuantity": "read",
-                "UsageDate": "read",
-                "Description": "read",
-                "CreatedDate": "read",
-                "IsActive": "read"
-              }
             }
           }
         }

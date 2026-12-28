@@ -152,8 +152,7 @@
                 "UnitCode": "read-write",
                 "JobNumber": "read-write"
               }
-            },
-            "QCDiscipline": { "key": "QCDisciplineId", "fields": { "Code": "read", "Name": "read", "IsActive": "read" } }
+            }
           }
         }
       }

@@ -91,17 +91,6 @@
             { "permission": "Correspondence.Edit", "roles": ["ContractManager", "DocumentController", "EngineeringManager", "EngineeringSupervisor"] }
           ]
         }
-      },
-      "correspondence-entities": {
-        "version": 1,
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
-        "payload": {
-          "module": "Correspondence",
-          "entities": {
-            "CorrespondentParty": { "key": "CorrespondentPartyId", "permissions": { "read": "Correspondence.Create" }, "fields": { "Name": "read", "IsActive": "read" } },
-            "Letter": { "key": "LetterId", "permissions": { "read": "Correspondence.View" } }
-          }
-        }
       }
     },
     "sources": {

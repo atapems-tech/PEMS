@@ -2623,9 +2623,6 @@
       "moc.change",
       "moc.change-details"
     ],
-    "permission-set": [
-      "moc-entities"
-    ],
     "route": [
       "moc-old-addresses"
     ],
