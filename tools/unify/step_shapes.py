@@ -10,6 +10,7 @@ step is given;
 - a step on the rows of the model it stands in names no `recordType`;
 - the `map` of a write may be a list of names: a name in camel case stands for the field of that name;
 - in `values`, `"field": ["reason"]` is `"reason": "field:reason"` and `"step:v": ["note"]` is `"note": "step:v.note"`;
+- the row sets a step or a source reads are short too (set_shapes.py);
 - `id` is the value `id`; a step that works on one record and says none takes the posted one.
 
 Each step is kept short only when it gives back the same step. Standard library only.
@@ -22,6 +23,7 @@ import re
 import sys
 
 import model_sections as ms
+import set_shapes
 from model_sections import size
 
 STEP = {"as", "handler", "when", "writes", "parameters", "values", "afterRefusal"}   # what a step says itself, whatever its handler reads
@@ -88,7 +90,8 @@ def short_values(values: dict) -> dict:
 
 
 def whole(doc: dict) -> dict:
-    """The container with every step written out."""
+    """The container with every step and row set written out."""
+    doc = {**doc, "payload": set_shapes.whole(doc["payload"])}
     m = ms.Model(doc["key"], doc)
 
     def written(step: dict, _) -> dict:
@@ -143,7 +146,7 @@ def short(doc: dict) -> dict:
     """The container with every step written short."""
     record = ms.Model(doc["key"], doc).record
 
-    new = mapped(doc, lambda step, _: short_step(step, record))
+    new = mapped({**doc, "payload": set_shapes.short(doc["payload"])}, lambda step, _: short_step(step, record))
     assert ms.same(whole(new), whole(doc)), doc["key"]
     return new
 

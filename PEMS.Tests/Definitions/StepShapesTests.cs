@@ -17,6 +17,30 @@ public class StepShapesTests
     private static void Same(string expected, JsonObject actual)
         => Assert.True(JsonNode.DeepEquals(O(expected), actual), actual.ToJsonString());
 
+    /// <summary>The row sets of a source or a step (tools/unify/test_step_shapes.py holds the same case).</summary>
+    [Fact]
+    public void A_short_row_set_is_written_out()
+    {
+        static JsonObject Of(string set)
+            => (JsonObject)StepShapes.Whole(O($$"""{ {{Head}}, "sources": { "a": { "sets": { "lines": {{set}} } } } }"""))["sources"]!["a"]!["sets"]!["lines"]!;
+        const string Whole = """
+            { "model": "shop.order", "fields": { "id": "id", "workOrder": "work-order", "size": "quantity" },
+            "join": { "stock": { "set": "stocks", "on": { "item": "row.item", "store": "row.store" } }, "unit": { "set": "units", "on": "row.unit" } },
+            "by": { "field": "order", "set": "orders", "column": "id" },
+            "codes": { "blocking": [{ "list": "row.issues" }, { "code": "Missing", "when": "isEmpty(stock)" }, { "code": "Late", "when": "row.late" }, { "code": "list", "when": "row.held" }] },
+            "group": { "by": ["item"], "measures": { "gross": { "fn": "sum", "expr": "row.gross" }, "lines": { "fn": "count", "expr": "1" },
+            "wrong": { "fn": "count", "expr": "1", "when": "row.wrong" }, "net": { "fn": "sum", "expr": "row.gross - 1" } } } }
+            """;
+        Same(Whole, Of("""
+            { "model": "shop.order", "fields": ["id", "workOrder", { "size": "quantity" }], "join": { "stock": { "set": "stocks", "on": ["item", "store"] }, "unit": { "set": "units", "on": "row.unit" } },
+            "by": { "order": "orders" }, "codes": { "blocking": ["row.issues", { "Missing": "isEmpty(stock)", "Late": "row.late" }, { "code": "list", "when": "row.held" }] },
+            "group": { "by": ["item"], "measures": { "gross": "sum", "lines": "count", "wrong": { "fn": "count", "when": "row.wrong" }, "net": { "fn": "sum", "expr": "row.gross - 1" } } } }
+            """));
+        Same(Whole, Of(Whole));
+        Same("""{ "entity": "Order", "fields": { "WorkOrder": "WorkOrder" }, "by": { "field": "order", "set": "a", "column": "b" } }""",
+            Of("""{ "entity": "Order", "fields": ["WorkOrder"], "by": { "order": "a.b" } }"""));   // an entity has its own names
+    }
+
     [Theory]
     // the parameters stand on the step itself; the parameter "values" is written "compute"
     [InlineData("""{ "as": "sum", "handler": "values.compute", "when": "values.a == '1'", "compute": { "b": "1 + 1" }, "values": { "a": "field:a" } }""",
