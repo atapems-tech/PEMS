@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Seed;
+using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 

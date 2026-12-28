@@ -883,3 +883,19 @@ Words that changed (page or form: before → now):
 | SR17 | Improvement | In a database of an earlier version some pages stayed as that version had them, because the part they had moved from stood in front of the new one | The part of the earlier version is taken out of publication at the start; nothing is deleted. A part an administrator changed, or whose rest such a part uses, stays | Imports, document index, change requests, procurement lists |
 | SR18 | Improvement | Six lists had an internal name as a column heading, for example "disciplineText" | The heading is written in Persian and English | Vendor documents, indicators and their values, incoming receipts, movements of an item, productivity projects |
 | SR19 | Improvement | A button that stands alone above a list was as wide as the page | It is as wide as its text | Departments |
+
+## Four kinds of definitions, one place of rights (SCRUM-1491 to SCRUM-1496)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| FK1 | Improvement | Rights were kept in three places and the permission matrix showed one of them | One place; the matrix, its count of modules and the quick setup show the rights that count. Nobody has more or fewer rights | Permission matrix, quick setup |
+| FK2 | Improvement | The program knew sixteen kinds of definitions and the studio mixed them | Four kinds in their order: model, module, workflow, screen; everything else is a part of one of them. A new definition is chosen from the four | Definition studio, workbench, change sets |
+| FK3 | Improvement | The designers of a form, of the menu, of the menu tree and of raw parts were pages of their own | They open in the definition editor; "Sidebar menu" leads there | Definition studio |
+| FK4 | Limitation | Old addresses (`/Admin/...`, `/Help/...`, `/Name/Index`) in bookmarks and old notifications led on to the page | They are not found; the menu and every link in the program use the page itself | Bookmarks, old notifications |
+| FK5 | Limitation | A link kept outside the program could fill a form by an old field name | It does not fill it | Links kept outside |
+| FK6 | Limitation | A page or form of an administrator that named an unused layout, a mask or the field picker of a text kept it | The usual layout and a plain field; stored values stay | Pages and forms an administrator changed |
+| FK7 | Limitation | The settings page had ten cards, seven of them also in the menu | Three cards; the seven pages are in the menu | Settings |
+| FK8 | Limitation | An import package could hold a definition of an old kind | It is refused with the names of the four kinds | Import of definitions |
+| FK9 | Limitation | A database older than the version before this one was converted at the start | It must start the version before once; the message says so | Update of an installed database |
+| FK10 | Improvement | 93 more forms of documents, letters, permits and the other non-procurement modules, and 28 of the platform, showed the number of the record | The form carries the number itself; opened without its button it is refused | Forms of these modules, dialogs of imports |
+| FK11 | Improvement | A refused import or step could end with an English technical text | A plain sentence; the detail is in the log | Imports, steps of a record |

@@ -80,7 +80,7 @@ public static class ServedDefinitions
         // before the first publish the head and the parts are found as the open draft has them
         if (drafts && row.PublishedVersion is null && await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
             && PartOf(row, draft.PayloadJson, kind, key) is { } part)
-            return new(row, new(new(kind, key, appKey, draft.Info.VersionNumber, part, "", row.TitleJson), row.Kind, row.Key, row.AppKey, row.DescriptionJson));
+            return new(row, new(new(kind, key, appKey, draft.Info.Number, part, "", row.TitleJson), row.Kind, row.Key, row.AppKey, row.DescriptionJson));
         return row.Kind == kind ? new(row, null) : null;
     }
 
