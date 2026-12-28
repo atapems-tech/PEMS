@@ -3,7 +3,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.UI.Components;
 
 /// <summary>
-/// SCRUM-1419: a panel beside what is worked on: a link of the page to one of <see cref="Forms"/> opens that form in the panel instead of a page of its
+/// A panel beside what is worked on: a link of the page to one of <see cref="Forms"/> opens that form in the panel instead of a page of its
 /// own; what is saved is shown at once, because the parts named in <see cref="Refresh"/> are read again (pems-side-panel.js). An action button inside such
 /// a part runs in place too. Without script every link opens its page as before.
 /// </summary>

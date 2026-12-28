@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-/// <summary>SCRUM-1251: which fields are slug fields. The slug itself is made by <c>PemsSlug.make</c> (pems-slug.js) in the page and <c>Slug.FromName</c>
+/// <summary>Which fields are slug fields. The slug itself is made by <c>PemsSlug.make</c> (pems-slug.js) in the page and <c>Slug.FromName</c>
 /// on the server.</summary>
 public static class SlugRule
 {
@@ -12,7 +12,7 @@ public static class SlugRule
         && (!string.IsNullOrEmpty(d.SlugFrom) || d.SlugCheck is not null || d.SlugFrozen);
 }
 
-/// <summary>SCRUM-1251: the library texts of a slug field that names none.</summary>
+/// <summary>The library texts of a slug field that names none.</summary>
 public static class SlugTexts
 {
     /// <summary>Under a published (frozen) slug.</summary>

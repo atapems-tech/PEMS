@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-/// <summary>SCRUM-775: the texts of the annotation bar and note form of <see cref="PemsFilePreview"/> (inputs, ADR-0008); the defaults are the platform's
+/// <summary>The texts of the annotation bar and note form of <see cref="PemsFilePreview"/> (inputs, ADR-0008); the defaults are the platform's
 /// two languages.</summary>
 public sealed record FilePreviewTexts
 {

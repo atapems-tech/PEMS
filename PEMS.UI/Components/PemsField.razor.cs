@@ -49,7 +49,7 @@ public partial class PemsField
         }
     }
 
-    /// <summary>SCRUM-1222: the tree picker of a select field; the button shows the label of the chosen value (from the options when it has
+    /// <summary>The tree picker of a select field; the button shows the label of the chosen value (from the options when it has
     /// them) or the placeholder.</summary>
     private TreeSelectOptions TreeOptions(FieldState state, string? placeholderAttr)
     {
@@ -73,7 +73,7 @@ public partial class PemsField
     private static TranslatableText TreeMore => DefaultTexts.Text("ui.field.treeMore");
     private static TranslatableText TreeClear => DefaultTexts.Text("ui.field.treeClear");
 
-    /// <summary>SCRUM-1222: the uploader of a file field; the limit is the field's, else the host's upload setting; a text left out is the
+    /// <summary>The uploader of a file field; the limit is the field's, else the host's upload setting; a text left out is the
     /// built-in one.</summary>
     private UploaderOptions UploadOptions(FieldState state)
     {

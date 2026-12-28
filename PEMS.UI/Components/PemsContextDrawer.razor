@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("context-drawer", Category = "overlays", Icon = "bi-life-preserver")]
 @inject IPemsLocale Locale
-@* B12 (SCRUM-1172): the context panel; the markup of the former _ContextualHelpDrawer.cshtml. The layout renders it outside the topbar header, so its
+@* B12: the context panel; the markup of the former _ContextualHelpDrawer.cshtml. The layout renders it outside the topbar header, so its
    z-index is not caught in the header's stacking context. shared-context-drawer.js fills the body from ContextUrl when the context button opens it and reads
    its texts from the data-text-* attributes; the context-drawer script templates are the markup it clones. *@
 <PemsDrawer Options="@Drawer">

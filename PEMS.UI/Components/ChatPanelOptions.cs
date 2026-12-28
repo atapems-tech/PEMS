@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-778: the chat panel. A message log that reads the history from a data source, a box that posts the question to a stored action and a clear button
+// The chat panel. A message log that reads the history from a data source, a box that posts the question to a stored action and a clear button
 // that posts to another one; the page that is the chat assistant is a definition that names the three keys, so no controller, view or script belongs to one
 // assistant. pems-chat.js reads the history (GET /d/{source}), posts (POST /a/{action}, JSON, antiforgery token of the page) and shows the history again,
 // where the answer of the assistant has been stored by the action.

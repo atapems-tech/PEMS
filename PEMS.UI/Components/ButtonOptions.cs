@@ -4,7 +4,7 @@ namespace PEMS.UI.Components;
 
 public enum Tone { Neutral, Primary, Danger, Success, Warning, Info, Light, Dark }
 
-/// <summary>The shared size setting (SCRUM-1217): written <c>sm</c>, <c>md</c>, <c>lg</c> in JSON and attributes; see <see cref="ComponentSize"/>.</summary>
+/// <summary>The shared size setting: written <c>sm</c>, <c>md</c>, <c>lg</c> in JSON and attributes; see <see cref="ComponentSize"/>.</summary>
 public enum Size
 {
     [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Sm)] Small,
@@ -23,7 +23,7 @@ public sealed record ButtonOptions
     public Size Size { get; init; } = Size.Medium;
     public bool Disabled { get; init; }
     public string Type { get; init; } = "button";
-    /// <summary>A submit button that names itself in the post (name and value): a form with several submit actions (SCRUM-840) tells them apart.</summary>
+    /// <summary>A submit button that names itself in the post (name and value): a form with several submit actions tells them apart.</summary>
     public string? Name { get; init; }
     public string? Value { get; init; }
     public string? Href { get; init; }
@@ -31,9 +31,9 @@ public sealed record ButtonOptions
     public TranslatableText? Confirm { get; init; }
     /// <summary>The outlined form (<c>btn-outline-*</c>) instead of the solid one.</summary>
     public bool Outline { get; init; }
-    /// <summary>SCRUM-1370: a Bootstrap icon (<c>bi-arrow-repeat</c>) before the label.</summary>
+    /// <summary>A Bootstrap icon (<c>bi-arrow-repeat</c>) before the label.</summary>
     public string? Icon { get; init; }
-    /// <summary>SCRUM-1370: a submit button shows this text and stays disabled while its form is on its way (pems-form.js).</summary>
+    /// <summary>A submit button shows this text and stays disabled while its form is on its way (pems-form.js).</summary>
     public TranslatableText? Busy { get; init; }
     /// <summary>Extra classes the page needs on the element (layout helpers such as <c>w-100</c>); not a way to restyle the component.</summary>
     public string? Css { get; init; }

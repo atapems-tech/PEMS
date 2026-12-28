@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-1419: a picture of states and the steps between them that is also the way to change them: a click on a box or a step follows its address, the "+"
+// A picture of states and the steps between them that is also the way to change them: a click on a box or a step follows its address, the "+"
 // of a box adds what comes next, and a line drawn from box to box asks for a new step. Nothing about the places is stored: the picture is worked out from
 // the boxes and steps each time (StepDiagramLayout).
 

@@ -8,7 +8,7 @@ using PEMS.UI.Rendering;
 namespace PEMS.UI.TagHelpers;
 
 /// <summary>
-/// SCRUM-1013: a picture of this site, <c>&lt;pems-image src="~/images/pems-logo.png" alt="PEMS" css="auth-hero-logo" /&gt;</c> writes the
+/// A picture of this site, <c>&lt;pems-image src="~/images/pems-logo.png" alt="PEMS" css="auth-hero-logo" /&gt;</c> writes the
 /// <c>img</c> of the registered <c>image</c> component. <c>~/</c> is resolved against the application's base path; a path that is not of this
 /// site writes nothing (the component's rule). Every other attribute the page wrote (id, loading, aria-*, data-*) is kept.
 /// </summary>

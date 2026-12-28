@@ -18,7 +18,7 @@ internal static class ListRender
     public static (string? Css, IReadOnlyDictionary<string, object>? Attributes) Page(TagHelperOutput output)
         => (BlockTagHelper.PageClass(output), BlockTagHelper.PageAttributes(output, "class"));
 
-    /// <summary>SCRUM-1217: the shared css setting of a facade: its <c>css</c> attribute, then the <c>class</c> the page wrote (each trimmed); null when
+    /// <summary>The shared css setting of a facade: its <c>css</c> attribute, then the <c>class</c> the page wrote (each trimmed); null when
     /// both are empty.</summary>
     public static string? Fold(string? css, string? pageClass)
     {

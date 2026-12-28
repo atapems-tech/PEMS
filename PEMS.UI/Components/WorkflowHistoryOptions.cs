@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-58 (#58): the history of a workflow instance as a timeline (newest first). The page (or the workflow mapper) gives the entries already
+// The history of a workflow instance as a timeline (newest first). The page (or the workflow mapper) gives the entries already
 // localized; the component only draws, so every module shows approvals, returns and comments the same way.
 
 /// <summary>One step of the history: what happened, who did it, when, and the comment.</summary>

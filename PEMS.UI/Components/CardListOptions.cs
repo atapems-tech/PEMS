@@ -12,7 +12,7 @@ public sealed record CardButton
     public IReadOnlyDictionary<string, string> Values { get; init; } = new Dictionary<string, string>();
 }
 
-/// <summary>SCRUM-1419: one card: what it is (icon, title, a line under it, marks), where a click leads, what is wrong with it, and its buttons.</summary>
+/// <summary>One card: what it is (icon, title, a line under it, marks), where a click leads, what is wrong with it, and its buttons.</summary>
 public sealed record CardItem
 {
     public required string Key { get; init; }

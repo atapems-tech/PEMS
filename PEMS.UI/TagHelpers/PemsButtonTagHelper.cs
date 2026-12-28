@@ -34,7 +34,7 @@ public sealed class PemsButtonTagHelper(IHtmlGenerator generator, IPemsComponent
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        // SCRUM-528: the routing attributes bind to this class, so the anchor helper must build the href here (it never runs on its own for pems-button).
+        // The routing attributes bind to this class, so the anchor helper must build the href here (it never runs on its own for pems-button).
         if (HasRouting) base.Process(context, output);
         var (css, attrs) = ListRender.Page(output);
         await ListRender.Replace<PemsButtonFrame>(renderer, output,

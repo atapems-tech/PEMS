@@ -20,7 +20,7 @@ public sealed record KpiTileOptions
     public string? Sub { get; init; }
     public string? Href { get; init; }
     public string? Hint { get; init; }
-    /// <summary>The number as text (a stored page sets it from a data source row, SCRUM-601).</summary>
+    /// <summary>The number as text (a stored page sets it from a data source row).</summary>
     public string? Value { get; init; }
     public bool Compact { get; init; }
     /// <summary>danger, success or warning colours the value.</summary>
@@ -47,20 +47,20 @@ public sealed record KpiTileItem
     public string? Key { get; init; }
 }
 
-/// <summary>The page scripts whose markup <see cref="PemsScriptTemplates"/> serves as inert templates (SCRUM-508 item 6).</summary>
+/// <summary>The page scripts whose markup <see cref="PemsScriptTemplates"/> serves as inert templates .</summary>
 public enum ScriptTemplateSet
 {
     OrgChart,
     ContextDrawer,
     Layout,
     Shell,
-    /// <summary>SCRUM-1022: rendered by a field with a suggestion or a check (pems-field-watch.js).</summary>
+    /// <summary>Rendered by a field with a suggestion or a check (pems-field-watch.js).</summary>
     FieldWatch,
-    /// <summary>SCRUM-1022: rendered by a text area with item rows (pems-item-rows.js).</summary>
+    /// <summary>Rendered by a text area with item rows (pems-item-rows.js).</summary>
     ItemRows,
-    /// <summary>SCRUM-1022: rendered by a form with side panels (pems-form-panels.js).</summary>
+    /// <summary>Rendered by a form with side panels (pems-form-panels.js).</summary>
     FormPanels,
-    /// <summary>SCRUM-1251: rendered by a draft slug field with a uniqueness check (pems-slug.js).</summary>
+    /// <summary>Rendered by a draft slug field with a uniqueness check (pems-slug.js).</summary>
     Slug,
 }
 

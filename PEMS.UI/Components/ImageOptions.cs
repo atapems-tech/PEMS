@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-729: a picture of this site (a profile photo, a stored signature). The address can come from a record binding (<c>map</c>), so only a path of this
+// A picture of this site (a profile photo, a stored signature). The address can come from a record binding (<c>map</c>), so only a path of this
 // site is written; nothing else becomes an img.
 
 /// <summary>Inputs of <see cref="PemsImage"/>.</summary>

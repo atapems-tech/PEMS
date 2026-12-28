@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// B12 (SCRUM-1172): the context content of a page is two registered components. The button sits in the topbar and shows only when the page names a context
+// B12: the context content of a page is two registered components. The button sits in the topbar and shows only when the page names a context
 // key; the drawer is rendered outside the topbar header (its z-index must not be caught in the header's stacking context). The script
 // (shared-context-drawer.js) finds the drawer, its body and the button by the ids and data attributes below and fills the body from the context endpoint.
 // The defaults are neutral: the addresses, icons and texts of a product area come from the settings of its module (ModuleSettings, group context), which

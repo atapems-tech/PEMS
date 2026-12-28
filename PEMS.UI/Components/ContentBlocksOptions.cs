@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-666..757 (batch 5): the pages that only show text (the k6 performance notes, the quick-setup guide, the knowledge-base introduction) are a
+// The pages that only show text (the k6 performance notes, the quick-setup guide, the knowledge-base introduction) are a
 // definition, not a view: one generic component renders a list of text blocks the definition writes in both languages. Nothing here reads data; the text is
 // escaped, never markup.
 
@@ -30,10 +30,10 @@ public sealed record ContentLink
 /// <c>divider</c>.</summary>
 public sealed record ContentBlock
 {
-    /// <summary>SCRUM-1385: the permission the page of the link asks (Module.Action): the page engine leaves the block out for a user without it. The
+    /// <summary>The permission the page of the link asks (Module.Action): the page engine leaves the block out for a user without it. The
     /// server decides again when the page opens.</summary>
     public string? Permission { get; init; }
-    /// <summary>SCRUM-1385: an expression over the page and the bound <c>record</c>: the page engine leaves the block out while it does not hold.</summary>
+    /// <summary>An expression over the page and the bound <c>record</c>: the page engine leaves the block out while it does not hold.</summary>
     public string? ShowWhen { get; init; }
     /// <summary>What the block is. Left out, a block with an <see cref="Href"/> is a link, one with a <see cref="Level"/> a heading, any other a
     /// text.</summary>
@@ -50,7 +50,7 @@ public sealed record ContentBlock
     public IReadOnlyList<ContentCard> Cards { get; init; } = [];
     public int Columns { get; init; } = 3;
     public string? Css { get; init; }
-    /// <summary>SCRUM-891: a "command" block is a button that runs a page command of pems-actions.js: <c>print</c> or <c>back</c> only.</summary>
+    /// <summary>A "command" block is a button that runs a page command of pems-actions.js: <c>print</c> or <c>back</c> only.</summary>
     public string? Command { get; init; }
 }
 
@@ -60,7 +60,7 @@ public sealed record ContentBlocksOptions : FrameOptions
     public string? Id { get; init; }
     public string? Css { get; init; }
     public IReadOnlyList<ContentBlock> Blocks { get; init; } = [];
-    /// <summary>Typed Baseline (SCRUM-1024: variant): null or <c>default</c> draws a run of two or more link blocks as tabs (the baseline module
+    /// <summary>Typed Baseline: null or <c>default</c> draws a run of two or more link blocks as tabs (the baseline module
     /// navigation); <c>buttons</c> draws it as a row of buttons (the baseline quick actions of a report); the root carries it as <c>data-pems-variant</c>,
     /// so <c>strip</c>, <c>minimal</c>, <c>floating-strip</c> (top-end floating pill) and <c>toolbar-strip</c> (docked into the start of the grid toolbar)
     /// are CSS/script variants.</summary>

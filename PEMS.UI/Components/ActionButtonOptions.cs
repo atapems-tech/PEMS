@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-437 (#437): a button bound to a stored action definition. It is a small form that posts the values to /a/{key} (the action host runs the
+// A button bound to a stored action definition. It is a small form that posts the values to /a/{key} (the action host runs the
 // action definition with the rights of the user), so a page
 // definition can place a button that does something with nothing but the key of the action.
 

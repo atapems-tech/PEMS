@@ -1,4 +1,4 @@
-// SCRUM-1370: a form that registers a security key of the device (pems-security-key-form). The ceremony is pemsRegisterPasskey of webauthn.js; this
+// A form that registers a security key of the device (pems-security-key-form). The ceremony is pemsRegisterPasskey of webauthn.js; this
 // only gives it the name and the antiforgery token of the form, opens the page again when it worked and shows why when it did not.
 (function () {
     'use strict';

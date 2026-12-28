@@ -3,7 +3,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-522: the text elements of a page (heading, paragraph, link, bullet, divider) as registered components. They write the element with the page's classes
+// The text elements of a page (heading, paragraph, link, bullet, divider) as registered components. They write the element with the page's classes
 // and attributes unchanged; the point is that no raw h1-h6, p, a, ul/ol/li or hr is left in a view (a ratchet counter per element watches it).
 
 /// <summary>Inputs of <see cref="PemsHeading"/>: <c>h1</c> to <c>h6</c>.</summary>
@@ -12,13 +12,13 @@ public sealed record HeadingOptions : FrameOptions
     /// <summary>1 to 6.</summary>
     public int Level { get; init; } = 2;
     public string? Css { get; init; }
-    /// <summary>SCRUM-1370: the text of a heading a definition writes; a view writes it as the child content.</summary>
+    /// <summary>The text of a heading a definition writes; a view writes it as the child content.</summary>
     public TranslatableText? Text { get; init; }
-    /// <summary>SCRUM-1370: a Bootstrap icon (<c>bi-shield-lock</c>) before the text.</summary>
+    /// <summary>A Bootstrap icon (<c>bi-shield-lock</c>) before the text.</summary>
     public string? Icon { get; init; }
-    /// <summary>SCRUM-1370: other classes of the icon (its colour).</summary>
+    /// <summary>Other classes of the icon (its colour).</summary>
     public string? IconClass { get; init; }
-    /// <summary>SCRUM-1370: a value after the text, in bold ("New codes: admin").</summary>
+    /// <summary>A value after the text, in bold ("New codes: admin").</summary>
     public string? Value { get; init; }
 }
 
@@ -26,9 +26,9 @@ public sealed record HeadingOptions : FrameOptions
 public sealed record TextBlockOptions : FrameOptions
 {
     public string? Css { get; init; }
-    /// <summary>SCRUM-1370: the text of a paragraph a definition writes; a view writes it as the child content.</summary>
+    /// <summary>The text of a paragraph a definition writes; a view writes it as the child content.</summary>
     public TranslatableText? Text { get; init; }
-    /// <summary>SCRUM-1370: a value after the text, in bold ("Codes left: 7").</summary>
+    /// <summary>A value after the text, in bold ("Codes left: 7").</summary>
     public string? Value { get; init; }
 }
 
@@ -36,13 +36,13 @@ public sealed record TextBlockOptions : FrameOptions
 public sealed record LinkOptions : FrameOptions
 {
     public string? Css { get; init; }
-    /// <summary>SCRUM-1370: the text of a link a definition writes; a view writes it as the child content.</summary>
+    /// <summary>The text of a link a definition writes; a view writes it as the child content.</summary>
     public TranslatableText? Text { get; init; }
-    /// <summary>SCRUM-1370: the target of a link a definition writes: a path of this site only, any other is left out.</summary>
+    /// <summary>The target of a link a definition writes: a path of this site only, any other is left out.</summary>
     public string? Href { get; init; }
 }
 
-/// <summary>SCRUM-1370: what a text element shows: the page's own markup when it wrote any, else the inputs of the definition (every one escaped).</summary>
+/// <summary>What a text element shows: the page's own markup when it wrote any, else the inputs of the definition (every one escaped).</summary>
 internal static class TextMarkup
 {
     public static RenderFragment? Content(RenderFragment? written, string text, string? icon = null, string? iconClass = null, string? value = null)

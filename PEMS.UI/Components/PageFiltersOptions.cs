@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// Batch 5 (SCRUM-747, 713, 669): the filters of a report or search page are a definition. The bar is a GET form: the values come back as the query of the
+// Batch 5: the filters of a report or search page are a definition. The bar is a GET form: the values come back as the query of the
 // page (/p/report?projectId=3), the page puts them into the urls of its grids (/d/key?f.projectId={{params.projectId}}) and the read operation takes them
 // as arguments. Nothing here reads data; a select gets its choices from the definition or from the page host (bindings.filterOptions).
 
@@ -21,12 +21,12 @@ public sealed record PageFilterField
     public required TranslatableText Label { get; init; }
     /// <summary>The value type: select, text or date.</summary>
     public string Kind { get; init; } = "select";
-    /// <summary>SCRUM-845: a value kept in the query when the filters are applied (the id of the record of a details page), not shown; the same flag as
-    /// <c>FieldDescriptor.Hidden</c> (SCRUM-1217).</summary>
+    /// <summary>A value kept in the query when the filters are applied (the id of the record of a details page), not shown; the same flag as
+    /// <c>FieldDescriptor.Hidden</c>.</summary>
     public bool Hidden { get; init; }
     public string? Value { get; init; }
     public IReadOnlyList<PageFilterOption> Options { get; init; } = [];
-    /// <summary>SCRUM-1384: the address (a path of this site) that searches the choices as the user types; <see cref="Options"/> then holds only the one
+    /// <summary>The address (a path of this site) that searches the choices as the user types; <see cref="Options"/> then holds only the one
     /// now on the page. The page host gives it (<c>"searched": true</c> of <c>bindings.filterOptions</c>).</summary>
     public string? SearchUrl { get; init; }
     /// <summary>The empty choice of this select (the baseline "All projects"); null uses the bar's <see cref="PageFiltersOptions.All"/>.</summary>

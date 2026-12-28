@@ -1,4 +1,4 @@
-// PEMS.UI dependent select (SCRUM-826): <select data-pems-depends-on="parentField" data-pems-depends-source="data-source-key"
+// PEMS.UI dependent select: <select data-pems-depends-on="parentField" data-pems-depends-source="data-source-key"
 // data-pems-depends-arg="argName"> is written by the form field component.
 // The select is rendered with the full list (what the server validates against). When the parent field has a value the choices are the rows of GET
 // /d/{source}?f.{arg}={value} ({ items: [{ value, label }] });

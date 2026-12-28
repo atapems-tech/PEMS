@@ -6,7 +6,7 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.UI.TagHelpers;
 
-// SCRUM-522: the text elements of a page as tag helpers: heading, paragraph, link, bullet list, bullet, divider. Each writes today's element with the
+// The text elements of a page as tag helpers: heading, paragraph, link, bullet list, bullet, divider. Each writes today's element with the
 // page's own class and attributes kept (the page's class goes after the component's); the registry components write the markup.
 
 /// <summary>A heading: <c>&lt;pems-heading level="6" class="mb-3"&gt;Title&lt;/pems-heading&gt;</c> writes <c>&lt;h6

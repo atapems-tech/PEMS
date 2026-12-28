@@ -7,7 +7,7 @@
     @attributes="Options.Attributes">
     @foreach (var field in Options.Fields.Where(f => f.Hidden))
     {
-        @* SCRUM-845: a value the page keeps (the record id of a details page) when the filters are applied *@
+        @* A value the page keeps (the record id of a details page) when the filters are applied *@
         <input type="hidden" name="@field.Name" value="@field.Value" />
     }
     @foreach (var field in Options.Fields.Where(f => !f.Hidden))

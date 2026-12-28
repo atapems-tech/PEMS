@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-580 (#580): the uploader. It is a real <input type="file"> inside the page's form, so it posts and works without scripting; pems-upload.js adds
+// The uploader. It is a real <input type="file"> inside the page's form, so it posts and works without scripting; pems-upload.js adds
 // drag and drop, a list of the chosen files with their sizes, and the same size and type check the server guard makes (UploadOptions), so a user learns
 // before the post and not after it.
 
@@ -28,7 +28,7 @@ public sealed record UploaderTexts
     };
 }
 
-/// <summary>Inputs of <see cref="PemsUploader"/> (since SCRUM-1222 rendered only by pems-field for <c>FieldDescriptor.Upload</c>).</summary>
+/// <summary>Inputs of <see cref="PemsUploader"/> (rendered only by pems-field for <c>FieldDescriptor.Upload</c>).</summary>
 public sealed record UploaderOptions : FrameOptions
 {
     public required string Name { get; init; }

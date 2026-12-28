@@ -1,4 +1,4 @@
-// PEMS.UI Jalali date field (SCRUM-225, #206). Starts the vendored picker (lib/jalalidatepicker, MIT) on the inputs the pems-date tag helper rendered
+// PEMS.UI Jalali date field . Starts the vendored picker (lib/jalalidatepicker, MIT) on the inputs the pems-date tag helper rendered
 // for a Jalali page:
 //   <input data-jdp data-jdp-target-value-input="#x-iso" data-jdp-target-value-type="gregorian" value="1403/12/30"> + <input type="hidden" id="x-iso"
 //   name="due" value="2025-03-20" data-pems-date-iso>
@@ -7,7 +7,7 @@
 // field invalid and leaves the hidden value empty). Conversion uses the browser's own Persian calendar (Intl, ICU), checked against .NET
 // PersianCalendar for the years 1300 to 1500 (PEMS.Tests JalaliDateTests); no calendar code of our own. Safe fallback: if the library did not load or
 // fails to start, every such pair becomes the native date input again (same name, ISO value), so a date can always be entered. Texts are inputs:
-// <body data-pems-date-invalid="..."> (the layout). Vanilla, offline, no inline handlers. SCRUM-543 date and time: <input data-jdp
+// <body data-pems-date-invalid="..."> (the layout). Vanilla, offline, no inline handlers. Date and time: <input data-jdp
 // data-pems-date-time data-pems-date-target="#x-iso" value="1403/12/30 14:30"> + hidden "2025-03-20T14:30". This script writes the hidden value (the
 // picker does not get a target for these), the picker shows its time panel only for them (the date-only fields get data-jdp-only-date at start), and
 // the fallback is the native datetime-local input. PemsDate.value(el) / PemsDate.setValue(el, iso) read and write the ISO value of any pems-date
@@ -56,7 +56,7 @@
         return m ? [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)] : null;
     }
 
-    // SCRUM-543: typed date and time -> [y, m, d, hh, mm] or null; the time may be left out (00:00) and may have seconds (ignored)
+    // Typed date and time -> [y, m, d, hh, mm] or null; the time may be left out (00:00) and may have seconds (ignored)
     function parseTypedDateTime(text) {
         var m = /^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:[ T]+(\d{1,2}):(\d{2})(?::\d{2})?)?$/.exec(latinDigits(text));
         if (!m) return null;
@@ -113,7 +113,7 @@
         return true;
     }
 
-    // SCRUM-543: date and time -> hidden yyyy-MM-ddTHH:mm, visible normalised to yyyy/MM/dd HH:mm
+    // Date and time -> hidden yyyy-MM-ddTHH:mm, visible normalised to yyyy/MM/dd HH:mm
     function syncDateTime(visible, hidden, text) {
         var t = parseTypedDateTime(text);
         var day = t ? jalaliToIso(t[0], t[1], t[2]) : '';
@@ -186,7 +186,7 @@
     function startDates() {
         if (!pairs().length) return;
         if (!window.jalaliDatepicker || typeof window.jalaliDatepicker.startWatch !== 'function' || !fmt) { fallback(); return; }
-        // SCRUM-543: the time panel is on only when the page has a date-and-time field; the date-only fields keep their date-only picker
+        // The time panel is on only when the page has a date-and-time field; the date-only fields keep their date-only picker
         var anyTime = pairs().some(isTime);
         if (anyTime) pairs().forEach(function (v) { if (!isTime(v)) v.setAttribute('data-jdp-only-date', ''); });
         try {

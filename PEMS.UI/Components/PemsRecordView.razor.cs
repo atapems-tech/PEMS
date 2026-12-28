@@ -76,7 +76,7 @@ public partial class PemsRecordView
             case "datetime" when DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt):
                 b.AddContent(10, Locale.Format(dt, ValueKind.DateTime));
                 break;
-            case "html":   // SCRUM-830: markup the operation has already sanitized or encoded (a template body with its values put in)
+            case "html":   // Markup the operation has already sanitized or encoded (a template body with its values put in)
                 // a table in it scrolls by itself, the page never does
                 b.AddMarkupContent(12, raw.Contains("<table", StringComparison.OrdinalIgnoreCase) ? $"<div class=\"table-responsive\">{raw}</div>" : raw);
                 break;

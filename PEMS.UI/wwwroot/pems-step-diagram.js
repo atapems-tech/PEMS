@@ -1,4 +1,4 @@
-// PEMS.UI step diagram (SCRUM-1419, <section data-pems-step-diagram>): zoom of the picture, and a line drawn from the "+" of one box to another box,
+// PEMS.UI step diagram (<section data-pems-step-diagram>): zoom of the picture, and a line drawn from the "+" of one box to another box,
 // which opens the address of a new step between them. The boxes and steps are links, so a click, the keyboard and a page without script need nothing
 // from here. The zoom is kept for each picture while the page is open, also when the picture is read again.
 (function (root, factory) {

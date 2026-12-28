@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace PEMS.UI;
 
-/// <summary>SCRUM-543: a date and time given as ISO text, as the date-time field shows and posts it. An empty or unreadable text gives an empty text.</summary>
+/// <summary>A date and time given as ISO text, as the date-time field shows and posts it. An empty or unreadable text gives an empty text.</summary>
 public static class DateTimeText
 {
     private static readonly PersianCalendar Persian = new();

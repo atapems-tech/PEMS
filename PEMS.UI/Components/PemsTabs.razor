@@ -1,14 +1,14 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("tabs", Category = "navigation", Icon = "bi-segmented-nav")]
 @inject IPemsLocale Locale
-<div class="@FrameMarkup.Join("pems-tabs", Options.Css)" id="@Options.Id" data-pems-tabs data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)"
-    @attributes="Options.Attributes">
+<div class="@FrameMarkup.Join("pems-tabs", Options.Css)" id="@Options.Id" data-pems-tabs
+    data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" @attributes="Options.Attributes">
     <div class="@FrameMarkup.Join(IsNav ? "nav nav-tabs" : "pems-tabs__list", Options.ListCss)" role="tablist">
         @foreach (var item in Options.Items)
         {
             <button type="button" role="tab" id="@TabId(item)" class="@TabCss(item)" data-tab-key="@item.Key" aria-controls="@PanelId(item)"
                 aria-selected="@(IsOpen(item) ? "true" : "false")" tabindex="@(IsOpen(item) ? "0" : "-1")"
-                data-hide-empty="@(item.HideWhenEmpty ? "1" : null)" data-show-count="@(item.ShowCount ? "1" : null)">@if (!string.IsNullOrWhiteSpace(item.Icon))
+                data-hide-empty="@(item.HideWhenEmpty ? "1" : null)" data-show-count="@(item.ShowCount ? "1" : null)">@if (item.Icon is { Length: > 0 })
                 {<i class="@("bi " + item.Icon + " me-1")" aria-hidden="true"></i>}@Locale.Text(item.Label)</button>
         }
     </div>

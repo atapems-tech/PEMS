@@ -99,7 +99,7 @@
     private HashSet<string> Sectioned => (Definition.Sections ?? []).SelectMany(x => x.Fields).ToHashSet(StringComparer.Ordinal);
     private IReadOnlyList<FieldDescriptor> SectionFields(FormSectionDefinition section)
         => section.Fields.Select(name => Definition.Fields.First(f => f.Name == name)).ToList();
-    /// <summary>SCRUM-1015: the sections in order; a run of consecutive <c>tab</c> sections becomes one tab strip, every other section is drawn
+    /// <summary>The sections in order; a run of consecutive <c>tab</c> sections becomes one tab strip, every other section is drawn
     /// as before.</summary>
     private RenderFragment RenderSections(IEnumerable<FormSectionDefinition> sections) => @<text>
     @foreach (var run in Runs(sections))
@@ -153,7 +153,7 @@
             <div class="pems-form-panels__list" data-pems-panel-list aria-live="polite"></div>
             <p class="pems-form-panels__empty" data-pems-panel-empty>@Locale.Text(Definition.Panels!.First(p => p.Key == context.Key).Empty)</p>
         </PemsTabs>
-        @* SCRUM-1022: the markup pems-form-panels.js clones (only a form with panels renders it) *@
+        @* The markup pems-form-panels.js clones (only a form with panels renders it) *@
         <PemsScriptTemplates Options="@(new ScriptTemplatesOptions { Set = ScriptTemplateSet.FormPanels })" />
     </div>
     </text>;
@@ -210,6 +210,6 @@
     /// <summary>The antiforgery request token, supplied by the caller (see ADR-0007 for why it is a parameter).</summary>
     [Parameter] public string? RequestToken { get; set; }
     [Parameter] public string RequestTokenName { get; set; } = "__RequestVerificationToken";
-    /// <summary>The conditions of the fields as JSON for pems-form-rules.js (form engine, SCRUM-578); null for a form without conditions.</summary>
+    /// <summary>The conditions of the fields as JSON for pems-form-rules.js (form engine); null for a form without conditions.</summary>
     [Parameter] public string? RulesJson { get; set; }
 }

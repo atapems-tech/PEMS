@@ -12,7 +12,7 @@ public sealed record PlacedLink(DiagramLink Link, string Path, double LabelX, do
 public sealed record PlacedLayer(DiagramLayer Layer, double Top, double Height, double TitleX);
 
 /// <summary>
-/// SCRUM-1010: the geometry of <see cref="PemsLayeredDiagram"/>, worked out on the server: a fixed width, one band per layer, the boxes of a layer spread
+/// The geometry of <see cref="PemsLayeredDiagram"/>, worked out on the server: a fixed width, one band per layer, the boxes of a layer spread
 /// evenly, the layer titles on the start side, and each arrow a curve from the edge of one box to the edge of the other (down, up, or sideways within a
 /// layer). Right to left mirrors every x.
 /// </summary>

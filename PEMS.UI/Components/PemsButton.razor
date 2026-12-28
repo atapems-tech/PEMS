@@ -14,7 +14,7 @@ else
 @code {
     [Parameter, EditorRequired] public ButtonOptions Options { get; set; } = default!;
 
-    /// <summary>SCRUM-1370: the label with its icon; a button with a busy text also holds what stands in their place while the form is on its
+    /// <summary>The label with its icon; a button with a busy text also holds what stands in their place while the form is on its
     /// way (pems-form.js).</summary>
     private RenderFragment Face(string label) => Options.Busy is not { } busy ? Labelled(label) : b =>
     {

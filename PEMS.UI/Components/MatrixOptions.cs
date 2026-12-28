@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-627 / 626: an editable matrix (rows by columns of cells): the FMEA / RCM grids, the reliability analysis tables and the extracted tables of the OCR
+// An editable matrix (rows by columns of cells): the FMEA / RCM grids, the reliability analysis tables and the extracted tables of the OCR
 // review are all this one component. The page host builds the cells from the rows of a permission-checked data source (bindings.matrix); each edited cell
 // is posted as JSON to a stored action (pems-matrix.js). Nothing here reads data.
 
@@ -20,7 +20,7 @@ public sealed record MatrixCell
     public string? Id { get; init; }
 }
 
-/// <summary>SCRUM-1008: a value band of a heat map: from (inclusive) to (inclusive), either end open, and the theme tone of its cells (success, info,
+/// <summary>A value band of a heat map: from (inclusive) to (inclusive), either end open, and the theme tone of its cells (success, info,
 /// warning, danger, primary, secondary, light, dark).</summary>
 public sealed record MatrixBand
 {
@@ -59,7 +59,7 @@ public sealed record MatrixOptions : FrameOptions
     public string? ActionUrl { get; init; }
     public MatrixTexts Texts { get; init; } = new();
     public string? Css { get; init; }
-    /// <summary>Typed Baseline (SCRUM-1008; SCRUM-1024: variant): null or <c>default</c> is the grid of values (editable with an action); <c>heatmap</c>
+    /// <summary>Typed Baseline: null or <c>default</c> is the grid of values (editable with an action); <c>heatmap</c>
     /// reads only and gives each cell the tone of its band.</summary>
     public string? Variant { get; init; }
     /// <summary>The bands of a heat map, first match wins; tones come from the theme, never a colour.</summary>

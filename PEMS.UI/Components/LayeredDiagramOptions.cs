@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-1010: a layered diagram: boxes in labelled horizontal layers with arrows from one box to another, across or within the layers (a strategy map's
+// A layered diagram: boxes in labelled horizontal layers with arrows from one box to another, across or within the layers (a strategy map's
 // cause and effect, a process map, a dependency view). The server draws it as SVG (no script, no library), mirrored for a right-to-left reader, with a text
 // list of the boxes and their links for a screen reader and for print. The page host fills the nodes and links from permission-checked data sources
 // (bindings.diagram); nothing here reads data.

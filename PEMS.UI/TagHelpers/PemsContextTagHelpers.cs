@@ -6,7 +6,7 @@ namespace PEMS.UI.TagHelpers;
 
 /// <summary>
 /// MVC facade for <see cref="PemsContextButton"/>: <c>&lt;pems-context-button context-key="@ViewData["ContextKey"]" /&gt;</c> in the topbar writes the
-/// button that opens the context drawer, or nothing when the page names no context key (B12, SCRUM-1172).
+/// button that opens the context drawer, or nothing when the page names no context key.
 /// </summary>
 [HtmlTargetElement("pems-context-button", TagStructure = TagStructure.WithoutEndTag)]
 [PemsFacade(UiKeys.ContextButton)]
@@ -32,7 +32,7 @@ public sealed class PemsContextButtonTagHelper(IPemsComponentRenderer renderer) 
 
 /// <summary>
 /// MVC facade for <see cref="PemsContextDrawer"/>: <c>&lt;pems-context-drawer context-url="/x/context" article-url="/p/article?code={code}"
-/// index-url="/p/index" /&gt;</c>, written after the topbar header, renders the context panel and the templates its script clones (B12, SCRUM-1172).
+/// index-url="/p/index" /&gt;</c>, written after the topbar header, renders the context panel and the templates its script clones.
 /// </summary>
 [HtmlTargetElement("pems-context-drawer", TagStructure = TagStructure.WithoutEndTag)]
 [PemsFacade(UiKeys.ContextDrawer)]

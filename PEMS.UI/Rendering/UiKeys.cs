@@ -1,7 +1,7 @@
 namespace PEMS.UI.Rendering;
 
 /// <summary>
-/// The component keys, the one vocabulary shared by views (through the <c>pems-*</c> tag helpers), descriptors and the dynamic page host (ADR-0013).
+/// The component keys, the one vocabulary shared by views (through the <c>pems-*</c> tag helpers), descriptors and the dynamic page host.
 /// Code that needs a component by key uses these constants, never a string literal. <see cref="PemsComponentRegistry"/> maps each key to its type.
 /// </summary>
 public static class UiKeys
@@ -50,7 +50,7 @@ public static class UiKeys
     public const string DataView = "data-view";
     public const string RecordView = "record-view";
     public const string Matrix = "matrix";
-    public const string LayeredDiagram = "layered-diagram";   // SCRUM-1010
+    public const string LayeredDiagram = "layered-diagram";
     public const string ContentBlocks = "content-blocks";
     public const string PageFilters = "page-filters";
     public const string WorkflowHistory = "workflow-history";

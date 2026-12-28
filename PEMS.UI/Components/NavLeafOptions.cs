@@ -3,12 +3,12 @@ using PEMS.Web.Models;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-507: the nav frames (dropdown panel, toast), the button frame, the chart
+// The nav frames (dropdown panel, toast), the button frame, the chart
 // host and the date field as registered components. The classes come from FrameState / ButtonState / ControlState (plain C#, unit
 // tested); the page's own class is kept after the component's, every other attribute the page wrote follows in its order.
 
 /// <summary>What every frame component shares: the other attributes the page wrote on the tag. The class the page wrote is folded into the shared
-/// <c>css</c> setting by the tag helper (SCRUM-1217).</summary>
+/// <c>css</c> setting by the tag helper.</summary>
 public abstract record FrameOptions
 {
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
@@ -92,7 +92,7 @@ internal static class FrameMarkup
     };
 }
 
-// SCRUM-507: the bare form control (input). The built-in ASP.NET Core helper still computes the
+// The bare form control (input). The built-in ASP.NET Core helper still computes the
 // model-bound values (name, id, value, validation attributes); the component writes the element.
 
 /// <summary>Inputs of <see cref="PemsInput"/>: a text-like input or a check box / radio / switch input.</summary>
@@ -105,7 +105,7 @@ public sealed record InputOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-// SCRUM-508: the Bootstrap icon as a registered component.
+// The Bootstrap icon as a registered component.
 
 /// <summary>Inputs of <see cref="PemsIcon"/>: a Bootstrap icon (<c>&lt;i class="bi bi-gear"&gt;</c>); the page's own attributes (aria-hidden, title,
 /// data-*) are kept.</summary>
@@ -117,7 +117,7 @@ public sealed record IconOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-// SCRUM-508: the page grid (Bootstrap row and column) as registered components. They write today's classes; the page says "6 columns from md up",
+// The page grid (Bootstrap row and column) as registered components. They write today's classes; the page says "6 columns from md up",
 // not "col-md-6". Extra classes the page needs stay in Css.
 
 /// <summary>Inputs of <see cref="PemsRow"/>: a grid row; the columns are the child content.</summary>
@@ -141,9 +141,9 @@ public sealed record ColOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-// SCRUM-508: the check / switch row and the page-number pager.
+// The check / switch row and the page-number pager.
 
-// SCRUM-339 (slice 1): the page-level wrappers.
+// The page-level wrappers.
 
 /// <summary>Inputs of <see cref="PemsContentCard"/>: the white content panel of a page (<c>content-card</c>); the page's blocks are the child
 /// content.</summary>
@@ -154,7 +154,7 @@ public sealed record ContentCardOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-// SCRUM-339 (slice 2): the flex layout primitive (toolbars, button rows, label + value rows).
+// The flex layout primitive (toolbars, button rows, label + value rows).
 
 /// <summary>Inputs of <see cref="PemsFlex"/>: a flex container (<c>d-flex</c>); the items are the child content. The page says "space between, centred,
 /// wrapping, gap 2", not the Bootstrap class names.</summary>
@@ -176,7 +176,7 @@ public sealed record FlexOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-// SCRUM-510: the form element of an MVC page. The built-in form tag helper still computes the action, the method and the antiforgery token; the component
+// The form element of an MVC page. The built-in form tag helper still computes the action, the method and the antiforgery token; the component
 // writes the element.
 
 /// <summary>Inputs of <see cref="PemsFormFrame"/>: the <c>form</c> element with the page's class and attributes (action, method, enctype, id, data-*); the
