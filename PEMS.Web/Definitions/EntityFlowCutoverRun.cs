@@ -208,12 +208,11 @@ public static class EntityFlowCutoverRun
         {
             var statuses = old.Known.ToDictionary(s => s.Key, s => legacy.Stages[s.Value]);
             var byId = old.Instances.ToDictionary(i => i.WorkflowInstanceId);
-            var history = old.Steps.Select(h => EntityFlowCutover.InstanceHistory(flow, legacy, h, byId[h.WorkflowInstanceId], statuses, userNames)).ToList();
-
             // every record's carried history in time order (stable: the old order within one time), not de-duplicated
-            foreach (var h in history.GroupBy(h => h.Record).SelectMany(record => record.OrderBy(h => h.At)))
-                await _write.AddHistoryAsync(h with { Comment = h.Comment is { Length: > ModelFlows.MaxComment } text ? text[..ModelFlows.MaxComment]
-                    : h.Comment }, ct);
+            foreach (var record in old.Steps.GroupBy(h => byId[h.WorkflowInstanceId].BusinessObjectId))
+                foreach (var h in record.Select(h => EntityFlowCutover.InstanceHistory(flow, legacy, h, byId[h.WorkflowInstanceId], statuses, userNames))
+                    .OrderBy(h => h.CreatedAtUtc))
+                    await _write.AddHistoryAsync(record.Key, h, ct);
         }
 
         /// <summary>Closes the running instances of this type, so MyWork (Running and Pending only) drops them in the same transaction.</summary>
@@ -225,21 +224,4 @@ public static class EntityFlowCutoverRun
             await db.SaveChangesAsync(ct);
         }
     }
-}
-
-/// <summary>Runs <see cref="EntityFlowCutoverRun"/> once at start (after the module-data appliers, which run before the host starts); problems are
-/// logged.</summary>
-public sealed class EntityFlowCutoverStart(IServiceScopeFactory scopes, ILogger<EntityFlowCutoverStart> log) : IHostedService
-{
-    public async Task StartAsync(CancellationToken cancellationToken)
-    {
-        using var scope = scopes.CreateScope();
-        // under the start lock, so two instances that start together never both carry a model over (the ledger row is read before the transaction)
-        await using var startLock = await PEMS.Persistence.Initialization.StartLock.AcquireAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(),
-            scope.ServiceProvider.GetService<PEMS.Persistence.Initialization.StartLockOptions>(), log, cancellationToken);
-        foreach (var problem in await EntityFlowCutoverRun.ApplyAsync(scope.ServiceProvider, cancellationToken))
-            log.LogWarning("Entity flow cut-over: {Problem}", problem);
-    }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

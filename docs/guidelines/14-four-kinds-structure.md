@@ -358,7 +358,7 @@ screen has a page); each module menu is well formed (no property the engine does
 - **Parts are answered from the containers.** `DefinitionSectionIndex` is built from the published container rows by the section loader (`DefinitionSections.Expand`). The database store answers
   every (kind word, key) from it, and from nothing else (`DefinitionStore.SectionsAsync`). The index is rebuilt when the stamp of one of the four kinds moves (a publish).
 - **Definitions of an earlier version are converted once (SCRUM-1496).** Before the package ships, `FourKindsStep` and `MovedKeysStep` (`PEMS.Persistence/Definitions/Conversion`) put what stood in a
-  row of an old kind into its container, change old words (`StoredWords`, `OldWords`) and move keys (`moved-keys.json`). They run once per database, keep a copy of all they change in
+  row of an old kind into its container, change old words (`StoredWords`, `OldWords`, `moved-words.json`) and move keys (`moved-keys.json`). They run once per database, keep a copy of all they change in
   `[dbo].[ConversionUndo]`, delete no customer data, and are taken back with `tools/definitions/conversion-undo.sql`. After them no live code reads an old kind, an old word or an old key.
 - **Containers the product no longer ships are archived (SCRUM-1318).** A container row an earlier version shipped and the package no
   longer has is archived (`DefinitionService.ArchiveUnshippedAsync`), only when it is the product's (`Origin` System), not customized, and serves nothing any more: other
@@ -376,7 +376,7 @@ screen has a page); each module menu is well formed (no property the engine does
   change is put into the new container as a change of the customer there, by the rule above (`DefinitionService.CarryMovedAsync`, `MovedMembers`), before the old rows are archived. The old row
   loses what moved, and is archived when nothing else is left in it. Not carried, but logged by name with the reason, are a change of the same definition in the new container, a removal
   and what the new container's check refuses; the version stays in the history.
-- **A part is edited inside its container.** The designers (`KindDesigner`, `DefinitionDesigner`) and the editor open a part by its kind word and key and write it back to its place
+- **A part is edited inside its container.** The designer (`DefinitionDesigner`) and the editor open a part by its kind word and key and write it back to its place
   (`DefinitionSections.Edit`, `DefinitionSections.Replace`); draft, version and publish are the container's.
 - **The tools read through the index (SCRUM-1316).** The workbench's translations grid and kind counts, the definition editor (its payload,
   problems and schema grids, and the schema's examples) and the impact check list definitions as the engines are served them

@@ -10,7 +10,7 @@ public static class ChangeSetStatus
     public static readonly IReadOnlyList<string> All = [Open, Ready, Published, Undone];
 }
 
-/// <summary>The statuses of a definition version in a change set (<c>[admin].[definition-version]</c>): a draft, the published version, a version a later one
+/// <summary>The statuses of a definition version in a change set (the version names its set): a draft, the published version, a version a later one
 /// replaced.</summary>
 public static class ChangeSetItemStatus
 {
@@ -20,8 +20,7 @@ public static class ChangeSetItemStatus
 }
 
 /// <summary>A draft of a definition was created, saved or discarded (<see cref="Discarded"/>): what the change set tracker needs to link it to a set.</summary>
-public sealed record DefinitionDraft(string Kind, string Key, string AppKey, int Version, string PayloadJson, string ContentHash, string? Summary, string Actor,
-    bool Discarded = false);
+public sealed record DefinitionDraft(string Kind, string Key, string AppKey, int Version, string PayloadJson, string Actor, bool Discarded = false);
 
 /// <summary>What follows a draft of one definition, after it is saved: the change set tracker puts a draft of the four kinds into the open change set of its
 /// author (a new one when the author has none).</summary>

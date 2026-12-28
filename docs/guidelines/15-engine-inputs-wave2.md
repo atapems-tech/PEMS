@@ -1808,7 +1808,7 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 - **A text field with options** suggests them; any other text may be typed.
 - **A new model** is written in sections (`model`, `fields`) and gives no right, so nobody opens it until a role gets one.
 - **What a user may not read has no column and no label**: the `read` roles of a field take its column out of a list, its value out of a details view and its column out of an export (`HiddenFields.cs`). Nothing to write in the page.
-- Tests: `DefinitionPartFormTests.cs`, `HiddenFieldsTests.cs`, `KindDesignerTests.cs`.
+- Tests: `DefinitionPartFormTests.cs`, `HiddenFieldsTests.cs`, `DefinitionDesignerTests.cs`.
 
 ## SCRUM-1269: a draft is seen before it is published
 
@@ -1820,10 +1820,10 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 
 ## SCRUM-81: who may do what, on the module page
 
-- **The rights of a module** (`/p/designer-module`, `KindDesigner.Rights.cs`): one row for every right of its models (see, add and change, delete, own `rights`), of the steps of its flows and of its pages, with the roles that get it. A right without a role is nobody's, so a new module is closed.
+- **The rights of a module** (`/p/designer-module`, `DefinitionDesigner.Rights.cs`): one row for every right of its models (see, add and change, delete, own `rights`), of the steps of its flows and of its pages, with the roles that get it. A right without a role is nobody's, so a new module is closed.
 - **Choose roles** writes the grant in the draft of the module, in the permission set that has it already, else in `<module>-rights`. It counts when the module is published. Taking a role out gives the right to nobody new; who has it already keeps it until it is taken back on the page of roles.
 - A module that is its settings alone gets sections with its first right and keeps every setting, its `license` too. The set is named by `Slug.PascalName`: `tool-loans` is `ToolLoans`, `part-2` is `Part2`.
-- Test: `KindDesignerRightsTests.cs`.
+- Test: `DefinitionDesignerRightsTests.cs`.
 
 ## SCRUM-65 and SCRUM-78: the look of a form and of a list, without JSON
 
@@ -1883,7 +1883,7 @@ Code: `FieldChange.cs` (the declaration), `FieldRetype.cs` and `FieldConversion.
 - The ledger row of `fill-column` ends with the rows, the converted and the not converted values.
 - **A login without the right to alter the old table**: the check and the start say which `GRANT` is missing. A new field waits: it reads empty, and a save that gives it a value is refused. A type change is refused with its publish.
 - **`IFieldTypeChanges`** (`reference`, `field`, `type`, `maxLength`, `precision`, `scale`, `target`; the forms ask it as `Designer.TypeChange`) tells before the change how many values fit, up to ten that do not, and where the field is named. The values are left out for a user who may not read every row and value of the field. `Designer.SaveModelField` takes `values` and writes `storage.changed`; without it a type change of a published field asks for it.
-- Tests: `FieldChangeTests`, `FieldChangeSqlTests`, `KindDesignerTests`.
+- Tests: `FieldChangeTests`, `FieldChangeSqlTests`, `DefinitionDesignerTests`.
 
 ## The graphical editor of a workflow and a model (SCRUM-1419)
 
@@ -1895,13 +1895,13 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
   - `flow-diagram`: one row for a `step-diagram`: `boxUrl`, `stepUrl`, `addUrl` with `{slug}`, `joinUrl` with `{from}` and `{to}`, `firstUrl` and `missingUrl` for an empty picture.
   - `definition-cards`: the items of `f.list` (with `f.item`) or `f.pointer` for a `card-list`: `url`, `types` (icon and title of each type), `icon`, `buttons`.
   - `definition-lines`: the columns of a list or the fields of a form of a model (`f.ref=...@stored`, `f.section=list|form`, `f.view`, `f.show=lines|rest|views`).
-- **Operations** (`IDefinitionStudio`, model `Designer`): `MoveTo`, `RemoveItem`, `SaveNextStatus`, `AddLine`, `Line`, `SaveLine`, `RemoveLine`, `UndoDraft`, `PublishSummary`, `TypeChange`, `CheckTypeChange`, `SaveTypeChange`. Each change is one save of the draft.
+- **Operations** (`IDefinitionDesigner`, model `Designer`): `MoveTo`, `RemoveItem`, `SaveNextStatus`, `AddLine`, `Line`, `SaveLine`, `RemoveLine`, `UndoDraft`, `PublishSummary`, `TypeChange`, `CheckTypeChange`, `SaveTypeChange`. Each change is one save of the draft.
 - **What nobody changes** (SCRUM-1456): `ReadOnlyParts` (`reference`, `pointer`) gives the parts of the `readOnly` list of the catalog a definition has, as cards with a lock and the reason; `BasicFields` the fields every record has; `AccessSource` the model an access is taken from. `ReadOnlyPlaces.cs` finds the places for the editor and refuses a draft that changes one when it is saved.
 - **Undo** goes back over the last 30 saves of a draft, whichever editor made them. They are kept in memory (`DraftSteps.cs`): after a restart there is nothing to undo, and the draft is as it was.
 - **`tone` of a status** - `primary`, `info`, `success`, `warning`, `danger` or `secondary`: its colour in the picture of the flow. Without it the first status is primary and an end is success. The badges in the lists of the users do not read it.
 - **A condition as rows** (`ConditionRows.cs`): comparisons over `record` joined by only `&&` or only `||` are rows of field, operator, value. Anything else stays text and is edited under Advanced. A condition nobody changed keeps its writing.
 - **A `select` column of `itemRows`** - `{ "key": "field", "kind": "select", "source": "/d/key?f.ref=eq:{ref}", "valueField": "value", "labelField": "label" }` or `"options": [{ "value": "is", "label": {...} }]`: one of both. `{ref}` is the value of that field of the form.
-- **Another type for a published field** is not possible yet: the forms `designer-field-type` and `designer-field-type-values` are ready, and `DefinitionStudio.TypeChange.cs` refuses until the engine part stands there.
+- **Another type for a published field**: the forms `designer-field-type` and `designer-field-type-values` over `DefinitionDesigner.TypeChange.cs`; what becomes of the values is the entry `changed` of the model.
 - **An older model** (fields with `name`) is shown and not changed here; the bar leads to the general editor.
 - Tests: `DefinitionStudioTests`, `ConditionRowsTests`, `DesignerStudioPagesTests`, `WorkbenchComponentTests`, `tools/js-tests/pems-definition-studio.test.js`.
 

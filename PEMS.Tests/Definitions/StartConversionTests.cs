@@ -146,6 +146,50 @@ public class StartConversionTests
         Assert.Null((await RowAsync("model", "core.gone"))!.PublishedVersionId);
     }
 
+    private static ShippedDefinition Product(string kind, string key, string payload) => new(kind, key, "core", Title, null, payload);
+
+    [Fact]
+    public async Task A_part_that_went_becomes_what_the_product_ships_there_and_own_words_stay()
+    {
+        const string old = """
+            { "list": { "users": { "rows": { "provider": "operation", "model": "Users", "action": "Rows" }, "title": "mine" } },
+              "permissions": { "a": { "payload": { "entities": { "Skill": { "key": "Id", "permissions": { "edit": "Everyone" } } } } } },
+              "views": { "v": { "content": [ { "component": "nav" }, { "component": "pems-org-chart",
+                "inputs": { "treeUrl": "/x/mine", "detailsUrl": "/p/mine", "texts": { "discipline": "Mine", "group": "G" } } } ] } } }
+            """;
+        const string now = """
+            { "list": { "users": { "rows": { "fields": [ "name" ] } } },
+              "permissions": { "a": { "payload": { "entities": { "Skill": { "edit": "Skill.Edit" } } } } },
+              "views": { "v": { "content": [ { "component": "pems-org-chart", "inputs": { "texts": { "filter": "Theirs", "empty": "None" },
+                "tree": { "url": "/x/theirs", "levels": { "team": { "id": "teamId" }, "position": {} } } } } ] } } }
+            """;
+        await PutAsync("model", "desk.item", old, customized: true);
+        await PutAsync("model", "desk.own", old, origin: DefinitionOrigin.Customer);
+        await PutAsync("model", "desk.untouched", old);
+
+        await RunAsync([.. MovedWordsStep.All([Product("model", "desk.item", now)])]);
+
+        var read = Served(await RowAsync("model", "desk.item"));
+        Assert.Equal("""{"fields":["name"]}""", read["list"]!["users"]!["rows"]!.ToJsonString());
+        Assert.Equal("mine", (string?)read["list"]!["users"]!["title"]);
+        Assert.Equal("Skill.Edit", (string?)read["permissions"]!["a"]!["payload"]!["entities"]!["Skill"]!["edit"]);
+        var chart = Assert.Single(read["views"]!["v"]!["content"]!.AsArray())!["inputs"]!;
+        Assert.Equal(("/x/mine", "/p/mine?teamId={teamId}", "teamId"), ((string?)chart["tree"]!["url"],
+            (string?)chart["tree"]!["levels"]!["team"]!["itemUrl"], (string?)chart["tree"]!["levels"]!["team"]!["id"]));
+        Assert.Equal(("Mine", "None"), ((string?)chart["texts"]!["filter"], (string?)chart["texts"]!["empty"]));
+        Assert.Null(chart["treeUrl"]);
+        Assert.Null(chart["texts"]!["group"]);
+        // the rights of a set the product does not have gave nothing before and give nothing after
+        Assert.Null(Served(await RowAsync("model", "desk.own"))["permissions"]!["a"]!["payload"]!["entities"]);
+        Assert.NotNull(Served(await RowAsync("model", "desk.untouched"))["list"]!["users"]!["rows"]!["provider"]);
+    }
+
+    [Fact]
+    public void Every_word_that_moved_reads_what_has_no_old_word_as_it_is()
+        => Assert.Equal("""{"a":{"component":"tabs"}}""",
+            MovedWord.Read(O("""{"a":{"component":"tabs"}}"""), MovedWordsStep.Words.SelectMany(w => w.Value), null, [])
+            .ToJsonString());
+
     [Fact]
     public void Every_move_of_the_product_reads_and_names_a_slug_address()
         => Assert.All(MovedKeysStep.All(), step => Assert.StartsWith("x ", step.Read("x core.nothing"), StringComparison.Ordinal));

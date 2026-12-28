@@ -998,6 +998,9 @@ namespace PEMS.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DefinitionVersionId"));
 
+                    b.Property<int?>("ChangeSetId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ChangeSummary")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -1064,6 +1067,9 @@ namespace PEMS.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("DefinitionVersionId");
+
+                    b.HasIndex("ChangeSetId")
+                        .HasDatabaseName("IX_DefinitionVersions_ChangeSet");
 
                     b.HasIndex("ContentHash")
                         .HasDatabaseName("IX_DefinitionVersions_ContentHash");

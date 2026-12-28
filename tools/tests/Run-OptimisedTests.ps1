@@ -71,7 +71,7 @@ $T1Tests = @(
     'PEMS.Tests.Definitions.ModelRecordsTests',
     'PEMS.Tests.Definitions.ChangeSetTablesTests',
     'PEMS.Tests.Definitions.ChangeSetServiceTests',
-    'PEMS.Tests.Definitions.KindDesignerTests',
+    'PEMS.Tests.Definitions.DefinitionDesignerTests',
     'PEMS.Tests.Definitions.WorkflowDefinitionKindTests',
     'PEMS.Tests.Definitions.ModelDefaultsTests',
     'PEMS.Tests.Definitions.ModelPermissionsTests',

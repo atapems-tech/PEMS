@@ -90,8 +90,6 @@ public static class StartDefinitions
         services.AddScoped<DefinitionPublishGuard>();
         services.AddScoped<IDefinitionWorkbench, DefinitionWorkbench>();
         services.AddScoped<IDefinitionDesigner, DefinitionDesigner>();
-        services.AddScoped<IDefinitionStudio, DefinitionStudio>();
-        services.AddScoped<IKindDesigner, KindDesigner>();
         services.AddScoped<IDefinitionKeyedCheck, ScreenFieldsCheck>();
         services.AddScoped<IMigratorCenter, MigratorCenter>();
         services.AddScoped<IDefinitionPackages, DefinitionPackages>();
@@ -133,7 +131,6 @@ public static class StartDefinitions
         services.AddScoped<IDefinitionPublished, ModelSchemaOnPublish>();
         services.AddScoped<IDefinitionsChanged, ModuleDataOnPublish>();
         services.AddScoped<IDefinitionDrafted, ChangeSetTracker>();
-        services.AddScoped<IDefinitionPublished, ChangeSetTracker>();
         services.AddSingleton<DraftSteps>();
         services.AddSingleton<IDefinitionDrafted>(sp => sp.GetRequiredService<DraftSteps>());
         services.AddScoped<IDefinitionShipper>(sp => (DefinitionService)sp.GetRequiredService<IDefinitionService>());

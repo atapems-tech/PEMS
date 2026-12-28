@@ -1,0 +1,1465 @@
+{
+  "kind": "model",
+  "key": "core.definition",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "Definition", "fa": "تعریف" },
+  "description": {
+    "en": "One definition: a model, a module, a workflow or a screen, on the table Definitions. It is changed as a draft through the operations of the editor, and every form that changes one stands here.",
+    "fa": "یک تعریف: مدل، ماژول، گردش‌کار یا صفحه، روی جدول Definitions. تغییر آن به شکل پیش‌نویس و از راه عملیات‌های ویرایشگر است و همهٔ فرم‌های تغییر آن اینجاست."
+  },
+  "payload": {
+    "model": { "module": "core", "slug": "definition", "titleField": "key" },
+    "shared": {
+      "field-types": [
+        { "value": "text", "label": { "en": "Text", "fa": "متن" } },
+        { "value": "number", "label": { "en": "Whole number", "fa": "عدد صحیح" } },
+        { "value": "decimal", "label": { "en": "Decimal number", "fa": "عدد اعشاری" } },
+        { "value": "date", "label": { "en": "Date", "fa": "تاریخ" } },
+        { "value": "datetime", "label": { "en": "Date and time", "fa": "تاریخ و ساعت" } },
+        { "value": "bool", "label": { "en": "Yes or no", "fa": "بله یا خیر" } },
+        { "value": "choice", "label": { "en": "Choice from a list", "fa": "انتخاب از فهرست" } },
+        { "value": "lookup", "label": { "en": "A record of another model", "fa": "رکوردی از مدل دیگر" } },
+        { "value": "user", "label": { "en": "Person", "fa": "شخص" } },
+        { "value": "file", "label": { "en": "File", "fa": "فایل" } }
+      ],
+      "tone": {
+        "name": "tone",
+        "kind": "select",
+        "label": { "en": "Colour in the picture", "fa": "رنگ در تصویر" },
+        "options": [
+          { "value": "auto", "label": { "en": "By itself (start and end stand out)", "fa": "خودکار (آغاز و پایان برجسته‌اند)" } },
+          { "value": "primary", "label": { "en": "Blue", "fa": "آبی" } },
+          { "value": "info", "label": { "en": "Light blue", "fa": "آبی روشن" } },
+          { "value": "success", "label": { "en": "Green", "fa": "سبز" } },
+          { "value": "warning", "label": { "en": "Yellow", "fa": "زرد" } },
+          { "value": "danger", "label": { "en": "Red", "fa": "سرخ" } },
+          { "value": "secondary", "label": { "en": "Grey", "fa": "خاکستری" } }
+        ]
+      },
+      "menu-order": {
+        "name": "order",
+        "label": { "en": "Menu order", "fa": "ترتیب در منو" },
+        "kind": "number",
+        "helpText": {
+          "en": "A whole number, 0 or more; smaller comes first. Empty: after the numbered ones.",
+          "fa": "عددی درست، ۰ یا بیشتر؛ کوچک‌تر زودتر می‌آید. خالی: پس از شماره‌دارها."
+        }
+      }
+    },
+    "menu": {
+      "links": [
+        { "in": "definition-studio", "order": 20, "key": "definition-studio.workbench", "icon": "bi-tools", "page": "definition-workbench" },
+        {
+          "in": "definition-studio",
+          "order": 60,
+          "key": "definition-studio.import",
+          "form": "definition-import",
+          "title": { "en": "Import a definition", "fa": "ورود یک تعریف" },
+          "icon": "bi-upload"
+        }
+      ]
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "Definitions", "key": "DefinitionId" },
+        "write": false,
+        "system": { "is-active": null, "created-at": "CreatedAtUtc", "created-by": "CreatedBy", "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      {
+        "slug": "kind",
+        "maxLength": 50,
+        "required": true,
+        "choices": [
+          { "slug": "model", "title": { "en": "Model", "fa": "مدل" } },
+          { "slug": "module", "title": { "en": "Module", "fa": "ماژول" } },
+          { "slug": "flow", "title": { "en": "Workflow", "fa": "گردش کار" } },
+          { "slug": "screen", "title": { "en": "Screen", "fa": "صفحه" } }
+        ]
+      },
+      { "slug": "key", "maxLength": 200, "required": true },
+      { "slug": "app-key", "title": { "en": "App", "fa": "برنامه" }, "maxLength": 100 },
+      { "slug": "is-customized", "title": { "en": "Customised", "fa": "سفارشی" }, "type": "bool" }
+    ],
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"], "owns": ["DefinitionVersions", "DefinitionReferences", "DefinitionStamps"] } },
+    "list": {
+      "definition-workbench": {
+        "title": { "en": "Definition workbench", "fa": "میز کار تعریف‌ها" },
+        "description": { "en": "Every definition of the store: create, edit as a draft, validate, publish", "fa": "همه تعریف‌ها" },
+        "permission": "Definitions.View",
+        "width": 100,
+        "columns": [
+          { "key": "key", "width": 240 },
+          { "key": "kind", "width": 130 },
+          { "key": "appKey", "width": 90, "header": { "en": "App", "fa": "برنامه" } },
+          { "key": "title", "width": 220 },
+          "origin",
+          { "key": "publishedVersion", "header": { "en": "Published", "fa": "منتشرشده" }, "type": "number" },
+          { "key": "hasDraft", "width": 90, "header": { "en": "Draft", "fa": "پیش‌نویس" }, "type": "bool" },
+          { "key": "isCustomized", "header": { "en": "Customised", "fa": "سفارشی" }, "type": "bool" }
+        ],
+        "buttons": [
+          { "key": "details", "url": "/p/definition-details?id={id}" },
+          { "key": "edit", "url": "/p/definition-editor?ref={id}&pointer=%2F" },
+          { "key": "validate", "method": "post", "label": { "en": "Validate", "fa": "اعتبارسنجی" }, "url": "/a/definition-validate" },
+          {
+            "key": "publish",
+            "method": "post",
+            "label": { "en": "Publish", "fa": "انتشار" },
+            "url": "/a/definition-publish",
+            "tone": "primary",
+            "confirm": { "en": "Publish the draft?", "fa": "پیش‌نویس منتشر شود؟" }
+          },
+          {
+            "key": "discard",
+            "method": "post",
+            "label": { "en": "Discard draft", "fa": "حذف پیش‌نویس" },
+            "url": "/a/definition-discard",
+            "tone": "danger",
+            "confirm": { "en": "Discard the draft?", "fa": "پیش‌نویس حذف شود؟" }
+          }
+        ],
+        "buttonsWidth": 420,
+        "args": {
+          "url": "/d/definitions-grid?f.kind=opt:{{params.kind|url}}",
+          "idField": "ref",
+          "newUrl": "/f/definition-create",
+          "newLabel": { "en": "New definition", "fa": "تعریف جدید" }
+        },
+        "parts": {
+          "toolbar": [
+            {
+              "id": "import",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Import package", "fa": "ورود بسته" }, "href": "/f/definition-import" }
+            },
+            {
+              "id": "texts",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Texts of the program", "fa": "متن‌های برنامه" }, "href": "/p/definition-texts" }
+            }
+          ]
+        },
+        "layout": "list-page"
+      }
+    },
+    "form": {
+      "definition-create": {
+        "title": { "en": "New definition", "fa": "تعریف جدید" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Create definition", "fa": "ایجاد تعریف" },
+          "success": { "en": "The definition was created as a draft-free first version; publish it to use it.", "fa": "تعریف ایجاد شد؛ برای استفاده منتشرش کنید." },
+          "redirect": "/p/definition-workbench",
+          "handler": "operation.invoke",
+          "model": "Definition",
+          "action": "Create",
+          "args": {
+            "kind": "field:kind",
+            "key": "field:key",
+            "appKey": "field:appKey",
+            "titleEn": "field:titleEn",
+            "titleFa": "field:titleFa",
+            "payloadJson": "field:payload",
+            "changeSummary": "field:changeSummary",
+            "actor": "context:userName"
+          }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          "kind",
+          {
+            "name": "key",
+            "required": true,
+            "messages": { "pattern": { "en": "Lower-case letters, digits and . _ - only.", "fa": "فقط حروف کوچک، عدد و . _ -" } },
+            "maxLength": 200,
+            "pattern": "[a-z0-9][a-z0-9._-]*"
+          },
+          { "name": "appKey", "label": { "en": "App", "fa": "برنامه" }, "maxLength": 100, "placeholder": { "en": "core", "fa": "core" } },
+          { "name": "titleEn", "required": true, "maxLength": 200 },
+          { "name": "titleFa", "required": true, "maxLength": 200 },
+          {
+            "name": "payload",
+            "kind": "textArea",
+            "label": { "en": "Payload (JSON)", "fa": "بار (JSON)" },
+            "required": true,
+            "maxLength": 1000000,
+            "span": 2,
+            "helpText": { "en": "The sections of the definition as JSON, checked when you save.", "fa": "بخش‌های تعریف به شکل JSON؛ هنگام ذخیره بررسی می‌شوند." }
+          },
+          { "name": "changeSummary", "label": { "en": "What this version is", "fa": "این نسخه چیست" }, "maxLength": 500, "span": 2 }
+        ]
+      },
+      "definition-import": {
+        "columns": 1,
+        "title": {
+          "en": "Import definitions (a .zip definitions package, or an older .json package); they become drafts in your open change set",
+          "fa": "ورود تعریف‌ها (بستهٔ تعریف ‎.zip یا بستهٔ قدیمی‌تر ‎.json)؛ پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند"
+        },
+        "submitLabel": { "en": "Import as drafts", "fa": "ورود به‌صورت پیش‌نویس" },
+        "permission": "Definitions.Create",
+        "name": { "en": "Import definitions", "fa": "ورود تعریف‌ها" },
+        "description": {
+          "en": "Upload a definitions package (a change set or a version exported from the workbench)",
+          "fa": "بارگذاری بستهٔ تعریف (خروجی بستهٔ تغییر یا یک نسخه از میزکار)"
+        },
+        "fields": [{ "name": "package", "kind": "file", "label": { "en": "Package file", "fa": "فایل بسته" }, "required": true }]
+      },
+      "designer-publish": {
+        "columns": 1,
+        "title": { "en": "Publish", "fa": "انتشار" },
+        "submitLabel": { "en": "Publish", "fa": "انتشار" },
+        "permission": "Definitions.Approve",
+        "load": { "model": "Designer", "action": "PublishSummary", "args": { "reference": "param:ref", "culture": "context:culture" } },
+        "name": { "en": "Publish a draft", "fa": "انتشار یک پیش‌نویس" },
+        "description": {
+          "en": "What the draft changes, in sentences, before it is published (designer pages)",
+          "fa": "آنچه پیش‌نویس تغییر می‌دهد، به‌صورت جمله، پیش از انتشار (صفحه‌های طراح)"
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "back", "label": { "en": "Page", "fa": "صفحه" }, "hidden": true, "maxLength": 60 },
+          { "name": "count", "label": { "en": "Changes", "fa": "تغییرها" }, "hidden": true, "maxLength": 10 },
+          {
+            "name": "changes",
+            "kind": "textArea",
+            "label": { "en": "What changes", "fa": "چه چیز تغییر می‌کند" },
+            "helpText": { "en": "The users see these changes at once.", "fa": "کاربران این تغییرها را بی‌درنگ می‌بینند." },
+            "readOnly": true,
+            "maxLength": 20000,
+            "visible": "values.count != '0'"
+          },
+          {
+            "name": "nothing",
+            "label": { "en": "What changes", "fa": "چه چیز تغییر می‌کند" },
+            "readOnly": true,
+            "visible": "values.count == '0'",
+            "placeholder": { "en": "Nothing: there is no draft with a change.", "fa": "هیچ: پیش‌نویسی با تغییر وجود ندارد." }
+          }
+        ]
+      },
+      "designer-remove": {
+        "columns": 1,
+        "title": { "en": "Take it out, or bring it back", "fa": "برداشتن یا بازگرداندن" },
+        "submitLabel": { "en": "Take out or bring back", "fa": "برداشتن یا بازگرداندن" },
+        "permission": "Definitions.Edit",
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "param:list", "slug": "param:slug" } },
+        "name": { "en": "Take an item out", "fa": "برداشتن یک مورد" },
+        "description": {
+          "en": "Take a field, a status or a step out of a draft, or bring a published one back (designer pages)",
+          "fa": "برداشتن فیلد، وضعیت یا گام از پیش‌نویس، یا بازگرداندن موردی منتشرشده (صفحه‌های طراح)"
+        },
+        "actionKey": "designer-remove-item",
+        "save": {
+          "title": { "en": "Take an item out of a draft", "fa": "برداشتن مورد از پیش‌نویس" },
+          "description": { "en": "Remove or retire a field, a status or a step", "fa": "حذف یا کنار گذاشتن فیلد، وضعیت یا گام" },
+          "success": { "en": "Saved in the draft.", "fa": "در پیش‌نویس ذخیره شد." },
+          "redirect": "/p/{back}?key={module}.{model}&module={module}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "RemoveItem",
+          "args": { "reference": "field:ref", "list": "field:list", "slug": "field:self", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "list", "label": { "en": "List", "fa": "فهرست" }, "hidden": true, "maxLength": 60 },
+          { "name": "back", "label": { "en": "Page", "fa": "صفحه" }, "hidden": true, "maxLength": 60 },
+          { "name": "self", "label": { "en": "Item", "fa": "مورد" }, "hidden": true, "maxLength": 60 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "readOnly": true },
+          {
+            "name": "titleFa",
+            "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" },
+            "readOnly": true,
+            "helpText": {
+              "en": "What users already have in use is kept: it is only no longer offered, and the same button brings it back. What was never published goes away; with a status go the steps that only lead from or to it.",
+              "fa": "آنچه کاربران به کار برده‌اند می‌ماند: فقط دیگر عرضه نمی‌شود و همین دکمه آن را بازمی‌گرداند. آنچه هرگز منتشر نشده حذف می‌شود؛ همراه وضعیت، گام‌هایی که فقط از آن یا به آن می‌روند نیز حذف می‌شوند."
+            }
+          }
+        ]
+      },
+      "designer-set-scalar": {
+        "title": { "en": "Set a single value", "fa": "تنظیم یک مقدار" },
+        "submitLabel": { "en": "Set", "fa": "تنظیم" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
+        "save": {
+          "success": { "en": "The value was set in the draft.", "fa": "مقدار در پیش‌نویس تنظیم شد." },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SetScalar",
+          "args": { "reference": "field:ref", "pointer": "field:pointer", "value": "field:text", "type": "field:type", "actor": "context:userName" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "pointer", "hidden": true, "maxLength": 300 },
+          { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300 },
+          {
+            "name": "type",
+            "kind": "select",
+            "required": true,
+            "options": [
+              { "value": "text", "label": { "en": "Text", "fa": "متن" } },
+              { "value": "number", "label": { "en": "Number", "fa": "عدد" } },
+              { "value": "yes-no", "label": { "en": "Yes or no", "fa": "بله یا خیر" } },
+              { "value": "empty", "label": { "en": "Empty (remove)", "fa": "خالی (حذف)" } }
+            ]
+          },
+          {
+            "name": "text",
+            "label": { "en": "Value", "fa": "مقدار" },
+            "maxLength": 4000,
+            "placeholder": { "en": "A number uses digits and a dot; yes or no is true or false", "fa": "عدد با رقم و نقطه؛ بله یا خیر با true یا false" }
+          }
+        ]
+      },
+      "designer-set-text": {
+        "title": { "en": "Set a text in English and Persian", "fa": "تنظیم متن به انگلیسی و فارسی" },
+        "submitLabel": { "en": "Set", "fa": "تنظیم" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
+        "save": {
+          "success": { "en": "The text was set in the draft.", "fa": "متن در پیش‌نویس تنظیم شد." },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SetText",
+          "args": { "reference": "field:ref", "pointer": "field:pointer", "textEn": "field:textEn", "textFa": "field:textFa", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "pointer", "hidden": true, "maxLength": 300 },
+          { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300 },
+          {
+            "name": "textEn",
+            "kind": "textArea",
+            "label": { "en": "English", "fa": "انگلیسی" },
+            "required": true,
+            "maxLength": 4000,
+            "messages": { "required": { "en": "English is required.", "fa": "متن انگلیسی الزامی است." } }
+          },
+          {
+            "name": "textFa",
+            "kind": "textArea",
+            "label": { "en": "Persian", "fa": "فارسی" },
+            "required": true,
+            "maxLength": 4000,
+            "messages": { "required": { "en": "Persian is required.", "fa": "متن فارسی الزامی است." } }
+          }
+        ]
+      },
+      "definition-edit-json": {
+        "title": { "en": "Edit a definition as JSON", "fa": "ویرایش JSON تعریف" },
+        "submitLabel": { "en": "Save the draft", "fa": "ذخیره پیش‌نویس" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Definition", "action": "Draft", "args": { "reference": "param:ref" } },
+        "save": {
+          "title": { "en": "Save the JSON draft", "fa": "ذخیره JSON پیش‌نویس" },
+          "success": { "en": "The draft was saved.", "fa": "پیش‌نویس ذخیره شد." },
+          "redirect": "/p/definition-editor?ref={ref}&pointer=%2F",
+          "handler": "operation.invoke",
+          "model": "Definition",
+          "action": "SaveDraft",
+          "args": {
+            "kind": "field:kind",
+            "key": "field:key",
+            "appKey": "field:appKey",
+            "payloadJson": "field:payload",
+            "changeSummary": "field:changeSummary",
+            "actor": "context:userName"
+          }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "kind", "kind": "text", "hidden": true, "maxLength": 300 },
+          { "name": "key", "hidden": true, "maxLength": 300 },
+          { "name": "appKey", "label": { "en": "App", "fa": "برنامه" }, "hidden": true, "maxLength": 300 },
+          {
+            "name": "payload",
+            "kind": "textArea",
+            "label": { "en": "Payload (JSON)", "fa": "محتوا (JSON)" },
+            "required": true,
+            "messages": { "required": { "en": "Payload (JSON) is required.", "fa": "بار (JSON) الزامی است." } },
+            "maxLength": 1000000,
+            "span": 2,
+            "helpText": { "en": "The JSON payload of the definition, checked by the kind when you save.", "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود." }
+          },
+          {
+            "name": "fixed",
+            "kind": "textArea",
+            "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+            "readOnly": true,
+            "rows": 4,
+            "maxLength": 20000,
+            "span": 2,
+            "visible": "!isEmpty(values.fixed)"
+          },
+          { "name": "changeSummary", "label": { "en": "What changed", "fa": "چه تغییر کرد" }, "maxLength": 500, "span": 2 }
+        ]
+      },
+      "designer-set-value": {
+        "title": { "en": "Set a value of a definition draft", "fa": "تنظیم مقدار در پیش‌نویس" },
+        "submitLabel": { "en": "Set", "fa": "تنظیم" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
+        "save": {
+          "title": { "en": "Set a value of the draft", "fa": "تنظیم مقدار پیش‌نویس" },
+          "success": { "en": "The value was set in the draft.", "fa": "مقدار در پیش‌نویس تنظیم شد." },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SetValue",
+          "args": { "reference": "field:ref", "pointer": "field:pointer", "valueJson": "field:value", "actor": "context:userName" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          {
+            "name": "ref",
+            "label": { "en": "Definition", "fa": "تعریف" },
+            "required": true,
+            "maxLength": 300,
+            "placeholder": { "en": "appKey:kind:key, for example core:form:department-create", "fa": "appKey:kind:key" }
+          },
+          { "name": "pointer", "required": true, "maxLength": 300, "placeholder": { "en": "/columns/0/header", "fa": "/columns/0/header" } },
+          { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300, "default": "/" },
+          {
+            "name": "value",
+            "kind": "textArea",
+            "label": { "en": "Value (JSON)", "fa": "مقدار (JSON)" },
+            "required": true,
+            "maxLength": 100000,
+            "span": 2,
+            "readOnlyWhen": "!isEmpty(values.whole)"
+          },
+          { "name": "whole", "label": { "en": "Whole part fixed", "fa": "کل بخش ثابت" }, "hidden": true, "maxLength": 5 },
+          {
+            "name": "fixed",
+            "kind": "textArea",
+            "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+            "readOnly": true,
+            "rows": 2,
+            "maxLength": 20000,
+            "span": 2,
+            "visible": "!isEmpty(values.fixed)"
+          }
+        ]
+      },
+      "designer-part": {
+        "title": { "en": "Edit a part", "fa": "ویرایش یک بخش" },
+        "submitLabel": { "en": "Save in the draft", "fa": "ذخیره در پیش‌نویس" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "fieldsFrom": {
+          "source": "definition-part",
+          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions" },
+          "nameArgs": { "ref": "ref" }
+        },
+        "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
+        "description": { "en": "The inputs of one part of a definition, from the definition catalog", "fa": "ورودی‌های یک بخش از تعریف، از کاتالوگ تعریف‌ها" },
+        "save": {
+          "title": { "en": "Save the inputs of a part", "fa": "ذخیره ورودی‌های یک بخش" },
+          "success": { "en": "The part was saved in the draft.", "fa": "بخش در پیش‌نویس ذخیره شد." },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SavePart",
+          "args": { "reference": "field:ref", "pointer": "field:pointer", "valuesJson": "fields:part-", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "required": true, "hidden": true, "maxLength": 300 },
+          { "name": "pointer", "hidden": true, "maxLength": 300, "default": "/" },
+          { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300, "default": "/" }
+        ]
+      },
+      "designer-module-create": {
+        "title": { "en": "Create a module", "fa": "ساخت ماژول" },
+        "submitLabel": { "en": "Create", "fa": "ساختن" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
+        "description": { "en": "Create a module (module page)", "fa": "ساخت یک ماژول (صفحه‌ی ماژول)" },
+        "actionKey": "designer-create-module",
+        "save": {
+          "description": { "en": "Create a module (module page)", "fa": "ساخت یک ماژول (صفحه‌ی ماژول)" },
+          "success": { "en": "The module was created as a draft.", "fa": "ماژول به‌صورت پیش‌نویس ساخته شد." },
+          "redirect": "/p/designer-module?module={slug}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "CreateModule",
+          "args": {
+            "slug": "field:slug",
+            "titleEn": "field:titleEn",
+            "titleFa": "field:titleFa",
+            "order": "field:order",
+            "license": "field:license",
+            "actor": "context:userName"
+          }
+        },
+        "fields": [
+          { "name": "taken", "label": { "en": "Slugs of the other modules", "fa": "شناسه‌ی ماژول‌های دیگر" }, "hidden": true, "maxLength": 8000 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
+          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          {
+            "name": "slug",
+            "label": { "en": "Slug", "fa": "شناسه" },
+            "maxLength": 60,
+            "helpText": {
+              "en": "Made from the English name; unique in the whole system. It is the first part of every address of the module, so it is fixed once published.",
+              "fa": "از نام انگلیسی ساخته می‌شود و در کل سامانه یکتاست. بخش نخست هر نشانی ماژول است، پس پس از انتشار ثابت می‌ماند."
+            },
+            "slugFrom": "titleEn",
+            "slugCheck": { "url": "/d/slug-available?f.kind=eq:module", "scope": { "taken": "taken" } }
+          },
+          { "use": "menu-order" },
+          {
+            "name": "license",
+            "label": { "en": "Licence key", "fa": "کلید مجوز" },
+            "maxLength": 100,
+            "dir": "ltr",
+            "helpText": { "en": "The licence the module needs; empty: no licence.", "fa": "مجوزی که ماژول لازم دارد؛ خالی: بدون مجوز." }
+          }
+        ]
+      },
+      "designer-module-model": {
+        "title": { "en": "Create a model", "fa": "ساخت مدل" },
+        "submitLabel": { "en": "Create", "fa": "ساختن" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
+        "name": { "en": "Create a model in a module", "fa": "ساخت مدل در ماژول" },
+        "description": { "en": "Create a model in a module (module page)", "fa": "ساخت یک مدل در ماژول (صفحه‌ی ماژول)" },
+        "actionKey": "designer-create-model",
+        "save": {
+          "description": { "en": "Create a model in a module (module page)", "fa": "ساخت یک مدل در ماژول (صفحه‌ی ماژول)" },
+          "success": { "en": "The model was created as a draft; add its fields.", "fa": "مدل به‌صورت پیش‌نویس ساخته شد؛ فیلدهایش را بیفزایید." },
+          "redirect": "/p/designer-model?key={module}.{slug}&module={module}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "CreateModel",
+          "args": { "module": "field:module", "slug": "field:slug", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "models", "label": { "en": "Slugs of the models of the module", "fa": "شناسه‌ی مدل‌های ماژول" }, "hidden": true, "maxLength": 8000 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
+          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          {
+            "name": "slug",
+            "label": { "en": "Slug", "fa": "شناسه" },
+            "maxLength": 60,
+            "helpText": {
+              "en": "Made from the English name; unique among the models of this module. It names the table and the addresses of the model, so it is fixed once published.",
+              "fa": "از نام انگلیسی ساخته می‌شود و در میان مدل‌های همین ماژول یکتاست. نام جدول و نشانی‌های مدل است، پس پس از انتشار ثابت می‌ماند."
+            },
+            "slugFrom": "titleEn",
+            "slugCheck": { "url": "/d/slug-available?f.kind=eq:model", "scope": { "module": "module", "taken": "models" } }
+          }
+        ]
+      },
+      "designer-module-settings": {
+        "title": { "en": "Module settings", "fa": "تنظیمات ماژول" },
+        "submitLabel": { "en": "Save in the draft", "fa": "ذخیره در پیش‌نویس" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
+        "description": { "en": "The name, enabled flag, menu order and licence key of a module (module page)", "fa": "نام، روشن بودن، ترتیب منو و کلید مجوز یک ماژول (صفحه‌ی ماژول)" },
+        "actionKey": "designer-save-module",
+        "save": {
+          "title": { "en": "Save the settings of a module", "fa": "ذخیره‌ی تنظیمات ماژول" },
+          "description": { "en": "Save the name, enabled flag, menu order and licence key of a module", "fa": "ذخیره‌ی نام، روشن بودن، ترتیب منو و کلید مجوز یک ماژول" },
+          "success": { "en": "The settings were saved in the draft of the module.", "fa": "تنظیمات در پیش‌نویس ماژول ذخیره شد." },
+          "redirect": "/p/designer-module?module={module}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SaveModule",
+          "args": {
+            "module": "field:module",
+            "titleEn": "field:titleEn",
+            "titleFa": "field:titleFa",
+            "enabled": "field:enabled",
+            "order": "field:order",
+            "license": "field:license",
+            "actor": "context:userName"
+          }
+        },
+        "fields": [
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
+          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          {
+            "name": "enabled",
+            "kind": "switch",
+            "label": { "en": "Enabled (its pages and menu are shown)", "fa": "روشن (صفحه‌ها و منویش نمایش داده می‌شوند)" },
+            "span": 2
+          },
+          { "use": "menu-order" },
+          {
+            "name": "license",
+            "label": { "en": "Licence key", "fa": "کلید مجوز" },
+            "maxLength": 100,
+            "dir": "ltr",
+            "helpText": { "en": "The licence the module needs; empty: no licence.", "fa": "مجوزی که ماژول لازم دارد؛ خالی: بدون مجوز." }
+          }
+        ]
+      },
+      "designer-module-right": {
+        "columns": 1,
+        "title": { "en": "Roles of a right", "fa": "نقش‌های یک حق" },
+        "submitLabel": { "en": "Save", "fa": "ذخیره" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "ModuleRights", "args": { "module": "param:module", "permission": "param:permission", "culture": "context:culture" } },
+        "description": { "en": "Choose the roles that get a right of the module (module page)", "fa": "انتخاب نقش‌هایی که یک حق ماژول را می‌گیرند (صفحه‌ی ماژول)" },
+        "actionKey": "designer-save-right",
+        "save": {
+          "title": { "en": "Save the roles of a right", "fa": "ذخیره‌ی نقش‌های یک حق" },
+          "description": { "en": "Give a right of the module to roles, in the draft", "fa": "دادن یک حق ماژول به نقش‌ها، در پیش‌نویس" },
+          "success": { "en": "Saved in the draft; it counts once the module is published.", "fa": "در پیش‌نویس ذخیره شد؛ با انتشار ماژول اثر می‌کند." },
+          "redirect": "/p/designer-module?module={module}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SaveRight",
+          "args": { "module": "field:module", "permission": "field:permission", "roles": "field:roles", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "permission", "label": { "en": "Permission", "fa": "مجوز" }, "hidden": true, "maxLength": 200 },
+          { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "readOnly": true },
+          { "name": "right", "label": { "en": "Right", "fa": "حق" }, "readOnly": true },
+          {
+            "name": "roles",
+            "kind": "tags",
+            "maxLength": 4000,
+            "helpText": {
+              "en": "Type the role names. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
+              "fa": "نام نقش‌ها را بنویسید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
+            }
+          }
+        ]
+      },
+      "designer-model-choice": {
+        "title": { "en": "Add a choice to the field", "fa": "افزودن گزینه به فیلد" },
+        "submitLabel": { "en": "Save in the draft", "fa": "ذخیره در پیش‌نویس" },
+        "actionKey": "designer-save-model-choice",
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:choices", "slug": "param:slug", "item": "param:item" } },
+        "name": { "en": "Choice of a model field", "fa": "گزینه‌ی فیلد مدل" },
+        "description": { "en": "Add or rename a choice of a model field (model designer)", "fa": "افزودن یا تغییر نام گزینه‌ی یک فیلد مدل (طراح مدل)" },
+        "edit": { "title": { "en": "Rename a choice", "fa": "تغییر نام گزینه" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
+        "fields": [
+          { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
+          { "name": "item", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
+          { "name": "self", "label": { "en": "Choice being edited", "fa": "گزینه در حال ویرایش" }, "hidden": true, "maxLength": 60 },
+          { "name": "published", "hidden": true, "maxLength": 5 },
+          { "name": "taken", "label": { "en": "Slugs of the other choices", "fa": "شناسه‌ی گزینه‌های دیگر" }, "hidden": true, "maxLength": 4000 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
+          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          {
+            "name": "slug",
+            "label": { "en": "Slug", "fa": "شناسه" },
+            "maxLength": 60,
+            "helpText": {
+              "en": "Made from the English name; unique among the choices of this field. It is the stored value, so it is fixed once published.",
+              "fa": "از نام انگلیسی ساخته می‌شود و در میان گزینه‌های همین فیلد یکتاست. مقدار ذخیره‌شده است، پس پس از انتشار ثابت می‌ماند."
+            },
+            "slugFrom": "titleEn",
+            "slugCheck": { "url": "/d/slug-available?f.kind=eq:choice", "scope": { "module": "module", "model": "model", "parent": "item", "taken": "taken" } }
+          },
+          { "name": "number", "label": { "en": "The field holds numbers", "fa": "فیلد عدد نگه می‌دارد" }, "hidden": true, "maxLength": 5 },
+          {
+            "name": "value",
+            "kind": "number",
+            "label": { "en": "Number the record keeps", "fa": "عددی که رکورد نگه می‌دارد" },
+            "step": "any",
+            "visible": "values.number == 'true'",
+            "requiredWhen": "values.number == 'true'",
+            "helpText": {
+              "en": "Users see the name; the record keeps this number. It is fixed once published.",
+              "fa": "کاربر نام را می‌بیند و رکورد این عدد را نگه می‌دارد. پس از انتشار ثابت می‌ماند."
+            }
+          }
+        ]
+      },
+      "designer-model-field": {
+        "columns": 1,
+        "title": { "en": "New field", "fa": "فیلد تازه" },
+        "submitLabel": { "en": "Save", "fa": "ذخیره" },
+        "actionKey": "designer-save-model-field",
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields", "slug": "param:slug", "culture": "context:culture" } },
+        "sections": [
+          {
+            "key": "more",
+            "title": { "en": "More", "fa": "بیشتر" },
+            "fields": ["defaultValue", "formula", "readRoles", "writeRoles", "helpEn", "helpFa", "slug"],
+            "presentation": "disclosure"
+          }
+        ],
+        "links": [
+          {
+            "label": { "en": "Give it another type", "fa": "دادن نوع دیگر به آن" },
+            "href": "/f/designer-field-type?ref={ref}&field={self}",
+            "visible": "values.published == 'true' && isEmpty(values.fixedType)"
+          },
+          {
+            "label": { "en": "Choices that are no longer used", "fa": "گزینه‌هایی که دیگر به کار نمی‌روند" },
+            "href": "/p/designer-model-choices?key={module}.{model}&module={module}&field={self}",
+            "visible": "values.type == 'choice' && values.self != '' && isEmpty(values.choicesOf)"
+          },
+          {
+            "label": { "en": "Change the choices where they stand", "fa": "تغییر گزینه‌ها در جای خودشان" },
+            "href": "/p/designer-model-choices?key={choicesModule}.{choicesModel}&module={choicesModule}&field={choicesField}",
+            "visible": "!isEmpty(values.choicesField)"
+          },
+          {
+            "label": { "en": "Take this field out of use or bring it back", "fa": "برداشتن این فیلد یا بازگرداندن آن" },
+            "href": "/f/designer-remove?ref={ref}&list=fields&slug={self}&back=designer-model",
+            "visible": "values.self != ''"
+          }
+        ],
+        "name": { "en": "Model field", "fa": "فیلد مدل" },
+        "description": { "en": "Add or edit a field of a model (model designer)", "fa": "افزودن یا ویرایش فیلد یک مدل (طراح مدل)" },
+        "edit": { "title": { "en": "Field", "fa": "فیلد" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
+        "fields": [
+          { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
+          { "name": "chosen", "label": { "en": "Has choices", "fa": "گزینه دارد" }, "hidden": true, "maxLength": 5 },
+          { "name": "self", "label": { "en": "Field being edited", "fa": "فیلد در حال ویرایش" }, "hidden": true, "maxLength": 60 },
+          { "name": "published", "label": { "en": "Published", "fa": "منتشرشده" }, "hidden": true, "maxLength": 5 },
+          { "name": "taken", "label": { "en": "Slugs of the other fields", "fa": "شناسه‌ی فیلدهای دیگر" }, "hidden": true, "maxLength": 4000 },
+          { "name": "fixedType", "label": { "en": "Fixed type", "fa": "نوع ثابت" }, "hidden": true, "maxLength": 60 },
+          { "name": "choicesModule", "label": { "en": "Module of the choices", "fa": "ماژول گزینه‌ها" }, "hidden": true, "maxLength": 60 },
+          { "name": "choicesModel", "label": { "en": "Model of the choices", "fa": "مدل گزینه‌ها" }, "hidden": true, "maxLength": 60 },
+          { "name": "choicesField", "label": { "en": "Field of the choices", "fa": "فیلد گزینه‌ها" }, "hidden": true, "maxLength": 60 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
+          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          {
+            "name": "fixedReason",
+            "kind": "textArea",
+            "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+            "readOnly": true,
+            "rows": 2,
+            "maxLength": 1000,
+            "visible": "!isEmpty(values.fixedReason)"
+          },
+          {
+            "name": "type",
+            "kind": "select",
+            "required": true,
+            "readOnlyWhen": "!isEmpty(values.fixedType)",
+            "options": [
+              { "value": "text", "label": { "en": "Text (a name, a note)", "fa": "متن (نام، یادداشت)" } },
+              { "value": "number", "label": { "en": "Whole number (12)", "fa": "عدد صحیح (۱۲)" } },
+              { "value": "decimal", "label": { "en": "Decimal number (12.50)", "fa": "عدد اعشاری (۱۲٫۵۰)" } },
+              { "value": "date", "label": { "en": "Date (a day)", "fa": "تاریخ (یک روز)" } },
+              { "value": "datetime", "label": { "en": "Date and time (a day and an hour)", "fa": "تاریخ و ساعت (یک روز و ساعت)" } },
+              { "value": "bool", "label": { "en": "Yes or no (paid or not)", "fa": "بله یا خیر (پرداخت‌شده یا نه)" } },
+              { "value": "choice", "label": { "en": "Choice from a list (low, high)", "fa": "انتخاب از فهرست (کم، زیاد)" } },
+              { "value": "lookup", "label": { "en": "A record of another model (the customer)", "fa": "رکوردی از مدل دیگر (مشتری)" } },
+              { "value": "user", "label": { "en": "Person (who asked for it)", "fa": "شخص (درخواست‌کننده)" } },
+              { "value": "file", "label": { "en": "File (a drawing)", "fa": "فایل (یک نقشه)" } },
+              { "value": "status", "label": { "en": "Status of the workflow (draft, approved)", "fa": "وضعیت گردش‌کار (پیش‌نویس، تأییدشده)" } }
+            ]
+          },
+          {
+            "name": "maxLength",
+            "kind": "number",
+            "label": { "en": "Size (characters)", "fa": "اندازه (نویسه)" },
+            "visible": "values.type == 'text' || values.fixedType == 'text'",
+            "helpText": { "en": "At most 4000; leave it empty for a long text.", "fa": "حداکثر ۴۰۰۰؛ برای متن بلند خالی بگذارید." }
+          },
+          {
+            "name": "precision",
+            "kind": "number",
+            "label": { "en": "Digits", "fa": "تعداد رقم" },
+            "visible": "values.type == 'decimal' || values.fixedType == 'decimal'"
+          },
+          {
+            "name": "scale",
+            "kind": "number",
+            "label": { "en": "Digits after the point", "fa": "رقم‌های پس از ممیز" },
+            "visible": "values.type == 'decimal' || values.fixedType == 'decimal'"
+          },
+          {
+            "name": "values",
+            "kind": "select",
+            "label": { "en": "If it gets shorter, its values", "fa": "اگر کوتاه‌تر شود، مقدارهایش" },
+            "visible": "values.published == 'true' && (values.type == 'text' || values.type == 'decimal' || values.fixedType == 'text' || values.fixedType == 'decimal')",
+            "helpText": {
+              "en": "Asked only when a published field gets a shorter size. The old values are kept in an archive in both cases.",
+              "fa": "فقط وقتی لازم است که اندازه‌ی فیلد منتشرشده کوتاه‌تر شود. در هر دو حالت مقدارهای پیشین در بایگانی می‌مانند."
+            },
+            "options": [
+              { "value": "convert", "label": { "en": "Take over what still fits", "fa": "آنچه هنوز جا می‌شود منتقل شود" } },
+              { "value": "empty", "label": { "en": "Start empty", "fa": "از خالی آغاز شود" } }
+            ]
+          },
+          {
+            "name": "target",
+            "label": { "en": "Points to the model", "fa": "ارجاع به مدل" },
+            "kind": "select",
+            "optionsFrom": "designer-model-options",
+            "visible": "values.type == 'lookup' || values.fixedType == 'lookup'",
+            "requiredWhen": "values.type == 'lookup'",
+            "readOnlyWhen": "!isEmpty(values.fixedType)"
+          },
+          { "name": "required", "kind": "switch", "label": { "en": "Required", "fa": "الزامی" } },
+          {
+            "name": "choicesOf",
+            "label": { "en": "Where the choices come from", "fa": "سرچشمه‌ی گزینه‌ها" },
+            "readOnly": true,
+            "maxLength": 200,
+            "dir": "ltr",
+            "visible": "!isEmpty(values.choicesOf)",
+            "helpText": {
+              "en": "A field of a model: its choices are changed there; the link is below. 'used': the words the rows hold today.",
+              "fa": "فیلدی از یک مدل: گزینه‌ها همان‌جا تغییر می‌کنند؛ پیوندش در پایین است. used: واژه‌هایی که امروز در ردیف‌ها آمده است."
+            }
+          },
+          {
+            "name": "choices",
+            "kind": "textArea",
+            "label": { "en": "Choices", "fa": "گزینه‌ها" },
+            "maxLength": 20000,
+            "visible": "isEmpty(values.choicesOf) && (values.type == 'choice' || values.fixedType == 'choice' || ((values.type == 'text' || values.fixedType == 'text') && values.chosen == 'true'))",
+            "helpText": {
+              "en": "One row for each choice. The short name is made from the English name and stays once it is published.",
+              "fa": "برای هر گزینه یک ردیف. نام کوتاه از نام انگلیسی ساخته می‌شود و پس از انتشار ثابت می‌ماند."
+            },
+            "itemRows": {
+              "columns": [
+                { "key": "en", "label": { "en": "English", "fa": "انگلیسی" } },
+                { "key": "fa", "label": { "en": "Persian", "fa": "فارسی" } },
+                { "key": "slug", "label": { "en": "Short name", "fa": "نام کوتاه" } }
+              ],
+              "add": { "en": "Add a choice", "fa": "افزودن گزینه" },
+              "remove": { "en": "Remove", "fa": "حذف" }
+            }
+          },
+          { "name": "defaultValue", "label": { "en": "Default value", "fa": "مقدار پیش‌فرض" }, "maxLength": 400 },
+          {
+            "name": "formula",
+            "kind": "textArea",
+            "label": { "en": "Formula (computed field)", "fa": "فرمول (فیلد محاسبه‌ای)" },
+            "maxLength": 2000,
+            "helpText": { "en": "Leave it empty for a field the user fills in.", "fa": "برای فیلدی که کاربر پر می‌کند خالی بگذارید." },
+            "dir": "ltr"
+          },
+          {
+            "name": "readRoles",
+            "kind": "tags",
+            "label": { "en": "Roles that may read it", "fa": "نقش‌هایی که می‌توانند بخوانند" },
+            "maxLength": 4000,
+            "helpText": { "en": "Empty: whoever may read the model.", "fa": "خالی: هر کس که مدل را می‌خواند." }
+          },
+          {
+            "name": "writeRoles",
+            "kind": "tags",
+            "label": { "en": "Roles that may write it", "fa": "نقش‌هایی که می‌توانند بنویسند" },
+            "maxLength": 4000,
+            "helpText": { "en": "Empty: whoever may write the model.", "fa": "خالی: هر کس که مدل را می‌نویسد." }
+          },
+          { "name": "helpEn", "label": { "en": "Help (English)", "fa": "راهنما (انگلیسی)" }, "maxLength": 500 },
+          { "name": "helpFa", "label": { "en": "Help (Persian)", "fa": "راهنما (فارسی)" }, "maxLength": 500 },
+          {
+            "name": "slug",
+            "label": { "en": "Slug", "fa": "شناسه" },
+            "maxLength": 60,
+            "helpText": {
+              "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published.",
+              "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس پس از انتشار فیلد ثابت می‌ماند."
+            },
+            "slugFrom": "titleEn",
+            "slugCheck": { "url": "/d/slug-available?f.kind=eq:field", "scope": { "module": "module", "model": "model", "taken": "taken" } }
+          }
+        ]
+      },
+      "designer-line": {
+        "columns": 1,
+        "title": { "en": "How it is shown", "fa": "چگونه نشان داده می‌شود" },
+        "submitLabel": { "en": "Save", "fa": "ذخیره" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "Line", "args": { "row": "param:row" } },
+        "name": { "en": "Column or form field", "fa": "ستون یا فیلد فرم" },
+        "description": {
+          "en": "The heading and width of a column, or the label and width of a form field (model designer)",
+          "fa": "سرستون و پهنای یک ستون، یا برچسب و پهنای یک فیلد فرم (طراح مدل)"
+        },
+        "actionKey": "designer-save-line",
+        "save": {
+          "title": { "en": "Save a column or a form field", "fa": "ذخیره‌ی ستون یا فیلد فرم" },
+          "description": { "en": "Save the heading, label and width of a line in the draft of a model", "fa": "ذخیره‌ی سرستون، برچسب و پهنا در پیش‌نویس مدل" },
+          "success": { "en": "Saved in the draft.", "fa": "در پیش‌نویس ذخیره شد." },
+          "redirect": "/p/designer-model?key={module}.{model}&module={module}&part={part}&view={view}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SaveLine",
+          "args": { "row": "field:row", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "width": "field:width", "wide": "field:wide", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "row", "label": { "en": "Line", "fa": "خط" }, "hidden": true, "maxLength": 400 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
+          { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "hidden": true, "maxLength": 20 },
+          { "name": "view", "label": { "en": "List or form", "fa": "فهرست یا فرم" }, "hidden": true, "maxLength": 120 },
+          {
+            "name": "titleEn",
+            "label": { "en": "Its name here (English)", "fa": "نام آن اینجا (انگلیسی)" },
+            "maxLength": 200,
+            "autoFocus": true,
+            "helpText": { "en": "Empty: the name of the field.", "fa": "خالی: نام خود فیلد." }
+          },
+          { "name": "titleFa", "label": { "en": "Its name here (Persian)", "fa": "نام آن اینجا (فارسی)" }, "maxLength": 200 },
+          {
+            "name": "width",
+            "kind": "number",
+            "label": { "en": "Width (pixels)", "fa": "پهنا (پیکسل)" },
+            "visible": "values.part == 'list'",
+            "helpText": { "en": "Empty: as wide as it needs.", "fa": "خالی: به اندازه‌ی نیاز." }
+          },
+          {
+            "name": "wide",
+            "kind": "switch",
+            "label": { "en": "Takes the whole width of the form", "fa": "همه‌ی پهنای فرم را می‌گیرد" },
+            "visible": "values.part == 'form'"
+          }
+        ]
+      },
+      "designer-field-type": {
+        "columns": 1,
+        "title": { "en": "Give the field another type", "fa": "دادن نوع دیگر به فیلد" },
+        "submitLabel": { "en": "See what it means for the data", "fa": "دیدن اثر آن بر داده‌ها" },
+        "permission": "Definitions.Edit",
+        "name": { "en": "Another type for a field", "fa": "نوع دیگر برای یک فیلد" },
+        "description": {
+          "en": "Choose another type for a published field; the next form shows what it means for the data (model designer)",
+          "fa": "انتخاب نوع دیگر برای فیلد منتشرشده؛ فرم بعدی اثر آن بر داده‌ها را نشان می‌دهد (طراح مدل)"
+        },
+        "actionKey": "designer-check-field-type",
+        "save": {
+          "title": { "en": "Check another type for a field", "fa": "بررسی نوع دیگر برای فیلد" },
+          "description": { "en": "Whether a published field may get a type; changes nothing", "fa": "آیا فیلد منتشرشده می‌تواند نوعی را بگیرد؛ چیزی را تغییر نمی‌دهد" },
+          "redirect": "/f/designer-field-type-values?ref={ref}&field={field}&to={to}&target={target}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "CheckTypeChange",
+          "args": { "reference": "field:ref", "field": "field:field", "to": "field:to", "target": "field:target" }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "field", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
+          {
+            "name": "to",
+            "kind": "select",
+            "label": { "en": "New type", "fa": "نوع تازه" },
+            "required": true,
+            "options": { "use": "field-types" },
+            "helpText": { "en": "Nothing changes yet: first you see how many values fit.", "fa": "هنوز چیزی تغییر نمی‌کند: نخست می‌بینید چند مقدار با نوع تازه سازگار است." }
+          },
+          {
+            "name": "target",
+            "label": { "en": "Points to the model", "fa": "ارجاع به مدل" },
+            "kind": "select",
+            "optionsFrom": "designer-model-options",
+            "visible": "values.to == 'lookup'",
+            "requiredWhen": "values.to == 'lookup'"
+          }
+        ]
+      },
+      "designer-field-type-values": {
+        "columns": 1,
+        "title": { "en": "What it means for the data", "fa": "اثر آن بر داده‌ها" },
+        "submitLabel": { "en": "Change the type in the draft", "fa": "تغییر نوع در پیش‌نویس" },
+        "permission": "Definitions.Edit",
+        "load": { "model": "Designer", "action": "TypeChange", "args": { "reference": "param:ref", "field": "param:field", "to": "param:to", "target": "param:target" } },
+        "name": { "en": "What a new type means for the data", "fa": "اثر نوع تازه بر داده‌ها" },
+        "description": {
+          "en": "The values that fit a new type and those that do not, and what to do with them (model designer)",
+          "fa": "مقدارهایی که با نوع تازه سازگارند یا نیستند و کاری که با آن‌ها می‌شود (طراح مدل)"
+        },
+        "actionKey": "designer-save-field-type",
+        "save": {
+          "title": { "en": "Save another type for a field", "fa": "ذخیره‌ی نوع دیگر برای فیلد" },
+          "description": { "en": "Give a published field another type in the draft", "fa": "دادن نوع دیگر به فیلد منتشرشده در پیش‌نویس" },
+          "success": { "en": "The type was changed in the draft. The data is converted when you publish.", "fa": "نوع در پیش‌نویس تغییر کرد. داده‌ها هنگام انتشار تبدیل می‌شوند." },
+          "redirect": "/p/designer-model?key={module}.{model}&module={module}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SaveTypeChange",
+          "args": { "reference": "field:ref", "field": "field:field", "to": "field:to", "target": "field:target", "values": "field:values", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
+          { "name": "field", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
+          { "name": "to", "label": { "en": "New type", "fa": "نوع تازه" }, "hidden": true, "maxLength": 20 },
+          { "name": "target", "label": { "en": "Points to the model", "fa": "ارجاع به مدل" }, "hidden": true, "maxLength": 200 },
+          { "name": "from", "kind": "select", "label": { "en": "Type now", "fa": "نوع کنونی" }, "options": { "use": "field-types" }, "readOnly": true },
+          { "name": "rows", "label": { "en": "Records", "fa": "رکوردها" }, "readOnly": true },
+          { "name": "fitting", "label": { "en": "Values that fit", "fa": "مقدارهای سازگار" }, "readOnly": true },
+          { "name": "notFitting", "label": { "en": "Values that do not fit", "fa": "مقدارهای ناسازگار" }, "readOnly": true },
+          {
+            "name": "samples",
+            "kind": "textArea",
+            "label": { "en": "Some that do not fit", "fa": "چند نمونه‌ی ناسازگار" },
+            "readOnly": true,
+            "maxLength": 4000,
+            "visible": "!isEmpty(values.samples)"
+          },
+          {
+            "name": "usages",
+            "kind": "textArea",
+            "label": { "en": "Where the field is used", "fa": "فیلد کجا به کار رفته است" },
+            "readOnly": true,
+            "maxLength": 8000,
+            "visible": "!isEmpty(values.usages)"
+          },
+          {
+            "name": "values",
+            "kind": "radio",
+            "label": { "en": "What happens to the values", "fa": "با مقدارها چه می‌شود" },
+            "required": true,
+            "options": [
+              {
+                "value": "convert",
+                "label": { "en": "Convert what fits and keep the old values in an archive", "fa": "آنچه سازگار است تبدیل شود و مقدارهای پیشین در بایگانی بماند" }
+              },
+              { "value": "empty", "label": { "en": "Start empty", "fa": "از خالی آغاز شود" } }
+            ]
+          }
+        ]
+      },
+      "designer-workflow-create": {
+        "title": { "en": "Create the workflow of the model", "fa": "ساخت گردش‌کار مدل" },
+        "submitLabel": { "en": "Create", "fa": "ساختن" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields" } },
+        "name": { "en": "Create the workflow of a model", "fa": "ساخت گردش‌کار مدل" },
+        "description": { "en": "Create the one workflow of a model (workflow designer)", "fa": "ساخت تنها گردش‌کار یک مدل (طراح گردش‌کار)" },
+        "actionKey": "designer-create-workflow",
+        "save": {
+          "description": { "en": "Create the one workflow of a model", "fa": "ساخت تنها گردش‌کار یک مدل" },
+          "success": { "en": "The workflow was created as a draft.", "fa": "گردش‌کار به‌صورت پیش‌نویس ساخته شد." },
+          "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "CreateWorkflow",
+          "args": { "reference": "field:ref", "slug": "field:slug", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
+          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          {
+            "name": "slug",
+            "label": { "en": "Slug", "fa": "شناسه" },
+            "maxLength": 60,
+            "helpText": {
+              "en": "Made from the English name. A model has one workflow; its statuses are the values of the model's status.",
+              "fa": "از نام انگلیسی ساخته می‌شود. هر مدل یک گردش‌کار دارد و وضعیت‌هایش مقدارهای وضعیت مدل‌اند."
+            },
+            "slugFrom": "titleEn",
+            "slugCheck": { "url": "/d/slug-available?f.kind=eq:workflow", "scope": { "module": "module", "model": "model" } }
+          }
+        ]
+      },
+      "designer-workflow-status": {
+        "columns": 1,
+        "title": { "en": "New status", "fa": "وضعیت تازه" },
+        "submitLabel": { "en": "Save", "fa": "ذخیره" },
+        "actionKey": "designer-save-workflow-status",
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:statuses", "slug": "param:slug" } },
+        "sections": [{ "key": "advanced", "title": { "en": "Advanced", "fa": "پیشرفته" }, "fields": ["slug"], "presentation": "disclosure" }],
+        "links": [
+          {
+            "label": { "en": "Take this status out of use or bring it back", "fa": "برداشتن این وضعیت یا بازگرداندن آن" },
+            "href": "/f/designer-remove?ref={ref}&list=statuses&slug={self}&back=designer-workflow",
+            "visible": "values.self != ''"
+          }
+        ],
+        "name": { "en": "Workflow status", "fa": "وضعیت گردش‌کار" },
+        "description": { "en": "Add or edit a status of a workflow (workflow designer)", "fa": "افزودن یا ویرایش وضعیت یک گردش‌کار (طراح گردش‌کار)" },
+        "edit": { "title": { "en": "Status", "fa": "وضعیت" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
+          { "name": "self", "label": { "en": "Status being edited", "fa": "وضعیت در حال ویرایش" }, "hidden": true, "maxLength": 60 },
+          { "name": "published", "hidden": true, "maxLength": 5 },
+          { "name": "taken", "label": { "en": "Slugs of the other statuses", "fa": "شناسه‌ی وضعیت‌های دیگر" }, "hidden": true, "maxLength": 4000 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
+          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          { "use": "tone" },
+          { "name": "initial", "kind": "switch", "label": { "en": "New records start here", "fa": "رکوردهای تازه از اینجا آغاز می‌شوند" } },
+          { "name": "final", "kind": "switch", "label": { "en": "This is an end: the record is closed", "fa": "اینجا پایان است: رکورد بسته می‌شود" } },
+          {
+            "name": "slug",
+            "label": { "en": "Slug", "fa": "شناسه" },
+            "maxLength": 60,
+            "helpText": {
+              "en": "Made from the English name; unique among the statuses of this workflow. It is the stored status, so it is fixed once published.",
+              "fa": "از نام انگلیسی ساخته می‌شود و در میان وضعیت‌های همین گردش‌کار یکتاست. وضعیتِ ذخیره‌شده است، پس پس از انتشار ثابت می‌ماند."
+            },
+            "slugFrom": "titleEn",
+            "slugCheck": { "url": "/d/slug-available?f.kind=eq:status", "scope": { "module": "module", "model": "model", "taken": "taken" } }
+          }
+        ]
+      },
+      "designer-workflow-transition": {
+        "columns": 1,
+        "title": { "en": "New step", "fa": "گام تازه" },
+        "submitLabel": { "en": "Save", "fa": "ذخیره" },
+        "actionKey": "designer-save-workflow-transition",
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": {
+          "model": "Designer",
+          "action": "SlugItem",
+          "args": { "reference": "param:ref", "list": "literal:transitions", "slug": "param:slug", "culture": "context:culture" }
+        },
+        "sections": [{ "key": "advanced", "title": { "en": "Advanced", "fa": "پیشرفته" }, "fields": ["conditionText", "slug"], "presentation": "disclosure" }],
+        "links": [
+          {
+            "label": { "en": "Change what happens after it", "fa": "تغییر آنچه پس از آن رخ می‌دهد" },
+            "href": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={self}",
+            "visible": "values.self != ''"
+          },
+          {
+            "label": { "en": "Take this step out of use or bring it back", "fa": "برداشتن این گام یا بازگرداندن آن" },
+            "href": "/f/designer-remove?ref={ref}&list=transitions&slug={self}&back=designer-workflow",
+            "visible": "values.self != ''"
+          }
+        ],
+        "name": { "en": "Workflow transition", "fa": "گذار گردش‌کار" },
+        "description": { "en": "Add or edit a transition of a workflow (workflow designer)", "fa": "افزودن یا ویرایش گذار یک گردش‌کار (طراح گردش‌کار)" },
+        "edit": { "title": { "en": "Step", "fa": "گام" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
+          { "name": "self", "label": { "en": "Transition being edited", "fa": "گذار در حال ویرایش" }, "hidden": true, "maxLength": 60 },
+          { "name": "published", "hidden": true, "maxLength": 5 },
+          { "name": "taken", "label": { "en": "Slugs of the other transitions", "fa": "شناسه‌ی گذارهای دیگر" }, "hidden": true, "maxLength": 4000 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
+          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          {
+            "name": "from",
+            "kind": "multiSelect",
+            "label": { "en": "From", "fa": "از" },
+            "required": true,
+            "optionsFrom": "designer-status-options",
+            "optionsArgs": { "ref": "ref" }
+          },
+          {
+            "name": "to",
+            "kind": "select",
+            "label": { "en": "To", "fa": "به" },
+            "required": true,
+            "optionsFrom": "designer-status-options",
+            "optionsArgs": { "ref": "ref" }
+          },
+          {
+            "name": "roles",
+            "label": { "en": "Who may do it (roles)", "fa": "چه کسی انجام می‌دهد (نقش‌ها)" },
+            "kind": "tags",
+            "maxLength": 4000,
+            "helpText": { "en": "Empty: whoever has the right of this step.", "fa": "خالی: هر کس که حق این گام را دارد." }
+          },
+          {
+            "name": "conditionMatch",
+            "kind": "radio",
+            "label": { "en": "Only when", "fa": "فقط وقتی که" },
+            "options": [
+              { "value": "all", "label": { "en": "all of these hold", "fa": "همه‌ی این‌ها برقرار باشد" } },
+              { "value": "any", "label": { "en": "one of these holds", "fa": "یکی از این‌ها برقرار باشد" } }
+            ],
+            "visible": "isEmpty(values.conditionText)"
+          },
+          {
+            "name": "conditionRows",
+            "kind": "textArea",
+            "label": { "en": "Conditions", "fa": "شرط‌ها" },
+            "maxLength": 4000,
+            "visible": "isEmpty(values.conditionText)",
+            "helpText": {
+              "en": "No row: the step is always offered. A yes or no field is compared with true or false.",
+              "fa": "بدون ردیف: گام همیشه عرضه می‌شود. فیلد بله/خیر با true یا false سنجیده می‌شود."
+            },
+            "itemRows": {
+              "columns": [
+                {
+                  "key": "field",
+                  "label": { "en": "Field", "fa": "فیلد" },
+                  "kind": "select",
+                  "source": "/d/designer-field-list?f.ref=eq:{ref}&pageSize=200",
+                  "valueField": "value",
+                  "labelField": "label"
+                },
+                {
+                  "key": "operator",
+                  "label": { "en": "Is", "fa": "چگونه" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "is", "label": { "en": "is", "fa": "برابر است با" } },
+                    { "value": "is-not", "label": { "en": "is not", "fa": "برابر نیست با" } },
+                    { "value": "more", "label": { "en": "is more than", "fa": "بیشتر است از" } },
+                    { "value": "at-least", "label": { "en": "is at least", "fa": "دست‌کم" } },
+                    { "value": "less", "label": { "en": "is less than", "fa": "کمتر است از" } },
+                    { "value": "at-most", "label": { "en": "is at most", "fa": "حداکثر" } },
+                    { "value": "empty", "label": { "en": "is empty", "fa": "خالی است" } },
+                    { "value": "filled", "label": { "en": "is filled in", "fa": "پر است" } }
+                  ]
+                },
+                { "key": "value", "label": { "en": "Value", "fa": "مقدار" } }
+              ],
+              "add": { "en": "Add a condition", "fa": "افزودن شرط" },
+              "remove": { "en": "Remove", "fa": "حذف" }
+            }
+          },
+          {
+            "name": "effects",
+            "kind": "textArea",
+            "label": { "en": "What happens after it", "fa": "پس از آن چه رخ می‌دهد" },
+            "readOnly": true,
+            "maxLength": 8000,
+            "visible": "!isEmpty(values.effects)"
+          },
+          {
+            "name": "conditionText",
+            "kind": "textArea",
+            "label": { "en": "Condition as text", "fa": "شرط به‌صورت متن" },
+            "maxLength": 2000,
+            "dir": "ltr",
+            "helpText": {
+              "en": "For a condition the rows cannot say, an expression over record and user. It takes the place of the rows.",
+              "fa": "برای شرطی که ردیف‌ها نمی‌توانند بگویند؛ عبارتی روی record و user. جای ردیف‌ها را می‌گیرد."
+            }
+          },
+          {
+            "name": "slug",
+            "label": { "en": "Slug", "fa": "شناسه" },
+            "maxLength": 60,
+            "helpText": {
+              "en": "Made from the English name; unique among the transitions of this workflow. It names the permission module.model.transition, so it is fixed once published.",
+              "fa": "از نام انگلیسی ساخته می‌شود و در میان گذارهای همین گردش‌کار یکتاست. نام مجوز ماژول.مدل.گذار است، پس پس از انتشار ثابت می‌ماند."
+            },
+            "slugFrom": "titleEn",
+            "slugCheck": { "url": "/d/slug-available?f.kind=eq:transition", "scope": { "module": "module", "model": "model", "taken": "taken" } }
+          }
+        ]
+      },
+      "designer-next-status": {
+        "columns": 1,
+        "title": { "en": "Next status", "fa": "وضعیت بعدی" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:statuses" } },
+        "description": { "en": "A new status and the step that leads to it, in one form (workflow designer)", "fa": "وضعیت تازه و گامی که به آن می‌رسد، در یک فرم (طراح گردش‌کار)" },
+        "actionKey": "designer-save-next-status",
+        "save": {
+          "title": { "en": "Save the next status", "fa": "ذخیره‌ی وضعیت بعدی" },
+          "description": { "en": "Save a new status with the step that leads to it in the draft", "fa": "ذخیره‌ی وضعیت تازه با گامی که به آن می‌رسد در پیش‌نویس" },
+          "success": { "en": "The status and its step were saved in the draft.", "fa": "وضعیت و گام آن در پیش‌نویس ذخیره شد." },
+          "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "SaveNextStatus",
+          "args": {
+            "reference": "field:ref",
+            "after": "field:after",
+            "titleEn": "field:titleEn",
+            "titleFa": "field:titleFa",
+            "final": "field:final",
+            "tone": "field:tone",
+            "stepEn": "field:stepEn",
+            "stepFa": "field:stepFa",
+            "roles": "field:roles",
+            "actor": "context:userName"
+          }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "after", "label": { "en": "After the status", "fa": "پس از وضعیت" }, "hidden": true, "maxLength": 60 },
+          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
+          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
+          { "use": "tone" },
+          { "name": "final", "kind": "switch", "label": { "en": "This is an end: the record is closed", "fa": "اینجا پایان است: رکورد بسته می‌شود" } },
+          {
+            "name": "stepEn",
+            "label": { "en": "Name of the step that leads here (English)", "fa": "نام گامی که به اینجا می‌رسد (انگلیسی)" },
+            "required": true,
+            "maxLength": 200,
+            "placeholder": { "en": "Approve", "fa": "تایید" }
+          },
+          {
+            "name": "stepFa",
+            "label": { "en": "Name of the step that leads here (Persian)", "fa": "نام گامی که به اینجا می‌رسد (فارسی)" },
+            "required": true,
+            "maxLength": 200,
+            "placeholder": { "en": "تأیید", "fa": "تأیید" }
+          },
+          {
+            "name": "roles",
+            "label": { "en": "Who may do it (roles)", "fa": "چه کسی انجام می‌دهد (نقش‌ها)" },
+            "kind": "tags",
+            "maxLength": 4000,
+            "helpText": { "en": "Empty: whoever has the right of this step.", "fa": "خالی: هر کس که حق این گام را دارد." }
+          }
+        ]
+      },
+      "designer-workflow-effect": {
+        "title": { "en": "Add an effect", "fa": "افزودن اثر" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "permission": "Definitions.Edit",
+        "warnOnLeave": true,
+        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:effects", "item": "param:item" } },
+        "name": { "en": "Effect of a transition", "fa": "اثر گذار" },
+        "description": { "en": "Add an effect to a transition of a workflow (workflow designer)", "fa": "افزودن اثر به گذار یک گردش‌کار (طراح گردش‌کار)" },
+        "actionKey": "designer-add-workflow-effect",
+        "save": {
+          "title": { "en": "Add an effect to a transition", "fa": "افزودن اثر به گذار" },
+          "description": { "en": "Add an effect to a transition in the draft of a workflow", "fa": "افزودن یک اثر به گذار در پیش‌نویس گردش‌کار" },
+          "success": { "en": "The effect was added to the transition.", "fa": "اثر به گذار افزوده شد." },
+          "redirect": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={item}",
+          "handler": "operation.invoke",
+          "model": "Designer",
+          "action": "AddWorkflowEffect",
+          "args": {
+            "reference": "field:ref",
+            "item": "field:item",
+            "kind": "field:kind",
+            "field": "field:field",
+            "value": "field:value",
+            "model": "field:target",
+            "roles": "field:roles",
+            "textEn": "field:textEn",
+            "textFa": "field:textFa",
+            "actor": "context:userName"
+          }
+        },
+        "fields": [
+          { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
+          { "name": "item", "label": { "en": "Transition", "fa": "گذار" }, "hidden": true, "maxLength": 60 },
+          {
+            "name": "kind",
+            "label": { "en": "What it does", "fa": "چه می‌کند" },
+            "kind": "select",
+            "required": true,
+            "span": 2,
+            "options": [
+              { "value": "set-field", "label": { "en": "Set a field", "fa": "تنظیم یک فیلد" } },
+              { "value": "create-record", "label": { "en": "Create a record", "fa": "ساخت یک رکورد" } },
+              { "value": "notify", "label": { "en": "Notify", "fa": "آگاه کردن" } }
+            ]
+          },
+          {
+            "name": "field",
+            "kind": "select",
+            "label": { "en": "Field", "fa": "فیلد" },
+            "optionsFrom": "designer-field-options",
+            "optionsArgs": { "ref": "ref" },
+            "visible": "values.kind == 'set-field'",
+            "requiredWhen": "values.kind == 'set-field'"
+          },
+          { "name": "value", "label": { "en": "Value", "fa": "مقدار" }, "maxLength": 2000, "visible": "values.kind == 'set-field'", "dir": "ltr" },
+          {
+            "name": "target",
+            "label": { "en": "Model of the new record", "fa": "مدل رکورد تازه" },
+            "kind": "select",
+            "optionsFrom": "designer-model-options",
+            "visible": "values.kind == 'create-record'",
+            "requiredWhen": "values.kind == 'create-record'",
+            "span": 2
+          },
+          {
+            "name": "roles",
+            "label": { "en": "Roles to notify", "fa": "نقش‌هایی که آگاه می‌شوند" },
+            "kind": "tags",
+            "maxLength": 4000,
+            "span": 2,
+            "visible": "values.kind == 'notify'",
+            "requiredWhen": "values.kind == 'notify'"
+          },
+          { "name": "textEn", "label": { "en": "Message (English)", "fa": "پیام (انگلیسی)" }, "maxLength": 500, "visible": "values.kind == 'notify'" },
+          { "name": "textFa", "label": { "en": "Message (Persian)", "fa": "پیام (فارسی)" }, "maxLength": 500, "visible": "values.kind == 'notify'" }
+        ]
+      }
+    },
+    "actions": {
+      "definition-discard": {
+        "title": { "en": "Discard draft", "fa": "حذف پیش‌نویس" },
+        "success": { "en": "The draft was discarded.", "fa": "پیش‌نویس حذف شد." },
+        "redirect": "/p/definition-workbench",
+        "handler": "operation.invoke",
+        "model": "Definition",
+        "action": "DiscardDraft",
+        "args": { "reference": "field:id", "actor": "context:userName" }
+      },
+      "definition-publish": {
+        "title": { "en": "Publish draft", "fa": "انتشار پیش‌نویس" },
+        "success": { "en": "The draft was published.", "fa": "پیش‌نویس منتشر شد." },
+        "redirect": "/p/definition-workbench",
+        "handler": "operation.invoke",
+        "model": "Definition",
+        "action": "Publish",
+        "args": { "reference": "field:id", "actor": "context:userName" }
+      },
+      "definition-validate": {
+        "title": { "en": "Validate draft", "fa": "اعتبارسنجی پیش‌نویس" },
+        "success": { "en": "The draft is valid.", "fa": "پیش‌نویس معتبر است." },
+        "redirect": "/p/definition-workbench",
+        "handler": "operation.invoke",
+        "model": "Definition",
+        "action": "Validate",
+        "args": { "reference": "field:id", "actor": "context:userName" }
+      },
+      "definition-import": {
+        "title": { "en": "Import definitions from a package", "fa": "ورود تعریف‌ها از بسته" },
+        "description": {
+          "en": "Creates drafts from a package file in your open change set; nothing is published",
+          "fa": "از فایل بسته در بستهٔ تغییر باز شما پیش‌نویس می‌سازد؛ چیزی منتشر نمی‌شود"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "definition.import",
+          "permission": "Definitions.Create",
+          "parameters": {},
+          "success": { "en": "The package was imported as drafts.", "fa": "بسته به‌صورت پیش‌نویس وارد شد." },
+          "redirect": "/p/definition-workbench"
+        }
+      }
+    }
+  }
+}

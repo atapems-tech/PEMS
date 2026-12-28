@@ -19,6 +19,35 @@
           { "key": "parameters", "header": { "en": "Parameters (* required)", "fa": "پارامترها (* الزامی)" }, "width": 320 }
         ],
         "args": { "idField": "key" },
+        "parts": {
+          "content": [
+            {
+              "id": "operations-title",
+              "blocks": [
+                {
+                  "level": 6,
+                  "text": {
+                    "en": "Operations an action can run; copy the last column into the args of the action",
+                    "fa": "عملیات‌هایی که یک کنش می‌تواند اجرا کند؛ ستون آخر را در args کنش بگذارید"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "operations",
+              "grid": "/d/operation-catalog-grid",
+              "inputId": "operation-catalog",
+              "settings": { "variant": "minimal", "pageSize": 20, "height": 420 },
+              "idField": "ref",
+              "columns": [
+                { "key": "ref", "header": { "en": "Operation", "fa": "عملیات" }, "width": 300 },
+                { "key": "permission", "header": { "en": "Permission", "fa": "مجوز" }, "width": 220 },
+                { "key": "arguments", "header": { "en": "Arguments", "fa": "آرگومان‌ها" }, "width": 320 },
+                { "key": "args", "header": { "en": "Ready for args", "fa": "آماده برای args" }, "width": 420 }
+              ]
+            }
+          ]
+        },
         "layout": "list-page",
         "details": {
           "title": { "en": "Component details", "fa": "جزئیات مؤلفه" },
@@ -71,6 +100,11 @@
         "title": { "en": "Component catalog rows", "fa": "ردیف‌های فهرست مؤلفه‌ها" },
         "description": { "en": "Every registered component with its category, parameters and sample", "fa": "همه مؤلفه‌های ثبت‌شده" },
         "payload": { "kind": "grid", "provider": "components", "parameters": {} }
+      },
+      "operation-catalog-grid": {
+        "title": { "en": "Operations", "fa": "عملیات‌ها" },
+        "description": { "en": "The operations of the services an action may run", "fa": "عملیات‌هایی از سرویس‌ها که یک کنش می‌تواند اجرا کند" },
+        "payload": { "kind": "grid", "provider": "operation-catalog", "permission": "Definitions.View", "parameters": {} }
       }
     }
   }

@@ -73,54 +73,6 @@
         "permission": "Definitions.View"
       }
     },
-    "forms": {
-      "designer-model-choice": {
-        "title": { "en": "Add a choice to the field", "fa": "افزودن گزینه به فیلد" },
-        "submitLabel": { "en": "Save in the draft", "fa": "ذخیره در پیش‌نویس" },
-        "actionKey": "designer-save-model-choice",
-        "permission": "Definitions.Edit",
-        "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:choices", "slug": "param:slug", "item": "param:item" } },
-        "name": { "en": "Choice of a model field", "fa": "گزینه‌ی فیلد مدل" },
-        "description": { "en": "Add or rename a choice of a model field (model designer)", "fa": "افزودن یا تغییر نام گزینه‌ی یک فیلد مدل (طراح مدل)" },
-        "edit": { "title": { "en": "Rename a choice", "fa": "تغییر نام گزینه" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
-        "fields": [
-          { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
-          { "name": "item", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
-          { "name": "self", "label": { "en": "Choice being edited", "fa": "گزینه در حال ویرایش" }, "hidden": true, "maxLength": 60 },
-          { "name": "published", "hidden": true, "maxLength": 5 },
-          { "name": "taken", "label": { "en": "Slugs of the other choices", "fa": "شناسه‌ی گزینه‌های دیگر" }, "hidden": true, "maxLength": 4000 },
-          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
-          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
-          {
-            "name": "slug",
-            "label": { "en": "Slug", "fa": "شناسه" },
-            "maxLength": 60,
-            "helpText": {
-              "en": "Made from the English name; unique among the choices of this field. It is the stored value, so it is fixed once published.",
-              "fa": "از نام انگلیسی ساخته می‌شود و در میان گزینه‌های همین فیلد یکتاست. مقدار ذخیره‌شده است، پس پس از انتشار ثابت می‌ماند."
-            },
-            "slugFrom": "titleEn",
-            "slugCheck": { "url": "/d/slug-available?f.kind=eq:choice", "scope": { "module": "module", "model": "model", "parent": "item", "taken": "taken" } }
-          },
-          { "name": "number", "label": { "en": "The field holds numbers", "fa": "فیلد عدد نگه می‌دارد" }, "hidden": true, "maxLength": 5 },
-          {
-            "name": "value",
-            "kind": "number",
-            "label": { "en": "Number the record keeps", "fa": "عددی که رکورد نگه می‌دارد" },
-            "step": "any",
-            "visible": "values.number == 'true'",
-            "requiredWhen": "values.number == 'true'",
-            "helpText": {
-              "en": "Users see the name; the record keeps this number. It is fixed once published.",
-              "fa": "کاربر نام را می‌بیند و رکورد این عدد را نگه می‌دارد. پس از انتشار ثابت می‌ماند."
-            }
-          }
-        ]
-      }
-    },
     "sources": {
       "designer-slug-items": {
         "title": { "en": "Designer: items of a slug list", "fa": "طراح: اقلام یک فهرست شناسه‌دار" },

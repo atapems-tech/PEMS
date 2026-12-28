@@ -19,10 +19,11 @@ public sealed record ServedDefinition(DefinitionSummary Row, HeldDefinition? Hel
             ?? Row.TitleJson, DescriptionJson = Held.DescriptionJson,
     };
 
-    /// <summary>The document that is meant in a payload of the row; null when that payload does not hold it.</summary>
+    /// <summary>The document that is meant in a payload of the row; null when that payload does not hold it. What a shared piece writes stands in it as if it
+    /// were written there.</summary>
     public string? DocumentIn(string payloadJson)
-        => Held is null ? payloadJson : ServedDefinitions.Parse(payloadJson) is { } root
-            ? DefinitionSections.Locate(Row.Kind, Row.Key, root, Held.Definition.Kind, Held.Definition.Key)?.PayloadJson : null;
+        => ServedDefinitions.Parse(payloadJson) is not { } root ? null : Held is null ? SharedPieces.Shown(root).ToJsonString()
+            : DefinitionSections.Locate(Row.Kind, Row.Key, root, Held.Definition.Kind, Held.Definition.Key)?.PayloadJson;
 }
 
 /// <summary>The open draft of a served definition, otherwise its published version: the row's payload, and the definition's own document in it.</summary>
@@ -117,7 +118,8 @@ public static class ServedDefinitions
         var published = (await PublishedAsync(definitions, row, ct))?.PayloadJson;
         var shown = published is null ? null : Parse(served.DocumentIn(published));
         var problem = served.Held is { Definition: var part }
-            ? DefinitionSections.Edit(row.Kind, row.Key, root, part.Kind, part.Key, document => change(document, shown)) : change(root, shown);
+            ? DefinitionSections.Edit(row.Kind, row.Key, root, part.Kind, part.Key, document => change(document, shown))
+            : SharedPieces.Edit(root, document => change(document, shown));
         if (problem != null) return (false, problem);
         return Answer(await definitions.SaveDraftAsync(row.Id, root.ToJsonString(), summary, draft.Value.Info.Revision, actor, ct));
     }

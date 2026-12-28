@@ -38,6 +38,8 @@ public class DefinitionVersion
     public bool IsShipped { get; set; }
     public string? ChangeSummary { get; set; }
     public int? ClonedFromVersionId { get; set; }
+    /// <summary>The change set the version belongs to (<c>[admin].[change-set]</c>); null for a version no set holds.</summary>
+    public int? ChangeSetId { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public string? CreatedBy { get; set; }
     public DateTime? ValidatedAtUtc { get; set; }

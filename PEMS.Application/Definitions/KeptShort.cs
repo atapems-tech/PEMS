@@ -28,7 +28,7 @@ public static class KeptShort
         if (before.Any(p => !written.ContainsKey(p.Key) && !after.ContainsKey(p.Key))) return null;
         var kept = new JsonObject();
         foreach (var (name, value) in written)
-            if (name == SharedPieces.Let) kept[name] = value?.DeepClone();
+            if (name == SharedPieces.Let) kept[name] = (after[name] ?? value)?.DeepClone();   // names somebody wrote anew win
             else if (after.ContainsKey(name)) kept[name] = Of(value, before[name], after[name]);
         foreach (var (name, value) in after)
             if (!written.ContainsKey(name) && !(before.ContainsKey(name) && JsonNode.DeepEquals(before[name], value))) kept[name] = value?.DeepClone();

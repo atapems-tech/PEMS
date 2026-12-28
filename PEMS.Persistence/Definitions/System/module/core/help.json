@@ -48,12 +48,8 @@
       "help-administration": {
         "title": { "fa": "راهنمای مدیریت سامانه", "en": "Help articles: Administration" },
         "payload": {
+          "use": "articles-of-the-program",
           "list": "help-administration",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
@@ -244,29 +240,10 @@
       "help-cmms": {
         "title": { "fa": "راهنمای نگهداری و تعمیرات", "en": "Help articles: CMMS" },
         "payload": {
+          "use": "articles-of-the-program",
           "list": "help-cmms",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
           "ensure": [{ "recordType": "help.category", "key": "cmms", "values": { "name": "CMMS", "name-fa": "نگهداری و تعمیرات", "icon": "bi-tools", "display-order": 2 } }],
-          "columns": [
-            "key",
-            "category",
-            "article-type",
-            "display-order",
-            "title",
-            "title-fa",
-            "summary",
-            "summary-fa",
-            "content",
-            "content-fa",
-            "keywords",
-            "keywords-fa",
-            "help-key",
-            "links.related"
-          ],
+          "columns": { "use": "keyed-columns" },
           "rows": [
             [
               "cmms-overview",
@@ -706,33 +683,14 @@
       "help-concepts": {
         "title": { "fa": "راهنمای مفاهیم و واژه‌نامه", "en": "Help articles: Concepts & Glossary" },
         "payload": {
+          "use": "articles-of-the-program",
           "list": "help-concepts",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "concepts",
               "values": { "name": "Concepts & Glossary", "name-fa": "مفاهیم و واژه‌نامه", "icon": "bi-book", "display-order": 6 }
             }
-          ],
-          "columns": [
-            "key",
-            "category",
-            "article-type",
-            "display-order",
-            "title",
-            "title-fa",
-            "summary",
-            "summary-fa",
-            "content",
-            "content-fa",
-            "keywords",
-            "keywords-fa",
-            "links.related"
           ],
           "rows": [
             [
@@ -996,33 +954,14 @@
       "help-disciplines": {
         "title": { "fa": "راهنمای راهنمای دیسیپلین‌ها", "en": "Help articles: Discipline Guides" },
         "payload": {
+          "use": "articles-of-the-program",
           "list": "help-disciplines",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "disciplines",
               "values": { "name": "Discipline Guides", "name-fa": "راهنمای دیسیپلین‌ها", "icon": "bi-diagram-2", "display-order": 8 }
             }
-          ],
-          "columns": [
-            "key",
-            "category",
-            "article-type",
-            "display-order",
-            "title",
-            "title-fa",
-            "summary",
-            "summary-fa",
-            "content",
-            "content-fa",
-            "keywords",
-            "keywords-fa",
-            "links.related"
           ],
           "rows": [
             [
@@ -1091,12 +1030,8 @@
       "help-engineering": {
         "title": { "fa": "راهنمای مهندسی", "en": "Help articles: Engineering" },
         "payload": {
+          "use": "articles-of-the-program",
           "list": "help-engineering",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
@@ -1104,22 +1039,7 @@
               "values": { "name": "Engineering", "name-fa": "مهندسی", "icon": "bi-file-earmark-text", "display-order": 1 }
             }
           ],
-          "columns": [
-            "key",
-            "category",
-            "article-type",
-            "display-order",
-            "title",
-            "title-fa",
-            "summary",
-            "summary-fa",
-            "content",
-            "content-fa",
-            "keywords",
-            "keywords-fa",
-            "help-key",
-            "links.related"
-          ],
+          "columns": { "use": "keyed-columns" },
           "rows": [
             [
               "engineering-module-overview",
@@ -1383,28 +1303,9 @@
       "help-general": {
         "title": { "fa": "راهنمای عمومی", "en": "Help articles: General" },
         "payload": {
+          "use": "articles-of-the-program",
           "list": "help-general",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
           "ensure": [{ "recordType": "help.category", "key": "general", "values": { "name": "General", "name-fa": "عمومی", "icon": "bi-info-circle", "display-order": 0 } }],
-          "columns": [
-            "key",
-            "category",
-            "article-type",
-            "display-order",
-            "title",
-            "title-fa",
-            "summary",
-            "summary-fa",
-            "content",
-            "content-fa",
-            "keywords",
-            "keywords-fa",
-            "links.related"
-          ],
           "rows": [
             [
               "welcome-to-pems",
@@ -1509,12 +1410,8 @@
       "help-standards": {
         "title": { "fa": "راهنمای مرجع استانداردها", "en": "Help articles: Standards Reference" },
         "payload": {
+          "use": "articles-of-the-program",
           "list": "help-standards",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
@@ -1736,33 +1633,14 @@
       "help-troubleshooting": {
         "title": { "fa": "راهنمای رفع اشکال", "en": "Help articles: Troubleshooting" },
         "payload": {
+          "use": "articles-of-the-program",
           "list": "help-troubleshooting",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "troubleshooting",
               "values": { "name": "Troubleshooting", "name-fa": "رفع اشکال", "icon": "bi-life-preserver", "display-order": 5 }
             }
-          ],
-          "columns": [
-            "key",
-            "category",
-            "article-type",
-            "display-order",
-            "title",
-            "title-fa",
-            "summary",
-            "summary-fa",
-            "content",
-            "content-fa",
-            "keywords",
-            "keywords-fa",
-            "links.related"
           ],
           "rows": [
             [
@@ -2097,7 +1975,45 @@
           "keywords-fa",
           "links.related"
         ]
-      }
+      },
+      "articles-of-the-program": {
+        "owner": "platform",
+        "recordType": "help.article",
+        "keyField": "code",
+        "retire": { "field": "is-published", "value": "false" },
+        "defaults": { "is-published": "true" },
+        "columns": [
+          "key",
+          "category",
+          "article-type",
+          "display-order",
+          "title",
+          "title-fa",
+          "summary",
+          "summary-fa",
+          "content",
+          "content-fa",
+          "keywords",
+          "keywords-fa",
+          "links.related"
+        ]
+      },
+      "keyed-columns": [
+        "key",
+        "category",
+        "article-type",
+        "display-order",
+        "title",
+        "title-fa",
+        "summary",
+        "summary-fa",
+        "content",
+        "content-fa",
+        "keywords",
+        "keywords-fa",
+        "help-key",
+        "links.related"
+      ]
     }
   }
 }

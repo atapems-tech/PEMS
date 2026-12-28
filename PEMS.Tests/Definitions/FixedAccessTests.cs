@@ -43,7 +43,7 @@ public sealed class FixedAccessTests
     [Fact]
     public void A_table_of_the_definitions_themselves_keeps_its_columns_and_takes_a_new_field()
     {
-        var shipped = Assert.Single(AdminModule.ShippedModels(), m => m.Key == "admin.definition-version");
+        var shipped = Assert.Single(AdminModule.ShippedModels(), m => m.Key == "admin.change-set");
         var edited = (JsonObject)JsonNode.Parse(shipped.PayloadJson)!;
         edited["fields"]!.AsArray().RemoveAt(0);
         edited["fields"]!.AsArray().Add(JsonNode.Parse("""{ "slug": "note", "type": "text", "maxLength": 50, "title": { "fa": "یادداشت", "en": "Note" } }"""));

@@ -1,24 +1,14 @@
 using System.Globalization;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
-using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The designers of the redesign kinds; see <see cref="IKindDesigner"/>. Edits go to the open draft through the definition service (opened when
-/// there is none); nothing is published here. The slug rule is <see cref="Slug"/>; the kind validators check the whole draft again when it is validated and
-/// published.</summary>
-public sealed partial class KindDesigner(IDefinitionService definitions, IDefinitionStore? store = null) : IKindDesigner
+/// <summary>The lists whose items have a slug (<see cref="Slug"/>): the fields and choices of a model, the statuses, transitions and effects of a
+/// workflow.</summary>
+public sealed partial class DefinitionDesigner
 {
-    /// <summary>The model field types (<c>ModelDefinitionKind.Types</c>, the same list).</summary>
-    public static readonly IReadOnlyList<string> FieldTypes = ["text", "number", "decimal", "date", "datetime", "bool", "user", "file",
-        "choice", "status", "lookup"];
-
-    private const int MaxFormula = 2000;
-    private const int MaxRoles = 50;
-
     public async Task<List<SlugItemRow>> SlugItemsAsync(string reference, string list, string? item = null)
     {
         var (found, current, published) = await ReadAsync(reference);
@@ -54,7 +44,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         var (_, publishedItems, _) = publishedRoot is null ? default : ListOf(publishedRoot, list, item);
         var self = (slug ?? "").Trim();
         var siblings = Slug.SlugsIn(items).Where(s => s != self).ToList();
-        var o = self.Length == 0 ? null : (items ?? []).OfType<JsonObject>().FirstOrDefault(x => Str(x["slug"]) == self);
+        var o = self.Length == 0 ? null : BySlug(items ?? [], self);
         var (en, fa) = Texts(o?["title"]);
         var (helpEn, helpFa) = Texts(o?["help"]);
         var condition = Str(o?["condition"]);
@@ -103,22 +93,40 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
 
     public async Task<List<SlugOption>> ModelOptionsAsync(string? culture = null)
     {
-        var page = await definitions.ListAsync(new DefinitionListQuery(SlugKinds.Model, "core", null, null, [], 1, 2000));
-        var options = page.Items.Where(d => Slug.TryParseKey(SlugKinds.Model, d.Key, out _, out _, out _)).OrderBy(d => d.Key, StringComparer.Ordinal)
-            .Select(d => new SlugOption(d.Key, Label(d.Key, ParseOrNull(d.TitleJson), culture))).ToList();
+        var options = (await AllAsync(SlugKinds.Model)).Where(d => Slug.TryParseKey(SlugKinds.Model, d.Key, out _, out _, out _))
+            .OrderBy(d => d.Key, StringComparer.Ordinal).Select(d => new SlugOption(d.Key, Label(d.Key, ParseOrNull(d.TitleJson), culture))).ToList();
         if (store is null) return options;
         // The platform tables the shipped lookups point to, so a field that points to one shows its name and keeps it
         var models = await store.ListPublishedAsync(SlugKinds.Model);
-        var table = (culture ?? "").StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "جدول سامانه" : "platform table";
+        var table = DefinitionChanges.IsPersian(culture) ? "جدول سامانه" : "platform table";
         options.AddRange(ModelTargets.PlatformTargets(models).Select(t => new SlugOption(t, Label(table, ModelTargets.Title(t, models), culture))));
         return options;
     }
 
-    private static readonly string[] ConditionRoots = ["record", "user"];
+    public Task<(bool Success, string? Error)> RemoveItemAsync(string reference, string list, string slug, string actor)
+        => EditAsync(reference, actor, $"Designer: remove {slug}", (root, published) =>
+        {
+            if (ListOf(root, list, null).Items is not { } items || BySlug(items, slug) is not { } item) return Gone;
+            if (published is not null && Slug.SlugsIn(ListOf(published, list, null).Items).Contains(slug, StringComparer.Ordinal))
+            {
+                if (On(item["retired"])) item.Remove("retired"); else item["retired"] = true;
+                return null;
+            }
+            items.Remove(item);
+            if (list == "statuses") Forget(root["transitions"] as JsonArray ?? [], slug);
+            return null;
+        });
 
-    private static Task<(bool Success, string? Error)> Refuse(string error) => Task.FromResult((false, (string?)error));
-
-    private static bool IsKind(string reference, string kind) => (reference ?? "").Split(':', 3) is [_, var k, _] && k == kind;
+    /// <summary>Steps no longer leave or reach a status that is gone; one that has no other end goes with it.</summary>
+    private static void Forget(JsonArray steps, string status)
+    {
+        foreach (var step in steps.OfType<JsonObject>().ToList())
+        {
+            var from = step["from"] as JsonArray ?? [];
+            foreach (var left in from.Where(f => Str(f) == status).ToList()) from.Remove(left);
+            if (from.Count == 0 || Str(step["to"]) == status) steps.Remove(step);
+        }
+    }
 
     /// <summary>The model of a workflow reference (a workflow has its model's key); any other reference as it is.</summary>
     public static string ModelOf(string reference)
@@ -153,11 +161,11 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         }
         else
         {
-            target = items.OfType<JsonObject>().FirstOrDefault(o => Str(o["slug"]) == own)!;
-            if (target is null) return $"There is no {kind} '{own}'.";
+            if (BySlug(items, own) is not { } there) return $"There is no {kind} '{own}'.";
+            target = there;
             if (published is not null && Rename(items, target, kind, siblings, slug, published).Problem is { } refused) return refused;
         }
-        target["title"] = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
+        target["title"] = InBoth(titleEn, titleFa);
         return more(target);
     }
 
@@ -182,7 +190,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
     internal static void FollowFieldRename(JsonObject model, string old, string now)
     {
         if (Str(model["titleField"]) == old) model["titleField"] = now;
-        foreach (var index in (model["indexes"] as JsonArray ?? []).OfType<JsonObject>())
+        foreach (var index in Items(model, "indexes"))
             if (index["fields"] is JsonArray fields)
                 for (var i = 0; i < fields.Count; i++)
                     if (Str(fields[i]) == old) fields[i] = now;
@@ -225,123 +233,10 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         }
     }
 
-    /// <summary>The definition of a reference with its draft (otherwise its published version) and its published version, parsed. A part reads
-    /// as its own document; the summary is the row that holds it (its id and revision), under the part's kind and key (<see cref="ServedDefinitions"/>).</summary>
-    internal async Task<(DefinitionSummary? Found, JsonObject? Current, JsonObject? Published)> ReadAsync(string reference)
-    {
-        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (null, null, null);
-        var current = await ServedDefinitions.CurrentAsync(definitions, served);
-        var published = await ServedDefinitions.PublishedAsync(definitions, served.Row) is { } p
-            ? ServedDefinitions.Parse(served.DocumentIn(p.PayloadJson)) : null;
-        return (served.Summary, current?.Root, published);
-    }
-
-    private async Task<DefinitionSummary?> FindAsync(string reference)
-    {
-        var parts = (reference ?? "").Split(':', 3);
-        return parts.Length != 3 || parts[2].Length == 0 ? null : await definitions.FindAsync(parts[0], parts[1], parts[2]);
-    }
-
-    /// <summary>Changes the open draft of a definition (opened from the published version when there is none) and saves it; the change answers the first
-    /// problem or null.</summary>
-    internal Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, string?> change)
-        => EditAsync(reference, actor, summary, (root, _) => change(root));
-
-    /// <summary>As above; <paramref name="change"/> also gets the published version (null when there is none), so an item that is not published
-    /// yet may be renamed.</summary>
-    internal Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, JsonObject?, string?> change)
-        => ServedDefinitions.EditAsync(definitions, reference, actor, summary, change);
-
-    internal static (bool Success, string? Error) Answer<T>(DefinitionOutcome<T> outcome) => ServedDefinitions.Answer(outcome);
-
-    internal static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-
-    internal static bool IsOn(string? value) => Clean(value)?.ToLowerInvariant() is "true" or "on" or "yes" or "1";
-
-    internal static JsonNode? ParseOrNull(string? json)
-    {
-        if (string.IsNullOrWhiteSpace(json)) return null;
-        try { return JsonNode.Parse(json); }
-        catch (JsonException) { return null; }
-    }
-
-    internal static (string En, string Fa) Texts(JsonNode? node) => node is JsonObject o ? (Str(o["en"]) ?? "", Str(o["fa"]) ?? "")
-        : (Str(node) ?? "", Str(node) ?? "");
-
-    internal static string Label(string slug, JsonNode? title, string? culture)
-    {
-        var (en, fa) = Texts(title);
-        var text = (culture ?? "").StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? (fa.Length > 0 ? fa : en) : (en.Length > 0 ? en : fa);
-        return text.Length == 0 ? slug : $"{text} ({slug})";
-    }
-
-    /// <summary>A value as the text of a form field or a grid cell: a text as it is, anything else as JSON; nothing as the empty text.</summary>
-    internal static string Show(JsonNode? node) => node switch
-    {
-        null => "",
-        JsonValue v when v.GetValueKind() == JsonValueKind.String => v.GetValue<string>(),
-        _ => node.ToJsonString(),
-    };
-
-    internal static string Join(JsonNode? node) => node is JsonArray a ? string.Join(", ", a.Select(Str).OfType<string>()) : Str(node) ?? "";
-
     private static string Size(JsonObject o)
     {
         if (o["maxLength"] is JsonValue m) return m.ToJsonString();
         if (o["precision"] is JsonValue p) return p.ToJsonString() + (o["scale"] is JsonValue s ? "," + s.ToJsonString() : "");
         return "";
-    }
-
-    private static string? SetInt(JsonObject target, string name, string? text, int min, int max)
-    {
-        var value = Clean(text);
-        if (value is null) { target.Remove(name); return null; }
-        if (!int.TryParse(FormDigits(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) || n < min || n > max)
-            return $"{name} is a whole number from {min} to {max}.";
-        target[name] = n;
-        return null;
-    }
-
-    /// <summary>The default of a field in its type: a number for number and decimal, true or false for bool, a text otherwise; empty removes it.</summary>
-    private static string? SetDefault(JsonObject field, string type, string? text)
-    {
-        var value = Clean(text);
-        if (value is null) { field.Remove("default"); return null; }
-        // A default the engine works out (the next number) stays as it is
-        if (field["default"] is JsonObject worked && worked.ToJsonString() == value) return null;
-        switch (type)
-        {
-            case "number" or "decimal":
-                if (!decimal.TryParse(FormDigits(value), NumberStyles.Number, CultureInfo.InvariantCulture, out var n))
-                    return $"The default '{value}' is not a number (digits and a dot).";
-                field["default"] = n == decimal.Truncate(n) && n >= long.MinValue && n <= long.MaxValue ? JsonValue.Create((long)n) : JsonValue.Create(n);
-                return null;
-            case "bool":
-                var b = value.ToLowerInvariant() switch { "true" or "yes" or "1" => (bool?)true, "false" or "no" or "0" => false, _ => null };
-                if (b is null) return $"The default '{value}' is not yes or no (true or false).";
-                field["default"] = b.Value;
-                return null;
-            default:
-                field["default"] = value;
-                return null;
-        }
-    }
-
-    internal static string? SetRoles(JsonObject target, string name, string? text)
-    {
-        var roles = (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToList();
-        if (roles.Count == 0) { target.Remove(name); return null; }
-        if (roles.Count > MaxRoles || roles.Any(r => r.Length > 256)) return $"{name} names at most {MaxRoles} roles.";
-        target[name] = new JsonArray(roles.Select(r => (JsonNode?)JsonValue.Create(r)).ToArray());
-        return null;
-    }
-
-    private static string FormDigits(string s)
-    {
-        var chars = s.ToCharArray();
-        for (var i = 0; i < chars.Length; i++)
-            if (chars[i] is >= '۰' and <= '۹') chars[i] = (char)('0' + chars[i] - '۰');
-            else if (chars[i] is >= '٠' and <= '٩') chars[i] = (char)('0' + chars[i] - '٠');
-        return new string(chars);
     }
 }

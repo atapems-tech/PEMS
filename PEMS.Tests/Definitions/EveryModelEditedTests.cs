@@ -36,8 +36,7 @@ public sealed class EveryModelEditedTests
 
     private sealed class Editor(DefinitionService definitions, string kind, string key, string reference)
     {
-        private readonly KindDesigner _designer = new(definitions);
-        private readonly DefinitionStudio _studio = new(definitions, new OneRow());
+        private readonly DefinitionDesigner _designer = new(definitions, new OneRow());
         private readonly string _stored = $"core:{kind}:{key}{ServedDefinitions.StoredMark}";
         public List<string> Refused { get; } = [];
         public List<string> Done { get; } = [];
@@ -52,7 +51,7 @@ public sealed class EveryModelEditedTests
         public async Task<JsonObject> StoredAsync()
         {
             var row = (await ServedDefinitions.FindAsync(definitions, _stored))!.Row;
-            return (JsonObject)JsonNode.Parse((await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(row, null)))!.RowPayload)!;
+            return (await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(row, null)))!.Root!;   // with the lines its shared pieces write
         }
 
         /// <summary>Checked and published as the workbench does it; the other definitions it points to are not in this small world, so that check is left to the shipped package tests.</summary>
@@ -73,18 +72,18 @@ public sealed class EveryModelEditedTests
             await TryAsync("new field", () => _designer.SaveModelFieldAsync(Reference, null, "trial-word", "Trial word", "واژه آزمایشی", "text", "50", null, null, null, null, null, null, null, null, null, null, User));
             foreach (var (list, _) in (before["list"] as JsonObject ?? []).Where(l => (l.Value as JsonObject)?["columns"] is JsonArray))
             {
-                var (added, error) = await _studio.AddLineAsync(_stored, $"/list/{list}/columns", "trial-word", User);
+                var (added, error) = await _designer.AddLineAsync(_stored, $"/list/{list}/columns", "trial-word", User);
                 if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("column", () => Task.FromResult((added, error)));   // a report over several models
             }
             foreach (var (form, _) in (before["form"] as JsonObject ?? []).Where(f => (f.Value as JsonObject)?["fields"] is JsonArray))
             {
-                var (added, error) = await _studio.AddLineAsync(_stored, $"/form/{form}/fields", "trial-word", User);
+                var (added, error) = await _designer.AddLineAsync(_stored, $"/form/{form}/fields", "trial-word", User);
                 if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("form", () => Task.FromResult((added, error)));
             }
             if (fields.FirstOrDefault(f => f["choices"] is JsonArray) is { } choice)
                 await TryAsync("option", () => _designer.SaveModelChoiceAsync(Reference, (string)choice["slug"]!, null, "trial-option", "Trial option", "گزینه آزمایشی", User, (string?)choice["type"] is "number" or "decimal" ? "987" : null));
             if (FixedModels.Shipped.PlatformOf(key) is null && fields.FirstOrDefault(f => Plain.Contains((string?)f["type"]) && IsFree(before, f)) is { } plain)
-                await TryAsync("type", () => _studio.SaveTypeChangeAsync(Reference, (string)plain["slug"]!, "text", "convert", User));
+                await TryAsync("type", () => _designer.SaveTypeChangeAsync(Reference, (string)plain["slug"]!, "text", "convert", User));
         }
 
         /// <summary>Opening a field and saving it as it is refuses nothing and changes nothing.</summary>
@@ -127,7 +126,7 @@ public sealed class EveryModelEditedTests
         {
             var stored = await StoredAsync();
             var made = DefinitionSections.Expand(kind, key, stored).Definitions.ToLookup(d => d.Pointer);
-            foreach (var (list, entry) in (stored["list"] as JsonObject ?? []).Where(l => (l.Value as JsonObject)?["columns"] is JsonArray columns && columns.Any(c => DefinitionStudio.NameOf(c) == "trial-word")))
+            foreach (var (list, entry) in (stored["list"] as JsonObject ?? []).Where(l => (l.Value as JsonObject)?["columns"] is JsonArray columns && columns.Any(c => DefinitionDesigner.NameOf(c) == "trial-word")))
             {
                 var given = made[$"/list/{list}"].ToList();
                 var shown = given.Single(d => d.Kind is "page" or "component" or DefinitionSections.Screen);
@@ -152,7 +151,7 @@ public sealed class EveryModelEditedTests
         public async Task FlowAsync()
         {
             var last = Slug.SlugsIn((await StoredAsync())["statuses"]).Last();
-            await TryAsync("status", () => _studio.SaveNextStatusAsync(Reference, last, "Trial status", "وضعیت آزمایشی", "true", null, "Trial step", "گام آزمایشی", null, User));
+            await TryAsync("status", () => _designer.SaveNextStatusAsync(Reference, last, "Trial status", "وضعیت آزمایشی", "true", null, "Trial step", "گام آزمایشی", null, User));
         }
     }
 

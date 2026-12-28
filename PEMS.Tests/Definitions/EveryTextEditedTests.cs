@@ -52,7 +52,7 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
             var name = $"{shipped.Kind} {shipped.Key}";
             var before = (JsonObject)JsonNode.Parse(shipped.PayloadJson)!;
             var e = world.NewEditor();
-            var designer = new DefinitionDesigner(e.Definitions, new DefinitionWorkbench(e.Definitions, e.Impact));
+            var designer = new DefinitionDesigner(e.Definitions, new NoTypeChanges());
             var reference = $"core:{shipped.Kind}:{shipped.Key}{ServedDefinitions.StoredMark}";
             var after = (JsonObject)before.DeepClone();
             foreach (var (section, value) in before)

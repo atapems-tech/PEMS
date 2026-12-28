@@ -210,8 +210,8 @@ public interface IDefinitionShipper
 {
     Task<DefinitionShipResult> ShipAsync(IReadOnlyList<ShippedDefinition> items, string actor, CancellationToken ct = default);
 
-    /// <summary>After the whole <paramref name="package"/> has shipped, puts what a customer changed in a definition into the definition that holds it now, when
-    /// the product moved it, as a change of the customer there, and takes it out of the row it stood in.</summary>
+    /// <summary>After the whole <paramref name="package"/> has shipped: what a customer changed in a definition the product moved goes into the definition that
+    /// holds it now, as a change of the customer there, and leaves the row it stood in.</summary>
     Task<MovedMembersResult> CarryMovedAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default)
         => Task.FromResult(new MovedMembersResult([], []));
 

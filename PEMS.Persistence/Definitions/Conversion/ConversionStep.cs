@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using PEMS.Domain.Entities;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
@@ -83,6 +84,17 @@ public abstract class ConversionStep(string name)
         def.Revision++;
     }
 
+    /// <summary>The version holds this payload; false when it did already.</summary>
+    protected static bool Write(DefinitionVersion version, string payload)
+    {
+        var text = DefinitionService.Canonical(payload);
+        if (text == version.PayloadJson) return false;
+        version.PayloadJson = text;
+        version.ContentHash = DefinitionService.Hash(text);
+        version.Revision++;
+        return true;
+    }
+
     /// <summary>Runs a statement and keeps the one that undoes it, both with the same parameters.</summary>
     protected async Task<int> DoAsync(string sql, string undo, IReadOnlyList<(string Name, string Value)> values, CancellationToken ct)
     {
@@ -110,16 +122,17 @@ public abstract class ConversionStep(string name)
         if (!Db.Database.IsSqlServer()) { await Db.SaveChangesAsync(ct); return; }
         var changed = Db.ChangeTracker.Entries().Where(e => e.State == EntityState.Modified)
             .SelectMany(e => e.Properties.Where(p => p.IsModified && !p.Metadata.IsPrimaryKey())
-                .Select(p => (Where: Where(e), Set: Column(p.Metadata), Old: Text(p.OriginalValue)))).ToList();
+                .Select(p => (Undo: $"UPDATE {Table(e)} SET {Column(p.Metadata)} = @old WHERE {Key(e)};", Old: Text(p.OriginalValue)))).ToList();
         await Db.SaveChangesAsync(ct);
-        foreach (var (where, set, old) in changed) await KeepAsync("UPDATE " + where.Replace(" WHERE ", $" SET {set} = @old WHERE ", StringComparison.Ordinal), old,
-            ct);
+        foreach (var (undo, old) in changed) await KeepAsync(undo, old, ct);
     }
 
-    private static string Where(EntityEntry row)
+    private static string Table(EntityEntry row) => $"[{row.Metadata.GetSchema() ?? "dbo"}].[{row.Metadata.GetTableName()}]";
+
+    private static string Key(EntityEntry row)
     {
         var key = row.Metadata.FindPrimaryKey()!.Properties[0];
-        return $"[{row.Metadata.GetSchema() ?? "dbo"}].[{row.Metadata.GetTableName()}] WHERE {Column(key)} = N'{Text(row.Property(key).CurrentValue)}'";
+        return $"{Column(key)} = N'{Text(row.Property(key).CurrentValue)}'";
     }
 
     private static string Column(IProperty property) => $"[{property.GetColumnName()}]";

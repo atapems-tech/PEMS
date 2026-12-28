@@ -30,7 +30,7 @@
     },
     "fields": [
       { "slug": "module", "multiline": true, "required": true },
-      { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع سند" }, "multiline": true },
+      { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع سند" }, "multiline": true, "choices": "used" },
       {
         "slug": "storage-provider",
         "type": "lookup",
@@ -170,7 +170,7 @@
             "span": null
           },
           {
-            "name": "documentType",
+            "field": "document-type",
             "label": { "en": "Document type (optional, blank = module-wide default)", "fa": "نوع سند (اختیاری؛ خالی = پیش‌فرض ماژول)" },
             "maxLength": 100
           },

@@ -394,7 +394,7 @@
         "args": { "idField": "helpArticleId", "newUrl": "/f/help-article", "newLabel": { "en": "New help article", "fa": "مقاله‌ی راهنمای جدید" }, "viewsKey": null },
         "rows": {
           "key": "help-articles-rows",
-          "title": { "en": "Help articles", "fa": "Help articles" },
+          "title": { "en": "Help articles", "fa": "مقاله‌های راهنما" },
           "permission": "help.article.write",
           "fields": ["code", "title", "summary", "article-type", "category", "help-key", "relevant-roles", "display-order", "is-published"],
           "search": ["code", "title", "summary"],
@@ -454,7 +454,7 @@
         "args": { "idField": "timestamp", "viewsKey": null },
         "rows": {
           "key": "help-history-rows",
-          "title": { "en": "Help article history", "fa": "Help article history" },
+          "title": { "en": "Help article history", "fa": "تاریخچهٔ مقالهٔ راهنما" },
           "permission": "help.article.write",
           "provider": "record-audit",
           "also": ["HelpArticleTranslation"],
@@ -495,7 +495,7 @@
         },
         "rows": {
           "key": "help-standards-rows",
-          "title": { "en": "Standard references", "fa": "Standard references" },
+          "title": { "en": "Standard references", "fa": "مرجع‌های استاندارد" },
           "permission": "help.article.write",
           "fields": [
             "code",
@@ -602,8 +602,8 @@
             "title": { "en": "General", "fa": "عمومی" },
             "fields": ["code", "helpCategoryId", "articleType", "helpKey", "relevantRoles", "displayOrder", "isPublished"]
           },
-          { "key": "english", "title": { "en": "English", "fa": "English" }, "presentation": "tab", "fields": ["titleEn", "summaryEn", "contentEn", "searchKeywordsEn"] },
-          { "key": "persian", "title": { "en": "فارسی", "fa": "فارسی" }, "presentation": "tab", "fields": ["titleFa", "summaryFa", "contentFa", "searchKeywordsFa"] },
+          { "key": "english", "title": { "en": "English", "fa": "انگلیسی" }, "presentation": "tab", "fields": ["titleEn", "summaryEn", "contentEn", "searchKeywordsEn"] },
+          { "key": "persian", "title": { "en": "Persian", "fa": "فارسی" }, "presentation": "tab", "fields": ["titleFa", "summaryFa", "contentFa", "searchKeywordsFa"] },
           { "key": "related", "title": { "en": "Related articles", "fa": "مقاله‌های مرتبط" }, "fields": ["relatedArticleIds"] }
         ],
         "create": {
@@ -705,8 +705,8 @@
             ]
           },
           { "key": "article", "title": { "en": "Help article", "fa": "مقاله‌ی راهنما" }, "fields": ["code", "helpCategoryId", "displayOrder", "isPublished"] },
-          { "key": "english", "title": { "en": "English", "fa": "English" }, "presentation": "tab", "fields": ["titleEn", "summaryEn", "contentEn"] },
-          { "key": "persian", "title": { "en": "فارسی", "fa": "فارسی" }, "presentation": "tab", "fields": ["titleFa", "summaryFa", "contentFa"] },
+          { "key": "english", "title": { "en": "English", "fa": "انگلیسی" }, "presentation": "tab", "fields": ["titleEn", "summaryEn", "contentEn"] },
+          { "key": "persian", "title": { "en": "Persian", "fa": "فارسی" }, "presentation": "tab", "fields": ["titleFa", "summaryFa", "contentFa"] },
           { "key": "related", "title": { "en": "Related articles", "fa": "مقاله‌های مرتبط" }, "fields": ["relatedArticleIds"] }
         ],
         "create": {

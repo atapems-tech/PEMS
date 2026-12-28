@@ -30,7 +30,7 @@
         ]
       },
       { "slug": "target", "maxLength": 400, "required": true },
-      { "slug": "sql", "title": { "fa": "SQL", "en": "SQL" }, "multiline": true, "required": true },
+      { "slug": "sql", "title": { "fa": "دستور SQL", "en": "SQL" }, "multiline": true, "required": true },
       {
         "slug": "result",
         "type": "choice",

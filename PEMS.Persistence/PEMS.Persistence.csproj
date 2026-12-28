@@ -50,6 +50,7 @@
     <!-- SCRUM-1070: the data files a reference-data list names with "file" -->
     <EmbeddedResource Include="Definitions\Data\*.xlsx" LogicalName="PEMS.DefinitionData.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Definitions\Conversion\moved-keys.json" LogicalName="PEMS.Persistence.moved-keys.json" />
+    <EmbeddedResource Include="Definitions\Conversion\moved-words.json" LogicalName="PEMS.Persistence.moved-words.json" />
   </ItemGroup>
 
 </Project>

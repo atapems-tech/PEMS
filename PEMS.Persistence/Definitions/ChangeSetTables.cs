@@ -10,18 +10,17 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
-// The change sets live in [admin].[change-set] (name, owner, status open, ready, published or undone, who published and when) and their drafts are the rows
-// of [admin].[definition-version] that name the set in [change-set]. Both tables are made by the general schema applier from the admin module's shipped
-// models. Every name below is a fixed slug; every value is a parameter.
+// The change sets live in [admin].[change-set] (name, owner, status open, ready, published or undone, who published and when), a table the general schema
+// applier makes from the admin module's shipped model. What a set holds are the versions that name it (DefinitionVersion.ChangeSetId). Every name below is a
+// fixed slug; every value is a parameter.
 
 /// <summary>A change set as the pages show it; <see cref="Items"/> is the number of definition versions it holds.</summary>
 public sealed record ChangeSetRow(int Id, string Name, string? Description, string Owner, string Status, string? PublishedBy, DateTime? PublishedAt,
     DateTime CreatedAt, int Items);
 
 /// <summary>One definition version of a change set: a draft until the set is published, then the published (later retired) version.</summary>
-public sealed record ChangeSetItem(int Id, string Kind, string Module, string? Model, string Slug, int Version, string Status, string PayloadJson, string Hash,
-    string? Summary, string? CreatedBy,
-    DateTime CreatedAt, string? PublishedBy, DateTime? PublishedAt)
+public sealed record ChangeSetItem(int Id, string Kind, string Module, string? Model, string Slug, int Version, string Status, string PayloadJson,
+    string? Summary, string? CreatedBy, DateTime CreatedAt, string? PublishedBy, DateTime? PublishedAt)
 {
     /// <summary>The key of the definition in the store (<c>m</c>, <c>m.x</c>, <c>m.x.s</c> or <c>m.s</c>, a flow <c>m.x</c>).</summary>
     public string Key => PEMS.Application.Definitions.Slug.KeyOf(Kind, Module, Model, Slug) ?? Slug;
@@ -30,24 +29,19 @@ public sealed record ChangeSetItem(int Id, string Kind, string Module, string? M
     public string Reference => $"core:{Kind}:{Key}";
 }
 
-/// <summary>The SQL of the change sets (SQL Server only).</summary>
+/// <summary>The change sets and what they hold (SQL Server only).</summary>
 public static class ChangeSetTables
 {
     public const string SetTable = "[admin].[change-set]";
-    public const string VersionTable = "[admin].[definition-version]";
 
     /// <summary>The order in which the kinds of a set are published: a module before its models, a model before its flow and screens.</summary>
     public static int Order(string kind) => kind switch { SlugKinds.Module => 0, SlugKinds.Model => 1, DefinitionSections.Flow => 2, _ => 3 };
 
-    private const string SameItem = "[kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3";
-
-    /// <summary>True when the change set and version tables exist (the schema applier made them).</summary>
+    /// <summary>True when the table of the change sets exists (the schema applier made it).</summary>
     public static async Task<bool> ReadyAsync(PEMSDbContext db, CancellationToken ct)
     {
         if (!db.Database.IsSqlServer()) return false;
-        var rows = await AdminDb.RowsAsync(db,
-            $"SELECT CASE WHEN OBJECT_ID(N'{SetTable}', N'U') IS NOT NULL AND OBJECT_ID(N'{VersionTable}', N'U') IS NOT NULL THEN 1 ELSE 0 END;", [], ct);
-        return rows.Count == 1 && Convert.ToInt32(rows[0][0], CultureInfo.InvariantCulture) == 1;
+        return (await AdminDb.RowsAsync(db, $"SELECT 1 WHERE OBJECT_ID(N'{SetTable}', N'U') IS NOT NULL;", [], ct)).Count == 1;
     }
 
     /// <summary>The name a set gets when it is made for its owner: the owner and the day.</summary>
@@ -75,60 +69,35 @@ public static class ChangeSetTables
             : throw new InvalidOperationException("No change set was found or made.");
     }
 
-    /// <summary>The batch that keeps the draft row of one item in step (@p0..@p3 the item, @p4 version, @p5 payload, @p6 hash, @p7 summary, @p8 change set,
-    /// @p9 actor, @p10 the status draft): the draft row is updated or inserted, and a set that was ready to publish is open again (its content changed, so it
-    /// is checked again).</summary>
-    public const string TrackSql = """
-        UPDATE [admin].[definition-version] SET [payload] = @p5, [hash] = @p6, [summary] = @p7, [change-set] = @p8, [updated-at] = SYSUTCDATETIME(),
-          [updated-by] = @p9
-          WHERE [kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3
-            AND [version] = @p4 AND [status] = @p10;
-        IF @@ROWCOUNT = 0 AND NOT EXISTS (SELECT 1 FROM [admin].[definition-version]
-          WHERE [kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3 AND [version] = @p4)
-          INSERT INTO [admin].[definition-version] ([kind], [module], [model], [slug], [version], [payload], [hash], [status], [change-set], [summary],
-            [created-by])
-          VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p10, @p8, @p7, @p9);
-        UPDATE [admin].[change-set] SET [status] = N'open', [updated-at] = SYSUTCDATETIME(), [updated-by] = @p9 WHERE [id] = @p8 AND [status] = N'ready';
-        """;
+    private static IQueryable<DefinitionVersion> VersionOf(PEMSDbContext db, string kind, string key, int version)
+        => db.DefinitionVersions.Where(v => v.VersionNumber == version && v.Definition!.AppKey == "core" && v.Definition.Kind == kind
+            && v.Definition.Key == key);
 
-    /// <summary>Links a saved draft of the four kinds to a change set: the set its draft row already names, else the open set of the author (made when there
-    /// is none). A discarded draft leaves its set. False when the key is not a slug address: that definition stays outside the change sets.</summary>
+    /// <summary>Links a saved draft of the four kinds to a change set: the set it already names, else the open set of the author (made when there is none). A
+    /// set that was ready to publish is open again: its content changed, so it is checked again. A discarded draft left its set with its row. False when the
+    /// key is not a slug address: that definition stays outside the change sets.</summary>
     public static async Task<bool> TrackAsync(PEMSDbContext db, DefinitionDraft d, CancellationToken ct)
     {
-        if (d.AppKey != "core" || !Slug.TryParseKey(d.Kind, d.Key, out var module, out var model, out var slug)) return false;
-        if (d.Discarded)
-        {
-            await AdminDb.ExecuteAsync(db, $"DELETE FROM {VersionTable} WHERE {SameItem} AND [version] = @p4 AND [status] = @p5;",
-                [d.Kind, module, model, slug, d.Version, ChangeSetItemStatus.Draft], ct);
-            return true;
-        }
-        var existing = await AdminDb.RowsAsync(db, $"SELECT TOP (1) [change-set], [status] FROM {VersionTable} WHERE {SameItem} AND [version] = @p4;",
-            [d.Kind, module, model, slug, d.Version], ct);
-        if (existing.Count > 0 && existing[0][1] as string != ChangeSetItemStatus.Draft) return true;   // the version was published already; nothing to link
-        var set = existing.Count > 0 && existing[0][0] is { } linked ? Convert.ToInt32(linked, CultureInfo.InvariantCulture)
-            : await OpenSetOfAsync(db, d.Actor, ct);
-        await AdminDb.ExecuteAsync(db, TrackSql, [d.Kind, module, model, slug, d.Version, d.PayloadJson, d.ContentHash, Cut(d.Summary, 500), set, d.Actor,
-            ChangeSetItemStatus.Draft], ct);
+        if (d.AppKey != "core" || !Slug.TryParseKey(d.Kind, d.Key, out _, out _, out _)) return false;
+        var draft = VersionOf(db, d.Kind, d.Key, d.Version).Where(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated);
+        if (d.Discarded || await draft.Select(v => new { v.ChangeSetId }).FirstOrDefaultAsync(ct) is not { } linked) return true;   // no draft: nothing to link
+        var set = linked.ChangeSetId ?? await OpenSetOfAsync(db, d.Actor, ct);
+        if (linked.ChangeSetId is null) await draft.ExecuteUpdateAsync(v => v.SetProperty(x => x.ChangeSetId, set), ct);
+        await SetStatusAsync(db, set, [ChangeSetStatus.Ready], ChangeSetStatus.Open, d.Actor, ct);
         return true;
     }
 
-    /// <summary>The change set that holds the draft row of one item (its version <paramref name="version"/>), or null when no set holds
-    /// it.</summary>
-    public static async Task<int?> SetOfDraftAsync(PEMSDbContext db, string kind, string key, int version, CancellationToken ct)
-    {
-        if (!Slug.TryParseKey(kind, key, out var module, out var model, out var slug)) return null;
-        var rows = await AdminDb.RowsAsync(db, $"SELECT TOP (1) [change-set] FROM {VersionTable} WHERE {SameItem} AND [version] = @p4 AND [status] = @p5;",
-            [kind, module, model, slug, version, ChangeSetItemStatus.Draft], ct);
-        return rows.Count > 0 && rows[0][0] is { } set ? (int?)Convert.ToInt32(set, CultureInfo.InvariantCulture) : null;
-    }
+    /// <summary>The change set that holds one version, or null when no set holds it.</summary>
+    public static Task<int?> SetOfDraftAsync(PEMSDbContext db, string kind, string key, int version, CancellationToken ct)
+        => VersionOf(db, kind, key, version).Select(v => v.ChangeSetId).FirstOrDefaultAsync(ct);
 
-    /// <summary>The batch that gives one draft (@p0 its row) a set of its own (@p1 name, @p2 owner, @p3 the status draft) and answers the id. The set is
-    /// ready and not open, so a draft saved meanwhile never joins it.</summary>
+    /// <summary>The batch that gives one draft (@p0 its row) a set of its own (@p1 name, @p2 owner) and answers the id. The set is ready and not open,
+    /// so a draft saved meanwhile never joins it.</summary>
     public const string TakeOutSql = """
         BEGIN TRY BEGIN TRANSACTION;
         DECLARE @id int;
         INSERT INTO [admin].[change-set] ([name], [owner], [status], [created-by]) VALUES (@p1, @p2, N'ready', @p2); SET @id = CAST(SCOPE_IDENTITY() AS int);
-        UPDATE [admin].[definition-version] SET [change-set] = @id, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p2 WHERE [id] = @p0 AND [status] = @p3;
+        UPDATE [dbo].[DefinitionVersions] SET [ChangeSetId] = @id WHERE [DefinitionVersionId] = @p0 AND [Status] IN (0, 1);
         COMMIT TRANSACTION;
         SELECT @id;
         END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;
@@ -141,11 +110,11 @@ public static class ChangeSetTables
 
     /// <summary>The draft goes back to the set it was taken from (it could not be published alone); its own set, empty again, goes.</summary>
     public static Task PutBackAsync(PEMSDbContext db, int own, int back, CancellationToken ct)
-        => AdminDb.ExecuteAsync(db, $"UPDATE {VersionTable} SET [change-set] = @p1 WHERE [change-set] = @p0; DELETE FROM {SetTable} WHERE [id] = @p0;",
-            [own, back], ct);
+        => AdminDb.ExecuteAsync(db,
+            $"UPDATE [dbo].[DefinitionVersions] SET [ChangeSetId] = @p1 WHERE [ChangeSetId] = @p0; DELETE FROM {SetTable} WHERE [id] = @p0;", [own, back], ct);
 
     private const string SetColumns = "s.[id], s.[name], s.[description], s.[owner], s.[status], s.[published-by], s.[published-at], s.[created-at], " +
-        "(SELECT COUNT(*) FROM [admin].[definition-version] v WHERE v.[change-set] = s.[id] AND v.[is-active] = 1)";
+        "(SELECT COUNT(*) FROM [dbo].[DefinitionVersions] v WHERE v.[ChangeSetId] = s.[id])";
 
     private static ChangeSetRow SetRow(object?[] r) => new(Convert.ToInt32(r[0], CultureInfo.InvariantCulture), r[1] as string ?? "", r[2] as string,
         r[3] as string ?? "", r[4] as string ?? "",
@@ -171,16 +140,23 @@ public static class ChangeSetTables
     public static async Task<IReadOnlyList<ChangeSetItem>> ItemsAsync(PEMSDbContext db, int id, CancellationToken ct)
     {
         if (!await ReadyAsync(db, ct)) return [];
-        var sql = $"SELECT [id], [kind], [module], [model], [slug], [version], [status], [payload], [hash], [summary], [created-by], [created-at], "
-            + $"[published-by], [published-at] FROM {VersionTable} " +
-                  "WHERE [change-set] = @p0 AND [is-active] = 1 "
-                      + "ORDER BY CASE [kind] WHEN N'module' THEN 0 WHEN N'model' THEN 1 WHEN N'flow' THEN 2 ELSE 3 END, "
-                      + "[module], [model], [slug], [version];";
-        return (await AdminDb.RowsAsync(db, sql, [id], ct))
-            .Select(r => new ChangeSetItem(Convert.ToInt32(r[0], CultureInfo.InvariantCulture), r[1] as string ?? "", r[2] as string ?? "", r[3] as string,
-            r[4] as string ?? "", Convert.ToInt32(r[5], CultureInfo.InvariantCulture), r[6] as string ?? "", r[7] as string ?? "{}", r[8] as string
-                ?? "", r[9] as string, r[10] as string,
-            r[11] is DateTime at ? at : DateTime.MinValue, r[12] as string, r[13] as DateTime?)).ToList();
+        var rows = await db.DefinitionVersions.AsNoTracking().Where(v => v.ChangeSetId == id)
+            .Select(v => new { Version = v, v.Definition!.Kind, v.Definition.Key }).ToListAsync(ct);
+        return rows.Select(r => Item(r.Kind, r.Key, r.Version)).OrderBy(i => Order(i.Kind)).ThenBy(i => i.Module, StringComparer.Ordinal)
+            .ThenBy(i => i.Model, StringComparer.Ordinal).ThenBy(i => i.Slug, StringComparer.Ordinal).ThenBy(i => i.Version).ToList();
+    }
+
+    private static ChangeSetItem Item(string kind, string key, DefinitionVersion v)
+    {
+        if (!Slug.TryParseKey(kind, key, out var module, out var model, out var slug)) slug = key;
+        var status = v.Status switch
+        {
+            DefinitionStatus.Published => ChangeSetItemStatus.Published,
+            DefinitionStatus.Retired => ChangeSetItemStatus.Retired,
+            _ => ChangeSetItemStatus.Draft,
+        };
+        return new(v.DefinitionVersionId, kind, module, model, slug, v.VersionNumber, status, v.PayloadJson, v.ChangeSummary, v.CreatedBy, v.CreatedAtUtc,
+            v.PublishedBy, v.PublishedAtUtc);
     }
 
     /// <summary>The definition rows the items name (the ones that exist), read at once: what a check, a preview, a publish and an undo of the set work
@@ -203,7 +179,7 @@ public static class ChangeSetTables
         var sb = new StringBuilder($"UPDATE {SetTable} SET [status] = @p1, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p2");
         if (to == ChangeSetStatus.Published) sb.Append(", [published-by] = @p2, [published-at] = SYSUTCDATETIME()");
         sb.Append(" WHERE [id] = @p0 AND [is-active] = 1 AND [status] IN (");
-        sb.Append(string.Join(", ", from.Select(f => { p.Add(f); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); })));
+        sb.Append(string.Join(", ", from.Select(f => AdminDb.Param(p, f))));
         sb.Append(");");
         return (sb.ToString(), p);
     }
@@ -214,19 +190,6 @@ public static class ChangeSetTables
     {
         var (sql, parameters) = StatusCommand(id, from, to, actor);
         return await AdminDb.ExecuteAsync(db, sql, parameters, ct) == 1;
-    }
-
-    /// <summary>The rows of one item after a publish: <paramref name="version"/> is the published one, the one before it is retired. Without a version the
-    /// definition is published no more.</summary>
-    public static async Task PublishedAsync(PEMSDbContext db, string kind, string key, int? version, string actor, CancellationToken ct)
-    {
-        if (!Slug.TryParseKey(kind, key, out var module, out var model, out var slug)) return;
-        await AdminDb.ExecuteAsync(db,
-            $"UPDATE {VersionTable} SET [status] = @p6, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p5 "
-                + $"WHERE {SameItem} AND [status] = @p7 AND (@p4 IS NULL OR [version] <> @p4); "
-                + $"UPDATE {VersionTable} SET [status] = @p7, [published-at] = SYSUTCDATETIME(), [published-by] = @p5, [updated-at] = SYSUTCDATETIME(), "
-                + $"[updated-by] = @p5 WHERE {SameItem} AND [version] = @p4;",
-            [kind, module, model, slug, version, actor, ChangeSetItemStatus.Retired, ChangeSetItemStatus.Published], ct);
     }
 
     /// <summary>A new name and description of an open or ready set.</summary>
@@ -241,10 +204,9 @@ public static class ChangeSetTables
     private static string? Cut(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
 }
 
-/// <summary>A saved draft goes into a change set (the one its draft row names, else the author's open set, made when there is none); a discarded draft
-/// leaves it, a publish or a rollback marks the version the set holds. The drafts an undo makes inside <see cref="DefinitionPublishScope"/> are not put into
-/// a set. A database without the change set tables yet is left alone.</summary>
-public sealed class ChangeSetTracker(PEMSDbContext db, ILogger<ChangeSetTracker>? log = null) : IDefinitionDrafted, IDefinitionPublished
+/// <summary>A saved draft goes into a change set (the one it names, else the author's open set, made when there is none). The drafts an undo makes inside
+/// <see cref="DefinitionPublishScope"/> are not put into a set. A database without the table of the change sets yet is left alone.</summary>
+public sealed class ChangeSetTracker(PEMSDbContext db, ILogger<ChangeSetTracker>? log = null) : IDefinitionDrafted
 {
     public async Task DraftedAsync(DefinitionDraft draft, CancellationToken ct = default)
     {
@@ -254,14 +216,5 @@ public sealed class ChangeSetTracker(PEMSDbContext db, ILogger<ChangeSetTracker>
             if (await ChangeSetTables.ReadyAsync(db, ct)) await ChangeSetTables.TrackAsync(db, draft, ct);
         }
         catch (DbException ex) { log?.LogError(ex, "The draft {Kind} {Key} could not be linked to a change set.", draft.Kind, draft.Key); }
-    }
-
-    public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
-    {
-        if (appKey != "core" || !await ChangeSetTables.ReadyAsync(db, ct)) return [];
-        var version = await db.Definitions.AsNoTracking().Where(d => d.AppKey == appKey && d.Kind == kind && d.Key == key)
-            .Select(d => (int?)d.PublishedVersion!.VersionNumber).FirstOrDefaultAsync(ct);
-        await ChangeSetTables.PublishedAsync(db, kind, key, version, actor, ct);
-        return [];
     }
 }

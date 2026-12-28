@@ -3,13 +3,12 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
-using static PEMS.Persistence.Services.KindDesigner;
 
 namespace PEMS.Persistence.Services;
 
 /// <summary>What the editor shows and nobody changes: the read-only parts of a definition, the fields every record has, and the model an access is taken
 /// from.</summary>
-public sealed partial class DefinitionStudio
+public sealed partial class DefinitionDesigner
 {
     public async Task<List<ReadOnlyCard>> ReadOnlyPartsAsync(string reference, string? pointer = null, string? culture = null)
     {

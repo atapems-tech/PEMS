@@ -6,7 +6,7 @@ using PEMS.Application.Interfaces;
 namespace PEMS.Persistence.Services;
 
 /// <summary>The page of a module: its settings, its parts and a new model.</summary>
-public sealed partial class KindDesigner
+public sealed partial class DefinitionDesigner
 {
     private static readonly string[] PartKinds = [SlugKinds.Model, SlugKinds.Workflow, SlugKinds.Screen];
 
@@ -66,36 +66,34 @@ public sealed partial class KindDesigner
     public async Task<(bool Success, string? Error)> CreateModuleAsync(string? slug, string titleEn, string titleFa, string? order,
         string? license, string actor)
     {
-        if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A module has its name in English and in Persian.");
+        if (Unnamed("A module", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Module, s, (await AllAsync(SlugKinds.Module)).Select(d => d.Key).ToList());
         if (!check.Available) return (false, Refusal("module", check, "the modules"));
         var settings = new JsonObject { ["enabled"] = true };
         if (SetModuleSettings(settings, order, license) is { } bad) return (false, bad);
         var payload = new JsonObject { [DefinitionSections.Module] = settings };
-        var title = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
-        return Answer(await definitions.CreateAsync(new CreateDefinition(SlugKinds.Module, s, "core", title.ToJsonString(), null, payload.ToJsonString(),
-            "Designer: module " + s), actor));
+        return await CreateAsync(SlugKinds.Module, s, "core", titleEn, titleFa, payload, "module " + s, actor);
     }
 
     public async Task<(bool Success, string? Error)> SaveModuleAsync(string module, string titleEn, string titleFa, string? enabled, string? order,
         string? license, string actor)
     {
-        if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A module has its name in English and in Persian.");
+        if (Unnamed("A module", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var key = Clean(module) ?? "";
         var saved = await EditAsync(Stored(key), actor, "Designer: module settings", root => DefinitionSections.Edit(DefinitionSections.Module, key, root,
             SlugKinds.Module, key, settings => SetSettings(settings, enabled, order, license)));
         if (!saved.Success) return saved;
         var found = await FindAsync($"core:{SlugKinds.Module}:{key}");
         if (found is null) return (false, $"The module {module} does not exist.");
-        var title = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
+        var title = InBoth(titleEn, titleFa);
         if (ParseOrNull(found.TitleJson) is JsonObject old && Str(old["en"]) == titleEn.Trim() && Str(old["fa"]) == titleFa.Trim()) return saved;
-        return Answer(await definitions.UpdateEnvelopeAsync(found.Id, title.ToJsonString(), found.DescriptionJson, found.Revision, actor));
+        return ServedDefinitions.Answer(await definitions.UpdateEnvelopeAsync(found.Id, title.ToJsonString(), found.DescriptionJson, found.Revision, actor));
     }
 
     public async Task<(bool Success, string? Error)> CreateModelAsync(string module, string? slug, string titleEn, string titleFa, string actor)
     {
-        if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A model has its name in English and in Persian.");
+        if (Unnamed("A model", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var m = Clean(module);
         if (m is null || await FindAsync($"core:{SlugKinds.Module}:{m}") is null) return (false, $"The module {module} does not exist.");
         var s = Clean(slug) ?? Slug.FromName(titleEn);
@@ -103,9 +101,7 @@ public sealed partial class KindDesigner
         if (!check.Available) return (false, Refusal("model", check, "the models of the module"));
         // No right is given, so nobody opens it until one is
         var payload = new JsonObject { [DefinitionSections.Model] = new JsonObject { ["module"] = m, ["slug"] = s }, ["fields"] = new JsonArray() };
-        var title = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
-        return Answer(await definitions.CreateAsync(new CreateDefinition(SlugKinds.Model, Slug.Address(m, s), "core", title.ToJsonString(), null,
-            payload.ToJsonString(), "Designer: model " + s), actor));
+        return await CreateAsync(SlugKinds.Model, Slug.Address(m, s), "core", titleEn, titleFa, payload, "model " + s, actor);
     }
 
     /// <summary>The settings of a module. One that says none is enabled, and gets settings only when one says something (off, an order or a licence), so
@@ -124,7 +120,7 @@ public sealed partial class KindDesigner
         if (SetInt(payload, "order", order, 0, 100_000) is { } bad) return bad;
         var key = Clean(license);
         if (key is { Length: > 100 }) return "The licence key is at most 100 characters.";
-        if (key is null) payload.Remove("license"); else payload["license"] = key;
+        Keep(payload, "license", key);
         return null;
     }
 

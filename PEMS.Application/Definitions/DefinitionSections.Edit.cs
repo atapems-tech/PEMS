@@ -43,7 +43,7 @@ public static partial class DefinitionSections
         => Contained.FirstOrDefault(c => c.Value == kind && Sections[Screen].Contains(c.Key)).Key is { } section
             ? new JsonObject { [section] = new JsonObject { [key] = new JsonObject { ["payload"] = payload.DeepClone() } } } : null;
 
-    /// <summary>Puts the document <paramref name="flat"/> of a part back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>.</summary>
+    /// <summary>Puts the document <paramref name="flat"/> of a part back where <paramref name="held"/> came from (<see cref="Expand"/> backwards).</summary>
     public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);

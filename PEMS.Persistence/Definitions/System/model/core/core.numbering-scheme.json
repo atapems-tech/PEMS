@@ -1,0 +1,159 @@
+{
+  "kind": "model",
+  "key": "core.numbering-scheme",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "Numbering scheme", "fa": "الگوی شماره‌گذاری" },
+  "description": {
+    "en": "How the numbers of one kind of document are made, on the table NumberingSchemes; written through the operation Save, which checks the pattern and counts the version.",
+    "fa": "شیوهٔ ساخت شمارهٔ یک نوع سند، روی جدول NumberingSchemes؛ ذخیره از راه عملیات Save که الگو را بررسی و نسخه را می‌شمارد."
+  },
+  "payload": {
+    "model": { "module": "core", "slug": "numbering-scheme", "titleField": "document-type" },
+    "menu": { "in": "sec.admin", "order": 15, "key": "admin.numbering", "icon": "bi-123", "page": "numbering" },
+    "storage": {
+      "adopt": {
+        "table": { "name": "NumberingSchemes", "key": "NumberingSchemeId" },
+        "write": false,
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": "ModifiedDate", "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع سند" }, "maxLength": 50, "required": true, "choices": "used" },
+      { "slug": "pattern", "title": { "en": "Pattern", "fa": "الگو" }, "maxLength": 60, "required": true },
+      { "slug": "pad-width", "title": { "en": "Pad width", "fa": "تعداد ارقام" }, "type": "number", "required": true, "min": 1, "max": 12 },
+      {
+        "slug": "calendar",
+        "title": { "en": "Calendar", "fa": "تقویم" },
+        "required": true,
+        "maxLength": 20,
+        "choices": [
+          { "slug": "jalali", "value": "Jalali", "title": { "en": "Jalali", "fa": "شمسی" } },
+          { "slug": "gregorian", "value": "Gregorian", "title": { "en": "Gregorian", "fa": "میلادی" } }
+        ]
+      },
+      {
+        "slug": "reset-period",
+        "title": { "en": "Reset period", "fa": "دوره‌ی بازنشانی" },
+        "required": true,
+        "maxLength": 20,
+        "choices": [
+          { "slug": "never", "value": "Never", "title": { "en": "Never", "fa": "هرگز" } },
+          { "slug": "yearly", "value": "Yearly", "title": { "en": "Yearly", "fa": "سالانه" } }
+        ]
+      },
+      { "slug": "allow-manual-entry", "title": { "en": "Allow manual entry", "fa": "ثبت دستی مجاز" }, "type": "bool" },
+      { "slug": "version", "type": "number" }
+    ],
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } },
+    "sources": {
+      "numbering-schemes-rows": {
+        "title": { "en": "Numbering schemes", "fa": "الگوهای شماره‌گذاری" },
+        "description": { "en": "Numbering schemes rows", "fa": "ردیف‌های الگوهای شماره‌گذاری" },
+        "provider": "operation",
+        "model": "Numbering",
+        "action": "Schemes"
+      },
+      "numbering-preview-rows": {
+        "title": { "en": "Numbering preview", "fa": "پیش‌نمایش شماره‌گذاری" },
+        "description": { "en": "Preview rows", "fa": "ردیف‌های پیش‌نمایش" },
+        "provider": "operation",
+        "model": "Numbering",
+        "action": "Preview",
+        "args": {
+          "documentType": "param:documentType",
+          "pattern": "param:pattern",
+          "padWidth": "param:padWidth",
+          "calendar": "param:calendar",
+          "resetPeriod": "param:resetPeriod"
+        }
+      }
+    },
+    "list": {
+      "numbering": {
+        "title": { "en": "Document numbering", "fa": "شماره‌گذاری اسناد" },
+        "description": { "en": "Document numbering (page definition)", "fa": "شماره‌گذاری اسناد (تعریف صفحه)" },
+        "columns": [
+          { "key": "documentType", "header": { "en": "Document type", "fa": "نوع سند" }, "width": 200 },
+          { "key": "pattern", "header": { "en": "Pattern", "fa": "الگو" }, "width": 260 },
+          { "key": "padWidth", "header": { "en": "Pad", "fa": "ارقام" }, "width": 80, "type": "number" },
+          { "key": "calendar", "header": { "en": "Calendar", "fa": "تقویم" }, "width": 110 },
+          { "key": "resetPeriod", "header": { "en": "Reset", "fa": "بازنشانی" }, "width": 100 },
+          { "key": "isActive", "width": 80, "type": "bool" },
+          { "key": "allowManualEntry", "header": { "en": "Manual entry", "fa": "ثبت دستی" }, "width": 110, "type": "bool" },
+          { "key": "preview", "header": { "en": "Preview", "fa": "پیش‌نمایش" }, "width": 200 },
+          { "field": "version", "width": 90, "type": "number" }
+        ],
+        "buttons": [{ "key": "edit", "url": "/f/numbering-edit/{id}" }],
+        "buttonsWidth": 120,
+        "args": { "id": "numbering", "url": "/d/numbering-schemes-rows", "idField": "documentType", "viewsKey": null },
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "numbering-links",
+                "blocks": [
+                  { "href": "/p/numbering-vdr", "text": { "en": "VDR document numbers", "fa": "شماره‌های مدارک VDR" } },
+                  { "href": "/p/numbering-preview", "text": { "en": "Numbering preview", "fa": "پیش‌نمایش شماره‌گذاری" } }
+                ]
+              }
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "layout": "list-page"
+      },
+      "numbering-preview": {
+        "title": { "en": "Numbering preview", "fa": "پیش‌نمایش شماره‌گذاری" },
+        "description": { "en": "Numbering preview (page definition)", "fa": "پیش‌نمایش شماره‌گذاری (تعریف صفحه)" },
+        "width": 200,
+        "columns": [
+          { "key": "documentType", "header": { "en": "Document type (type it)", "fa": "نوع سند" } },
+          { "key": "pattern", "width": 260, "header": { "en": "Pattern (type it)", "fa": "الگو" } },
+          { "key": "padWidth", "width": 150, "header": { "en": "Pad width (type it)", "fa": "ارقام" }, "type": "number" },
+          { "key": "calendar", "width": 220, "header": { "en": "Calendar (Jalali or Gregorian)", "fa": "تقویم" } },
+          { "key": "resetPeriod", "header": { "en": "Reset (Never or Yearly)", "fa": "بازنشانی" } },
+          { "key": "number", "width": 220, "header": { "en": "Sample number", "fa": "شماره‌ی نمونه" }, "filterable": false, "sortable": false },
+          { "key": "error", "width": 260, "header": { "en": "Error", "fa": "خطا" }, "filterable": false, "sortable": false }
+        ],
+        "args": { "url": "/d/numbering-preview-rows", "idField": "documentType", "viewsKey": null },
+        "layout": "list-page"
+      }
+    },
+    "form": {
+      "numbering-edit": {
+        "title": { "en": "Edit a numbering scheme", "fa": "ویرایش الگوی شماره‌گذاری" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Save a numbering scheme", "fa": "ذخیره‌ی الگو" },
+          "redirect": "/p/numbering",
+          "handler": "operation.invoke",
+          "model": "Numbering",
+          "action": "Save",
+          "args": {
+            "input": {
+              "DocumentType": "field:id",
+              "Pattern": "field:pattern",
+              "PadWidth": "field:padWidth",
+              "Calendar": "field:calendar",
+              "ResetPeriod": "field:resetPeriod",
+              "IsActive": "field:isActive",
+              "AllowManualEntry": "field:allowManualEntry"
+            }
+          },
+          "load": { "operation": { "model": "Numbering", "action": "SchemeOf", "args": { "documentType": "param:id" } } }
+        },
+        "fields": [
+          "pattern",
+          { "field": "pad-width" },
+          "calendar",
+          { "field": "reset-period" },
+          { "name": "isActive", "kind": "switch" },
+          { "field": "allow-manual-entry", "kind": "switch" }
+        ]
+      }
+    }
+  }
+}

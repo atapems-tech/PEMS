@@ -10,8 +10,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
 
     public const string Kind = SlugKinds.Model;
 
-    public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool",
-        "user", "file", "choice", "status", "lookup", "reference" };
+    public static readonly IReadOnlySet<string> Types = new HashSet<string>([.. Slug.FieldTypes, "reference"], StringComparer.Ordinal);
 
     private static readonly CatalogInputs Properties = CatalogInputs.Of("model");
     private static readonly CatalogInputs FieldProperties = CatalogInputs.Of("model.field");   // labelWith; (wave 2, P6): twin

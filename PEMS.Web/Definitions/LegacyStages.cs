@@ -1,4 +1,3 @@
-using System.Globalization;
 using PEMS.Persistence.Context;
 using PEMS.Domain.Entities;
 
@@ -29,12 +28,7 @@ public static class LegacyStages
     {
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } row) return null;
         row["id"] = id;
-        var transaction = db.Database.CurrentTransaction!;
-        var savepoint = "entry" + id.ToString(CultureInfo.InvariantCulture);
-        await transaction.CreateSavepointAsync(savepoint, ct);
-        var refused = await ModelFlows.EnterAsync(services, db, flow, type, row, null, status, initiator,
-            new ActionInvocation(new Dictionary<string, string?>(), "en", [], "system"), ct, also: also);
-        if (refused is not null) await transaction.RollbackToSavepointAsync(savepoint, ct);
-        return refused;
+        return await CutoverWriter.OrUndoneAsync(db, id, "system",
+            call => ModelFlows.EnterAsync(services, db, flow, type, row, null, status, initiator, call, ct, also: also), ct);
     }
 }

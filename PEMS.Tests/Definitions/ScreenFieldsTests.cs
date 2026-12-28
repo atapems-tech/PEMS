@@ -53,7 +53,7 @@ public sealed class ScreenFieldsTests
     [Fact]
     public async Task The_fields_of_a_screen_are_checked_against_its_model_following_lookups()
     {
-        var (_, service, workbench, check) = await KindDesignerTests.CheckedWorldAsync(("model", "shop.order", Order), ("model", "shop.customer", Customer));
+        var (_, service, workbench, check) = await DefinitionDesignerTests.CheckedWorldAsync(("model", "shop.order", Order), ("model", "shop.customer", Customer));
 
         Assert.Empty(await check.CheckAsync("core", "shop.order.list", """{ "fields": [ "code", "customer.name", "id" ], "sort": "-created-at" }"""));
 
@@ -85,7 +85,7 @@ public sealed class ScreenFieldsTests
     public async Task A_module_screen_holds_a_whole_page_or_form_and_arranges_no_fields()
     {
         // SCRUM-1262 (decision): a module screen m.s has no model, so it names no field (not even model.field); its slug is not one of a model of the module
-        var (_, _, _, check) = await KindDesignerTests.CheckedWorldAsync(("model", "shop.order", Order));
+        var (_, _, _, check) = await DefinitionDesignerTests.CheckedWorldAsync(("model", "shop.order", Order));
 
         Assert.Empty(await check.CheckAsync("core", "shop.home", """{ "purpose": "dashboard", "page": { "layout": "dashboard", "regions": { "main": [ ] } } }"""));
         Assert.Empty(await check.CheckAsync("core", "shop.request", """{ "purpose": "form", "form": { "fields": [ ] } }"""));
