@@ -25,7 +25,7 @@ Conventions for every part
 - No module key, table name or screen name in engine code, and no slug condition (owner 2026-12-20: nothing module- or model-specific in engines or components). A one-off is an optional input that only that definition sets.
 - Every refusal text is fa and en; ported texts are copied word for word from the cited C#.
 - Each part has a spec test class next to the existing tests of the file it extends (pure where possible; no *Sql* / *LiveDb* test is run).
-- Pitfalls to hold: 4 (add a small method, do not rewrite a shared body), 5 (register through `EngineRegistrations.*.cs`), 6 (catch only 207/208), 7 (gate = the run's check), 11 (order of checks), 18 (registries in the same commit), 22 (an input ships only with the definition that uses it: the engine commits and the module commits go in one train).
+- Pitfalls to hold: 4 (add a small method, do not rewrite a shared body), 5 (a handler or provider registers itself), 6 (catch only 207/208), 7 (gate = the run's check), 11 (order of checks), 18 (registries in the same commit), 22 (an input ships only with the definition that uses it: the engine commits and the module commits go in one train).
 - Names: a model's JSON is sectioned (`storage.adopt`, `fields`, `rules`, `access`, `actions`, `sources` ...), chapter 14.
 
 What already exists and is USED, not rebuilt (checked in code)
@@ -193,7 +193,7 @@ Spec tests: each operator's SQL and parameters; missing optional/required parame
 Used by: every converted read of the three modules.
 
 ### P9. Audit history as a record source  [size S]  used by: Help, Tasks
-Extends: `RecordAudit.cs` (new read side) + a provider registered in `EngineRegistrations.Model.cs`: `RecordAuditProvider : IGridDataProvider, IAccessGate<GridDataRequest>`, key `record-audit`.
+Extends: `RecordAudit.cs` (new read side) + a provider: `RecordAuditProvider : IGridDataProvider, IAccessGate<GridDataRequest>`, key `record-audit`.
 
 JSON: `{ "kind": "grid", "provider": "record-audit", "parameters": { "recordType": "help.article", "also": ["HelpArticleTranslation"], "limit": 100, "roles": ["SystemAdmin", "HelpAuthor"] } }`, asked as `/d/{key}?f.id={id}`.
 Rows (newest first, then highest AuditLogId): `timestamp`, `entityName`, `action`, `changes` (ChangedFieldsSummary), `userName`, `id`. Reads `[dbo].[AuditLogs]` where `EntityName` = `RecordAudit.EntityOf(type)` or one of `also`, and `EntityKeyValue` = the id. `limit` 1 to 500 (default 100).
@@ -264,7 +264,7 @@ Spec tests: `when` true/false; `step:x.field`; `record.read` not found/hidden; s
 Used by: Help SaveStandard, StandardSetPublished, DeleteStandard; Vdr LeadReview, ReturnToVendor, SubmitForReview; Tasks Transition from the board, CreateItem.
 
 ### P15. Field codec: a stored form different from the edited text (named part)  [size S]  used by: Help
-Extends: `RecordTypes.cs` (field property `codec`), `RecordWrites.cs` (encode on write), `RecordData.cs` / form loader (decode on read when the source asks `"decode": ["definition"]`), new `PEMS.Web/Definitions/FieldCodecs.cs` (`IFieldCodec { Key; Encode(text) -> (stored | refusal fa/en); Decode(stored) -> text }`, registered in `EngineRegistrations.Model.cs`).
+Extends: `RecordTypes.cs` (field property `codec`), `RecordWrites.cs` (encode on write), `RecordData.cs` / form loader (decode on read when the source asks `"decode": ["definition"]`), new `PEMS.Web/Definitions/FieldCodecs.cs` (`IFieldCodec { Key; Encode(text) -> (stored | refusal fa/en); Decode(stored) -> text }`).
 JSON: `{ "slug": "definition", "type": "text", "multiline": true, "codec": "node-edge-lines" }`.
 First codec `node-edge-lines` (generic: a small graph as text lines): `NODE|id|labelEn|labelFa[|icon]`, `EDGE|from|toOrEmpty|labelEn|labelFa|kind` <-> JSON `{ Nodes: [...], Edges: [...] }`.
 Rules (`HelpVisualService.cs:231-316`): lines trimmed, blank and unknown lines skipped; at least one valid NODE (text line 271); an EDGE must name existing nodes, `to` may be empty (text line 278); decode writes `NODE|id|en|fa|icon` and `EDGE|...` lines; an empty stored value decodes to empty. The JSON property names stay as the stored rows have them (the builder reads one row read-only).
@@ -345,7 +345,7 @@ Spec tests: every TaskAccess method as a table (member, lead, involved, owner, w
 Used by: Tasks every write and every `can*` column, Rank/Reorder/SetSprint, sprint actions; Vdr Head flags, UpdateDetails, Deactivate.
 
 ### P20. Bulk action over selected rows  [size M]  used by: Tasks
-Extends: `StepActions.cs` neighbourhood: new handler `record.bulk` in `RecordActions.cs`, registered in `EngineRegistrations.Model.cs`.
+Extends: `StepActions.cs` neighbourhood: new handler `record.bulk` in `RecordActions.cs`.
 JSON: `{ "kind": "handler", "handler": "record.bulk", "parameters": { "ids": "ids", "max": 200, "choose": "action", "actions": { "transition": "tm-transition", "assign": "tm-assign", "archive": "tm-archive", "sprint": "tm-set-sprint" }, "pass": { "value": "value" }, "label": { "recordType": "tasks.item", "field": "item-key" }, "result": { "fa": "{done} انجام شد، {failed} ناموفق: {failedLabels}", "en": "{done} done, {failed} failed: {failedLabels}" }, "unknown": { "fa": "...", "en": "..." } } }`
 Runs the chosen action definition once per id (its own gate, checks and transaction: one failing row does not stop the others), counts done and failed, lists the labels of the failed rows; an unknown choice answers `unknown`; more than `max` ids or none is refused.
 Rules: `TaskManagerService.BulkAsync` (`:781-810`: the action names, `Tm_Err_InvalidAction`, the failed keys list, `BulkTransitionAsync` value parse), the answer shape `BulkResultDto` (the screen reads done/failed/keys).
@@ -368,7 +368,7 @@ Spec tests: `other`/`direction`; symmetric unique; gate on the looked-up row.
 Used by: Tasks TaskLinks, AddLink, RemoveLink.
 
 ### P23. AI answer as a named part of the AI engine  [size M]  used by: Help
-Extends: `PEMS.AI/` (new `AiNamedParts`: `IAiPart { Key; RunAsync(context, input, culture, userId) }`), handler `ai.ask` in `PEMS.Web/Definitions/` (new file `AiActions.cs`, registered in `EngineRegistrations.Platform.cs`).
+Extends: `PEMS.AI/` (new `AiNamedParts`: `IAiPart { Key; RunAsync(context, input, culture, userId) }`), handler `ai.ask` in `PEMS.Web/Definitions/` (new file `AiActions.cs`).
 JSON: `{ "kind": "handler", "handler": "ai.ask", "parameters": { "part": "grounded-answer", "context": { "recordType": "help.article", "match": { "code": "articleCode" }, "fields": ["title", "summary", "content"], "where": { "is-published": true } }, "question": "question", "maxQuestion": 1000, "prompt": { "fa": "...", "en": "..." }, "empty": { "fa": "...", "en": "..." }, "answer": { "title": {..}, "label": {..}, "note": {..}, "backLabel": {..}, "back": "/p/help-article-view?code={articleCode}" } } }`
 The named part `grounded-answer` answers a question only from the given record text (model, temperature and limits are settings data, not code). The context row is read under the model's read right and row access.
 Rules: `HelpAiExplainerService.cs` (whole file, 103 lines: prompt wording, language, the no-article case, the failure text, audit/usage record with the user id) and `HelpPages.cs` AskAsync (empty question -> "Write a question."; the answer texts are English only today: fa texts are added, LISTED; back link to the article or `/p/help`).
@@ -376,7 +376,7 @@ Spec tests: part registry; empty question; missing/hidden article; prompt built 
 Used by: Help Ask.
 
 ### P24. One record as a JSON object for a client (page context)  [size M]  used by: Help
-Extends: `RecordData.cs`: new provider `record-object` (`IDataSourceProvider`), served by the existing file/JSON endpoint that `operation-file` uses (`/x/{key}`), registered in `EngineRegistrations.Model.cs`.
+Extends: `RecordData.cs`: new provider `record-object` (`IDataSourceProvider`), served by the existing file/JSON endpoint that `operation-file` uses (`/x/{key}`).
 JSON: `{ "kind": "provider", "provider": "record-object", "parameters": { "recordType": "help.article", "where": { "help-key": "param:key", "is-published": true }, "sort": [ { "first": { "article-type": "Page" } }, "display-order" ],
   "fields": { "code": "code", "title": "title", "summary": "summary", "content": "content" }, "add": { "url": "/Help/Article?code={code|url}", "languageCode": "$language" },
   "lists": { "related": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } }, "flags": { "hasVisual": { "recordType": "help.visual", "parent": "article", "where": { "is-published": true } } },
@@ -523,7 +523,7 @@ Where this section and a part above differ, this section is what the engine does
   - A plain `{field:path}` that is empty refuses ("the number needs a value of ..."); `{field:path:int}` reads empty as 0; a tail of an empty text is N zeros.
   - `record.number`: the id is the posted `id` value (no `id` parameter). `require` is asked in its order before any counter is used, and may name a path the pattern does not read (a lookup that must be set, such as `mr`). Counter and write are one transaction (a refused number uses no counter value). `{id}` is refused in a model's own numbering pattern (a new record has no id yet).
   - A composed pattern on a model's numbered field is worked out in the save's numbering step, before the insert; an active admin numbering scheme for the model key still wins, as today.
-  - The matchers are the module data `settings.codeMatchers` (wave 2g, below), one engine `CodeListMatcher` registered in `EngineRegistrations.Model.cs`; the classes per list (`NumberCodeMatchers.cs`, `DisciplineMatcher`, `DocumentTypeMatcher`, `VendorDocumentTypologyMatcher`) are deleted.
+  - The matchers are the module data `settings.codeMatchers` (wave 2g, below), one engine `CodeListMatcher` registered in `EngineRegistrations.Platform.cs`; the classes per list (`NumberCodeMatchers.cs`, `DisciplineMatcher`, `DocumentTypeMatcher`, `VendorDocumentTypologyMatcher`) are deleted.
 
 ### Batch B as built (SCRUM-1250, engine builder; where the code differs from the text above, this section holds)
 - P12 `record.delete`: `"cascade": [ { "links": f } | { "linksTo": f } | { "children": "<side entity of a P3 field>" } | { "recordType": "m.x", "parent": lookup } | { "lookup": name } ]`, `"missing": "ok"`. `children` names the side ENTITY of a P3 field (not the field). Rows of a child model are deleted through the engine and refused when themselves in use. Not allowed with `deactivate`.

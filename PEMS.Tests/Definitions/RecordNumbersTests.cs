@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Numbering;
 using PEMS.Web.Definitions;
@@ -198,18 +199,10 @@ public sealed class RecordNumbersTests
     [Fact]
     public void The_code_matchers_are_one_engine_and_the_lists_are_module_data()
     {
-        // wave 2g: no matcher class per list; the engine registers the one matcher and the shipped module settings name the lists
-        var registered = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Definitions", "EngineRegistrations.Model.cs"));
-        foreach (var name in new[] { "ICodeListMatcher, PEMS.Persistence.Services.CodeListMatcher", "RecordNumberAction" }) Assert.Contains(name, registered, StringComparison.Ordinal);
-        Assert.DoesNotContain("NumberCodeMatcher", registered, StringComparison.Ordinal);
+        var services = new ServiceCollection();
+        services.AddModelEngines();
+        Assert.Equal(typeof(PEMS.Persistence.Services.CodeListMatcher), Assert.Single(services, d => d.ServiceType == typeof(PEMS.Application.Numbering.ICodeListMatcher)).ImplementationType);
         var lists = PEMS.Tests.TestSupport.ShippedDefinitions.Settings("codeMatchers");
         Assert.Equal(new[] { "discipline", "document-type", "typology" }, lists.Select(l => l.Key).Order(StringComparer.Ordinal));
-    }
-
-    private static string Root()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new InvalidOperationException("repository root not found");
     }
 }

@@ -11,7 +11,7 @@ using PEMS.Web.Services;
 
 namespace PEMS.Web.Configuration;
 
-/// <summary>The definition platform: the store, what reads and writes it, and the providers and handlers a definition may name. The order of the lines counts
+/// <summary>The definition platform: the store, what reads and writes it, and the services behind it. The order of the lines counts
 /// for the contracts with several services (for example <see cref="IDefinitionPublished"/>): they run in it.</summary>
 public static class StartDefinitions
 {
@@ -20,8 +20,6 @@ public static class StartDefinitions
         var services = builder.Services;
         services.AddDefinitionStore(builder.Configuration, builder.Environment.IsDevelopment());
         services.AddDefinitionPipeline();
-        services.AddActionHandlers();
-        services.AddGridProviders();
         services.AddDefinitionEditing(builder.Configuration);
         services.AddFormsAndOperations();
         services.AddPageServices();
@@ -75,54 +73,10 @@ public static class StartDefinitions
         services.AddScoped<FormOptionsHydrator>();
         services.AddScoped<IDefinitionHydrator>(sp => sp.GetRequiredService<FormOptionsHydrator>());
         services.AddScoped<ActionExecutor>();
-    }
-
-    private static void AddActionHandlers(this IServiceCollection services)
-    {
-        services.AddSingleton<IActionHandler, StepsAction>();
-        services.AddSingleton<IActionHandler, FileUploadAction>();
-        services.AddSingleton<IActionHandler, ImageSaveAction>();
-        services.AddSingleton<IActionHandler, FtpUploadAction>();
-        services.AddSingleton<IActionHandler, FileDownloadAction>();
-        services.AddSingleton<IActionHandler, FileExportAction>();
-        services.AddSingleton<IActionHandler, DefinitionExportAction>();
-        services.AddSingleton<IActionHandler, DefinitionImportAction>();
-        string[] changeSetKeys =
-            [ChangeSetAction.Ready, ChangeSetAction.SendBack, ChangeSetAction.Publish, ChangeSetAction.Undo, ChangeSetAction.Rename];
-        foreach (var key in changeSetKeys)
-            services.AddSingleton<IActionHandler>(sp => new ChangeSetAction(sp.GetRequiredService<IServiceScopeFactory>(), key));
-        services.AddSingleton<IActionHandler, ChangeSetExportAction>();
-        services.AddSingleton<IActionHandler, GridViewSaveAction>();
-        services.AddSingleton<IActionHandler, GridViewDeleteAction>();
         services.AddSingleton<IActionTransaction, EfActionTransaction>();
         services.AddSingleton<IStepUpVerifier, WebAuthnStepUpVerifier>();
-    }
-
-    private static void AddGridProviders(this IServiceCollection services)
-    {
         // What a definition may list and create, with the permissions that guard it: a definition cannot widen access
         services.AddSingleton(EntityCatalog.Default());
-        services.AddSingleton<IGridDataProvider, EntityGridProvider>();
-        services.AddSingleton<IGridDataProvider, ComponentCatalogGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionsGridProvider>();
-        services.AddSingleton<IGridDataProvider, ChangeSetsGridProvider>();
-        services.AddSingleton<IGridDataProvider, ChangeSetItemsGridProvider>();
-        services.AddSingleton<IGridDataProvider, ChangeSetCheckGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionKindsGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionUsagesGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionLargestGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionGrowthGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionVersionsGridProvider>();
-        services.AddSingleton<IGridDataProvider, GridViewsProvider>();
-        services.AddSingleton<IGridDataProvider, OperationArgumentsGridProvider>();
-        services.AddSingleton<IGridDataProvider, MenuTreeGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionSodGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionDiffGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionHealthGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionTranslationsGridProvider>();
-        services.AddSingleton<IGridDataProvider, DefinitionTextsGridProvider>();
-        services.AddSingleton<IGridDataProvider, SlugAvailableProvider>();
-        services.AddSingleton<IGridDataProvider>(sp => new OperationCatalogGridProvider(sp.GetRequiredService<OperationCatalog>()));
     }
 
     private static void AddDefinitionEditing(this IServiceCollection services, IConfiguration configuration)
@@ -146,20 +100,15 @@ public static class StartDefinitions
         services.AddScoped<IMigratorCenter, MigratorCenter>();
         services.AddScoped<IDefinitionPackages, DefinitionPackages>();
         services.AddSingleton<PackageFeedApplier>();
-        services.AddSingleton<IGridDataProvider, MigratorHistoryGridProvider>();
         services.AddScoped<IPackageBuilder, PackageBuilder>();
     }
 
     private static void AddFormsAndOperations(this IServiceCollection services)
     {
-        services.AddSingleton<IDataSourceProvider, EntityOptionsProvider>();
-        services.AddSingleton<IActionHandler, EntityCreateAction>();
-        services.AddSingleton<IActionHandler, EntityDeleteAction>();
         services.AddSingleton<FormLoader>();
         services.AddModelEngines();
         // The interface methods marked [PemsOperation] can be run from action definitions, all through one handler
         services.AddSingleton(OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly));
-        services.AddSingleton<IActionHandler, OperationInvokeAction>();
     }
 
     private static void AddPageServices(this IServiceCollection services)
@@ -177,9 +126,6 @@ public static class StartDefinitions
     private static void AddDefinitionReads(this IServiceCollection services)
     {
         services.AddSingleton<OperationReader>();
-        services.AddSingleton<IGridDataProvider, OperationGridProvider>();
-        services.AddSingleton<IDataSourceProvider, OperationOptionsProvider>();
-        services.AddSingleton<IDataSourceProvider, PdfLayoutProvider>();
         services.AddScoped<DataSourceExecutor>();
         services.AddScoped<ParameterSettings>();
         services.AddScoped<IDefinedReads, DefinedReads>();

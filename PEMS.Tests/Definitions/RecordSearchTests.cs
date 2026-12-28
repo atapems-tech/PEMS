@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.DTOs;
 using PEMS.Web.Definitions;
@@ -63,9 +64,8 @@ public sealed class RecordSearchTests
         Assert.Equal(SearchAccessKind.AnyUser, provider.Access.Kind);
         Assert.Contains("rowAccess", provider.Access.RowScope);
 
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PEMS.Web", "Program.cs"))) dir = dir.Parent;
-        Assert.NotNull(dir);
-        Assert.Contains("AddScoped<ISearchableEntityProvider, PEMS.Web.Definitions.RecordSearchProvider>", File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.Web", "Definitions", "EngineRegistrations.Model.cs")));   // SCRUM-1286: moved from Program.cs into the seam, which Program.cs calls in the same place (EngineRegistrationsTests)
+        var services = new ServiceCollection();
+        services.AddModelEngineSearch();
+        Assert.Contains(services, d => d.ServiceType == typeof(PEMS.Application.Interfaces.ISearchableEntityProvider) && d.ImplementationType == typeof(RecordSearchProvider));
     }
 }
