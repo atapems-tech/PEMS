@@ -34,7 +34,7 @@ public static class RowsPipelineEach
 
     public static async Task<List<Dictionary<string, object?>>> RunAsync(JsonArray stages, List<Dictionary<string, object?>> rows,
         IReadOnlyDictionary<string, string?> given, DateTime now, int maxRows,
-        Func<string, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read, string? culture = null)
+        Func<GridSource, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read, string? culture = null)
     {
         var param = Param(given);
         List<Dictionary<string, object?>> One(JsonNode stage, List<Dictionary<string, object?>> over, List<Dictionary<string, object?>>? joined)
@@ -45,8 +45,7 @@ public static class RowsPipelineEach
         {
             var join = stage["join"] as JsonObject;
             if ((join ?? stage["union"] as JsonObject) is not { } other) { rows = One(stage, rows, null); continue; }
-            var source = Str(other["source"])!;
-            var args = other["args"] as JsonObject;
+            var (source, args) = GridSource.Of(other);
             if (!Asked(other, param, now)) { rows = One(stage, rows, []); continue; }
             if (args?.FirstOrDefault(a => AllOf(Str(a.Value)) is not null) is { Key: { } many })
                 { rows = One(stage, rows, await ManyAsync(source, args!, many, rows, given, maxRows, read)); continue; }
@@ -62,10 +61,11 @@ public static class RowsPipelineEach
                 asked.Add(key);
                 if (key is null || answers.ContainsKey(key)) continue;
                 if (answers.Count >= MaxAsked)
-                    throw new GridQueryException($"The data source '{source}' would be asked for more than {MaxAsked} different values; narrow the request.");
+                    throw new GridQueryException(
+                        $"The data source '{source.Name}' would be asked for more than {MaxAsked} different values; narrow the request.");
                 answers[key] = await read(source, own!);
                 if ((total += answers[key].Count) > maxRows)
-                    throw new GridQueryException($"The data source '{source}' gives more than {maxRows} rows; narrow the request.");
+                    throw new GridQueryException($"The data source '{source.Name}' gives more than {maxRows} rows; narrow the request.");
             }
             if (join is null) { rows = One(stage, rows, answers.Values.SelectMany(a => a).ToList()); continue; }
             var result = new List<Dictionary<string, object?>>();
@@ -76,9 +76,9 @@ public static class RowsPipelineEach
     }
 
     // the rows of the source for the values the column holds, a page of values at a time; a value with a comma is asked alone
-    private static async Task<List<Dictionary<string, object?>>> ManyAsync(string source, JsonObject args, string name, List<Dictionary<string, object?>> rows,
-        IReadOnlyDictionary<string, string?> given, int maxRows,
-        Func<string, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read)
+    private static async Task<List<Dictionary<string, object?>>> ManyAsync(GridSource source, JsonObject args, string name,
+        List<Dictionary<string, object?>> rows, IReadOnlyDictionary<string, string?> given, int maxRows,
+        Func<GridSource, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read)
     {
         var column = AllOf(Str(args[name]))!;
         if (RowsPipelineProvider.Filters(new JsonObject(args.Where(a => a.Key != name).Select(a => KeyValuePair.Create(a.Key, a.Value?.DeepClone()))),
@@ -90,7 +90,7 @@ public static class RowsPipelineEach
             .Concat(values[true].Select(one => "eq:" + one)))
         {
             found.AddRange(await read(source, [.. others, new("f." + name, asked)]));
-            if (found.Count > maxRows) throw new GridQueryException($"The data source '{source}' gives more than {maxRows} rows; narrow the request.");
+            if (found.Count > maxRows) throw new GridQueryException($"The data source '{source.Name}' gives more than {maxRows} rows; narrow the request.");
         }
         return found;
     }
