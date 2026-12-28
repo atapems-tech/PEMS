@@ -245,7 +245,7 @@
             {
               "as": "typed",
               "handler": "record.create",
-              "when": "isEmpty(values.documentId) or not isEmpty(trim(values.title))",
+              "when": "isEmpty(values.documentId) or not isEmpty(values.title)",
               "writes": ["part", "title", "dvd-volume-no", "is-not-applicable", "notes"],
               "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document" } },
               "values": { "mdbId": "field:mdbId", "documentId": "field:documentId" }
@@ -253,7 +253,7 @@
             {
               "as": "linked",
               "handler": "record.create",
-              "when": "not isEmpty(values.documentId) and isEmpty(trim(values.title))",
+              "when": "not isEmpty(values.documentId) and isEmpty(values.title)",
               "writes": ["part", "dvd-volume-no", "is-not-applicable", "notes"],
               "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document", "title": "title" } },
               "values": { "mdbId": "field:mdbId", "documentId": "field:documentId", "title": "step:doc.title" }

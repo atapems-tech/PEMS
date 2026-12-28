@@ -46,7 +46,7 @@
             "sheet": "if(isEmpty(posted.replySheetNo), '', fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo))"
           },
           "letter-type": "'Outgoing'",
-          "letter-number": "if(isEmpty(posted.clientTransmittalNo), 'OUT-' + let.number + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)), posted.clientTransmittalNo)",
+          "letter-number": "given(posted.clientTransmittalNo, 'OUT-' + let.number + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)))",
           "letter-date": "now()",
           "receiver": "record.vendorName",
           "subject": "fillTokens(step.texts.subject, 'number', let.number, 'revision', record['revision-no'], 'result', let.result)",

@@ -66,9 +66,7 @@
               "writes": ["equipment-class", "title", "description"],
               "gate": "create",
               "defaults": { "prepared-by": "$user" },
-              "deny": [
-                { "when": "isEmpty(trim(text(values.title)))", "message": { "en": "The title of the FMEA analysis is required.", "fa": "عنوان تحلیل FMEA الزامی است." } }
-              ]
+              "deny": [{ "when": "isEmpty(text(values.title))", "message": { "en": "The title of the FMEA analysis is required.", "fa": "عنوان تحلیل FMEA الزامی است." } }]
             }
           ]
         },
@@ -114,7 +112,7 @@
         "source": "rcm-fmea-analysis-rows",
         "args": { "id": "param:id" },
         "stages": [
-          { "compute": { "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))" } },
+          { "compute": { "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))" } },
           { "texts": { "statusText": { "of": "state", "texts": "reliability.fmea-analysis.state" } } }
         ]
       },

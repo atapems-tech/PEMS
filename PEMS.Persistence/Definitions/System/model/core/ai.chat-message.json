@@ -163,9 +163,9 @@
               "compute": {
                 "let": {
                   "documents": "'Documents by status: ' + coalesce(values.states, '')",
-                  "projects": "'\nActive projects: ' + if(isEmpty(values.projects), 'none', values.projects)",
+                  "projects": "'\nActive projects: ' + given(values.projects, 'none')",
                   "open": "'\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files",
-                  "newest": "'\nMost recent documents: ' + if(isEmpty(values.newest), 'none', values.newest)"
+                  "newest": "'\nMost recent documents: ' + given(values.newest, 'none')"
                 },
                 "data": "let.documents + let.projects + let.open + let.newest"
               },
@@ -181,7 +181,7 @@
             {
               "as": "d",
               "handler": "values.compute",
-              "compute": { "data": "if(isEmpty(values.focused), if(isEmpty(values.general), 'Semantically relevant records:\n', values.general), values.focused)" },
+              "compute": { "data": "given(values.focused, values.general, 'Semantically relevant records:\n')" },
               "values": { "focused": "step:focused.data", "general": "step:general.data" }
             },
             {
@@ -347,9 +347,9 @@
           {
             "compute": {
               "let": {
-                "engineering": "if(not isEmpty(row.documents), 'documents', if(not isEmpty(row.vendorDocuments), 'vendorDocuments', if(not isEmpty(row.equipment), 'equipment', null)))",
-                "purchase": "if(not isEmpty(row.vendors), 'vendors', if(not isEmpty(row.contracts), 'contracts', if(not isEmpty(row.orders), 'orders', if(not isEmpty(row.requisitions), 'requisitions', null))))",
-                "work": "if(not isEmpty(row.quotations), 'quotations', if(not isEmpty(row.workOrders), 'workOrders', null))"
+                "engineering": "if(not isEmpty(row.documents), 'documents', not isEmpty(row.vendorDocuments), 'vendorDocuments', not isEmpty(row.equipment), 'equipment')",
+                "purchase": "if(not isEmpty(row.vendors), 'vendors', not isEmpty(row.contracts), 'contracts', not isEmpty(row.orders), 'orders', not isEmpty(row.requisitions), 'requisitions')",
+                "work": "if(not isEmpty(row.quotations), 'quotations', not isEmpty(row.workOrders), 'workOrders')"
               },
               "list": "coalesce(let.engineering, let.purchase, let.work)",
               "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)"

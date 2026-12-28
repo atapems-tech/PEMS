@@ -18,10 +18,10 @@
       { "slug": "score", "type": "decimal", "title": { "fa": "امتیاز (۰ تا ۱۰۰)", "en": "Score (0-100)" }, "min": 0, "max": 100 },
       {
         "slug": "result",
-        "let": { "under-good": "if(values.score >= settings['audit-acceptable-from'], 'ACCEPTABLE', if(values.score >= settings['audit-weak-from'], 'WEAK', 'INEFFECTIVE'))" },
+        "let": { "under-good": "if(values.score >= settings['audit-acceptable-from'], 'ACCEPTABLE', values.score >= settings['audit-weak-from'], 'WEAK', 'INEFFECTIVE')" },
         "type": "choice",
         "list": "erm-audit-result",
-        "formula": "if(values.score >= settings['audit-very-good-from'], 'VERY_GOOD', if(values.score >= settings['audit-good-from'], 'GOOD', let.under-good))",
+        "formula": "if(values.score >= settings['audit-very-good-from'], 'VERY_GOOD', values.score >= settings['audit-good-from'], 'GOOD', let.under-good)",
         "settings": "erm.limits"
       },
       {

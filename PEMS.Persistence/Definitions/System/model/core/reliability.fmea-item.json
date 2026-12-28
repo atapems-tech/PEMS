@@ -85,7 +85,7 @@
             {
               "as": "open",
               "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
+              "compute": { "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))" },
               "values": { "state": "step:analysis.state" }
             },
             {
@@ -195,7 +195,7 @@
         "stages": [
           {
             "compute": {
-              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', if(row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState)))",
+              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState))",
               "riskPriorityNumber": "if(row.severity == null or row.occurrence == null or row.detectability == null, null, row.severity * row.occurrence * row.detectability)"
             }
           }

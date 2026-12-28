@@ -159,7 +159,7 @@
             {
               "compute": {
                 "let": { "class-a-from": "settings['reliability.settings']['criticality-a-from']", "class-b-from": "settings['reliability.settings']['criticality-b-from']" },
-                "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= let.class-a-from, 'A', if(row.calculatedMaxScore >= let.class-b-from, 'B', 'C')))"
+                "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', row.calculatedMaxScore >= let.class-a-from, 'A', row.calculatedMaxScore >= let.class-b-from, 'B', 'C')"
               }
             },
             { "texts": { "statusText": { "of": "state", "texts": "reliability.criticality-assessment.state" } } }
@@ -263,7 +263,7 @@
                 },
                 { "when": "isEmpty(values.text)", "message": { "en": "The description of the evidence is required.", "fa": "توضیح شاهد الزامی است." } }
               ],
-              "compute": { "source": "if(isEmpty(values.source), 'Other', values.source)" },
+              "compute": { "source": "given(values.source, 'Other')" },
               "values": { "state": "step:a.state", "status": "step:a.state.stored", "text": "field:description", "source": "field:sourceType" }
             },
             {
@@ -353,7 +353,7 @@
               "handler": "values.compute",
               "compute": {
                 "let": {
-                  "class": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C'))"
+                  "class": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C')"
                 },
                 "class": "let.class",
                 "risk": "pick(let.class, 'A', 'High', 'B', 'Medium', 'Low')"

@@ -11,7 +11,7 @@
   "payload": {
     "model": { "module": "reliability", "slug": "rcm-decision", "workflow": "rcm-decision" },
     "shared": {
-      "strategy-type": "if(let.{word} in let.preventive, 'Preventive', if(let.{word} in let.predictive, 'Predictive', if(let.{word} in let.condition, 'CBM', if(let.{word} in let.corrective, 'Corrective', let.{word}-rare))))",
+      "strategy-type": "if(let.{word} in let.preventive, 'Preventive', let.{word} in let.predictive, 'Predictive', let.{word} in let.condition, 'CBM', let.{word} in let.corrective, 'Corrective', let.{word}-rare)",
       "plan-fields": { "jobPlan": "job-plan", "trigger": "trigger-type", "interval": "interval-days", "meterType": "meter-type", "meterInterval": "meter-interval" },
       "plan-of-the-template": {
         "jobPlan": "step:t.job-plan",
@@ -109,7 +109,7 @@
             {
               "as": "open",
               "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
+              "compute": { "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))" },
               "values": { "state": "step:analysis.state" }
             },
             {
@@ -263,13 +263,13 @@
                   "environmental": "['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست']",
                   "economic": "['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی']",
                   "hidden": "['hidden','پنهان']",
-                  "code-rare": "if(let.code in let.to-failure, 'RunToFailure', if(let.code in let.finding, 'FailureFinding', if(let.code in let.redesign, 'Redesign', '')))",
-                  "decision-rare": "if(let.decision in let.to-failure, 'RunToFailure', if(let.decision in let.finding, 'FailureFinding', if(let.decision in let.redesign, 'Redesign', '')))"
+                  "code-rare": "if(let.code in let.to-failure, 'RunToFailure', let.code in let.finding, 'FailureFinding', let.code in let.redesign, 'Redesign', '')",
+                  "decision-rare": "if(let.decision in let.to-failure, 'RunToFailure', let.decision in let.finding, 'FailureFinding', let.decision in let.redesign, 'Redesign', '')"
                 },
                 "fromCode": { "use": "strategy-type", "with": { "word": "code" } },
                 "fromDecision": { "use": "strategy-type", "with": { "word": "decision" } },
-                "consequence": "if(let.effect in let.safety, 'Safety', if(let.effect in let.environmental, 'Environmental', if(let.effect in let.economic, 'NonOperational', if(let.effect in let.hidden, 'Hidden', 'Operational'))))",
-                "shown": "if(isEmpty(values.code), values.decision, values.code)"
+                "consequence": "if(let.effect in let.safety, 'Safety', let.effect in let.environmental, 'Environmental', let.effect in let.economic, 'NonOperational', let.effect in let.hidden, 'Hidden', 'Operational')",
+                "shown": "given(values.code, values.decision)"
               },
               "values": {
                 "own": "step:q.equipment-class",
@@ -290,7 +290,7 @@
                   "message": { "en": "The decision type '{shown}' does not map to a strategy type.", "fa": "نوع تصمیم «{shown}» به نوع استراتژی نگاشت نمی‌شود." }
                 },
                 {
-                  "when": "values.consequence in ['Safety','Environmental','Hidden'] and if(isEmpty(values.type), values.other, values.type) in ['RunToFailure','Corrective']",
+                  "when": "values.consequence in ['Safety','Environmental','Hidden'] and given(values.type, values.other) in ['RunToFailure','Corrective']",
                   "message": {
                     "en": "By the RCM decision logic (SAE JA1011) a run-to-failure or corrective strategy is not allowed for the consequence {consequence}.",
                     "fa": "طبق منطق تصمیم RCM (SAE JA1011) برای پیامد {consequence} استراتژی اجرا تا خرابی یا اصلاحی مجاز نیست."
@@ -298,7 +298,7 @@
                 }
               ],
               "compute": {
-                "type": "if(isEmpty(values.type), values.other, values.type)",
+                "type": "given(values.type, values.other)",
                 "hidden": "values.consequence == 'Hidden'",
                 "note": "trim('Applied by ' + text(values.actor) + ' from RCM Decision #' + text(values.id) + ' (approved by ' + text(values.by) + ' on ' + left(text(values.at), 10) + '). ' + text(values.why))",
                 "comment": "'From approved RCM Decision #' + text(values.id)"
@@ -373,7 +373,7 @@
               "as": "sid",
               "handler": "values.compute",
               "values": { "old": "step:s.id", "new": "step:ns.id" },
-              "parameters": { "values": { "id": "if(isEmpty(values.old), values.new, values.old)" } }
+              "parameters": { "values": { "id": "given(values.old, values.new)" } }
             },
             {
               "as": "g",
@@ -409,7 +409,7 @@
               "as": "gid",
               "handler": "values.compute",
               "id": "field:rcmDecisionId",
-              "compute": { "id": "if(isEmpty(values.old), values.new, values.old)", "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'" },
+              "compute": { "id": "given(values.old, values.new)", "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'" },
               "values": { "old": "step:g.id", "new": "step:ng.id", "name": "step:t.name" }
             },
             {
@@ -427,7 +427,7 @@
               "as": "pa",
               "handler": "values.compute",
               "values": { "now": "step:p.strategy-assignment", "new": "step:gid.id" },
-              "parameters": { "values": { "id": "if(isEmpty(values.now), values.new, values.now)" } }
+              "parameters": { "values": { "id": "given(values.now, values.new)" } }
             },
             {
               "as": "up",
@@ -505,7 +505,7 @@
         "stages": [
           { "join": { "source": "rcm-item-modes", "args": { "id": "param:id" }, "match": { "fmeaItemId": "id" }, "columns": ["failureModeName"], "default": "" } },
           {
-            "compute": { "status": "upper(row.state)", "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))" }
+            "compute": { "status": "upper(row.state)", "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState))" }
           },
           {
             "texts": {

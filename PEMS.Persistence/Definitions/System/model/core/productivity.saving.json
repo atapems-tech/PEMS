@@ -75,7 +75,7 @@
         "slug": "confidence-factor",
         "type": "decimal",
         "title": { "en": "Confidence factor", "fa": "ضریب اطمینان" },
-        "formula": "if(values.confidence == 'confirmed', settings['factor-confirmed'], if(values.confidence == 'expert', settings['factor-expert'], settings['factor-assumed']))",
+        "formula": "if(values.confidence == 'confirmed', settings['factor-confirmed'], values.confidence == 'expert', settings['factor-expert'], settings['factor-assumed'])",
         "settings": "productivity.settings"
       },
       {

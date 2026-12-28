@@ -223,7 +223,7 @@
             {
               "name": "dueKind",
               "let": { "commentDue": "row['comment-date'] == null and row.contractorDue != null", "returnDue": "row['reply-sheet-date'] == null and row.returnDue != null" },
-              "expression": "if(let.commentDue, if(now() > row.contractorDue, 'contractorLate', 'contractor'), if(let.returnDue, if(now() > row.returnDue, 'returnLate', 'return'), null))"
+              "expression": "if(let.commentDue, if(now() > row.contractorDue, 'contractorLate', 'contractor'), let.returnDue, if(now() > row.returnDue, 'returnLate', 'return'))"
             },
             { "name": "overdueWord", "expression": "'x'", "texts": { "x": { "fa": "(تاخیر)", "en": "(overdue)" } } },
             {

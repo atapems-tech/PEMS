@@ -205,12 +205,7 @@
               "optional": true,
               "values": { "condition": "step:f.condition" }
             },
-            {
-              "as": "mOr",
-              "handler": "values.compute",
-              "compute": { "priority": "if(isEmpty(values.priority), 'Medium', values.priority)" },
-              "values": { "priority": "step:m.priority" }
-            },
+            { "as": "mOr", "handler": "values.compute", "compute": { "priority": "given(values.priority, 'Medium')" }, "values": { "priority": "step:m.priority" } },
             {
               "as": "wr",
               "handler": "record.create",

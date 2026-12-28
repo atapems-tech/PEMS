@@ -84,7 +84,7 @@
         "values": {
           "letter": "record['parent-letter']",
           "employee": "row.employee",
-          "instructions": "if(isEmpty(trim(plainText(without(record.body, '<blockquote', '</blockquote>')))), null, trim(left(trim(plainText(without(record.body, '<blockquote', '</blockquote>'))), 1000)))",
+          "instructions": "if(isEmpty(plainText(without(record.body, '<blockquote', '</blockquote>'))), null, trim(left(trim(plainText(without(record.body, '<blockquote', '</blockquote>'))), 1000)))",
           "due-date": "if(record['response-required'] == true, record['response-due-date'], null)",
           "status": "'Pending'",
           "is-read": "false",
@@ -183,8 +183,8 @@
             "categoryFits": "isEmpty(row['category']) or lower(trim(text(row['category']))) == lower(trim(text(coalesce(record['category'], ''))))",
             "projectFits": "isEmpty(row['project']) or lower(trim(text(row['project']))) == lower(trim(text(coalesce(record['project'], ''))))",
             "disciplineFits": "isEmpty(row['discipline']) or lower(trim(text(row['discipline']))) == lower(trim(text(coalesce(record['discipline'], ''))))",
-            "senderFits": "isEmpty(trim(row['sender-contains'])) or contains(lower(coalesce(record.sender, '')), lower(trim(row['sender-contains'])))",
-            "subjectFits": "isEmpty(trim(row['subject-contains'])) or contains(lower(coalesce(record.subject, '')), lower(trim(row['subject-contains'])))"
+            "senderFits": "isEmpty(row['sender-contains']) or contains(lower(coalesce(record.sender, '')), lower(trim(row['sender-contains'])))",
+            "subjectFits": "isEmpty(row['subject-contains']) or contains(lower(coalesce(record.subject, '')), lower(trim(row['subject-contains'])))"
           },
           "owner": "owner",
           "order": "sort-order",
@@ -297,7 +297,7 @@
             "message": { "fa": "این نامه نیاز به تایید ندارد؛ مستقیماً «ارسال» کنید.", "en": "This letter needs no approval; send it directly." }
           },
           {
-            "when": "not isEmpty(values.category) and isEmpty(trim(values.subject))",
+            "when": "not isEmpty(values.category) and isEmpty(values.subject)",
             "message": { "fa": "موضوع نامه الزامی است.", "en": "The subject of the letter is required." }
           },
           {
@@ -315,7 +315,7 @@
             "counts": { "to": { "recordType": "correspondence.letter-recipient", "parent": "letter", "where": { "type": "To", "employee": { "null": false } } } }
           },
           {
-            "when": "not isEmpty(values.category) and values['letter-type'] == 'Outgoing' and isEmpty(trim(values.receiver))",
+            "when": "not isEmpty(values.category) and values['letter-type'] == 'Outgoing' and isEmpty(values.receiver)",
             "message": { "fa": "گیرنده‌ی نامه‌ی خارجی الزامی است.", "en": "The receiver of an outgoing letter is required." }
           },
           {
@@ -587,7 +587,7 @@
             "message": { "fa": "این نامه نیاز به تایید دارد؛ ابتدا آن را «برای تایید ارسال» کنید.", "en": "This letter needs approval; submit it for review first." }
           },
           {
-            "when": "not isEmpty(values.category) and isEmpty(trim(values.subject))",
+            "when": "not isEmpty(values.category) and isEmpty(values.subject)",
             "message": { "fa": "موضوع نامه الزامی است.", "en": "The subject of the letter is required." }
           },
           {
@@ -605,7 +605,7 @@
             "counts": { "to": { "recordType": "correspondence.letter-recipient", "parent": "letter", "where": { "type": "To", "employee": { "null": false } } } }
           },
           {
-            "when": "not isEmpty(values.category) and values['letter-type'] == 'Outgoing' and isEmpty(trim(values.receiver))",
+            "when": "not isEmpty(values.category) and values['letter-type'] == 'Outgoing' and isEmpty(values.receiver)",
             "message": { "fa": "گیرنده‌ی نامه‌ی خارجی الزامی است.", "en": "The receiver of an outgoing letter is required." }
           },
           {

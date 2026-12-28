@@ -1176,7 +1176,7 @@
               "id": "field:vdrItemId",
               "gate": "hold",
               "deny": [
-                { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
                 {
                   "when": "row.frozen == true",
                   "message": {
@@ -1252,7 +1252,7 @@
               "id": "field:vdrItemId",
               "gate": "release",
               "deny": [
-                { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
                 {
                   "when": "row['on-hold'] != true",
                   "message": { "fa": "مدرک {document-number} در وضعیت Hold نیست.", "en": "The document {document-number} is not on hold." }

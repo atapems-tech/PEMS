@@ -47,7 +47,7 @@
         "slug": "level",
         "type": "choice",
         "list": "erm.level",
-        "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
+        "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW')",
         "settings": "erm.criteria"
       },
       { "slug": "strategy", "type": "choice", "list": "erm.strategy" },

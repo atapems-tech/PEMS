@@ -278,10 +278,10 @@
               "refuse": [
                 { "when": "values.documents == '0'", "message": { "en": "Please select at least one document.", "fa": "لطفاً حداقل یک مدرک انتخاب کنید." } },
                 {
-                  "when": "isEmpty(values.names) and isEmpty(trim(coalesce(values.to, '')))",
+                  "when": "isEmpty(values.names) and isEmpty(values.to)",
                   "message": { "en": "Please add at least one recipient.", "fa": "لطفاً حداقل یک گیرنده اضافه کنید." }
                 },
-                { "when": "isEmpty(trim(coalesce(values.number, '')))", "message": { "en": "Transmittal code is required.", "fa": "کد ترنسمیتال الزامی است." } },
+                { "when": "isEmpty(values.number)", "message": { "en": "Transmittal code is required.", "fa": "کد ترنسمیتال الزامی است." } },
                 {
                   "when": "values.held != '0'",
                   "message": {
@@ -290,7 +290,7 @@
                   }
                 }
               ],
-              "compute": { "to": "if(isEmpty(values.names), values.to, if(len(values.names) > 1000, left(values.names, 999) + '…', values.names))", "date": "now()" },
+              "compute": { "to": "if(isEmpty(values.names), values.to, len(values.names) > 1000, left(values.names, 999) + '…', values.names)", "date": "now()" },
               "values": {
                 "documents": "step:chosen.count",
                 "held": "step:chosen.held",
@@ -342,7 +342,7 @@
                 "transmittal": "number(values.transmittal)",
                 "name": "row.name",
                 "recipient-type": "if(row.type in choices['documents.transmittal-recipient.recipient-type'], row.type, 'External')",
-                "organization": "if(isEmpty(row.organization), null, row.organization)",
+                "organization": "given(row.organization, null)",
                 "response-required": "row.answer in ['yes', 'Yes', 'true', '1']"
               },
               "values": { "recipients": "field:recipients", "transmittal": "step:made.id" }
@@ -465,7 +465,7 @@
               "as": "reason",
               "handler": "record.update",
               "gate": "cancel",
-              "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو (Cancel Reason) الزامی است.", "en": "A cancel reason is required." } }],
+              "deny": [{ "when": "isEmpty(values.reason)", "message": { "fa": "دلیل لغو (Cancel Reason) الزامی است.", "en": "A cancel reason is required." } }],
               "map": { "reason": "cancelled-reason" },
               "values": { "reason": "field:reason" }
             }

@@ -268,16 +268,12 @@
             "computed": [
               {
                 "name": "subjectText",
-                "let": {
-                  "written": "fillTokens(row.subject, 'Date', today(), 'UserName', user.name, 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']))"
-                },
+                "let": { "written": "fillTokens(row.subject, 'Date', today(), 'UserName', user.name, 'LetterType', given(row['letter-type'], 'Outgoing'))" },
                 "expression": "fillTokens(let.written, 'ParentNumber', 'LTR-0001', 'ParentSubject', row.name, 'ParentDate', today(), 'Counterparty', 'CO-0001', 'ParentProject', 'PRJ-0001')"
               },
               {
                 "name": "bodyText",
-                "let": {
-                  "written": "fillTokensHtml(row.body, 'Date', today(), 'UserName', user.name, 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']))"
-                },
+                "let": { "written": "fillTokensHtml(row.body, 'Date', today(), 'UserName', user.name, 'LetterType', given(row['letter-type'], 'Outgoing'))" },
                 "expression": "fillTokensHtml(let.written, 'ParentNumber', 'LTR-0001', 'ParentSubject', row.name, 'ParentDate', today(), 'Counterparty', 'CO-0001', 'ParentProject', 'PRJ-0001')"
               }
             ],

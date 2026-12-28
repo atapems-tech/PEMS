@@ -537,7 +537,7 @@
               "handler": "values.compute",
               "refuse": [
                 { "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee belongs to this user." } },
-                { "when": "isEmpty(trim(coalesce(values.title, '')))", "message": { "fa": "عنوان Permit الزامی است.", "en": "The title of the permit is required." } },
+                { "when": "isEmpty(values.title)", "message": { "fa": "عنوان Permit الزامی است.", "en": "The title of the permit is required." } },
                 {
                   "when": "not (coalesce(values.type, '') in choices['permits.permit.permit-type'])",
                   "message": { "fa": "نوع Permit نامعتبره.", "en": "The permit type is not valid." }
@@ -645,10 +645,7 @@
           "permission": "ExecutionGate.EmergencyOverride",
           "values": { "reasons": "step:passed.reasons" },
           "deny": [
-            {
-              "when": "isEmpty(trim(coalesce(values.reason, '')))",
-              "message": { "fa": "دلیل Emergency Override الزامی است.", "en": "The reason of the emergency override is required." }
-            },
+            { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل Emergency Override الزامی است.", "en": "The reason of the emergency override is required." } },
             {
               "when": "not (row.state in ['issued', 'suspended'])",
               "message": {
@@ -771,7 +768,7 @@
               "refuse": [{ "when": "not (values.decision in ['Approve', 'Reject'])", "message": { "fa": "تصمیم نامعتبره.", "en": "The decision is not valid." } }],
               "compute": {
                 "case": "lower(values.decision)",
-                "comment": "if(values.decision == 'Reject' and isEmpty(trim(coalesce(values.comment, ''))), values.rejected, coalesce(values.comment, ''))"
+                "comment": "if(values.decision == 'Reject' and isEmpty(values.comment), values.rejected, coalesce(values.comment, ''))"
               },
               "values": { "decision": "field:decision", "comment": "field:comment", "rejected": "step:words.rejected" }
             },
@@ -813,7 +810,7 @@
             {
               "as": "note",
               "handler": "values.compute",
-              "compute": { "comment": "if(isEmpty(trim(coalesce(values.comment, ''))), values.none, values.comment)" },
+              "compute": { "comment": "given(values.comment, values.none)" },
               "values": { "comment": "field:comment", "none": "step:words.none" }
             },
             { "use": "permit-in-review" },
@@ -1047,7 +1044,7 @@
               { "join": { "source": "permit-notices", "args": { "id": "param:id" }, "match": { "id": "id" }, "columns": { "noticeText": "text" } } },
               {
                 "compute": {
-                  "nextStatus": "if(row.status == 'Draft', 'Submitted', if(row.status == 'Approved', 'Issued', ''))",
+                  "nextStatus": "if(row.status == 'Draft', 'Submitted', row.status == 'Approved', 'Issued', '')",
                   "canSubmitForApproval": "row.status == 'Submitted' and row.instance == null",
                   "canRespond": "row.mine == true",
                   "gateEligible": "row.status in ['Issued', 'Suspended'] and row.gatePassed == true",
@@ -1122,8 +1119,8 @@
               {
                 "compute": {
                   "let": { "open-window": "row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null" },
-                  "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', if(row.sameEquipment, 'Same Equipment', 'Same Functional Location'))",
-                  "timeWindow": "if(let.open-window, 'Unknown', if(row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap'))",
+                  "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', row.sameEquipment, 'Same Equipment', 'Same Functional Location')",
+                  "timeWindow": "if(let.open-window, 'Unknown', row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap')",
                   "hasConflict": "row.conflict != null"
                 }
               },
@@ -1509,7 +1506,7 @@
             "name": { "fa": "صلاحیت لازم و اعتبار گواهینامه", "en": "Required Competency / Certification Validity" },
             "category": "Conditional",
             "when": "record['is-active'] == true and facts.requirement != null",
-            "pass": "user.employee != null and if(facts.requirement['certification'] != null, facts.certifications > 0, if(facts.requirement['qualification'] != null, facts.qualifications > 0, true))",
+            "pass": "user.employee != null and if(facts.requirement['certification'] != null, facts.certifications > 0, facts.requirement['qualification'] != null, facts.qualifications > 0, true)",
             "passed": { "fa": "صلاحیت لازم معتبر است.", "en": "The required competency is valid." },
             "failed": [
               {

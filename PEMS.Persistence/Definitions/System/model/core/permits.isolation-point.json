@@ -223,7 +223,7 @@
                   "message": { "fa": "نوع انرژی نامعتبره.", "en": "The energy type is not valid." }
                 },
                 {
-                  "when": "isEmpty(trim(coalesce(values.location, '')))",
+                  "when": "isEmpty(values.location)",
                   "message": { "fa": "محل نقطه‌ی ایزوله‌سازی الزامی است.", "en": "The location of the isolation point is required." }
                 }
               ],

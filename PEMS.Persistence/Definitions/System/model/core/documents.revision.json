@@ -252,7 +252,7 @@
               "handler": "values.compute",
               "compute": {
                 "next": "padLeft(text(if(matches(coalesce(values.high, ''), '[0-9]+'), number(values.high), -1) + 1), 2, '0')",
-                "comment": "if(isEmpty(trim(values.vendorComment)), values.created, values.vendorComment)"
+                "comment": "given(values.vendorComment, values.created)"
               },
               "refuse": [
                 {

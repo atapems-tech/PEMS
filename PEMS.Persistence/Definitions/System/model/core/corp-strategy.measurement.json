@@ -75,7 +75,7 @@
         "maxLength": 40,
         "settings": "corp-strategy.settings",
         "let": { "near": "if(values.achievement >= settings['near-threshold'], 'Near target', 'Needs corrective action')" },
-        "formula": "if(values.achievement == null, null, if(values.achievement >= settings['achieved-threshold'], 'Achieved', let.near))",
+        "formula": "if(values.achievement == null, null, values.achievement >= settings['achieved-threshold'], 'Achieved', let.near)",
         "twin": "result-fa",
         "choices": [
           { "slug": "achieved", "value": "Achieved", "title": { "fa": "محقق", "en": "Achieved" } },

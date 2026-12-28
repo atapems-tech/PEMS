@@ -195,7 +195,7 @@
             {
               "as": "byCode",
               "handler": "record.read",
-              "when": "values.applyDiscipline == 'true' and not isEmpty(trim(steps.c['discipline-code']))",
+              "when": "values.applyDiscipline == 'true' and not isEmpty(steps.c['discipline-code'])",
               "recordType": "organization.discipline",
               "permission": "EngineeringDocuments.Approve",
               "match": { "code": "code" },
@@ -205,7 +205,7 @@
             {
               "as": "byName",
               "handler": "record.read",
-              "when": "values.applyDiscipline == 'true' and not isEmpty(trim(steps.c['discipline-code'])) and steps.byCode.found != 'true'",
+              "when": "values.applyDiscipline == 'true' and not isEmpty(steps.c['discipline-code']) and steps.byCode.found != 'true'",
               "recordType": "organization.discipline",
               "permission": "EngineeringDocuments.Approve",
               "match": { "name": "code" },
@@ -215,7 +215,7 @@
             {
               "as": "m",
               "handler": "record.read",
-              "when": "values.applyMR == 'true' and not isEmpty(trim(steps.c['mr-number']))",
+              "when": "values.applyMR == 'true' and not isEmpty(steps.c['mr-number'])",
               "recordType": "supply.material-requisition",
               "permission": "EngineeringDocuments.Approve",
               "match": { "mr-number": "number" },
@@ -227,11 +227,11 @@
               "handler": "values.compute",
               "compute": {
                 "now": "now()",
-                "discipline": "if(not isEmpty(values.byCode), values.byCode, if(not isEmpty(values.byName), values.byName, values.oldDiscipline))",
-                "mr": "if(not isEmpty(values.foundMr), values.foundMr, values.oldMr)",
-                "revision": "if(values.applyRevision == 'true' and not isEmpty(trim(values.newRevision)), values.newRevision, values.oldRevision)",
-                "purpose": "if(values.applyIssuePurpose == 'true' and not isEmpty(trim(values.newPurpose)), values.newPurpose, values.oldPurpose)",
-                "type": "if(not isEmpty(trim(values.newType)), values.newType, values.oldType)"
+                "discipline": "given(values.byCode, values.byName, values.oldDiscipline)",
+                "mr": "given(values.foundMr, values.oldMr)",
+                "revision": "if(values.applyRevision == 'true' and not isEmpty(values.newRevision), values.newRevision, values.oldRevision)",
+                "purpose": "if(values.applyIssuePurpose == 'true' and not isEmpty(values.newPurpose), values.newPurpose, values.oldPurpose)",
+                "type": "given(values.newType, values.oldType)"
               },
               "values": {
                 "byCode": "step:byCode.id",
@@ -265,7 +265,7 @@
             },
             {
               "handler": "record.update",
-              "when": "values.applyVendor == 'true' and not isEmpty(trim(steps.c['vendor-name']))",
+              "when": "values.applyVendor == 'true' and not isEmpty(steps.c['vendor-name'])",
               "recordType": "documents.item",
               "id": "step:d.id",
               "resolve": { "use": "vdr.vendor-by-name" },

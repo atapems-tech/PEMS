@@ -103,7 +103,7 @@
             {
               "name": "calibrationStatus",
               "let": { "due": "row['instrument-calibration-due']", "soon": "addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)" },
-              "expression": "if(let.due == null, 'Unknown', if(let.due < now(), 'Overdue', if(let.due < let.soon, 'DueSoon', 'OK')))"
+              "expression": "if(let.due == null, 'Unknown', let.due < now(), 'Overdue', let.due < let.soon, 'DueSoon', 'OK')"
             },
             {
               "name": "calibrationText",
@@ -147,7 +147,7 @@
               "handler": "values.compute",
               "refuse": [
                 { "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee belongs to this user." } },
-                { "when": "isEmpty(trim(coalesce(values.location, '')))", "message": { "fa": "محل انجام تست الزامی است.", "en": "The place of the test is required." } },
+                { "when": "isEmpty(values.location)", "message": { "fa": "محل انجام تست الزامی است.", "en": "The place of the test is required." } },
                 {
                   "when": "isEmpty(values.o2) and isEmpty(values.lel) and isEmpty(values.h2s) and isEmpty(values.co) and isEmpty(values.other)",
                   "message": { "fa": "حداقل یک قرائت گاز الزامی است.", "en": "At least one gas reading is required." }
@@ -291,7 +291,7 @@
           "take": "invalidate",
           "permission": "GasTest.Invalidate",
           "deny": [
-            { "when": "isEmpty(trim(coalesce(values.reason, '')))", "message": { "fa": "دلیل ابطال الزامی است.", "en": "The reason of the invalidation is required." } },
+            { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل ابطال الزامی است.", "en": "The reason of the invalidation is required." } },
             {
               "when": "number(row.permit) != number(values.permitId)",
               "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }

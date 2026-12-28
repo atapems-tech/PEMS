@@ -224,7 +224,7 @@
               "compute": {
                 "conditionMonitoringPointId": "row.id",
                 "lastReadingIsAlarm": "coalesce(row.lastIsAlarm, false)",
-                "lastReadingEvaluationStatus": "if(isEmpty(row.lastStatus), 'NotEvaluated', row.lastStatus)"
+                "lastReadingEvaluationStatus": "given(row.lastStatus, 'NotEvaluated')"
               }
             },
             {
@@ -370,8 +370,8 @@
               "handler": "values.compute",
               "compute": {
                 "alarm": "number(values.value) < number(values.low) or number(values.value) > number(values.high)",
-                "source": "if(isEmpty(values.source), 'Manual', values.source)",
-                "status": "if(isEmpty(values.status), 'NotEvaluated', values.status)"
+                "source": "given(values.source, 'Manual')",
+                "status": "given(values.status, 'NotEvaluated')"
               },
               "values": { "low": "step:p.alarm-low", "high": "step:p.alarm-high", "value": "field:value", "source": "field:source", "status": "step:l.status" }
             },
@@ -968,7 +968,7 @@
                   "lastDay": "left(param.to, 10)",
                   "most": "settings['reliability.settings']['trend-days-max']",
                   "toDate": "if(row.custom, row.lastDay + 'T23:59:59', now())",
-                  "fromDate": "if(not row.custom, addHours(now(), -24 * row.days), if(diffDays(row.lastDay, row.firstDay) >= row.most, addDays(row.lastDay, -row.most) + 'T23:59:59', row.firstDay + 'T00:00:00'))"
+                  "fromDate": "if(not row.custom, addHours(now(), -24 * row.days), diffDays(row.lastDay, row.firstDay) >= row.most, addDays(row.lastDay, -row.most) + 'T23:59:59', row.firstDay + 'T00:00:00')"
                 }
               }
             ]

@@ -32,7 +32,7 @@
         "slug": "transfer-priority",
         "type": "number",
         "title": { "fa": "اولویت انتقال (۱ بالاترین)", "en": "Transfer priority (1 highest)" },
-        "formula": "if(values['remaining-years'] < settings['years-first-under'], 1, if(values['remaining-years'] <= settings['years-second-up-to'], 2, 3))",
+        "formula": "if(values['remaining-years'] < settings['years-first-under'], 1, values['remaining-years'] <= settings['years-second-up-to'], 2, 3)",
         "settings": "km.limits"
       },
       { "slug": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" } },

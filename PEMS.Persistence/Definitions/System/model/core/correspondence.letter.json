@@ -1585,19 +1585,16 @@
             }
           ],
           "computed": [
-            {
-              "name": "senderReceiver",
-              "expression": "if(row['letter-type'] == 'Incoming' or row.copied > 0, if(isEmpty(row.senderName), row.sender, row.senderName), row.receiver)"
-            },
+            { "name": "senderReceiver", "expression": "if(row['letter-type'] == 'Incoming' or row.copied > 0, given(row.senderName, row.sender), row.receiver)" },
             { "name": "starred", "expression": "row.stars > 0" },
             { "name": "unread", "expression": "row.notRead > 0 and not (row.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])" },
-            { "name": "myRole", "expression": "if(row.toMe > 0, 'To', if(row.copied > 0, 'Cc', null))" },
+            { "name": "myRole", "expression": "if(row.toMe > 0, 'To', row.copied > 0, 'Cc')" },
             { "name": "responseDue", "expression": "coalesce(row['response-due-date'], row.nextReferralDue)" },
             {
               "name": "responseOverdue",
               "expression": "row['response-required'] == true and left(row['response-due-date'], 10) < today() and not (row.answers > 0 or row.status in ['Closed', 'Rejected'])"
             },
-            { "name": "rowTone", "expression": "if(row.trashed > 0, 'strikethrough', if(row.lateReferrals > 0 or row.responseOverdue, 'danger', null))" },
+            { "name": "rowTone", "expression": "if(row.trashed > 0, 'strikethrough', row.lateReferrals > 0 or row.responseOverdue, 'danger')" },
             {
               "name": "lastActivity",
               "let": {
@@ -1607,7 +1604,7 @@
               "expression": "max(let.ofLetter, let.ofReaders)"
             },
             { "name": "plain", "expression": "collapse(plainText(row.body))" },
-            { "name": "snippet", "expression": "if(isEmpty(row.plain), null, if(len(row.plain) > 120, trim(left(row.plain, 120)) + '…', row.plain))" },
+            { "name": "snippet", "expression": "if(isEmpty(row.plain), null, len(row.plain) > 120, trim(left(row.plain, 120)) + '…', row.plain)" },
             { "name": "lateReferral", "expression": "if(row.lateReferrals > 0, 'Yes', '')", "texts": { "Yes": { "fa": "بله", "en": "Yes" } } },
             { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
             { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" },
@@ -2033,7 +2030,7 @@
           "computed": [
             {
               "name": "link",
-              "expression": "if(row['related-document'] != null, 'document', if(row['related-mr'] != null, 'mr', 'none'))",
+              "expression": "if(row['related-document'] != null, 'document', row['related-mr'] != null, 'mr', 'none')",
               "texts": { "document": { "fa": "مدرک", "en": "Document" }, "mr": { "fa": "MR", "en": "MR" }, "none": { "fa": "وصل‌نشده", "en": "Unlinked" } }
             }
           ],
@@ -2165,7 +2162,7 @@
                 "handler": "record.toggle",
                 "gate": "withdraw",
                 "deny": [
-                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل آرشیو الزامی است.", "en": "A reason is required to archive." } },
+                  { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل آرشیو الزامی است.", "en": "A reason is required to archive." } },
                   {
                     "when": "row['is-active'] != true",
                     "message": { "fa": "نامه یافت نشد یا قبلاً آرشیو شده است.", "en": "The letter was not found or is already archived." }
@@ -2551,7 +2548,7 @@
             {
               "as": "named",
               "handler": "record.read",
-              "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName))",
+              "when": "isEmpty(values.tagId) and not isEmpty(values.newTagName)",
               "recordType": "correspondence.tag",
               "match": { "name": "name" },
               "where": { "is-active": true },
@@ -2562,7 +2559,7 @@
             {
               "as": "known",
               "handler": "record.read",
-              "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName)) and steps.named.found == 'true'",
+              "when": "isEmpty(values.tagId) and not isEmpty(values.newTagName) and steps.named.found == 'true'",
               "recordType": "correspondence.tag",
               "match": { "id": "tagId" },
               "optional": true,
@@ -2571,7 +2568,7 @@
             {
               "as": "made",
               "handler": "record.create",
-              "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName)) and steps.named.found != 'true'",
+              "when": "isEmpty(values.tagId) and not isEmpty(values.newTagName) and steps.named.found != 'true'",
               "recordType": "correspondence.tag",
               "id": "literal:",
               "map": ["name", "color"],
@@ -3221,7 +3218,7 @@
                     "quoteHead": "fillTokensHtml('<p></p><blockquote><p><strong>{{Number}}</strong> &middot; {{Date}}', 'Number', row.sNumber, 'Date', left(row.sDate, 10))",
                     "quoteFrom": "if(isEmpty(row.from), '', fillTokensHtml(' &middot; {{From}}', 'From', row.from))",
                     "quote": "let.quoteHead + let.quoteFrom + '</p>' + coalesce(row.sBody, '') + '</blockquote>'",
-                    "answerTo": "if(isEmpty(row.replyFrom) or text(row.replyFrom) == text(row.me), row.others, if(isEmpty(row.sSenderEmployee) or lower(text(row.sSenderActive)) == 'true', text(row.replyFrom), ''))"
+                    "answerTo": "if(isEmpty(row.replyFrom) or text(row.replyFrom) == text(row.me), row.others, isEmpty(row.sSenderEmployee) or lower(text(row.sSenderActive)) == 'true', text(row.replyFrom), '')"
                   },
                   "letterType": "pick(row.mode, 'edit', row.sType, 'referral', 'Internal', 'reply', if(row.sType == 'Internal', 'Internal', 'Outgoing'), if(param.letterType == 'Outgoing', 'Outgoing', 'Internal'))",
                   "from": "coalesce(row.sSenderName, row.sSender, '')",
@@ -3235,8 +3232,8 @@
                   "category": "pick(row.mode, 'edit', row.sCategory, 'referral', 'Instruction', 'reply', if(row.sCategory in choices['correspondence.letter.category'], row.sCategory, ''), '')",
                   "subject": "if(row.template, if(isEmpty(row.mode), let.subjectOfSender, let.subjectOfAnswer), pick(row.mode, 'edit', row.sSubject, 'referral', row.sSubject, 'reply', let.answerSubject, ''))",
                   "body": "if(row.template, if(isEmpty(row.mode), let.bodyOfSender, let.bodyOfAnswer), pick(row.mode, 'edit', row.sBody, 'referral', let.quote, ''))",
-                  "priority": "if(row.template, row.tPriority, if(row.sPriority in choices['correspondence.letter.priority'], row.sPriority, 'Normal'))",
-                  "confidentialityLevel": "if(row.template, row.tConfidentiality, if(row.sConfidentiality in choices['correspondence.letter.confidentiality'], row.sConfidentiality, 'Internal'))",
+                  "priority": "if(row.template, row.tPriority, row.sPriority in choices['correspondence.letter.priority'], row.sPriority, 'Normal')",
+                  "confidentialityLevel": "if(row.template, row.tConfidentiality, row.sConfidentiality in choices['correspondence.letter.confidentiality'], row.sConfidentiality, 'Internal')",
                   "letterDate": "if(row.mode == 'edit', row.sDate, today())",
                   "referenceNumber": "pick(row.mode, 'edit', row.sReference, 'referral', row.sNumber, 'reply', row.sNumber, '')",
                   "senderDepartmentId": "if(row.mode == 'edit', row.sSenderDepartment, row.myDepartment)",
@@ -3248,7 +3245,7 @@
                   "responseDueDate": "if(row.mode == 'edit', row.sDue, null)",
                   "approvalRequired": "if(if(row.mode == 'edit', row.sApproval == true, row.letterType == 'Outgoing'), 'true', 'false')",
                   "approverUserIds": "if(row.mode == 'edit', row.sApprovers, '')",
-                  "parentReference": "if(row.mode == 'edit', row.sParentReference, if(row.mode in ['referral', 'reply'], row.sNumber + ' - ' + row.sSubject, ''))",
+                  "parentReference": "if(row.mode == 'edit', row.sParentReference, row.mode in ['referral', 'reply'], row.sNumber + ' - ' + row.sSubject, '')",
                   "parentThread": "coalesce(row.threadE, row.threadR, row.threadY, '')"
                 }
               }
@@ -3318,7 +3315,7 @@
             "stages": [
               { "union": { "source": "letter-compose-parent", "args": { "of": "param:referTo" } } },
               { "union": { "source": "letter-compose-parent", "args": { "of": "param:replyTo" } } },
-              { "compute": { "mode": "if(not isEmpty(param.id), 'edit', if(not isEmpty(param.referTo), 'referral', 'reply'))" } },
+              { "compute": { "mode": "if(not isEmpty(param.id), 'edit', not isEmpty(param.referTo), 'referral', 'reply')" } },
               { "limit": 1 }
             ]
           },
@@ -3622,7 +3619,7 @@
                     "message": { "fa": "برای نامه‌ی نیازمند پاسخ، مهلت پاسخ الزامی است.", "en": "A letter that needs a response needs a response due date." }
                   },
                   {
-                    "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(if(isEmpty(values.letterDate), today(), values.letterDate), values.responseDueDate) >= 1",
+                    "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(given(values.letterDate, today()), values.responseDueDate) >= 1",
                     "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The response due date cannot be before the letter date." }
                   },
                   {
@@ -3654,9 +3651,9 @@
                   "isReferral": "let.referral",
                   "category": "if(let.referral, 'Instruction', values.category)",
                   "subject": "if(let.referral, values.parentSubject, trim(coalesce(values.subject, '')))",
-                  "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
-                  "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
-                  "letterDate": "if(isEmpty(values.letterDate), today(), values.letterDate)",
+                  "priority": "given(values.priority, 'Normal')",
+                  "confidentialityLevel": "given(values.confidentialityLevel, 'Internal')",
+                  "letterDate": "given(values.letterDate, today())",
                   "referenceNumber": "trim(coalesce(values.referenceNumber, ''))",
                   "responseRequired": "values.responseRequired == 'true'",
                   "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
@@ -3667,7 +3664,7 @@
                   "correspondentPartyId": "if(values.letterType == 'Outgoing', values.correspondentPartyId, '')",
                   "senderName": "coalesce(user.employeeName, '')",
                   "senderTitle": "coalesce(user.position, '')",
-                  "senderDepartmentId": "coalesce(if(isEmpty(values.senderDepartmentId), null, values.senderDepartmentId), if(isEmpty(values.oldDepartment), null, values.oldDepartment), user.department)"
+                  "senderDepartmentId": "given(values.senderDepartmentId, values.oldDepartment, user.department)"
                 },
                 "values": {
                   "toCount": "step:to.count",
@@ -3698,7 +3695,7 @@
                 "handler": "record.create",
                 "when": "isEmpty(values.letterId)",
                 "id": "literal:",
-                "takes": { "manualNumber": { "when": "not isEmpty(trim(values.manualNumber))", "permission": "Correspondence.ManualNumber" } },
+                "takes": { "manualNumber": { "when": "not isEmpty(values.manualNumber)", "permission": "Correspondence.ManualNumber" } },
                 "defaults": { "state": "draft", "registered-by": "$userId", "sender-employee": "$employee" },
                 "map": { "use": "draft-fields" }
               },
@@ -3721,7 +3718,7 @@
               {
                 "as": "l",
                 "handler": "values.compute",
-                "compute": { "id": "if(isEmpty(values.letterId), values.madeId, values.letterId)", "body": "if(isEmpty(values.letterId), values.madeBody, values.savedBody)" },
+                "compute": { "id": "given(values.letterId, values.madeId)", "body": "if(isEmpty(values.letterId), values.madeBody, values.savedBody)" },
                 "values": { "madeId": "step:made.id", "madeBody": "step:made.body", "savedBody": "step:saved.body" }
               },
               {
@@ -3800,7 +3797,7 @@
                     "savedByMe": "values.autoSave == 'true' and values.lastReason == 'AutoSave' and values.lastBy == text(user.id)",
                     "justNow": "addHours(values.lastDate, settings['correspondence.settings']['autosave-minutes'] / 60) > now()"
                   },
-                  "version": "if(let.sameText, 'same', if(let.savedByMe and let.justNow, 'merge', 'new'))",
+                  "version": "if(let.sameText, 'same', let.savedByMe and let.justNow, 'merge', 'new')",
                   "reason": "if(values.autoSave == 'true', 'AutoSave', 'Draft')"
                 },
                 "values": {
@@ -4153,7 +4150,7 @@
               "refuse": [
                 { "when": "isEmpty(values.projectId)", "message": { "fa": "پروژه را انتخاب کنید.", "en": "Choose the project." } },
                 {
-                  "when": "isEmpty(values.correspondentPartyId) and isEmpty(trim(coalesce(values.newPartyName, '')))",
+                  "when": "isEmpty(values.correspondentPartyId) and isEmpty(values.newPartyName)",
                   "message": { "fa": "سازمان فرستنده را انتخاب یا اضافه کنید.", "en": "Choose or add the sender organisation." }
                 },
                 {
@@ -4164,7 +4161,7 @@
                   "when": "isEmpty(values.correspondentPartyId) and not (coalesce(values.newPartyType, '') in choices['correspondence.party.party-type'])",
                   "message": { "fa": "نوع سازمان جدید را انتخاب کنید.", "en": "Choose the type of the new organisation." }
                 },
-                { "when": "isEmpty(trim(coalesce(values.subject, '')))", "message": { "fa": "موضوع را وارد کنید.", "en": "Enter the subject." } },
+                { "when": "isEmpty(values.subject)", "message": { "fa": "موضوع را وارد کنید.", "en": "Enter the subject." } },
                 {
                   "when": "len(trim(coalesce(values.subject, ''))) > 300",
                   "message": { "fa": "موضوع حداکثر 300 کاراکتر است.", "en": "The subject can be at most 300 characters." }
@@ -4178,7 +4175,7 @@
                   "message": { "fa": "شماره‌ی نامه‌ی فرستنده بیش از حد طولانی است.", "en": "The sender's letter number is too long." }
                 },
                 {
-                  "when": "isEmpty(trim(coalesce(values.senderReference, ''))) and (isEmpty(values.receiptChannel) or values.receiptChannel == 'OfficialLetter')",
+                  "when": "isEmpty(values.senderReference) and (isEmpty(values.receiptChannel) or values.receiptChannel == 'OfficialLetter')",
                   "message": { "fa": "شماره‌ی نامه‌ی فرستنده را وارد کنید.", "en": "Enter the sender's letter number." }
                 },
                 { "when": "isEmpty(values.documentDate)", "message": { "fa": "تاریخ روی نامه را وارد کنید.", "en": "Enter the date on the letter." } },
@@ -4191,7 +4188,7 @@
                   "message": { "fa": "تاریخ دریافت نمی‌تواند در آینده باشد.", "en": "The received date cannot be in the future." }
                 },
                 {
-                  "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, if(isEmpty(values.receivedDate), today(), values.receivedDate)) >= 1",
+                  "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, given(values.receivedDate, today())) >= 1",
                   "message": { "fa": "تاریخ دریافت نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The received date cannot be before the date on the letter." }
                 },
                 {
@@ -4215,7 +4212,7 @@
                   "message": { "fa": "مهلت پاسخ را وارد کنید.", "en": "Enter the response deadline." }
                 },
                 {
-                  "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(if(isEmpty(values.receivedDate), today(), values.receivedDate), values.responseDueDate) >= 1",
+                  "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(given(values.receivedDate, today()), values.responseDueDate) >= 1",
                   "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ دریافت باشد.", "en": "The deadline cannot be before the received date." }
                 },
                 {
@@ -4333,9 +4330,9 @@
                 "letterDate": "if(values.received == today(), now(), values.received)",
                 "subject": "trim(values.subject)",
                 "body": "if(isEmpty(trim(coalesce(values.summary, ''))), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
-                "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
-                "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
-                "receiptChannel": "if(isEmpty(values.receiptChannel), 'OfficialLetter', values.receiptChannel)",
+                "priority": "given(values.priority, 'Normal')",
+                "confidentialityLevel": "given(values.confidentialityLevel, 'Internal')",
+                "receiptChannel": "given(values.receiptChannel, 'OfficialLetter')",
                 "responseRequired": "values.responseRequired == 'true'",
                 "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
                 "referredBy": "coalesce(user.employeeName, 'DCC')",
@@ -4999,18 +4996,18 @@
               { "name": "current", "expression": "text(row.id) == row.openId" },
               {
                 "name": "kindText",
-                "expression": "if(row['is-referral'] == true, 'Referral', if(row['parent-letter'] != null, 'Reply', 'Original'))",
+                "expression": "if(row['is-referral'] == true, 'Referral', row['parent-letter'] != null, 'Reply', 'Original')",
                 "texts": { "Referral": { "fa": "ارجاع", "en": "Referral" }, "Reply": { "fa": "پاسخ", "en": "Reply" }, "Original": { "fa": "نامه‌ی اصلی", "en": "Original" } }
               },
               { "name": "currentText", "expression": "if(row.current, 'this', '')", "texts": { "this": { "fa": " · همین نامه", "en": " · this letter" } } },
               { "name": "kind", "expression": "row.kindText + ' · ' + row['letter-number'] + row.currentText" },
-              { "name": "tone", "expression": "if(row.current, 'info', if(row['is-referral'] == true, 'warning', 'neutral'))" },
+              { "name": "tone", "expression": "if(row.current, 'info', row['is-referral'] == true, 'warning', 'neutral')" },
               { "name": "to", "expression": "if(row['letter-type'] == 'Outgoing', row.receiver, row.toNames)" },
               {
                 "name": "text",
                 "expression": "if(isEmpty(row.to), '', '→ ' + row.to + '\\n') + if(isEmpty(row.ccNames), '', 'Cc: ' + row.ccNames + '\\n') + plainText(row.body)"
               },
-              { "name": "from", "expression": "if(isEmpty(row.senderName), row.sender, row.senderName)" }
+              { "name": "from", "expression": "given(row.senderName, row.sender)" }
             ],
             "as": { "date": "letter-date", "author": "from" }
           },
@@ -5055,7 +5052,7 @@
               {
                 "compute": {
                   "let": {
-                    "otherwise": "if(not isEmpty(row.recipient), 'Recipient', if(not isEmpty(row.referral), 'Referred', pick(row.event, 'created-at', 'Created', 'signed-date', 'Signed', 'Status')))"
+                    "otherwise": "if(not isEmpty(row.recipient), 'Recipient', not isEmpty(row.referral), 'Referred', pick(row.event, 'created-at', 'Created', 'signed-date', 'Signed', 'Status'))"
                   },
                   "by": "if(not isEmpty(row.changes) or row.event == 'created-at', row.by, null)",
                   "required": "before(after(row.changes, 'ResponseRequired: '), ' | ')",
@@ -5063,11 +5060,11 @@
                   "requiredNow": "lower(trim(after(row.required, ' -> ')))",
                   "dueNow": "trim(after(row.due, ' -> '))",
                   "type": "if(not isEmpty(row.changes), 'Response', pick(row.event, 'read-date', 'Read', 'completed-date', 'Completed', let.otherwise))",
-                  "ofLetter": "if(row.event == 'created-at', 'created', if(row.event == 'approved-date', 'approved', if(row.event == 'issued-date', 'issued', 'signed')))",
-                  "ofRecipient": "if(row.event == 'read-date', 'recipientRead', if(row.kind == 'To', 'addedTo', if(row.kind == 'Bcc', 'addedBcc', 'addedCc')))",
-                  "ofReferral": "if(row.event == 'read-date', 'referralRead', if(row.event == 'completed-date', if(isEmpty(row.answer), 'completed', 'completedNote'), if(isEmpty(row.note), 'referred', 'referredNote')))",
-                  "ofResponse": "if(row.requiredNow == 'true', if(isEmpty(row.dueNow), 'required', 'requiredDue'), if(not isEmpty(row.requiredNow), 'notRequired', 'dueChanged'))",
-                  "act": "if(not isEmpty(row.changes), row.ofResponse, if(not isEmpty(row.recipient), row.ofRecipient, if(not isEmpty(row.referral), row.ofReferral, row.ofLetter)))",
+                  "ofLetter": "if(row.event == 'created-at', 'created', row.event == 'approved-date', 'approved', row.event == 'issued-date', 'issued', 'signed')",
+                  "ofRecipient": "if(row.event == 'read-date', 'recipientRead', row.kind == 'To', 'addedTo', row.kind == 'Bcc', 'addedBcc', 'addedCc')",
+                  "ofReferral": "if(row.event == 'read-date', 'referralRead', row.event == 'completed-date', if(isEmpty(row.answer), 'completed', 'completedNote'), isEmpty(row.note), 'referred', 'referredNote')",
+                  "ofResponse": "if(row.requiredNow == 'true', if(isEmpty(row.dueNow), 'required', 'requiredDue'), not isEmpty(row.requiredNow), 'notRequired', 'dueChanged')",
+                  "act": "if(not isEmpty(row.changes), row.ofResponse, not isEmpty(row.recipient), row.ofRecipient, not isEmpty(row.referral), row.ofReferral, row.ofLetter)",
                   "letterKind": "row['letter-type']",
                   "signedBy": "row['signed-by']",
                   "dueBefore": "trim(before(row.due, ' -> '))",
@@ -5400,7 +5397,7 @@
                   "judged": "row.answeredOnTime + row.answeredLate + row.openOverdue",
                   "avgReferralDays": "coalesce(grouped(row.avgReferral, 1), '-')",
                   "avgResponseDays": "coalesce(grouped(row.avgResponse, 1), '-')",
-                  "onTimePercent": "if(row.responseRequired == 0, '-', if(row.judged == 0, '100', text(round(row.answeredOnTime * 100 / row.judged))))"
+                  "onTimePercent": "if(row.responseRequired == 0, '-', row.judged == 0, '100', text(round(row.answeredOnTime * 100 / row.judged)))"
                 }
               },
               {
@@ -5459,12 +5456,7 @@
             "permission": "Correspondence.View",
             "source": "letter-report-disciplines-counts",
             "args": { "from": "param:from?", "to": "param:to?" },
-            "stages": [
-              { "compute": { "label": "if(isEmpty(row.disciplineName), '—', row.disciplineName)" } },
-              { "sort": ["-count"] },
-              { "limit": 8 },
-              { "select": { "label": "label", "count": "count" } }
-            ]
+            "stages": [{ "compute": { "label": "given(row.disciplineName, '—')" } }, { "sort": ["-count"] }, { "limit": 8 }, { "select": { "label": "label", "count": "count" } }]
           },
           "letter-report-subordinates": {
             "title": { "fa": "کارتابل زیردستان", "en": "Cartables of the subordinates" },
@@ -5539,7 +5531,7 @@
                   "days": { "calc": "days", "from": "date", "to": "answeredAt" },
                   "waited": "if(row.days == null, null, max(0, row.days))",
                   "open": "isEmpty(row.answeredAt) and not (row.status in ['Closed', 'Rejected'])",
-                  "late": "left(row.due, 10) < left(if(isEmpty(row.answeredAt), today(), row.answeredAt), 10)"
+                  "late": "left(row.due, 10) < left(given(row.answeredAt, today()), 10)"
                 }
               },
               {
@@ -5853,7 +5845,7 @@
             "stages": [
               { "compute": { "reasonKey": "'OverdueReferral'" } },
               { "union": { "source": "letter-attention-responses", "columns": ["id", "number", "subject", "due"] } },
-              { "compute": { "reasonKey": "if(isEmpty(row.reasonKey), 'OverdueResponse', row.reasonKey)", "daysOverdue": "max(1, diffDays(today(), row.due))" } },
+              { "compute": { "reasonKey": "given(row.reasonKey, 'OverdueResponse')", "daysOverdue": "max(1, diffDays(today(), row.due))" } },
               {
                 "texts": {
                   "reason": {
@@ -6098,7 +6090,7 @@
               { "join": { "source": "report-correspondence-referrals", "args": { "use": "correspondence.asked" }, "columns": ["OverdueReferrals", "average"] } },
               {
                 "compute": {
-                  "AvgReferralCompletionDays": "if(row.average == null, null, if(contains(text(round(row.average, 1)), '.'), text(round(row.average, 1)), text(round(row.average, 1)) + '.0'))"
+                  "AvgReferralCompletionDays": "if(row.average == null, null, contains(text(round(row.average, 1)), '.'), text(round(row.average, 1)), text(round(row.average, 1)) + '.0')"
                 }
               },
               {
@@ -6377,13 +6369,13 @@
           {
             "compute": {
               "let": {
-                "whatElse": "if(row.views != null, 'viewed', if(not isEmpty(row.action), 'action', 'created'))",
-                "categoryElse": "if(row.views != null, 'View', if(not isEmpty(row.action), 'Audit', 'Created'))",
-                "categoryOfPerson": "if(not isEmpty(row.recipient), if(row.event == 'read-date', 'Read', 'Recipient'), if(not isEmpty(row.referral), 'Referral', let.categoryElse))",
-                "whatOfPerson": "if(not isEmpty(row.recipient), if(row.event == 'read-date', 'read', 'added'), if(not isEmpty(row.referral), if(row.event == 'created-at', 'referred', 'completed'), let.whatElse))"
+                "whatElse": "if(row.views != null, 'viewed', not isEmpty(row.action), 'action', 'created')",
+                "categoryElse": "if(row.views != null, 'View', not isEmpty(row.action), 'Audit', 'Created')",
+                "categoryOfPerson": "if(not isEmpty(row.recipient), if(row.event == 'read-date', 'Read', 'Recipient'), not isEmpty(row.referral), 'Referral', let.categoryElse)",
+                "whatOfPerson": "if(not isEmpty(row.recipient), if(row.event == 'read-date', 'read', 'added'), not isEmpty(row.referral), if(row.event == 'created-at', 'referred', 'completed'), let.whatElse)"
               },
-              "category": "if(row.version != null, 'Version', if(not isEmpty(row.decision), 'Review', if(row.step != null, 'ApprovalStep', let.categoryOfPerson)))",
-              "what": "if(row.version != null, 'version', if(not isEmpty(row.decision), 'review', if(row.step != null, 'step', let.whatOfPerson)))",
+              "category": "if(row.version != null, 'Version', not isEmpty(row.decision), 'Review', row.step != null, 'ApprovalStep', let.categoryOfPerson)",
+              "what": "if(row.version != null, 'version', not isEmpty(row.decision), 'review', row.step != null, 'step', let.whatOfPerson)",
               "firstAt": "left(row.first, 10) + ' ' + left(after(row.first, 'T'), 5)"
             }
           },
@@ -6403,13 +6395,13 @@
               "let": {
                 "read": "not isEmpty(row.recipient) and row.event == 'read-date'",
                 "answered": "not isEmpty(row.referral) and row.event == 'completed-date'",
-                "writer": "if(row.category in ['Created', 'Recipient'], if(isEmpty(row.author), '-', row.author), if(row.category == 'Audit', row.system, '-'))",
+                "writer": "if(row.category in ['Created', 'Recipient'], given(row.author, '-'), row.category == 'Audit', row.system, '-')",
                 "recipient": "if(row.event == 'read-date', row.roleText, row.recipient)",
                 "referral": "if(row.event == 'created-at', row.referral + if(isEmpty(row.note), '', ': ' + row.note), row.answer)",
-                "letter": "row.letterKind + ' / ' + if(isEmpty(row.letterCategory), '-', row.letterCategory) + ' / ' + row['letter-number']"
+                "letter": "row.letterKind + ' / ' + given(row.letterCategory, '-') + ' / ' + row['letter-number']"
               },
-              "detail": "if(not isEmpty(row.recipient), let.recipient, if(not isEmpty(row.referral), let.referral, if(row.views != null, row.firstText, if(row.category == 'Created', let.letter, row.note))))",
-              "actor": "if(let.read, row.recipient, if(let.answered, row.referral, if(not isEmpty(row.actor), row.actor, let.writer)))"
+              "detail": "if(not isEmpty(row.recipient), let.recipient, not isEmpty(row.referral), let.referral, row.views != null, row.firstText, row.category == 'Created', let.letter, row.note)",
+              "actor": "if(let.read, row.recipient, let.answered, row.referral, given(row.actor, let.writer))"
             }
           },
           {
@@ -6495,7 +6487,7 @@
           }
         ],
         "computed": [
-          { "name": "to", "expression": "if(isEmpty(row.toNames), row.receiver, row.toNames)" },
+          { "name": "to", "expression": "given(row.toNames, row.receiver)" },
           {
             "name": "from",
             "expression": "if(isEmpty(row.senderName), row.sender, row.senderName + if(isEmpty(row['sender-title']), '', ' - ' + row['sender-title']) + if(isEmpty(row.senderDepartment), '', ' (' + row.senderDepartment + ')'))"

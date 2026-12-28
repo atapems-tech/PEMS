@@ -39,7 +39,7 @@
         "type": "choice",
         "list": "erm-kri-state",
         "title": { "fa": "وضعیت", "en": "State" },
-        "formula": "if(let.latest == null, 'NO_DATA', if(let.breached, 'BREACH', if(let.out-of-tolerance, 'TOLERANCE', if(let.warned, 'WARNING', 'NORMAL'))))"
+        "formula": "if(let.latest == null, 'NO_DATA', let.breached, 'BREACH', let.out-of-tolerance, 'TOLERANCE', let.warned, 'WARNING', 'NORMAL')"
       },
       { "slug": "indicator", "type": "lookup", "target": "indicators.indicator", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" } }
     ],

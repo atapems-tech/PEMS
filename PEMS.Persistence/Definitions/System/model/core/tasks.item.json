@@ -728,7 +728,7 @@
             { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
             {
               "name": "statusCategory",
-              "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', if(row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo')))"
+              "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo'))"
             },
             { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
             { "name": "archived", "expression": "row['is-active'] != true" },
@@ -739,7 +739,7 @@
             { "name": "relatedText", "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))" },
             {
               "name": "relatedLink",
-              "expression": "if(row['related-type'] == 'Letter', '/p/letter-details?id=' + text(row['related-id']), if(row['related-type'] == 'Meeting', '/p/meeting-details?id=' + text(row['related-id']), null))"
+              "expression": "if(row['related-type'] == 'Letter', '/p/letter-details?id=' + text(row['related-id']), row['related-type'] == 'Meeting', '/p/meeting-details?id=' + text(row['related-id']))"
             },
             { "name": "isLegacy", "expression": "row['work-space'] == null" },
             { "name": "watchNext", "expression": "if(row.watching > 0, 'false', 'true')" },

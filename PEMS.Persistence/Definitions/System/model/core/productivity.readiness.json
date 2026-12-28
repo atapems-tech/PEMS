@@ -31,8 +31,8 @@
       { "slug": "evidence", "title": { "en": "Evidence", "fa": "شواهد" }, "multiline": true },
       {
         "let": {
-          "gapToWant": "if(values.awareness <= settings['gap-level'], 'awareness', if(values.desire <= settings['gap-level'], 'desire', null))",
-          "gapToDo": "if(values.knowledge <= settings['gap-level'], 'knowledge', if(values.ability <= settings['gap-level'], 'ability', if(values.reinforcement <= settings['gap-level'], 'reinforcement', null)))"
+          "gapToWant": "if(values.awareness <= settings['gap-level'], 'awareness', values.desire <= settings['gap-level'], 'desire')",
+          "gapToDo": "if(values.knowledge <= settings['gap-level'], 'knowledge', values.ability <= settings['gap-level'], 'ability', values.reinforcement <= settings['gap-level'], 'reinforcement')"
         },
         "slug": "main-gap",
         "type": "choice",

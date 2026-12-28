@@ -614,7 +614,7 @@
                     "message": { "en": "Nothing was recognised in the file.", "fa": "چیزی در فایل تشخیص داده نشد." }
                   }
                 ],
-                "compute": { "category": "if(isEmpty(values.read), 'Other', values.read)" },
+                "compute": { "category": "given(values.read, 'Other')" },
                 "values": { "success": "step:h.success", "described": "step:h.described", "error": "step:h.error", "read": "step:h.category" }
               },
               {
@@ -640,8 +640,8 @@
                 "as": "v",
                 "handler": "values.compute",
                 "compute": {
-                  "level": "if(number(values.high) > 0, 'High', if(number(values.medium) > 0, 'Medium', 'Low'))",
-                  "target": "if(isEmpty(values.routed), 'Unrouted', values.routed)",
+                  "level": "if(number(values.high) > 0, 'High', number(values.medium) > 0, 'Medium', 'Low')",
+                  "target": "given(values.routed, 'Unrouted')",
                   "stage": "if(number(values.high) == 0 and number(values.medium) > 0, 'PendingEngineeringReview', 'PendingManualClassification')"
                 },
                 "values": { "high": "step:m.high", "medium": "step:m.medium", "routed": "step:r.target-module" }
@@ -888,7 +888,7 @@
                 "compute": {
                   "shown": "text(round(coalesce(row.confidence, 0) * 100, 0)) + ' %'",
                   "ocr": "if(row.usedOcr, 'Yes', 'No')",
-                  "place": "if(row.described, if(isEmpty(row.area), 'N/A', row.area) + ' / ' + if(isEmpty(row.unit), 'N/A', row.unit), '')",
+                  "place": "if(row.described, given(row.area, 'N/A') + ' / ' + given(row.unit, 'N/A'), '')",
                   "canStage": "row.success and row.rowsCount > 0"
                 }
               },
@@ -926,18 +926,18 @@
             "stages": [
               {
                 "compute": {
-                  "tag": "if(isEmpty(row.tagNumber), '-', row.tagNumber)",
-                  "about": "if(isEmpty(row.description), if(isEmpty(row.service), '-', row.service), row.description)",
-                  "signal": "trim(if(isEmpty(row.signalType), '-', row.signalType) + if(isEmpty(row.signalClass), '', ' (' + row.signalClass + ')'))",
-                  "box": "if(isEmpty(row.junctionBox), '-', row.junctionBox) + ' / ' + if(isEmpty(row.terminal), '-', row.terminal)",
-                  "cable": "if(isEmpty(row.cableNo), '-', row.cableNo)",
-                  "cabinet": "if(isEmpty(row.marshallingCabinet), '-', row.marshallingCabinet) + ' / ' + if(isEmpty(row.marshallingTerminal), '-', row.marshallingTerminal)",
-                  "card": "if(isEmpty(row.ioCard), '-', row.ioCard) + ' / ' + if(isEmpty(row.ioChannel), '-', row.ioChannel)",
-                  "loop": "if(isEmpty(row.loopNo), '-', row.loopNo)",
-                  "sys": "if(isEmpty(row.system), '-', row.system)",
+                  "tag": "given(row.tagNumber, '-')",
+                  "about": "given(row.description, row.service, '-')",
+                  "signal": "trim(given(row.signalType, '-') + if(isEmpty(row.signalClass), '', ' (' + row.signalClass + ')'))",
+                  "box": "given(row.junctionBox, '-') + ' / ' + given(row.terminal, '-')",
+                  "cable": "given(row.cableNo, '-')",
+                  "cabinet": "given(row.marshallingCabinet, '-') + ' / ' + given(row.marshallingTerminal, '-')",
+                  "card": "given(row.ioCard, '-') + ' / ' + given(row.ioChannel, '-')",
+                  "loop": "given(row.loopNo, '-')",
+                  "sys": "given(row.system, '-')",
                   "spare": "if(row.spareOrHotSpare == true, 'Yes', '-')",
-                  "note": "if(isEmpty(row.remarks), '-', row.remarks)",
-                  "extra": "if(isEmpty(row.rawExtraText), '-', row.rawExtraText)"
+                  "note": "given(row.remarks, '-')",
+                  "extra": "given(row.rawExtraText, '-')"
                 }
               },
               { "texts": { "spareText": { "of": "spare", "texts": { "Yes": { "fa": "بله", "en": "Yes" } } } } },
@@ -986,7 +986,7 @@
             "stages": [
               { "compute": { "key": "upper(alphanumeric(coalesce(row['tagNumber'], '')))" } },
               { "join": { "source": "table-extraction-equipment-keys", "match": { "key": "key" }, "columns": { "equipment": "id", "instruments": "instruments" } } },
-              { "compute": { "status": "if(isEmpty(row.equipment), 'Unmatched', if(row.instruments > 0, 'MatchedHasInstrument', 'MatchedNoInstrument'))" } }
+              { "compute": { "status": "if(isEmpty(row.equipment), 'Unmatched', row.instruments > 0, 'MatchedHasInstrument', 'MatchedNoInstrument')" } }
             ]
           },
           "table-extraction-read-rows": {

@@ -219,8 +219,8 @@
                     "frequent": "if(row.failures >= settings['reliability.settings']['frequent-failures-min'], 'HighFailureFrequency,', '')",
                     "long": "if(row.failures > 0 and row.downtime >= settings['reliability.settings']['downtime-hours-high'], 'HighDowntime', '')"
                   },
-                  "failures": "if(isEmpty(trim(text(row.code))), row.allFailures, row.modeFailures)",
-                  "downtime": "if(isEmpty(trim(text(row.code))), row.allDowntime, row.modeDowntime)",
+                  "failures": "if(isEmpty(text(row.code)), row.allFailures, row.modeFailures)",
+                  "downtime": "if(isEmpty(text(row.code)), row.allDowntime, row.modeDowntime)",
                   "reasons": "let.repeated + let.frequent + let.long"
                 }
               },
@@ -275,7 +275,7 @@
             "stages": [
               {
                 "compute": {
-                  "codes": "if(isEmpty(row.modeCode), text(row.failureMode), if(isEmpty(row.failureMode) or lower(row.failureMode) == lower(row.modeCode), row.modeCode, row.modeCode + '||' + row.failureMode))"
+                  "codes": "if(isEmpty(row.modeCode), text(row.failureMode), isEmpty(row.failureMode) or lower(row.failureMode) == lower(row.modeCode), row.modeCode, row.modeCode + '||' + row.failureMode)"
                 }
               },
               { "where": "not isEmpty(row.codes)" },

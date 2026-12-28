@@ -99,7 +99,7 @@
               "as": "v",
               "handler": "values.compute",
               "refuse": [{ "when": "values.status == 'Confirmed'", "message": { "en": "This row was already confirmed.", "fa": "این ردیف قبلاً تأیید شده است." } }],
-              "compute": { "type": "if(isEmpty(values.signalClass), 'Unspecified', values.signalClass)" },
+              "compute": { "type": "given(values.signalClass, 'Unspecified')" },
               "values": { "status": "step:r.match-status", "signalClass": "step:r.signal-class" }
             },
             {

@@ -49,7 +49,7 @@
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
-          { "where": "not isEmpty(trim(text(row.{text})))" },
+          { "where": "not isEmpty(text(row.{text}))" },
           { "group": { "by": ["equipmentId", "{text}"], "measures": { "times": { "calc": "count" }, "first": { "calc": "min", "of": "failureDate" } } } },
           { "window": { "by": ["equipmentId"], "order": ["-times", "first"], "columns": { "place": { "calc": "rank" } } } },
           { "where": "row.place == 1" }
@@ -112,7 +112,7 @@
         "mtbfSampleSize": "mtbfSampleSize",
         "mttrSampleSize": "mttrSampleSize"
       },
-      "trend": "if(isEmpty(row.{change}), 'INSUFFICIENT_DATA', if(abs(row.{change}) < let.steady-under, 'STABLE', if(row.{change} > 0, 'WORSENING', 'IMPROVING')))"
+      "trend": "if(isEmpty(row.{change}), 'INSUFFICIENT_DATA', abs(row.{change}) < let.steady-under, 'STABLE', row.{change} > 0, 'WORSENING', 'IMPROVING')"
     },
     "storage": {
       "adopt": {
@@ -430,8 +430,8 @@
                     "intervals-min": "settings['reliability.settings']['weibull-intervals-min']",
                     "intervals-ready": "settings['reliability.settings']['weibull-intervals-ready']"
                   },
-                  "latestAssessmentStatus": "if(isEmpty(row.assessmentState), null, if(row.assessmentState == 'under-review', 'UNDER_REVIEW', upper(row.assessmentState)))",
-                  "reliabilityDataStatus": "if(not isEmpty(row.mtbfHours), 'READY', if(row.failureCount > 0, 'INSUFFICIENT_DATA', 'NOT_READY'))",
+                  "latestAssessmentStatus": "if(isEmpty(row.assessmentState), null, row.assessmentState == 'under-review', 'UNDER_REVIEW', upper(row.assessmentState))",
+                  "reliabilityDataStatus": "if(not isEmpty(row.mtbfHours), 'READY', row.failureCount > 0, 'INSUFFICIENT_DATA', 'NOT_READY')",
                   "anyLinkedJobPlanRequiresPermit": "row.permits > 0",
                   "anyLinkedJobPlanRequiresLOTO": "row.lotos > 0",
                   "isBadActor": "row.failureCount > 0",
@@ -528,7 +528,7 @@
               },
               {
                 "compute": {
-                  "scaleLog": "if(isEmpty(row.beta), null, if(row.beta == 0, null, (0 - row.intercept) / row.beta))",
+                  "scaleLog": "if(isEmpty(row.beta), null, row.beta == 0, null, (0 - row.intercept) / row.beta)",
                   "eta": { "calc": "exp", "of": "scaleLog" },
                   "rSquared": "if(isEmpty(row.beta) or isEmpty(row.back), null, row.beta * row.back)"
                 }
@@ -872,7 +872,7 @@
             "maxRows": 50000,
             "stages": [
               { "where": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()" },
-              { "compute": { "key": "if(not isEmpty(row.modeName), row.modeName, text(row.failureMode))" } },
+              { "compute": { "key": "given(row.modeName, text(row.failureMode))" } },
               { "group": { "by": ["equipmentId", "key"], "measures": { "times": { "calc": "count" } } } },
               {
                 "group": {
@@ -1109,7 +1109,7 @@
                   "now": "now()",
                   "sinceFirst": { "calc": "hours", "from": "firstFailureDate", "to": "now" },
                   "inWindow": "not isEmpty(row.sinceFirst) and coalesce(row.totalDowntimeHours, 0) > 0 and coalesce(row.sinceFirst, 0) > 0",
-                  "failureRateLambdaPerHour": "if(isEmpty(row.mtbfHours), null, if(row.mtbfHours > 0, 1 / row.mtbfHours, null))",
+                  "failureRateLambdaPerHour": "if(isEmpty(row.mtbfHours), null, row.mtbfHours > 0, 1 / row.mtbfHours)",
                   "inherentAvailabilityPercent": "row.availabilityPercent",
                   "calendarWindowHoursConsidered": "if(row.inWindow, row.sinceFirst, null)",
                   "totalDowntimeHoursConsidered": "if(row.inWindow, row.totalDowntimeHours, null)",
@@ -1117,7 +1117,7 @@
                   "reliabilityDataStatus": "if(isEmpty(row.mtbfHours), if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'), 'READY')",
                   "maintainabilityDataStatus": "if(isEmpty(row.mttrHours), 'INSUFFICIENT_DATA', 'READY')",
                   "inherentAvailabilityDataStatus": "if(isEmpty(row.availabilityPercent), 'INSUFFICIENT_DATA', 'READY')",
-                  "operationalAvailabilityDataStatus": "if(row.inWindow, 'READY', if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'))",
+                  "operationalAvailabilityDataStatus": "if(row.inWindow, 'READY', row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA')",
                   "provenance": "'CALCULATED'"
                 }
               }
@@ -1154,8 +1154,8 @@
                   "beta": "if(row.enough, row.fitBeta, null)",
                   "eta": "if(row.enough, row.fitEta, null)",
                   "rSquared": "if(row.enough, row.fitRSquared, null)",
-                  "betaInterpretation": "if(row.enough, if(isEmpty(row.beta), 'N/A', if(row.beta < let.early-below, 'early', if(row.beta <= let.wear-above, 'random', 'wear'))), null)",
-                  "reason": "if(row.failures < let.failures-min, 'failures', if(row.intervals < let.intervals-min, 'intervals', if(row.intervals < let.intervals-ready, 'small', null)))",
+                  "betaInterpretation": "if(row.enough, if(isEmpty(row.beta), 'N/A', row.beta < let.early-below, 'early', row.beta <= let.wear-above, 'random', 'wear'), null)",
+                  "reason": "if(row.failures < let.failures-min, 'failures', row.intervals < let.intervals-min, 'intervals', row.intervals < let.intervals-ready, 'small')",
                   "provenance": "'CALCULATED'",
                   "methodologyVersion": "'PEMS-WEIBULL-1.0 (Median Rank Regression, Bernard\\'s approximation)'",
                   "requiredIntervals": "let.intervals-min"
@@ -1279,7 +1279,7 @@
               {
                 "compute": {
                   "dataStatus": "if(row.ready, 'READY', 'NOT_READY')",
-                  "reason": "if(row.ready, null, if(row.fitted, 'repair', if(isEmpty(row.why), 'nothing', 'fit')))",
+                  "reason": "if(row.ready, null, row.fitted, 'repair', isEmpty(row.why), 'nothing', 'fit')",
                   "provenance": "'SIMULATED'",
                   "methodologyNote": "'method'"
                 }
@@ -1390,7 +1390,7 @@
             "compute": {
               "spanHours": { "calc": "hours", "from": "firstFailureDate", "to": "lastFailureDate" },
               "mtbfHours": "if(row.failureCount >= 2, row.spanHours / (row.failureCount - 1), null)",
-              "availabilityPercent": "if(isEmpty(row.mtbfHours) or isEmpty(row.mttrHours), null, if(row.mtbfHours + row.mttrHours > 0, row.mtbfHours / (row.mtbfHours + row.mttrHours) * 100, null))"
+              "availabilityPercent": "if(isEmpty(row.mtbfHours) or isEmpty(row.mttrHours), null, row.mtbfHours + row.mttrHours > 0, row.mtbfHours / (row.mtbfHours + row.mttrHours) * 100)"
             }
           }
         ]
@@ -1563,7 +1563,7 @@
         "stages": [
           { "compute": { "rowDate": "row.failureDate" } },
           { "stages": "reliability-in-dates" },
-          { "compute": { "failureModeKey": "if(not isEmpty(row.modeName), row.modeName, if(isEmpty(row.failureMode), 'Unspecified', row.failureMode))" } },
+          { "compute": { "failureModeKey": "given(row.modeName, row.failureMode, 'Unspecified')" } },
           { "window": { "by": ["equipmentId", "failureModeKey"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } } },
           { "compute": { "gapDays": { "calc": "days", "from": "previousDate", "to": "failureDate" } } },
           {
@@ -1702,10 +1702,10 @@
           {
             "compute": {
               "let": {
-                "finished": "if(isEmpty(row.completionDate), 'none', if(left(row.completionDate, 10) <= left(row.dueDate, 10), 'compliant', 'late'))",
+                "finished": "if(isEmpty(row.completionDate), 'none', left(row.completionDate, 10) <= left(row.dueDate, 10), 'compliant', 'late')",
                 "unfinished": "if(left(row.dueDate, 10) < today(), 'overdue', 'notDue')"
               },
-              "state": "if(isEmpty(row.dueDate), 'none', if(row.status in ['Cancelled', 'Rejected'], 'cancelled', if(row.status in ['Completed', 'Closed'], let.finished, let.unfinished)))"
+              "state": "if(isEmpty(row.dueDate), 'none', row.status in ['Cancelled', 'Rejected'], 'cancelled', row.status in ['Completed', 'Closed'], let.finished, let.unfinished)"
             }
           }
         ]
@@ -1735,7 +1735,7 @@
             "compute": {
               "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
               "compliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
-              "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', if(row.determined == 0, 'INSUFFICIENT_DATA', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'PARTIAL', 'READY')))",
+              "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', row.determined == 0, 'INSUFFICIENT_DATA', row.determined < settings['reliability.settings']['compliance-sample-min'], 'PARTIAL', 'READY')",
               "dataStatusReason": "pick(row.dataStatus, 'NOT_READY', 'none', 'INSUFFICIENT_DATA', 'open', 'PARTIAL', 'few', null)"
             }
           },

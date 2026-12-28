@@ -111,10 +111,7 @@
           "take": "accept-risk",
           "permission": "Simops.AcceptRisk",
           "deny": [
-            {
-              "when": "isEmpty(trim(coalesce(values.reason, '')))",
-              "message": { "fa": "دلیل پذیرش ریسک الزامی است.", "en": "The justification of the accepted risk is required." }
-            },
+            { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل پذیرش ریسک الزامی است.", "en": "The justification of the accepted risk is required." } },
             { "use": "conflict-of-this-permit" }
           ],
           "values": { "reason": "field:justification" }
@@ -178,7 +175,7 @@
               "handler": "values.compute",
               "compute": {
                 "severity": "coalesce(values.rule, values.reversed, 'Unknown')",
-                "basis": "if(values.unit == 'true', if(values.place == 'true', 'Same Equipment + Same Functional Location', 'Same Equipment'), if(values.place == 'true', 'Same Functional Location', 'Manually raised'))"
+                "basis": "if(values.unit == 'true', if(values.place == 'true', 'Same Equipment + Same Functional Location', 'Same Equipment'), values.place == 'true', 'Same Functional Location', 'Manually raised')"
               },
               "values": { "rule": "step:rule.severity", "reversed": "step:reversed.severity", "unit": "step:same.unit", "place": "step:same.place" }
             },
@@ -222,7 +219,7 @@
           "take": "resolve",
           "permission": "Simops.Resolve",
           "deny": [
-            { "when": "isEmpty(trim(coalesce(values.reason, '')))", "message": { "fa": "توضیح رفع تعارض الزامی است.", "en": "The resolution notes are required." } },
+            { "when": "isEmpty(values.reason)", "message": { "fa": "توضیح رفع تعارض الزامی است.", "en": "The resolution notes are required." } },
             { "use": "conflict-of-this-permit" }
           ],
           "values": { "reason": "field:resolutionNotes" }
@@ -267,7 +264,7 @@
           { "name": "severityText", "expression": "row.severity", "texts": "permits.simops-conflict.severity" },
           {
             "name": "notes",
-            "expression": "if(row.state == 'resolved', coalesce(row['resolution-notes'], ''), if(row['accepted-date'] != null, coalesce(row['acceptance-justification'], ''), ''))"
+            "expression": "if(row.state == 'resolved', coalesce(row['resolution-notes'], ''), row['accepted-date'] != null, coalesce(row['acceptance-justification'], ''), '')"
           }
         ],
         "as": { "status": "statusWord", "raisedBy": "raisedByName" }

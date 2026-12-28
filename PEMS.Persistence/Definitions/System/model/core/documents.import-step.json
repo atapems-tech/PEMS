@@ -54,7 +54,7 @@
           { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
           { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
           { "name": "title", "expression": "row.action", "texts": { "use": "documents.step-words" } },
-          { "name": "person", "expression": "if(isEmpty(trim(row.byName)), null, row.byName)" },
+          { "name": "person", "expression": "given(row.byName, null)" },
           { "name": "when", "expression": "row['created-at']" }
         ]
       }

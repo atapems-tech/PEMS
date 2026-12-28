@@ -785,7 +785,7 @@
             "fields": ["name", "category", "sort-order"],
             "where": { "work-space.key": "param:key", "is-active": true },
             "sort": ["sort-order"],
-            "computed": [{ "name": "toneText", "expression": "if(row.category == 'Done', 'success', if(row.category == 'InProgress', 'info', 'neutral'))" }],
+            "computed": [{ "name": "toneText", "expression": "if(row.category == 'Done', 'success', row.category == 'InProgress', 'info', 'neutral')" }],
             "as": { "value": "id", "label": "name", "tone": "toneText" }
           }
         },
