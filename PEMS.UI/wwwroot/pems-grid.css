@@ -208,8 +208,8 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 .pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__head { display: none; }
 .pems-grid .pems-grid.pems-grid__summary-dock :is(.pems-grid__spacer, .pems-grid__rows) { inline-size: 100% !important; min-inline-size: 0 !important;
     min-block-size: 0 !important; }
-.pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.25rem; padding: 0.45rem 0.85rem;
-    inline-size: 100% !important; block-size: auto !important; border: 0; }
+.pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.25rem;
+    padding: 0.45rem 0.85rem; inline-size: 100% !important; block-size: auto !important; border: 0; }
 .pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__cell { display: inline-flex; align-items: baseline; gap: 0.3rem; inline-size: auto !important;
     min-inline-size: 0 !important; padding: 0; border: 0; font-size: 0.88rem; font-weight: 700; }
 .pems-grid .pems-grid.pems-grid__summary-dock .pems-grid__cell[data-label]::before { content: attr(data-label) ":"; font-size: 0.78rem; font-weight: 500;
