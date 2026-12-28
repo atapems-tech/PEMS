@@ -148,7 +148,8 @@
         "warnOnLeave": true,
         "record": "tenderId",
         "fields": [{ "use": "bid" }],
-        "columns": 1
+        "columns": 1,
+        "actions": {}
       },
       "tender-record-evaluation": {
         "title": { "en": "Record an evaluation", "fa": "ثبت ارزیابی" },
@@ -167,7 +168,8 @@
           },
           { "name": "decision", "kind": "select", "optionsFrom": "supply.bid-evaluation.decision.options", "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
-        ]
+        ],
+        "actions": {}
       },
       "tender-request-negotiation": {
         "title": { "en": "Propose a negotiation", "fa": "پیشنهاد مذاکره" },
@@ -179,7 +181,8 @@
           { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
           { "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true },
           { "name": "justification", "maxLength": 1000 }
-        ]
+        ],
+        "actions": {}
       },
       "tender-select-winner": {
         "title": { "en": "Select the winner", "fa": "انتخاب برنده" },
@@ -187,7 +190,8 @@
         "warnOnLeave": true,
         "record": "tenderId",
         "fields": [{ "use": "bid" }],
-        "columns": 1
+        "columns": 1,
+        "actions": {}
       },
       "tender-submit-bid": {
         "title": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" },
@@ -242,7 +246,25 @@
           "currency",
           { "field": "technical-submission-reference" },
           { "field": "commercial-submission-reference" }
-        ]
+        ],
+        "reads": {
+          "tender-invited-vendor-options": {
+            "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
+            "description": { "en": "Invited vendors of the tender", "fa": "فروشندگان دعوت‌شده‌ی مناقصه" },
+            "version": 2,
+            "permission": "Tender.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "parameters": {
+              "recordType": "supply.tender-invited-vendor",
+              "value": "vendor",
+              "label": "{vendor.name}",
+              "activeOnly": false,
+              "where": { "tender": "param:tenderId", "is-active": true },
+              "permission": "Tender.View"
+            }
+          }
+        }
       }
     }
   }

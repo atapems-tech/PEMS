@@ -38,7 +38,6 @@
     "menu": { "title": { "en": "Procurement and supply", "fa": "تأمین و تدارکات" }, "icon": "bi-truck", "order": 760, "hidden": true },
     "permissions": {
       "supply-access": {
-        "version": 1,
         "title": { "fa": "دسترسی تأمین و تدارکات", "en": "Procurement and supply access" },
         "payload": {
           "module": "Supply",
@@ -92,7 +91,6 @@
     },
     "seed": {
       "supply-reference-data": {
-        "version": 1,
         "title": { "fa": "داده‌های مرجع تأمین", "en": "Supply reference data" },
         "description": {
           "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
@@ -461,7 +459,6 @@
         }
       },
       "supply-help": {
-        "version": 1,
         "title": { "fa": "راهنمای مراجع فرآیندها", "en": "Help articles: Process references" },
         "payload": {
           "list": "supply-help",
@@ -477,7 +474,6 @@
               "values": { "name": "Process references", "name-fa": "مراجع فرآیندها", "icon": "bi-journal-text", "display-order": 900 }
             }
           ],
-          "legacy": { "use": "help.article-names" },
           "columns": [
             "key",
             "category",

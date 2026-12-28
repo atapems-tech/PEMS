@@ -745,14 +745,6 @@
           }
         ]
       },
-      "barcode-active": {
-        "title": { "en": "Active barcode for a record", "fa": "بارکد فعال رکورد" },
-        "description": { "en": "The active barcode for a target type and record id.", "fa": "بارکد فعال برای نوع هدف و شناسه رکورد." },
-        "permission": "Barcode.View",
-        "source": "barcode-labelled",
-        "args": { "targetType": "param:targetType", "targetId": "param:targetId", "status": "literal:Active" },
-        "stages": [{ "limit": 1 }]
-      },
       "barcode-labels": {
         "title": { "en": "Lines of the barcode labels", "fa": "سطرهای برچسب بارکد" },
         "permission": "Barcode.View",
@@ -833,17 +825,6 @@
         "source": "barcode-resolution",
         "args": { "code": "param:code?" },
         "first": true
-      },
-      "barcode-svg": {
-        "title": { "en": "Barcode image (SVG)", "fa": "تصویر بارکد (SVG)" },
-        "permission": "Barcode.View",
-        "kind": "provider",
-        "provider": "code-image",
-        "source": "barcode-labelled",
-        "args": { "ids": "param:id" },
-        "code": "code",
-        "symbology": "symbology",
-        "format": "svg"
       },
       "barcode-png": {
         "title": { "en": "Barcode image (PNG)", "fa": "تصویر بارکد (PNG)" },

@@ -130,5 +130,5 @@ public sealed class DefaultAccessTests
     [InlineData("\"resources\": [\"task\"]", "/resources")]
     [InlineData("\"resources\": [\"Task\"], \"grants\": [ { \"permission\": \"Crew.View\", \"roles\": [\"Viewer\"] } ]", "/grants/0/permission")]
     public void A_wrong_default_row_is_refused(string section, string pointer)
-        => Assert.Contains(new PermissionSetKind().Validate("{ \"module\": \"Task\", " + section + " }", new DefinitionLimits()), e => e.Pointer == pointer);
+        => Assert.Contains(new PermissionSetPart().Validate("{ \"module\": \"Task\", " + section + " }", new DefinitionLimits()), e => e.Pointer == pointer);
 }

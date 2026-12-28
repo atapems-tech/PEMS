@@ -9,7 +9,7 @@
     "fa": "تحلیل نگهداری مبتنی بر قابلیت اطمینان برای یک کلاس تجهیز روی جدول RCMAnalyses، بر پایه‌ی یک تحلیل FMEA همان کلاس."
   },
   "payload": {
-    "model": { "module": "reliability", "slug": "rcm-analysis", "workflow": "rcm-analysis" },
+    "model": { "module": "reliability", "slug": "rcm-analysis" },
     "storage": {
       "adopt": {
         "table": { "name": "RCMAnalyses", "key": "RCMAnalysisId" },
@@ -93,16 +93,6 @@
         "where": { "equipment-class": "param:id", "is-active": true },
         "sort": ["-revision"],
         "as": { "rcmAnalysisId": "id" }
-      },
-      "rcm-fmea-rcm-analyses": {
-        "title": { "fa": "تحلیل‌های RCM یک کلاس تجهیز", "en": "RCM analyses of an equipment class" },
-        "permission": "RCMFMEA.View",
-        "source": "rcm-analysis-rows",
-        "args": { "id": "param:id" },
-        "stages": [
-          { "compute": { "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))" } },
-          { "texts": { "statusText": { "of": "state", "texts": "reliability.rcm-analysis.state" } } }
-        ]
       },
       "rcm-class-rcm-counts": {
         "title": { "en": "RCM analyses per equipment class", "fa": "شمار تحلیل‌های RCM هر کلاس تجهیز" },

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "objective-goal", "titleField": "objective", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "objective-goal", "titleField": "objective" },
     "menu": { "in": "corp-strategy", "order": 32, "key": "corp-strategy-objective-goal-link" },
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },

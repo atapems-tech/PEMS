@@ -21,7 +21,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     private static readonly Regex AppKeyPattern = new(@"^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.Compiled);
 
     private readonly PEMSDbContext _db;
-    private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds;
+    private readonly IReadOnlyDictionary<string, IDefinitionPart> _kinds;
     private readonly DefinitionLimits _limits;
     private readonly DefinitionStore _store;
     private readonly IReadOnlyList<IDefinitionPublished> _published;
@@ -40,7 +40,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     /// <param name="changed">what follows a publish once, with every definition it changed (the module data); none in the tests that do not need
     /// it.</param>
     public DefinitionService(PEMSDbContext db,
-        IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
+        IEnumerable<IDefinitionPart> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
         IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null,
             IEnumerable<IDefinitionsChanged>? changed = null,
         ILogger<DefinitionService>? log = null, TimeProvider? clock = null)

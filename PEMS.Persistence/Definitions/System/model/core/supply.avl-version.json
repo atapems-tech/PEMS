@@ -9,7 +9,7 @@
     "en": "Official Approved Vendor List editions (e.g. NIPC, NIOC, MOP) with immutable source PDF evidence and audit checksum."
   },
   "payload": {
-    "model": { "module": "supply", "slug": "avl-version", "titleField": "edition", "legacy": { "recordType": "avl-version" } },
+    "model": { "module": "supply", "slug": "avl-version", "titleField": "edition" },
     "menu": {
       "in": "proc.sub.avl",
       "order": 20,

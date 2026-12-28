@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "اعلام برنامه به ریسک", "en": "Programme risk notice" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "risk-notice", "titleField": "unit-strategy", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "risk-notice", "titleField": "unit-strategy" },
     "menu": { "in": "corp-strategy", "order": 47, "key": "corp-strategy-risk-notice-link" },
     "fields": [
       {

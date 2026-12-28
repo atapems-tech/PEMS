@@ -130,9 +130,42 @@
         "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." }
       }
     },
+    "access": {
+      "functions-of-an-asset": {
+        "models": ["reliability.functional-failure", "reliability.functional-requirement"],
+        "everyone": ["read", "create"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
+        "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+      },
+      "suggestions": {
+        "models": ["reliability.ai-insight", "reliability.rcm-recommendation"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
+        "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
+      },
+      "predictions": {
+        "models": ["reliability.predictive-model", "reliability.predictive-result"],
+        "everyone": ["read"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] }
+      },
+      "analyses": {
+        "models": ["reliability.fmea-analysis", "reliability.rcm-analysis"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
+        "gates": {
+          "create": { "permission": "RCMFMEA.Edit" },
+          "submit": { "permission": "RCMFMEA.Edit" },
+          "approve": { "permission": "RCMFMEA.Approve" },
+          "reject": { "permission": "RCMFMEA.Approve" }
+        }
+      }
+    },
     "permissions": {
       "reliability-defaults": {
-        "version": 1,
         "title": { "en": "Default access of reliability", "fa": "دسترسی پیش‌فرض قابلیت اطمینان" },
         "payload": {
           "module": "Reliability",
@@ -165,7 +198,6 @@
         }
       },
       "reliability-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Reliability",
@@ -219,63 +251,37 @@
         }
       }
     },
-    "contents": {
-      "models": [
-        "reliability.ai-insight",
-        "reliability.condition-point",
-        "reliability.condition-reading",
-        "reliability.criticality-assessment",
-        "reliability.criticality-evidence",
-        "reliability.engineering-relationship",
-        "reliability.failure-record",
-        "reliability.finding",
-        "reliability.fmea-analysis",
-        "reliability.fmea-item",
-        "reliability.functional-failure",
-        "reliability.functional-requirement",
-        "reliability.kpi-target",
-        "reliability.predictive-model",
-        "reliability.predictive-result",
-        "reliability.rcm-analysis",
-        "reliability.rcm-decision",
-        "reliability.rcm-recommendation",
-        "reliability.settings"
-      ],
-      "flows": ["reliability.criticality-assessment", "reliability.fmea-analysis", "reliability.rcm-analysis", "reliability.rcm-decision"],
-      "screens": ["reliability.rcm-fmea", "reliability.rcm-fmea-class", "reliability.dashboard"]
-    },
-    "access": {
-      "functions-of-an-asset": {
-        "models": ["reliability.functional-failure", "reliability.functional-requirement"],
-        "everyone": ["read", "create"],
-        "derived": "none",
-        "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-        "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+    "sources": {
+      "rel-fleet-summary": {
+        "title": { "en": "Fleet reliability in one row", "fa": "قابلیت اطمینان کل تجهیزها در یک ردیف" },
+        "permission": "Reliability.View",
+        "source": "equipment-failure-totals",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "equipmentCount": { "calc": "count" },
+                "failureCount": { "calc": "sum", "of": "failureCount" },
+                "mtbfCount": { "calc": "count", "when": "not isEmpty(row.mtbfHours)" },
+                "mtbfHours": { "calc": "avg", "of": "mtbfHours" },
+                "mttrCount": { "calc": "count", "when": "not isEmpty(row.mttrHours)" },
+                "mttrHours": { "calc": "avg", "of": "mttrHours" },
+                "availabilityCount": { "calc": "count", "when": "not isEmpty(row.availabilityPercent)" },
+                "availabilityPercent": { "calc": "avg", "of": "availabilityPercent" }
+              }
+            }
+          }
+        ]
       },
-      "suggestions": {
-        "models": ["reliability.ai-insight", "reliability.rcm-recommendation"],
-        "everyone": ["read", "create", "edit"],
-        "derived": "read",
-        "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
-        "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
-      },
-      "predictions": {
-        "models": ["reliability.predictive-model", "reliability.predictive-result"],
-        "everyone": ["read"],
-        "derived": "read",
-        "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] }
-      },
-      "analyses": {
-        "models": ["reliability.fmea-analysis", "reliability.rcm-analysis"],
-        "everyone": ["read", "create", "edit"],
-        "derived": "read",
-        "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-        "gates": {
-          "create": { "permission": "RCMFMEA.Edit" },
-          "submit": { "permission": "RCMFMEA.Edit" },
-          "approve": { "permission": "RCMFMEA.Approve" },
-          "reject": { "permission": "RCMFMEA.Approve" }
-        }
+      "rcm-strategy-type-options": {
+        "title": { "en": "RCM strategy type choices", "fa": "گزینه‌های نوع راهبرد" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "maintenance.strategy-type",
+        "label": "name",
+        "byGrant": true
       }
     }
   }

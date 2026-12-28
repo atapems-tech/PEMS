@@ -6,7 +6,7 @@
   "title": { "fa": "تست گاز", "en": "Gas test" },
   "description": { "fa": "تست گاز یک مجوز با قرائت‌ها، نتیجه و مدت اعتبار.", "en": "A gas test of a permit with its readings, result and validity." },
   "payload": {
-    "model": { "module": "permits", "slug": "gas-test", "titleField": "location", "workflow": "gas-test" },
+    "model": { "module": "permits", "slug": "gas-test", "titleField": "location" },
     "storage": {
       "adopt": {
         "entity": "GasTest",

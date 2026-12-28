@@ -5,19 +5,7 @@
   "version": 1,
   "title": { "fa": "درخواست خودرو", "en": "Vehicle request" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "vehicle-request",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": {
-        "choices": [
-          { "column": "vehicleTypeId", "field": "vehicle-type", "recordType": "services-vehicle-type", "value": "code" },
-          { "column": "feasibilityId", "field": "feasibility", "recordType": "services-feasibility", "value": "code" }
-        ],
-        "views": [{ "key": "services-vehicle-request", "columns": { "vehicleTypeName": "vehicle-type", "feasibilityName": "feasibility" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "vehicle-request", "titleField": "number" },
     "menu": { "in": "services", "order": 11, "key": "services-vehicle-request" },
     "fields": [
       { "slug": "number", "maxLength": 30, "unique": true, "numbering": "VR-{jyyyy}-{seq:4}" },

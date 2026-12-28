@@ -9,7 +9,7 @@
     "en": "The change requests on the MOCs table: list, raise, details, attachments and the commands of the MOC workflow."
   },
   "payload": {
-    "model": { "module": "moc", "slug": "change", "titleField": "moc-number", "workflow": "change" },
+    "model": { "module": "moc", "slug": "change", "titleField": "moc-number" },
     "shared": {
       "step-of-the-change": { "submitLabel": { "en": "Submit", "fa": "ثبت" }, "step": { "take": "{take}", "id": "mocId" }, "redirect": "/moc/change/{mocId}", "fields": [] }
     },
@@ -538,7 +538,6 @@
     "sources": { "moc-attachments": { "title": { "fa": "پیوست‌های MOC", "en": "MOC attachments" }, "provider": "record-attachments" } },
     "components": {
       "moc-attachments": {
-        "version": 1,
         "title": { "en": "Attachments", "fa": "پیوست‌ها" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

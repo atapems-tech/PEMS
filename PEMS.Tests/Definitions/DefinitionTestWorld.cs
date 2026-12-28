@@ -25,7 +25,7 @@ public sealed class DefinitionTestWorld
     {
         var db = NewContext();
         var registry = new PemsComponentRegistry();
-        var kinds = new IDefinitionKind[] { new FormDefinitionKind(), new PageDefinitionKind(registry, new ComponentManifestCatalog(registry)) };
+        var kinds = new IDefinitionPart[] { new FormDefinitionPart(), new PageDefinitionPart(registry, new ComponentManifestCatalog(registry)) };
         var store = new DefinitionStore(db, _cache);
         return (new DefinitionService(db, kinds, Limits, store), store, db);
     }

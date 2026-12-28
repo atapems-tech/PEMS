@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "پیوند استراتژی و هدف کلان", "en": "Macro strategy and goal link" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "macro-strategy-goal", "titleField": "macro-strategy", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "macro-strategy-goal", "titleField": "macro-strategy" },
     "menu": { "in": "corp-strategy", "order": 16, "key": "corp-strategy-macro-strategy-goal-link" },
     "fields": [
       { "slug": "macro-strategy", "type": "lookup", "target": "corp-strategy.macro-strategy", "required": true },

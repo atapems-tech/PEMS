@@ -49,35 +49,8 @@
       "already-sent": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
       "in-force": { "is-active": true, "status": { "in": ["Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred"] } }
     },
-    "contents": {
-      "models": [
-        "correspondence.cartable-setting",
-        "correspondence.contact-group",
-        "correspondence.delegation",
-        "correspondence.letter",
-        "correspondence.letter-approval-step",
-        "correspondence.letter-attachment",
-        "correspondence.letter-recipient",
-        "correspondence.letter-referral",
-        "correspondence.letter-reminder",
-        "correspondence.letter-review",
-        "correspondence.letter-star",
-        "correspondence.letter-tag",
-        "correspondence.letter-template",
-        "correspondence.letter-user-state",
-        "correspondence.letter-version",
-        "correspondence.letter-view",
-        "correspondence.party",
-        "correspondence.routing-rule",
-        "correspondence.settings",
-        "correspondence.tag"
-      ],
-      "flows": ["correspondence.letter"],
-      "screens": ["correspondence.dcc"]
-    },
     "permissions": {
       "correspondence-defaults": {
-        "version": 1,
         "title": { "en": "Default access of correspondence", "fa": "دسترسی پیش‌فرض مکاتبات" },
         "payload": {
           "module": "Correspondence",
@@ -93,121 +66,9 @@
         }
       }
     },
-    "sources": {
-      "letter-compose-disciplines-opts": {
-        "title": { "en": "Disciplines (letter compose)", "fa": "دیسیپلین‌ها (نگارش نامه)" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.discipline",
-        "label": "name"
-      },
-      "letter-compose-employees-opts": {
-        "title": { "en": "Employees (letter compose)", "fa": "کارکنان (نگارش نامه)" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.employee",
-        "label": "{first-name} {last-name}",
-        "order": ["last-name", "first-name"],
-        "maxRows": 3000
-      },
-      "letter-compose-projects-opts": {
-        "title": { "en": "Projects (letter compose)", "fa": "پروژه‌ها (نگارش نامه)" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "core.project",
-        "label": "project-name"
-      },
-      "letter-pdf": {
-        "title": { "en": "Letter PDF", "fa": "PDF نامه" },
-        "description": { "en": "PDF layout of a letter (the PDF engine)", "fa": "قالب PDF نامه (موتور PDF)" },
-        "kind": "provider",
-        "provider": "pdf",
-        "datasets": { "letter": { "source": "letter-print", "args": { "id": "param:id" }, "required": true } },
-        "layout": {
-          "page": { "size": "A4", "margin": 2, "fontSize": 11 },
-          "direction": "auto",
-          "header": [
-            {
-              "type": "row",
-              "items": [
-                {
-                  "width": 3,
-                  "blocks": [
-                    { "type": "heading", "text": "{{site.name}}", "size": 16 },
-                    { "type": "text", "text": "{{site.address}}", "size": 9 },
-                    { "type": "text", "text": "{{site.contact}}", "size": 9 }
-                  ]
-                },
-                {
-                  "fixedWidth": 190,
-                  "align": "end",
-                  "blocks": [
-                    { "type": "text", "text": { "en": "No: {{letter.number}}", "fa": "شماره: {{letter.number}}" }, "bold": true },
-                    { "type": "text", "text": { "en": "Date: {{letter.date}}", "fa": "تاریخ: {{letter.date}}" } },
-                    { "type": "text", "text": { "en": "Ref: {{letter.reference}}", "fa": "ارجاع: {{letter.reference}}" }, "showWhen": "letter.reference" },
-                    { "type": "text", "text": { "en": "Category: {{letter.category}}", "fa": "دسته: {{letter.category}}" }, "showWhen": "letter.category" }
-                  ]
-                }
-              ]
-            },
-            { "type": "line", "thickness": 1.5, "paddingTop": 6 }
-          ],
-          "body": [
-            {
-              "type": "keyValue",
-              "labelWidth": 1,
-              "valueWidth": 7,
-              "rows": [
-                { "label": { "en": "From:", "fa": "از:" }, "value": "{{letter.from}}" },
-                { "label": { "en": "To:", "fa": "به:" }, "value": "{{letter.to}}" },
-                { "label": { "en": "Cc:", "fa": "رونوشت:" }, "value": "{{letter.cc}}" }
-              ]
-            },
-            {
-              "type": "text",
-              "text": { "en": "Subject: {{letter.subject}}", "fa": "موضوع: {{letter.subject}}" },
-              "bold": true,
-              "size": 12,
-              "paddingTop": 8,
-              "paddingBottom": 8
-            },
-            { "type": "html", "text": "{{letter.body}}", "paddingTop": 4 },
-            { "type": "spacer", "height": 28 },
-            { "type": "text", "text": "{{letter.senderName}}", "bold": true },
-            { "type": "text", "text": "{{letter.senderTitle}}" },
-            { "type": "text", "text": "{{letter.senderDepartment}}" },
-            { "type": "text", "text": { "en": "Signed: {{letter.signed}}", "fa": "امضا: {{letter.signed}}" }, "size": 9, "paddingTop": 4, "showWhen": "letter.signed" }
-          ],
-          "footer": [
-            {
-              "type": "row",
-              "items": [
-                {
-                  "width": 1,
-                  "blocks": [
-                    {
-                      "type": "text",
-                      "text": {
-                        "en": "Confidentiality: {{letter.confidentiality}}  |  Priority: {{letter.priority}}",
-                        "fa": "محرمانگی: {{letter.confidentiality}}  |  اولویت: {{letter.priority}}"
-                      },
-                      "size": 8
-                    }
-                  ]
-                },
-                { "width": 1, "align": "end", "blocks": [{ "type": "text", "text": "{{letter.printed}}", "size": 8 }, { "type": "pageNumber", "size": 8 }] }
-              ]
-            }
-          ]
-        },
-        "fileName": "{{letter.number}}",
-        "disposition": "attachment"
-      }
-    },
     "settings": { "paletteActions": [{ "url": "/f/letter-register-incoming", "icon": "bi-envelope-plus", "title": { "en": "New letter", "fa": "نامه‌ی جدید" } }] },
     "seed": {
       "letter-template": {
-        "version": 1,
         "title": { "en": "Letter templates", "fa": "قالب‌های نامه" },
         "description": {
           "en": "The ready internal letter templates, added once when missing (matched by name and letter type); the customer owns every template after that, so an edited, switched-off or deleted one is never brought back.",
@@ -304,6 +165,31 @@
             }
           ]
         }
+      }
+    },
+    "sources": {
+      "letter-compose-disciplines-opts": {
+        "title": { "en": "Disciplines (letter compose)", "fa": "دیسیپلین‌ها (نگارش نامه)" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "organization.discipline",
+        "label": "name"
+      },
+      "letter-compose-employees-opts": {
+        "title": { "en": "Employees (letter compose)", "fa": "کارکنان (نگارش نامه)" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "organization.employee",
+        "label": "{first-name} {last-name}",
+        "order": ["last-name", "first-name"],
+        "maxRows": 3000
+      },
+      "letter-compose-projects-opts": {
+        "title": { "en": "Projects (letter compose)", "fa": "پروژه‌ها (نگارش نامه)" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "core.project",
+        "label": "project-name"
       }
     }
   }

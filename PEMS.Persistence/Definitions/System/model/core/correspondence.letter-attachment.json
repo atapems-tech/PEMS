@@ -75,6 +75,27 @@
           "as": { "file": "file-name" }
         }
       }
+    },
+    "actions": {
+      "letter-remove-attachment": {
+        "title": { "en": "Remove a file from the letter", "fa": "حذف پیوست نامه" },
+        "description": { "en": "Remove a file from a letter that is still being written", "fa": "حذف پیوست از نامه‌ای که هنوز در حال نگارش است" },
+        "permission": "Correspondence.Create",
+        "success": { "en": "The file was removed.", "fa": "پیوست حذف شد." },
+        "redirect": "/p/letter-details?id={letterId}",
+        "steps": [
+          {
+            "as": "file",
+            "handler": "record.read",
+            "recordType": "correspondence.letter-attachment",
+            "match": { "id": "attachmentId", "letter": "letterId" },
+            "where": { "is-active": true },
+            "missing": { "fa": "پیوست یافت نشد.", "en": "The attachment was not found." },
+            "values": { "attachmentId": "field:attachmentId", "letterId": "field:letterId" }
+          },
+          { "as": "off", "handler": "record.delete", "recordType": "correspondence.letter-attachment", "id": "field:attachmentId", "deactivate": true, "gate": "remove" }
+        ]
+      }
     }
   }
 }

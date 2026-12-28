@@ -632,31 +632,6 @@
       }
     },
     "sources": {
-      "organization-readiness-rows": {
-        "title": { "en": "Organization readiness", "fa": "آمادگی ساختار سازمانی" },
-        "roles": ["SystemAdmin"],
-        "source": "organization-readiness-positions-rows",
-        "stages": [
-          {
-            "join": {
-              "source": "organization-readiness-employees-rows",
-              "columns": ["activeEmployees", "activeEmployeesWithPrimaryPosition", "activeEmployeesWithoutPersonnelCode", "activeUsersWithoutPrimaryPosition"]
-            }
-          }
-        ]
-      },
-      "organization-readiness-positions-rows": {
-        "title": { "en": "Organization readiness: positions", "fa": "آمادگی سازمان: سمت‌ها" },
-        "roles": ["SystemAdmin"],
-        "where": { "is-active": true },
-        "measures": [
-          { "name": "activePositions", "fn": "count" },
-          { "name": "positionsWithParent", "fn": "count", "where": { "parent-position": { "null": false } } },
-          { "name": "rootPositions", "fn": "count", "where": { "parent-position": null } },
-          { "name": "vacantPositions", "fn": "count", "where": { "notExists": { "use": "organization.held-now-by" } } },
-          { "name": "activePositionsWithoutDepartment", "fn": "count", "where": { "department": null } }
-        ]
-      },
       "organization-issue-self-parent": {
         "title": { "en": "Organization check: self-parent", "fa": "کنترل سازمان: والد خود" },
         "use": "issue",
@@ -791,112 +766,6 @@
         "order": "sort-order",
         "where": { "is-active": true }
       },
-      "team-positions-base": {
-        "title": { "en": "Positions of a team, all rows", "fa": "سمت‌های تیم، همه‌ی ردیف‌ها" },
-        "permission": "Team.View",
-        "fields": ["title", "description", "sortOrder"],
-        "where": { "team": "param:teamId", "is-active": true },
-        "sort": ["sort-order", "title"],
-        "gate": "scope",
-        "counts": [
-          { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
-          {
-            "name": "occupant",
-            "recordType": "organization.assignment",
-            "parent": "position",
-            "measure": "list",
-            "text": "{employee.first-name} {employee.last-name}",
-            "where": { "is-active": true },
-            "everyRow": true
-          },
-          {
-            "name": "heldFrom",
-            "recordType": "organization.assignment",
-            "parent": "position",
-            "measure": "min",
-            "field": "start-date",
-            "where": { "is-active": true },
-            "everyRow": true
-          }
-        ],
-        "computed": [
-          { "name": "status", "expression": "row.holderCount == 0 ? 'Vacant' : 'Occupied'" },
-          { "name": "since", "expression": "row.heldFrom == null ? '' : left(text(row.heldFrom), 10)" }
-        ],
-        "as": { "positionId": "id" }
-      },
-      "team-positions": {
-        "title": { "en": "Team positions", "fa": "سمت‌های تیم" },
-        "permission": "Team.View",
-        "provider": "rows-union",
-        "sources": ["team-positions-base"],
-        "pass": ["teamId"],
-        "sort": ["sortOrder", "title"]
-      },
-      "team-chart-positions": {
-        "title": { "en": "Chart: positions of the teams", "fa": "نمودار: سمت‌های تیم‌ها" },
-        "permission": "Team.View",
-        "fields": ["title", "teamId", "sort-order", "isActive"],
-        "where": { "team": { "null": false } },
-        "sort": ["sort-order", "title"],
-        "counts": [
-          { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
-          {
-            "name": "employeeName",
-            "recordType": "organization.assignment",
-            "parent": "position",
-            "measure": "list",
-            "text": "{employee.first-name} {employee.last-name}",
-            "where": { "is-active": true },
-            "everyRow": true
-          }
-        ],
-        "computed": [{ "name": "isVacant", "expression": "row.holderCount == 0" }],
-        "as": { "positionId": "id" }
-      },
-      "team-vacant-position-rows": {
-        "title": { "en": "Vacant positions of the active teams", "fa": "سمت‌های خالی تیم‌های فعال" },
-        "permission": "Team.View",
-        "fields": ["title", "team"],
-        "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } }, "team.is-active": true },
-        "sort": ["team.name", "title"],
-        "lookups": { "teamName": "team.name" }
-      },
-      "team-vacant-positions": {
-        "title": { "en": "Vacant positions", "fa": "سمت‌های خالی" },
-        "permission": "Team.View",
-        "kind": "provider",
-        "provider": "rows-options",
-        "source": "team-vacant-position-rows",
-        "value": "id",
-        "label": "{teamName} — {title}"
-      },
-      "employee-vacant-positions": {
-        "title": { "en": "Vacant positions", "fa": "سمت‌های خالی" },
-        "roles": ["SystemAdmin", "EngineeringManager"],
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "{title} [{position-code}]",
-        "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } }
-      },
-      "employee-manager-positions": {
-        "title": { "en": "The holders of the positions", "fa": "دارندگان سمت‌ها" },
-        "roles": ["SystemAdmin", "EngineeringManager"],
-        "fields": ["title"],
-        "where": { "is-active": true },
-        "sort": ["id"],
-        "counts": [
-          {
-            "name": "managerName",
-            "recordType": "organization.assignment",
-            "parent": "position",
-            "measure": "list",
-            "text": "{employee.first-name} {employee.last-name}",
-            "where": { "use": "held-now" }
-          },
-          { "name": "managerIds", "recordType": "organization.assignment", "parent": "position", "measure": "list", "text": "{employee}", "where": { "use": "held-now" } }
-        ]
-      },
       "organization-import-departments": {
         "title": { "en": "Active departments for the import template", "fa": "دپارتمان‌های فعال برای قالب ایمپورت" },
         "roles": ["SystemAdmin"],
@@ -905,6 +774,76 @@
         "sort": ["name"],
         "where": { "is-active": true },
         "as": { "departmentId": "id" }
+      },
+      "organization-issue-holder-inactive": {
+        "title": { "en": "Organization check: holder-inactive", "fa": "کنترل سازمان: دارنده‌ی غیرفعال" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": ["SystemAdmin"],
+          "parameters": {
+            "recordType": "organization.assignment",
+            "fields": ["id", "position", "employee", "start-date", "end-date"],
+            "sort": ["id"],
+            "lookups": [
+              { "name": "subject", "field": "position", "label": "{title} ({position-code})" },
+              { "name": "holder", "field": "employee", "label": "{first-name} {last-name}" }
+            ],
+            "computed": [
+              { "name": "severity", "expression": "'P1'" },
+              { "name": "code", "expression": "'HOLDER_EMPLOYEE_INACTIVE'" },
+              {
+                "name": "message",
+                "expression": "'HOLDER_EMPLOYEE_INACTIVE'",
+                "texts": { "HOLDER_EMPLOYEE_INACTIVE": { "en": "Holder {holder} is inactive.", "fa": "دارنده‌ی سمت، {holder}، غیرفعال است." } }
+              }
+            ],
+            "where": {
+              "is-active": true,
+              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+              "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } }
+            },
+            "as": { "positionId": "position" }
+          }
+        }
+      },
+      "organization-issue-no-primary": {
+        "title": { "en": "Organization check: no-primary", "fa": "کنترل سازمان: بدون سمت اصلی" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "roles": ["SystemAdmin"],
+          "parameters": {
+            "recordType": "organization.employee",
+            "fields": ["id", "first-name", "last-name"],
+            "where": {
+              "is-active": true,
+              "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
+              "notExists": {
+                "model": "organization.assignment",
+                "match": { "employee": "id" },
+                "where": { "is-active": true, "is-primary": true },
+                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+              }
+            },
+            "sort": ["id"],
+            "computed": [
+              { "name": "severity", "expression": "'P2'" },
+              { "name": "code", "expression": "'EMPLOYEE_NO_PRIMARY_POSITION'" },
+              { "name": "subject", "expression": "trim(row['first-name'] + ' ' + row['last-name'])" },
+              {
+                "name": "message",
+                "expression": "'EMPLOYEE_NO_PRIMARY_POSITION'",
+                "texts": {
+                  "EMPLOYEE_NO_PRIMARY_POSITION": {
+                    "en": "Active user has no effective primary position; their direct manager cannot be resolved.",
+                    "fa": "کاربر فعال سمت اصلی مؤثر ندارد؛ مدیر مستقیم او قابل تعیین نیست."
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "actions": {

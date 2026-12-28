@@ -124,7 +124,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
             var fields = EntityJson.Names(rule["fields"]);
             if (!fields.Any(mapped.Contains) || fields.Any(f => entity.ClrType.GetProperty(f)?.IsSecret() != false))
                 errors.UnknownField($"{at}/fields", $"fields are properties of {entity.Name}, one of them in the map.");
-            DataSourceDefinitionKind.CheckLabel(rule["message"], $"{at}/message", errors);
+            DataSourceDefinitionPart.CheckLabel(rule["message"], $"{at}/message", errors);
         }
         if (p["redirect"] is { } redirect && (Str(redirect) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
             errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site."));

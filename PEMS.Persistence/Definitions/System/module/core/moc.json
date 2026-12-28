@@ -9,7 +9,6 @@
     "en": "Management of change: the model moc.change with its pages, forms and commands, its workflow, and the old addresses that lead to the new pages."
   },
   "payload": {
-    "module": { "slug": "moc" },
-    "contents": { "models": ["moc.change"], "flows": ["moc.change"] }
+    "module": { "slug": "moc" }
   }
 }

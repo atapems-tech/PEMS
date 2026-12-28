@@ -59,7 +59,7 @@ public static class DefinitionEditorPayload
 }
 
 /// <summary>The properties a kind expects at a pointer of one definition, filters <c>ref</c> (appKey:kind:key) and <c>pointer</c> (default the root).</summary>
-// The kinds are read from the request scope, never taken in the constructor: DataSourceDefinitionKind takes every IGridDataProvider, so a provider that took
+// The kinds are read from the request scope, never taken in the constructor: DataSourceDefinitionPart takes every IGridDataProvider, so a provider that took
 // the kinds would make a cycle.
 public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
     ComponentManifestCatalog? catalog = null) : DefinitionHandler("definition-schema"), IGridDataProvider
@@ -107,7 +107,7 @@ public static class DefinitionEditorProblems
     /// <summary>What the checker of a part says of its document; of a whole definition (<paramref name="stored"/>), what the checkers of all its parts say.</summary>
     public static IReadOnlyList<DefinitionFieldError> Of(IServiceProvider services, string kind, string payload, bool stored = false)
     {
-        var kinds = services.GetServices<IDefinitionKind>().ToDictionary(k => k.Key, StringComparer.Ordinal);
+        var kinds = services.GetServices<IDefinitionPart>().ToDictionary(k => k.Key, StringComparer.Ordinal);
         var limits = services.GetService<DefinitionLimits>() ?? new DefinitionLimits();
         try
         {

@@ -100,7 +100,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         RecordSets.CheckColumns(log["done"], "/log/done", EndRoots, errors);
         RecordSets.CheckColumns(log["failed"], "/log/failed", ["posted", "user", "run", "error"], errors);
         if (log["replayed"] is { } replayed) RecordSets.CheckExpression(replayed, "/log/replayed", ["log"], errors);
-        foreach (var name in new[] { "refused", "conflict" }) if (log[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/log/" + name, errors);
+        foreach (var name in new[] { "refused", "conflict" }) if (log[name] is { } text) DataSourceDefinitionPart.CheckLabel(text, "/log/" + name, errors);
     }
 
     private static IReadOnlyList<string> Counts(JsonObject one) => Str(one["count"]) is { Length: > 0 } name ? [name] : EntityJson.Names(one["count"]);

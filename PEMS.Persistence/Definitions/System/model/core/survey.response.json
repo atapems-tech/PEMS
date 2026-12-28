@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "پاسخ‌های نظرسنجی", "en": "Survey responses" },
   "payload": {
-    "model": {
-      "module": "survey",
-      "slug": "response",
-      "titleField": "respondent",
-      "legacy": { "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }] }
-    },
+    "model": { "module": "survey", "slug": "response", "titleField": "respondent" },
     "menu": { "in": "survey", "order": 10, "key": "survey-response", "title": { "en": "My survey answers", "fa": "پاسخ‌های من به نظرسنجی" }, "icon": "bi-pencil-square" },
     "fields": [
       { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "required": true, "target": "survey.campaign" },

@@ -5,9 +5,9 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-999 (ADR-0017): the workflow kind, its refusals, and the parameters of workflow.start.</summary>
-public sealed class WorkflowDefinitionKindTests
+public sealed class WorkflowDefinitionPartTests
 {
-    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new WorkflowDefinitionKind().Validate(payload, new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new WorkflowDefinitionPart().Validate(payload, new DefinitionLimits());
 
     private const string Sample = """
         { "slug": "approval", "model": "order",
@@ -21,7 +21,7 @@ public sealed class WorkflowDefinitionKindTests
     public void SCRUM_1255_the_workflow_of_one_model_is_valid_by_slug()
     {
         Assert.Empty(Check(Sample));
-        Assert.Equal([new DefinitionRef("model", "shop.invoice", "workflow-effect")], new WorkflowDefinitionKind().References(Sample));
+        Assert.Equal([new DefinitionRef("model", "shop.invoice", "workflow-effect")], new WorkflowDefinitionPart().References(Sample));
     }
 
     [Theory]

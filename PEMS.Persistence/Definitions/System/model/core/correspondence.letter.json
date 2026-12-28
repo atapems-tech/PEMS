@@ -6175,6 +6175,12 @@
               "groupBy": "sender",
               "measures": [{ "name": "count", "fn": "count" }]
             }
+          },
+          "report-correspondence-top-tags": {
+            "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
+            "source": "report-correspondence-top-tags-counts",
+            "args": { "use": "correspondence.asked" },
+            "stages": [{ "sort": ["-count"] }, { "limit": 10 }, { "select": { "name": "tagName", "number": "count" } }]
           }
         }
       }
@@ -6398,64 +6404,6 @@
           { "select": { "id": "id", "when": "when", "actor": "actor", "category": "categoryText", "event": "eventText", "detail": "detail" } }
         ]
       },
-      "letter-print": {
-        "title": { "fa": "نامه برای چاپ", "en": "Letter to print" },
-        "description": { "fa": "یک ردیف با متن‌های PDF نامه.", "en": "One row with the texts of the letter's PDF." },
-        "permission": "Correspondence.View",
-        "fields": [
-          "id",
-          "letter-number",
-          "letter-date",
-          "reference-number",
-          "category",
-          "subject",
-          "body",
-          "sender",
-          "receiver",
-          "sender-employee",
-          "senderTitle",
-          "sender-department",
-          "signed-by",
-          "signed-date",
-          "confidentiality",
-          "priority"
-        ],
-        "where": { "id": "param:id", "is-active": true },
-        "lookups": { "senderName": "sender-employee.{first-name} {last-name}", "senderDepartment": "sender-department.{name}" },
-        "counts": [
-          {
-            "name": "toNames",
-            "recordType": "correspondence.letter-recipient",
-            "parent": "letter",
-            "measure": "list",
-            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
-            "separator": "، ",
-            "where": { "type": "To" }
-          },
-          {
-            "name": "cc",
-            "recordType": "correspondence.letter-recipient",
-            "parent": "letter",
-            "measure": "list",
-            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
-            "separator": "، ",
-            "where": { "type": "Cc" }
-          }
-        ],
-        "computed": [
-          { "name": "to", "expression": "given(row.toNames, row.receiver)" },
-          {
-            "name": "from",
-            "expression": "if(isEmpty(row.senderName), row.sender, row.senderName + if(isEmpty(row['sender-title']), '', ' - ' + row['sender-title']) + if(isEmpty(row.senderDepartment), '', ' (' + row.senderDepartment + ')'))"
-          },
-          {
-            "name": "signed",
-            "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', left(row['signed-date'], 10)))"
-          },
-          { "name": "printed", "expression": "now()" }
-        ],
-        "as": { "number": "letter-number", "date": "letter-date", "reference": "reference-number" }
-      },
       "letter-compose-user": {
         "title": { "fa": "نویسنده‌ی نامه", "en": "Author of the letter" },
         "description": { "fa": "نام، سمت و واحد کاربر برای سربرگ فرم نگارش.", "en": "The name, position and department of the user for the head of the compose form." },
@@ -6517,6 +6465,190 @@
         "provider": "record-options",
         "recordType": "organization.department",
         "label": "name"
+      },
+      "letter-pdf": {
+        "title": { "en": "Letter PDF", "fa": "PDF نامه" },
+        "description": { "en": "PDF layout of a letter (the PDF engine)", "fa": "قالب PDF نامه (موتور PDF)" },
+        "kind": "provider",
+        "provider": "pdf",
+        "datasets": { "letter": { "source": "letter-print", "args": { "id": "param:id" }, "required": true } },
+        "layout": {
+          "page": { "size": "A4", "margin": 2, "fontSize": 11 },
+          "direction": "auto",
+          "header": [
+            {
+              "type": "row",
+              "items": [
+                {
+                  "width": 3,
+                  "blocks": [
+                    { "type": "heading", "text": "{{site.name}}", "size": 16 },
+                    { "type": "text", "text": "{{site.address}}", "size": 9 },
+                    { "type": "text", "text": "{{site.contact}}", "size": 9 }
+                  ]
+                },
+                {
+                  "fixedWidth": 190,
+                  "align": "end",
+                  "blocks": [
+                    { "type": "text", "text": { "en": "No: {{letter.number}}", "fa": "شماره: {{letter.number}}" }, "bold": true },
+                    { "type": "text", "text": { "en": "Date: {{letter.date}}", "fa": "تاریخ: {{letter.date}}" } },
+                    { "type": "text", "text": { "en": "Ref: {{letter.reference}}", "fa": "ارجاع: {{letter.reference}}" }, "showWhen": "letter.reference" },
+                    { "type": "text", "text": { "en": "Category: {{letter.category}}", "fa": "دسته: {{letter.category}}" }, "showWhen": "letter.category" }
+                  ]
+                }
+              ]
+            },
+            { "type": "line", "thickness": 1.5, "paddingTop": 6 }
+          ],
+          "body": [
+            {
+              "type": "keyValue",
+              "labelWidth": 1,
+              "valueWidth": 7,
+              "rows": [
+                { "label": { "en": "From:", "fa": "از:" }, "value": "{{letter.from}}" },
+                { "label": { "en": "To:", "fa": "به:" }, "value": "{{letter.to}}" },
+                { "label": { "en": "Cc:", "fa": "رونوشت:" }, "value": "{{letter.cc}}" }
+              ]
+            },
+            {
+              "type": "text",
+              "text": { "en": "Subject: {{letter.subject}}", "fa": "موضوع: {{letter.subject}}" },
+              "bold": true,
+              "size": 12,
+              "paddingTop": 8,
+              "paddingBottom": 8
+            },
+            { "type": "html", "text": "{{letter.body}}", "paddingTop": 4 },
+            { "type": "spacer", "height": 28 },
+            { "type": "text", "text": "{{letter.senderName}}", "bold": true },
+            { "type": "text", "text": "{{letter.senderTitle}}" },
+            { "type": "text", "text": "{{letter.senderDepartment}}" },
+            { "type": "text", "text": { "en": "Signed: {{letter.signed}}", "fa": "امضا: {{letter.signed}}" }, "size": 9, "paddingTop": 4, "showWhen": "letter.signed" }
+          ],
+          "footer": [
+            {
+              "type": "row",
+              "items": [
+                {
+                  "width": 1,
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Confidentiality: {{letter.confidentiality}}  |  Priority: {{letter.priority}}",
+                        "fa": "محرمانگی: {{letter.confidentiality}}  |  اولویت: {{letter.priority}}"
+                      },
+                      "size": 8
+                    }
+                  ]
+                },
+                { "width": 1, "align": "end", "blocks": [{ "type": "text", "text": "{{letter.printed}}", "size": 8 }, { "type": "pageNumber", "size": 8 }] }
+              ]
+            }
+          ]
+        },
+        "fileName": "{{letter.number}}",
+        "disposition": "attachment"
+      },
+      "eng-doc-letters": {
+        "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
+        "permission": "EngineeringDocuments.View",
+        "opensRows": true,
+        "fields": ["id", "letter-type", "letter-number", "subject", "letter-date", "status"],
+        "where": {
+          "related-document": "param:id",
+          "is-active": true,
+          "$when": [
+            {
+              "without": "EngineeringDocuments.ViewAllDisciplines",
+              "where": {
+                "$or": [
+                  { "related-document.discipline": "$userDisciplines" },
+                  { "related-document.discipline": null },
+                  { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
+                ]
+              }
+            }
+          ]
+        },
+        "sort": ["-letter-date"],
+        "computed": [
+          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
+        ],
+        "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
+      },
+      "vdr-letters": {
+        "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
+        "permission": "VDR.View",
+        "opensRows": true,
+        "fields": ["letter-type", "letter-number", "subject", "letter-date", "status"],
+        "where": { "related-document": "param:id", "is-active": true },
+        "sort": ["-letter-date"],
+        "computed": [
+          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
+        ]
+      },
+      "letter-print": {
+        "title": { "fa": "نامه برای چاپ", "en": "Letter to print" },
+        "description": { "fa": "یک ردیف با متن‌های PDF نامه.", "en": "One row with the texts of the letter's PDF." },
+        "permission": "Correspondence.View",
+        "fields": [
+          "id",
+          "letter-number",
+          "letter-date",
+          "reference-number",
+          "category",
+          "subject",
+          "body",
+          "sender",
+          "receiver",
+          "sender-employee",
+          "senderTitle",
+          "sender-department",
+          "signed-by",
+          "signed-date",
+          "confidentiality",
+          "priority"
+        ],
+        "where": { "id": "param:id", "is-active": true },
+        "lookups": { "senderName": "sender-employee.{first-name} {last-name}", "senderDepartment": "sender-department.{name}" },
+        "counts": [
+          {
+            "name": "toNames",
+            "recordType": "correspondence.letter-recipient",
+            "parent": "letter",
+            "measure": "list",
+            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
+            "separator": "، ",
+            "where": { "type": "To" }
+          },
+          {
+            "name": "cc",
+            "recordType": "correspondence.letter-recipient",
+            "parent": "letter",
+            "measure": "list",
+            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
+            "separator": "، ",
+            "where": { "type": "Cc" }
+          }
+        ],
+        "computed": [
+          { "name": "to", "expression": "given(row.toNames, row.receiver)" },
+          {
+            "name": "from",
+            "expression": "if(isEmpty(row.senderName), row.sender, row.senderName + if(isEmpty(row['sender-title']), '', ' - ' + row['sender-title']) + if(isEmpty(row.senderDepartment), '', ' (' + row.senderDepartment + ')'))"
+          },
+          {
+            "name": "signed",
+            "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', left(row['signed-date'], 10)))"
+          },
+          { "name": "printed", "expression": "now()" }
+        ],
+        "as": { "number": "letter-number", "date": "letter-date", "reference": "reference-number" }
       }
     },
     "actions": {
@@ -6577,86 +6709,6 @@
         "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
         "redirect": "/p/letter-details?id={id}",
         "step": "submit"
-      },
-      "letter-mark-recipient-read": {
-        "title": { "en": "Mark a recipient as read", "fa": "علامت خوانده‌شدن گیرنده" },
-        "permission": "Correspondence.View",
-        "success": { "en": "Done.", "fa": "انجام شد." },
-        "redirect": "/p/letter-details?id={letterId}",
-        "steps": [
-          {
-            "as": "mine",
-            "handler": "record.read",
-            "recordType": "correspondence.letter-recipient",
-            "match": { "id": "recipientId" },
-            "where": { "employee": "$userEmployee" },
-            "optional": true,
-            "values": { "recipientId": "field:letterRecipientId" }
-          },
-          {
-            "as": "read",
-            "handler": "record.update",
-            "when": "steps.mine.found == 'true'",
-            "recordType": "correspondence.letter-recipient",
-            "id": "step:mine.id",
-            "map": ["isRead"],
-            "defaults": { "read-date": "$now" },
-            "values": { "isRead": "literal:true" }
-          }
-        ]
-      },
-      "letter-mark-referral-read": {
-        "title": { "en": "Mark a referral as read", "fa": "علامت خوانده‌شدن ارجاع" },
-        "permission": "Correspondence.View",
-        "success": { "en": "Done.", "fa": "انجام شد." },
-        "redirect": "/p/letter-details?id={letterId}",
-        "steps": [
-          {
-            "as": "ref",
-            "handler": "record.read",
-            "recordType": "correspondence.letter-referral",
-            "id": "field:referralId",
-            "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." }
-          },
-          {
-            "as": "read",
-            "handler": "record.update",
-            "recordType": "correspondence.letter-referral",
-            "id": "field:referralId",
-            "map": ["isRead"],
-            "defaults": { "read-date": "$now" },
-            "values": { "isRead": "literal:true" }
-          },
-          {
-            "as": "begun",
-            "handler": "record.update",
-            "when": "steps.ref.status == 'Pending'",
-            "recordType": "correspondence.letter-referral",
-            "id": "field:referralId",
-            "map": ["status"],
-            "values": { "status": "literal:InProgress" }
-          },
-          { "as": "told", "handler": "notification.read", "id": "step:ref.letter", "relatedType": ["Letter", "model:correspondence.letter"] }
-        ]
-      },
-      "letter-remove-attachment": {
-        "title": { "en": "Remove a file from the letter", "fa": "حذف پیوست نامه" },
-        "description": { "en": "Remove a file from a letter that is still being written", "fa": "حذف پیوست از نامه‌ای که هنوز در حال نگارش است" },
-        "permission": "Correspondence.Create",
-        "success": { "en": "The file was removed.", "fa": "پیوست حذف شد." },
-        "redirect": "/p/letter-details?id={letterId}",
-        "steps": [
-          {
-            "as": "file",
-            "handler": "record.read",
-            "recordType": "correspondence.letter-attachment",
-            "match": { "id": "attachmentId", "letter": "letterId" },
-            "where": { "is-active": true },
-            "missing": { "fa": "پیوست یافت نشد.", "en": "The attachment was not found." },
-            "values": { "attachmentId": "field:attachmentId", "letterId": "field:letterId" }
-          },
-          { "as": "off", "handler": "record.delete", "recordType": "correspondence.letter-attachment", "id": "field:attachmentId", "deactivate": true, "gate": "remove" }
-        ]
       }
     }
   }

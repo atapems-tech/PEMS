@@ -27,7 +27,7 @@ public sealed record PartSchema(JsonNode? Node, string Type, IReadOnlyList<Schem
     public ReadOnlyPlaces Fixed { get; init; } = ReadOnlyPlaces.None;
 
     /// <summary>Reads the part at <paramref name="pointer"/> of <paramref name="reference"/> (appKey:kind:key, its open draft or published version); null when
-    /// there is no such definition. The schema is the kind's declared one (<see cref="IDefinitionKindSchema"/>, else the catalog) merged with one inferred from
+    /// there is no such definition. The schema is the kind's declared one (<see cref="IDefinitionPartSchema"/>, else the catalog) merged with one inferred from
     /// the kind's published definitions.</summary>
     public static async Task<PartSchema?> ReadAsync(IServiceProvider services, ComponentManifestCatalog? catalog, string reference, string pointer,
         string culture, CancellationToken ct)
@@ -74,7 +74,7 @@ public sealed class PartSchemaReader
                 .ToListAsync(ct)
             : (await WorkbenchRows.SectionsAsync(services, db, ct)).OfKinds([kind]).Take(MaxExamples).Select(d => d.PayloadJson).ToList();
         // A part's own schema first; else the catalog's
-        var declared = services.GetServices<IDefinitionKind>().OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == kind)?.Schema;
+        var declared = services.GetServices<IDefinitionPart>().OfType<IDefinitionPartSchema>().FirstOrDefault(k => k.Key == kind)?.Schema;
         return new PartSchemaReader(catalog, kind, stored, current, examples.Select(DefinitionEditorPayload.Parse).Append(current).ToList(), declared
             ?? DefinitionCatalog.Root,
             declared ?? DefinitionCatalog.SchemaFor(kind, current as JsonObject, stored), culture, ReadOnlyPlaces.Of(served, version));

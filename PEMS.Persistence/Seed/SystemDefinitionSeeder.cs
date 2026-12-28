@@ -18,7 +18,7 @@ public static class SystemDefinitionSeeder
 
     public static async Task<DefinitionShipResult> SeedAsync(IServiceProvider services, string? folder = null, CancellationToken ct = default)
     {
-        var kinds = services.GetServices<IDefinitionKind>().ToList();
+        var kinds = services.GetServices<IDefinitionPart>().ToList();
         var limits = services.GetService<DefinitionLimits>() ?? new DefinitionLimits();
         var root = folder ?? Path.Combine(AppContext.BaseDirectory, FolderName);
         CheckPackage(kinds, limits, root);   // a bad file stops the start
@@ -114,7 +114,7 @@ public static class SystemDefinitionSeeder
 
     /// <summary>Reads and checks the package with the same loader as the files (every text in both languages, every part by its kind); a bad file stops the
     /// start. Answers the parts the files give.</summary>
-    public static IReadOnlyList<PublishedDefinition> CheckPackage(IReadOnlyCollection<IDefinitionKind> kinds, DefinitionLimits limits, string folder)
+    public static IReadOnlyList<PublishedDefinition> CheckPackage(IReadOnlyCollection<IDefinitionPart> kinds, DefinitionLimits limits, string folder)
     {
         if (!Directory.Exists(folder)) return [];
         using var reader = new FileDefinitionStore(kinds, limits, new DefinitionFileOptions { Folder = folder, Watch = false, FailOnInvalid = true });

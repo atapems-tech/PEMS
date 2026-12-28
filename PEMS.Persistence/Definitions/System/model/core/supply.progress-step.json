@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گام پیشرفت", "en": "Progress step" },
   "payload": {
-    "model": { "module": "supply", "slug": "progress-step", "titleField": "title", "legacy": true },
+    "model": { "module": "supply", "slug": "progress-step", "titleField": "title" },
     "menu": { "in": "sourcing", "order": 18 },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

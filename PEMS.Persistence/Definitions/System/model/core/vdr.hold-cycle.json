@@ -67,6 +67,17 @@
         ],
         "args": { "id": "holds", "title": null }
       }
+    },
+    "sources": {
+      "eng-doc-holds": {
+        "title": { "en": "Hold history", "fa": "تاریخچه نگه‌داشتن" },
+        "permission": "EngineeringDocuments.View",
+        "fields": ["reason", "created-at", "hold-by", "responsible-discipline", "release-date", "release-by", "releaseReason"],
+        "where": { "document": "param:id" },
+        "sort": ["-created-at"],
+        "lookups": { "by": "hold-by.{first-name} {last-name}", "discipline": "responsible-discipline.{name}", "releasedBy": "release-by.{first-name} {last-name}" },
+        "as": { "held": "created-at", "released": "release-date" }
+      }
     }
   }
 }

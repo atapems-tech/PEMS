@@ -136,8 +136,8 @@ public sealed class AiReviewShippedTests
         }
         var seed = (JsonObject)ShippedDefinitions.ContainerPayload("model", "ai.routing-rule")["seed"]!["ai-routing-rules"]!["payload"]!;
         var text = seed.ToJsonString();
-        Assert.True(ReferenceDataKind.Options(text).OnlyEmpty);
-        var rows = ReferenceDataKind.Rows(text);
+        Assert.True(ReferenceDataPart.Options(text).OnlyEmpty);
+        var rows = ReferenceDataPart.Rows(text);
         Assert.Equal(17, rows.Count);
         Assert.Equal(6, rows.Count(r => r.Values["auto-route"] == "true"));
         Assert.All(rows.Where(r => r.Values["auto-route"] == "true"), r => Assert.Contains(r.Values["target-module"], new[] { "MDR", "VDR" }));   // only a drawing register is filled without a person

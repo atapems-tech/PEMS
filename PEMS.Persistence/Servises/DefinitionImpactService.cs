@@ -9,9 +9,9 @@ namespace PEMS.Persistence.Services;
 /// <summary>The read-only impact checks of the definition store (459); see <see cref="IDefinitionImpact"/>.</summary>
 /// <remarks><paramref name="derived"/> knows what the engines derive at run time and nothing stores (<see cref="IDerivedDefinitions"/>); without
 /// it such a reference counts as missing.</remarks>
-public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, IDerivedDefinitions? derived = null) : IDefinitionImpact
+public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefinitionPart> kinds, IDerivedDefinitions? derived = null) : IDefinitionImpact
 {
-    private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
+    private readonly IReadOnlyDictionary<string, IDefinitionPart> _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
 
     public async Task<IReadOnlyList<DefinitionUsage>> UsedByAsync(string kind, string key, CancellationToken ct = default)
         => (await UsersAsync(kind, key, DraftedDefinitions.None, ct)).Distinct().OrderBy(u => u.Kind, StringComparer.Ordinal)
@@ -157,7 +157,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
         {
             var bundles = drafts.All.Where(d => d.Kind == kind)
                 .Concat((await BundlesAsync(ct)).Where(b => drafts.Find(b.Kind, b.Key) is null && !drafts.Removes(b.Kind, b.Key)));
-            return bundles.Any(b => ReferenceDataKind.IsBundle(b.PayloadJson) && ReferenceDataKind.Lists(b.Key, b.PayloadJson).Any(l => l.Key == key));
+            return bundles.Any(b => ReferenceDataPart.IsBundle(b.PayloadJson) && ReferenceDataPart.Lists(b.Key, b.PayloadJson).Any(l => l.Key == key));
         }
         return derived is not null && await derived.ExistsAsync(kind, key, drafts, ct);   // model defaults and conventional actions
     }

@@ -32,32 +32,8 @@
         }
       }
     },
-    "contents": {
-      "models": [
-        "assets.alarm",
-        "assets.asset",
-        "assets.calibration",
-        "assets.cause-effect",
-        "assets.classification-suggestion",
-        "assets.control-loop",
-        "assets.equipment",
-        "assets.equipment-class",
-        "assets.equipment-criticality",
-        "assets.equipment-tag",
-        "assets.functional-location",
-        "assets.inspection",
-        "assets.instrument",
-        "assets.io-point",
-        "assets.mechanical-equipment",
-        "assets.rotating-equipment",
-        "assets.settings",
-        "assets.static-equipment"
-      ],
-      "screens": []
-    },
     "permissions": {
       "assets-defaults": {
-        "version": 1,
         "title": { "en": "Assets default access", "fa": "دسترسی پیش‌فرض دارایی‌ها" },
         "description": {
           "en": "The default rows of the permission matrix of the equipment, functional location, equipment import, location import and location assignment modules. Added only for a role that has no row of that module.",
@@ -96,7 +72,6 @@
         }
       },
       "assets-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Assets",
@@ -137,17 +112,6 @@
             }
           }
         }
-      }
-    },
-    "sources": {
-      "equipment-options": {
-        "title": { "en": "Equipment options", "fa": "گزینه‌های تجهیز" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "assets.equipment",
-        "byGrant": true,
-        "label": "tag-number",
-        "activeOnly": false
       }
     },
     "settings": { "paletteActions": [{ "url": "/f/equipment", "icon": "bi-gear", "title": { "en": "New equipment", "fa": "تجهیز جدید" }, "permission": "Equipment.Create" }] }

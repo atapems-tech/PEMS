@@ -248,7 +248,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
         RecordReadPick.Check(parameters, errors);   // orderExpr, agree
         // "gate" names a row gate of the model; the row read must pass it (a read that is a right check)
         RecordGates.CheckParameter(parameters, errors);
-        if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
+        if (parameters["missing"] is { } missing) DataSourceDefinitionPart.CheckLabel(missing, "/missing", errors);
         if (parameters["allRows"] is { } every && (parameters["match"] is null || parameters["where"] is null || !IsYesNo(every)))
             errors.WrongType("/allRows", "allRows is true or false, on a read with match and a where that says which rows may be read.");
         if (parameters[Optional] is { } optional && (parameters["match"] is null || parameters["missing"] is not null || !IsYesNo(optional)))

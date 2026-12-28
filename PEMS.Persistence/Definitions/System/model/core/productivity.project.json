@@ -6,13 +6,7 @@
   "title": { "fa": "پروژه‌ی بهبود", "en": "Improvement project" },
   "description": { "en": "Charter, run and close of an improvement project (forms F20 and F18).", "fa": "منشور، اجرا و پایان پروژه‌ی بهبود (فرم‌های F20 و F18)." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "project",
-      "titleField": "project-title",
-      "workflow": "project",
-      "legacy": { "views": [{ "key": "productivity-projects", "columns": { "inputIdName": "input", "stageIdName": "stage" } }] }
-    },
+    "model": { "module": "productivity", "slug": "project", "titleField": "project-title" },
     "menu": { "in": "productivity", "order": 9, "key": "productivity-projects", "title": { "en": "Improvement projects", "fa": "پروژه‌های بهبود" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "BP-{seq:3}" },

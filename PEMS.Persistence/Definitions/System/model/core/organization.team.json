@@ -425,6 +425,22 @@
             "sort": ["id"],
             "lookups": { "supervisorName": "supervisor.{first-name} {last-name}" },
             "as": { "teamId": "id", "kind": "node-kind", "supervisor": "supervisorName" }
+          },
+          "team-assignment-history": {
+            "title": { "en": "Assignment history", "fa": "تاریخچه تخصیص" },
+            "permission": "Team.View",
+            "provider": "rows-union",
+            "sources": ["team-assignment-history-base"],
+            "pass": ["teamId"],
+            "sort": ["-started"]
+          },
+          "team-positions": {
+            "title": { "en": "Team positions", "fa": "سمت‌های تیم" },
+            "permission": "Team.View",
+            "provider": "rows-union",
+            "sources": ["team-positions-base"],
+            "pass": ["teamId"],
+            "sort": ["sortOrder", "title"]
           }
         },
         "actions": {
@@ -500,6 +516,87 @@
         "kind": "provider",
         "provider": "record-options",
         "parameters": { "label": "{name} ({node-kind})", "order": "name", "permission": "Team.View" }
+      },
+      "team-chart-discipline-list": {
+        "title": { "en": "Chart: disciplines", "fa": "نمودار: دیسیپلین‌ها" },
+        "permission": "Team.View",
+        "provider": "rows-union",
+        "sources": ["team-chart-discipline-rows"],
+        "distinct": "value",
+        "sort": ["label"]
+      },
+      "team-chart-positions": {
+        "title": { "en": "Chart: positions of the teams", "fa": "نمودار: سمت‌های تیم‌ها" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "permission": "Team.View",
+          "parameters": {
+            "recordType": "organization.position",
+            "fields": ["title", "team", "sort-order", "is-active"],
+            "where": { "team": { "null": false } },
+            "sort": ["sort-order", "title"],
+            "counts": [
+              { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
+              {
+                "name": "employeeName",
+                "recordType": "organization.assignment",
+                "parent": "position",
+                "measure": "list",
+                "text": "{employee.first-name} {employee.last-name}",
+                "where": { "is-active": true },
+                "everyRow": true
+              }
+            ],
+            "computed": [{ "name": "isVacant", "expression": "row.holderCount == 0" }],
+            "as": { "teamId": "team", "isActive": "is-active", "positionId": "id" }
+          }
+        }
+      },
+      "team-chart-discipline-rows": {
+        "title": { "en": "Chart: disciplines of the groups", "fa": "نمودار: دیسیپلین گروه‌ها" },
+        "permission": "Team.View",
+        "fields": ["discipline"],
+        "where": { "exists": { "model": "organization.discipline", "match": { "id": "discipline" }, "where": { "is-active": true } } },
+        "sort": ["id"],
+        "lookups": { "label": "discipline.name" },
+        "as": { "value": "discipline" },
+        "recordType": "organization.maintenance-group"
+      },
+      "team-positions-base": {
+        "title": { "en": "Positions of a team, all rows", "fa": "سمت‌های تیم، همه‌ی ردیف‌ها" },
+        "permission": "Team.View",
+        "fields": ["title", "description", "sortOrder"],
+        "where": { "team": "param:teamId", "is-active": true },
+        "sort": ["sort-order", "title"],
+        "gate": "scope",
+        "counts": [
+          { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
+          {
+            "name": "occupant",
+            "recordType": "organization.assignment",
+            "parent": "position",
+            "measure": "list",
+            "text": "{employee.first-name} {employee.last-name}",
+            "where": { "is-active": true },
+            "everyRow": true
+          },
+          {
+            "name": "heldFrom",
+            "recordType": "organization.assignment",
+            "parent": "position",
+            "measure": "min",
+            "field": "start-date",
+            "where": { "is-active": true },
+            "everyRow": true
+          }
+        ],
+        "computed": [
+          { "name": "status", "expression": "row.holderCount == 0 ? 'Vacant' : 'Occupied'" },
+          { "name": "since", "expression": "row.heldFrom == null ? '' : left(text(row.heldFrom), 10)" }
+        ],
+        "as": { "positionId": "id" },
+        "recordType": "organization.position"
       }
     }
   }

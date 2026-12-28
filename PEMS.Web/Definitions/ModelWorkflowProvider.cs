@@ -62,7 +62,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : Defi
             errors.WrongType("/" + ActAs, "actAs is a participant name with {employee} or {discipline} of the signed-in user.");
         if (parameters?["version"] is { } version && !RecordSql.IsName(Str(version)))
             errors.WrongType("/version", "version is the name of the posted row version.");
-        if (parameters?["stale"] is { } stale) DataSourceDefinitionKind.CheckLabel(stale, "/stale", errors);
+        if (parameters?["stale"] is { } stale) DataSourceDefinitionPart.CheckLabel(stale, "/stale", errors);
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
     }
 

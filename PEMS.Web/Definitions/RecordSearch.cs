@@ -122,7 +122,7 @@ public static class RecordSearch
         if (o["icon"] is { } iconNode && (Str(iconNode) is not { } icon || !System.Text.RegularExpressions.Regex.IsMatch(icon, "^bi-[a-z0-9-]{1,60}$")))
             errors.WrongType("/search/icon", "search.icon is a bootstrap-icons class, for example bi-life-preserver.");
         CheckAddress(o, type, errors);
-        if (o["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/search/title", errors);
+        if (o["title"] is { } title) DataSourceDefinitionPart.CheckLabel(title, "/search/title", errors);
         if (o["where"] is null) return;
         if (o["where"] is not JsonObject where) { errors.WrongType("/search/where", "search.where is an object: field to value."); return; }
         if (o["type"] is not null) { RecordSearchTyped.CheckWhere(where, type, errors); return; }   // a typed search reads the conditions of a record source

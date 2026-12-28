@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "قلم بانک دانش", "en": "Knowledge bank item" },
   "payload": {
-    "model": { "module": "km", "slug": "bank-item", "titleField": "title", "legacy": true },
+    "model": { "module": "km", "slug": "bank-item", "titleField": "title" },
     "menu": {
       "links": [
         { "in": "km", "order": 100, "title": { "en": "Bank review dates", "fa": "بازنگری بانک دانش" }, "icon": "bi-clock-history", "page": "km-bank-review" },

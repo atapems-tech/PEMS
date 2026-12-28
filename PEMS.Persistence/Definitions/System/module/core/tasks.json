@@ -49,24 +49,6 @@
       "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
       "task-ids": { "name": "ids", "required": true, "hidden": true }
     },
-    "contents": {
-      "models": [
-        "tasks.attendee",
-        "tasks.comment",
-        "tasks.item",
-        "tasks.link",
-        "tasks.meeting",
-        "tasks.member",
-        "tasks.sprint",
-        "tasks.status",
-        "tasks.transition",
-        "tasks.type",
-        "tasks.watcher",
-        "tasks.work-space"
-      ],
-      "flows": ["tasks.item", "tasks.sprint"],
-      "screens": []
-    },
     "access": {
       "meetings": { "models": ["tasks.attendee", "tasks.meeting"], "everyone": ["read", "create", "edit"], "derived": "none" },
       "people-of-a-space": {
@@ -89,10 +71,8 @@
         }
       }
     },
-    "menu": { "title": { "en": "Tasks", "fa": "کارها" }, "icon": "bi-check2-square", "order": 610, "hidden": true },
     "permissions": {
       "tasks-access": {
-        "version": 1,
         "title": { "fa": "مدیران فضاهای کاری", "en": "Task space administrators" },
         "description": {
           "fa": "چه کسی فضاهای کاری، اعضا، وضعیت‌ها، گذارها و انواع را تنظیم می‌کند: مدیر سامانه، مانند قبل.",
@@ -120,7 +100,6 @@
         }
       },
       "task-defaults": {
-        "version": 1,
         "title": { "fa": "دسترسی پیش‌فرض وظایف", "en": "Task default access" },
         "description": {
           "fa": "ردیف‌های پیش‌فرض ماتریس مجوز ماژول وظایف: ابزار عمومی کارتابل شخصی است و همه‌ی نقش‌های غیر مدیر سامانه می‌توانند وظیفه بسازند و ویرایش کنند. فقط برای نقشی که ردیفی ندارد افزوده می‌شود.",

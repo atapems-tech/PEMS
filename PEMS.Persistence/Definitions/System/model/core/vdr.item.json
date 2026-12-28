@@ -9,7 +9,7 @@
     "en": "One row of the vendor document register (VDR), on the tables Documents and VDRItems."
   },
   "payload": {
-    "model": { "module": "vdr", "slug": "item", "titleField": "document-number", "workflow": "item" },
+    "model": { "module": "vdr", "slug": "item", "titleField": "document-number" },
     "shared": {
       "first-issue-overdue": {
         "name": "overdue",
@@ -1515,7 +1515,8 @@
             },
             { "id": "letters", "tab": { "key": "letters" }, "component": "def:vdr-letters", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
-        }
+        },
+        "actions": {}
       }
     },
     "search": {
@@ -1702,22 +1703,30 @@
         "permission": "VDR.View",
         "where": { "is-active": true, "workflow-status": { "ne": "Closed" } },
         "measures": [{ "name": "count", "fn": "count" }]
-      },
-      "vdr-letters": {
-        "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
-        "permission": "VDR.View",
-        "opensRows": true,
-        "recordType": "correspondence.letter",
-        "fields": ["letter-type", "letter-number", "subject", "letter-date", "status"],
-        "where": { "related-document": "param:id", "is-active": true },
-        "sort": ["-letter-date"],
-        "computed": [
-          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
-        ]
       }
     },
     "actions": {
+      "vdr-export": {
+        "title": { "fa": "خروجی مدارک فروشندگان", "en": "Export the vendor documents" },
+        "handler": "file.export",
+        "dataSource": "vdr-list",
+        "format": "xlsx",
+        "fileName": "VDR",
+        "get": true,
+        "columns": [
+          { "field": "documentNumber", "header": { "fa": "شماره مدرک", "en": "Document No" } },
+          { "field": "description", "header": { "fa": "شرح", "en": "Description" } },
+          { "field": "type", "header": { "fa": "نوع", "en": "Type" } },
+          { "field": "vendorName", "header": { "fa": "فروشنده", "en": "Vendor" } },
+          { "field": "projectName", "header": { "fa": "پروژه", "en": "Project" } },
+          { "field": "disciplineText", "header": { "fa": "دیسیپلین", "en": "Discipline" } },
+          { "field": "revision", "header": { "fa": "ویرایش", "en": "Revision" } },
+          { "field": "latestCategory", "header": { "fa": "آخرین دسته", "en": "Latest Category" } },
+          { "field": "status", "header": { "fa": "وضعیت", "en": "Status" } },
+          { "field": "overdueText", "header": { "fa": "تأخیر", "en": "Overdue" } }
+        ],
+        "dateSeparator": "_"
+      },
       "vdr-intake-create": {
         "title": { "fa": "ثبت مدرک فروشنده از ورودی هوشمند", "en": "Register a vendor document from the intake" },
         "description": {
@@ -1751,27 +1760,6 @@
             "map": ["vendorId"]
           }
         ]
-      },
-      "vdr-export": {
-        "title": { "fa": "خروجی مدارک فروشندگان", "en": "Export the vendor documents" },
-        "handler": "file.export",
-        "dataSource": "vdr-list",
-        "format": "xlsx",
-        "fileName": "VDR",
-        "get": true,
-        "columns": [
-          { "field": "documentNumber", "header": { "fa": "شماره مدرک", "en": "Document No" } },
-          { "field": "description", "header": { "fa": "شرح", "en": "Description" } },
-          { "field": "type", "header": { "fa": "نوع", "en": "Type" } },
-          { "field": "vendorName", "header": { "fa": "فروشنده", "en": "Vendor" } },
-          { "field": "projectName", "header": { "fa": "پروژه", "en": "Project" } },
-          { "field": "disciplineText", "header": { "fa": "دیسیپلین", "en": "Discipline" } },
-          { "field": "revision", "header": { "fa": "ویرایش", "en": "Revision" } },
-          { "field": "latestCategory", "header": { "fa": "آخرین دسته", "en": "Latest Category" } },
-          { "field": "status", "header": { "fa": "وضعیت", "en": "Status" } },
-          { "field": "overdueText", "header": { "fa": "تأخیر", "en": "Overdue" } }
-        ],
-        "dateSeparator": "_"
       }
     }
   }

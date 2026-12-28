@@ -105,7 +105,6 @@
     },
     "components": {
       "letter-steps": {
-        "version": 1,
         "title": { "fa": "مرحله‌های تأیید نامه", "en": "Letter approval steps" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

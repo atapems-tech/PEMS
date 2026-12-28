@@ -80,7 +80,7 @@ public sealed class ModelLookupFilterTests
         Assert.Equal("approach", (string?)stage["dependsArg"]);
         Assert.Equal("desk.stage.options", (string?)stage["optionsFrom"]);   // the full list stays the one the server checks the post against
         var at = "/fields/" + fields.IndexOf(stage);
-        Assert.DoesNotContain(new FormDefinitionKind().Validate(form.ToJsonString(), new DefinitionLimits()), e => e.Pointer.StartsWith(at, StringComparison.Ordinal));
+        Assert.DoesNotContain(new FormDefinitionPart().Validate(form.ToJsonString(), new DefinitionLimits()), e => e.Pointer.StartsWith(at, StringComparison.Ordinal));
     }
 
     [Fact]

@@ -138,7 +138,7 @@ public static class RecordRanks
         if (t["message"] is { } message)
         {
             if (message is not JsonObject) errors.WrongType($"{at}/message", "message is an object with fa and en.");
-            else DataSourceDefinitionKind.CheckLabel(message, $"{at}/message", errors);
+            else DataSourceDefinitionPart.CheckLabel(message, $"{at}/message", errors);
         }
     }
 

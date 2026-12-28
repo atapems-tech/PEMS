@@ -18,13 +18,13 @@ public sealed class DesignerStudioPagesTests : IDisposable
     private readonly FileDefinitionStore _files;
     private readonly IServiceProvider _ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
     private readonly ComponentManifestCatalog _catalog;
-    private readonly PageDefinitionKind _pages;
+    private readonly PageDefinitionPart _pages;
 
     public DesignerStudioPagesTests()
     {
         var registry = _ui.GetRequiredService<IPemsComponentRegistry>();
         _catalog = _ui.GetRequiredService<ComponentManifestCatalog>();
-        _pages = new PageDefinitionKind(registry, _catalog);
+        _pages = new PageDefinitionPart(registry, _catalog);
         var kinds = ShippedKinds.Build(registry, _catalog);
         _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
     }

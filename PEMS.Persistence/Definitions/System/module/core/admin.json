@@ -12,12 +12,10 @@
     "module": { "slug": "admin", "enabled": true, "order": 0 },
     "permissions": {
       "admin-defaults": {
-        "version": 1,
         "title": { "en": "Default access of setup", "fa": "دسترسی پیش‌فرض راه‌اندازی" },
         "payload": { "module": "Admin", "resources": ["Setup"], "grants": [{ "permission": "Setup.View", "roles": ["EngineeringManager"] }] }
       },
       "admin-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Admin",
@@ -39,7 +37,6 @@
         }
       },
       "platform-roles": {
-        "version": 1,
         "title": { "en": "Base roles of the platform", "fa": "نقش‌های پایه سامانه" },
         "description": {
           "en": "The roles every installation starts with. Their rights are in the permission sets of the modules.",
@@ -319,17 +316,6 @@
         }
       }
     },
-    "contents": {
-      "models": [
-        "admin.change-set",
-        "admin.definition-version",
-        "admin.schema-ledger",
-        "admin.workflow-candidate",
-        "admin.workflow-history",
-        "admin.workflow-task",
-        "admin.workflow-vote"
-      ]
-    },
     "settings": {
       "permissionMatrix": [
         "EngineeringDocuments",
@@ -376,7 +362,6 @@
     },
     "components": {
       "entity-chart": {
-        "version": 1,
         "title": { "en": "Chart over a data source", "fa": "نمودار روی منبع داده" },
         "description": {
           "en": "A bar, horizontal bar, line, donut or gauge chart whose numbers come from the rows of a grid data source, read with the permission of the source.",
@@ -430,7 +415,6 @@
         }
       },
       "entity-dashboard": {
-        "version": 1,
         "title": { "en": "Dashboard of numbers", "fa": "داشبورد اعداد" },
         "description": {
           "en": "KPI tiles whose numbers come from one row of a grid data source (a statistics row), read with the permission of the source.",
@@ -460,7 +444,6 @@
         }
       },
       "entity-details": {
-        "version": 1,
         "title": { "en": "Details page of a record", "fa": "صفحه جزئیات رکورد" },
         "description": {
           "en": "The read-only fields of one record, read through a grid data source for the id of the request (params.id).",
@@ -537,7 +520,6 @@
         }
       },
       "entity-file-preview": {
-        "version": 1,
         "title": { "en": "File preview of a record", "fa": "پیش‌نمایش فایل رکورد" },
         "description": {
           "en": "The preview of a file whose same-site preview url is a property of a data source row (permission-checked). PDF, images and text show inline.",
@@ -571,7 +553,6 @@
         }
       },
       "entity-layered-diagram": {
-        "version": 1,
         "title": { "en": "Layered diagram over data sources", "fa": "نمودار لایه‌ای روی منابع داده" },
         "description": {
           "en": "Boxes in labelled layers with arrows between them (a strategy map's cause and effect, a process map, a dependency view): the boxes and the arrows are the rows of two grid data sources (permission-checked); drawn on the server, right to left for a Persian reader, with a text list of the boxes and links.",
@@ -618,7 +599,6 @@
         }
       },
       "entity-list": {
-        "version": 1,
         "title": { "en": "List page of records", "fa": "صفحه فهرست رکوردها" },
         "description": {
           "en": "A list page: the grid over a data source, with an optional new button. Used as the template of a page.",
@@ -740,20 +720,11 @@
                 }
               }
             ],
-            "toolbar": [
-              {
-                "id": "new",
-                "if": "${newUrl}",
-                "permission": "${newPermission}",
-                "component": "button",
-                "inputs": { "label": "${newLabel}", "href": "${newUrl}" }
-              }
-            ]
+            "toolbar": [{ "id": "new", "if": "${newUrl}", "permission": "${newPermission}", "component": "button", "inputs": { "label": "${newLabel}", "href": "${newUrl}" } }]
           }
         }
       },
       "entity-matrix": {
-        "version": 1,
         "title": { "en": "Editable matrix over a data source", "fa": "ماتریس قابل ویرایش روی منبع داده" },
         "description": {
           "en": "Rows by columns of cells built from the rows of a grid data source (permission-checked); an edited cell posts { row, column, value, id } to a stored action. Used for FMEA / RCM grids, reliability tables and the extracted tables of the OCR review.",
@@ -818,7 +789,6 @@
         }
       },
       "entity-workflow": {
-        "version": 1,
         "title": { "en": "Workflow of a record", "fa": "گردش‌کار یک رکورد" },
         "description": {
           "en": "The workflow of the record of a detail page: the stage stepper, the buttons of the actions the engine offers the signed-in user (with a comment box) and the history. Fed by a model-workflow data source (permission-checked); the buttons post to a workflow.transition action and come back to the page.",
@@ -861,7 +831,6 @@
         }
       },
       "related-table": {
-        "version": 1,
         "title": { "en": "Related records table", "fa": "جدول رکوردهای وابسته" },
         "description": {
           "en": "A heading and a grid of the child records of the record shown on a details page (SCRUM-795). The url filters the child data source by the record id, for example /d/children?f.parentId={{params.id|url}}.",
@@ -899,7 +868,6 @@
     },
     "layouts": {
       "dashboard-page": {
-        "version": 1,
         "title": { "fa": "صفحه داشبورد", "en": "Dashboard page" },
         "description": { "fa": "شاخص‌ها و نمودارها در یک شبکه", "en": "Indicators and charts in a grid" },
         "payload": {
@@ -925,7 +893,6 @@
         }
       },
       "detail-page": {
-        "version": 1,
         "title": { "fa": "صفحه جزئیات", "en": "Detail page" },
         "description": { "fa": "نمایش یک رکورد با خلاصه، بخش‌ها و تاریخچه", "en": "One record with summary, sections and history" },
         "payload": {
@@ -949,7 +916,6 @@
         }
       },
       "list-page": {
-        "version": 1,
         "title": { "fa": "صفحه فهرست", "en": "List page" },
         "description": { "fa": "فهرست رکوردها با نوار ابزار، فیلترها و جدول", "en": "A record list with toolbar, filters and table" },
         "payload": {
@@ -969,7 +935,6 @@
         }
       },
       "mailbox-page": {
-        "version": 1,
         "title": { "en": "Mailbox page", "fa": "صفحه کارتابل" },
         "description": { "en": "A mailbox folder rail beside a record list", "fa": "نوار پوشه‌های کارتابل در کنار فهرست رکوردها" },
         "payload": {

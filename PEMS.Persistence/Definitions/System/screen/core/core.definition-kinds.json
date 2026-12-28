@@ -4,7 +4,10 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Definition kinds and storage", "fa": "انواع تعریف و حجم ذخیره" },
-  "description": { "en": "Model, module, workflow and screen with their counts, their parts and their published size", "fa": "مدل، ماژول، گردش کار و صفحه با شمار، بخش‌ها و حجم منتشرشده" },
+  "description": {
+    "en": "Model, module, workflow and screen with their counts, their parts and their published size",
+    "fa": "مدل، ماژول، گردش کار و صفحه با شمار، بخش‌ها و حجم منتشرشده"
+  },
   "payload": {
     "screen": { "module": "core", "slug": "definition-kinds" },
     "menu": { "in": "definition-studio", "order": 30, "key": "definition-studio.kinds", "title": { "en": "Definition kinds", "fa": "انواع تعریف" }, "icon": "bi-collection" },
@@ -43,7 +46,6 @@
     },
     "sources": {
       "definition-kinds-grid": {
-        "version": 1,
         "title": { "en": "Definition kinds", "fa": "انواع تعریف" },
         "description": { "en": "Each kind with its counts, its parts and its published size", "fa": "هر نوع با شمار، بخش‌ها و حجم منتشرشده آن" },
         "payload": { "kind": "grid", "provider": "definition-kinds", "permission": "Definitions.View", "parameters": {} }

@@ -433,6 +433,17 @@
         },
         "reads": { "shift-handover-head": { "use": "row", "title": { "en": "Shift handover", "fa": "تحویل شیفت" }, "more": { "fields": ["notes"] } } }
       }
+    },
+    "sources": {
+      "permit-handovers": {
+        "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
+        "permission": "Permit.View",
+        "opensRows": true,
+        "fields": ["id", "status", "preparedDate"],
+        "where": { "exists": { "model": "work.shift-handover-item", "match": { "handover": "id" }, "where": { "reference-type": "Permit", "reference": "param:id" } } },
+        "sort": ["id"],
+        "computed": [{ "name": "handoverId", "expression": "row.id" }]
+      }
     }
   }
 }

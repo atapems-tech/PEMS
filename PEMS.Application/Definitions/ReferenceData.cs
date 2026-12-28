@@ -19,7 +19,7 @@ public static class DataOwners
 
 /// <summary>The <c>reference-data</c> definition: <c>{ "list": "unit-of-measure", "owner": "platform", "rows": [ { "key": "kg", "values": { "name": "Kilogram"
 /// } } ] }</c>.</summary>
-public sealed class ReferenceDataKind : IDefinitionKind
+public sealed class ReferenceDataPart : IDefinitionPart
 {
     public const int MaxRows = 5000;
     // a run of separators is allowed (LIST__VALUE keys of the shipped option lists)
@@ -274,7 +274,7 @@ public sealed record ShippedRow(string Key, string Owner, IReadOnlyDictionary<st
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Links { get; init; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 }
 
-/// <summary>The seed inputs of a list (see <see cref="ReferenceDataKind.Options"/>).</summary>
+/// <summary>The seed inputs of a list (see <see cref="ReferenceDataPart.Options"/>).</summary>
 public sealed record SeedOptions(string? RetireField, string? RetireValue, IReadOnlyDictionary<string, string?> Defaults, IReadOnlyList<SeedEnsure> Ensure,
     IReadOnlyList<string>? AddMissing)
 {

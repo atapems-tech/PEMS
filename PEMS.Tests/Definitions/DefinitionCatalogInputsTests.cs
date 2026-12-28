@@ -18,7 +18,7 @@ public sealed partial class DefinitionCatalogInputsTests
     private static readonly HashSet<string> Stays = new(StringComparer.Ordinal)
     {
         "WhereWords.cs:Operators", "WhereWords.cs:Narrowing", "FileActions.cs:Folders", "OperationDefinitions.cs:ContextNames",
-        "LayoutDefinitionKind.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
+        "LayoutDefinitionPart.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
         "ModuleDataAppliers.cs:SidebarKinds", "RecordFilter.cs:WhereOperators", "RecordAggregate.cs:Functions", "RecordAggregate.cs:Derived", "RecordRanks.cs:WhereOperators",
         "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "ModelWorkflowProvider.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
         "RowsPipelineStages.cs:WindowFunctions", "RowsPipelineSeries.cs:Measures", "RowsPipelineBatches.cs:Each", "RowsPipelineBatches.cs:Kept",
@@ -165,12 +165,12 @@ public sealed partial class DefinitionCatalogInputsTests
     public void An_unknown_input_is_still_refused_with_its_name()
     {
         var limits = new DefinitionLimits();
-        var action = new ActionDefinitionKind([]).Validate("""{"kind":"handler","handler":"x","bogus":1}""", limits);
+        var action = new ActionDefinitionPart([]).Validate("""{"kind":"handler","handler":"x","bogus":1}""", limits);
         Assert.Contains(action, e => e is { Code: "unknown-property", Pointer: "/bogus" } && e.Message.Contains("'bogus'", StringComparison.Ordinal));
-        var source = new DataSourceDefinitionKind([]).Validate("""{"kind":"static","items":[{"value":"a","label":{"fa":"آ","en":"a"}}],"bogus":1}""", limits);
+        var source = new DataSourceDefinitionPart([]).Validate("""{"kind":"static","items":[{"value":"a","label":{"fa":"آ","en":"a"}}],"bogus":1}""", limits);
         Assert.Contains(source, e => e is { Code: "unknown-property", Pointer: "/bogus" });
-        Assert.DoesNotContain(new ActionDefinitionKind([]).Validate("""{"kind":"handler","handler":"x","stepUp":{"resource":"Permit","action":"Close"},"redirectBack":true}""", limits), e => e.Code == "unknown-property");
-        Assert.Contains(new ActionDefinitionKind([]).Validate("""{"kind":"handler","handler":"x","stepUp":{"resource":"Permit","action":"Close","more":1}}""", limits), e => e is { Code: "unknown-property", Pointer: "/stepUp/more" });
+        Assert.DoesNotContain(new ActionDefinitionPart([]).Validate("""{"kind":"handler","handler":"x","stepUp":{"resource":"Permit","action":"Close"},"redirectBack":true}""", limits), e => e.Code == "unknown-property");
+        Assert.Contains(new ActionDefinitionPart([]).Validate("""{"kind":"handler","handler":"x","stepUp":{"resource":"Permit","action":"Close","more":1}}""", limits), e => e is { Code: "unknown-property", Pointer: "/stepUp/more" });
     }
 
     [Fact]

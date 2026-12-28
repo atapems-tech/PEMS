@@ -6,7 +6,7 @@
   "title": { "fa": "تعارض SIMOPS", "en": "SIMOPS conflict" },
   "description": { "fa": "تعارض دو مجوز هم‌زمان با شدت، ارزیابی و رفع آن.", "en": "A conflict of two simultaneous permits with its severity, assessment and resolution." },
   "payload": {
-    "model": { "module": "permits", "slug": "simops-conflict", "titleField": "basis", "workflow": "simops-conflict" },
+    "model": { "module": "permits", "slug": "simops-conflict", "titleField": "basis" },
     "shared": {
       "permit-of-the-pair": {
         "as": "first",
@@ -267,34 +267,6 @@
           }
         ],
         "as": { "status": "statusWord", "raisedBy": "raisedByName" }
-      },
-      "permit-simops-conflicts": {
-        "title": { "fa": "تعارض‌های SIMOPS مجوز", "en": "SIMOPS conflicts of a permit" },
-        "permission": "Permit.View",
-        "source": "permit-conflict-rows",
-        "args": { "id": "param:id" },
-        "stages": [
-          { "compute": { "permitId": "number(param.id)" } },
-          {
-            "compute": { "otherPermitId": "if(row.permitA == row.permitId, row.permitB, row.permitA)", "otherPermit": "if(row.permitA == row.permitId, row.numberB, row.numberA)" }
-          },
-          {
-            "select": {
-              "id": "id",
-              "permitId": "permitId",
-              "otherPermit": "otherPermit",
-              "otherPermitId": "otherPermitId",
-              "basis": "basis",
-              "basisText": "basisText",
-              "severity": "severity",
-              "severityText": "severityText",
-              "status": "status",
-              "statusText": "statusText",
-              "raisedBy": "raisedBy",
-              "notes": "notes"
-            }
-          }
-        ]
       }
     }
   }

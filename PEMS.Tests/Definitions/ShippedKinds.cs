@@ -9,7 +9,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>The definition kinds as the product registers them, with the generic entity handlers (no scope: only their keys and parameter checks are used), so the shipped package validates the way it does at start-up.</summary>
 internal static class ShippedKinds
 {
-    public static IDefinitionKind[] Build(IPemsComponentRegistry registry, ComponentManifestCatalog catalog, EntityCatalog? entities = null)
+    public static IDefinitionPart[] Build(IPemsComponentRegistry registry, ComponentManifestCatalog catalog, EntityCatalog? entities = null)
     {
         var cat = entities ?? EntityCatalog.Default();
         var reader = new OperationReader(null!, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
@@ -17,9 +17,9 @@ internal static class ShippedKinds
         var steps = StepsHandler(others);
         return
         [
-            new FormDefinitionKind(reader), new PageDefinitionKind(registry, catalog), new LayoutDefinitionKind(), new ComponentDefinitionKind(registry), new PEMS.Application.Definitions.ReferenceDataKind(), new PermissionSetKind(), new WorkflowDefinitionKind(), new ModuleDefinitionKind(), new ModelDefinitionKind(), new ScreenDefinitionKind(), new PEMS.Web.Navigation.MenuDefinitionKind(),
-            new DataSourceDefinitionKind(OptionsProviders(cat), GridProviders(cat)),
-            new ActionDefinitionKind([.. others, steps])
+            new FormDefinitionPart(reader), new PageDefinitionPart(registry, catalog), new LayoutDefinitionPart(), new ComponentDefinitionPart(registry), new PEMS.Application.Definitions.ReferenceDataPart(), new PermissionSetPart(), new WorkflowDefinitionPart(), new ModuleDefinitionKind(), new ModelDefinitionKind(), new ScreenDefinitionKind(), new PEMS.Web.Navigation.MenuDefinitionPart(),
+            new DataSourceDefinitionPart(OptionsProviders(cat), GridProviders(cat)),
+            new ActionDefinitionPart([.. others, steps])
         ];
     }
 

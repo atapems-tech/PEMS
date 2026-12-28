@@ -9,7 +9,7 @@
     "en": "The production orders on the ProductionOrders table, with their list, head, create form and status commands."
   },
   "payload": {
-    "model": { "module": "production", "slug": "order", "titleField": "order-number", "workflow": "order" },
+    "model": { "module": "production", "slug": "order", "titleField": "order-number" },
     "shared": { "duties": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }] },
     "menu": { "in": "sec.operations", "order": 20, "key": "ops.orders", "icon": "bi-clipboard-data", "page": "production-orders" },
     "storage": {
@@ -371,7 +371,17 @@
           { "field": "equipment", "optionsFrom": "production-equipment", "searched": true },
           { "field": "responsible", "name": "responsibleEmployeeId", "optionsFrom": "production-employees", "searched": true },
           { "field": "notes", "kind": "text", "span": null }
-        ]
+        ],
+        "reads": {
+          "production-work-centers": {
+            "title": { "en": "Work centers", "fa": "مراکز کاری" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "production.work-center",
+            "label": "{code} {name}",
+            "order": "code"
+          }
+        }
       },
       "production-order-plan": {
         "title": { "en": "Plan the order", "fa": "برنامه‌ریزی سفارش" },

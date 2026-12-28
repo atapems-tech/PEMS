@@ -162,7 +162,7 @@ public sealed class ExpressionEngineTests
     public void A_page_instance_with_a_bad_visible_expression_is_refused_when_the_definition_is_checked()
     {
         var registry = new PEMS.UI.Rendering.PemsComponentRegistry();
-        var kind = new PEMS.Web.Definitions.PageDefinitionKind(registry, new PEMS.UI.Manifest.ComponentManifestCatalog(registry));
+        var kind = new PEMS.Web.Definitions.PageDefinitionPart(registry, new PEMS.UI.Manifest.ComponentManifestCatalog(registry));
         string Page(string visible) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"divider\",\"visible\":" + System.Text.Json.JsonSerializer.Serialize(visible) + ",\"inputs\":{}}]}}";
         Assert.DoesNotContain(kind.Validate(Page("'Admin' in user.roles and request.culture == 'fa'"), new PEMS.Application.Definitions.DefinitionLimits()), e => e.Pointer.EndsWith("/visible"));
         Assert.Contains(kind.Validate(Page("values.x >"), new PEMS.Application.Definitions.DefinitionLimits()), e => e.Pointer.EndsWith("/visible") && e.Code == "syntax");

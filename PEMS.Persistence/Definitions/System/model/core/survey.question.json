@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "پرسش‌ها", "en": "Questions" },
   "payload": {
-    "model": {
-      "module": "survey",
-      "slug": "question",
-      "titleField": "text",
-      "legacy": { "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
-    },
+    "model": { "module": "survey", "slug": "question", "titleField": "text" },
     "fields": [
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },

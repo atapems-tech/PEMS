@@ -1393,6 +1393,21 @@
               { "name": "startDate", "expression": "isEmpty(row['start-date']) ? null : left(text(row['start-date']), 10)" },
               { "name": "isHiddenFailure", "expression": "row['is-hidden-failure'] ? 'true' : 'false'" }
             ]
+          },
+          "strategy-form-modes": {
+            "title": { "en": "Failure modes of the class", "fa": "حالت‌های خرابی کلاس" },
+            "permission": "MaintenanceStrategy.View",
+            "parameters": {
+              "recordType": "maintenance.failure-mode",
+              "fields": ["code", "name", { "name": "equipment-class", "hidden": true }],
+              "asStored": true,
+              "where": { "is-active": true, "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:classId?", "orEmpty": true } } },
+              "sort": ["name"],
+              "labels": [{ "name": "codeName", "template": "{code} {name}" }],
+              "value": "id",
+              "label": "codeName",
+              "permission": "MaintenanceStrategy.View"
+            }
           }
         },
         "actions": {

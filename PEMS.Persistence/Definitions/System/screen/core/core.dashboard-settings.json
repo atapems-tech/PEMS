@@ -162,14 +162,6 @@
           { "sort": ["displayOrder"] },
           { "select": { "widgetKey": "widgetKey", "name": "name", "visible": "visible", "isVisible": "isVisible", "displayOrder": "displayOrder", "size": "size" } }
         ]
-      },
-      "dashboard-widget-options": {
-        "title": { "en": "Dashboard widget choices", "fa": "ابزارک‌های داشبورد" },
-        "kind": "provider",
-        "provider": "rows-options",
-        "source": "dashboard-widgets",
-        "value": "widgetKey",
-        "label": "{name}"
       }
     },
     "actions": {

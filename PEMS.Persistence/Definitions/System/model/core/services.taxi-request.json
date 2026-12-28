@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "درخواست آژانس", "en": "Taxi request" },
   "payload": {
-    "model": { "module": "services", "slug": "taxi-request", "titleField": "number", "workflow": "approval", "legacy": { "views": ["services-taxi-request"] } },
+    "model": { "module": "services", "slug": "taxi-request", "titleField": "number" },
     "menu": { "in": "services", "order": 13, "key": "services-taxi-request" },
     "fields": [
       { "slug": "number", "maxLength": 30, "unique": true, "numbering": "TX-{jyyyy}-{seq:4}" },

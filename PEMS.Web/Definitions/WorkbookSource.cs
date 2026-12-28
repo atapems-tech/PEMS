@@ -119,7 +119,7 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IFileSo
     {
         Known(sheet, SheetProperties, at, errors);
         if (sheet["name"] is null) errors.Required(at + "/name", "A sheet has a name in fa and en.");
-        else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
+        else DataSourceDefinitionPart.CheckLabel(sheet["name"], at + "/name", errors);
         if (Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset))
             errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
         if (sheet["columns"] is not JsonArray { Count: > 0 and <= MaxColumns } columns)
@@ -129,7 +129,7 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IFileSo
             if (columns[c] is not JsonObject column || !RecordSql.IsName(Str(column["field"])))
                 { errors.Required($"{at}/columns/{c}/field", "A column names its field."); continue; }
             Known(column, ColumnProperties, $"{at}/columns/{c}", errors);
-            DataSourceDefinitionKind.CheckLabel(column["header"], $"{at}/columns/{c}/header", errors);
+            DataSourceDefinitionPart.CheckLabel(column["header"], $"{at}/columns/{c}/header", errors);
         }
     }
 

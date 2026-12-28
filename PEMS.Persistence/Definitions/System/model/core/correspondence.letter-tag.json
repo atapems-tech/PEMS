@@ -46,17 +46,10 @@
           "lookups": { "tagName": "tag.name" },
           "measures": [{ "name": "count", "fn": "count" }]
         }
-      },
-      "report-correspondence-top-tags": {
-        "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
-        "source": "report-correspondence-top-tags-counts",
-        "args": { "use": "correspondence.asked" },
-        "stages": [{ "sort": ["-count"] }, { "limit": 10 }, { "select": { "name": "tagName", "number": "count" } }]
       }
     },
     "components": {
       "letter-details-tags": {
-        "version": 1,
         "title": { "fa": "برچسب‌های نامه", "en": "Letter tags" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

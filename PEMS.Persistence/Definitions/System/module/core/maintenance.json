@@ -168,9 +168,25 @@
         }
       }
     },
+    "access": {
+      "master-data": {
+        "models": ["maintenance.condition-priority", "maintenance.evaluation-limit", "maintenance.evaluation-profile", "maintenance.type"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+        "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+      },
+      "proofs-of-people": {
+        "models": ["maintenance.certification", "maintenance.qualification"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+        "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+        "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
+      }
+    },
     "permissions": {
       "maintenance-defaults": {
-        "version": 1,
         "title": { "en": "Default access of maintenance data", "fa": "دسترسی پیش‌فرض داده‌های نگهداری" },
         "payload": {
           "module": "Maintenance",
@@ -185,7 +201,6 @@
         }
       },
       "maintenance-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Maintenance",
@@ -344,52 +359,8 @@
         }
       }
     },
-    "contents": {
-      "models": [
-        "maintenance.activity",
-        "maintenance.certification",
-        "maintenance.condition-priority",
-        "maintenance.evaluation-limit",
-        "maintenance.evaluation-profile",
-        "maintenance.failure-cause",
-        "maintenance.failure-consequence",
-        "maintenance.failure-effect",
-        "maintenance.failure-mode",
-        "maintenance.pm-template",
-        "maintenance.qualification",
-        "maintenance.role",
-        "maintenance.settings",
-        "maintenance.skill",
-        "maintenance.standard-reference",
-        "maintenance.strategy",
-        "maintenance.strategy-assignment",
-        "maintenance.strategy-history",
-        "maintenance.strategy-type",
-        "maintenance.type"
-      ],
-      "flows": ["maintenance.strategy-approval"],
-      "screens": ["maintenance.master-data", "maintenance.strategy-coverage"]
-    },
-    "access": {
-      "master-data": {
-        "models": ["maintenance.condition-priority", "maintenance.evaluation-limit", "maintenance.evaluation-profile", "maintenance.type"],
-        "everyone": ["read", "create", "edit"],
-        "derived": "none",
-        "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-        "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
-      },
-      "proofs-of-people": {
-        "models": ["maintenance.certification", "maintenance.qualification"],
-        "everyone": ["read", "create", "edit"],
-        "derived": "none",
-        "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-        "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
-        "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
-      }
-    },
     "seed": {
       "maintenance-failure-causes": {
-        "version": 1,
         "title": { "en": "Failure causes", "fa": "علل خرابی" },
         "payload": {
           "list": "maintenance-failure-causes",
@@ -421,7 +392,6 @@
         }
       },
       "maintenance-failure-effects": {
-        "version": 1,
         "title": { "en": "Failure effects", "fa": "اثرهای خرابی" },
         "payload": {
           "list": "maintenance-failure-effects",
@@ -444,7 +414,6 @@
         }
       },
       "maintenance-failure-consequences": {
-        "version": 1,
         "title": { "en": "Failure consequences", "fa": "پیامدهای خرابی" },
         "payload": {
           "list": "maintenance-failure-consequences",
@@ -464,7 +433,6 @@
         }
       },
       "maintenance-strategy-types": {
-        "version": 1,
         "title": { "en": "Maintenance strategy types", "fa": "انواع استراتژی نگهداری" },
         "payload": {
           "list": "maintenance-strategy-types",
@@ -488,7 +456,6 @@
         }
       },
       "maintenance-roles": {
-        "version": 1,
         "title": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
         "payload": {
           "list": "maintenance-roles",
@@ -518,7 +485,6 @@
         }
       },
       "maintenance-groups": {
-        "version": 1,
         "title": { "en": "Maintenance groups", "fa": "گروه‌های نگهداری" },
         "payload": {
           "list": "maintenance-groups",
@@ -577,7 +543,6 @@
         }
       },
       "maintenance-skills": {
-        "version": 1,
         "title": { "en": "Skills", "fa": "مهارت‌ها" },
         "payload": {
           "list": "maintenance-skills",
@@ -601,7 +566,6 @@
         }
       },
       "maintenance-qualifications": {
-        "version": 1,
         "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
         "payload": {
           "list": "maintenance-qualifications",
@@ -618,7 +582,6 @@
         }
       },
       "maintenance-certifications": {
-        "version": 1,
         "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
         "payload": {
           "list": "maintenance-certifications",
@@ -636,7 +599,6 @@
         }
       },
       "maintenance-condition-priorities": {
-        "version": 1,
         "title": { "en": "Priority of a condition", "fa": "اولویت هر وضعیت" },
         "payload": {
           "list": "maintenance-condition-priorities",
@@ -657,7 +619,6 @@
         }
       },
       "maintenance-activities": {
-        "version": 1,
         "title": { "en": "Maintenance activities", "fa": "فعالیت‌های نگهداری" },
         "payload": {
           "list": "maintenance-activities",
@@ -893,7 +854,6 @@
         }
       },
       "maintenance-pm-templates": {
-        "version": 1,
         "title": { "en": "PM templates", "fa": "الگوهای نگهداری پیشگیرانه" },
         "payload": {
           "list": "maintenance-pm-templates",
@@ -1006,7 +966,6 @@
         }
       },
       "maintenance-equipment-classes": {
-        "version": 1,
         "title": { "en": "Equipment classes", "fa": "رده‌های تجهیز" },
         "payload": {
           "list": "maintenance-equipment-classes",
@@ -1094,7 +1053,6 @@
         }
       },
       "maintenance-cause-mechanisms": {
-        "version": 1,
         "title": { "en": "Mechanisms of the failure causes", "fa": "سازوکارهای علل خرابی" },
         "payload": {
           "list": "maintenance-cause-mechanisms",
@@ -1136,7 +1094,6 @@
         }
       },
       "maintenance-failure-modes": {
-        "version": 1,
         "title": { "en": "Failure modes", "fa": "حالت‌های خرابی" },
         "payload": {
           "list": "maintenance-failure-modes",
@@ -1198,7 +1155,6 @@
         }
       },
       "maintenance-mode-causes": {
-        "version": 1,
         "title": { "en": "Causes of the failure modes", "fa": "علل حالت‌های خرابی" },
         "payload": {
           "list": "maintenance-mode-causes",
@@ -1297,21 +1253,6 @@
         "recordType": "assets.equipment-class",
         "label": "{name} ({code})",
         "order": "name"
-      },
-      "strategy-form-modes": {
-        "title": { "en": "Failure modes of the class", "fa": "حالت‌های خرابی کلاس" },
-        "permission": "MaintenanceStrategy.View",
-        "parameters": {
-          "recordType": "maintenance.failure-mode",
-          "fields": ["code", "name", { "name": "equipment-class", "hidden": true }],
-          "asStored": true,
-          "where": { "is-active": true, "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:classId?", "orEmpty": true } } },
-          "sort": ["name"],
-          "labels": [{ "name": "codeName", "template": "{code} {name}" }],
-          "value": "id",
-          "label": "codeName",
-          "permission": "MaintenanceStrategy.View"
-        }
       }
     }
   }

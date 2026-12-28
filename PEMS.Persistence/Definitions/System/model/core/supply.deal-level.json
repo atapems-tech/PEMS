@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "سطح معامله", "en": "Deal level" },
   "payload": {
-    "model": { "module": "supply", "slug": "deal-level", "titleField": "title", "legacy": true },
+    "model": { "module": "supply", "slug": "deal-level", "titleField": "title" },
     "menu": { "in": "sourcing", "order": 16 },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },

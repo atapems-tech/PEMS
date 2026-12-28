@@ -29,7 +29,7 @@ public static class RecordBulkSource
             errors.Required("/action", "action is the key of the action that runs for each row.");
         if (parameters["label"] is { } label && !(label is JsonObject { Count: 1 } l && Str(l["column"]) is { Length: > 0 }))
             errors.WrongType("/label", "label is { column }: the column of the source a failed row is called by.");
-        if (parameters["partial"] is { } partial) DataSourceDefinitionKind.CheckLabel(partial, "/partial", errors);
+        if (parameters["partial"] is { } partial) DataSourceDefinitionPart.CheckLabel(partial, "/partial", errors);
     }
 
     /// <summary>The id of each row with what the row is called (the label column, else the id), each id once in the order of the rows; a row without an id is

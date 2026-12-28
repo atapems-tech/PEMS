@@ -43,7 +43,7 @@ public sealed class ParameterSettingsTests
                 "guards": [ { "when": "record.amount > settings['shop.settings']['most']", "message": { "fa": "زیاد است.", "en": "Too much." } } ] } ] }
             """;
         Assert.True(ParameterSettings.Asks(flow));
-        Assert.DoesNotContain(new WorkflowDefinitionKind().Validate(flow, new DefinitionLimits()), e => e.Pointer.Contains("guards"));
+        Assert.DoesNotContain(new WorkflowDefinitionPart().Validate(flow, new DefinitionLimits()), e => e.Pointer.Contains("guards"));
     }
 
     [Fact]

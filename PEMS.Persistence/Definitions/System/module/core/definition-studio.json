@@ -14,7 +14,6 @@
     "menu": { "title": { "en": "Definition studio", "fa": "استودیوی تعریف‌ها" }, "icon": "bi-sliders2", "order": 1010 },
     "permissions": {
       "definition-studio-access": {
-        "version": 1,
         "title": { "fa": "دسترسی‌های استودیوی تعریف‌ها", "en": "Definition studio access" },
         "description": {
           "fa": "مجوزهای تعریف‌ها و واگذاری پیش‌فرض آن‌ها: انتشار، برگرداندن و خروجی بستهٔ تغییر (Definitions.Approve) فقط برای مدیر سامانه؛ نقش ویرایشگر تعریف‌ها ویرایش و بررسی می‌کند و بسته را برای انتشار می‌فرستد.",

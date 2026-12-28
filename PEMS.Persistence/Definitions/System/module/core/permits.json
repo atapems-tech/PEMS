@@ -38,27 +38,6 @@
       "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" },
       "step-of-its-permit": { "warnOnLeave": true, "redirect": "/p/permit-details?id={permitId}" }
     },
-    "contents": {
-      "models": [
-        "permits.competency-requirement",
-        "permits.execution-requirement",
-        "permits.gas-limit",
-        "permits.gas-reading",
-        "permits.gas-test",
-        "permits.gas-test-history",
-        "permits.gas-validity",
-        "permits.gate-decision",
-        "permits.isolation-history",
-        "permits.isolation-point",
-        "permits.permit",
-        "permits.permit-history",
-        "permits.simops-conflict",
-        "permits.simops-history",
-        "permits.simops-rule"
-      ],
-      "flows": ["permits.gas-test", "permits.isolation-point", "permits.permit", "permits.permit-approval", "permits.simops-conflict"],
-      "screens": []
-    },
     "access": {
       "permit-readers": {
         "models": [
@@ -78,7 +57,6 @@
     },
     "permissions": {
       "permits-defaults": {
-        "version": 1,
         "title": { "en": "Default access of permits", "fa": "دسترسی پیش‌فرض مجوزهای کار" },
         "payload": {
           "module": "Permits",
@@ -123,7 +101,6 @@
         }
       },
       "permit-governance": {
-        "version": 1,
         "title": { "fa": "مجوز کار: تفکیک وظایف", "en": "Permits to work: separation of duties" },
         "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
         "payload": {
@@ -144,7 +121,6 @@
     },
     "seed": {
       "permits-execution-requirement": {
-        "version": 1,
         "title": { "fa": "الزام‌های شروع کار", "en": "Execution requirements" },
         "payload": {
           "list": "permits-execution-requirement",
@@ -165,7 +141,6 @@
         }
       },
       "permits-gas-limit": {
-        "version": 1,
         "title": { "fa": "حد مجاز گازها", "en": "Gas limits" },
         "payload": {
           "list": "permits-gas-limit",
@@ -181,7 +156,6 @@
         }
       },
       "permits-gas-validity": {
-        "version": 1,
         "title": { "fa": "دوره‌ی اعتبار تست گاز", "en": "Validity of gas tests" },
         "payload": {
           "list": "permits-gas-validity",
@@ -192,7 +166,6 @@
         }
       },
       "permits-simops-rule": {
-        "version": 1,
         "title": { "fa": "قواعد تعارض مجوزها", "en": "SIMOPS rules" },
         "payload": {
           "list": "permits-simops-rule",

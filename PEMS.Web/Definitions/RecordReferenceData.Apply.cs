@@ -33,7 +33,7 @@ public static partial class RecordReferenceDataApplier
         var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
         var published = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("reference-data", "core", ct);
         var lists = ReferenceDataCatalog.Effective(published, problems)
-            .Select(d => (Definition: d, Target: ReferenceDataKind.Target(d.PayloadJson)))
+            .Select(d => (Definition: d, Target: ReferenceDataPart.Target(d.PayloadJson)))
             .Where(l => l.Target.RecordType is not null && (samplesOn || !l.Target.Sample))
             .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordType!))
             .ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
@@ -78,11 +78,11 @@ public static partial class RecordReferenceDataApplier
         var type = await run.Registry.GetAsync(recordTypeKey, ct);
         if (type is null) { Problem($"the record type '{recordTypeKey}' does not exist."); return; }
         if (type.Fixed) { Problem($"the access of {type.Key} is fixed; no list writes it."); return; }
-        var options = ReferenceDataKind.Options(definition.PayloadJson);
-        var key = KeyName(type, ReferenceDataKind.KeyField(definition.PayloadJson));
+        var options = ReferenceDataPart.Options(definition.PayloadJson);
+        var key = KeyName(type, ReferenceDataPart.KeyField(definition.PayloadJson));
         if (key is null && options.AddMissing is null) { Problem($"{type.Key} has no unique field to key the rows by (name one with keyField)."); return; }
         if (options.OnlyEmpty && await RecordDb.ScalarAsync(run.Db, $"SELECT TOP (1) 1 FROM {RecordSql.Quoted(type.Key)};", [], ct) is not null) return;
-        var rows = options.File is { } file ? SeedFiles.Rows(file) : ReferenceDataKind.Rows(definition.PayloadJson);
+        var rows = options.File is { } file ? SeedFiles.Rows(file) : ReferenceDataPart.Rows(definition.PayloadJson);
         if (rows is null) { Problem($"the data file '{options.File!.Name}' is not shipped."); return; }
         if (Unfit(type, key, rows, options) is { } unfit) { Problem(unfit); return; }
         try { await WriteListAsync(run, type, key, definition.Key, options, rows, ct); }

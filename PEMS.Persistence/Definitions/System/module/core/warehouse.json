@@ -134,31 +134,6 @@
         "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()" }
       }
     },
-    "contents": {
-      "models": [
-        "warehouse.import-batch",
-        "warehouse.import-row",
-        "warehouse.irn",
-        "warehouse.irn-disposition",
-        "warehouse.irn-history",
-        "warehouse.irn-line",
-        "warehouse.material-category",
-        "warehouse.material-item",
-        "warehouse.movement",
-        "warehouse.order-line",
-        "warehouse.reservation",
-        "warehouse.spare-part",
-        "warehouse.stock",
-        "warehouse.storage-location",
-        "warehouse.store-requisition",
-        "warehouse.store-requisition-history",
-        "warehouse.store-requisition-line",
-        "warehouse.unit",
-        "warehouse.warehouse"
-      ],
-      "flows": ["warehouse.irn", "warehouse.irn-hold-resolution", "warehouse.store-requisition", "warehouse.warehouse-intake"],
-      "screens": ["warehouse.inventory", "warehouse.master-data"]
-    },
     "access": {
       "master-data": {
         "models": ["warehouse.material-category", "warehouse.storage-location", "warehouse.unit", "warehouse.warehouse"],
@@ -181,7 +156,6 @@
     },
     "seed": {
       "warehouse-warehouses": {
-        "version": 1,
         "title": { "en": "Warehouses", "fa": "انبارها" },
         "payload": {
           "list": "warehouse-warehouses",
@@ -202,7 +176,6 @@
         }
       },
       "warehouse-material-categories": {
-        "version": 1,
         "title": { "en": "Material categories", "fa": "دسته‌بندی‌های کالا" },
         "payload": {
           "list": "warehouse-material-categories",
@@ -224,7 +197,6 @@
     },
     "permissions": {
       "warehouse-access": {
-        "version": 1,
         "title": { "fa": "دسترسی پیش‌فرض انبار", "en": "Warehouse default access" },
         "description": {
           "fa": "مدیر انبار محاسبه‌ی تأمین را اجرا می‌کند و توصیه‌ها را رد یا بازگشایی می‌کند. فقط برای نقشی که در این ماژول ردیفی ندارد افزوده می‌شود.",
@@ -267,7 +239,6 @@
         }
       },
       "warehouse-role-defaults": {
-        "version": 1,
         "title": { "en": "Access of a new warehouse role", "fa": "دسترسی نقش تازه‌ی انبار" },
         "payload": {
           "module": "Warehouse",
@@ -287,7 +258,6 @@
         }
       },
       "warehouse-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Warehouse",

@@ -33,19 +33,6 @@
         }
       ]
     },
-    "sources": {
-      "task-admin-transitions": {
-        "title": { "en": "Transitions of a space", "fa": "گذارهای فضا" },
-        "permission": "tasks.work-space.write",
-        "provider": "record-pairs",
-        "recordType": "tasks.status",
-        "where": { "work-space": "param:id", "is-active": true },
-        "sort": ["sort-order"],
-        "label": "name",
-        "pair": { "recordType": "tasks.transition", "from": "from-status", "to": "to-status", "where": { "work-space": "param:id" } },
-        "id": "id"
-      }
-    },
     "actions": {
       "tm-matrix-transition": {
         "title": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },

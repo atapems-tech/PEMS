@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "معیارهای امتیازدهی پیشنهاد", "en": "Suggestion scoring criteria" },
   "payload": {
-    "model": { "module": "km", "slug": "criterion", "titleField": "title", "legacy": true },
+    "model": { "module": "km", "slug": "criterion", "titleField": "title" },
     "menu": { "in": "km", "order": 140, "title": { "en": "Scoring criteria", "fa": "معیارهای امتیازدهی" }, "icon": "bi-list-ol" },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

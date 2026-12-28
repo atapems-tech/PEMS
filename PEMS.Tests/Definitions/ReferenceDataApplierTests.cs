@@ -92,7 +92,7 @@ public sealed class ReferenceDataApplierTests
     [InlineData("{ \"entity\": \"Warehouse\", \"key\": \"Code\", \"colour\": \"red\" }")]
     [InlineData("{ \"entity\": \"Warehouse\", \"key\": \"Code\", \"lookups\": { \"a\": { \"code\": \"Code\" } } }")]   // a target without its entity
     public void SCRUM_1348_a_table_that_does_not_say_where_its_rows_live_is_refused(string table)
-        => Assert.NotEmpty(new PEMS.Application.Definitions.ReferenceDataKind().Validate(
+        => Assert.NotEmpty(new PEMS.Application.Definitions.ReferenceDataPart().Validate(
             $"{{ \"list\": \"x\", \"owner\": \"platform\", \"table\": {table}, \"rows\": [ {{ \"key\": \"A\", \"values\": {{ \"name\": \"A\" }} }} ] }}", new PEMS.Application.Definitions.DefinitionLimits()));
 
     // SCRUM-1147: a table with no key column, matched by a natural key (Name and LetterType); the list only adds
@@ -179,7 +179,7 @@ public sealed class ReferenceDataApplierTests
     [Theory]
     [MemberData(nameof(Lists))]
     public void A_shipped_list_is_a_valid_definition_with_unique_rows(string list)
-        => Assert.Empty(new PEMS.Application.Definitions.ReferenceDataKind().Validate(ReferenceDataCatalog.LoadPayload(list), new PEMS.Application.Definitions.DefinitionLimits()));
+        => Assert.Empty(new PEMS.Application.Definitions.ReferenceDataPart().Validate(ReferenceDataCatalog.LoadPayload(list), new PEMS.Application.Definitions.DefinitionLimits()));
 
     [Fact]
     public async Task A_clean_install_gets_the_rows_of_the_old_seeder_and_applying_again_changes_nothing()

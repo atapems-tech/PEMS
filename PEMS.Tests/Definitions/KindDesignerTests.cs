@@ -28,7 +28,7 @@ public sealed class KindDesignerTests
         var world = new DefinitionTestWorld();
         var db = world.NewContext();
         var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
-        var kinds = new IDefinitionKind[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionKind() };
+        var kinds = new IDefinitionPart[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionPart() };
         var check = new ScreenFieldsCheck(db);
         var service = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null, [check]);
         foreach (var (kind, key, payload) in definitions)
@@ -251,7 +251,7 @@ public sealed class KindDesignerTests
         var statuses = (JsonArray)flow["statuses"]!;
         Assert.False(((JsonObject)statuses[0]!).ContainsKey("initial"));
         Assert.True((bool)statuses[1]!["initial"]! && (bool)statuses[1]!["final"]!);
-        Assert.Empty(new WorkflowDefinitionKind().Validate(flow.ToJsonString(), new DefinitionLimits()));
+        Assert.Empty(new WorkflowDefinitionPart().Validate(flow.ToJsonString(), new DefinitionLimits()));
 
         var transition = Assert.Single(await designer.SlugItemsAsync(Flow, "transitions"));
         Assert.Equal(("finish", "draft, done", "done", "Shop.Manager", 1), (transition.Slug, transition.From, transition.To, transition.Roles, transition.Effects));
@@ -278,7 +278,7 @@ public sealed class KindDesignerTests
         Assert.False((await designer.CreateModelAsync("nowhere", null, "Ticket", "تیکت", User)).Success);
         var order = await StoredAsync(service, "help-desk.order");                                                      // SCRUM-1268: in sections, without a right
         Assert.Equal(["fields", "model"], order.Select(p => p.Key).Order());
-        Assert.Empty(DefinitionMembers.ContainerErrors("model", order.ToJsonString(), new Dictionary<string, IDefinitionKind> { ["model"] = new ModelDefinitionKind() }, new DefinitionLimits())!);
+        Assert.Empty(DefinitionMembers.ContainerErrors("model", order.ToJsonString(), new Dictionary<string, IDefinitionPart> { ["model"] = new ModelDefinitionKind() }, new DefinitionLimits())!);
         Assert.True((await designer.SaveModelFieldAsync("core:model:help-desk.order", null, null, "Subject", "موضوع", "text", "80", null, null, null, null, null, null, null, null, null, null, User)).Success);
         order = await StoredAsync(service, "help-desk.order");
         Assert.Equal(["subject"], Slug.SlugsIn(order["fields"]));

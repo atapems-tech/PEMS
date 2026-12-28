@@ -237,11 +237,6 @@
           ],
           "permission": "RCMFMEA.View"
         }
-      },
-      "rcm-fmea-class-rows": {
-        "title": { "en": "The RCM and FMEA readiness of one class, also a class without equipment", "fa": "آمادگی RCM و FMEA یک کلاس، حتی کلاس بدون تجهیز" },
-        "permission": "RCMFMEA.View",
-        "parameters": { "source": "rcm-fmea-readiness", "permission": "RCMFMEA.View", "stages": [{ "sort": ["equipmentClassId"] }] }
       }
     }
   }

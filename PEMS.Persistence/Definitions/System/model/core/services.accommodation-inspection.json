@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "بازرسی اسکان", "en": "Accommodation inspection" },
   "payload": {
-    "model": { "module": "services", "slug": "accommodation-inspection", "titleField": "block", "legacy": { "views": ["services-accommodation-inspection"] } },
+    "model": { "module": "services", "slug": "accommodation-inspection", "titleField": "block" },
     "menu": { "in": "services", "order": 42, "key": "services-accommodation-inspection" },
     "fields": [
       { "slug": "inspection-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "default": "$now" },

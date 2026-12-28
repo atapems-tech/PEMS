@@ -6,7 +6,7 @@
   "title": { "fa": "نقطه‌ی ایزوله‌سازی", "en": "Isolation point" },
   "description": { "fa": "نقطه‌ای که انرژی آن پیش از کار ایزوله، قفل و تأیید می‌شود.", "en": "A point whose energy is isolated, locked and verified before the work." },
   "payload": {
-    "model": { "module": "permits", "slug": "isolation-point", "titleField": "location", "workflow": "isolation-point" },
+    "model": { "module": "permits", "slug": "isolation-point", "titleField": "location" },
     "storage": {
       "adopt": {
         "entity": "IsolationPoint",

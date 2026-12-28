@@ -9,14 +9,14 @@ namespace PEMS.Tests.Definitions;
 /// SCRUM-451: the harness of the definition kinds. A kind is registered once, and every registered kind has a valid sample: a shipped definition of that kind in the System package or registered in code (SCRUM-1245), or (for the
 /// kinds the package does not ship yet) a named test of its own. A new kind that is registered without either fails here, so a kind cannot be added without a sample.
 /// </summary>
-public sealed class DefinitionKindHarnessTests
+public sealed class DefinitionPartHarnessTests
 {
     /// <summary>The kinds without a shipped definition and the test class whose sample proves them (add a kind here only together with that test).</summary>
     private static readonly Dictionary<string, Type> KindsWithTestSamples = new(StringComparer.Ordinal)
     {
         ["menu"] = typeof(MenuDefinitionsTests),
         ["permission-set"] = typeof(PermissionSetTests),
-        ["workflow"] = typeof(WorkflowDefinitionKindTests),
+        ["workflow"] = typeof(WorkflowDefinitionPartTests),
         ["model"] = typeof(ModelSchemaTests),    // SCRUM-1252; the admin module ships models too
         ["screen"] = typeof(ModelSchemaTests),   // SCRUM-1252
     };
@@ -24,24 +24,24 @@ public sealed class DefinitionKindHarnessTests
     private static List<string> RegisteredKinds()
     {
         var services = new ServiceCollection();
-        services.AddPemsDefinitionKinds();
-        var kinds = services.Where(s => s.ServiceType == typeof(IDefinitionKind)).Select(s => s.ImplementationType!).ToList();
+        services.AddPemsDefinitionParts();
+        var kinds = services.Where(s => s.ServiceType == typeof(IDefinitionPart)).Select(s => s.ImplementationType!).ToList();
         // the keys come from the instances: kinds with constructor dependencies are read by their registered type name through a known key table
         return kinds.Select(KeyOf).ToList();
     }
 
     private static string KeyOf(Type kind) => kind.Name switch
     {
-        nameof(FormDefinitionKind) => "form",
-        nameof(PageDefinitionKind) => "page",
-        nameof(LayoutDefinitionKind) => "layout",
-        nameof(DataSourceDefinitionKind) => "data-source",
-        nameof(ActionDefinitionKind) => "action",
-        nameof(ComponentDefinitionKind) => "component",
-        "MenuDefinitionKind" => "menu",
-        nameof(ReferenceDataKind) => "reference-data",
-        nameof(PermissionSetKind) => "permission-set",
-        nameof(WorkflowDefinitionKind) => "workflow",
+        nameof(FormDefinitionPart) => "form",
+        nameof(PageDefinitionPart) => "page",
+        nameof(LayoutDefinitionPart) => "layout",
+        nameof(DataSourceDefinitionPart) => "data-source",
+        nameof(ActionDefinitionPart) => "action",
+        nameof(ComponentDefinitionPart) => "component",
+        "MenuDefinitionPart" => "menu",
+        nameof(ReferenceDataPart) => "reference-data",
+        nameof(PermissionSetPart) => "permission-set",
+        nameof(WorkflowDefinitionPart) => "workflow",
         nameof(ModuleDefinitionKind) => "module",   // SCRUM-1030; shipped in module/core (SCRUM-1037)
         nameof(ModelDefinitionKind) => "model",     // SCRUM-1252
         nameof(ScreenDefinitionKind) => "screen",   // SCRUM-1252
@@ -68,7 +68,7 @@ public sealed class DefinitionKindHarnessTests
     [Fact]
     public void A_page_points_to_its_layout_so_a_layout_that_does_not_exist_shows_as_a_missing_reference()
     {
-        var refs = PageDefinitionKind.ReferencesOf("""{ "layout": "detail-page", "regions": { "content": [] } }""");
+        var refs = PageDefinitionPart.ReferencesOf("""{ "layout": "detail-page", "regions": { "content": [] } }""");
         Assert.Contains(refs, r => r.ToKind == "layout" && r.ToKey == "detail-page");
     }
 }

@@ -4,14 +4,15 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Texts of the program", "fa": "متن‌های برنامه" },
-  "description": { "en": "The messages the engines write themselves, in English and Persian; an administrator changes them here", "fa": "پیام‌هایی که خود موتورها می‌نویسند، به انگلیسی و فارسی؛ مدیر آن‌ها را از اینجا تغییر می‌دهد" },
+  "description": {
+    "en": "The messages the engines write themselves, in English and Persian; an administrator changes them here",
+    "fa": "پیام‌هایی که خود موتورها می‌نویسند، به انگلیسی و فارسی؛ مدیر آن‌ها را از اینجا تغییر می‌دهد"
+  },
   "payload": {
     "screen": { "module": "core", "slug": "definition-texts" },
     "pages": {
       "definition-texts": {
-        "buttons": [
-          { "key": "edit", "url": "/f/designer-part?ref=core%3Amodule%3Acore%40stored&pointer=%2Fsettings%2Ftexts%2F{key}&back=%2Fsettings%2Ftexts" }
-        ],
+        "buttons": [{ "key": "edit", "url": "/f/designer-part?ref=core%3Amodule%3Acore%40stored&pointer=%2Fsettings%2Ftexts%2F{key}&back=%2Fsettings%2Ftexts" }],
         "columns": [
           { "key": "key", "width": 260 },
           { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 380 },
@@ -23,8 +24,6 @@
         "permission": "Definitions.View"
       }
     },
-    "sources": {
-      "definition-texts-grid": { "version": 1, "payload": { "kind": "grid", "provider": "definition-texts", "permission": "Definitions.View", "parameters": {} } }
-    }
+    "sources": { "definition-texts-grid": { "payload": { "kind": "grid", "provider": "definition-texts", "permission": "Definitions.View", "parameters": {} } } }
   }
 }

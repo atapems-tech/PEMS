@@ -9,35 +9,7 @@
     "en": "One staged row from an import file with validation result, duplicate classification and include/exclude review decision."
   },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "staged-import-row",
-      "titleField": "preview-title",
-      "legacy": {
-        "recordType": "staged-import-row",
-        "columns": {
-          "batchId": "batch",
-          "rowNumber": "row-number",
-          "identityKey": "identity-key",
-          "validationErrors": "validation-errors",
-          "validationErrorsFa": "validation-errors-fa",
-          "payloadJson": "payload-json",
-          "previewTitle": "preview-title",
-          "previewSubtitle": "preview-subtitle",
-          "committedRecordId": "committed-record-id",
-          "rowStatus": "row-status",
-          "rowAction": "row-action",
-          "sourceRowNumber": "source-row-number",
-          "sheetName": "sheet-name",
-          "targetRecordId": "target-record-id",
-          "replaceExisting": "replace-existing",
-          "groupKey": "group-key",
-          "resolvedJson": "resolved-json",
-          "reviewedBy": "reviewed-by",
-          "reviewedAt": "reviewed-at"
-        }
-      }
-    },
+    "model": { "module": "core", "slug": "staged-import-row", "titleField": "preview-title" },
     "shared": {
       "include-row": {
         "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
@@ -342,6 +314,14 @@
           { "name": "sameRows", "fn": "count", "where": { "group-key": "same" } }
         ]
       }
+    },
+    "actions": {
+      "equipment-import-row-include": { "use": "include-row" },
+      "equipment-import-row-exclude": { "use": "exclude-row" },
+      "equipment-scan-row-include": { "use": "include-row" },
+      "equipment-scan-row-exclude": { "use": "exclude-row" },
+      "fl-import-row-include": { "use": "include-row" },
+      "fl-import-row-exclude": { "use": "exclude-row" }
     }
   }
 }

@@ -6,12 +6,7 @@
   "title": { "en": "Maturity row", "fa": "سطر ارزیابی بلوغ" },
   "description": { "en": "Current and target level of one sub-process.", "fa": "سطح فعلی و هدف یک زیرفرآیند." },
   "payload": {
-    "model": {
-      "module": "maturity",
-      "slug": "row",
-      "titleField": "sub-process",
-      "legacy": { "views": [{ "key": "maturity-rows", "columns": { "assessmentIdName": "assessment" } }] }
-    },
+    "model": { "module": "maturity", "slug": "row", "titleField": "sub-process" },
     "fields": [
       { "slug": "assessment", "type": "lookup", "title": { "en": "Assessment", "fa": "ارزیابی" }, "required": true, "target": "maturity.assessment" },
       { "slug": "sub-process", "title": { "en": "Sub-process", "fa": "زیرفرآیند" }, "maxLength": 200, "required": true },

@@ -13,7 +13,7 @@ public sealed class FileDefinitionStoreTests : IDisposable
 
     public void Dispose() { try { Directory.Delete(_folder, true); } catch (IOException) { } }
 
-    private static IDefinitionKind[] Kinds()
+    private static IDefinitionPart[] Kinds()
     {
         var registry = new PemsComponentRegistry();
         return ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));

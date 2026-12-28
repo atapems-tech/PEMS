@@ -57,9 +57,22 @@
         "priority"
       ]
     },
+    "access": {
+      "extracted-from-files": {
+        "models": ["ai.extracted-spec", "ai.extracted-tag"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] }
+      },
+      "extracted-from-tables": {
+        "models": ["ai.table-batch", "ai.table-row"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] }
+      }
+    },
     "permissions": {
       "ai-defaults": {
-        "version": 1,
         "title": { "en": "Default access of AI extraction", "fa": "دسترسی پیش‌فرض استخراج هوشمند" },
         "payload": {
           "module": "Ai",
@@ -86,34 +99,46 @@
         }
       }
     },
-    "menu": { "title": { "en": "AI & Knowledge", "fa": "هوش مصنوعی و دانش" }, "icon": "bi-robot", "order": 200, "hidden": true },
-    "contents": {
-      "models": [
-        "ai.chat-message",
-        "ai.classification",
-        "ai.confidence-setting",
-        "ai.extracted-spec",
-        "ai.extracted-tag",
-        "ai.file",
-        "ai.routing-rule",
-        "ai.settings",
-        "ai.table-batch",
-        "ai.table-row"
-      ],
-      "screens": ["ai.insights", "ai.knowledge-base", "ai.relationship-explorer", "ai.relationship-gap-report"]
-    },
-    "access": {
-      "extracted-from-files": {
-        "models": ["ai.extracted-spec", "ai.extracted-tag"],
-        "everyone": ["read", "create", "edit"],
-        "derived": "none",
-        "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] }
+    "seed": {
+      "ai-confidence-settings": {
+        "title": { "en": "AI confidence thresholds", "fa": "آستانه‌های اطمینان هوش مصنوعی" },
+        "payload": {
+          "list": "ai-confidence-settings",
+          "owner": "platform",
+          "recordType": "ai.confidence-setting",
+          "addMissing": ["high"],
+          "onlyEmpty": true,
+          "rows": [{ "key": "default", "values": { "high": 0.85, "medium": 0.5 } }]
+        }
       },
-      "extracted-from-tables": {
-        "models": ["ai.table-batch", "ai.table-row"],
-        "everyone": ["read", "create", "edit"],
-        "derived": "none",
-        "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] }
+      "ai-routing-rules": {
+        "title": { "en": "AI routing rules", "fa": "قواعد مسیریابی هوش مصنوعی" },
+        "payload": {
+          "list": "ai-routing-rules",
+          "owner": "platform",
+          "recordType": "ai.routing-rule",
+          "addMissing": ["category"],
+          "onlyEmpty": true,
+          "rows": [
+            { "key": "Engineering-Drawing", "values": { "category": "Engineering Drawing", "target-module": "MDR", "auto-route": true } },
+            { "key": "Calculation", "values": { "category": "Calculation", "target-module": "MDR", "auto-route": true } },
+            { "key": "Specification", "values": { "category": "Specification", "target-module": "MDR", "auto-route": true } },
+            { "key": "Vendor-Drawing", "values": { "category": "Vendor Drawing", "target-module": "VDR", "auto-route": true } },
+            { "key": "Vendor-Datasheet", "values": { "category": "Vendor Datasheet", "target-module": "VDR", "auto-route": true } },
+            { "key": "Vendor-Manual", "values": { "category": "Vendor Manual", "target-module": "VDR", "auto-route": true } },
+            { "key": "Material-Requisition", "values": { "category": "Material Requisition", "target-module": "MR", "auto-route": false } },
+            { "key": "Material-Requisition-Query", "values": { "category": "Material Requisition Query", "target-module": "MRQ", "auto-route": false } },
+            { "key": "Technical-Bid", "values": { "category": "Technical Bid", "target-module": "MRQ", "auto-route": false } },
+            { "key": "Purchase-Order", "values": { "category": "Purchase Order", "target-module": "MR", "auto-route": false } },
+            { "key": "Contract", "values": { "category": "Contract", "target-module": "Contract", "auto-route": false } },
+            { "key": "Inspection-Report", "values": { "category": "Inspection Report", "target-module": "CMMS", "auto-route": false } },
+            { "key": "Commissioning-Report", "values": { "category": "Commissioning Report", "target-module": "CMMS", "auto-route": false } },
+            { "key": "Construction-Package", "values": { "category": "Construction Package", "target-module": "CMMS", "auto-route": false } },
+            { "key": "Correspondence", "values": { "category": "Correspondence", "target-module": "Unrouted", "auto-route": false } },
+            { "key": "Meeting-Minutes", "values": { "category": "Meeting Minutes", "target-module": "Unrouted", "auto-route": false } },
+            { "key": "Other", "values": { "category": "Other", "target-module": "Unrouted", "auto-route": false } }
+          ]
+        }
       }
     },
     "sources": {

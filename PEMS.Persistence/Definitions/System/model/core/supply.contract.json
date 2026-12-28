@@ -9,7 +9,7 @@
     "fa": "قرارداد با یک فروشنده: چرخه‌ی عمر (بازبینی رشته‌ها، تأیید نهایی بر پایه‌ی قواعد اختیار، امضا، اثربخشی، تکمیل، فسخ)، تغییر ارزش، NTP و جلسه‌ی Kick-off."
   },
   "payload": {
-    "model": { "module": "supply", "slug": "contract", "titleField": "contract-no", "workflow": "contract" },
+    "model": { "module": "supply", "slug": "contract", "titleField": "contract-no" },
     "shared": {
       "row": {
         "version": 2,

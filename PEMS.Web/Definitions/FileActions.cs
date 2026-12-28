@@ -159,7 +159,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
             errors.Required("/field", "field is the form field the image comes in.");
         if (Str(parameters?["folder"]) is not { } folder || !Folders.Contains(folder))
             errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", $"folder is one of: {string.Join(", ", Folders)}."));
-        if (parameters?["noRow"] is { } noRow) DataSourceDefinitionKind.CheckLabel(noRow, "/noRow", errors);
+        if (parameters?["noRow"] is { } noRow) DataSourceDefinitionPart.CheckLabel(noRow, "/noRow", errors);
         if (parameters?["inline"] is { } inline)   // a picture inside a text belongs to no row: it is only stored and its address is given
         {
             if (!On(inline) || parameters["row"] is not null || parameters["noRow"] is not null)

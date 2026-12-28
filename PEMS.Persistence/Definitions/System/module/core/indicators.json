@@ -10,11 +10,9 @@
   },
   "payload": {
     "module": { "slug": "indicators", "enabled": true },
-    "contents": { "models": ["indicators.indicator", "indicators.value"], "screens": ["indicators.dashboard"] },
     "menu": { "title": { "en": "Indicator bank", "fa": "بانک شاخص" }, "icon": "bi-speedometer2", "order": 660, "hidden": true },
     "permissions": {
       "indicators-access": {
-        "version": 1,
         "title": { "en": "Indicator bank: access", "fa": "بانک شاخص: دسترسی" },
         "description": {
           "en": "Indicator bank: the roles and what each may do, through the permissions the indicators models derive (indicators.x.read, write, delete; indicators.dashboard.read). Grants of the old Indicators.View, Indicators.Edit and Indicators.Approve, to any role, are carried to them.",
@@ -43,7 +41,6 @@
     },
     "seed": {
       "indicators-reference-data": {
-        "version": 1,
         "title": { "fa": "داده‌های مرجع شاخص‌ها", "en": "Indicators reference data" },
         "payload": {
           "lists": [

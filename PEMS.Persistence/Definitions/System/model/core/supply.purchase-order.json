@@ -9,7 +9,7 @@
     "fa": "سفارش خرید روی جدول PurchaseOrders: شماره از الگوی شماره‌گذاری، فهرست‌ها و کنش‌ها (ایجاد، ردیف از MR، ارسال با مسیردهی بر پایه‌ی قواعد اختیار، تأیید، برگشت، صدور)؛ تغییر وضعیت با گردش supply.purchase-order است."
   },
   "payload": {
-    "model": { "module": "supply", "slug": "purchase-order", "titleField": "po-number", "workflow": "purchase-order" },
+    "model": { "module": "supply", "slug": "purchase-order", "titleField": "po-number" },
     "shared": {
       "ask-approver": {
         "as": "task",

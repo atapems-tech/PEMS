@@ -38,7 +38,7 @@ public sealed class DefinitionCutoverTests
         private readonly string _database = "cutover-" + Guid.NewGuid();
         private readonly IMemoryCache _cache = new MemoryCache(new MemoryCacheOptions());
         public IServiceProvider Ui { get; } = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
-        public IDefinitionKind[] Kinds { get; }
+        public IDefinitionPart[] Kinds { get; }
 
         public Fixture()
         {

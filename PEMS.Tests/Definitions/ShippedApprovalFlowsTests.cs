@@ -86,7 +86,7 @@ public sealed class ShippedApprovalFlowsTests
             var root = (JsonObject)JsonNode.Parse(head.PayloadJson)!;
             if (CutoverLegacy.Of(root) is not { } legacy) continue;
             taken++;
-            Assert.True(new WorkflowDefinitionKind().Validate(head.PayloadJson, new DefinitionLimits()) is { Count: 0 }, head.Key);
+            Assert.True(new WorkflowDefinitionPart().Validate(head.PayloadJson, new DefinitionLimits()) is { Count: 0 }, head.Key);
             Assert.True(ModelFlowCutover.Problems(root, ModelFlow.Parse(head.Key, head.PayloadJson)!) is { Count: 0 }, head.Key);
             Assert.True(legacy.Workflow is not null, $"{head.Key}: legacy names the module and context of the old workflow");
             foreach (var named in root["statuses"]!.AsArray().Concat(root["transitions"]!.AsArray()))

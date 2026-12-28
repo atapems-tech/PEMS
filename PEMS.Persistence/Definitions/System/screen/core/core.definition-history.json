@@ -80,13 +80,11 @@
     },
     "sources": {
       "definition-diff-grid": {
-        "version": 1,
         "title": { "en": "Difference between two versions", "fa": "تفاوت دو نسخه" },
         "description": { "en": "What was added, removed or changed from one version to the other", "fa": "آنچه از یک نسخه تا نسخه دیگر افزوده، حذف یا تغییر کرده است" },
         "payload": { "kind": "grid", "provider": "definition-diff", "permission": "Definitions.View", "parameters": {} }
       },
       "definition-versions-grid": {
-        "version": 1,
         "title": { "en": "Versions of a definition", "fa": "نسخه‌های یک تعریف" },
         "description": { "en": "Every version of one definition with its state and its author", "fa": "همه نسخه‌های یک تعریف با وضعیت و نویسنده آن‌ها" },
         "payload": { "kind": "grid", "provider": "definition-versions", "permission": "Definitions.View", "parameters": {} }
@@ -94,7 +92,6 @@
     },
     "actions": {
       "definition-export": {
-        "version": 1,
         "title": { "en": "Export a definition version", "fa": "خروجی یک نسخه تعریف" },
         "description": { "en": "The package of one version as a definitions package (.zip)", "fa": "بستهٔ یک نسخه به‌صورت بستهٔ تعریف (‎.zip)" },
         "payload": { "kind": "handler", "handler": "definition.export", "permission": "Definitions.View", "parameters": {} }

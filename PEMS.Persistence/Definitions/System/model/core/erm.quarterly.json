@@ -6,7 +6,7 @@
   "title": { "fa": "گزارش‌های فصلی تخصصی", "en": "Specialist quarterly reports" },
   "description": { "fa": "ریسک‌های بالا، اقدام‌های باز و رخدادهای یک حوزه‌ی تخصصی در هر فصل.", "en": "High risks, open actions and events of a specialist area per quarter." },
   "payload": {
-    "model": { "module": "erm", "slug": "quarterly", "titleField": "quarter", "workflow": "approval", "legacy": true },
+    "model": { "module": "erm", "slug": "quarterly", "titleField": "quarter" },
     "menu": { "in": "erm", "order": 15, "key": "erm-quarterly-link" },
     "fields": [
       { "slug": "quarter", "maxLength": 20, "title": { "fa": "فصل (مثلا ۱۴۰۴-۱)", "en": "Quarter (e.g. 1404-Q1)" }, "required": true },

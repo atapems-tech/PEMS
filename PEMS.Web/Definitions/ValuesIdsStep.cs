@@ -37,7 +37,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
                 errors.WrongType("/typed", "typed is { file, by: 1 to 5 properties or templates, unmatched: text }.");
             else
             {
-                DataSourceDefinitionKind.CheckLabel(typed["unmatched"], "/typed/unmatched", errors);
+                DataSourceDefinitionPart.CheckLabel(typed["unmatched"], "/typed/unmatched", errors);
                 foreach (var form in EntityJson.Names(typed["by"])) Readable(form, "/typed/by");
             }
         }
@@ -46,7 +46,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         if ((parameters?["notIn"] is null) != (parameters?["repeated"] is null) || parameters?["notIn"] is { } other
             && EntityJson.Names(other).Count is 0 or > MaxFrom)
             errors.WrongType("/notIn", "notIn names posted lists and comes with repeated, the text of the refusal.");
-        if (parameters?["repeated"] is { } repeated) DataSourceDefinitionKind.CheckLabel(repeated, "/repeated", errors);
+        if (parameters?["repeated"] is { } repeated) DataSourceDefinitionPart.CheckLabel(repeated, "/repeated", errors);
     }
 
     /// <summary>The ids of a posted text: whole numbers above zero, each once, in their order. Pure.</summary>

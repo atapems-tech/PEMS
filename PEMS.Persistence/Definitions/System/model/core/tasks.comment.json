@@ -114,6 +114,24 @@
         "record": ["id", "commentId"],
         "fields": []
       }
+    },
+    "sources": {
+      "task-comments": {
+        "title": { "en": "Comments", "fa": "نظرها" },
+        "permission": "Task.View",
+        "fields": ["author-name", "body", "is-deleted", { "name": "created-at", "hidden": true }],
+        "where": { "item": "param:id" },
+        "sort": ["-created-at"],
+        "computed": [
+          {
+            "name": "bodyShown",
+            "expression": "if(row['is-deleted'] == true, '@deleted', row.body)",
+            "texts": { "@deleted": { "fa": "این نظر حذف شده است.", "en": "This comment was deleted." } }
+          },
+          { "name": "canDelete", "gate": "delete" }
+        ],
+        "as": { "author": "author-name", "created": "created-at", "body": "bodyShown", "deleted": "is-deleted" }
+      }
     }
   }
 }

@@ -64,7 +64,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
             => errors.ExpectExpression(given, Roots, at, "An expression over figures, param and user is expected.", int.MaxValue);
         void Words(JsonObject text, string at)
         {
-            DataSourceDefinitionKind.CheckLabel(text, at, errors);
+            DataSourceDefinitionPart.CheckLabel(text, at, errors);
             if (names is null) return;
             foreach (var asked in text.SelectMany(t => Placeholder.Matches(Str(t.Value) ?? "")).Select(m => m.Groups[1].Value).Where(n => !names.Contains(n))
                 .Distinct())

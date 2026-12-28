@@ -97,10 +97,10 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
 
     private async Task<IEnumerable<string>> SourcesAsync(JsonObject page, string app, CancellationToken ct)
     {
-        var (seen, left) = (new HashSet<DefinitionRef>(), new Queue<DefinitionRef>(PageDefinitionKind.ReferencesOf(page.ToJsonString())));
+        var (seen, left) = (new HashSet<DefinitionRef>(), new Queue<DefinitionRef>(PageDefinitionPart.ReferencesOf(page.ToJsonString())));
         while (left.TryDequeue(out var used))
             if (seen.Add(used) && used.ToKind == "component-definition" && await store.GetPublishedAsync("component", used.ToKey, app, ct) is { } table)
-                foreach (var its in ComponentDefinitionKind.ReferencesOf(table.PayloadJson)) left.Enqueue(its);
+                foreach (var its in ComponentDefinitionPart.ReferencesOf(table.PayloadJson)) left.Enqueue(its);
         return seen.Where(r => r.ToKind == "data-source").Select(r => r.ToKey).Distinct(StringComparer.Ordinal);
     }
 

@@ -9,7 +9,7 @@
     "en": "The line items of an ITP on the ITPLineItems table: the activity, the hold point, its notice and the recorded inspection."
   },
   "payload": {
-    "model": { "module": "quality", "slug": "itp-line", "titleField": "activity", "workflow": "itp-line" },
+    "model": { "module": "quality", "slug": "itp-line", "titleField": "activity" },
     "storage": {
       "adopt": {
         "entity": "ITPLineItem",

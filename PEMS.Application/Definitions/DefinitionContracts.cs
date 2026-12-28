@@ -23,7 +23,7 @@ public sealed record DefinitionFieldError(string Pointer, string Code, string Me
 }
 
 /// <summary>The check of one part of a definition (a page, a form, a menu, ...) or of its head.</summary>
-public interface IDefinitionKind
+public interface IDefinitionPart
 {
     string Key { get; }
     /// <summary>Checks the payload; an empty list means valid.</summary>

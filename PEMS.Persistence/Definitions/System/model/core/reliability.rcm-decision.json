@@ -9,7 +9,7 @@
     "fa": "تصمیم نگهداری یک تحلیل RCM برای یک ردیف FMEA روی جدول RCMDecisions: تصمیم، نوع استراتژی، الگوی PM پیشنهادی و دلایل."
   },
   "payload": {
-    "model": { "module": "reliability", "slug": "rcm-decision", "workflow": "rcm-decision" },
+    "model": { "module": "reliability", "slug": "rcm-decision" },
     "shared": {
       "strategy-type": "if(let.{word} in let.preventive, 'Preventive', let.{word} in let.predictive, 'Predictive', let.{word} in let.condition, 'CBM', let.{word} in let.corrective, 'Corrective', let.{word}-rare)",
       "plan-fields": { "jobPlan": "job-plan", "trigger": "trigger-type", "interval": "interval-days", "meterType": "meter-type", "meterInterval": "meter-interval" },
@@ -487,34 +487,6 @@
           { "name": "pmTemplateName", "field": "pm-template", "label": "name" }
         ],
         "as": { "rcmDecisionId": "id", "fmeaItemId": "item" }
-      },
-      "rcm-item-modes": {
-        "title": { "en": "Failure mode of each FMEA item of a class", "fa": "حالت خرابی هر ردیف FMEA یک کلاس" },
-        "permission": "RCMFMEA.View",
-        "recordType": "reliability.fmea-item",
-        "fields": ["id", { "name": "failure-mode", "hidden": true }],
-        "where": { "analysis.equipment-class": "param:id" },
-        "sort": ["id"],
-        "lookups": [{ "name": "failureModeName", "field": "failure-mode", "label": "name", "permission": "RCMFMEA.View" }]
-      },
-      "rcm-fmea-decisions": {
-        "title": { "fa": "تصمیم‌های RCM یک کلاس تجهیز", "en": "RCM decisions of an equipment class" },
-        "permission": "RCMFMEA.View",
-        "source": "rcm-decision-rows",
-        "args": { "id": "param:id" },
-        "stages": [
-          { "join": { "source": "rcm-item-modes", "args": { "id": "param:id" }, "match": { "fmeaItemId": "id" }, "columns": ["failureModeName"], "default": "" } },
-          {
-            "compute": { "status": "upper(row.state)", "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState))" }
-          },
-          {
-            "texts": {
-              "decisionTypeText": { "of": "decisionType", "texts": "reliability.rcm-decision.decision-type" },
-              "consequenceText": { "of": "consequenceCategory", "texts": "reliability.rcm-decision.consequence-category" },
-              "statusText": { "of": "state", "texts": "reliability.rcm-decision.state" }
-            }
-          }
-        ]
       },
       "rcm-equipment-options": {
         "title": { "en": "RCM equipment choices", "fa": "گزینه‌های تجهیز" },

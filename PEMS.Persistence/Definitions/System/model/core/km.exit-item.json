@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "بند چک‌لیست خروج", "en": "Exit checklist item" },
   "payload": {
-    "model": { "module": "km", "slug": "exit-item", "titleField": "confirmed-by", "legacy": true },
+    "model": { "module": "km", "slug": "exit-item", "titleField": "confirmed-by" },
     "fields": [
       { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
       { "slug": "check", "type": "lookup", "title": { "fa": "بند چک‌لیست", "en": "Checklist item" }, "required": true, "target": "km.exit-check" },
@@ -40,7 +40,6 @@
     },
     "components": {
       "km-exit-item-grid": {
-        "version": 1,
         "title": { "fa": "چک‌لیست خروج", "en": "Exit checklist" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

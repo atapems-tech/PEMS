@@ -244,23 +244,6 @@
         "sort": ["name"],
         "lookups": { "disciplineName": "discipline.name" },
         "as": { "maintenanceGroupId": "id" }
-      },
-      "team-chart-discipline-rows": {
-        "title": { "en": "Chart: disciplines of the groups", "fa": "نمودار: دیسیپلین گروه‌ها" },
-        "permission": "Team.View",
-        "fields": ["discipline"],
-        "where": { "exists": { "model": "organization.discipline", "match": { "id": "discipline" }, "where": { "is-active": true } } },
-        "sort": ["id"],
-        "lookups": { "label": "discipline.name" },
-        "as": { "value": "discipline" }
-      },
-      "team-chart-discipline-list": {
-        "title": { "en": "Chart: disciplines", "fa": "نمودار: دیسیپلین‌ها" },
-        "permission": "Team.View",
-        "provider": "rows-union",
-        "sources": ["team-chart-discipline-rows"],
-        "distinct": "value",
-        "sort": ["label"]
       }
     }
   }

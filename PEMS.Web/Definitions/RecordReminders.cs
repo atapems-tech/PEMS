@@ -99,7 +99,7 @@ public static partial class RecordReminders
                         "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id.");
         foreach (var k in new[] { "title", "message" })
             if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
-            else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
+            else DataSourceDefinitionPart.CheckLabel(o[k], $"{at}/{k}", errors);
         if (o["url"] is not null   // without one it leads to the record
             && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
             || url.Length > 300))

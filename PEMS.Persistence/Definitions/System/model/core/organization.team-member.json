@@ -203,14 +203,6 @@
           { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Left'" }
         ],
         "as": { "team": "teamName", "role": "roleName" }
-      },
-      "employee-team-history": {
-        "title": { "en": "Employee team history", "fa": "تاریخچه تیم کارمند" },
-        "roles": ["SystemAdmin", "EngineeringManager"],
-        "provider": "rows-union",
-        "sources": ["employee-team-history-base"],
-        "pass": ["id"],
-        "sort": ["-joinedDate"]
       }
     }
   }

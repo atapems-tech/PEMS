@@ -10,55 +10,11 @@
   },
   "payload": {
     "module": { "slug": "services", "enabled": true },
-    "contents": {
-      "models": [
-        "services.accommodation-inspection",
-        "services.accommodation-inspection-line",
-        "services.accommodation-item",
-        "services.cleaning-checklist",
-        "services.cleaning-checklist-line",
-        "services.cleaning-item",
-        "services.day-labour-request",
-        "services.day-labour-worker",
-        "services.flight-request",
-        "services.grounds-log",
-        "services.kitchen-inspection",
-        "services.kitchen-inspection-line",
-        "services.kitchen-item",
-        "services.meal-count",
-        "services.meal-count-line",
-        "services.menu-plan",
-        "services.pantry-checklist",
-        "services.pantry-checklist-line",
-        "services.pantry-item",
-        "services.person-group",
-        "services.quota-delivery",
-        "services.quota-delivery-line",
-        "services.settings",
-        "services.shuttle-log",
-        "services.sport-activity-plan",
-        "services.sport-registration",
-        "services.staff-criterion",
-        "services.staff-evaluation",
-        "services.staff-evaluation-line",
-        "services.taxi-leg",
-        "services.taxi-request",
-        "services.travel-cost-claim",
-        "services.travel-cost-line",
-        "services.vehicle-handover",
-        "services.vehicle-request",
-        "services.work-time"
-      ],
-      "flows": [
-        "services.day-labour-request",
-        "services.quota-delivery",
-        "services.sport-activity-plan",
-        "services.staff-evaluation",
-        "services.taxi-request",
-        "services.travel-cost-claim",
-        "services.vehicle-request"
-      ],
-      "screens": ["services.general-dashboard", "services.report", "services.sport-dashboard", "services.travel-dashboard"]
+    "shared": {
+      "saved-with-rows": {
+        "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+        "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+      }
     },
     "access": {
       "rows-without-delete": { "models": ["services.day-labour-worker", "services.quota-delivery-line"], "rights": ["create", "edit"] },
@@ -82,7 +38,6 @@
     },
     "permissions": {
       "services-access": {
-        "version": 1,
         "title": { "fa": "خدمات و پشتیبانی: مجوزها", "en": "Services and support: permissions" },
         "description": {
           "fa": "خدمات و پشتیبانی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌ها، جریان‌ها و صفحه‌های خدمات می‌سازند (services.x.read، write، delete، مجوز هر گام جریان و services.s.read داشبوردها و گزارش). دسترسی‌هایی که پیش‌تر با Services.View، Request، Vehicle، Travel، Manage، Catering، Accommodation، General و Sport داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود.",
@@ -433,7 +388,6 @@
     },
     "seed": {
       "services-reference-data": {
-        "version": 1,
         "title": { "fa": "داده‌های مرجع خدمات", "en": "Services reference data" },
         "description": {
           "fa": "ردیف‌های شناسنامه‌ای که محصول در هفت مدل فهرستی خدمات می‌گذارد (اقلام اقامتگاه، نظافت، آشپزخانه و آبدارخانه، گروه‌های افراد، معیارهای ارزیابی کارکنان، زمان‌های کاری)، هر ردیف با کد خود، و ردیف‌های نمونه‌ی نمایشی ۲۸ مدل دیگر (sample، فقط با Definitions:Samples:Apply) با کلید سیستمی record-key؛ هر فهرست و هر ردیف کلید قدیم خود را نگه می‌دارد.",
@@ -1105,7 +1059,6 @@
         }
       },
       "services-help": {
-        "version": 1,
         "title": { "fa": "راهنمای خدمات و پشتیبانی", "en": "Help articles: Services and support" },
         "payload": {
           "list": "services-help",
@@ -1121,7 +1074,6 @@
               "values": { "name": "Services and support", "name-fa": "خدمات و پشتیبانی", "icon": "bi-briefcase", "display-order": 900 }
             }
           ],
-          "legacy": { "use": "help.article-names" },
           "rows": [
             {
               "key": "SS-PROC-02",
@@ -1234,10 +1186,72 @@
         }
       }
     },
-    "shared": {
-      "saved-with-rows": {
-        "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
-        "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+    "actions": {
+      "services.accommodation-inspection-line.delete": {
+        "title": { "fa": "حذف ردیف: مورد بازرسی اسکان", "en": "Delete a row: Accommodation inspection item" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.cleaning-checklist-line.delete": {
+        "title": { "fa": "حذف ردیف: مورد نظافت هفته", "en": "Delete a row: Cleaning item of the week" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.day-labour-worker.delete": {
+        "title": { "fa": "حذف ردیف: کارگر روزمزد", "en": "Delete a row: Day labourer" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.kitchen-inspection-line.delete": {
+        "title": { "fa": "حذف ردیف: مورد بازرسی", "en": "Delete a row: Inspection item" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.meal-count-line.delete": {
+        "title": { "fa": "حذف ردیف: آمار غذای واحد", "en": "Delete a row: Meal count of a unit" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.pantry-checklist-line.delete": {
+        "title": { "fa": "حذف ردیف: مورد چک‌لیست آبدارخانه", "en": "Delete a row: Pantry checklist item" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.quota-delivery-line.delete": {
+        "title": { "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی", "en": "Delete a row: Quota item delivered" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.sport-registration.delete": {
+        "title": { "fa": "حذف ردیف: ثبت‌نام مسابقات و کلاس‌ها", "en": "Delete a row: Contest and class registration" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.staff-evaluation-line.delete": {
+        "title": { "fa": "حذف ردیف: امتیاز معیار ارزیابی", "en": "Delete a row: Evaluation criterion score" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
+      },
+      "services.taxi-leg.delete": {
+        "title": { "fa": "حذف مسیر", "en": "Delete a route leg" },
+        "description": null,
+        "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" },
+        "redirectBack": true
+      },
+      "services.travel-cost-line.delete": {
+        "title": { "fa": "حذف ردیف هزینه", "en": "Delete a travel cost row" },
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
       }
     }
   }

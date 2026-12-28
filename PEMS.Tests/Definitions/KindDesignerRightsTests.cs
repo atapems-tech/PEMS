@@ -48,7 +48,7 @@ public sealed class KindDesignerRightsTests
         Assert.Equal(7, (int)draft["module"]!["order"]!);
         var set = draft["permissions"]!["help-desk-rights"]!["payload"]!;
         Assert.Equal("HelpDesk", (string?)set["module"]);
-        Assert.Empty(new PermissionSetKind().Validate(set.ToJsonString(), new DefinitionLimits()));
+        Assert.Empty(new PermissionSetPart().Validate(set.ToJsonString(), new DefinitionLimits()));
 
         Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Lead", User)).Success);
         Assert.Equal(2, ((JsonArray)(await DraftAsync(service))["permissions"]!["help-desk-rights"]!["payload"]!["grants"]!).Count);   // changed where it is, not written twice
@@ -92,7 +92,7 @@ public sealed class KindDesignerRightsTests
         var draft = (JsonObject)JsonNode.Parse((await service.GetDraftAsync(item.Id)).Value!.PayloadJson)!;
         var set = draft["permissions"]![module + "-rights"]!["payload"]!;
         Assert.Equal(name, (string?)set["module"]);
-        Assert.Empty(new PermissionSetKind().Validate(set.ToJsonString(), new DefinitionLimits()));
+        Assert.Empty(new PermissionSetPart().Validate(set.ToJsonString(), new DefinitionLimits()));
     }
 
     [Fact]

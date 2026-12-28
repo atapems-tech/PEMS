@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>A model, the first of the four definition kinds: its fields, its rules and what it says of its rows, checked before it is published.</summary>
-public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefinitionKind
+public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefinitionPart
 {
     private static readonly Lazy<EntityCatalog> PlatformCatalog = new(EntityCatalog.Default);
 
@@ -192,7 +192,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
 }
 
 /// <summary>A screen, one of the four definition kinds, written only where the default from the model is not good enough.</summary>
-public sealed class ScreenDefinitionKind : IDefinitionKind
+public sealed class ScreenDefinitionKind : IDefinitionPart
 {
     public const string Kind = SlugKinds.Screen;
     public static readonly IReadOnlyList<string> Purposes = ["list", "detail", "form", "dashboard", "custom"];
@@ -209,12 +209,12 @@ public sealed class ScreenDefinitionKind : IDefinitionKind
         errors.AddRange(ScreenFields.Validate(root));
         // the screen's own texts (in fa and en) and where a form opens
         foreach (var label in new[] { "newLabel", "openLabel" })
-            if (root[label] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + label, errors);
+            if (root[label] is { } text) DataSourceDefinitionPart.CheckLabel(text, "/" + label, errors);
         if (root["titles"] is JsonObject titles)
             foreach (var (mode, text) in titles)
             {
                 if (mode is not ("create" or "edit")) errors.Unknown("/titles/" + mode, "titles has create and edit.");
-                else DataSourceDefinitionKind.CheckLabel(text, "/titles/" + mode, errors);
+                else DataSourceDefinitionPart.CheckLabel(text, "/titles/" + mode, errors);
             }
         else if (root["titles"] is not null) errors.WrongType("/titles", "titles is { create, edit }, each a text in fa and en.");
         errors.Expect(root["openIn"], n => IsOneOf(n, ScreenArrangement.OpenIns), "/openIn",

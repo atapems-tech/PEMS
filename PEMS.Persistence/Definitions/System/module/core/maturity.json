@@ -10,11 +10,9 @@
   },
   "payload": {
     "module": { "slug": "maturity", "enabled": true },
-    "contents": { "models": ["maturity.assessment", "maturity.criterion", "maturity.row"], "flows": ["maturity.assessment"], "screens": [] },
     "menu": { "title": { "en": "Process maturity", "fa": "بلوغ فرآیند" }, "icon": "bi-bar-chart-steps", "order": 650, "hidden": true },
     "permissions": {
       "maturity-access": {
-        "version": 1,
         "title": { "en": "Process maturity: access", "fa": "بلوغ فرآیند: دسترسی" },
         "description": {
           "en": "Process maturity: the roles and what each may do, through the permissions the maturity models and their flow derive (maturity.x.read, write, delete; maturity.assessment.approve). Grants of the old Maturity.View, Maturity.Edit and Maturity.Approve, to any role, are carried to them.",
@@ -47,7 +45,6 @@
     },
     "seed": {
       "maturity-reference-data": {
-        "version": 1,
         "title": { "fa": "داده‌های مرجع بلوغ", "en": "Maturity reference data" },
         "payload": {
           "lists": [

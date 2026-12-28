@@ -93,7 +93,7 @@ public static class RecordGates
             && (gateRoles is not JsonArray roleList || roleList.Count is 0 or > MaxGates || roleList.Any(r => string.IsNullOrWhiteSpace(Str(r)))))
             errors.WrongType($"{at}/roles", "roles is a list of role names: the user is in one of them.");
         if (o["where"] is { } where) RecordRowAccess.ValidateWhere(where, type, $"{at}/where", errors);
-        if (o["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, $"{at}/message", errors);
+        if (o["message"] is { } message) DataSourceDefinitionPart.CheckLabel(message, $"{at}/message", errors);
         if (o["any"] is { } any)
         {
             if (any is not JsonArray list || list.Count is 0 or > MaxAny) errors.WrongType($"{at}/any", $"any is a list of 1 to {MaxAny} names of conditions.");

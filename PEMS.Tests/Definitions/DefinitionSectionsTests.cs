@@ -301,7 +301,7 @@ public sealed class DefinitionSectionsTests : IDisposable
 
     // ---- the loader (FileDefinitionStore), the seeder and the shipped-file reader ----
 
-    private static IDefinitionKind[] Kinds()
+    private static IDefinitionPart[] Kinds()
     {
         var registry = new PemsComponentRegistry();
         return ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));

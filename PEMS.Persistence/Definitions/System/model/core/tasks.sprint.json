@@ -9,7 +9,7 @@
     "en": "The sprints of a space on the Sprints table: planned, active, then closed; the lead of the space plans, starts and completes them."
   },
   "payload": {
-    "model": { "module": "tasks", "slug": "sprint", "titleField": "name", "workflow": "sprint" },
+    "model": { "module": "tasks", "slug": "sprint", "titleField": "name" },
     "storage": {
       "adopt": {
         "entity": "Sprint",

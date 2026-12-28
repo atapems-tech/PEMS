@@ -9,7 +9,7 @@
     "en": "The production batches on the ProductionBatches table; the quantity of a batch is the sum of the outputs recorded on it, and commands move its quality status."
   },
   "payload": {
-    "model": { "module": "production", "slug": "batch", "titleField": "batch-number", "workflow": "batch" },
+    "model": { "module": "production", "slug": "batch", "titleField": "batch-number" },
     "shared": { "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } } },
     "storage": {
       "adopt": {

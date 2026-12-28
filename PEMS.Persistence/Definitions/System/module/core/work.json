@@ -77,36 +77,6 @@
         "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این Work Order تعلق ندارد." }
       }
     },
-    "contents": {
-      "models": [
-        "work.discipline-finding",
-        "work.discipline-referral",
-        "work.job-plan",
-        "work.job-plan-material",
-        "work.job-plan-skill",
-        "work.job-plan-task",
-        "work.maintenance-history",
-        "work.order-failure",
-        "work.order-skill",
-        "work.order-task",
-        "work.order-workflow-start",
-        "work.plan-strategy",
-        "work.pm-plan",
-        "work.settings",
-        "work.shift-handover",
-        "work.shift-handover-history",
-        "work.shift-handover-item",
-        "work.spare-usage",
-        "work.work-order",
-        "work.work-order-labor",
-        "work.work-order-material",
-        "work.work-order-status",
-        "work.work-request",
-        "work.work-request-status"
-      ],
-      "flows": ["work.work-order", "work.work-order-review", "work.work-request"],
-      "screens": ["work.cmms-operations", "work.cmms-readiness", "work.kpi", "work.report"]
-    },
     "access": {
       "job-plan-parts": {
         "models": ["work.job-plan-material", "work.job-plan-skill", "work.job-plan-task"],
@@ -116,12 +86,8 @@
         "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
       }
     },
-    "sources": {
-      "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" }
-    },
     "permissions": {
       "work-order-access": {
-        "version": 1,
         "title": { "en": "Who works on work orders", "fa": "چه کسی روی دستور کارها کار می‌کند" },
         "description": {
           "en": "The rights of the work order lifecycle: planning, issue by operations, execution, verification and final approval, each to its own role.",
@@ -184,7 +150,6 @@
         }
       },
       "work-defaults": {
-        "version": 1,
         "title": { "en": "Default access of work management", "fa": "دسترسی پیش‌فرض مدیریت کار" },
         "payload": {
           "module": "Work",
@@ -213,7 +178,6 @@
         }
       },
       "work-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Work",
@@ -278,7 +242,6 @@
         }
       },
       "work-order-governance": {
-        "version": 1,
         "title": { "fa": "دستور کار: تفکیک وظایف", "en": "Work orders: separation of duties" },
         "payload": {
           "module": "WorkOrder",
@@ -313,6 +276,18 @@
           { "address": "/p/work-order-details?id={id}", "id": "WorkOrderId", "when": "WorkOrderId" },
           { "address": "/p/equipment-passport?id={id}", "id": "EquipmentId" }
         ]
+      }
+    },
+    "sources": {
+      "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" },
+      "work-order-material-item-options-opts": {
+        "title": { "en": "Stock material items", "fa": "اقلام انباری" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.material-item",
+        "label": "{material-code} - {description}",
+        "order": "material-code",
+        "where": { "is-stock-item": true }
       }
     }
   }

@@ -896,6 +896,16 @@
             "sort": ["category.name", "display-order"],
             "lookups": { "categoryName": "category.name" },
             "as": { "articleType": "article-type", "category": "categoryName" }
+          },
+          "help-categories": {
+            "title": { "en": "Help categories", "fa": "دسته‌های راهنما" },
+            "fields": ["name", "display-order"],
+            "where": { "is-active": true },
+            "sort": ["display-order"],
+            "counts": [{ "name": "articleCount", "recordType": "help.article", "parent": "category", "where": { "is-published": true } }],
+            "labels": [{ "name": "label", "template": "{name} ({articleCount})" }],
+            "as": { "value": "id" },
+            "recordType": "help.category"
           }
         }
       },
@@ -963,19 +973,6 @@
         "lookups": { "categoryName": "category.name" },
         "computed": [{ "name": "modified", "expression": "coalesce(row['updated-at'], row['created-at'])" }],
         "as": { "type": "article-type", "categoryId": "category", "category": "categoryName" }
-      },
-      "help-context": {
-        "title": { "en": "Contextual help", "fa": "راهنمای زمینه‌ای" },
-        "kind": "provider",
-        "provider": "record-object",
-        "require": ["key"],
-        "where": { "help-key": "param:key", "is-published": true },
-        "sort": [{ "first": { "article-type": "Page" } }, "display-order"],
-        "fields": { "code": "code", "title": "title", "summary": "summary", "content": "content" },
-        "add": { "languageCode": "$language", "articleUrl": "/p/help-article-view?code={code|url}" },
-        "lists": { "relatedArticles": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } },
-        "flags": { "hasVisual": { "recordType": "help.visual", "parent": "article", "where": { "is-published": true } } },
-        "found": "found"
       }
     }
   }

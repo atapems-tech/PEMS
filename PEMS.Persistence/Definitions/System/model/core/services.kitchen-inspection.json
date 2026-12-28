@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "بازرسی آشپزخانه و سالن", "en": "Kitchen and dining-hall inspection" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "kitchen-inspection",
-      "titleField": "inspection-date",
-      "legacy": {
-        "choices": [{ "column": "mealId", "field": "meal", "recordType": "services-meal", "value": "code" }],
-        "views": [{ "key": "services-kitchen-inspection", "columns": { "mealName": "meal" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "kitchen-inspection", "titleField": "inspection-date" },
     "menu": { "in": "services", "order": 33, "key": "services-kitchen-inspection" },
     "fields": [
       { "slug": "inspection-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },

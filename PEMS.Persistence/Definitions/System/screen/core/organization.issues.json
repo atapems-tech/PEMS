@@ -6,6 +6,14 @@
   "title": { "en": "Organization issues", "fa": "مشکلات ساختار سازمانی" },
   "payload": {
     "screen": { "module": "organization", "slug": "issues" },
+    "shared": {
+      "primary-now": {
+        "is-active": true,
+        "is-primary": true,
+        "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+        "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
+      }
+    },
     "pages": {
       "organization-issues": {
         "parts": {
@@ -235,12 +243,73 @@
         }
       }
     },
-    "shared": {
-      "primary-now": {
-        "is-active": true,
-        "is-primary": true,
-        "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-        "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
+    "sources": {
+      "organization-readiness-rows": {
+        "title": { "en": "Organization readiness", "fa": "آمادگی ساختار سازمانی" },
+        "roles": ["SystemAdmin"],
+        "source": "organization-readiness-positions-rows",
+        "stages": [
+          {
+            "join": {
+              "source": "organization-readiness-employees-rows",
+              "columns": ["activeEmployees", "activeEmployeesWithPrimaryPosition", "activeEmployeesWithoutPersonnelCode", "activeUsersWithoutPrimaryPosition"]
+            }
+          }
+        ]
+      },
+      "organization-readiness-positions-rows": {
+        "title": { "en": "Organization readiness: positions", "fa": "آمادگی سازمان: سمت‌ها" },
+        "roles": ["SystemAdmin"],
+        "where": { "is-active": true },
+        "measures": [
+          { "name": "activePositions", "fn": "count" },
+          { "name": "positionsWithParent", "fn": "count", "where": { "parent-position": { "null": false } } },
+          { "name": "rootPositions", "fn": "count", "where": { "parent-position": null } },
+          { "name": "vacantPositions", "fn": "count", "where": { "notExists": { "use": "organization.held-now-by" } } },
+          { "name": "activePositionsWithoutDepartment", "fn": "count", "where": { "department": null } }
+        ],
+        "recordType": "organization.position"
+      },
+      "organization-readiness-employees-rows": {
+        "title": { "en": "Organization readiness: employees", "fa": "آمادگی سازمان: کارکنان" },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "roles": ["SystemAdmin"],
+          "parameters": {
+            "recordType": "organization.employee",
+            "where": { "is-active": true },
+            "measures": [
+              { "name": "activeEmployees", "fn": "count" },
+              {
+                "name": "activeEmployeesWithPrimaryPosition",
+                "fn": "count",
+                "where": {
+                  "exists": {
+                    "model": "organization.assignment",
+                    "match": { "employee": "id" },
+                    "where": { "is-active": true, "is-primary": true },
+                    "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                  }
+                }
+              },
+              { "name": "activeEmployeesWithoutPersonnelCode", "fn": "count", "where": { "$expr": "isEmpty(row['personnel-code'])" } },
+              {
+                "name": "activeUsersWithoutPrimaryPosition",
+                "fn": "count",
+                "where": {
+                  "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
+                  "notExists": {
+                    "model": "organization.assignment",
+                    "match": { "employee": "id" },
+                    "where": { "is-active": true, "is-primary": true },
+                    "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
     }
   }

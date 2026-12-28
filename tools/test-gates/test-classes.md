@@ -71,7 +71,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/DefinitionGuardTests.cs | DefinitionGuardTests | 3 |
 | free | Definitions/DefinitionHandlerTests.cs | DefinitionHandlerTests | 2 |
 | free | Definitions/DefinitionHistoryTests.cs | DefinitionHistoryTests | 5 |
-| free | Definitions/DefinitionKindHarnessTests.cs | DefinitionKindHarnessTests | 3 |
+| free | Definitions/DefinitionPartHarnessTests.cs | DefinitionPartHarnessTests | 3 |
 | free | Definitions/DefinitionPartFormTests.cs | DefinitionPartFormTests | 9 |
 | free | Definitions/DefinitionPipelineTests.cs | DefinitionPipelineTests | 10 |
 | free | Definitions/DefinitionPolicyTableTests.cs | DefinitionPolicyTableTests | 6 |
@@ -349,7 +349,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/WorkOrderNumberSchemeTests.cs | WorkOrderNumberSchemeTests | 4 |
 | free | Definitions/WorkOrderPhaseAccessShippedTests.cs | WorkOrderPhaseAccessShippedMatrixTests, WorkOrderPhaseAccessShippedTests | 37 |
 | free | Definitions/WorkbookAndImportTests.cs | WorkbookAndImportTests | 12 |
-| free | Definitions/WorkflowDefinitionKindTests.cs | WorkflowDefinitionKindTests | 3 |
+| free | Definitions/WorkflowDefinitionPartTests.cs | WorkflowDefinitionPartTests | 3 |
 | free | Definitions/WorkflowRowsTests.cs | WorkflowRowsTests | 4 |
 | free | Definitions/WritableAdoptionAndLifecycleTests.cs | WritableAdoptionAndLifecycleTests | 5 |
 | free | Definitions/WriteInputsWave2Tests.cs | WriteInputsWave2Tests | 17 |

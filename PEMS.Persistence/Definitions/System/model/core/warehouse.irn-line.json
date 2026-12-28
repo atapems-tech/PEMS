@@ -332,7 +332,8 @@
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "notes", "kind": "textArea", "maxLength": 1000 }
-        ]
+        ],
+        "actions": {}
       },
       "irn-disposition-line": {
         "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
@@ -359,7 +360,19 @@
         "fields": [
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "irn-stock-materials", "searched": true },
           { "field": "received-quantity" }
-        ]
+        ],
+        "reads": {
+          "irn-stock-materials": {
+            "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
+            "permission": "IRN.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} - {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
+          }
+        }
       },
       "irn-receive-from-po": {
         "columns": 1,

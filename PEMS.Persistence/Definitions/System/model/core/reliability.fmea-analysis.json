@@ -9,7 +9,7 @@
     "fa": "تحلیل حالت‌های خرابی و آثار آن برای یک کلاس تجهیز روی جدول FMEAAnalyses: تحلیل تازه ویرایش بعدی کلاس خود را می‌گیرد و تحلیل تاییدشده جای تاییدشده‌ی پیشین را می‌گیرد."
   },
   "payload": {
-    "model": { "module": "reliability", "slug": "fmea-analysis", "titleField": "title", "workflow": "fmea-analysis" },
+    "model": { "module": "reliability", "slug": "fmea-analysis", "titleField": "title" },
     "shared": {
       "analyses-to-choose": {
         "permission": "RCMFMEA.View",
@@ -103,16 +103,6 @@
         "fields": ["title", "revision", "state", "preparedBy", "approvedBy", "approvedAt"],
         "where": { "equipment-class": "param:id", "is-active": true },
         "sort": ["-revision"]
-      },
-      "rcm-fmea-analyses": {
-        "title": { "fa": "تحلیل‌های FMEA یک کلاس تجهیز", "en": "FMEA analyses of an equipment class" },
-        "permission": "RCMFMEA.View",
-        "source": "rcm-fmea-analysis-rows",
-        "args": { "id": "param:id" },
-        "stages": [
-          { "compute": { "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))" } },
-          { "texts": { "statusText": { "of": "state", "texts": "reliability.fmea-analysis.state" } } }
-        ]
       },
       "rcm-class-fmea-counts": {
         "title": { "en": "FMEA analyses per equipment class", "fa": "شمار تحلیل‌های FMEA هر کلاس تجهیز" },

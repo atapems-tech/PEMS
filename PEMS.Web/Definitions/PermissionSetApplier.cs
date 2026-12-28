@@ -14,13 +14,13 @@ public static class PermissionSetApplier
         public string? Module { get; } = Str(Root["module"]);
         private HashSet<string> Resources { get; } = EntityJson.Names(Root["resources"]).ToHashSet(StringComparer.Ordinal);
         public HashSet<string> Declared { get; } = Rows(Root, "permissions").Select(p => Str(p["name"])).OfType<string>()
-            .Where(n => PermissionSetKind.Name.IsMatch(n)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            .Where(n => PermissionSetPart.Name.IsMatch(n)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         /// <summary>The rights of the resources of the set that it grants; they need no line of their own.</summary>
         public IEnumerable<string> OfResources => Of("grants").Select(g => Str(g["permission"])).OfType<string>()
-            .Where(n => PermissionSetKind.IsOfResource(Resources, n));
+            .Where(n => PermissionSetPart.IsOfResource(Resources, n));
         // or a model of the module derives it
         public bool Gives(string? permission) => permission is not null
-            && (Declared.Contains(permission) || PermissionSetKind.IsDerived(Module, permission) || PermissionSetKind.IsOfResource(Resources, permission));
+            && (Declared.Contains(permission) || PermissionSetPart.IsDerived(Module, permission) || PermissionSetPart.IsOfResource(Resources, permission));
         public IEnumerable<JsonObject> Of(string section) => Rows(Root, section);
     }
 
@@ -53,7 +53,7 @@ public static class PermissionSetApplier
         var before = known.Count;
         foreach (var p in sets.SelectMany(s => s.Of("permissions")))
         {
-            if (Str(p["name"]) is not { } name || !PermissionSetKind.Name.IsMatch(name) || !known.Add(name)) continue;
+            if (Str(p["name"]) is not { } name || !PermissionSetPart.Name.IsMatch(name) || !known.Add(name)) continue;
             var dot = name.IndexOf('.');
             db.Permissions.Add(new Permission
             {
@@ -137,14 +137,14 @@ public static class PermissionSetApplier
         foreach (var item in replaces.OfType<JsonObject>())
         {
             var old = Str(item["permission"]);
-            if (old is null || module is null || !PermissionSetKind.Name.IsMatch(old) || !old.StartsWith(module + ".", StringComparison.Ordinal)) continue;
+            if (old is null || module is null || !PermissionSetPart.Name.IsMatch(old) || !old.StartsWith(module + ".", StringComparison.Ordinal)) continue;
             var oldId = await db.Permissions.Where(x => x.Name == old).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
             if (oldId is null) continue;   // a new install: nothing to carry
             var holders = await db.RolePermissionGrants.Where(g => g.PermissionId == oldId).Select(g => new { g.RoleId, g.IsActive }).ToListAsync(ct);
             if (holders.Count == 0) continue;
             foreach (var name in EntityJson.Names(item["by"]))
             {
-                if (!declared.Contains(name) && !PermissionSetKind.IsDerived(module, name))
+                if (!declared.Contains(name) && !PermissionSetPart.IsDerived(module, name))
                     { problems.Add($"permission-set {setKey}: '{name}' replaces '{old}' but is not declared by the set; not carried."); continue; }
                 var newId = await db.Permissions.Where(x => x.Name == name).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
                 if (newId is null)

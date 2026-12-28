@@ -37,7 +37,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             if (!RecordSql.IsName(field)) errors.InvalidName("/values/" + field, "values names fields of the record.");
             Expression(node, "/values/" + field);
         }
-        if (parameters["empty"] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/empty", errors);
+        if (parameters["empty"] is { } empty) DataSourceDefinitionPart.CheckLabel(empty, "/empty", errors);
         if (parameters[Start] is JsonObject start)
         {
             errors.AddRange(new WorkflowStartAction(scopes).ValidateParameters(StartOf(parameters)).Select(e => e with { Pointer = "/" + Start + e.Pointer }));

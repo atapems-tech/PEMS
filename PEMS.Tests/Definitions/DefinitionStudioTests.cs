@@ -42,7 +42,7 @@ public sealed class DefinitionStudioTests
     {
         var db = new DefinitionTestWorld().NewContext();
         var steps = new DraftSteps(new MemoryCache(new MemoryCacheOptions()));
-        var kinds = new IDefinitionKind[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionKind() };
+        var kinds = new IDefinitionPart[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionPart() };
         var service = new DefinitionService(db, kinds, new DefinitionLimits(), new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions())), null, [steps]);
         foreach (var (kind, payload) in definitions)
             Assert.True((await service.CreateAsync(new CreateDefinition(kind, "shop.order", "core", """{"en":"Order","fa":"سفارش"}""", null, payload, "first"), User)).Success);
@@ -228,7 +228,7 @@ public sealed class DefinitionStudioTests
         Assert.Equal("danger", (string?)(await world.DraftAsync())["statuses"]![1]!["tone"]);
         Done(await world.Designer.SaveWorkflowStatusAsync(Flow, "done", "done", "Done", "انجام‌شده", null, "true", User, "auto"));
         Assert.Null((await world.DraftAsync())["statuses"]![1]!["tone"]);
-        Assert.Contains(new WorkflowDefinitionKind().Validate(DefinitionSections.HeadOf("flow", "shop.order", Life.Replace("\"final\": true", "\"final\": true, \"tone\": \"pink\""))!, new DefinitionLimits()), e => e.Pointer == "/statuses/1/tone");
+        Assert.Contains(new WorkflowDefinitionPart().Validate(DefinitionSections.HeadOf("flow", "shop.order", Life.Replace("\"final\": true", "\"final\": true, \"tone\": \"pink\""))!, new DefinitionLimits()), e => e.Pointer == "/statuses/1/tone");
     }
 
     [Fact]

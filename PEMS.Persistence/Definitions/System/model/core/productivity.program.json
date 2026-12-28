@@ -6,16 +6,7 @@
   "title": { "fa": "برنامه‌ی تحول", "en": "Transformation program" },
   "description": { "en": "Charter and portfolio of transformation programs with Kotter's steps (form F19).", "fa": "منشور و سبد برنامه‌های تحول با گام‌های کاتر (فرم F19)." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "program",
-      "titleField": "program-title",
-      "workflow": "program",
-      "legacy": {
-        "choices": [{ "column": "programType", "field": "program-type", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-programs", "columns": { "programTypeName": "program-type", "programType": "program-type" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "program", "titleField": "program-title" },
     "menu": { "in": "productivity", "order": 12, "key": "productivity-programs", "title": { "en": "Transformation programs", "fa": "برنامه‌های تحول" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "TP-{seq:2}" },

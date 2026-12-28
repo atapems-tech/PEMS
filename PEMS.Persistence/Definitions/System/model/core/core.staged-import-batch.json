@@ -9,38 +9,7 @@
     "en": "Durable, auditable record of each staged import upload (file, SHA-256 checksum, mapping version and counts)."
   },
   "payload": {
-    "model": {
-      "module": "core",
-      "slug": "staged-import-batch",
-      "titleField": "file-name",
-      "legacy": {
-        "recordType": "staged-import-batch",
-        "columns": {
-          "profileKey": "profile-key",
-          "targetRecordType": "target-record-type",
-          "mappingVersion": "mapping-version",
-          "parentRecordId": "parent-record-id",
-          "fileName": "file-name",
-          "fileKey": "file-key",
-          "fileSha256": "file-sha256",
-          "fileSizeBytes": "file-size-bytes",
-          "totalRows": "total-rows",
-          "validRows": "valid-rows",
-          "invalidRows": "invalid-rows",
-          "duplicateRows": "duplicate-rows",
-          "committedRows": "committed-rows",
-          "createdRows": "created-rows",
-          "updatedRows": "updated-rows",
-          "skippedRows": "skipped-rows",
-          "conflictRows": "conflict-rows",
-          "unresolvedRows": "unresolved-rows",
-          "committedBy": "committed-by",
-          "committedAt": "committed-at",
-          "sheetName": "sheet-name",
-          "headerWarnings": "header-warnings"
-        }
-      }
-    },
+    "model": { "module": "core", "slug": "staged-import-batch", "titleField": "file-name" },
     "shared": {
       "import-columns": [
         { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
@@ -189,7 +158,7 @@
           "fields": { "use": "batch-fields" },
           "search": ["file-name", "mapping-version", "file-sha256"],
           "sort": ["-created-at"],
-          "where": { "target-record-type": "avl-entry" },
+          "where": { "target-record-type": "supply.avl-entry" },
           "as": { "use": "batch-names" }
         }
       },
@@ -1160,14 +1129,6 @@
           "createdAtUtc": "created-at"
         }
       }
-    },
-    "actions": {
-      "equipment-import-row-include": { "use": "include-row" },
-      "equipment-import-row-exclude": { "use": "exclude-row" },
-      "equipment-scan-row-include": { "use": "include-row" },
-      "equipment-scan-row-exclude": { "use": "exclude-row" },
-      "fl-import-row-include": { "use": "include-row" },
-      "fl-import-row-exclude": { "use": "exclude-row" }
     }
   }
 }

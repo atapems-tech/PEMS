@@ -6,7 +6,7 @@
   "title": { "fa": "ثبت ریسک‌ها و فرصت‌ها", "en": "Risk and opportunity register" },
   "description": { "fa": "یک ردیف برای هر ریسک یا فرصت با آخرین امتیاز.", "en": "One row per risk or opportunity with its latest score." },
   "payload": {
-    "model": { "module": "erm", "slug": "entry", "titleField": "description", "workflow": "approval", "legacy": true },
+    "model": { "module": "erm", "slug": "entry", "titleField": "description" },
     "shared": {
       "count-and-mean": [
         { "key": "count", "width": 90, "type": "number" },
@@ -183,27 +183,27 @@
             { "id": "assessment", "component": "def:erm-assessment-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "assessment-new",
-              "blocks": [{ "href": "/f/erm-assessment?entryId={{params.id|url}}", "text": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" } }]
+              "blocks": [{ "href": "/f/erm-assessment?entry={{params.id|url}}", "text": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" } }]
             },
             { "id": "control", "component": "def:erm-control-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "control-new",
-              "blocks": [{ "href": "/f/erm-control?entryId={{params.id|url}}", "text": { "fa": "جدید: کنترل‌های موجود", "en": "New: Existing controls" } }]
+              "blocks": [{ "href": "/f/erm-control?entry={{params.id|url}}", "text": { "fa": "جدید: کنترل‌های موجود", "en": "New: Existing controls" } }]
             },
             { "id": "action", "component": "def:erm-action-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "action-new",
-              "blocks": [{ "href": "/f/erm-action?entryId={{params.id|url}}", "text": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" } }]
+              "blocks": [{ "href": "/f/erm-action?entry={{params.id|url}}", "text": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" } }]
             },
             { "id": "kri", "component": "def:erm-kri-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "kri-new",
-              "blocks": [{ "href": "/f/erm-kri?entryId={{params.id|url}}", "text": { "fa": "جدید: شاخص‌های کلیدی ریسک", "en": "New: Key risk indicators" } }]
+              "blocks": [{ "href": "/f/erm-kri?entry={{params.id|url}}", "text": { "fa": "جدید: شاخص‌های کلیدی ریسک", "en": "New: Key risk indicators" } }]
             },
             { "id": "event", "component": "def:erm-event-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "event-new",
-              "blocks": [{ "href": "/f/erm-event?entryId={{params.id|url}}", "text": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" } }]
+              "blocks": [{ "href": "/f/erm-event?entry={{params.id|url}}", "text": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" } }]
             }
           ]
         }

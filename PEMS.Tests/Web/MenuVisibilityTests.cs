@@ -95,7 +95,7 @@ public sealed class MenuVisibilityTests
             Assert.Empty(container.Problems);
             published.AddRange(container.Definitions.Select(d => new PublishedDefinition(d.Kind, d.Key, "core", 1, d.PayloadJson, "h", d.TitleJson ?? $$"""{ "en": "{{key}}", "fa": "{{key}}" }""")));
         }
-        Assert.All(published.Where(d => d.Kind == "menu"), m => Assert.Empty(new MenuDefinitionKind().Validate(m.PayloadJson, new DefinitionLimits())));
+        Assert.All(published.Where(d => d.Kind == "menu"), m => Assert.Empty(new MenuDefinitionPart().Validate(m.PayloadJson, new DefinitionLimits())));
 
         var store = new Store(published);
         var db = PemsDbContextFactory.CreateInMemory("MenuVisibility_" + Guid.NewGuid());

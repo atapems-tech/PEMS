@@ -33,7 +33,7 @@ public static class StartDefinitions
         services.AddSingleton(configuration.GetSection("Definitions:Budgets").Get<PipelineBudgets>() ?? new PipelineBudgets());
         services.AddSingleton<RenderPlanCache>();
         services.AddSingleton<HydrationCache>();
-        services.AddPemsDefinitionKinds();
+        services.AddPemsDefinitionParts();
         services.AddScoped<DefinitionStore>();
         var files = configuration.GetSection("Definitions:Files").Get<DefinitionFileOptions>() ?? new DefinitionFileOptions();
         if (files.Serve && !development)

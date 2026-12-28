@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>The <c>permission-set</c> definition kind: <c>{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { fa, en },
 /// "destructive": false } ], "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { fa, en }, "description": { fa, en } } ], "grants": [ { "permission":
 /// "ToolLoans.View", "roles": ["ToolLoans.StoreKeeper"] } ] }</c>.</summary>
-public sealed class PermissionSetKind : IDefinitionKind
+public sealed class PermissionSetPart : IDefinitionPart
 {
     public static readonly Regex ModuleName = new("^[A-Z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     public static readonly Regex Name = new("^[A-Z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
@@ -127,7 +127,7 @@ public sealed class PermissionSetKind : IDefinitionKind
                     if (!Gives(named)) Add($"{at}/{side}", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares.");
                 if (Gives(second) && string.Equals(first, second, StringComparison.OrdinalIgnoreCase))
                     Add($"{at}/second", "duplicate", "Def_Err_Duplicate", "A separation of duties names two different permissions.");
-                DataSourceDefinitionKind.CheckLabel(pair["description"], $"{at}/description", Errors);
+                DataSourceDefinitionPart.CheckLabel(pair["description"], $"{at}/description", Errors);
             }
         }
 
@@ -159,8 +159,8 @@ public sealed class PermissionSetKind : IDefinitionKind
 
         private void Label(JsonObject item, string at)
         {
-            DataSourceDefinitionKind.CheckLabel(item["title"], $"{at}/title", Errors);
-            if (item["description"] is { } description) DataSourceDefinitionKind.CheckLabel(description, $"{at}/description", Errors);
+            DataSourceDefinitionPart.CheckLabel(item["title"], $"{at}/title", Errors);
+            if (item["description"] is { } description) DataSourceDefinitionPart.CheckLabel(description, $"{at}/description", Errors);
         }
     }
 

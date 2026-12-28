@@ -6,7 +6,7 @@
   "title": { "fa": "مجوز کار", "en": "Permit" },
   "description": { "fa": "مجوز کار با نوع، محل، دوره‌ی اعتبار و چرخه‌ی وضعیت خود.", "en": "A permit to work with its type, place, validity period and status cycle." },
   "payload": {
-    "model": { "module": "permits", "slug": "permit", "titleField": "permit-number", "workflow": "permit" },
+    "model": { "module": "permits", "slug": "permit", "titleField": "permit-number" },
     "shared": {
       "columns-of-the-list": {
         "permitId": "permitId",
@@ -171,7 +171,6 @@
       {
         "slug": "permit-type",
         "required": true,
-        "formerOptions": "permit-types",
         "choices": [
           { "slug": "cold-work", "value": "Cold Work", "title": { "fa": "کار سرد", "en": "Cold work" } },
           { "slug": "hot-work", "value": "Hot Work", "title": { "fa": "کار گرم", "en": "Hot work" } },
@@ -1533,56 +1532,33 @@
         "summary": { "check": "{name}: {detail}", "join": " | " },
         "recordType": null
       },
-      "permit-gate-decisions": {
-        "title": { "fa": "تصمیم‌های دروازه‌ی اجرا", "en": "Decisions of the execution gate" },
+      "permit-simops-conflicts": {
+        "title": { "fa": "تعارض‌های SIMOPS مجوز", "en": "SIMOPS conflicts of a permit" },
         "permission": "Permit.View",
-        "recordType": "permits.gate-decision",
-        "fields": [
-          "id",
-          "fromStatus",
-          "toStatus",
-          "result",
-          "decisionDate",
-          "is-override",
-          { "name": "actor", "hidden": true },
-          { "name": "reasons", "hidden": true },
-          { "name": "override-reason", "hidden": true }
-        ],
-        "where": { "permit": "param:id" },
-        "sort": ["-decision-date", "-id"],
-        "lookups": [{ "name": "actorName", "field": "actor", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
-        "computed": [
-          { "name": "reasonText", "expression": "coalesce(if(row['is-override'] == true, row['override-reason'], row.reasons), '')" },
-          { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
-          { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" },
-          { "name": "resultText", "expression": "row.result", "texts": "permits.gate-decision.result" }
-        ],
-        "as": { "actor": "actorName", "isEmergencyOverride": "is-override", "reason": "reasonText" }
-      },
-      "permit-candidate-work-orders": {
-        "title": { "fa": "دستورکارهای همان تجهیز بدون مجوز", "en": "Work orders of the same equipment without a permit" },
-        "permission": "Permit.View",
-        "opensRows": true,
-        "recordType": "work.work-order",
-        "fields": ["id", "workOrderNumber", "startDate", "completionDate", { "name": "equipment", "hidden": true }],
-        "sort": ["id"],
-        "where": {
-          "status": { "notIn": ["Completed", "Closed"] },
-          "exists": { "model": "permits.permit", "match": { "equipment": "equipment" }, "where": { "id": "param:id", "is-active": true } },
-          "notExists": { "model": "permits.permit", "match": { "work-order": "id" }, "where": { "is-active": true } }
-        },
-        "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
-        "as": { "equipment": "equipmentTag" }
-      },
-      "permit-handovers": {
-        "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
-        "permission": "Permit.View",
-        "opensRows": true,
-        "recordType": "work.shift-handover",
-        "fields": ["id", "status", "preparedDate"],
-        "where": { "exists": { "model": "work.shift-handover-item", "match": { "handover": "id" }, "where": { "reference-type": "Permit", "reference": "param:id" } } },
-        "sort": ["id"],
-        "computed": [{ "name": "handoverId", "expression": "row.id" }]
+        "source": "permit-conflict-rows",
+        "args": { "id": "param:id" },
+        "stages": [
+          { "compute": { "permitId": "number(param.id)" } },
+          {
+            "compute": { "otherPermitId": "if(row.permitA == row.permitId, row.permitB, row.permitA)", "otherPermit": "if(row.permitA == row.permitId, row.numberB, row.numberA)" }
+          },
+          {
+            "select": {
+              "id": "id",
+              "permitId": "permitId",
+              "otherPermit": "otherPermit",
+              "otherPermitId": "otherPermitId",
+              "basis": "basis",
+              "basisText": "basisText",
+              "severity": "severity",
+              "severityText": "severityText",
+              "status": "status",
+              "statusText": "statusText",
+              "raisedBy": "raisedBy",
+              "notes": "notes"
+            }
+          }
+        ]
       }
     }
   }

@@ -25,7 +25,7 @@ Prepared 2026-12-11 against `origin/main` at `0ea98cba` (#1255). Nothing was bui
 - the grid providers `change-sets`, `change-set-items` and `change-set-check`;
 - `ModelWorkflowProvider`.
 
-`ActionDefinitionKind` and `DataSourceDefinitionKind` refuse an unknown handler or provider when they load. So the classes that load the whole shipped package through `ShippedKinds` will probably fail: `DefinitionCutoverTests`, `ComponentDefinitionTests`, `FileDefinitionStoreTests`, `PageRendererTests`, `PilotPagesTests` and `RecordViewTests`.
+`ActionDefinitionPart` and `DataSourceDefinitionPart` refuse an unknown handler or provider when they load. So the classes that load the whole shipped package through `ShippedKinds` will probably fail: `DefinitionCutoverTests`, `ComponentDefinitionTests`, `FileDefinitionStoreTests`, `PageRendererTests`, `PilotPagesTests` and `RecordViewTests`.
 
 #1222 fixed the same failure for `record.import.*`. If it shows up, the fix is to add the names to `ShippedKinds`, in a commit named `SCRUM-1276: fix build of the batch (hamid)`.
 
@@ -78,14 +78,14 @@ Under two minutes of tests after the build. These are the classes named in the b
 
 - `PEMS.Tests.Definitions.SlugTests` (#1227, #1249)
 - `PEMS.Tests.Definitions.ModelSchemaTests` (#1229)
-- `PEMS.Tests.Definitions.DefinitionKindHarnessTests` (#1229)
+- `PEMS.Tests.Definitions.DefinitionPartHarnessTests` (#1229)
 - `PEMS.Tests.Definitions.ModuleSwitchTests` (#1229, #1232)
 - `PEMS.Tests.Definitions.AdminModuleTests` (#1230, #1234, #1250)
 - `PEMS.Tests.Definitions.ModelRecordsTests` (#1233, #1248, #1251)
 - `PEMS.Tests.Definitions.ChangeSetTablesTests` (#1234, #1250)
 - `PEMS.Tests.Definitions.ChangeSetServiceTests` (#1236)
 - `PEMS.Tests.Definitions.KindDesignerTests` (#1235, #1237, #1240, #1247, #1249)
-- `PEMS.Tests.Definitions.WorkflowDefinitionKindTests` (#1237, #1250)
+- `PEMS.Tests.Definitions.WorkflowDefinitionPartTests` (#1237, #1250)
 - `PEMS.Tests.Definitions.ModelDefaultsTests` (#1238, #1248, #1250, #1251)
 - `PEMS.Tests.Definitions.ModelPermissionsTests` (#1239)
 - `PEMS.Tests.Definitions.ChangeSetPagesTests` (#1242, #1252, #1255)

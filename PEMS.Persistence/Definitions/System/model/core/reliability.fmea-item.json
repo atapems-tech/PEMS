@@ -187,20 +187,6 @@
         ],
         "as": { "fmeaItemId": "id" }
       },
-      "rcm-fmea-items": {
-        "title": { "fa": "موردهای FMEA یک کلاس تجهیز", "en": "FMEA items of an equipment class" },
-        "permission": "RCMFMEA.View",
-        "source": "rcm-fmea-item-rows",
-        "args": { "id": "param:id" },
-        "stages": [
-          {
-            "compute": {
-              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState))",
-              "riskPriorityNumber": "if(row.severity == null or row.occurrence == null or row.detectability == null, null, row.severity * row.occurrence * row.detectability)"
-            }
-          }
-        ]
-      },
       "rcm-approved-fmea-item-options": {
         "title": { "fa": "موردهای FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA items (choices)" },
         "permission": "RCMFMEA.View",

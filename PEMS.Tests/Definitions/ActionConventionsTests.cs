@@ -121,7 +121,7 @@ public sealed class ActionConventionsTests
     [Fact]
     public void An_override_names_no_handler_and_no_model()
     {
-        var kind = new ActionDefinitionKind([new Handler("record.create")]);
+        var kind = new ActionDefinitionPart([new Handler("record.create")]);
         var limits = new DefinitionLimits();
         Assert.Empty(kind.Validate("""{"kind":"convention","redirectBack":true}""", limits));
         Assert.Contains("unknown-property", kind.Validate("""{"kind":"convention","handler":"record.create"}""", limits).Select(e => e.Code));

@@ -119,50 +119,6 @@
       },
       "reject-draft": { "slug": "reject-{from}", "title": { "fa": "رد", "en": "Reject" }, "from": ["{from}"], "to": "rejected", "action": "Reject" }
     },
-    "contents": {
-      "models": [
-        "supply.avl-entry",
-        "supply.avl-version",
-        "supply.bid",
-        "supply.bid-evaluation",
-        "supply.bid-negotiation",
-        "supply.catalogue-part",
-        "supply.contract",
-        "supply.contract-approval-rule",
-        "supply.contract-document",
-        "supply.contract-ntp",
-        "supply.contract-review",
-        "supply.contract-revision",
-        "supply.demand",
-        "supply.material-part",
-        "supply.material-requisition",
-        "supply.mr-item",
-        "supply.mr-quotation",
-        "supply.po-authority-rule",
-        "supply.po-line",
-        "supply.procurement-approval",
-        "supply.procurement-communication",
-        "supply.procurement-communication-response",
-        "supply.procurement-package",
-        "supply.procurement-settings",
-        "supply.purchase-order",
-        "supply.tender",
-        "supply.tender-invitation-dispatch",
-        "supply.tender-invited-vendor",
-        "supply.vendor",
-        "supply.vendor-qualification",
-        "supply.vendor-risk-settings"
-      ],
-      "flows": [
-        "supply.contract",
-        "supply.contract-finalization",
-        "supply.material-requisition",
-        "supply.pre-procurement",
-        "supply.purchase-order",
-        "supply.purchase-order-approval"
-      ],
-      "screens": ["supply.report"]
-    },
     "access": {
       "suppliers": {
         "models": ["supply.audit-finding", "supply.blocked-supplier", "supply.supplier-audit", "supply.supplier-level"],
@@ -189,7 +145,6 @@
     },
     "permissions": {
       "supply-defaults": {
-        "version": 1,
         "title": { "en": "Default access of procurement", "fa": "دسترسی پیش‌فرض تدارکات" },
         "payload": {
           "module": "Supply",
@@ -213,7 +168,6 @@
         }
       },
       "supply-role-defaults": {
-        "version": 1,
         "title": { "en": "Access of a new procurement role", "fa": "دسترسی نقش تازه‌ی تدارکات" },
         "payload": {
           "module": "Supply",
@@ -229,7 +183,6 @@
         }
       },
       "supply-entities": {
-        "version": 1,
         "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Supply",
@@ -364,7 +317,6 @@
         }
       },
       "avl-access": {
-        "version": 1,
         "title": { "fa": "دسترسی‌های فهرست تأمین‌کنندگان مجاز (AVL)", "en": "Approved Vendor List (AVL) access" },
         "description": { "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض بخش AVL صنعت نفت و گاز", "en": "Permissions, roles and default grants of the Oil & Gas AVL register" },
         "payload": {
@@ -386,7 +338,6 @@
         }
       },
       "contracts-governance": {
-        "version": 1,
         "title": { "fa": "قرارداد: تفکیک وظایف", "en": "Contracts: separation of duties" },
         "payload": {
           "module": "Contracts",
@@ -417,7 +368,6 @@
         }
       },
       "procurement-package-governance": {
-        "version": 1,
         "title": { "fa": "Procurement Package: تفکیک وظایف", "en": "Procurement packages: separation of duties" },
         "payload": {
           "module": "ProcurementPackage",
@@ -435,7 +385,6 @@
         }
       },
       "purchase-order-governance": {
-        "version": 1,
         "title": { "fa": "Purchase Order: تفکیک وظایف", "en": "Purchase orders: separation of duties" },
         "payload": {
           "module": "PurchaseOrder",
@@ -451,17 +400,6 @@
             }
           ]
         }
-      }
-    },
-    "sources": {
-      "po-vendors": {
-        "title": { "en": "Vendors", "fa": "فروشندگان" },
-        "version": 2,
-        "permission": "PurchaseOrder.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "supply.vendor",
-        "label": "name"
       }
     },
     "settings": {

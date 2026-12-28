@@ -21,7 +21,7 @@ public sealed class PilotPagesTests
 {
     private static readonly string Package = Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
 
-    private static (IServiceProvider Ui, IDefinitionKind[] Kinds) Setup()
+    private static (IServiceProvider Ui, IDefinitionPart[] Kinds) Setup()
     {
         var ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var registry = ui.GetRequiredService<IPemsComponentRegistry>();
@@ -67,7 +67,7 @@ public sealed class PilotPagesTests
         var conventions = new ActionConventions(store);
         bool Resolves(string kind, string key) => kind switch
         {
-            "reference-data" => ReferenceDataKind.FindAsync(store, key).GetAwaiter().GetResult() is not null,
+            "reference-data" => ReferenceDataPart.FindAsync(store, key).GetAwaiter().GetResult() is not null,
             "action" => store.GetPublishedAsync(kind, key).GetAwaiter().GetResult() is not null || conventions.ResolveAsync(key, null).GetAwaiter().GetResult() is not null,
             _ => store.GetPublishedAsync(kind, key).GetAwaiter().GetResult() is not null,
         };

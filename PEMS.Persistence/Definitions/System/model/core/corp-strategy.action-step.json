@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گام اقدام", "en": "Action step" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "action-step", "titleField": "title", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "action-step", "titleField": "title" },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 44, "key": "corp-strategy-action-step-link", "page": "corp-strategy-action-step" },

@@ -14,8 +14,8 @@ namespace PEMS.Tests.Definitions;
 public sealed class ComponentDefinitionTests : IDisposable
 {
     private readonly FileDefinitionStore _files;
-    private readonly ComponentDefinitionKind _kind;
-    private readonly PageDefinitionKind _pageKind;
+    private readonly ComponentDefinitionPart _kind;
+    private readonly PageDefinitionPart _pageKind;
     private readonly PageRenderer _renderer;
     private readonly Dictionary<string, string> _components = new();
 
@@ -30,8 +30,8 @@ public sealed class ComponentDefinitionTests : IDisposable
         var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var registry = provider.GetRequiredService<IPemsComponentRegistry>();
         var catalog = provider.GetRequiredService<ComponentManifestCatalog>();
-        _kind = new ComponentDefinitionKind(registry);
-        _pageKind = new PageDefinitionKind(registry, catalog);
+        _kind = new ComponentDefinitionPart(registry);
+        _pageKind = new PageDefinitionPart(registry, catalog);
         var kinds = ShippedKinds.Build(registry, catalog);
         _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
         _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, new Overlay(_files, _components));
@@ -39,7 +39,7 @@ public sealed class ComponentDefinitionTests : IDisposable
 
     public void Dispose() => _files.Dispose();
 
-    private static IReadOnlyList<DefinitionFieldError> Validate(ComponentDefinitionKind k, string payload) => k.Validate(payload, new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Validate(ComponentDefinitionPart k, string payload) => k.Validate(payload, new DefinitionLimits());
 
     private const string Alert = "{\"id\":\"a\",\"component\":\"alert\",\"settings\":{\"tone\":\"info\"},\"inputs\":{\"title\":{\"en\":\"${title}\",\"fa\":\"${title}\"}}}";
 

@@ -19,9 +19,9 @@ public sealed class EveryModelEditedTests
     private const string User = "tester";
     private static readonly string[] Rules = ["access", "conditions", "reminders", "rules"];
     private static readonly string[] Plain = ["number", "decimal", "date", "datetime"];
-    private static readonly IDefinitionKind[] Kinds = BuildKinds();
+    private static readonly IDefinitionPart[] Kinds = BuildKinds();
 
-    private static IDefinitionKind[] BuildKinds()
+    private static IDefinitionPart[] BuildKinds()
     {
         var registry = new PemsComponentRegistry();
         return ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));

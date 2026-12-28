@@ -1227,6 +1227,22 @@
               }
             ],
             "as": { "pointId": "condition-point" }
+          },
+          "equipment-maintenance-intelligence": {
+            "title": { "en": "Classification of one equipment", "fa": "طبقه‌بندی یک تجهیز" },
+            "permission": "Equipment.View",
+            "parameters": {
+              "source": "equipment-one",
+              "args": { "id": "param:id" },
+              "maxRows": 50000,
+              "stages": [
+                { "compute": { "equipmentId": "row.id" } },
+                {
+                  "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassCode": "code", "equipmentClassName": "name" } }
+                }
+              ],
+              "permission": "Equipment.View"
+            }
           }
         },
         "actions": {
@@ -1873,55 +1889,13 @@
           ]
         }
       },
-      "cmms-readiness-totals": {
-        "title": { "en": "CMMS readiness totals", "fa": "جمع‌های آمادگی CMMS" },
-        "permission": "MaintenanceMasterData.View",
-        "parameters": {
-          "source": "equipment-readiness",
-          "permission": "MaintenanceMasterData.View",
-          "maxRows": 50000,
-          "stages": [
-            {
-              "group": {
-                "by": [],
-                "measures": {
-                  "totalActiveEquipment": { "calc": "count" },
-                  "classifiedEquipment": { "calc": "count", "when": "row.classified" },
-                  "unclassifiedEquipment": { "calc": "count", "when": "not row.classified" },
-                  "criticalityReadyEquipment": { "calc": "count", "when": "row.assessed" },
-                  "strategyReadyEquipment": { "calc": "count", "when": "row.planned" },
-                  "pmPlanReadyEquipment": { "calc": "count", "when": "row.plans > 0" },
-                  "jobPlanReadyEquipment": { "calc": "count", "when": "row.plansWithJob > 0" },
-                  "executionReadyEquipment": { "calc": "count", "when": "row.executionReady" }
-                }
-              }
-            },
-            { "compute": { "id": "1", "safetyReadyEquipment": "row.jobPlanReadyEquipment" } }
-          ]
-        }
-      },
-      "class-readiness": {
-        "title": { "en": "Ready equipment of each class", "fa": "تجهیزات آماده‌ی هر کلاس" },
-        "permission": "MaintenanceMasterData.View",
-        "parameters": {
-          "source": "equipment-readiness",
-          "permission": "MaintenanceMasterData.View",
-          "maxRows": 50000,
-          "stages": [
-            { "where": "row.classified" },
-            {
-              "group": {
-                "by": ["equipmentClassId"],
-                "measures": {
-                  "criticalityReadyCount": { "calc": "count", "when": "row.assessed" },
-                  "strategyReadyCount": { "calc": "count", "when": "row.planned" },
-                  "pmPlanReadyCount": { "calc": "count", "when": "row.plans > 0" },
-                  "executionReadyCount": { "calc": "count", "when": "row.executionReady" }
-                }
-              }
-            }
-          ]
-        }
+      "equipment-options": {
+        "title": { "en": "Equipment options", "fa": "گزینه‌های تجهیز" },
+        "kind": "provider",
+        "provider": "record-options",
+        "byGrant": true,
+        "label": "tag-number",
+        "activeOnly": false
       }
     }
   }

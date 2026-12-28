@@ -54,7 +54,7 @@ public static partial class RecordLookups
         if (values.Count == 0 || source.List is null) return labels;
         // a model is the list itself; else the list may sit in a module bundle, it is found by its own key either way
         var byModel = RecordSql.IsModel(source.List);
-        var listJson = byModel ? null : await ReferenceDataKind.FindAsync(services.GetRequiredService<IDefinitionStore>(), source.List, "core", ct);
+        var listJson = byModel ? null : await ReferenceDataPart.FindAsync(services.GetRequiredService<IDefinitionStore>(), source.List, "core", ct);
         var options = await services.GetRequiredService<RecordTypeRegistry>()
             .GetAsync(byModel ? source.List : Str(listJson is null ? null : JsonNode.Parse(listJson)?["recordType"]), ct);
         if (options is null || options.Field("code") is null) return labels;

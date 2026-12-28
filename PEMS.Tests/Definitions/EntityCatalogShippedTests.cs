@@ -106,13 +106,13 @@ public sealed class EntityCatalogShippedTests
     [InlineData("""{ "Warehouse": { "key": "WarehouseId", "rows": { "any": [ { "owner": "Code" } ] } } }""", "/entities/Warehouse")]
     [InlineData("[]", "/entities")]
     public void A_wrong_entity_is_refused(string entities, string pointer)
-        => Assert.Contains(new PermissionSetKind().Validate("{ \"module\": \"Desk\", \"entities\": " + entities + " }", new DefinitionLimits()), e => e.Pointer == pointer);
+        => Assert.Contains(new PermissionSetPart().Validate("{ \"module\": \"Desk\", \"entities\": " + entities + " }", new DefinitionLimits()), e => e.Pointer == pointer);
 
     [Fact]
     public void Every_shipped_set_with_entities_is_valid()
     {
         var sets = ShippedDefinitions.All("permission-set").Where(d => d.Payload["entities"] is JsonObject).ToList();
         Assert.Equal(12, sets.Count);
-        Assert.All(sets, d => Assert.Empty(new PermissionSetKind().Validate(d.PayloadJson, new DefinitionLimits())));
+        Assert.All(sets, d => Assert.Empty(new PermissionSetPart().Validate(d.PayloadJson, new DefinitionLimits())));
     }
 }

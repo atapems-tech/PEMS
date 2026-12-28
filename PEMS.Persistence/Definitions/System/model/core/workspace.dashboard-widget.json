@@ -98,7 +98,17 @@
             ],
             "maxLength": null
           }
-        ]
+        ],
+        "reads": {
+          "dashboard-widget-options": {
+            "title": { "en": "Dashboard widget choices", "fa": "ابزارک‌های داشبورد" },
+            "kind": "provider",
+            "provider": "rows-options",
+            "source": "dashboard-widgets",
+            "value": "widgetKey",
+            "label": "{name}"
+          }
+        }
       }
     }
   }

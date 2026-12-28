@@ -26,7 +26,7 @@ public sealed class HelpSeedTests
         var lists = Lists("help.article").Concat(Lists("help.visual")).ToList();
         Assert.True(lists.Count >= 12);
         foreach (var (key, payload) in lists)
-            Assert.Empty(new ReferenceDataKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
+            Assert.Empty(new ReferenceDataPart().Validate(payload.ToJsonString(), new DefinitionLimits()));
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class HelpSeedTests
     [Fact]
     public void The_seed_inputs_are_checked_and_only_for_a_model()
     {
-        static IReadOnlyList<DefinitionFieldError> Check(string json) => new ReferenceDataKind().Validate(json, new DefinitionLimits());
+        static IReadOnlyList<DefinitionFieldError> Check(string json) => new ReferenceDataPart().Validate(json, new DefinitionLimits());
         const string row = """ "rows": [ { "key": "a", "values": { "x": "1" } } ] """;
         Assert.Empty(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"retire\": { \"field\": \"is-published\", \"value\": \"false\" }, \"defaults\": { \"on\": \"true\" }, \"addMissing\": [\"x\"]," + row + "}"));
         Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m-x\", \"retire\": { \"field\": \"a\", \"value\": \"b\" }," + row + "}"), e => e.Pointer == "/retire");
@@ -90,7 +90,7 @@ public sealed class HelpSeedTests
         Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"rows\": [ { \"key\": \"a\", \"values\": { \"x\": \"1\" }, \"links\": { \"related\": \"b\" } } ] }"), e => e.Pointer == "/rows/0/links");
         Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"rows\": [ { \"key\": \"a\", \"values\": { \"x\": \"1\" }, \"fill\": { \"y\": { } } } ] }"), e => e.Pointer == "/rows/0/fill");
 
-        var options = ReferenceDataKind.Options("{ \"retire\": { \"field\": \"f\", \"value\": \"false\" }, \"defaults\": { \"on\": true }, \"ensure\": [ { \"recordType\": \"m.c\", \"key\": \"k\", \"values\": { \"n\": \"N\" } } ] }");
+        var options = ReferenceDataPart.Options("{ \"retire\": { \"field\": \"f\", \"value\": \"false\" }, \"defaults\": { \"on\": true }, \"ensure\": [ { \"recordType\": \"m.c\", \"key\": \"k\", \"values\": { \"n\": \"N\" } } ] }");
         Assert.Equal(("f", "false"), (options.RetireField, options.RetireValue));
         Assert.Equal("true", options.Defaults["on"]);
         Assert.Equal("k", Assert.Single(options.Ensure).Key);

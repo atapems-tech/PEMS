@@ -15,7 +15,7 @@ public static class ReferenceDataCatalog
     public const string Folder = "reference-data";
     private static readonly Lazy<IReadOnlyList<KeyValuePair<string, ReferenceTable>>> Shipped =
         new(() => Tables(ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, "definitions-system"), Folder)
-            .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson)).Select(l => (l.Key, l.PayloadJson))));
+            .SelectMany(d => ReferenceDataPart.Lists(d.Key, d.PayloadJson)).Select(l => (l.Key, l.PayloadJson))));
     private static readonly Lazy<IReadOnlyList<string>> Lists = new(() => Ordered(new(Shipped.Value)));
 
     /// <summary>The shipped lists that name their table, in the order they are applied: a list follows the lists of the tables it names.</summary>
@@ -47,9 +47,9 @@ public static class ReferenceDataCatalog
         var root = folder ?? Path.Combine(AppContext.BaseDirectory, "definitions-system");
         var path = Path.Combine(root, Folder, "core", list + ".json");
         var shipped = ShippedDefinitionFiles.OfKind(root, Folder).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
-        if (shipped.FirstOrDefault(d => d.Key == list) is { } own && !ReferenceDataKind.IsBundle(own.PayloadJson)) return own.PayloadJson;
+        if (shipped.FirstOrDefault(d => d.Key == list) is { } own && !ReferenceDataPart.IsBundle(own.PayloadJson)) return own.PayloadJson;
         foreach (var definition in shipped)
-            if (ReferenceDataKind.IsBundle(definition.PayloadJson) && ReferenceDataKind.Lists(definition.Key, definition.PayloadJson)
+            if (ReferenceDataPart.IsBundle(definition.PayloadJson) && ReferenceDataPart.Lists(definition.Key, definition.PayloadJson)
                 .FirstOrDefault(l => l.Key == list) is { PayloadJson: { } found })
                 return found;
         throw new FileNotFoundException($"The reference data definition '{list}' is not shipped.", path);
@@ -59,12 +59,12 @@ public static class ReferenceDataCatalog
     /// under). A list beside it with a key of the bundle is not applied, and is reported.</summary>
     public static IReadOnlyList<PublishedDefinition> Effective(IReadOnlyList<PublishedDefinition> published, List<string>? problems = null)
     {
-        var bundled = published.Where(d => ReferenceDataKind.IsBundle(d.PayloadJson))
-            .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson)
+        var bundled = published.Where(d => ReferenceDataPart.IsBundle(d.PayloadJson))
+            .SelectMany(d => ReferenceDataPart.Lists(d.Key, d.PayloadJson)
                 .Select(l => new PublishedDefinition(d.Kind, l.Key, d.AppKey, d.VersionNumber, l.PayloadJson, d.ContentHash,
                 d.TitleJson) { Module = d.Module })).ToList();
         var keys = bundled.Select(l => l.Key).ToHashSet(StringComparer.Ordinal);
-        var beside = published.Where(d => !ReferenceDataKind.IsBundle(d.PayloadJson)).ToLookup(d => keys.Contains(d.Key));
+        var beside = published.Where(d => !ReferenceDataPart.IsBundle(d.PayloadJson)).ToLookup(d => keys.Contains(d.Key));
         problems?.AddRange(beside[true].Select(d => InstallNote.Kept($"reference-data {d.Key}: a bundle has a list of this key and is applied instead.")));
         return [.. beside[false], .. bundled];
     }

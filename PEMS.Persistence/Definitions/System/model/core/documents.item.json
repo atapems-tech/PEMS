@@ -3064,7 +3064,8 @@
           { "field": "revision-no", "maxLength": null },
           "issuePurpose",
           "vendorName"
-        ]
+        ],
+        "actions": {}
       },
       "eng-doc-edit": {
         "title": { "en": "Edit the document", "fa": "ویرایش مدرک" },
@@ -3584,6 +3585,18 @@
             "opensRows": true,
             "fields": ["id", "status"],
             "where": { "use": "this-document" }
+          },
+          "eng-doc-preview": {
+            "title": { "en": "The newest PDF of a document", "fa": "تازه‌ترین PDF مدرک" },
+            "permission": "EngineeringDocuments.View",
+            "opensRows": true,
+            "fields": ["id", "file-name", { "name": "created-at", "hidden": true }],
+            "where": { "document": "param:id", "is-active": true, "document.is-active": true, "file-extension": ".pdf", "$when": [{ "use": "documents.own-disciplines" }] },
+            "sort": ["-created-at", "-id"],
+            "limit": 1,
+            "computed": [{ "name": "src", "expression": "'/Files/Preview/' + text(row.id)" }],
+            "as": { "title": "file-name" },
+            "recordType": "ai.file"
           }
         },
         "actions": {
@@ -4467,72 +4480,6 @@
         "recordType": "core.project",
         "label": "project-name",
         "activeOnly": false
-      },
-      "eng-doc-comments": {
-        "title": { "en": "Comments", "fa": "نظرات" },
-        "permission": "EngineeringDocuments.View",
-        "recordType": "vdr.comment",
-        "fields": [
-          "comment-no",
-          "submission",
-          "comment-category",
-          "comment-severity",
-          "sheet",
-          "zone",
-          "comment-text",
-          "requiredAction",
-          "raisedBy",
-          "created-at",
-          "action-status",
-          "response-text",
-          "attachment",
-          "reply-attachment",
-          "marks-revision-required"
-        ],
-        "where": { "vdr-item": "param:id" },
-        "sort": ["-created-at"],
-        "lookups": { "revision": "submission.revision-no" },
-        "computed": [{ "use": "vdr.words-of-a-comment" }],
-        "as": { "no": "comment-no", "comment": "comment-text", "raised": "created-at", "response": "response-text", "marksRevision": "marks-revision-required" }
-      },
-      "eng-doc-holds": {
-        "title": { "en": "Hold history", "fa": "تاریخچه نگه‌داشتن" },
-        "permission": "EngineeringDocuments.View",
-        "recordType": "vdr.hold-cycle",
-        "fields": ["reason", "created-at", "hold-by", "responsible-discipline", "release-date", "release-by", "releaseReason"],
-        "where": { "document": "param:id" },
-        "sort": ["-created-at"],
-        "lookups": { "by": "hold-by.{first-name} {last-name}", "discipline": "responsible-discipline.{name}", "releasedBy": "release-by.{first-name} {last-name}" },
-        "as": { "held": "created-at", "released": "release-date" }
-      },
-      "eng-doc-letters": {
-        "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
-        "permission": "EngineeringDocuments.View",
-        "opensRows": true,
-        "recordType": "correspondence.letter",
-        "fields": ["id", "letter-type", "letter-number", "subject", "letter-date", "status"],
-        "where": {
-          "related-document": "param:id",
-          "is-active": true,
-          "$when": [
-            {
-              "without": "EngineeringDocuments.ViewAllDisciplines",
-              "where": {
-                "$or": [
-                  { "related-document.discipline": "$userDisciplines" },
-                  { "related-document.discipline": null },
-                  { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
-                ]
-              }
-            }
-          ]
-        },
-        "sort": ["-letter-date"],
-        "computed": [
-          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
-        ],
-        "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
       }
     },
     "actions": {

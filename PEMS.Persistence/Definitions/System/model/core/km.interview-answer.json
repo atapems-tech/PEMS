@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "پاسخ مصاحبه", "en": "Interview answer" },
   "payload": {
-    "model": { "module": "km", "slug": "interview-answer", "titleField": "answer", "legacy": true },
+    "model": { "module": "km", "slug": "interview-answer", "titleField": "answer" },
     "fields": [
       { "slug": "interview", "type": "lookup", "title": { "fa": "مصاحبه", "en": "Interview" }, "required": true, "target": "km.interview" },
       { "slug": "question", "type": "lookup", "required": true, "target": "km.question" },
@@ -32,7 +32,6 @@
     },
     "components": {
       "km-interview-answer-grid": {
-        "version": 1,
         "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

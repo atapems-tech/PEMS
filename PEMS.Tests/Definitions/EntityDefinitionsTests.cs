@@ -118,7 +118,7 @@ public sealed class EntityDefinitionsTests
     [Fact]
     public void The_kind_uses_the_handlers_to_refuse_a_bad_action_when_it_is_loaded()
     {
-        var actions = new ActionDefinitionKind([new EntityCreateAction(null!, Catalog)]);
+        var actions = new ActionDefinitionPart([new EntityCreateAction(null!, Catalog)]);
         Assert.Empty(actions.Validate("""{"kind":"handler","handler":"entity.create","parameters":{"entity":"Warehouse","map":{"code":"Code"}}}""", new DefinitionLimits()));
         Assert.Contains("unknown-entity", actions.Validate("""{"kind":"handler","handler":"entity.create","parameters":{"entity":"Users","map":{"a":"B"}}}""", new DefinitionLimits()).Select(e => e.Code));
     }

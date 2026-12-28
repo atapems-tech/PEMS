@@ -17,7 +17,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
 {
     private static readonly string[] Languages = ["fa", "en"];
 
-    private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds;
+    private readonly IReadOnlyDictionary<string, IDefinitionPart> _kinds;
     private readonly DefinitionLimits _limits;
     private readonly ILogger<FileDefinitionStore>? _log;
     private readonly string _folder;
@@ -34,7 +34,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
         IReadOnlyList<DefinitionFileProblem> Problems,
         IReadOnlyDictionary<string, string?> Descriptions, IReadOnlyDictionary<string, IReadOnlyList<string>> FileKeys);
 
-    public FileDefinitionStore(IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionFileOptions options,
+    public FileDefinitionStore(IEnumerable<IDefinitionPart> kinds, DefinitionLimits limits, DefinitionFileOptions options,
         ILogger<FileDefinitionStore>? log = null)
     {
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);

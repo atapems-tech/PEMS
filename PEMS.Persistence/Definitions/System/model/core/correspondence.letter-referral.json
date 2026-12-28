@@ -162,9 +162,44 @@
         }
       }
     },
+    "actions": {
+      "letter-mark-referral-read": {
+        "title": { "en": "Mark a referral as read", "fa": "علامت خوانده‌شدن ارجاع" },
+        "permission": "Correspondence.View",
+        "success": { "en": "Done.", "fa": "انجام شد." },
+        "redirect": "/p/letter-details?id={letterId}",
+        "steps": [
+          {
+            "as": "ref",
+            "handler": "record.read",
+            "recordType": "correspondence.letter-referral",
+            "id": "field:referralId",
+            "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." }
+          },
+          {
+            "as": "read",
+            "handler": "record.update",
+            "recordType": "correspondence.letter-referral",
+            "id": "field:referralId",
+            "map": ["isRead"],
+            "defaults": { "read-date": "$now" },
+            "values": { "isRead": "literal:true" }
+          },
+          {
+            "as": "begun",
+            "handler": "record.update",
+            "when": "steps.ref.status == 'Pending'",
+            "recordType": "correspondence.letter-referral",
+            "id": "field:referralId",
+            "map": ["status"],
+            "values": { "status": "literal:InProgress" }
+          },
+          { "as": "told", "handler": "notification.read", "id": "step:ref.letter", "relatedType": ["Letter", "model:correspondence.letter"] }
+        ]
+      }
+    },
     "components": {
       "letter-referrals": {
-        "version": 1,
         "title": { "fa": "ارجاع‌های نامه", "en": "Letter referrals" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

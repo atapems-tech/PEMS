@@ -80,15 +80,7 @@
         "layout": "list-page"
       }
     },
-    "sources": {
-      "notifications-grid": { "title": { "en": "Notification inbox rows", "fa": "ردیف‌های صندوق اعلان‌ها" }, "provider": "notifications" },
-      "notification-count": {
-        "title": { "en": "Number of unread notifications", "fa": "شمار اعلان‌های خوانده‌نشده" },
-        "description": { "en": "How many notifications of the signed-in user are not read", "fa": "شمار اعلان‌های خوانده‌نشده کاربر" },
-        "provider": "notifications",
-        "count": true
-      }
-    },
+    "sources": { "notifications-grid": { "title": { "en": "Notification inbox rows", "fa": "ردیف‌های صندوق اعلان‌ها" }, "provider": "notifications" } },
     "actions": {
       "notification-dismiss": {
         "title": { "en": "Dismiss notification", "fa": "رد کردن اعلان" },

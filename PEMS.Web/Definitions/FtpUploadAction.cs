@@ -15,7 +15,7 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (Str(parameters?["field"]) is not { Length: > 0 }) errors.Required("/field", "field is the form field the file comes in.");
-        if (parameters?["failed"] is { } failed) DataSourceDefinitionKind.CheckLabel(failed, "/failed", errors);
+        if (parameters?["failed"] is { } failed) DataSourceDefinitionPart.CheckLabel(failed, "/failed", errors);
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

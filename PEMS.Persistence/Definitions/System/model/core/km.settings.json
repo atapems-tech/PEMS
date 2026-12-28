@@ -9,7 +9,7 @@
     "en": "Thresholds the customer keeps: the yearly saving bands and their points (SC-1) and the saving horizon of suggestions. The active row is used."
   },
   "payload": {
-    "model": { "module": "km", "slug": "settings", "titleField": "title", "legacy": true },
+    "model": { "module": "km", "slug": "settings", "titleField": "title" },
     "menu": { "in": "km", "order": 175, "icon": "bi-sliders" },
     "fields": [
       { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },

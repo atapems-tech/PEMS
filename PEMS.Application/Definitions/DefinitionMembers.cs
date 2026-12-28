@@ -170,7 +170,7 @@ public static class DefinitionMembers
 
     /// <summary>The findings of a definition, checked as the loader checks its file: its sections, then every part it gives by the check of its kind, each
     /// problem at its place in the definition.</summary>
-    public static IReadOnlyList<DefinitionFieldError> ContainerErrors(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionKind> kinds,
+    public static IReadOnlyList<DefinitionFieldError> ContainerErrors(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionPart> kinds,
         DefinitionLimits limits, ModulePieces? modules = null)
     {
         if (Payload(payloadJson) is not { } payload)
@@ -212,7 +212,7 @@ public static class DefinitionMembers
     }
 
     /// <summary>The references of a definition: those of every part it gives.</summary>
-    public static IReadOnlyList<DefinitionRef> References(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionKind> kinds)
+    public static IReadOnlyList<DefinitionRef> References(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionPart> kinds)
         => Expanded(kind, "", payloadJson).Where(d => kinds.ContainsKey(d.Kind)).SelectMany(d => kinds[d.Kind].References(d.PayloadJson)).Distinct().ToList();
 
     /// <summary>The compatibility findings (<see cref="DefinitionCompatibility.Analyze"/>) between two payloads of <paramref name="kind"/>.</summary>

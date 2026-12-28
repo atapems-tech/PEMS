@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>A check of one definition that needs its key and other definitions, which <see cref="IDefinitionKind.Validate"/> does not get (the fields a screen
+/// <summary>A check of one definition that needs its key and other definitions, which <see cref="IDefinitionPart.Validate"/> does not get (the fields a screen
 /// names against its model).</summary>
 public interface IDefinitionKeyedCheck
 {

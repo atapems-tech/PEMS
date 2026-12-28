@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "معیارهای ارزیابی نیروی خدماتی", "en": "Service-staff evaluation criteria" },
   "payload": {
-    "model": { "module": "services", "slug": "staff-criterion", "titleField": "title", "legacy": { "views": ["services-staff-criterion"] } },
+    "model": { "module": "services", "slug": "staff-criterion", "titleField": "title" },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 100, "required": true },

@@ -77,6 +77,14 @@
         "record": "id",
         "fields": [{ "field": "requires-spare-parts-review" }, { "name": "isActive", "kind": "checkbox" }]
       }
+    },
+    "sources": {
+      "pc-report-sections-filter": {
+        "title": { "en": "Sections", "fa": "بخش‌ها" },
+        "fields": ["code", { "name": "sort-order", "hidden": true }],
+        "sort": ["sort-order", "code"],
+        "where": { "is-active": true }
+      }
     }
   }
 }

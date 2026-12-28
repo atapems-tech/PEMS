@@ -9,30 +9,30 @@ using PEMS.UI.Rendering;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The kinds that can be stored today.</summary>
-public static class DefinitionKindExtensions
+public static class DefinitionPartExtensions
 {
-    public static IServiceCollection AddPemsDefinitionKinds(this IServiceCollection services)
+    public static IServiceCollection AddPemsDefinitionParts(this IServiceCollection services)
     {
-        services.AddSingleton<IDefinitionKind, FormDefinitionKind>();
-        services.AddSingleton<IDefinitionKind, PageDefinitionKind>();
-        services.AddSingleton<IDefinitionKind, LayoutDefinitionKind>();
-        services.AddSingleton<IDefinitionKind, DataSourceDefinitionKind>();
-        services.AddSingleton<IDefinitionKind, ActionDefinitionKind>();
+        services.AddSingleton<IDefinitionPart, FormDefinitionPart>();
+        services.AddSingleton<IDefinitionPart, PageDefinitionPart>();
+        services.AddSingleton<IDefinitionPart, LayoutDefinitionPart>();
+        services.AddSingleton<IDefinitionPart, DataSourceDefinitionPart>();
+        services.AddSingleton<IDefinitionPart, ActionDefinitionPart>();
         // components as definitions (a parameterized fragment of registered components; a page template or an inline component)
-        services.AddSingleton<IDefinitionKind, ComponentDefinitionKind>();
+        services.AddSingleton<IDefinitionPart, ComponentDefinitionPart>();
         // the menu as a definition (shipped by the migrator feed, synced into the sidebar table with its ownership rule)
-        services.AddSingleton<IDefinitionKind, PEMS.Web.Navigation.MenuDefinitionKind>();
+        services.AddSingleton<IDefinitionPart, PEMS.Web.Navigation.MenuDefinitionPart>();
         // shipped reference data (lookups, templates, numbering) with an owner per list and per row
-        services.AddSingleton<IDefinitionKind, PEMS.Application.Definitions.ReferenceDataKind>();
+        services.AddSingleton<IDefinitionPart, PEMS.Application.Definitions.ReferenceDataPart>();
         // the permissions, roles and default grants of a module as a definition
-        services.AddSingleton<IDefinitionKind, PermissionSetKind>();
+        services.AddSingleton<IDefinitionPart, PermissionSetPart>();
         // the process of a module (the shipped workflow document as a definition)
-        services.AddSingleton<IDefinitionKind, WorkflowDefinitionKind>();
+        services.AddSingleton<IDefinitionPart, WorkflowDefinitionPart>();
         // the on/off switch of a module (module/core/{module}.json)
-        services.AddSingleton<IDefinitionKind, ModuleDefinitionKind>();
+        services.AddSingleton<IDefinitionPart, ModuleDefinitionKind>();
         // the model (its table [module].[model] made by ModelSchemaApplier) and the screen, two of the four kinds; module and workflow are above
-        services.AddSingleton<IDefinitionKind, ModelDefinitionKind>();
-        services.AddSingleton<IDefinitionKind, ScreenDefinitionKind>();
+        services.AddSingleton<IDefinitionPart, ModelDefinitionKind>();
+        services.AddSingleton<IDefinitionPart, ScreenDefinitionKind>();
         // the standard actions of a model come from the model and its form
         services.AddScoped<ActionConventions>();
         // posted values of a stored form are cleaned before use: rich-text HTML sanitized, undeclared names dropped
@@ -49,7 +49,7 @@ public static class DefinitionKindExtensions
 }
 
 /// <summary>A form is the <see cref="FormDefinition"/> record as JSON; unknown properties are rejected.</summary>
-public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefinitionKind
+public sealed class FormDefinitionPart(OperationReader? reader = null) : IDefinitionPart
 {
     private static readonly JsonSerializerOptions Strict = new(PemsJson.Options) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
 
@@ -82,7 +82,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         try { form = JsonSerializer.Deserialize<FormDefinition>(payloadJson, Strict); }
         catch (JsonException ex)
         {
-            return new[] { new DefinitionFieldError(DefinitionKindExtensions.Pointer(ex.Path ?? "$"), "invalid-form", "Def_Err_Form", ex.Message) };
+            return new[] { new DefinitionFieldError(DefinitionPartExtensions.Pointer(ex.Path ?? "$"), "invalid-form", "Def_Err_Form", ex.Message) };
         }
         if (form is null) return new[] { new DefinitionFieldError("", "invalid-form", "Def_Err_Form", "The form is empty.") };
 
@@ -147,7 +147,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
 
 /// <summary>A page is a layout of regions holding component instances: every instance names a registered component and its options are checked against that
 /// component's manifest (#433).</summary>
-public sealed partial class PageDefinitionKind : IDefinitionKind
+public sealed partial class PageDefinitionPart : IDefinitionPart
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("page");
     /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and
@@ -165,7 +165,7 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
     private readonly IPemsComponentRegistry _registry;
     private readonly ComponentManifestCatalog _catalog;
 
-    public PageDefinitionKind(IPemsComponentRegistry registry, ComponentManifestCatalog catalog)
+    public PageDefinitionPart(IPemsComponentRegistry registry, ComponentManifestCatalog catalog)
     {
         _registry = registry;
         _catalog = catalog;

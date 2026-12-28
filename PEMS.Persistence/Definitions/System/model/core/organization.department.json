@@ -168,6 +168,9 @@
         "fields": [{ "name": "file", "label": { "en": "Spreadsheet", "fa": "صفحه‌گسترده" }, "kind": "file", "required": true }],
         "columns": 1
       }
+    },
+    "sources": {
+      "organization-departments": { "title": { "en": "Departments", "fa": "دپارتمان‌ها" }, "roles": ["SystemAdmin"], "kind": "provider", "provider": "record-options", "label": "name" }
     }
   }
 }

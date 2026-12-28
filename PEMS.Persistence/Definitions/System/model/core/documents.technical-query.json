@@ -467,7 +467,6 @@
     "sources": { "tq-attachments": { "title": { "en": "TQ attachments", "fa": "پیوست‌های TQ" }, "provider": "record-attachments" } },
     "components": {
       "tq-attachments": {
-        "version": 1,
         "title": { "en": "Attachments", "fa": "پیوست‌ها" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

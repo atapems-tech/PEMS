@@ -44,7 +44,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
 
     private static void CheckText(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
-        DataSourceDefinitionKind.CheckLabel(node, at, errors);
+        DataSourceDefinitionPart.CheckLabel(node, at, errors);
         foreach (var part in (node as JsonObject ?? []).Select(l => Str(l.Value)).OfType<string>().SelectMany(l => Worked.Matches(l)))
             CheckExpression(JsonValue.Create(part.Groups[1].Value), at, errors);
     }
@@ -89,7 +89,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         {
             if (Str(one["key"]) is not { } key || !RecordSql.IsName(key) || !names.Add(key))
                 errors.WrongType(at + "/key", "key is the name of the case, each once.");
-            if (one["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
+            if (one["title"] is { } title) DataSourceDefinitionPart.CheckLabel(title, at + "/title", errors);
             RecordAccess.CheckPermission(one["permission"], at + "/permission", errors);
             if (one["when"] is { } when) CheckExpression(when, at + "/when", errors);
         }
@@ -99,7 +99,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
     {
         foreach (var (check, at) in checks)
         {
-            DataSourceDefinitionKind.CheckLabel(check["name"], at + "/name", errors);
+            DataSourceDefinitionPart.CheckLabel(check["name"], at + "/name", errors);
             if (check["when"] is { } when) CheckExpression(when, at + "/when", errors);
             CheckExpression(check["pass"], at + "/pass", errors);
             if (check["passed"] is { } passed) CheckText(passed, at + "/passed", errors);

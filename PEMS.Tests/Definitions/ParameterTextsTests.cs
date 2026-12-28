@@ -68,8 +68,8 @@ public sealed partial class ParameterTextsTests
             { "id": "a", "title": { "fa": "ا", "en": "A" }, "actionKey": "a",
               "fields": [ { "name": "state", "kind": "select", "label": { "fa": "وضعیت", "en": "State" }, "options": { "of": "shop.order.state", "only": ["open"] } } ] }
             """;
-        Assert.Empty(new FormDefinitionKind().Validate(Form, new DefinitionLimits()));
-        Assert.Contains(new FormDefinitionKind().References(Form), r => r.ToKey == "a");
+        Assert.Empty(new FormDefinitionPart().Validate(Form, new DefinitionLimits()));
+        Assert.Contains(new FormDefinitionPart().References(Form), r => r.ToKey == "a");
     }
 
     [Fact]

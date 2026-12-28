@@ -40,7 +40,7 @@ public static class RecordNotify
         }
         if (effect["about"] is { } about && !RecordSql.IsName(Str(about)))
             errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");
-        if (effect["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
+        if (effect["title"] is { } title) DataSourceDefinitionPart.CheckLabel(title, at + "/title", errors);
         if (effect["link"] is { } link && (Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
             errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
     }
@@ -253,7 +253,7 @@ public static class RecordEffects
             errors.ExpectOnly(effect, CatalogInputs.Of("effect.notify"), at, "a property of a notify effect");
             if (effect["to"] is null && effect["roles"] is null) errors.Required(at + "/to", "A notify effect names who it tells (to).");
             if (effect["title"] is null) errors.Required(at + "/title", "A notify effect after a record action has a title in fa and en.");
-            if (effect["text"] is { } text) DataSourceDefinitionKind.CheckLabel(text, at + "/text", errors);
+            if (effect["text"] is { } text) DataSourceDefinitionPart.CheckLabel(text, at + "/text", errors);
             RecordNotify.Check(effect, at, errors);
         }
     }

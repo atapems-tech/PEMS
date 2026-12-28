@@ -44,53 +44,6 @@
       "by-code": { "value": "code" },
       "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }
     },
-    "contents": {
-      "models": [
-        "erm.action",
-        "erm.action-state",
-        "erm.appetite",
-        "erm.appetite-level",
-        "erm.assessment",
-        "erm.assessment-kind",
-        "erm.audit",
-        "erm.audit-check",
-        "erm.audit-kind",
-        "erm.audit-result",
-        "erm.body",
-        "erm.body-meeting",
-        "erm.checklist-item",
-        "erm.control",
-        "erm.control-type",
-        "erm.criteria",
-        "erm.declaration-result",
-        "erm.dimension",
-        "erm.direction",
-        "erm.entry",
-        "erm.entry-type",
-        "erm.event",
-        "erm.finding",
-        "erm.finding-class",
-        "erm.initiative",
-        "erm.kri",
-        "erm.kri-state",
-        "erm.kri-value",
-        "erm.level",
-        "erm.limits",
-        "erm.objective",
-        "erm.origin",
-        "erm.period",
-        "erm.programme",
-        "erm.quarterly",
-        "erm.rbs",
-        "erm.report",
-        "erm.report-line",
-        "erm.report-validity",
-        "erm.strategy",
-        "erm.unit"
-      ],
-      "flows": ["erm.appetite", "erm.audit", "erm.criteria", "erm.entry", "erm.event", "erm.quarterly"],
-      "screens": ["erm.dashboard", "erm.value-lists"]
-    },
     "access": {
       "audits": {
         "models": ["erm.audit", "erm.audit-check", "erm.finding"],
@@ -150,7 +103,6 @@
     "menu": { "title": { "en": "Enterprise risk", "fa": "ریسک سازمانی" }, "icon": "bi-shield-exclamation", "order": 910, "hidden": true },
     "permissions": {
       "erm-access": {
-        "version": 1,
         "title": { "fa": "دسترسی مدیریت ریسک‌های سازمانی", "en": "Enterprise risk management access" },
         "payload": {
           "module": "Erm",
@@ -182,7 +134,6 @@
     },
     "seed": {
       "erm-reference-data": {
-        "version": 1,
         "title": { "fa": "داده‌های مرجع مدیریت ریسک سازمانی", "en": "Enterprise risk management reference data" },
         "payload": {
           "lists": [
@@ -1400,7 +1351,6 @@
         }
       },
       "erm-help": {
-        "version": 1,
         "title": { "fa": "راهنمای ریسک سازمانی", "en": "Help articles: Enterprise risk" },
         "payload": {
           "list": "erm-help",
@@ -1416,7 +1366,6 @@
               "values": { "name": "Enterprise risk", "name-fa": "ریسک سازمانی", "icon": "bi-shield-exclamation", "display-order": 900 }
             }
           ],
-          "legacy": { "use": "help.article-names" },
           "rows": [
             {
               "key": "ERM-PROC-01",

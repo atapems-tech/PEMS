@@ -134,6 +134,18 @@
           { "name": "isActive", "kind": "checkbox" }
         ]
       }
+    },
+    "sources": {
+      "tm-status-options-opts": {
+        "title": { "en": "Statuses of a space", "fa": "وضعیت‌های فضا" },
+        "permission": "Task.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "label": "{name}",
+        "order": "sort-order",
+        "where": { "work-space.key": "param:key", "is-active": true }
+      }
     }
   }
 }

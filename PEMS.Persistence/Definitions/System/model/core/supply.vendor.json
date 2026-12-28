@@ -454,6 +454,25 @@
       "subLabel": ["country", "risk-level"],
       "url": "/p/vendor-details?id={id}",
       "near": true
+    },
+    "sources": {
+      "po-vendors": {
+        "title": { "en": "Vendors", "fa": "فروشندگان" },
+        "version": 2,
+        "permission": "PurchaseOrder.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "name"
+      },
+      "tender-vendor-options": {
+        "title": { "en": "Vendors", "fa": "فروشندگان" },
+        "description": { "en": "Active vendors", "fa": "فروشندگان فعال" },
+        "version": 2,
+        "permission": "Tender.Edit",
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "name"
+      }
     }
   }
 }

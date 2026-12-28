@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 // Value lists and sample records of a module as reference data. A reference-data definition with "recordType" writes its rows into that model's table, by the
 // same rule as the platform lists (ReferenceDataSync.Plan): the product's rows are inserted and, while nobody edited them, updated.
 
-// The seed inputs of a list that writes into a model (ReferenceDataKind.Options).
+// The seed inputs of a list that writes into a model (ReferenceDataPart.Options).
 
 public static partial class RecordReferenceDataApplier
 {

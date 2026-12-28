@@ -6,7 +6,7 @@
   "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
   "description": { "fa": "شاخص‌های ریسک‌های بالا با هدف و حدود.", "en": "KRIs of high risks with target and limits." },
   "payload": {
-    "model": { "module": "erm", "slug": "kri", "titleField": "title", "legacy": true },
+    "model": { "module": "erm", "slug": "kri", "titleField": "title" },
     "menu": { "in": "erm", "order": 10, "key": "erm-kri-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "KRI-{seq:3}" },
@@ -132,7 +132,7 @@
             { "id": "kri-value", "component": "def:erm-kri-value-grid", "inputs": { "asked": "?f.kriId={{params.id|url}}" } },
             {
               "id": "kri-value-new",
-              "blocks": [{ "href": "/f/erm-kri-value?kriId={{params.id|url}}", "text": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } }]
+              "blocks": [{ "href": "/f/erm-kri-value?kri={{params.id|url}}", "text": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } }]
             }
           ]
         }

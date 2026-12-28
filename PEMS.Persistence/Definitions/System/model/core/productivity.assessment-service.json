@@ -6,15 +6,7 @@
   "title": { "fa": "سرویس ارزیابی", "en": "Assessment service" },
   "description": { "en": "Assessment services that feed an integrated assessment.", "fa": "سرویس‌های ارزیابی که ارزیابی یکپارچه را تغذیه می‌کنند." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "assessment-service",
-      "titleField": "name",
-      "legacy": {
-        "choices": [{ "column": "serviceStatus", "field": "service-status", "recordType": "productivity-option", "value": "code" }],
-        "views": [{ "key": "productivity-assessment-services", "columns": { "serviceStatusName": "service-status", "serviceStatus": "service-status" } }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "assessment-service", "titleField": "name" },
     "menu": { "in": "productivity", "order": 5, "key": "productivity-services", "title": { "en": "Assessment services", "fa": "سرویس‌های ارزیابی" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },

@@ -693,34 +693,6 @@
         }
       }
     },
-    "sources": {
-      "tender-invited-vendor-options": {
-        "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
-        "description": { "en": "Invited vendors of the tender", "fa": "فروشندگان دعوت‌شده‌ی مناقصه" },
-        "version": 2,
-        "permission": "Tender.View",
-        "kind": "provider",
-        "provider": "record-options",
-        "parameters": {
-          "recordType": "supply.tender-invited-vendor",
-          "value": "vendor",
-          "label": "{vendor.name}",
-          "activeOnly": false,
-          "where": { "tender": "param:tenderId", "is-active": true },
-          "permission": "Tender.View"
-        }
-      },
-      "tender-vendor-options": {
-        "title": { "en": "Vendors", "fa": "فروشندگان" },
-        "description": { "en": "Active vendors", "fa": "فروشندگان فعال" },
-        "version": 2,
-        "permission": "Tender.Edit",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "supply.vendor",
-        "label": "name"
-      }
-    },
     "actions": {
       "tender-record-evaluation": {
         "title": { "fa": "ثبت ارزیابی", "en": "Record an evaluation" },

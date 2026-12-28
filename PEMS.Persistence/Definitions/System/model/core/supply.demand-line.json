@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "نیاز سالانه‌ی واحد", "en": "Unit annual demand" },
   "payload": {
-    "model": { "module": "supply", "slug": "demand-line", "titleField": "item", "legacy": true },
+    "model": { "module": "supply", "slug": "demand-line", "titleField": "item" },
     "menu": { "in": "sourcing", "order": 15 },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply.annual-plan", "required": true },

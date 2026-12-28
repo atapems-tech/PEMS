@@ -6,7 +6,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>A layout is the frame of a page, defined as data: a tree of containers with named regions in it.</summary>
-public sealed class LayoutDefinitionKind : IDefinitionKind
+public sealed class LayoutDefinitionPart : IDefinitionPart
 {
     private const int MaxDepth = 8;
     private static readonly HashSet<string> Tags = new(StringComparer.Ordinal) { "div", "section", "header", "main", "aside", "footer", "nav", "article" };

@@ -59,6 +59,18 @@
         "width": 160,
         "args": { "idField": "criticalityAssessmentEvidenceId", "id": "evidence" }
       }
+    },
+    "sources": {
+      "criticality-assessment-evidence": {
+        "title": { "en": "Criticality assessment evidence", "fa": "شواهد ارزیابی بحرانی‌بودن" },
+        "description": { "en": "The evidence recorded on a criticality assessment, oldest first", "fa": "شواهد ثبت‌شده برای یک ارزیابی بحرانی‌بودن، به ترتیب از قدیمی‌ترین" },
+        "permission": "CriticalityAssessment.View",
+        "fields": ["sourceType", "sourceIdentifier", "reference", "description", "createdBy", "created-at", "assessment"],
+        "search": ["source-type", "source-identifier", "reference", "description"],
+        "sort": ["created-at"],
+        "computed": [{ "name": "sourceTypeText", "expression": "row['source-type']", "texts": "reliability.criticality-evidence.source-type" }],
+        "as": { "criticalityAssessmentEvidenceId": "id", "criticalityAssessmentId": "assessment", "createdDate": "created-at" }
+      }
     }
   }
 }

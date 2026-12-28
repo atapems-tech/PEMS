@@ -202,6 +202,9 @@
           "notes"
         ]
       }
+    },
+    "sources": {
+      "mr-quotations": { "title": { "en": "MR quotations", "fa": "استعلام‌های MR" }, "sort": ["id"], "where": { "requisition": "param:id" }, "use": "supply.quotation-rows" }
     }
   }
 }

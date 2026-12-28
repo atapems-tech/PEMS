@@ -31,7 +31,7 @@ public static class RecordCreateFromValues
                 errors.ExpectExpression(expression, Roots, $"/{Values}/{name}", "A value is an expression over source and values.");
             }
         }
-        if (parameters[Empty] is { } empty) DataSourceDefinitionKind.CheckLabel(empty, "/" + Empty, errors);
+        if (parameters[Empty] is { } empty) DataSourceDefinitionPart.CheckLabel(empty, "/" + Empty, errors);
         if (parameters["source"] is JsonObject source && source[Lookups] is { } lookups && lookups is not JsonArray { Count: > 0 and <= 10 })
             errors.WrongType("/source/" + Lookups, "source.lookups is a list of 1 to 10 lookups of the source rows, as a record grid has them.");
     }

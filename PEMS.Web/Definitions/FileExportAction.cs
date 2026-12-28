@@ -65,7 +65,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
             {
                 if (columns[i] is not JsonObject c || string.IsNullOrWhiteSpace(Str(c["field"])))
                     { errors.Required($"/columns/{i}/field", "A column names its field."); continue; }
-                DataSourceDefinitionKind.CheckLabel(c["header"], $"/columns/{i}/header", errors);
+                DataSourceDefinitionPart.CheckLabel(c["header"], $"/columns/{i}/header", errors);
                 if (c["format"] is { } f && (Str(f) is not { } fs || !DateFormat.IsMatch(fs)))
                     errors.WrongType($"/columns/{i}/format", "format is a date format of y M d H h m s f t : / . - and space.");
             }

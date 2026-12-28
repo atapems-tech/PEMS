@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "پیشنهاد بازگشایی‌شده", "en": "Opened offer" },
   "payload": {
-    "model": { "module": "supply", "slug": "opening-envelope", "titleField": "note", "legacy": true },
+    "model": { "module": "supply", "slug": "opening-envelope", "titleField": "note" },
     "menu": { "in": "sourcing", "order": 4 },
     "fields": [
       { "slug": "minutes", "type": "lookup", "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" }, "target": "supply.opening-minutes", "required": true },

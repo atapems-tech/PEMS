@@ -9,7 +9,7 @@
     "en": "The incoming receipt (IRN) over the table IrnReceipts: the list, the head of the details page, the creation of a Draft with its IRN number and the steps of its lifecycle (submit, cancel, disposition, QA decision, hold resolution), which the flow warehouse.irn runs."
   },
   "payload": {
-    "model": { "module": "warehouse", "slug": "irn", "titleField": "irn-number", "workflow": "irn" },
+    "model": { "module": "warehouse", "slug": "irn", "titleField": "irn-number" },
     "shared": {
       "open-holds": {
         "as": "holds",
@@ -378,16 +378,6 @@
         "label": "{po-number} - {vendor-id.name}",
         "order": "-id",
         "where": { "state": "issued" }
-      },
-      "irn-stock-materials": {
-        "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
-        "permission": "IRN.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "warehouse.material-item",
-        "label": "{material-code} - {description}",
-        "order": "material-code",
-        "where": { "is-stock-item": true }
       }
     },
     "actions": {

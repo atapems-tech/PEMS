@@ -38,6 +38,6 @@ public sealed class SeedRowsTests
     public void A_row_of_another_length_is_refused()
     {
         var list = Rows("""{ "list": "kinds", "owner": "platform", "columns": ["key", "name"], "rows": [ ["a"] ] }""");
-        Assert.Contains(new ReferenceDataKind().Validate(list.ToJsonString(), new DefinitionLimits()), e => e.Pointer == "/rows/0" && e.Code == "wrong-type");
+        Assert.Contains(new ReferenceDataPart().Validate(list.ToJsonString(), new DefinitionLimits()), e => e.Pointer == "/rows/0" && e.Code == "wrong-type");
     }
 }

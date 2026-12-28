@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
   "payload": {
-    "model": { "module": "services", "slug": "day-labour-request", "titleField": "number", "workflow": "approval", "legacy": { "views": ["services-day-labour-request"] } },
+    "model": { "module": "services", "slug": "day-labour-request", "titleField": "number" },
     "menu": { "in": "services", "order": 53, "key": "services-day-labour-request" },
     "fields": [
       { "slug": "number", "maxLength": 30, "numbering": "DL-{jyyyy}-{seq:4}" },

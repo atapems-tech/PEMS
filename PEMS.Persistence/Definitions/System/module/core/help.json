@@ -10,32 +10,8 @@
   },
   "payload": {
     "module": { "slug": "help", "enabled": true },
-    "shared": {
-      "article-names": {
-        "list": "help-article",
-        "names": {
-          "category": "category",
-          "article-type": "type",
-          "help-key": "helpKey",
-          "display-order": "order",
-          "relevant-roles": "roles",
-          "title": "title.en",
-          "title-fa": "title.fa",
-          "summary": "summary.en",
-          "summary-fa": "summary.fa",
-          "content": "body.en",
-          "content-fa": "body.fa",
-          "keywords": "keywords.en",
-          "keywords-fa": "keywords.fa"
-        },
-        "keys": ["category"]
-      }
-    },
-    "contents": { "models": ["help.article", "help.category", "help.visual"] },
-    "menu": { "title": { "en": "Help", "fa": "راهنما" }, "icon": "bi-life-preserver", "order": 990, "hidden": true },
     "permissions": {
       "help-access": {
-        "version": 1,
         "title": { "fa": "نویسندگان راهنما", "en": "Help writers" },
         "description": {
           "fa": "نویسندگان راهنما: نقش‌هایی که پیش‌تر آن را مدیریت می‌کردند (SystemAdmin و EngineeringManager).",
@@ -70,7 +46,6 @@
     },
     "seed": {
       "help-administration": {
-        "version": 1,
         "title": { "fa": "راهنمای مدیریت سامانه", "en": "Help articles: Administration" },
         "payload": {
           "list": "help-administration",
@@ -86,7 +61,6 @@
               "values": { "name": "Administration", "name-fa": "مدیریت سامانه", "icon": "bi-shield-lock", "display-order": 4 }
             }
           ],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "employee-profile-overview",
@@ -267,7 +241,6 @@
         }
       },
       "help-cmms": {
-        "version": 1,
         "title": { "fa": "راهنمای نگهداری و تعمیرات", "en": "Help articles: CMMS" },
         "payload": {
           "list": "help-cmms",
@@ -277,7 +250,6 @@
           "retire": { "field": "is-published", "value": "false" },
           "defaults": { "is-published": "true" },
           "ensure": [{ "recordType": "help.category", "key": "cmms", "values": { "name": "CMMS", "name-fa": "نگهداری و تعمیرات", "icon": "bi-tools", "display-order": 2 } }],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "cmms-overview",
@@ -763,7 +735,6 @@
         }
       },
       "help-concepts": {
-        "version": 1,
         "title": { "fa": "راهنمای مفاهیم و واژه‌نامه", "en": "Help articles: Concepts & Glossary" },
         "payload": {
           "list": "help-concepts",
@@ -779,7 +750,6 @@
               "values": { "name": "Concepts & Glossary", "name-fa": "مفاهیم و واژه‌نامه", "icon": "bi-book", "display-order": 6 }
             }
           ],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "concept-idc",
@@ -1074,7 +1044,6 @@
         }
       },
       "help-disciplines": {
-        "version": 1,
         "title": { "fa": "راهنمای راهنمای دیسیپلین‌ها", "en": "Help articles: Discipline Guides" },
         "payload": {
           "list": "help-disciplines",
@@ -1090,7 +1059,6 @@
               "values": { "name": "Discipline Guides", "name-fa": "راهنمای دیسیپلین‌ها", "icon": "bi-diagram-2", "display-order": 8 }
             }
           ],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "discipline-instrumentation-control",
@@ -1164,7 +1132,6 @@
         }
       },
       "help-engineering": {
-        "version": 1,
         "title": { "fa": "راهنمای مهندسی", "en": "Help articles: Engineering" },
         "payload": {
           "list": "help-engineering",
@@ -1180,7 +1147,6 @@
               "values": { "name": "Engineering", "name-fa": "مهندسی", "icon": "bi-file-earmark-text", "display-order": 1 }
             }
           ],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "engineering-module-overview",
@@ -1470,7 +1436,6 @@
         }
       },
       "help-general": {
-        "version": 1,
         "title": { "fa": "راهنمای عمومی", "en": "Help articles: General" },
         "payload": {
           "list": "help-general",
@@ -1480,7 +1445,6 @@
           "retire": { "field": "is-published", "value": "false" },
           "defaults": { "is-published": "true" },
           "ensure": [{ "recordType": "help.category", "key": "general", "values": { "name": "General", "name-fa": "عمومی", "icon": "bi-info-circle", "display-order": 0 } }],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "welcome-to-pems",
@@ -1554,7 +1518,6 @@
         }
       },
       "help-operations": {
-        "version": 1,
         "title": { "fa": "راهنمای عملیات و تولید", "en": "Help articles: Operations & Production" },
         "payload": {
           "list": "help-operations",
@@ -1570,7 +1533,6 @@
               "values": { "name": "Operations & Production", "name-fa": "عملیات و تولید", "icon": "bi-diagram-3", "display-order": 3 }
             }
           ],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "operations-production-overview",
@@ -1593,7 +1555,6 @@
         }
       },
       "help-standards": {
-        "version": 1,
         "title": { "fa": "راهنمای مرجع استانداردها", "en": "Help articles: Standards Reference" },
         "payload": {
           "list": "help-standards",
@@ -1609,7 +1570,6 @@
               "values": { "name": "Standards Reference", "name-fa": "مرجع استانداردها", "icon": "bi-award", "display-order": 7 }
             }
           ],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "standard-iso-14224",
@@ -1827,7 +1787,6 @@
         }
       },
       "help-troubleshooting": {
-        "version": 1,
         "title": { "fa": "راهنمای رفع اشکال", "en": "Help articles: Troubleshooting" },
         "payload": {
           "list": "help-troubleshooting",
@@ -1843,7 +1802,6 @@
               "values": { "name": "Troubleshooting", "name-fa": "رفع اشکال", "icon": "bi-life-preserver", "display-order": 5 }
             }
           ],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "cannot-perform-workflow-action",
@@ -1899,7 +1857,6 @@
         }
       },
       "procurement-help": {
-        "version": 1,
         "title": { "fa": "راهنمای تدارکات و تأمین", "en": "Help articles: Procurement and supply" },
         "payload": {
           "list": "procurement-help",
@@ -1915,7 +1872,6 @@
               "values": { "name": "Procurement and supply", "name-fa": "تدارکات و تأمین", "icon": "bi-patch-check", "display-order": 900 }
             }
           ],
-          "legacy": { "use": "article-names" },
           "rows": [
             {
               "key": "AVL-GUIDE-01",
@@ -1938,7 +1894,6 @@
         }
       },
       "help-visuals": {
-        "version": 1,
         "title": { "fa": "تصویرهای راهنما", "en": "Help visuals" },
         "payload": {
           "list": "help-visuals",
@@ -2129,6 +2084,22 @@
             }
           ]
         }
+      }
+    },
+    "sources": {
+      "help-context": {
+        "title": { "en": "Contextual help", "fa": "راهنمای زمینه‌ای" },
+        "kind": "provider",
+        "provider": "record-object",
+        "require": ["key"],
+        "where": { "help-key": "param:key", "is-published": true },
+        "sort": [{ "first": { "article-type": "Page" } }, "display-order"],
+        "fields": { "code": "code", "title": "title", "summary": "summary", "content": "content" },
+        "add": { "languageCode": "$language", "articleUrl": "/p/help-article-view?code={code|url}" },
+        "lists": { "relatedArticles": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } },
+        "flags": { "hasVisual": { "recordType": "help.visual", "parent": "article", "where": { "is-published": true } } },
+        "found": "found",
+        "recordType": "help.article"
       }
     }
   }

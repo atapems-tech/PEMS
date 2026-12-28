@@ -479,6 +479,32 @@
         "sort": ["created-at"],
         "computed": [{ "name": "note", "expression": "row['comment-no'] + ': ' + row['comment-text']" }],
         "as": { "page": "page-number", "x": "pin-x", "y": "pin-y" }
+      },
+      "eng-doc-comments": {
+        "title": { "en": "Comments", "fa": "نظرات" },
+        "permission": "EngineeringDocuments.View",
+        "fields": [
+          "comment-no",
+          "submission",
+          "comment-category",
+          "comment-severity",
+          "sheet",
+          "zone",
+          "comment-text",
+          "requiredAction",
+          "raisedBy",
+          "created-at",
+          "action-status",
+          "response-text",
+          "attachment",
+          "reply-attachment",
+          "marks-revision-required"
+        ],
+        "where": { "vdr-item": "param:id" },
+        "sort": ["-created-at"],
+        "lookups": { "revision": "submission.revision-no" },
+        "computed": [{ "use": "vdr.words-of-a-comment" }],
+        "as": { "no": "comment-no", "comment": "comment-text", "raised": "created-at", "response": "response-text", "marksRevision": "marks-revision-required" }
       }
     },
     "actions": {

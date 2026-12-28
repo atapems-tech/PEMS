@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "گزارش سرویس", "en": "Shuttle log" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "shuttle-log",
-      "titleField": "route",
-      "legacy": {
-        "choices": [{ "column": "shiftId", "field": "shift", "recordType": "services-shift", "value": "code" }],
-        "views": [{ "key": "services-shuttle-log", "columns": { "shiftName": "shift" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "shuttle-log", "titleField": "route" },
     "menu": { "in": "services", "order": 15, "key": "services-shuttle-log" },
     "fields": [
       { "slug": "log-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "default": "$now" },

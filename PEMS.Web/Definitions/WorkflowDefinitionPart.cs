@@ -5,7 +5,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>The <c>workflow</c> definition kind: the flow of a model, or one beside a record (statuses and transitions by slug,
 /// <see cref="SlugWorkflowShape"/>).</summary>
-public sealed class WorkflowDefinitionKind : IDefinitionKind
+public sealed class WorkflowDefinitionPart : IDefinitionPart
 {
     public string Key => "workflow";
 

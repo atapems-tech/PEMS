@@ -20,7 +20,7 @@ public sealed class HeldMemberWorld
     private readonly string _database = "held-" + Guid.NewGuid();
     public IMemoryCache Cache { get; } = new MemoryCache(new MemoryCacheOptions());
 
-    private sealed class AnyKind(string key) : IDefinitionKind
+    private sealed class AnyKind(string key) : IDefinitionPart
     {
         public string Key => key;
         public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits) => [];
@@ -28,8 +28,8 @@ public sealed class HeldMemberWorld
             => key == "page" && (string?)(JsonNode.Parse(payloadJson) as JsonObject)?["form"] is { } form ? [new DefinitionRef("form", form, "form")] : [];
     }
 
-    public static readonly IDefinitionKind[] Kinds =
-        [new FormDefinitionKind(), .. new[] { "page", "permission-set", "menu", "workflow", "model", "screen", "module", "component" }.Select(k => new AnyKind(k))];
+    public static readonly IDefinitionPart[] Kinds =
+        [new FormDefinitionPart(), .. new[] { "page", "permission-set", "menu", "workflow", "model", "screen", "module", "component" }.Select(k => new AnyKind(k))];
 
     public static string Form(string en) => DefinitionTestWorld.Form.Replace("\"en\":\"Item\"", $"\"en\":\"{en}\"", StringComparison.Ordinal);
 

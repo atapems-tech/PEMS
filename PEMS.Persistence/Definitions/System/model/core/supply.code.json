@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "کد تأمین", "en": "Procurement code" },
   "payload": {
-    "model": { "module": "supply", "slug": "code", "titleField": "title", "legacy": true },
+    "model": { "module": "supply", "slug": "code", "titleField": "title" },
     "shared": {
       "options-of": {
         "title": { "fa": "گزینه‌های {fa}", "en": "{en} options" },

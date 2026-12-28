@@ -5,18 +5,7 @@
   "version": 1,
   "title": { "fa": "ثبت پرواز", "en": "Flight register" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "flight-request",
-      "titleField": "person",
-      "legacy": {
-        "choices": [
-          { "column": "travellerId", "field": "traveller", "recordType": "services-traveller", "value": "code" },
-          { "column": "resultId", "field": "result", "recordType": "services-flight-result", "value": "code" }
-        ],
-        "views": [{ "key": "services-flight-request", "columns": { "personGroupName": "person-group", "travellerName": "traveller", "resultName": "result" } }]
-      }
-    },
+    "model": { "module": "services", "slug": "flight-request", "titleField": "person" },
     "menu": { "in": "services", "order": 14, "key": "services-flight-request" },
     "fields": [
       { "slug": "register-date", "type": "date", "title": { "fa": "تاریخ ثبت", "en": "Register date" }, "default": "$now" },

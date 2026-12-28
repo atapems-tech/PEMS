@@ -389,7 +389,6 @@
     },
     "sources": {
       "definition-schema-grid": {
-        "version": 1,
         "title": { "en": "Expected parts of a definition", "fa": "اجزای مورد انتظار یک تعریف" },
         "description": {
           "en": "The properties the kind of a definition expects at a pointer, declared by the kind or learned from its published definitions",
@@ -398,7 +397,6 @@
         "payload": { "kind": "grid", "provider": "definition-schema", "permission": "Definitions.View", "parameters": {} }
       },
       "definition-upstream-grid": {
-        "version": 1,
         "title": { "en": "Difference from the shipped version", "fa": "تفاوت با نسخه ارسال‌شده محصول" },
         "description": {
           "en": "What the published version of a shipped definition changes against the payload the product ships, by JSON pointer",
@@ -424,6 +422,15 @@
         "handler": "operation.invoke",
         "model": "Definition",
         "action": "ResetToShipped",
+        "args": { "reference": "field:id", "actor": "context:userName" }
+      },
+      "definition-editor-publish": {
+        "title": { "en": "Publish the draft (editor)", "fa": "انتشار پیش‌نویس (ویرایشگر)" },
+        "success": { "en": "The draft was published.", "fa": "پیش‌نویس منتشر شد." },
+        "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
+        "handler": "operation.invoke",
+        "model": "Definition",
+        "action": "Publish",
         "args": { "reference": "field:id", "actor": "context:userName" }
       }
     }

@@ -24,7 +24,7 @@ public sealed class PermissionSetTests
             { "permission": "ToolLoans.Delete", "roles": ["ToolLoans.StoreKeeper"] } ] }
         """;
 
-    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new PermissionSetKind().Validate(payload, new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new PermissionSetPart().Validate(payload, new DefinitionLimits());
 
     [Fact]
     public void The_sample_is_valid() => Assert.Empty(Check(Sample));
@@ -84,10 +84,10 @@ public sealed class PermissionSetTests
         Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "survey.loan.read", "roles": ["Admin"] } ] }"""), e => e.Pointer == "/grants/0/permission" && e.Code == "not-declared");
         Assert.Contains(Check("""{ "module": "ToolLoans", "grants": [ { "permission": "tool-loans.Loan.read", "roles": ["Admin"] } ] }"""), e => e.Pointer == "/grants/0/permission" && e.Code == "not-declared");
         Assert.Equal(["ToolLoans", "Survey", "Part2"], new[] { "tool-loans", "survey", "part-2" }.Select(Slug.PascalName));
-        Assert.True(PermissionSetKind.IsDerived("Part2", "part-2.item.read"));   // SCRUM-1412
-        Assert.False(PermissionSetKind.IsDerived("Toolloans", "tool-loans.loan.read"));
-        Assert.True(PermissionSetKind.IsDerived("Survey", "survey.campaign.delete"));
-        Assert.False(PermissionSetKind.IsDerived("Survey", "Survey.View"));
+        Assert.True(PermissionSetPart.IsDerived("Part2", "part-2.item.read"));   // SCRUM-1412
+        Assert.False(PermissionSetPart.IsDerived("Toolloans", "tool-loans.loan.read"));
+        Assert.True(PermissionSetPart.IsDerived("Survey", "survey.campaign.delete"));
+        Assert.False(PermissionSetPart.IsDerived("Survey", "Survey.View"));
     }
 
     private static Task<IReadOnlyList<string>> ApplyAsync(PEMSDbContext db, string payload)

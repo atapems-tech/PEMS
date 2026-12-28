@@ -54,10 +54,10 @@ public sealed class ScreenViewsTests
     private static T Options<T>(JsonObject instance) => JsonSerializer.Deserialize<T>(ComponentSettings.Options(instance).ToJsonString(), PemsJson.Options)!;
 
     /// <summary>The page kind with the shipped components, so an expanded page is checked as a written one.</summary>
-    private static PageDefinitionKind PageKind()
+    private static PageDefinitionPart PageKind()
     {
         var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
-        return new PageDefinitionKind(provider.GetRequiredService<IPemsComponentRegistry>(), provider.GetRequiredService<ComponentManifestCatalog>());
+        return new PageDefinitionPart(provider.GetRequiredService<IPemsComponentRegistry>(), provider.GetRequiredService<ComponentManifestCatalog>());
     }
 
     private static JsonObject Part(JsonObject page, string component)

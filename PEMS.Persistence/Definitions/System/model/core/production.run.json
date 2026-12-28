@@ -9,7 +9,7 @@
     "en": "The runs of a production order on the ProductionRuns table, with the head and the reconciliation of input, output and loss, the create form and the status commands."
   },
   "payload": {
-    "model": { "module": "production", "slug": "run", "titleField": "run-number", "workflow": "run" },
+    "model": { "module": "production", "slug": "run", "titleField": "run-number" },
     "shared": {
       "row": {
         "permission": "Production.View",
@@ -570,25 +570,6 @@
             ]
           }
         }
-      }
-    },
-    "sources": {
-      "production-materials": {
-        "title": { "en": "Materials", "fa": "مواد" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "warehouse.material-item",
-        "label": "{material-code} {description}",
-        "order": "material-code"
-      },
-      "production-uoms": { "title": { "en": "Units", "fa": "واحدها" }, "kind": "provider", "provider": "record-options", "recordType": "warehouse.unit", "label": "code" },
-      "production-warehouses": {
-        "title": { "en": "Warehouses", "fa": "انبارها" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "warehouse.warehouse",
-        "label": "{code} {name}",
-        "order": "code"
       }
     }
   }

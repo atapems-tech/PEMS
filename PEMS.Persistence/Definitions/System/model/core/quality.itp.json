@@ -9,7 +9,7 @@
     "en": "The inspection and test plans (ITP) on the InspectionTestPlans table, with their list, head, create form and approval."
   },
   "payload": {
-    "model": { "module": "quality", "slug": "itp", "titleField": "itp-number", "workflow": "itp" },
+    "model": { "module": "quality", "slug": "itp", "titleField": "itp-number" },
     "shared": {
       "columns": [
         { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },

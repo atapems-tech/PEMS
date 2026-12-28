@@ -9,7 +9,7 @@
     "en": "The non-conformance reports on the NonConformanceReports table, with their list, head, raising, disposition, the approval of a critical one and closing."
   },
   "payload": {
-    "model": { "module": "quality", "slug": "ncr", "titleField": "ncr-number", "workflow": "ncr" },
+    "model": { "module": "quality", "slug": "ncr", "titleField": "ncr-number" },
     "shared": {
       "names": {
         "ncrNumber": "ncr-number",

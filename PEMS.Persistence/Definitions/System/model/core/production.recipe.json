@@ -204,17 +204,6 @@
           }
         }
       }
-    },
-    "sources": {
-      "production-product-choices": {
-        "title": { "en": "Production product choices", "fa": "انتخاب محصول تولیدی" },
-        "description": { "en": "Dropdown choices of active operations-owned production products", "fa": "لیست انتخاب محصولات تولیدی فعال بهره‌برداری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "production.product",
-        "label": "{code} - {name}",
-        "order": "code"
-      }
     }
   }
 }

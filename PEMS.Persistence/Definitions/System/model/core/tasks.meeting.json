@@ -242,33 +242,6 @@
           }
         }
       }
-    },
-    "sources": {
-      "meeting-action-items": {
-        "title": { "fa": "اقدام‌های یک جلسه", "en": "Action items of a meeting" },
-        "parameters": {
-          "recordType": "tasks.item",
-          "fields": ["title", "assigned-to", "dueDate", "priority", "status", "is-active", { "name": "created-at", "hidden": true }],
-          "where": { "related-type": "Meeting", "related-id": "param:id", "is-active": true },
-          "sort": ["-created-at"],
-          "lookups": { "assigneeName": "assigned-to.{first-name} {last-name}" },
-          "computed": [
-            { "name": "overdue", "expression": "row['due-date'] < today() and row.status != 'completed' and row.status != 'cancelled'" },
-            { "name": "statusText", "expression": "row.status", "texts": "tasks.item.status" },
-            { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" }
-          ],
-          "permission": "Task.View",
-          "as": { "assignedTo": "assigneeName", "isOverdue": "overdue", "statusCode": "status", "status": "statusText", "priorityCode": "priority", "priority": "priorityText" }
-        }
-      },
-      "meeting-attendees": {
-        "title": { "fa": "حاضران یک جلسه", "en": "Attendees of a meeting" },
-        "recordType": "tasks.attendee",
-        "fields": ["external-name", "isRequired", "attended", { "name": "employee", "hidden": true }],
-        "where": { "meeting": "param:id" },
-        "lookups": { "employeeName": "employee.{first-name} {last-name}" },
-        "computed": [{ "name": "name", "expression": "coalesce(row.employeeName, row['external-name'], '-')" }]
-      }
     }
   }
 }

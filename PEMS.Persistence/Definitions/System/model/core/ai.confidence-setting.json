@@ -74,20 +74,6 @@
           "editLabel": { "en": "Edit", "fa": "ویرایش" }
         }
       }
-    },
-    "seed": {
-      "ai-confidence-settings": {
-        "version": 1,
-        "title": { "en": "AI confidence thresholds", "fa": "آستانه‌های اطمینان هوش مصنوعی" },
-        "payload": {
-          "list": "ai-confidence-settings",
-          "owner": "platform",
-          "recordType": "ai.confidence-setting",
-          "addMissing": ["high"],
-          "onlyEmpty": true,
-          "rows": [{ "key": "default", "values": { "high": 0.85, "medium": 0.5 } }]
-        }
-      }
     }
   }
 }

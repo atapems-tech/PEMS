@@ -334,7 +334,6 @@
     },
     "sources": {
       "change-set-check-grid": {
-        "version": 1,
         "title": { "en": "Check of a change set", "fa": "بررسی یک بستهٔ تغییر" },
         "description": {
           "en": "What the check of the set found: errors, warnings and the planned changes of the database",
@@ -343,26 +342,22 @@
         "payload": { "kind": "grid", "provider": "change-set-check", "permission": "Definitions.View", "parameters": {} }
       },
       "change-set-items-grid": {
-        "version": 1,
         "title": { "en": "Definitions of a change set", "fa": "تعریف‌های یک بستهٔ تغییر" },
         "description": { "en": "One row per definition the set changes", "fa": "یک ردیف برای هر تعریفی که بسته تغییر می‌دهد" },
         "payload": { "kind": "grid", "provider": "change-set-items", "permission": "Definitions.View", "parameters": {} }
       },
       "change-sets-grid": {
-        "version": 1,
         "description": { "en": "One row per change set, with its owner, state and number of definitions", "fa": "یک ردیف برای هر بسته‌ی تغییر، با صاحب، وضعیت و شمار تعریف‌ها" },
         "payload": { "kind": "grid", "provider": "change-sets", "permission": "Definitions.View", "parameters": {} }
       }
     },
     "actions": {
       "change-set-rename": {
-        "version": 1,
         "title": { "en": "Rename a change set", "fa": "تغییر نام بستهٔ تغییر" },
         "description": { "en": "A new name and description of an open or ready set", "fa": "نام و شرح تازه برای بستهٔ باز یا آماده" },
         "payload": { "kind": "handler", "handler": "change-set.rename", "permission": "Definitions.Edit", "parameters": {} }
       },
       "change-set-export": {
-        "version": 1,
         "title": { "en": "Export a change set", "fa": "خروجی بستهٔ تغییر" },
         "description": {
           "en": "A published set as one definitions package (.zip) for the definition import or the migrator center",
@@ -371,7 +366,6 @@
         "payload": { "kind": "handler", "handler": "change-set.export", "permission": "Definitions.Approve", "parameters": {} }
       },
       "change-set-publish": {
-        "version": 1,
         "title": { "en": "Publish a change set", "fa": "انتشار بستهٔ تغییر" },
         "description": {
           "en": "Publishes every draft of the set and applies its schema in one transaction",
@@ -380,19 +374,16 @@
         "payload": { "kind": "handler", "handler": "change-set.publish", "permission": "Definitions.Approve", "parameters": {} }
       },
       "change-set-ready": {
-        "version": 1,
         "title": { "en": "Send a change set to publish", "fa": "فرستادن بستهٔ تغییر برای انتشار" },
         "description": { "en": "Checks the set and puts it in the administrators' queue", "fa": "بسته را بررسی می‌کند و در صف مدیران می‌گذارد" },
         "payload": { "kind": "handler", "handler": "change-set.ready", "permission": "Definitions.Edit", "parameters": {} }
       },
       "change-set-send-back": {
-        "version": 1,
         "title": { "en": "Send a change set back", "fa": "برگرداندن بستهٔ تغییر" },
         "description": { "en": "A set that is ready to publish is open again", "fa": "بستهٔ آمادهٔ انتشار دوباره باز می‌شود" },
         "payload": { "kind": "handler", "handler": "change-set.send-back", "permission": "Definitions.Edit", "parameters": {} }
       },
       "change-set-undo": {
-        "version": 1,
         "title": { "en": "Undo a change set", "fa": "برگرداندن انتشار بستهٔ تغییر" },
         "description": {
           "en": "Publishes the previous versions again; added columns stay and new fields are retired",

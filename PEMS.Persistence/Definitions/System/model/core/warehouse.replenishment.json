@@ -9,7 +9,7 @@
     "en": "The shortage of a material in a warehouse, on the table ReplenishmentRecommendations. The run reads demand, stock and incoming purchases and creates, updates or closes the recommendations; it makes no order, reservation or stock movement."
   },
   "payload": {
-    "model": { "module": "warehouse", "slug": "replenishment", "titleField": "input-fingerprint", "workflow": "replenishment" },
+    "model": { "module": "warehouse", "slug": "replenishment", "titleField": "input-fingerprint" },
     "shared": {
       "source-of-demand": {
         "model": "warehouse.replenishment-source",

@@ -287,7 +287,18 @@
             "required": true
           },
           { "field": "notes", "span": 2 }
-        ]
+        ],
+        "reads": {
+          "team-vacant-positions": {
+            "title": { "en": "Vacant positions", "fa": "سمت‌های خالی" },
+            "permission": "Team.View",
+            "kind": "provider",
+            "provider": "rows-options",
+            "source": "team-vacant-position-rows",
+            "value": "id",
+            "label": "{teamName} — {title}"
+          }
+        }
       }
     },
     "sources": {
@@ -321,16 +332,6 @@
           }
         ]
       },
-      "organization-issue-holder-inactive": {
-        "title": { "en": "Organization check: holder-inactive", "fa": "کنترل سازمان: دارنده‌ی غیرفعال" },
-        "use": "issue",
-        "with": { "severity": "P1", "code": "HOLDER_EMPLOYEE_INACTIVE", "message": { "en": "Holder {holder} is inactive.", "fa": "دارنده‌ی سمت، {holder}، غیرفعال است." } },
-        "where": {
-          "is-active": true,
-          "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-          "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } }
-        }
-      },
       "organization-issue-primary-inactive": {
         "title": { "en": "Organization check: primary-inactive", "fa": "کنترل سازمان: سمت اصلی غیرفعال" },
         "use": "issue",
@@ -359,14 +360,6 @@
         ],
         "as": { "position": "positionTitle", "employee": "employeeName" }
       },
-      "team-assignment-history": {
-        "title": { "en": "Assignment history", "fa": "تاریخچه تخصیص" },
-        "permission": "Team.View",
-        "provider": "rows-union",
-        "sources": ["team-assignment-history-base"],
-        "pass": ["teamId"],
-        "sort": ["-started"]
-      },
       "employee-primary-position": {
         "title": { "en": "The primary position of an employee", "fa": "سمت اصلی یک کارمند" },
         "roles": ["SystemAdmin", "EngineeringManager"],
@@ -374,6 +367,15 @@
         "where": { "employee": "param:id", "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" },
         "sort": ["id"],
         "lookups": [{ "name": "positionTitle", "field": "position", "label": "title", "columns": { "parentPosition": "parent-position", "positionActive": "is-active" } }]
+      },
+      "team-vacant-position-rows": {
+        "title": { "en": "Vacant positions of the active teams", "fa": "سمت‌های خالی تیم‌های فعال" },
+        "permission": "Team.View",
+        "fields": ["title", "team"],
+        "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } }, "team.is-active": true },
+        "sort": ["team.name", "title"],
+        "lookups": { "teamName": "team.name" },
+        "recordType": "organization.position"
       }
     },
     "actions": {

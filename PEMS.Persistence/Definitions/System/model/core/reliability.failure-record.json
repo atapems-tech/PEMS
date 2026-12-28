@@ -1402,29 +1402,6 @@
         "maxRows": 50000,
         "stages": [{ "compute": { "noAvailability": "if(isEmpty(row.availabilityPercent), 1, 0)" } }, { "sort": ["noAvailability", "availabilityPercent", "-failureCount"] }]
       },
-      "rel-fleet-summary": {
-        "title": { "en": "Fleet reliability in one row", "fa": "قابلیت اطمینان کل تجهیزها در یک ردیف" },
-        "permission": "Reliability.View",
-        "source": "equipment-failure-totals",
-        "maxRows": 50000,
-        "stages": [
-          {
-            "group": {
-              "by": [],
-              "measures": {
-                "equipmentCount": { "calc": "count" },
-                "failureCount": { "calc": "sum", "of": "failureCount" },
-                "mtbfCount": { "calc": "count", "when": "not isEmpty(row.mtbfHours)" },
-                "mtbfHours": { "calc": "avg", "of": "mtbfHours" },
-                "mttrCount": { "calc": "count", "when": "not isEmpty(row.mttrHours)" },
-                "mttrHours": { "calc": "avg", "of": "mttrHours" },
-                "availabilityCount": { "calc": "count", "when": "not isEmpty(row.availabilityPercent)" },
-                "availabilityPercent": { "calc": "avg", "of": "availabilityPercent" }
-              }
-            }
-          }
-        ]
-      },
       "rel-equipment": {
         "title": { "en": "Reliability of one equipment", "fa": "قابلیت اطمینان یک تجهیز" },
         "permission": "Reliability.View",
@@ -1589,14 +1566,6 @@
         "args": { "from": "param:from?", "to": "param:to?" },
         "maxRows": 50000,
         "stages": [{ "sort": ["-occurrenceCount", "-lastOccurrence"] }]
-      },
-      "rel-repeat-summary": {
-        "title": { "en": "Number of repeated failures", "fa": "تعداد خرابی‌های تکراری" },
-        "permission": "Reliability.View",
-        "source": "failure-repeats",
-        "args": { "from": "param:from?", "to": "param:to?" },
-        "maxRows": 50000,
-        "stages": [{ "group": { "by": [], "measures": { "groupCount": { "calc": "count" } } } }]
       },
       "equipment-total": {
         "title": { "en": "Number of active equipment", "fa": "شمار تجهیزهای فعال" },
@@ -1954,21 +1923,6 @@
             }
           },
           { "sort": ["criticalityClass"] }
-        ]
-      },
-      "rel-critical-coverage": {
-        "title": { "en": "Strategy cover of the most critical equipment", "fa": "پوشش استراتژی بحرانی‌ترین تجهیزها" },
-        "permission": "Reliability.View",
-        "opensRows": true,
-        "source": "equipment-figures-base",
-        "maxRows": 50000,
-        "stages": [
-          { "join": { "source": "equipment-published-criticality", "match": { "id": "equipmentId" }, "columns": ["criticalityClass"] } },
-          { "where": "row.criticalityClass == 'A'" },
-          { "join": { "source": "equipment-strategy-counts", "match": { "id": "equipmentId" }, "columns": ["strategies"], "default": 0 } },
-          {
-            "group": { "by": ["criticalityClass"], "measures": { "equipmentCount": { "calc": "count" }, "uncoveredCount": { "calc": "count", "when": "row.strategies == 0" } } }
-          }
         ]
       },
       "work-orders-by-type": {

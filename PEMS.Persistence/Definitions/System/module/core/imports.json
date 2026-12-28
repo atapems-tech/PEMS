@@ -12,7 +12,6 @@
     "module": { "slug": "imports" },
     "permissions": {
       "imports-defaults": {
-        "version": 1,
         "title": { "en": "Default access of imports", "fa": "دسترسی پیش‌فرض ورود داده" },
         "payload": {
           "module": "Imports",

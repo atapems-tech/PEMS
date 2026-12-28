@@ -36,6 +36,15 @@
         "buttonsWidth": 160,
         "args": { "id": "attendees" }
       }
+    },
+    "sources": {
+      "meeting-attendees": {
+        "title": { "fa": "حاضران یک جلسه", "en": "Attendees of a meeting" },
+        "fields": ["external-name", "isRequired", "attended", { "name": "employee", "hidden": true }],
+        "where": { "meeting": "param:id" },
+        "lookups": { "employeeName": "employee.{first-name} {last-name}" },
+        "computed": [{ "name": "name", "expression": "coalesce(row.employeeName, row['external-name'], '-')" }]
+      }
     }
   }
 }

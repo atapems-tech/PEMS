@@ -9,7 +9,7 @@
     "fa": "ارزیابی مهندسی بحرانی‌بودن یک تجهیز روی جدول CriticalityAssessments: سه امتیاز از ۱ تا ۵، شواهد، بازبینی؛ ارزیابی تاییدشده کلاس بحرانیت تجهیز را منتشر می‌کند و جای ارزیابی تاییدشده‌ی پیشین را می‌گیرد."
   },
   "payload": {
-    "model": { "module": "reliability", "slug": "criticality-assessment", "workflow": "criticality-assessment" },
+    "model": { "module": "reliability", "slug": "criticality-assessment" },
     "shared": {
       "assessment-as-stored": {
         "permission": "CriticalityAssessment.View",
@@ -742,17 +742,6 @@
             }
           }
         ]
-      },
-      "criticality-assessment-evidence": {
-        "title": { "en": "Criticality assessment evidence", "fa": "شواهد ارزیابی بحرانی‌بودن" },
-        "description": { "en": "The evidence recorded on a criticality assessment, oldest first", "fa": "شواهد ثبت‌شده برای یک ارزیابی بحرانی‌بودن، به ترتیب از قدیمی‌ترین" },
-        "permission": "CriticalityAssessment.View",
-        "recordType": "reliability.criticality-evidence",
-        "fields": ["sourceType", "sourceIdentifier", "reference", "description", "createdBy", "created-at", "assessment"],
-        "search": ["source-type", "source-identifier", "reference", "description"],
-        "sort": ["created-at"],
-        "computed": [{ "name": "sourceTypeText", "expression": "row['source-type']", "texts": "reliability.criticality-evidence.source-type" }],
-        "as": { "criticalityAssessmentEvidenceId": "id", "criticalityAssessmentId": "assessment", "createdDate": "created-at" }
       }
     }
   }

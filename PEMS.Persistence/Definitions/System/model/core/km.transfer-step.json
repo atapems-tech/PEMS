@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گام انتقال", "en": "Transfer step" },
   "payload": {
-    "model": { "module": "km", "slug": "transfer-step", "titleField": "topic", "legacy": true },
+    "model": { "module": "km", "slug": "transfer-step", "titleField": "topic" },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه‌ی انتقال", "en": "Transfer plan" }, "required": true, "target": "km.transfer-plan" },
       { "slug": "topic", "title": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "maxLength": 200, "required": true },
@@ -66,7 +66,6 @@
     },
     "components": {
       "km-transfer-step-grid": {
-        "version": 1,
         "title": { "fa": "گام‌های انتقال", "en": "Transfer steps" },
         "payload": {
           "parameters": { "asked": { "type": "string" } },

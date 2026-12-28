@@ -10,34 +10,6 @@
   },
   "payload": {
     "module": { "slug": "km", "enabled": true },
-    "contents": {
-      "models": [
-        "km.bank-item",
-        "km.category",
-        "km.criterion",
-        "km.critical-item",
-        "km.exit-check",
-        "km.exit-item",
-        "km.interview",
-        "km.interview-answer",
-        "km.key-employee",
-        "km.key-knowledge",
-        "km.lesson",
-        "km.lesson-score",
-        "km.limits",
-        "km.question",
-        "km.rejection-reason",
-        "km.round",
-        "km.session",
-        "km.settings",
-        "km.suggestion",
-        "km.suggestion-score",
-        "km.transfer-plan",
-        "km.transfer-step"
-      ],
-      "flows": ["km.interview", "km.lesson", "km.round", "km.suggestion"],
-      "screens": ["km.dashboard"]
-    },
     "access": {
       "suggestion-lists": {
         "models": ["km.criterion", "km.rejection-reason"],
@@ -63,7 +35,6 @@
     "menu": { "title": { "en": "Knowledge management", "fa": "مدیریت دانش" }, "icon": "bi-mortarboard", "order": 950, "hidden": true },
     "permissions": {
       "km-access": {
-        "version": 1,
         "title": { "fa": "مجوزها و نقش‌های مدیریت دانش", "en": "Knowledge management permissions and roles" },
         "payload": {
           "module": "Knowledge",
@@ -140,7 +111,6 @@
     },
     "seed": {
       "km-reference-data": {
-        "version": 1,
         "title": { "fa": "داده‌های مرجع مدیریت دانش", "en": "Knowledge management reference data" },
         "payload": {
           "lists": [
@@ -1037,7 +1007,6 @@
         }
       },
       "km-help": {
-        "version": 1,
         "title": { "fa": "راهنمای مراجع فرآیندها", "en": "Help articles: Process references" },
         "payload": {
           "list": "km-help",
@@ -1053,7 +1022,6 @@
               "values": { "name": "Process references", "name-fa": "مراجع فرآیندها", "icon": "bi-journal-text", "display-order": 900 }
             }
           ],
-          "legacy": { "use": "help.article-names" },
           "rows": [
             {
               "key": "REF-KM-00",

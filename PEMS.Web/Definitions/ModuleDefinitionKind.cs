@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>The switch of a module as a definition: <c>module/core/{module}.json</c>, key = the module key, payload <c>{ "enabled": true | false
 /// }</c>.</summary>
-public sealed class ModuleDefinitionKind : IDefinitionKind
+public sealed class ModuleDefinitionKind : IDefinitionPart
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("module");
 

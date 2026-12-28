@@ -9,8 +9,7 @@
     "en": "One approved manufacturer or supplier entry linked to an AVL version with discipline, equipment group, origin and source page/row."
   },
   "payload": {
-    "model": { "module": "supply", "slug": "avl-entry", "titleField": "company-name", "legacy": { "recordType": "avl-entry" } },
-    "shared": {},
+    "model": { "module": "supply", "slug": "avl-entry", "titleField": "company-name" },
     "menu": {
       "in": "proc.sub.avl",
       "order": 10,

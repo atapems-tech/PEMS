@@ -10,41 +10,9 @@
   },
   "payload": {
     "module": { "slug": "productivity", "enabled": true },
-    "contents": {
-      "models": [
-        "productivity.adherence",
-        "productivity.assessment",
-        "productivity.assessment-service",
-        "productivity.award-decision",
-        "productivity.behaviour-code",
-        "productivity.benchmark",
-        "productivity.change-need",
-        "productivity.evidence-question",
-        "productivity.finding",
-        "productivity.input",
-        "productivity.program",
-        "productivity.program-indicator",
-        "productivity.program-step",
-        "productivity.project",
-        "productivity.project-member",
-        "productivity.project-step",
-        "productivity.readiness",
-        "productivity.readiness-action",
-        "productivity.redesign",
-        "productivity.saving",
-        "productivity.settings",
-        "productivity.stage",
-        "productivity.standardization",
-        "productivity.value",
-        "productivity.working-group"
-      ],
-      "flows": ["productivity.assessment", "productivity.benchmark", "productivity.change-need", "productivity.program", "productivity.project", "productivity.saving"],
-      "screens": ["productivity.dashboard"]
-    },
     "menu": { "title": { "en": "Productivity and transformation", "fa": "بهره‌وری و تحول" }, "icon": "bi-graph-up-arrow", "order": 640, "hidden": true },
     "permissions": {
       "productivity-access": {
-        "version": 1,
         "title": { "en": "Productivity and transformation: access", "fa": "بهره‌وری و تحول: دسترسی" },
         "description": {
           "en": "Productivity and transformation: the roles and what each may do, through the permissions the productivity models derive (productivity.x.read, write, delete, the steps of their flows; productivity.dashboard.read). Grants of the old Productivity.View, Edit, Approve and Finance, to any role, are carried to them.",
@@ -700,7 +668,6 @@
         }
       },
       "productivity-help": {
-        "version": 1,
         "title": { "fa": "راهنمای بهره‌وری و تحول", "en": "Help articles: Productivity and transformation" },
         "payload": {
           "list": "productivity-help",
@@ -716,7 +683,6 @@
               "values": { "name": "Productivity and transformation", "name-fa": "بهره‌وری و تحول", "icon": "bi-graph-up-arrow", "display-order": 900 }
             }
           ],
-          "legacy": { "use": "help.article-names" },
           "rows": [
             {
               "key": "PT-PROC-01",

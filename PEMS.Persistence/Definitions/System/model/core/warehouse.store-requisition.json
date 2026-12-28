@@ -9,7 +9,7 @@
     "en": "An internal stock request on the table StoreRequisitions: warehouse, requester, purpose and work order; its lines, reservations and status history are their own models; the lifecycle is the flow warehouse.store-requisition."
   },
   "payload": {
-    "model": { "module": "warehouse", "slug": "store-requisition", "titleField": "requisition-number", "workflow": "store-requisition" },
+    "model": { "module": "warehouse", "slug": "store-requisition", "titleField": "requisition-number" },
     "shared": {
       "intake": {
         "as": "raise",
