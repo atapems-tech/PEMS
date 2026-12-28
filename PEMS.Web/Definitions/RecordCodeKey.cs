@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): two where operators for a typed code (a part number, a tag, a drawing number), compared as people read it: without case and without the separators
+// two where operators for a typed code (a part number, a tag, a drawing number), compared as people read it: without case and without the separators
 // space - / . _ . The same key is worked out for the typed text here and for the column in the database.
 //
 //   "part-number": { "codeEq": "param:code" }     the field holds the same code ("ab-12/3" finds "AB12.3")

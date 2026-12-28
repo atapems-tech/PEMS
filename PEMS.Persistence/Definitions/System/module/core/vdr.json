@@ -10,6 +10,43 @@
   },
   "payload": {
     "module": { "slug": "vdr", "enabled": true },
+    "shared": {
+      "words-of-a-comment": [
+        { "name": "category", "expression": "row['comment-category']", "texts": "vdr.comment.comment-category" },
+        { "name": "severity", "expression": "row['comment-severity']", "texts": "vdr.comment.comment-severity" },
+        { "name": "status", "expression": "row['action-status']", "texts": "vdr.comment.action-status" },
+        { "name": "location", "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))" },
+        { "name": "canReply", "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null" },
+        { "name": "attachmentUrl", "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment" },
+        { "name": "replyAttachmentUrl", "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']" }
+      ],
+      "file-of-a-comment": {
+        "as": "{step}",
+        "handler": "record.create",
+        "when": "!isEmpty(steps.{upload}.key)",
+        "parameters": {
+          "recordType": "vdr.file",
+          "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
+          "defaults": { "ai-status": "NotApplicable" }
+        },
+        "values": {
+          "id": "literal:",
+          "fileName": "step:{upload}.fileName",
+          "fileExtension": "step:{upload}.extension",
+          "filePath": "step:{upload}.key",
+          "fileSize": "step:{upload}.size",
+          "mimeType": "step:{upload}.contentType"
+        }
+      },
+      "vendor-by-name": {
+        "vendorId": {
+          "from": "vendorName",
+          "field": "vendor",
+          "by": "Name",
+          "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" } }
+        }
+      }
+    },
     "contents": { "models": ["vdr.comment", "vdr.file", "vdr.hold-cycle", "vdr.item", "vdr.settings", "vdr.submission"], "flows": ["vdr.item"], "screens": [] },
     "menu": { "title": { "en": "Vendor documents (VDR)", "fa": "مدارک سازندگان (VDR)" }, "icon": "bi-journal-check", "order": 620, "hidden": true },
     "permissions": {

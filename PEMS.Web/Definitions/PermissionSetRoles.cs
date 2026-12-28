@@ -8,15 +8,17 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// The roles the permission sets declare. Only additive: a missing role is made; a role is never removed, renamed or merged, and nobody is added to one.
-/// SCRUM-1151: a role with <c>system</c> is a base role of the platform (before: the C# role catalogue): it is marked as such, and of an existing one only what is empty is filled (title, description,
-/// domain, category, sort order), so what an administrator wrote stays. A custom role that looks like a base role is only told. Names are compared without case, as the unique index does.
+/// a role with <c>system</c> is a base role of the platform (before: the C# role catalogue): it is marked as such, and of an existing one only what is empty is
+/// filled (title, description, domain, category, sort order), so what an administrator wrote stays. A custom role that looks like a base role is only told.
+/// Names are compared without case, as the unique index does.
 /// </summary>
 public static class PermissionSetRoles
 {
     public static async Task<int> ApplyAsync(PEMSDbContext db, IReadOnlyList<JsonObject> declared, List<string> problems, CancellationToken ct = default)
     {
         var stored = await db.Roles.ToListAsync(ct);
-        var byName = stored.Where(r => r.Name is not null).GroupBy(r => r.Name!.ToUpperInvariant()).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var byName = stored.Where(r => r.Name is not null).GroupBy(r => r.Name!.ToUpperInvariant())
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var before = byName.Count;
         foreach (var r in declared)
         {
@@ -28,7 +30,8 @@ public static class PermissionSetRoles
                 continue;
             }
             role = new ApplicationRole(name) { NormalizedName = name.ToUpperInvariant() };
-            if (!system) role.DisplayName = PermissionSetApplier.Text(r["title"], "fa");   // the base roles keep their English name, which the role lists sorted and searched by before
+            // the base roles keep their English name, which the role lists sorted and searched by before
+            if (!system) role.DisplayName = PermissionSetApplier.Text(r["title"], "fa");
             Complete(role, r);
             db.Roles.Add(role);
             stored.Add(role);
@@ -58,10 +61,12 @@ public static class PermissionSetRoles
     {
         static string Plain(string? text) => new string((text ?? "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
         var names = basic.Select(r => Str(r["name"])!).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var known = basic.SelectMany(r => new[] { Str(r["name"]), PermissionSetApplier.Text(r["title"], "en") }.Select(text => (Text: Plain(text), Name: Str(r["name"])!)))
+        var known = basic.SelectMany(r => new[] { Str(r["name"]),
+            PermissionSetApplier.Text(r["title"], "en") }.Select(text => (Text: Plain(text), Name: Str(r["name"])!)))
             .GroupBy(k => k.Text, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Name, StringComparer.Ordinal);
         return roles.Where(r => r.Name is not null && !names.Contains(r.Name))
-            .Select(r => (r.Name!, Base: new[] { Plain(r.Name), Plain(r.DisplayName) }.Where(t => t.Length > 0).Select(t => known.GetValueOrDefault(t)).FirstOrDefault(b => b is not null)))
+            .Select(r => (r.Name!, Base: new[] { Plain(r.Name), Plain(r.DisplayName) }.Where(t => t.Length > 0).Select(t => known.GetValueOrDefault(t))
+                .FirstOrDefault(b => b is not null)))
             .Where(r => r.Base is not null).Select(r => (r.Item1, r.Base!)).ToList();
     }
 }

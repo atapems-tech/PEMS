@@ -12,7 +12,7 @@ public sealed class ModelReferenceFieldTests
     private const string Attachment = """
         { "fields": [
             { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } },
-            { "slug": "owner", "type": "reference", "targets": ["desk.ticket", "work.order", "entity:Meeting"], "targetLabel": "Title", "title": { "fa": "مالک", "en": "Owner" } } ] }
+            { "slug": "owner", "type": "reference", "targets": ["desk.ticket", "work.order", "assets.equipment"], "title": { "fa": "مالک", "en": "Owner" } } ] }
         """;
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind().Validate(payload, new DefinitionLimits());
@@ -20,18 +20,20 @@ public sealed class ModelReferenceFieldTests
     private static RecordField Owner() => ModelRecords.Parse("docs", "attachment", Attachment).Field("owner")!;
 
     [Fact]
-    public void A_reference_to_models_and_entities_is_valid()
+    public void A_reference_to_models_is_valid()
     {
         Assert.Empty(Check(Attachment));
-        Assert.Equal(["desk.ticket", "work.order", "entity:Meeting"], Owner().Targets);
+        Assert.Equal(["desk.ticket", "work.order", "assets.equipment"], Owner().Targets);
         Assert.Equal("nvarchar(160)", Owner().SqlType);
-        Assert.Equal(["desk.ticket", "work.order"], new ModelDefinitionKind().References(Attachment).Select(r => r.ToKey));
+        Assert.Equal(["desk.ticket", "work.order", "assets.equipment"], new ModelDefinitionKind().References(Attachment).Select(r => r.ToKey));
     }
 
     public static TheoryData<string, string> BadTargets => new()
     {
-        { Attachment.Replace("[\"desk.ticket\", \"work.order\", \"entity:Meeting\"]", "[]", StringComparison.Ordinal), "/fields/1/targets" },
+        { Attachment.Replace("[\"desk.ticket\", \"work.order\", \"assets.equipment\"]", "[]", StringComparison.Ordinal), "/fields/1/targets" },
         { Attachment.Replace("\"work.order\"", "\"workorder\"", StringComparison.Ordinal), "/fields/1/targets/1" },
+        { Attachment.Replace("\"work.order\"", "\"entity:WorkOrder\"", StringComparison.Ordinal), "/fields/1/targets/1" },
+        { Attachment.Replace("\"type\": \"reference\",", "\"type\": \"reference\", \"targetLabel\": \"name\",", StringComparison.Ordinal), "/fields/1/targetLabel" },   // each target has its own title
         { Attachment.Replace("\"work.order\"", "\"desk.ticket\"", StringComparison.Ordinal), "/fields/1/targets/1" },
         { Attachment.Replace("\"maxLength\": 200,", "\"maxLength\": 200, \"targets\": [\"desk.ticket\"],", StringComparison.Ordinal), "/fields/0/targets" },
     };
@@ -45,7 +47,7 @@ public sealed class ModelReferenceFieldTests
     {
         Assert.Equal(new ReferenceValue("desk.ticket", 12), ModelReferences.Parse("desk.ticket/12"));
         Assert.Equal("desk.ticket/12", RecordValues.Convert(Owner(), "desk.ticket/12", null));
-        Assert.Equal("entity:Meeting/3", RecordValues.Convert(Owner(), "entity:Meeting/3", null));
+        Assert.Equal("assets.equipment/3", RecordValues.Convert(Owner(), "entity:Equipment/3", null));   // a value an earlier version stored
     }
 
     [Theory]
@@ -70,7 +72,8 @@ public sealed class ModelReferenceFieldTests
     {
         var info = ModelInfo.From(new PublishedDefinition(SlugKinds.Model, "docs.attachment", "core", 1, Attachment, "h", """{ "fa": "پیوست", "en": "Attachment" }"""))!;
         var lookup = ModelDefaults.Grid(info)["parameters"]!["lookups"]!.AsArray().Single(l => (string?)l!["field"] == "owner")!;
-        Assert.Equal(("owner_label", "Title"), ((string?)lookup["name"], (string?)lookup["label"]));
+        Assert.Equal("owner_label", (string?)lookup["name"]);
+        Assert.Null(lookup["label"]);   // each row is named by the title of its own model
         var input = ModelDefaults.FormField(info.Field("owner")!)!;   // IB5: a hidden input the address fills (?owner=m.x/5)
         Assert.Equal(("text", true), ((string?)input["kind"], (bool?)input["hidden"]));
     }

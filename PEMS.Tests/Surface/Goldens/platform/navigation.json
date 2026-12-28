@@ -215,22 +215,26 @@
       "key": "navigation-visibility-roles",
       "kind": "data-source",
       "parameters": {
-        "entity": "ApplicationRole",
+        "as": {
+          "displayName": "display-name",
+          "id": "id"
+        },
         "fields": [
-          "Name",
-          "DisplayName",
-          "Domain",
-          "Category"
+          "name",
+          "display-name",
+          "domain",
+          "category"
         ],
+        "recordType": "core.role",
         "search": [
-          "Name",
-          "DisplayName"
+          "name",
+          "display-name"
         ],
         "sort": [
-          "Name"
+          "name"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -274,7 +278,6 @@
           "multiple": false,
           "name": "action",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -300,7 +303,6 @@
           "multiple": false,
           "name": "area",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -326,7 +328,6 @@
           "multiple": false,
           "name": "controller",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -352,7 +353,6 @@
           "multiple": false,
           "name": "icon",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -378,7 +378,6 @@
           "name": "parentKey",
           "optionsFrom": "navigation-menu-parents",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -404,7 +403,6 @@
           "name": "requiredPermission",
           "optionsFrom": "navigation-menu-permissions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -430,7 +428,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -456,7 +453,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -504,7 +500,6 @@
           "multiple": false,
           "name": "action",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -530,7 +525,6 @@
           "multiple": false,
           "name": "area",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -556,7 +550,6 @@
           "multiple": false,
           "name": "controller",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -582,7 +575,6 @@
           "multiple": false,
           "name": "icon",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -608,7 +600,6 @@
           "name": "parentKey",
           "optionsFrom": "navigation-menu-parents",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -634,7 +625,6 @@
           "name": "requiredPermission",
           "optionsFrom": "navigation-menu-permissions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -660,7 +650,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -686,7 +675,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -733,7 +721,6 @@
           "name": "badgeKey",
           "optionsFrom": "navigation-menu-badges",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -759,7 +746,6 @@
           "multiple": false,
           "name": "icon",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -784,7 +770,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -810,7 +795,6 @@
           "name": "parentKey",
           "optionsFrom": "navigation-menu-parents",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -835,7 +819,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -861,7 +844,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -887,7 +869,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -934,7 +915,6 @@
           "name": "badgeKey",
           "optionsFrom": "navigation-menu-badges",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -960,7 +940,6 @@
           "multiple": false,
           "name": "icon",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -985,7 +964,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1011,7 +989,6 @@
           "name": "parentKey",
           "optionsFrom": "navigation-menu-parents",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1036,7 +1013,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -1062,7 +1038,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1088,7 +1063,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1145,7 +1119,6 @@
           "name": "cells",
           "optionsFrom": "navigation-visibility-nodes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1202,7 +1175,6 @@
           "name": "cells",
           "optionsFrom": "navigation-visibility-nodes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1252,6 +1224,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1263,6 +1236,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "up",
                   "label": {
                     "en": "Up",
@@ -1275,6 +1249,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "down",
                   "label": {
                     "en": "Down",
@@ -1287,6 +1262,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "child",
                   "label": {
                     "en": "Add a link here",
@@ -1303,6 +1279,7 @@
                     "en": "Delete this link?",
                     "fa": "این پیوند حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -1489,6 +1466,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1500,6 +1478,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "up",
                   "label": {
                     "en": "Up",
@@ -1512,6 +1491,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "down",
                   "label": {
                     "en": "Down",
@@ -1524,6 +1504,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "child",
                   "label": {
                     "en": "Add a link here",
@@ -1540,6 +1521,7 @@
                     "en": "Delete this link?",
                     "fa": "این پیوند حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -1743,7 +1725,8 @@
       "partOrder": [
         "intro",
         "list",
-        "list.grid"
+        "list.table",
+        "list.table.grid"
       ],
       "parts": {
         "intro": {
@@ -1755,6 +1738,9 @@
           }
         },
         "list": {
+          "component": "def:navigation-visibility-roles"
+        },
+        "list.table": {
           "columnOrder": [
             "name",
             "displayName",
@@ -1766,6 +1752,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit overrides",
@@ -1777,6 +1764,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "preview",
                   "label": {
                     "en": "Sidebar of this role",
@@ -1877,7 +1865,7 @@
             "url": "/d/navigation-visibility-roles"
           }
         },
-        "list.grid": {
+        "list.table.grid": {
           "columnOrder": [
             "name",
             "displayName",
@@ -1889,6 +1877,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit overrides",
@@ -1900,6 +1889,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "preview",
                   "label": {
                     "en": "Sidebar of this role",
@@ -2630,6 +2620,9 @@
       "navigation-menu-up",
       "navigation-visibility-edit"
     ],
+    "component": [
+      "navigation-visibility-roles"
+    ],
     "data-source": [
       "navigation-menu-badges",
       "navigation-menu-parents",
@@ -2708,11 +2701,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -2767,11 +2761,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -2826,11 +2821,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -2885,11 +2881,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -2944,11 +2941,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3003,11 +3001,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3062,11 +3061,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3121,11 +3121,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3180,11 +3181,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3239,11 +3241,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3298,11 +3301,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3357,11 +3361,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3416,11 +3421,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3475,11 +3481,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3534,11 +3541,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3593,11 +3601,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3652,11 +3661,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3711,11 +3721,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3770,11 +3781,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3829,11 +3841,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3888,11 +3901,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -3947,11 +3961,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4006,11 +4021,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4065,11 +4081,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4124,11 +4141,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4183,11 +4201,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4242,11 +4261,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4301,11 +4321,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4360,11 +4381,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4419,11 +4441,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4478,11 +4501,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4537,11 +4561,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4596,11 +4621,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4655,11 +4681,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4714,11 +4741,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4773,11 +4801,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4832,11 +4861,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4891,11 +4921,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -4950,11 +4981,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5009,11 +5041,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5068,11 +5101,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5127,11 +5161,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5186,11 +5221,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5245,11 +5281,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5304,11 +5341,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5363,11 +5401,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5422,11 +5461,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5481,11 +5521,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5540,11 +5581,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5599,11 +5641,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5658,11 +5701,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5717,11 +5761,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5776,11 +5821,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5835,11 +5881,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5894,11 +5941,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -5953,11 +6001,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6012,11 +6061,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6071,11 +6121,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6130,11 +6181,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6189,11 +6241,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6248,11 +6301,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6307,11 +6361,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6366,11 +6421,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6425,11 +6481,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6484,11 +6541,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6543,11 +6601,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6602,11 +6661,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6661,11 +6721,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6720,11 +6781,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6779,11 +6841,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6838,11 +6901,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6897,11 +6961,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -6956,11 +7021,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7015,11 +7081,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7074,11 +7141,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7133,11 +7201,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7192,11 +7261,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7251,11 +7321,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7310,11 +7381,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7385,11 +7457,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7444,11 +7517,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7503,11 +7577,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }
@@ -7562,11 +7637,12 @@
         },
         "/p/navigation-visibility": {
           "intro": true,
-          "list": {
+          "list": true,
+          "list.table": {
             "edit": true,
             "preview": true
           },
-          "list.grid": {
+          "list.table.grid": {
             "edit": true,
             "preview": true
           }

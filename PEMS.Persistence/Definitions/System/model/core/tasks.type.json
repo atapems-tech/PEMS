@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
-      { "slug": "name", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa", "required": true },
       { "slug": "name-fa", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       { "slug": "icon", "title": { "fa": "آیکن (کلاس Bootstrap Icons)", "en": "Icon (Bootstrap Icons class)" }, "maxLength": 50, "normalize": ["trim"] },
       { "slug": "is-subtask", "type": "bool", "title": { "fa": "زیروظیفه", "en": "Subtask" } },
@@ -96,11 +96,6 @@
           "handler": "record.create",
           "map": { "workSpaceId": "work-space", "name": "name", "nameFa": "name-fa", "icon": "icon", "isSubtask": "is-subtask" },
           "deny": [
-            { "when": "isEmpty(values.name)", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-            {
-              "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100",
-              "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
-            },
             {
               "when": "isEmpty(values.icon) or not matches(trim(values.icon), '^bi-[a-z0-9-]{1,40}$')",
               "message": { "fa": "آیکن باید کلاس Bootstrap Icons باشد، مثلاً bi-bug.", "en": "Icon must be a Bootstrap Icons class such as bi-bug." }
@@ -109,8 +104,8 @@
           "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
         },
         "fields": [
-          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
-          { "field": "name", "required": true },
+          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           { "field": "icon", "label": { "en": "Icon", "fa": "آیکون" }, "required": true, "default": "bi-check2-square", "pattern": "^bi-[a-z0-9-]+$", "maxLength": null },
           { "field": "is-subtask" }

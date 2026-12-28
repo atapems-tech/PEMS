@@ -41,34 +41,57 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/permission-matrix-rights": {
+      "key": "permission-matrix-rights",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "roleName": "role-name"
+        },
+        "fields": [
+          "role-name"
+        ],
+        "recordType": "core.role-permission",
+        "sort": [
+          "id"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/permission-matrix-roles": {
       "key": "permission-matrix-roles",
       "kind": "data-source",
       "parameters": {
-        "counts": [
-          {
-            "entity": "RolePermission",
-            "foreignKey": "RoleName",
-            "name": "configuredModules",
-            "parentKey": "Name"
-          }
-        ],
-        "entity": "ApplicationRole",
+        "as": {
+          "displayName": "display-name",
+          "id": "id"
+        },
         "fields": [
-          "Name",
-          "DisplayName",
-          "Domain",
-          "Category"
+          "name",
+          "display-name",
+          "domain",
+          "category"
         ],
+        "recordType": "core.role",
         "search": [
-          "Name",
-          "DisplayName"
+          "name",
+          "display-name"
         ],
         "sort": [
-          "Name"
+          "name"
+        ],
+        "sourceCounts": [
+          {
+            "column": "roleName",
+            "name": "configuredModules",
+            "on": "name",
+            "source": "permission-matrix-rights"
+          }
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -163,7 +186,6 @@
           "name": "cells",
           "optionsFrom": "permission-matrix-modules",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -276,7 +298,6 @@
           "name": "cells",
           "optionsFrom": "permission-matrix-modules",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -319,6 +340,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit permissions",
@@ -466,6 +488,7 @@
     ],
     "data-source": [
       "permission-matrix-modules",
+      "permission-matrix-rights",
       "permission-matrix-roles"
     ],
     "form": [
@@ -1671,6 +1694,7 @@
       "may": {
         "/a/permission-matrix-edit": true,
         "/d/permission-matrix-modules": true,
+        "/d/permission-matrix-rights": true,
         "/d/permission-matrix-roles": true,
         "/f/permission-matrix-edit": true,
         "/f/permission-matrix-edit/{id}": true,

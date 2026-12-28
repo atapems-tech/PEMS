@@ -6,14 +6,16 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2f): the model section "index": a record is kept in the knowledge base (the semantic search) when it is written.
+// the model section "index": a record is kept in the knowledge base (the semantic search) when it is written.
 //   "index": { "target": "knowledge-base", "type": "Letter", "text": ["letter-number", "subject", "body"], "plain": ["body"] }
-// "when": "not isEmpty(row['received-at'])" (SCRUM-1374) keeps an entry only for a record it holds for (an expression over row): a table that holds more than one kind of rows, some of them confidential.
-// "parents" (SCRUM-1342) names the records the row belongs to; the entry is found when they are (RecordFindable).
-// After the record is written (a create, an update, in any pipeline: a form action, a flow effect, an import) the texts of the listed fields, in that order and joined by one space, are given to
-// the knowledge base as the entry (type, id) of the record; a text that is empty or only white space is left out and a record with no text keeps its old entry. "plain" names the fields whose HTML
-// is reduced to its text first (a rich-text body): every tag becomes one space. Best effort, as the search is not the record: a knowledge base that is not set up, an embedding service that is
-// down or any failure of the entry never refuses or undoes the write of the record. The write only queues the entry (RecordIndexQueue): a background service makes it in its own scope, after the commit.
+// "when": "not isEmpty(row['received-at'])" keeps an entry only for a record it holds for (an expression over row): a table that holds more than one kind of
+// rows, some of them confidential.
+// "parents" names the records the row belongs to; the entry is found when they are (RecordFindable).
+// After the record is written (a create, an update, in any pipeline: a form action, a flow effect, an import) the texts of the listed fields, in that order and
+// joined by one space, are given to the knowledge base as the entry (type, id) of the record; a text that is empty or only white space is left out and a record
+// with no text keeps its old entry. "plain" names the fields whose HTML is reduced to its text first (a rich-text body): every tag becomes one space. Best
+// effort, as the search is not the record: a knowledge base that is not set up, an embedding service that is down or any failure of the entry never refuses or
+// undoes the write of the record. The write only queues the entry (RecordIndexQueue): a background service makes it in its own scope, after the commit.
 
 /// <summary>The index input of a model: the entry type, the fields whose texts make the entry and which of them hold HTML.</summary>
 public sealed record RecordIndexSpec(string Type, IReadOnlyList<string> Text, IReadOnlySet<string> Plain, string? When = null)
@@ -34,13 +36,15 @@ public static class RecordIndex
     {
         if (node is not JsonObject o || Str(o["target"]) != KnowledgeBase || Str(o["type"]) is not { Length: > 0 } type) return null;
         var text = EntityJson.Names(o["text"]);
-        return text.Count == 0 ? null : new RecordIndexSpec(type, text, EntityJson.Names(o["plain"]).ToHashSet(StringComparer.Ordinal), Str(o["when"])) { Parents = ParentsOf(o["parents"], fields) };
+        return text.Count == 0 ? null : new RecordIndexSpec(type, text, EntityJson.Names(o["plain"]).ToHashSet(StringComparer.Ordinal),
+            Str(o["when"])) { Parents = ParentsOf(o["parents"], fields) };
     }
 
     /// <summary>The parents of the input; one that names no model hides its rows.</summary>
     private static List<RecordIndexParent> ParentsOf(JsonNode? node, IReadOnlyList<RecordField> fields)
         => (node as JsonArray ?? []).OfType<JsonObject>().Select(p => (Entry: p, Field: Str(p["field"]) ?? ""))
-            .Select(p => new RecordIndexParent(p.Field, Str(p.Entry["model"]) ?? fields.FirstOrDefault(f => f.Name == p.Field)?.Target ?? "", p.Entry["where"] as JsonObject)).ToList();
+            .Select(p => new RecordIndexParent(p.Field, Str(p.Entry["model"]) ?? fields.FirstOrDefault(f => f.Name == p.Field)?.Target
+                ?? "", p.Entry["where"] as JsonObject)).ToList();
 
     private static void ValidateParents(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
@@ -51,7 +55,8 @@ public static class RecordIndex
             var parent = parents[i] as JsonObject ?? [];
             var field = type.Field(Str(parent["field"]) ?? "");
             errors.ExpectOnly(parent, ParentInputs, $"/index/parents/{i}", "a property of a parent");
-            if (field is not { Type: "lookup" or "number" }) errors.UnknownField($"/index/parents/{i}/field", "field is a lookup or a number of the model with the id of the parent.");
+            if (field is not { Type: "lookup" or "number" })
+                errors.UnknownField($"/index/parents/{i}/field", "field is a lookup or a number of the model with the id of the parent.");
             if (!RecordSql.IsModel(Str(parent["model"]) ?? field?.Target))
                 errors.Required($"/index/parents/{i}/model", "model is the model of the parent (module.model); a lookup to a model needs none.");
             if (parent["where"] is { } where && !RecordWhere.IsWhere(where, requireEntry: true))
@@ -63,9 +68,9 @@ public static class RecordIndex
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/index", "index is { target, type, text, plain, when, parents }."); return; }
-        foreach (var p in o.Select(x => x.Key).Where(k => k is not ("target" or "type" or "text" or "plain" or "when" or "parents")))
-            errors.Unknown($"/index/{p}", $"'{p}' is not a property of index.");
-        if (Str(o["target"]) != KnowledgeBase) errors.Add(new("/index/target", "invalid", "Def_Err_Type", $"target is '{KnowledgeBase}' (the only place a record is indexed in today)."));
+        errors.ExpectOnly(o, CatalogInputs.Of("model.knowledge-entry"), "/index", "a property of index");
+        if (Str(o["target"]) != KnowledgeBase)
+            errors.Add(new("/index/target", "invalid", "Def_Err_Type", $"target is '{KnowledgeBase}' (the only place a record is indexed in today)."));
         if (Str(o["type"]) is not { Length: > 0 and <= MaxType })
             errors.Required("/index/type", $"type is the name of the entry type (1 to {MaxType} characters).");
         var text = EntityJson.Names(o["text"]);
@@ -75,13 +80,15 @@ public static class RecordIndex
             errors.UnknownField("/index/text", $"'{name}' is not a text field of the model.");
         var plain = EntityJson.Names(o["plain"]);
         if (o["plain"] is { } && o["plain"] is not JsonArray) errors.WrongType("/index/plain", "plain is a list of fields of text.");
-        if (o["when"] is { } when && Str(when) is var condition && (condition is not { Length: > 0 } || !ExpressionCompiler.TryCompile(condition, out _, out _, Roots)))
+        if (o["when"] is { } when && Str(when) is var condition
+            && (condition is not { Length: > 0 } || !ExpressionCompiler.TryCompile(condition, out _, out _, Roots)))
             errors.Add(new("/index/when", "wrong-type", "Def_Err_Expression", "when is an expression over row."));
         ValidateParents(o["parents"], type, errors);
         foreach (var name in plain.Where(n => !text.Contains(n))) errors.UnknownField("/index/plain", $"'{name}' of plain is not one of text.");
     }
 
-    /// <summary>The entry text of <paramref name="row"/>: the values of the listed fields, tags of the plain ones reduced to spaces, joined by one space; empty ones left out.</summary>
+    /// <summary>The entry text of <paramref name="row"/>: the values of the listed fields, tags of the plain ones reduced to spaces, joined by one space; empty
+    /// ones left out.</summary>
     public static string Content(RecordIndexSpec spec, IReadOnlyDictionary<string, object?> row)
         => string.Join(" ", spec.Text.Select(n =>
         {
@@ -93,13 +100,15 @@ public static class RecordIndex
     private static bool Kept(RecordIndexSpec spec, IReadOnlyDictionary<string, object?> row)
     {
         if (spec.When is not { } when) return true;
-        try { return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row.ToDictionary(c => c.Key, c => (object?)RecordValues.Shown(c.Value), StringComparer.Ordinal) }, Clock.Now)); }
+        try { return ExpressionCompiler.Compile(when, Roots)
+            .EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row.ToDictionary(c => c.Key,
+            c => (object?)RecordValues.Shown(c.Value), StringComparer.Ordinal) }, Clock.Now)); }
         catch (ExpressionException) { return false; }
     }
 
     /// <summary>
-    /// The entry of the written row, null for a type without the input, a record without an id or a text. Pure: nothing is awaited and nothing is written, so the write pipeline never waits on the
-    /// embedding service (SCRUM-1250, review finding 7).
+    /// The entry of the written row, null for a type without the input, a record without an id or a text. Pure: nothing is awaited and nothing is written, so
+    /// the write pipeline never waits on the embedding service.
     /// </summary>
     public static RecordIndexEntry? Plan(RecordType type, IReadOnlyDictionary<string, object?> row)
     {
@@ -109,8 +118,9 @@ public static class RecordIndex
     }
 
     /// <summary>
-    /// The <c>index</c> step: hands the entry of the written row to the <see cref="RecordIndexQueue"/>, which a background service drains in its own scope and context. In an open transaction the entry
-    /// is held (<see cref="RecordIndexPending"/>) and goes to the queue only when <see cref="RecordTransaction"/> commits it, so a rolled-back write leaves no entry. Never waits, never refuses.
+    /// The <c>index</c> step: hands the entry of the written row to the <see cref="RecordIndexQueue"/>, which a background service drains in its own scope and
+    /// context. In an open transaction the entry is held (<see cref="RecordIndexPending"/>) and goes to the queue only when <see cref="RecordTransaction"/>
+    /// commits it, so a rolled-back write leaves no entry. Never waits, never refuses.
     /// </summary>
     public static void Apply(IServiceProvider services, PEMS.Persistence.Context.PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row)
     {
@@ -124,23 +134,26 @@ public static class RecordIndex
 public sealed record RecordIndexEntry(string Type, int Id, string Content);
 
 /// <summary>
-/// The hand-over from the write pipeline to the background indexer (SCRUM-1250): a bounded queue shared by the whole host. When it is full the oldest waiting entry is dropped (a bulk import never
-/// slows or blocks the write; the entry of a record is made again by its next write).
+/// The hand-over from the write pipeline to the background indexer: a bounded queue shared by the whole host. When it is full the oldest waiting entry is
+/// dropped (a bulk import never slows or blocks the write; the entry of a record is made again by its next write).
 /// </summary>
 public sealed class RecordIndexQueue
 {
     private readonly System.Threading.Channels.Channel<RecordIndexEntry> _channel =
-        System.Threading.Channels.Channel.CreateBounded<RecordIndexEntry>(new System.Threading.Channels.BoundedChannelOptions(2000) { FullMode = System.Threading.Channels.BoundedChannelFullMode.DropOldest, SingleReader = true });
+        System.Threading.Channels.Channel.CreateBounded<RecordIndexEntry>(new System.Threading.Channels.BoundedChannelOptions(2000)
+            { FullMode = System.Threading.Channels.BoundedChannelFullMode.DropOldest, SingleReader = true });
 
     public bool Publish(RecordIndexEntry entry) => _channel.Writer.TryWrite(entry);
 
     public IAsyncEnumerable<RecordIndexEntry> ReadAllAsync(CancellationToken ct) => _channel.Reader.ReadAllAsync(ct);
 }
 
-/// <summary>The entries of the writes of one context that wait for their transaction to commit; <see cref="RecordTransaction"/> releases them after the commit and drops them on a rollback.</summary>
+/// <summary>The entries of the writes of one context that wait for their transaction to commit; <see cref="RecordTransaction"/> releases them after the commit
+/// and drops them on a rollback.</summary>
 internal static class RecordIndexPending
 {
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PEMS.Persistence.Context.PEMSDbContext, List<(RecordIndexQueue Queue, RecordIndexEntry Entry)>> Held = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PEMS.Persistence.Context.PEMSDbContext,
+        List<(RecordIndexQueue Queue, RecordIndexEntry Entry)>> Held = new();
 
     public static void Hold(PEMS.Persistence.Context.PEMSDbContext db, RecordIndexQueue queue, RecordIndexEntry entry)
     {
@@ -161,8 +174,10 @@ internal static class RecordIndexPending
     }
 }
 
-/// <summary>Makes the knowledge-base entries of <see cref="RecordIndexQueue"/> in a scope of its own, best effort: a knowledge base that is not set up or an embedding service that is down only skips the entry.</summary>
-public sealed class RecordIndexBackgroundService(IServiceScopeFactory scopes, RecordIndexQueue queue, ILogger<RecordIndexBackgroundService> log) : BackgroundService
+/// <summary>Makes the knowledge-base entries of <see cref="RecordIndexQueue"/> in a scope of its own, best effort: a knowledge base that is not set up or an
+/// embedding service that is down only skips the entry.</summary>
+public sealed class RecordIndexBackgroundService(IServiceScopeFactory scopes, RecordIndexQueue queue,
+    ILogger<RecordIndexBackgroundService> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -173,7 +188,8 @@ public sealed class RecordIndexBackgroundService(IServiceScopeFactory scopes, Re
                 try
                 {
                     using var scope = scopes.CreateScope();
-                    if (scope.ServiceProvider.GetService<IKnowledgeBaseService>() is { } knowledge) await knowledge.IndexAsync(entry.Type, entry.Id, entry.Content);
+                    if (scope.ServiceProvider.GetService<IKnowledgeBaseService>() is { } knowledge)
+                        await knowledge.IndexAsync(entry.Type, entry.Id, entry.Content);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {

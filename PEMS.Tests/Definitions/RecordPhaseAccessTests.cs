@@ -33,7 +33,7 @@ public sealed class RecordPhaseAccessTests
             "phases": [
               { "key": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "status": "New", "default": true },
               { "key": "Working", "title": { "fa": "در دست کار", "en": "In work" }, "stage": "In work", "status": "Open" },
-              { "key": "Ready", "title": { "fa": "آماده", "en": "Ready" }, "stageStartsWith": "Ready" },
+              { "key": "Ready", "title": { "fa": "آماده", "en": "Ready" }, "stage": "Ready" },
               { "key": "Checked", "title": { "fa": "بررسی‌شده", "en": "Checked" }, "stage": "Checked" },
               { "key": "Done", "title": { "fa": "پایان‌یافته", "en": "Done" }, "status": "Done", "final": true } ],
             "parts": {
@@ -211,7 +211,8 @@ public sealed class RecordPhaseAccessTests
     [InlineData("New", null, "Draft")]
     [InlineData("Open", null, "Working")]                 // no stage: the status
     [InlineData("New", "In work", "Working")]             // the exact stage is before the status
-    [InlineData("Open", "READY for pickup", "Ready")]     // the text a stage starts with, in any case
+    [InlineData("Open", "Ready", "Ready")]
+    [InlineData("Open", "Ready for pickup", "Working")]   // not the whole stage
     [InlineData("Open", "Checked", "Checked")]
     [InlineData("Open", "checked", "Working")]            // an exact stage is read with its case; then the status
     [InlineData("Done", "In work", "Done")]               // a final status is before the stage

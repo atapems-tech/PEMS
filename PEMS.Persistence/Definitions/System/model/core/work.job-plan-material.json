@@ -22,8 +22,8 @@
         "slug": "material-item",
         "type": "lookup",
         "title": { "en": "Material", "fa": "قلم کالا" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
         "labelWith": "model",
         "required": true
       },
@@ -65,7 +65,7 @@
           },
           "fields": ["job-plan", "material-item", "required-quantity"],
           "as": { "jobPlanId": "job-plan", "materialItemId": "material-item", "requiredQuantity": "required-quantity", "jobPlanRequiredMaterialId": "id" },
-          "lookups": { "materialCode": "material-item.MaterialCode", "description": "material-item.Description" }
+          "lookups": { "materialCode": "material-item.material-code", "description": "material-item.description" }
         },
         "actions": {
           "job-plan-remove-material": {

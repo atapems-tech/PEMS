@@ -26,7 +26,8 @@
                 <code dir="ltr">@Options.TraceId</code>
                 @if (Options.CopyLabel is not null)
                 {
-                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-pems-copy="@Options.TraceId">@Locale.Text(Options.CopyLabel)</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0"
+                        data-pems-copy="@Options.TraceId">@Locale.Text(Options.CopyLabel)</button>
                 }
             </div>
         }
@@ -63,12 +64,14 @@ else
         }
         @if (Options.DismissLabel is not null)
         {
-            <button type="button" class="pems-alert__dismiss" data-pems-dismiss aria-label="@Locale.Text(Options.DismissLabel)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            <button type="button" class="pems-alert__dismiss" data-pems-dismiss aria-label="@Locale.Text(Options.DismissLabel)"><i class="bi bi-x-lg"
+                aria-hidden="true"></i></button>
         }
     </div>
 }
 @code {
     [Parameter, EditorRequired] public AlertOptions Options { get; set; } = default!;
     private string BootstrapClass(string tone) =>
-        "alert" + (Options.Tone == AlertTone.None ? "" : " alert-" + tone) + (Options.DismissLabel is null ? "" : " alert-dismissible fade show") + (string.IsNullOrWhiteSpace(Options.Css) ? "" : " " + Options.Css);
+        "alert" + (Options.Tone == AlertTone.None ? "" : " alert-" + tone) + (Options.DismissLabel is null ? "" : " alert-dismissible fade show")
+            + (string.IsNullOrWhiteSpace(Options.Css) ? "" : " " + Options.Css);
 }

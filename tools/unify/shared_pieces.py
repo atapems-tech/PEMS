@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """What a container writes once and uses in several places, the same rules as PEMS.Application/Definitions/SharedPieces.cs.
 
-    python tools/unify/shared_pieces.py --blocks 10 [text]                       # the largest blocks that stand in several places of one container (whose file name holds the text)
-    python tools/unify/shared_pieces.py --share <file> <name> <pointer> [...]    # makes the block at the first pointer the piece <name>, and uses it at every pointer with what differs there
+    python tools/unify/shared_pieces.py --blocks 10 [text]                       # the largest blocks that stand in several places of one container (whose
+    file name holds the text)
+    python tools/unify/shared_pieces.py --share <file> <name> <pointer> [...]    # makes the block at the first pointer the piece <name>, and uses it at every
+    pointer with what differs there
+    python tools/unify/shared_pieces.py --module <module> <name> <file>:<pointer> [...]   # the same for blocks of several files: the piece goes into the module
 
 - `shared` gives a piece a name; `{ "use": "name" }` stands for it, a list goes into the list it is used in;
 - what stands beside `use` differs: an object goes into the object of the piece, another value takes its place, null takes a line away;
 - `with` fills `{word}` in the piece; a text that is only `{word}` becomes the value itself;
 - `{ "each": [...], "part": {...} }` in a list is the part once per entry, filled with the entry;
-- `let` names an expression, read as `let.name` in the object that says it and in all it holds.
+- `let` names an expression, read as `let.name` in the object that says it and in all it holds;
+- `{ "use": "module.name" }` is the piece `name` of the section `shared` of that module, for all its containers. Inside it another piece is named with its
+  module too.
 
 In Git Bash write a pointer without its first slash. A block is shared only when the container gives the same definitions as before. Standard library only.
 """
@@ -16,10 +21,12 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import json
 import re
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 SHARED, USE, WITH, EACH, PART, LET = "shared", "use", "with", "each", "part", "let"
 LET_NAME = re.compile(r"\blet\.([A-Za-z][A-Za-z0-9-]*)")
@@ -39,12 +46,30 @@ def holds(node) -> bool:
     return isinstance(node, list) and any(map(holds, node))
 
 
-def whole(container: dict) -> dict:
-    """The container with every piece written out; the container itself when it uses none."""
+def of_modules(containers) -> dict:
+    """The pieces the modules among the containers share: { "module.name": piece }."""
+    return {f"{c['key']}.{name}": piece for c in containers if c["kind"] == "module" for name, piece in (c["payload"].get(SHARED) or {}).items()}
+
+
+@functools.lru_cache(maxsize=1)
+def on_disk() -> dict:
+    folder = Path(__file__).resolve().parents[2] / "PEMS.Persistence/Definitions/System/module"
+    return of_modules([json.loads(p.read_text(encoding="utf-8-sig")) for p in sorted(folder.glob("*/*.json"))])
+
+
+def uses_pieces(payload) -> bool:
+    """Whether something in the payload is written with a piece or a value of its own."""
+    if isinstance(payload, dict):
+        return bool({SHARED, USE, LET} & payload.keys()) or any(map(uses_pieces, payload.values()))
+    return isinstance(payload, list) and any(map(uses_pieces, payload))
+
+
+def whole(container: dict, modules: dict | None = None) -> dict:
+    """The container with every piece written out; the container itself when it uses none. `modules`: the pieces of the modules, else those on disk."""
     payload = container["payload"]
     if SHARED not in payload and not holds(payload):
         return container
-    pieces = payload.get(SHARED) or {}
+    pieces = {**(on_disk() if modules is None else modules), **(payload.get(SHARED) or {})}
     return {**container, "payload": {k: read(v, pieces, ()) for k, v in payload.items() if k != SHARED}}
 
 
@@ -72,7 +97,7 @@ def read_object(node: dict, pieces: dict, within: tuple) -> dict:
 def read_use(use: dict, pieces: dict, within: tuple):
     name = use[USE]
     if name not in pieces:
-        raise ValueError(f"'{name}' is not a piece of shared")
+        raise ValueError(f"'{name}' is not a piece of shared, here or in the module it names")
     if name in within:
         raise ValueError(f"the piece '{name}' uses itself")
     within = (*within, name)
@@ -91,12 +116,9 @@ def read_use(use: dict, pieces: dict, within: tuple):
 def named(node: dict, let) -> dict:
     if not isinstance(let, dict) or not let:
         return node
-    meant: dict[str, str] = {}
 
-    def say(text: str) -> str:
-        return LET_NAME.sub(lambda m: f"({meant[m[1]]})" if m[1] in meant else m[0], text)
-    for name, expression in let.items():
-        meant[name] = say(expression)
+    def say(text: str, within: tuple = ()) -> str:   # a name may stand before or after the names it uses; one that means itself stays as it stands
+        return LET_NAME.sub(lambda m: f"({say(let[m[1]], (*within, m[1]))})" if m[1] in let and m[1] not in within else m[0], text)
     return texts(node, say)
 
 
@@ -132,6 +154,31 @@ def filled(piece, words: dict):
         return copy.deepcopy(piece)
     alone = piece[1:-1] if piece[:1] == "{" and piece[-1:] == "}" else None
     return copy.deepcopy(words[alone]) if alone in words else say(piece)
+
+
+def kept(before: dict, now: dict) -> dict:
+    """The container `now`, written out, with the pieces `before` shares where it used them: each piece says what now stands in its place."""
+    shared, made = before["payload"].get(SHARED) or {}, {}
+
+    def go(old, new):
+        if is_use(old):
+            name = old[USE]
+            said = made.get(name) if name in shared else on_disk().get(name)
+            if said is None and name in shared and set(old) == {USE}:
+                said = made[name] = go(shared[name], new)
+            differs = None if said is None else differing(read(said, {**on_disk(), **made}, ()), new)
+            return new if differs is None else {USE: name, **differs}
+        if isinstance(old, dict) and isinstance(new, dict):
+            return {k: go(old[k], v) if k in old else v for k, v in new.items()}
+        return [go(a, b) for a, b in zip(old, new)] if isinstance(old, list) and isinstance(new, list) and len(old) == len(new) else new
+    payload = {k: go(before["payload"].get(k), v) for k, v in now["payload"].items()}
+    if made:
+        head = next(iter(payload))
+        payload = {head: payload.pop(head), SHARED: {k: made[k] for k in shared if k in made}, **payload}
+    new = {**now, "payload": payload}
+    if whole(new)["payload"] != now["payload"]:
+        raise ValueError("the container would not say the same")
+    return new
 
 
 def differing(base, now):
@@ -184,6 +231,29 @@ def share(container: dict, name: str, pointers: list[str]) -> dict:
     return made
 
 
+def share_in_module(module: dict, containers: dict[str, dict], name: str, places: list[tuple[str, str]]) -> dict[str, dict]:
+    """The containers with the block at the first place as the piece `name` of the module, used at every place (file, pointer); the module is under its key."""
+    if name in (module["payload"].get(SHARED) or {}):
+        raise ValueError(f"the module has a piece '{name}' already")
+    made = copy.deepcopy(containers)
+    known = on_disk()
+    ends = [at(made[file]["payload"], pointer) for file, pointer in places]
+    piece = read(copy.deepcopy(ends[0][0][ends[0][1]]), {**known, **(containers[places[0][0]]["payload"].get(SHARED) or {})}, ())
+    for (holder, end), (file, pointer) in zip(ends, places):
+        differs = differing(piece, read(holder[end], {**known, **(containers[file]["payload"].get(SHARED) or {})}, ()))
+        if differs is None:
+            raise ValueError(f"{file}:{pointer} is too different from the first")
+        holder[end] = {USE: f"{module['key']}.{name}", **differs}
+    known = {**known, f"{module['key']}.{name}": piece}
+    for file, container in made.items():
+        if whole(container, known)["payload"] != whole(containers[file])["payload"]:
+            raise ValueError(f"{file} would not say the same")
+    payload = dict(module["payload"])
+    head = next(iter(payload))
+    payload = {head: payload.pop(head), SHARED: {**payload.pop(SHARED, {}), name: piece}, **payload}
+    return {**made, module["key"]: {**module, "payload": payload}}
+
+
 def blocks(container: dict, least: int = 8):
     """The blocks of at least `least` values that stand in several places: their size and their pointers, without the ones inside a larger one."""
     places = defaultdict(list)
@@ -211,14 +281,32 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--blocks", type=int)
     parser.add_argument("--share", action="store_true")
+    parser.add_argument("--module", action="store_true")
     parser.add_argument("words", nargs="*")
     given = parser.parse_args()
     folder = cv.ROOT / "PEMS.Persistence/Definitions/System"
+
+    def file_of(name: str) -> Path:
+        return next(p for p in folder.glob("*/core/*.json") if p.as_posix().endswith("/" + name + ("" if name.endswith(".json") else ".json")))
+
+    def write(path: Path, made: dict) -> None:
+        path.write_text(rd.as_before(path.read_text(encoding="utf-8-sig"), made), encoding="utf-8", newline="\n")
+    if given.module:
+        key, name, *places = given.words
+        places = [tuple(p.split(":", 1)) for p in places]
+        paths = {file: file_of(file) for file, _ in places}
+        paths[key] = file_of("module/core/" + key)
+        docs = {file: json.loads(path.read_text(encoding="utf-8-sig")) for file, path in paths.items()}
+        module = docs.pop(key)
+        for file, made in share_in_module(module, docs, name, places).items():
+            write(paths[file], made)
+        print(f"{key}.{name} in {len(places)} places of {len(docs)} files")
+        return 0
     if given.share:
         file, name, *pointers = given.words
         path = next(p for p in folder.glob("*/core/*.json") if p.as_posix().endswith(file if file.endswith(".json") else file + ".json"))
         made = share(json.loads(path.read_text(encoding="utf-8-sig")), name, pointers)
-        path.write_text(rd.as_before(path.read_text(encoding="utf-8-sig"), made), encoding="utf-8", newline="\n")
+        write(path, made)
         print(f"{path.name}: {name} in {len(pointers)} places")
         return 0
     found = [(size * (len(p) - 1), size, path.name, p) for path in folder.glob("*/core/*.json") if not given.words or given.words[0] in path.name

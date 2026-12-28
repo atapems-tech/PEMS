@@ -66,6 +66,6 @@ public sealed class DateFieldTests
         Assert.Contains("v.setAttribute('data-jdp-only-date', '')", js);   // date-only fields keep their date-only picker
         Assert.Contains("time: anyTime", js);
         Assert.Contains("function syncDateTime(", js);
-        Assert.Contains("value: value, setValue: setValue", js);
+        Assert.Contains("value: dateValue, setValue: setValue", js);
     }
 }

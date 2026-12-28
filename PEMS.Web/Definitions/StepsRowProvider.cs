@@ -4,24 +4,27 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): steps-row, a data source of ONE row that read steps work out (the values a form starts with, the head of a page), in the words of action.steps:
+// steps-row, a data source of ONE row that read steps work out (the values a form starts with, the head of a page), in the words of action.steps:
 //   { "kind": "grid", "provider": "steps-row", "permission": "Module.Action",
 //     "parameters": {
 //       "steps": [ { "as": "a", "handler": "record.read", "parameters": { "recordType": "module.example" } },
 //                  { "as": "p", "handler": "record.read", "parameters": { "recordType": "module.parent" }, "values": { "id": "step:a.parent" } },
-//                  { "as": "v", "handler": "values.compute", "parameters": { "values": { "title": "values.code + ' - ' + values.parent" } }, "values": { "code": "step:a.code", "parent": "step:p.name" } } ],
+//                  { "as": "v", "handler": "values.compute", "parameters": { "values": { "title": "values.code + ' - ' + values.parent" } }, "values": {
+//                  "code": "step:a.code", "parent": "step:p.name" } } ],
 //       "row": { "id": "field:id", "code": "step:a.code", "title": "step:v.title", "mode": "literal:Fixed" } } }
-// The values of the request (the grid filters: /d/key?f.id=5, or the args of a form's load) are what the steps see as posted values. Only steps that read are allowed (ReadHandlers): the
-// source never writes, so it runs without a transaction. Each step keeps its own gate (the model's read right, or the permission the step names), asked before the run; a
-// step that refuses (no such row, a refuse rule of values.compute) gives no row, so a form answers "not found". The row has the named columns: a value of the request (field:), of a step
-// (step:as.key) or a fixed text (literal:).
+// The values of the request (the grid filters: /d/key?f.id=5, or the args of a form's load) are what the steps see as posted values. Only steps that read are
+// allowed (ReadHandlers): the source never writes, so it runs without a transaction. Each step keeps its own gate (the model's read right, or the permission
+// the step names), asked before the run; a step that refuses (no such row, a refuse rule of values.compute) gives no row, so a form answers "not found". The
+// row has the named columns: a value of the request (field:), of a step (step:as.key) or a fixed text (literal:).
 
-public sealed class StepsRowProvider(IServiceProvider services) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:steps-row")), IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class StepsRowProvider(IServiceProvider services) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:steps-row")), IGridDataProvider,
+    IAccessGate<GridDataRequest>
 {
     public const string ProviderKey = "steps-row";
     public const int MaxColumns = 40;
     /// <summary>The step handlers that only read: the only ones a data source may run.</summary>
-    public static readonly IReadOnlySet<string> ReadHandlers = new HashSet<string>(StringComparer.Ordinal) { RecordReadAction.HandlerKey, ValuesComputeStep.HandlerKey, RowsReadStep.HandlerKey, AiTextStep.HandlerKey };
+    public static readonly IReadOnlySet<string> ReadHandlers = new HashSet<string>(StringComparer.Ordinal) { RecordReadAction.HandlerKey,
+        ValuesComputeStep.HandlerKey, RowsReadStep.HandlerKey, AiTextStep.HandlerKey };
     private static readonly AsyncLocal<int> Depth = new();   // rows.read may read another source, one that reads itself ends here
     private static readonly Regex ColumnName = new("^[a-z][A-Za-z0-9]{0,60}$", RegexOptions.Compiled);
 
@@ -36,7 +39,8 @@ public sealed class StepsRowProvider(IServiceProvider services) : DefinitionHand
         {
             if (steps![i] is not JsonObject step) continue;
             if (Str(step["handler"]) is { } handler && !ReadHandlers.Contains(handler))
-                errors.Add(new($"/steps/{i}/handler", "not-allowed", "Def_Err_Type", $"A step of steps-row only reads: {string.Join(", ", ReadHandlers.Order(StringComparer.Ordinal))}."));
+                errors.Add(new($"/steps/{i}/handler", "not-allowed", "Def_Err_Type",
+                    $"A step of steps-row only reads: {string.Join(", ", ReadHandlers.Order(StringComparer.Ordinal))}."));
             if (Str(step["as"]) is { } alias) names.Add(alias);
         }
         if (parameters?["row"] is not JsonObject row || row.Count is 0 or > MaxColumns)
@@ -51,7 +55,8 @@ public sealed class StepsRowProvider(IServiceProvider services) : DefinitionHand
             if (text.StartsWith("step:", StringComparison.Ordinal))
             {
                 var dot = text.IndexOf('.');
-                if (dot < 6 || dot == text.Length - 1 || !names.Contains(text[5..dot])) errors.Add(new($"/row/{name}", "unknown-step", "Def_Err_UnknownField", "A step source is step:name.key, the name of one of the steps."));
+                if (dot < 6 || dot == text.Length - 1 || !names.Contains(text[5..dot]))
+                    errors.Add(new($"/row/{name}", "unknown-step", "Def_Err_UnknownField", "A step source is step:name.key, the name of one of the steps."));
             }
             else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6) && !text.StartsWith("literal:", StringComparison.Ordinal))
                 errors.Add(new($"/row/{name}", "wrong-source", "Def_Err_Type", "A source is field:name, step:name.key or literal:text."));
@@ -68,7 +73,8 @@ public sealed class StepsRowProvider(IServiceProvider services) : DefinitionHand
     }
 
     /// <summary>The row from what the steps returned (<c>as.key</c>) and the request's values.</summary>
-    public static Dictionary<string, object?> Row(JsonObject columns, IReadOnlyDictionary<string, string?> posted, IReadOnlyDictionary<string, string?> returned)
+    public static Dictionary<string, object?> Row(JsonObject columns, IReadOnlyDictionary<string, string?> posted,
+        IReadOnlyDictionary<string, string?> returned)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var (name, source) in columns)

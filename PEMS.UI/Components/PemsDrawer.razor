@@ -23,11 +23,13 @@ else if (Options.Skin == ComponentSkin.Bootstrap)
 }
 else
 {
-    <dialog id="@Options.Id" class="pems-drawer pems-drawer--@Options.Side.ToString().ToLowerInvariant()" aria-labelledby="@(Options.Id)-title" data-pems-dialog>
+    <dialog id="@Options.Id" class="pems-drawer pems-drawer--@Options.Side.ToString().ToLowerInvariant()" aria-labelledby="@(Options.Id)-title"
+        data-pems-dialog>
         <div class="pems-drawer__panel">
             <header class="pems-modal__header">
                 <h2 class="pems-modal__title" id="@(Options.Id)-title">@Locale.Text(Options.Title)</h2>
-                <button type="button" class="pems-modal__close" data-pems-close aria-label="@Locale.Text(Options.CloseLabel)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                <button type="button" class="pems-modal__close" data-pems-close aria-label="@Locale.Text(Options.CloseLabel)"><i class="bi bi-x-lg"
+                    aria-hidden="true"></i></button>
             </header>
             <div class="pems-modal__body">
                 @if (Options.Body is not null)

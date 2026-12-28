@@ -42,6 +42,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -357,6 +358,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -523,6 +525,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",

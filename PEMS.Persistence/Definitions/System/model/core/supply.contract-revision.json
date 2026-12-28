@@ -40,11 +40,20 @@
       { "slug": "new-value", "type": "decimal", "title": { "en": "New value", "fa": "ارزش جدید" } },
       { "slug": "reason", "multiline": true },
       { "slug": "change-description", "title": { "en": "Change description", "fa": "شرح تغییر" }, "multiline": true },
-      { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "requested-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "requested-date", "type": "datetime", "title": { "en": "Requested", "fa": "تاریخ درخواست" } },
-      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
-      { "slug": "status", "maxLength": 30, "default": "Pending" }
+      {
+        "slug": "status",
+        "maxLength": 30,
+        "default": "Pending",
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
+          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
+        ]
+      }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -90,7 +99,7 @@
           ],
           "where": { "contract": "param:id" },
           "sort": ["-revision-no"],
-          "lookups": { "requestedByName": "requested-by.{FirstName} {LastName}", "approvedByName": "approved-by.{FirstName} {LastName}" },
+          "lookups": { "requestedByName": "requested-by.{first-name} {last-name}", "approvedByName": "approved-by.{first-name} {last-name}" },
           "as": {
             "revisionNo": "revision-no",
             "changeType": "change-type",

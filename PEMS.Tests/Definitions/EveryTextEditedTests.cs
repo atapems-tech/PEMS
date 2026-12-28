@@ -72,7 +72,7 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
                 continue;
             }
             (containers, texts) = (containers + 1, texts + changed);
-            foreach (var expected in DefinitionSections.Expand(shipped.Kind, shipped.Key, after).Definitions.Where(d => !d.Own))
+            foreach (var expected in DefinitionSections.Expand(shipped.Kind, shipped.Key, after).Definitions)
             {
                 var served = await e.Store.GetPublishedAsync(expected.Kind, expected.Key);
                 definitions++;

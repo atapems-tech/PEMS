@@ -10,6 +10,54 @@
   },
   "payload": {
     "module": { "slug": "tasks", "enabled": true },
+    "shared": {
+      "lead-of-the-space": {
+        "exists": {
+          "model": "tasks.member",
+          "match": { "work-space": "work-space" },
+          "employee": "employee",
+          "where": { "role": "Lead", "is-active": true },
+          "activeEmployee": true
+        }
+      },
+      "access-of-the-people-of-a-space": {
+        "everyone": ["read"],
+        "derived": "read",
+        "rowAccess": {
+          "default": "none",
+          "rules": [
+            { "roles": ["SystemAdmin"] },
+            {
+              "permission": "Task.View",
+              "where": {
+                "work-space.is-active": true,
+                "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
+              }
+            },
+            { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } }
+          ]
+        }
+      },
+      "several-tasks-changed": {
+        "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
+        "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
+        "steps": [
+          {
+            "handler": "record.bulk",
+            "ids": "ids",
+            "choose": "bulkAction",
+            "actions": { "{change}": "{action}" },
+            "pass": { "{input}": "value" },
+            "label": { "recordType": "tasks.item", "field": "item-key" },
+            "result": {
+              "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
+              "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
+            },
+            "values": { "ids": "field:ids", "bulkAction": "literal:{change}", "value": "field:value" }
+          }
+        ]
+      }
+    },
     "contents": {
       "models": [
         "tasks.attendee",

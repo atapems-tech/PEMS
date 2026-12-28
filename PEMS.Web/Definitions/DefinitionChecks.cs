@@ -1,6 +1,7 @@
 global using static PEMS.Application.Definitions.JsonText;
 global using static PEMS.Web.Definitions.DefinitionChecks;
 global using Clock = PEMS.Application.Common.Clock;
+using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
@@ -9,10 +10,23 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1379: what every engine needs to read and check a part of a definition: a text in both languages, a yes/no value, the shapes of a value and the refusals of a wrong one at its pointer.</summary>
+/// <summary>What every engine needs to read and check a part of a definition: a text in both languages, a yes/no value, the shapes of a value and the refusals
+/// of a wrong one at its pointer.</summary>
 internal static class DefinitionChecks
 {
     public static TranslatableText Msg(string? en, string? fa) => TranslatableText.Of(("en", en), ("fa", fa));
+
+    /// <summary>The engine text of a key of <c>default-texts.json</c> in both languages, or as an administrator changed it; its places {0}, {1}, ... take the
+    /// values, written as the reader's culture writes them.</summary>
+    public static TranslatableText EngineText(string key, params object?[] values)
+        => values.Length == 0 ? DefaultTexts.Text(key) : DefaultTexts.Format(CultureInfo.CurrentCulture, key, values);
+
+    /// <summary><see cref="EngineText"/> as the JSON map a definition writes.</summary>
+    public static JsonObject EngineJson(string key, params object?[] values) => DefaultTexts.Json(EngineText(key, values));
+
+    /// <summary><see cref="EngineText"/> as the message of a wrong definition (<see cref="Both"/>).</summary>
+    public static string EngineBoth(string key, params object?[] values)
+        => EngineText(key, values) is var text ? Both(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa")) : "";
 
     /// <summary>The message of a wrong definition in both languages, one text.</summary>
     public static string Both(string en, string fa) => en + " | " + fa;
@@ -38,9 +52,6 @@ internal static class DefinitionChecks
     /// <summary>The value names a model: <c>module.model</c>.</summary>
     public static bool IsModelName(JsonNode? node) => RecordSql.IsModel(Str(node));
 
-    /// <summary>True only for the value true; a missing value or another one is off.</summary>
-    public static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
-
     public static int? WholeNumber(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : null;
 
     public static decimal? Number(JsonNode? node) => node is JsonValue v && v.TryGetValue<decimal>(out var number) ? number : null;
@@ -59,44 +70,56 @@ internal static class DefinitionChecks
     public static bool IsSourceArgs(JsonNode? node) => node is JsonObject args && args.All(a => IsSourceArg(Str(a.Value)));
 
     public static bool IsSourceArg(string? text)
-        => text is not null && (text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal));
+        => text is not null && (text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6
+            || text.StartsWith("literal:", StringComparison.Ordinal));
 
     public static bool IsLocalPath(JsonNode? node) => Str(node) is { } path && path.StartsWith('/') && !path.StartsWith("//");
 
     /// <summary>A local address a link leads to (at most 300 characters).</summary>
-    public static bool IsAddress(JsonNode? node) => Str(node) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
+    public static bool IsAddress(JsonNode? node) => Str(node) is { Length: > 0 and <= 300 } url && url.StartsWith('/')
+        && !url.StartsWith("//", StringComparison.Ordinal);
 
     /// <summary>The name of a bootstrap icon.</summary>
     public static bool IsIcon(JsonNode? node) => Regex.IsMatch(Str(node) ?? "", "^bi-[a-z0-9-]{1,40}$");
 
     /// <summary>A text with both languages filled and nothing else.</summary>
-    public static bool IsInBoth(JsonNode? node) => node is JsonObject { Count: 2 } text && !string.IsNullOrWhiteSpace(Str(text["fa"])) && !string.IsNullOrWhiteSpace(Str(text["en"]));
+    public static bool IsInBoth(JsonNode? node) => node is JsonObject { Count: 2 } text && !string.IsNullOrWhiteSpace(Str(text["fa"]))
+        && !string.IsNullOrWhiteSpace(Str(text["en"]));
 
-    public static void WrongType(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
+    public static void WrongType(this List<DefinitionFieldError> errors, string at, string message)
+        => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
 
-    public static void Required(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "required", "Def_Err_Required", message));
+    public static void Required(this List<DefinitionFieldError> errors, string at, string message)
+        => errors.Add(new(at, "required", "Def_Err_Required", message));
 
     public static void OutOfRange(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "range", "Def_Err_Range", message));
 
     public static void Unknown(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(DefinitionFieldError.Unknown(at, message));
 
-    public static void NotExposed(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "not-exposed", "Def_Err_NotReadable", message));
+    public static void NotExposed(this List<DefinitionFieldError> errors, string at, string message)
+        => errors.Add(new(at, "not-exposed", "Def_Err_NotReadable", message));
 
-    public static void UnknownField(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", message));
+    public static void UnknownField(this List<DefinitionFieldError> errors, string at, string message)
+        => errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", message));
 
-    public static void InvalidName(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "invalid-name", "Def_Err_Key", message));
+    public static void InvalidName(this List<DefinitionFieldError> errors, string at, string message)
+        => errors.Add(new(at, "invalid-name", "Def_Err_Key", message));
 
-    public static void WrongPattern(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "pattern", "Def_Err_Pattern", message));
+    public static void WrongPattern(this List<DefinitionFieldError> errors, string at, string message)
+        => errors.Add(new(at, "pattern", "Def_Err_Pattern", message));
 
     /// <summary>A value that must be unique is there twice; <paramref name="key"/> is the text of the resources that tells it.</summary>
-    public static void Duplicate(this List<DefinitionFieldError> errors, string at, string message, string key = "Def_Err_Duplicate") => errors.Add(new(at, "duplicate", key, message));
+    public static void Duplicate(this List<DefinitionFieldError> errors, string at, string message, string key = "Def_Err_Duplicate")
+        => errors.Add(new(at, "duplicate", key, message));
 
     /// <summary>A setting that does not belong to a field of this kind.</summary>
-    public static void Misplaced(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "field-not-allowed", "Def_Err_Type", message));
+    public static void Misplaced(this List<DefinitionFieldError> errors, string at, string message)
+        => errors.Add(new(at, "field-not-allowed", "Def_Err_Type", message));
 
     public static void Overlap(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "overlap", "Def_Err_Overlap", message));
 
-    /// <summary>Refuses every property of <paramref name="node"/> that the catalog does not declare; <paramref name="what"/> names what it is not ("a property of a page").</summary>
+    /// <summary>Refuses every property of <paramref name="node"/> that the catalog does not declare; <paramref name="what"/> names what it is not ("a property
+    /// of a page").</summary>
     public static void ExpectOnly(this List<DefinitionFieldError> errors, JsonObject? node, CatalogInputs declared, string at, string what)
     {
         foreach (var name in declared.Unknown(node ?? [])) errors.Unknown($"{at}/{name}", $"'{name}' is not {what}.");
@@ -121,8 +144,10 @@ internal static class DefinitionChecks
         return false;
     }
 
-    /// <summary>The value is an expression over <paramref name="roots"/> of at most <paramref name="most"/> characters; <paramref name="message"/> refuses any other value. True when it is one.</summary>
-    public static bool ExpectExpression(this List<DefinitionFieldError> errors, JsonNode? node, IReadOnlyCollection<string>? roots, string at, string message, int most = 2000)
+    /// <summary>The value is an expression over <paramref name="roots"/> of at most <paramref name="most"/> characters; <paramref name="message"/> refuses any
+    /// other value. True when it is one.</summary>
+    public static bool ExpectExpression(this List<DefinitionFieldError> errors, JsonNode? node, IReadOnlyCollection<string>? roots, string at, string message,
+        int most = 2000)
     {
         if (Str(node) is { Length: > 0 } source && source.Length <= most) return errors.CheckExpression(source, roots, at);
         errors.WrongType(at, message);
@@ -130,7 +155,8 @@ internal static class DefinitionChecks
     }
 
     /// <summary>The value is a condition on the fields of a record, when it is given.</summary>
-    public static void ExpectWhere(this List<DefinitionFieldError> errors, JsonNode? node, string at) => errors.Expect(node, n => RecordFilter.IsWhere(n), at, RecordFilter.WhereShape);
+    public static void ExpectWhere(this List<DefinitionFieldError> errors, JsonNode? node, string at)
+        => errors.Expect(node, n => RecordFilter.IsWhere(n), at, RecordFilter.WhereShape);
 
     /// <summary>Whether a true or false value is on; refuses a given value that is neither.</summary>
     public static bool ExpectFlag(this List<DefinitionFieldError> errors, JsonNode? node, string at, string message)
@@ -190,6 +216,7 @@ internal static class DefinitionChecks
 
     public static void ExpectRedirect(this List<DefinitionFieldError> errors, JsonObject parameters)
     {
-        if (parameters["redirect"] is { } node && !IsLocalPath(node)) errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect must be a local path."));
+        if (parameters["redirect"] is { } node && !IsLocalPath(node))
+            errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect must be a local path."));
     }
 }

@@ -41,9 +41,24 @@
       { "slug": "maintenance-strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
       { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan" },
-      { "slug": "trigger-type", "title": { "en": "Trigger type", "fa": "نوع محرک" }, "maxLength": 20, "default": "Calendar" },
+      {
+        "slug": "trigger-type",
+        "title": { "en": "Trigger type", "fa": "نوع محرک" },
+        "choices": "maintenance.strategy.recommended-trigger-type",
+        "maxLength": 20,
+        "default": "Calendar"
+      },
       { "slug": "interval-days", "type": "number", "title": { "en": "Interval (days)", "fa": "بازه (روز)" } },
-      { "slug": "meter-type", "title": { "en": "Meter type", "fa": "نوع کنتور" }, "maxLength": 30 },
+      {
+        "slug": "meter-type",
+        "title": { "en": "Meter type", "fa": "نوع کنتور" },
+        "choices": [
+          { "slug": "running-hours", "value": "RunningHours", "title": { "en": "Running hours", "fa": "ساعت کارکرد" } },
+          { "slug": "cycles", "value": "Cycles", "title": { "en": "Cycles", "fa": "تعداد سیکل" } },
+          { "slug": "production-units", "value": "ProductionUnits", "title": { "en": "Production units", "fa": "واحد تولید" } }
+        ],
+        "maxLength": 30
+      },
       { "slug": "meter-interval", "type": "decimal", "title": { "en": "Meter interval", "fa": "بازه‌ی کنتور" } },
       { "slug": "applicable-criticality-classes", "title": { "en": "Criticality classes", "fa": "کلاس‌های بحرانی‌بودن" }, "maxLength": 30 },
       { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },

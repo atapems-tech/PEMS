@@ -10,6 +10,50 @@
   },
   "payload": {
     "module": { "slug": "organization" },
+    "shared": {
+      "engineering-managers-only": {
+        "deny": [
+          {
+            "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+            "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+          }
+        ]
+      },
+      "remove-from-employee": [
+        {
+          "as": "row",
+          "handler": "record.update",
+          "deny": [
+            {
+              "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+              "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+            }
+          ],
+          "map": { "isActive": "is-active" },
+          "values": { "isActive": "literal:false" }
+        }
+      ],
+      "expiry-column": {
+        "key": "expiry",
+        "header": { "en": "Expiry status", "fa": "وضعیت انقضا" },
+        "width": 130,
+        "labels": {
+          "Unknown": { "en": "Unknown", "fa": "نامشخص" },
+          "Overdue": { "en": "Overdue", "fa": "منقضی" },
+          "Due soon": { "en": "Due soon", "fa": "رو به پایان" },
+          "OK": { "en": "OK", "fa": "معتبر" }
+        }
+      },
+      "expiry-values": [
+        { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
+        { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
+        {
+          "let": { "day": "left(text(row['expiry-date']), 10)", "soon-until": "addDays(today(), settings['organization.settings']['certificate-soon-days'])" },
+          "name": "expiry",
+          "expression": "row['expiry-date'] == null ? 'Unknown' : (let.day < today() ? 'Overdue' : (let.day <= let.soon-until ? 'Due soon' : 'OK'))"
+        }
+      ]
+    },
     "contents": {
       "models": [
         "organization.assignment",

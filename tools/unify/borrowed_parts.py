@@ -47,7 +47,8 @@ def whole_model(doc: dict, models: dict[str, dict]) -> dict:
         return doc
     payload = dict(payload)
     if named:
-        payload["fields"] = [{**f, CHOICES: choices_of(models, f[CHOICES]) or f[CHOICES]} if isinstance(f, dict) and isinstance(f.get(CHOICES), str) else f for f in payload["fields"]]
+        payload["fields"] = [{**f, CHOICES: choices_of(models, f[CHOICES]) or f[CHOICES]} if isinstance(f, dict) and isinstance(f.get(CHOICES), str) else f
+            for f in payload["fields"]]
     if owner is not None:
         given = (models.get(owner) or {}).get("payload", {}).get("access") if owner in models else None
         if owner not in models or isinstance(given, dict) and OF in given:
@@ -109,7 +110,8 @@ def main() -> int:
     changed = [path for path in docs if made[path] != docs[path]]
     for path in changed:
         payload = made[path]["payload"]
-        print(path, (payload.get("access") or {}).get(OF, ""), *(f"{f['slug']} = {f[CHOICES]}" for f in fields_of(made[path]) if isinstance(f.get(CHOICES), str)))
+        print(path, (payload.get("access") or {}).get(OF, ""),
+            *(f"{f['slug']} = {f[CHOICES]}" for f in fields_of(made[path]) if isinstance(f.get(CHOICES), str)))
         if given.write:
             file = cv.ROOT / cv.DEFS / path
             file.write_text(rd.as_before(file.read_text(encoding="utf-8-sig"), made[path]), encoding="utf-8", newline="\n")

@@ -7,6 +7,7 @@
   "description": { "en": "Every change of a row, on the AuditLogs table; read only.", "fa": "هر تغییر یک ردیف، روی جدول AuditLogs؛ فقط خواندنی." },
   "payload": {
     "model": { "module": "core", "slug": "audit-log", "titleField": "entity-name" },
+    "menu": { "in": "admin.sub.monitoring", "order": 10, "key": "admin.auditlog", "title": { "en": "Audit Log", "fa": "گزارش رخدادها" }, "icon": "bi-clock-history" },
     "storage": {
       "adopt": {
         "table": { "name": "AuditLogs", "key": "AuditLogId" },
@@ -28,7 +29,6 @@
     ],
     "access": {
       "everyone": ["read"],
-      "derived": "none",
       "fixed": {
         "read": ["SystemAdmin"],
         "owns": [
@@ -46,6 +46,80 @@
           "WorkflowStages",
           "WorkflowTransitions"
         ]
+      },
+      "derived": "none"
+    },
+    "list": {
+      "audit-log": {
+        "description": { "en": "Audit log list (page definition)", "fa": "فهرست گزارش ممیزی (تعریف صفحه)" },
+        "columns": [
+          { "key": "auditLogId", "width": 80, "header": { "en": "Id", "fa": "شناسه" }, "type": "number" },
+          { "key": "timestamp", "header": { "en": "When", "fa": "زمان" } },
+          "entityName",
+          { "key": "entityKeyValue", "width": 120, "header": { "en": "Key", "fa": "کلید" } },
+          { "key": "action", "width": 100, "header": { "en": "Action", "fa": "عملیات" } },
+          { "key": "changedFieldsSummary", "width": 420, "header": { "en": "Changed fields", "fa": "فیلدهای تغییریافته" } },
+          { "key": "userName", "width": 150 },
+          { "key": "isAIAssisted", "width": 130 }
+        ],
+        "width": 170,
+        "args": {
+          "idField": "auditLogId",
+          "texts": { "empty": { "en": "No audit entries found. Try changing the filters.", "fa": "رکورد ممیزی یافت نشد. فیلترها را تغییر دهید." } }
+        },
+        "parts": {
+          "header": [
+            {
+              "id": "audit-log-intro",
+              "blocks": [
+                {
+                  "css": "text-muted small",
+                  "text": { "en": "Administrative changes with user, entity, action and time.", "fa": "تغییرات مدیریتی با کاربر، موجودیت، اقدام و زمان." }
+                }
+              ]
+            }
+          ]
+        },
+        "rows": {
+          "title": { "en": "Audit log rows", "fa": "ردیف‌های گزارش ممیزی" },
+          "description": { "en": "The rows of the audit log grid", "fa": "ردیف‌های جدول گزارش ممیزی" },
+          "fields": ["timestamp", "entity-name", "entity-key-value", "action", "changed-fields-summary", "user-name", "is-ai-assisted"],
+          "as": {
+            "entityName": "entity-name",
+            "entityKeyValue": "entity-key-value",
+            "changedFieldsSummary": "changed-fields-summary",
+            "userName": "user-name",
+            "isAIAssisted": "is-ai-assisted",
+            "auditLogId": "id"
+          },
+          "search": ["entity-name", "entity-key-value", "user-name"],
+          "sort": ["-timestamp", "-id"]
+        }
+      }
+    },
+    "detail": {
+      "audit-log-details": {
+        "title": { "en": "Audit log details", "fa": "جزئیات گزارش ممیزی" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "audit-log-record",
+          "url": "/d/audit-log-grid",
+          "idField": "auditLogId",
+          "fields": [
+            { "key": "auditLogId", "label": { "en": "Id", "fa": "شناسه" }, "type": "number" },
+            { "key": "timestamp", "label": { "en": "When", "fa": "زمان" }, "type": "datetime" },
+            "entityName",
+            { "key": "entityKeyValue", "label": { "en": "Key", "fa": "کلید" } },
+            { "key": "action", "label": { "en": "Action", "fa": "عملیات" } },
+            { "key": "changedFieldsSummary", "label": { "en": "Changed fields", "fa": "فیلدهای تغییریافته" } },
+            "userName",
+            { "key": "isAIAssisted", "type": "bool" }
+          ],
+          "backUrl": "/p/audit-log",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" }
+        }
       }
     }
   }

@@ -11,7 +11,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1398: a shipped model with a fixed access (<c>access.fixed</c>) is read as the package gives it, and no stored definition opens it, changes it or takes one of its tables.</summary>
+/// <summary>SCRUM-1398: a shipped model with a fixed access (<c>access.fixed</c>) keeps its access and its table as the package gives them, whatever is stored, and no other definition opens it or takes one of its tables. SCRUM-1455: everything else of it is edited and served.</summary>
 public sealed class FixedAccessTests
 {
     private static PEMSDbContext Context(OneRowConnection connection) => new(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(connection).Options);
@@ -30,14 +30,52 @@ public sealed class FixedAccessTests
     // ---------------------------------------------------------------- the package decides, not the store
 
     [Fact]
-    public void A_stored_version_of_a_fixed_model_is_served_as_the_package_gives_it()
+    public void A_stored_version_of_a_fixed_model_is_served_with_the_access_and_the_table_of_the_package()
     {
         Assert.Equal(["safe.vault"], Package.Keys);
-        var opened = new PublishedDefinition("model", "safe.vault", "core", 7, Model("Vaults", """, "read": "Anything.View" """), "stored");
+        var opened = new PublishedDefinition("model", "safe.vault", "core", 7, Model("Doors", """, "everyone": ["read"], "grants": [{ "roles": ["Viewer"] }], "search": { "fields": ["name"] }, "reminders": [] """), "stored");
         var served = Package.Over(opened);
-        Assert.Equal(Package.PayloadOf("safe.vault"), served.PayloadJson);
+        Assert.True(JsonNode.DeepEquals(Package.Of("safe.vault"), JsonNode.Parse(served.PayloadJson)), served.PayloadJson);
         Assert.NotEqual("stored", served.ContentHash);   // what is cached under the stored hash is not used for it
         foreach (var other in new[] { opened with { Key = "safe.open" }, opened with { Kind = "page" } }) Assert.Same(other, Package.Over(other));
+    }
+
+    [Fact]
+    public void A_table_of_the_definitions_themselves_keeps_its_columns_and_takes_a_new_field()
+    {
+        var shipped = Assert.Single(AdminModule.ShippedModels(), m => m.Key == "admin.screen");
+        var edited = (JsonObject)JsonNode.Parse(shipped.PayloadJson)!;
+        edited["fields"]!.AsArray().RemoveAt(0);
+        edited["fields"]!.AsArray().Add(JsonNode.Parse("""{ "slug": "note", "type": "text", "maxLength": 50, "title": { "fa": "یادداشت", "en": "Note" } }"""));
+        var served = ModelTable.From(FixedModels.Shipped.Over(shipped with { PayloadJson = edited.ToJsonString() }))!.Fields.Select(f => f.Slug).ToList();
+        Assert.Empty(ModelTable.From(shipped)!.Fields.Select(f => f.Slug).Append("note").Except(served));
+    }
+
+    /// <summary>What an administrator may do with it: other texts, a new field, a unique rule.</summary>
+    private static JsonObject Edited()
+    {
+        var model = (JsonObject)JsonNode.Parse(Vault)!;
+        model["fields"]![0]!["title"]!["en"] = "Label";
+        model["fields"]!.AsArray().Add(JsonNode.Parse("""{ "slug": "note", "type": "text", "maxLength": 50, "title": { "fa": "یادداشت", "en": "Note" } }"""));
+        model["unique"] = JsonNode.Parse("""[{ "fields": ["name"] }]""");
+        return model;
+    }
+
+    [Fact]
+    public async Task Everything_else_of_a_fixed_model_is_edited_and_served_as_it_was_published()
+    {
+        var edited = Edited().ToJsonString();
+        Assert.Empty(await DraftAsync("safe.vault", edited));
+        var stored = new PublishedDefinition("model", "safe.vault", "core", 8, edited, "stored");
+        Assert.Same(stored, Package.Over(stored));
+
+        // a row that was written past the check keeps the edit and loses only what is read-only
+        var opened = Edited();
+        opened["fixed"] = JsonNode.Parse("""{ "read": ["Viewer"] }""");
+        opened["fields"]![0]!["type"] = "number";
+        Assert.True(JsonNode.DeepEquals(Edited(), JsonNode.Parse(Package.Over(stored with { PayloadJson = opened.ToJsonString() }).PayloadJson)));
+        opened["fields"]!.AsArray().RemoveAt(0);   // a field of the platform that is gone comes back
+        Assert.Contains("\"name\"", Package.Over(stored with { PayloadJson = opened.ToJsonString() }).PayloadJson, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -52,20 +90,64 @@ public sealed class FixedAccessTests
 
     // ---------------------------------------------------------------- a draft
 
-    private static async Task<DefinitionFieldError?> DraftAsync(string key, string payload)
-        => (await new FixedModelCheck(new EntityCatalog(), Package).CheckAsync("core", key, payload)).SingleOrDefault();
+    private static Task<IReadOnlyList<DefinitionFieldError>> DraftAsync(string key, string payload) => new FixedModelCheck(new EntityCatalog(), Package).CheckAsync("core", key, payload);
+
+    [Theory]
+    [InlineData("\"fixed\": {", "\"other\": {", "/fixed")]
+    [InlineData("SystemAdmin", "Viewer", "/fixed")]
+    [InlineData("\"Vaults\"", "\"Doors\"", "/adopt")]
+    [InlineData("\"write\": false", "\"write\": true", "/adopt")]
+    [InlineData("\"titleField\"", "\"grants\": [], \"titleField\"", "/grants")]
+    [InlineData("\"titleField\"", "\"search\": { \"typed\": { \"pick\": true } }, \"titleField\"", "/search")]
+    [InlineData("\"titleField\"", "\"index\": {}, \"titleField\"", "/index")]
+    [InlineData("\"titleField\"", "\"reminders\": [], \"titleField\"", "/reminders")]
+    [InlineData("\"type\": \"text\"", "\"type\": \"number\"", "/fields/0/type")]
+    public async Task A_draft_that_changes_a_read_only_part_of_a_fixed_model_is_refused_with_the_reason_in_both_languages(string from, string to, string pointer)
+    {
+        Assert.Empty(await DraftAsync("safe.vault", Vault));
+        var refused = Assert.Single(await DraftAsync("safe.vault", Vault.Replace(from, to, StringComparison.Ordinal)));
+        Assert.Equal((pointer, "read-only"), (refused.Pointer, refused.Code));
+        Assert.Contains("cannot be changed: ", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("تغییر نمی‌کند: ", refused.MessageFa, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("model", "/model/slug", "\"other\"")]
+    [InlineData("model", "/storage/adopt/table/name", "\"Doors\"")]
+    [InlineData("model", "/storage/adopt/system", "{}")]
+    [InlineData("flow", "/flow/model", "\"safe.other\"")]
+    [InlineData("screen", "/screen/module", "\"other\"")]
+    [InlineData("module", "/module/slug", "\"other\"")]
+    [InlineData("module", "/permissions/safe-entities/payload/entities/Vault", "{}")]
+    [InlineData("model", "/model/titleField", null)]
+    [InlineData("model", "/storage/adopt/columns/note", null)]
+    [InlineData("module", "/permissions/safe-entities/title", null)]
+    public void A_published_definition_keeps_the_basics_the_engines_find_it_by(string kind, string at, string? refusedValue)
+    {
+        var published = (JsonObject)JsonNode.Parse(kind switch
+        {
+            "model" => """{ "model": { "module": "safe", "slug": "vault", "titleField": "name" }, "storage": { "adopt": { "table": { "name": "Vaults", "key": "Id" }, "columns": {}, "system": { "is-active": null } } } }""",
+            "flow" => """{ "flow": { "slug": "approval", "model": "safe.vault" } }""",
+            "screen" => """{ "screen": { "module": "safe", "slug": "vaults" } }""",
+            _ => """{ "module": { "slug": "safe" }, "permissions": { "safe-entities": { "title": "a", "payload": { "module": "safe", "entities": { "Vault": { "read": "x" } } } } } }""",
+        })!;
+        Assert.Empty(ReadOnlyParts.Changed(kind, "safe.vault", published.ToJsonString(), published.ToJsonString()));
+        var draft = (JsonObject)published.DeepClone();
+        ((JsonObject)JsonPointer.Resolve(draft, JsonPointer.Parent(at))!)[JsonPointer.Segments(at)[^1]] = JsonNode.Parse(refusedValue ?? "\"other\"");
+        var found = ReadOnlyParts.Changed(kind, "safe.vault", published.ToJsonString(), draft.ToJsonString()).ToList();
+        if (refusedValue is null) { Assert.Empty(found); return; }
+        Assert.StartsWith(Assert.Single(found).Pointer, at, StringComparison.Ordinal);
+    }
 
     [Fact]
-    public async Task A_draft_of_a_fixed_model_that_differs_from_the_package_is_refused_in_both_languages()
+    public void Every_read_only_part_is_a_place_of_the_catalog_and_says_why()
     {
-        Assert.Null(await DraftAsync("safe.vault", Vault));
-        foreach (var changed in new[] { Model("Vaults"), Model("Doors", Fixed), Model("Vaults", Fixed.Replace("SystemAdmin", "Viewer", StringComparison.Ordinal)), Vault.Replace("\"write\": false", "\"write\": true", StringComparison.Ordinal) })
+        Assert.True(ReadOnlyParts.All.Count > 20);
+        Assert.All(ReadOnlyParts.All, part =>
         {
-            var refused = await DraftAsync("safe.vault", changed);
-            Assert.Equal("fixed-access", refused!.Code);
-            Assert.Contains("is fixed", refused.Message, StringComparison.Ordinal);
-            Assert.Contains("ثابت است", refused.MessageFa, StringComparison.Ordinal);
-        }
+            Assert.Contains(part.At.Split('/')[1], DefinitionSections.Sections[part.Kind]);
+            Assert.False(string.IsNullOrWhiteSpace(part.En) || string.IsNullOrWhiteSpace(part.Fa), part.At);
+        });
     }
 
     [Theory]
@@ -75,10 +157,10 @@ public sealed class FixedAccessTests
     [InlineData("Doors", Fixed, "/fixed", "not-allowed")]     // no model fixes itself
     public async Task Another_model_takes_no_table_of_a_fixed_one_and_no_fixed_access(string table, string more, string pointer, string code)
     {
-        var refused = await DraftAsync("shop.order", Model(table, more));
-        Assert.Equal((pointer, code), (refused!.Pointer, refused.Code));
+        var refused = Assert.Single(await DraftAsync("shop.order", Model(table, more)));
+        Assert.Equal((pointer, code), (refused.Pointer, refused.Code));
         Assert.False(string.IsNullOrEmpty(refused.MessageFa));
-        Assert.Null(await DraftAsync("shop.order", Model("Doors")));
+        Assert.Empty(await DraftAsync("shop.order", Model("Doors")));
     }
 
     [Theory]

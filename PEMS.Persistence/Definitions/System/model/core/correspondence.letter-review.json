@@ -18,7 +18,7 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "reviewer", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "{FullName}", "labelWith": "model" },
+      { "slug": "reviewer", "type": "lookup", "target": "core.user", "targetLabel": "{full-name}", "labelWith": "model" },
       {
         "slug": "decision",
         "maxLength": 30,
@@ -57,7 +57,7 @@
           "fields": ["id", "letter", "decision", "comment", "created-at", "reviewer"],
           "where": { "letter": "param:id", "is-active": true },
           "sort": ["-created-at"],
-          "lookups": { "reviewer": "reviewer.{FullName}" },
+          "lookups": { "reviewer": "reviewer.{full-name}" },
           "as": { "created": "created-at" },
           "computed": [{ "name": "decisionText", "expression": "row.decision", "texts": "correspondence.letter-review.decision" }]
         }

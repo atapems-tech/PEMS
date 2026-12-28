@@ -1,14 +1,13 @@
 namespace PEMS.Tests.Web;
 
 /// <summary>
-/// SCRUM-526, SCRUM-527: a merge (97e11c85) dropped three lines from the main layout without any test failing.
-/// The stage diagrams lost their stylesheet, and every data-pems action (the notification bell, Back, print, check-all) lost its script.
+/// SCRUM-526, SCRUM-527: a merge (97e11c85) dropped lines from the main layout without any test failing.
+/// Every data-pems action (the notification bell, Back, print, check-all) lost its script.
 /// Every layout that renders pages with these features must load them.
 /// </summary>
 public class MainLayoutAssetsTests
 {
     [Theory]
-    [InlineData("_Layout.cshtml", "~/css/pems-stage-diagram.css")]
     [InlineData("_Layout.cshtml", "~/js/pems-actions.js")]
     [InlineData("_Layout.cshtml", "<pems-script-templates set=\"shell\">")]
     [InlineData("_AuthLayout.cshtml", "~/js/pems-actions.js")]

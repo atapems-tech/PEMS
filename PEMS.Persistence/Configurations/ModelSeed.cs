@@ -99,14 +99,16 @@ internal static class ModelSeed
         ]),
         new("Fabrication & Welding",
         [
-            new(10, "FW", "Welding Books: Welding Process Specifications (WPS), Welding Process Qualifications (PQR), Welding maps; Welding Repair Procedures; Heat Treatment Procedures"),
+            new(10, "FW", "Welding Books: Welding Process Specifications (WPS), Welding Process Qualifications (PQR), Welding maps; "
+                + "Welding Repair Procedures; Heat Treatment Procedures"),
             new(11, "FO", "Description of the fabrication cycle, other Manufacturing Procedures, Cladding procedure"),
             new(12, "FP", "Internal Lining, Coating and Painting Procedures"),
         ]),
         new("Basic and Process Data / Performance Design Data",
         [
             new(13, "BC",
-                "Heat/Material Balance; Thermal Calculations; Utilities calculation/consumption; Effluent/Waste/Emission List; Functional sizing calculations; Process Calculations, Performance Curves; Reliability & Availability Analysis"),
+                "Heat/Material Balance; Thermal Calculations; Utilities calculation/consumption; Effluent/Waste/Emission List; "
+                    + "Functional sizing calculations; Process Calculations, Performance Curves; Reliability & Availability Analysis"),
             new(14, "BO", "Description of working: Interlock, Control strategies and Sequences narratives; Cause/effect diagrams"),
             new(15, "BD", "Process Flow Diagrams; Piping & Instrument Diagrams; Machinery Circuits diagrams (lubrication / hydraulic / pneumatic)"),
         ]),
@@ -121,7 +123,8 @@ internal static class ModelSeed
         ]),
         new("Layouts / General Arrangements / Foundation Data",
         [
-            new(22, "LG", "Equipment layout, General Arrangements (with data for foundations); Plot plans, Layouts and requirements for UG services (sewers, piping / cable routing)"),
+            new(22, "LG", "Equipment layout, General Arrangements (with data for foundations); Plot plans, "
+                + "Layouts and requirements for UG services (sewers, piping / cable routing)"),
             new(23, "LF", "Foundations (or Process concrete structures) / Supports Calculations & Design"),
         ]),
         new("HSE Design",
@@ -168,7 +171,8 @@ internal static class ModelSeed
             new(48, "EB", "Block Diagrams, Architectural Diagrams"),
             new(49, "EU", "List of Electric Users / Electrical Consumptions"),
             new(50, "EC", "Electrical Calculations; Electrical Curves"),
-            new(51, "ED", "Electric operating diagrams, one-line and interconnection diagrams, typical wiring diagrams, electric tracing diagrams, grounding diagrams"),
+            new(51, "ED", "Electric operating diagrams, one-line and interconnection diagrams, typical wiring diagrams, electric tracing diagrams, "
+                + "grounding diagrams"),
             new(52, "ES", "Motors, Switchgears, Variable Speed Drivers, Distribution Boards, other Electrical Equipment Data Sheets / Specifications"),
             new(53, "EE", "Motors, Switchgears, Variable Speed Drivers, Distribution Boards, other Electrical Equipment Drawings"),
             new(54, "EG", "Electrical cable run layouts, Electrical equipment layout"),

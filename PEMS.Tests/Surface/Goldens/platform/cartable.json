@@ -9,7 +9,7 @@
         "after": [
           {
             "kind": "notify",
-            "link": "/Letter?folder=delegated",
+            "link": "/p/letters?folder=Delegated",
             "text": {
               "en": "{actor}: {from-date} to {to-date}",
               "fa": "{actor}: {from-date} تا {to-date}"
@@ -63,7 +63,8 @@
               "recordType": "correspondence.delegation"
             },
             "values": {
-              "active": "literal:false"
+              "active": "literal:false",
+              "id": "field:id"
             }
           }
         ]
@@ -155,6 +156,9 @@
               },
               "recordType": "correspondence.contact-group"
             },
+            "values": {
+              "id": "field:id"
+            },
             "when": "!isEmpty(values.id)"
           }
         ]
@@ -234,7 +238,8 @@
               "recordType": "correspondence.letter-reminder"
             },
             "values": {
-              "done": "literal:true"
+              "done": "literal:true",
+              "id": "field:id"
             }
           }
         ]
@@ -295,7 +300,8 @@
               "recordType": "correspondence.routing-rule"
             },
             "values": {
-              "active": "literal:false"
+              "active": "literal:false",
+              "id": "field:id"
             }
           }
         ]
@@ -330,7 +336,8 @@
               "recordType": "correspondence.routing-rule"
             },
             "values": {
-              "active": "literal:true"
+              "active": "literal:true",
+              "id": "field:id"
             }
           }
         ]
@@ -392,47 +399,14 @@
               },
               "recordType": "correspondence.routing-rule"
             },
+            "values": {
+              "id": "field:id"
+            },
             "when": "!isEmpty(values.id)"
           }
         ]
       },
       "redirect": "/p/letter-rules",
-      "success": {
-        "en": "Saved.",
-        "fa": "ذخیره شد."
-      }
-    },
-    "/a/cartable-rule-toggle": {
-      "handler": "record.toggle",
-      "handlerGate": true,
-      "key": "cartable-rule-toggle",
-      "kind": "action",
-      "parameters": {
-        "deny": [
-          {
-            "message": {
-              "en": "The rule is already on.",
-              "fa": "قانون از قبل فعال است."
-            },
-            "when": "values.active in ['true', 'True'] and row['is-active'] == true"
-          },
-          {
-            "message": {
-              "en": "The rule is already off.",
-              "fa": "قانون از قبل غیرفعال است."
-            },
-            "when": "values.active in ['false', 'False'] and row['is-active'] == false"
-          },
-          {
-            "message": {
-              "en": "Say whether the rule is to be on or off.",
-              "fa": "روشن یا خاموش بودن قانون را مشخص کنید."
-            },
-            "when": "not (values.active in ['true', 'True', 'false', 'False'])"
-          }
-        ],
-        "recordType": "correspondence.routing-rule"
-      },
       "success": {
         "en": "Saved.",
         "fa": "ذخیره شد."
@@ -562,6 +536,9 @@
               },
               "recordType": "correspondence.tag"
             },
+            "values": {
+              "id": "field:id"
+            },
             "when": "!isEmpty(values.id)"
           }
         ]
@@ -611,12 +588,12 @@
         "lookups": [
           {
             "field": "delegate",
-            "label": "{FullName}",
+            "label": "{full-name}",
             "name": "delegateName"
           },
           {
             "field": "delegate",
-            "label": "{EmployeeId.Position}",
+            "label": "{employee-id.job-title}",
             "name": "delegatePosition"
           }
         ],
@@ -660,7 +637,7 @@
         "lookups": [
           {
             "field": "delegator",
-            "label": "{FullName}",
+            "label": "{full-name}",
             "name": "delegatorName"
           }
         ],
@@ -833,6 +810,18 @@
           "sortOrder": "sort-order",
           "starLetter": "star"
         },
+        "computed": [
+          {
+            "expression": "row['letter-type']",
+            "name": "matchLetterTypeText",
+            "texts": "correspondence.routing-rule.letter-type"
+          },
+          {
+            "expression": "row.priority",
+            "name": "matchPriorityText",
+            "texts": "correspondence.routing-rule.priority"
+          }
+        ],
         "fields": [
           "id",
           "name",
@@ -860,7 +849,7 @@
           },
           {
             "field": "refer-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "referToName"
           }
         ],
@@ -882,7 +871,6 @@
         "as": {
           "applyTagId": "apply-tag",
           "isActive": "active",
-          "matchCategory": "category",
           "matchDisciplineId": "discipline",
           "matchLetterType": "letter-type",
           "matchPriority": "priority",
@@ -891,17 +879,14 @@
           "matchSubjectContains": "subject-contains",
           "referInstruction": "instruction",
           "referToEmployeeId": "refer-to",
-          "sortOrder": "sort-order",
           "starLetter": "star"
         },
         "fields": [
           "id",
           "name",
           "active",
-          "sort-order",
           "letter-type",
           "priority",
-          "category",
           "project",
           "discipline",
           "sender-contains",
@@ -971,6 +956,11 @@
           {
             "gate": "edit",
             "name": "canEdit"
+          },
+          {
+            "expression": "row.color",
+            "name": "colorText",
+            "texts": "correspondence.tag.color"
           }
         ],
         "counts": [
@@ -1083,7 +1073,6 @@
           "name": "delegateUserId",
           "optionsFrom": "cartable-delegate-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1109,7 +1098,6 @@
           "multiple": false,
           "name": "fromDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1135,7 +1123,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1161,7 +1148,6 @@
           "multiple": false,
           "name": "toDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1206,7 +1192,6 @@
           "name": "delegateUserId",
           "optionsFrom": "cartable-delegate-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1232,7 +1217,6 @@
           "multiple": false,
           "name": "fromDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1258,7 +1242,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1284,7 +1267,6 @@
           "multiple": false,
           "name": "toDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1329,7 +1311,6 @@
           "name": "employeeIds",
           "optionsFrom": "letter-compose-employees-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1356,7 +1337,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1382,7 +1362,6 @@
           "name": "partyIds",
           "optionsFrom": "letter-compose-parties-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1409,7 +1388,6 @@
           "multiple": false,
           "name": "personal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1454,7 +1432,6 @@
           "name": "employeeIds",
           "optionsFrom": "letter-compose-employees-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1481,7 +1458,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1507,7 +1483,6 @@
           "name": "partyIds",
           "optionsFrom": "letter-compose-parties-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1534,7 +1509,6 @@
           "multiple": false,
           "name": "personal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1577,7 +1551,6 @@
           "multiple": false,
           "name": "letterId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1603,7 +1576,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1628,7 +1600,6 @@
           "multiple": false,
           "name": "remindAt",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1671,7 +1642,6 @@
           "multiple": false,
           "name": "letterId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1697,7 +1667,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1722,7 +1691,6 @@
           "multiple": false,
           "name": "remindAt",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1748,7 +1716,6 @@
     "/f/cartable-rule-edit": {
       "fieldOrder": [
         "name",
-        "sortOrder",
         "isActive",
         "matchLetterType",
         "matchPriority",
@@ -1776,7 +1743,6 @@
           "name": "applyTagId",
           "optionsFrom": "cartable-tag-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1802,7 +1768,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1828,7 +1793,6 @@
           "name": "matchDisciplineId",
           "optionsFrom": "letter-compose-disciplines-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1852,31 +1816,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "matchLetterType",
-          "options": [
-            {
-              "label": {
-                "en": "Incoming",
-                "fa": "وارده"
-              },
-              "value": "Incoming"
-            },
-            {
-              "label": {
-                "en": "Outgoing",
-                "fa": "صادره"
-              },
-              "value": "Outgoing"
-            },
-            {
-              "label": {
-                "en": "Internal",
-                "fa": "داخلی"
-              },
-              "value": "Internal"
-            }
-          ],
+          "optionsFrom": "correspondence.routing-rule.letter-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1900,38 +1841,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "matchPriority",
-          "options": [
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "بالا"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "Low",
-                "fa": "پایین"
-              },
-              "value": "Low"
-            }
-          ],
+          "optionsFrom": "correspondence.routing-rule.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1957,7 +1868,6 @@
           "name": "matchProjectId",
           "optionsFrom": "letter-compose-projects-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1983,7 +1893,6 @@
           "multiple": false,
           "name": "matchSenderContains",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2009,7 +1918,6 @@
           "multiple": false,
           "name": "matchSubjectContains",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2035,7 +1943,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2061,7 +1968,6 @@
           "multiple": false,
           "name": "referInstruction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2088,7 +1994,6 @@
           "name": "referToEmployeeId",
           "optionsFrom": "letter-compose-employees-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2097,32 +2002,6 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "sortOrder": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "default": "0",
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Order",
-            "fa": "ترتیب"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "sortOrder",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
           "secret": false,
           "slugFrozen": false
         },
@@ -2139,7 +2018,6 @@
           "multiple": false,
           "name": "starLetter",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2165,7 +2043,6 @@
     "/f/cartable-rule-edit/{id}": {
       "fieldOrder": [
         "name",
-        "sortOrder",
         "isActive",
         "matchLetterType",
         "matchPriority",
@@ -2193,7 +2070,6 @@
           "name": "applyTagId",
           "optionsFrom": "cartable-tag-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2219,7 +2095,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2245,7 +2120,6 @@
           "name": "matchDisciplineId",
           "optionsFrom": "letter-compose-disciplines-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2269,31 +2143,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "matchLetterType",
-          "options": [
-            {
-              "label": {
-                "en": "Incoming",
-                "fa": "وارده"
-              },
-              "value": "Incoming"
-            },
-            {
-              "label": {
-                "en": "Outgoing",
-                "fa": "صادره"
-              },
-              "value": "Outgoing"
-            },
-            {
-              "label": {
-                "en": "Internal",
-                "fa": "داخلی"
-              },
-              "value": "Internal"
-            }
-          ],
+          "optionsFrom": "correspondence.routing-rule.letter-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2317,38 +2168,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "matchPriority",
-          "options": [
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "بالا"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "Low",
-                "fa": "پایین"
-              },
-              "value": "Low"
-            }
-          ],
+          "optionsFrom": "correspondence.routing-rule.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2374,7 +2195,6 @@
           "name": "matchProjectId",
           "optionsFrom": "letter-compose-projects-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2400,7 +2220,6 @@
           "multiple": false,
           "name": "matchSenderContains",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2426,7 +2245,6 @@
           "multiple": false,
           "name": "matchSubjectContains",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2452,7 +2270,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2478,7 +2295,6 @@
           "multiple": false,
           "name": "referInstruction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2505,7 +2321,6 @@
           "name": "referToEmployeeId",
           "optionsFrom": "letter-compose-employees-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2514,32 +2329,6 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "sortOrder": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "default": "0",
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Order",
-            "fa": "ترتیب"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "sortOrder",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
           "secret": false,
           "slugFrozen": false
         },
@@ -2556,7 +2345,6 @@
           "multiple": false,
           "name": "starLetter",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2605,7 +2393,6 @@
           "multiple": false,
           "name": "confirmTrash",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2647,7 +2434,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2675,7 +2461,6 @@
           "multiple": false,
           "name": "frozenColumns",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2701,7 +2486,6 @@
           "multiple": false,
           "name": "hiddenColumns",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2728,7 +2512,6 @@
           "multiple": false,
           "name": "markReadOnOpen",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2754,7 +2537,6 @@
           "multiple": false,
           "name": "openPreviewPane",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2803,7 +2585,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2828,24 +2609,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "view",
-          "options": [
-            {
-              "label": {
-                "en": "Flat list",
-                "fa": "نمای تخت"
-              },
-              "value": "flat"
-            },
-            {
-              "label": {
-                "en": "Threaded conversations",
-                "fa": "نمای گفتگو"
-              },
-              "value": "thread"
-            }
-          ],
+          "optionsFrom": "correspondence.cartable-setting.view.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2894,7 +2659,6 @@
           "multiple": false,
           "name": "confirmTrash",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2936,7 +2700,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2964,7 +2727,6 @@
           "multiple": false,
           "name": "frozenColumns",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2990,7 +2752,6 @@
           "multiple": false,
           "name": "hiddenColumns",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3017,7 +2778,6 @@
           "multiple": false,
           "name": "markReadOnOpen",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3043,7 +2803,6 @@
           "multiple": false,
           "name": "openPreviewPane",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3092,7 +2851,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3117,24 +2875,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "view",
-          "options": [
-            {
-              "label": {
-                "en": "Flat list",
-                "fa": "نمای تخت"
-              },
-              "value": "flat"
-            },
-            {
-              "label": {
-                "en": "Threaded conversations",
-                "fa": "نمای گفتگو"
-              },
-              "value": "thread"
-            }
-          ],
+          "optionsFrom": "correspondence.cartable-setting.view.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3179,59 +2921,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "color",
-          "options": [
-            {
-              "label": {
-                "en": "Blue",
-                "fa": "آبی"
-              },
-              "value": "primary"
-            },
-            {
-              "label": {
-                "en": "Grey",
-                "fa": "خاکستری"
-              },
-              "value": "secondary"
-            },
-            {
-              "label": {
-                "en": "Green",
-                "fa": "سبز"
-              },
-              "value": "success"
-            },
-            {
-              "label": {
-                "en": "Red",
-                "fa": "قرمز"
-              },
-              "value": "danger"
-            },
-            {
-              "label": {
-                "en": "Yellow",
-                "fa": "زرد"
-              },
-              "value": "warning"
-            },
-            {
-              "label": {
-                "en": "Cyan",
-                "fa": "فیروزه‌ای"
-              },
-              "value": "info"
-            },
-            {
-              "label": {
-                "en": "Black",
-                "fa": "مشکی"
-              },
-              "value": "dark"
-            }
-          ],
+          "optionsFrom": "correspondence.tag.color.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3257,7 +2948,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3283,7 +2973,6 @@
           "name": "parentTagId",
           "optionsFrom": "cartable-tag-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3309,7 +2998,6 @@
           "multiple": false,
           "name": "personal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3335,7 +3023,6 @@
           "multiple": false,
           "name": "sortOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3380,59 +3067,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "color",
-          "options": [
-            {
-              "label": {
-                "en": "Blue",
-                "fa": "آبی"
-              },
-              "value": "primary"
-            },
-            {
-              "label": {
-                "en": "Grey",
-                "fa": "خاکستری"
-              },
-              "value": "secondary"
-            },
-            {
-              "label": {
-                "en": "Green",
-                "fa": "سبز"
-              },
-              "value": "success"
-            },
-            {
-              "label": {
-                "en": "Red",
-                "fa": "قرمز"
-              },
-              "value": "danger"
-            },
-            {
-              "label": {
-                "en": "Yellow",
-                "fa": "زرد"
-              },
-              "value": "warning"
-            },
-            {
-              "label": {
-                "en": "Cyan",
-                "fa": "فیروزه‌ای"
-              },
-              "value": "info"
-            },
-            {
-              "label": {
-                "en": "Black",
-                "fa": "مشکی"
-              },
-              "value": "dark"
-            }
-          ],
+          "optionsFrom": "correspondence.tag.color.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3458,7 +3094,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3484,7 +3119,6 @@
           "name": "parentTagId",
           "optionsFrom": "cartable-tag-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3510,7 +3144,6 @@
           "multiple": false,
           "name": "personal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3536,7 +3169,6 @@
           "multiple": false,
           "name": "sortOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3574,10 +3206,13 @@
       "cartable-rule-disable",
       "cartable-rule-enable",
       "cartable-rule-save",
-      "cartable-rule-toggle",
       "cartable-settings-save",
       "cartable-tag-delete",
       "cartable-tag-save"
+    ],
+    "component": [
+      "cartable-delegations-given",
+      "cartable-delegations-received"
     ],
     "data-source": [
       "cartable-delegate-options",
@@ -3622,7 +3257,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3644,7 +3278,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3666,7 +3299,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3688,7 +3320,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3710,7 +3341,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3732,7 +3362,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3777,7 +3406,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3799,7 +3427,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3821,7 +3448,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3843,7 +3469,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3865,7 +3490,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3887,7 +3511,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3909,7 +3532,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3931,7 +3553,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -3976,7 +3597,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4021,7 +3641,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4066,7 +3685,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4111,7 +3729,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4133,7 +3750,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4155,7 +3771,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4177,7 +3792,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4199,7 +3813,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4221,7 +3834,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4243,7 +3855,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4265,7 +3876,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4287,7 +3897,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4309,7 +3918,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4331,7 +3939,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4353,7 +3960,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4375,7 +3981,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4397,7 +4002,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4419,7 +4023,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4441,7 +4044,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4463,7 +4065,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4485,7 +4086,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4507,7 +4107,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4529,7 +4128,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4551,7 +4149,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4573,7 +4170,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4595,7 +4191,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4617,7 +4212,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4639,7 +4233,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4661,7 +4254,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4683,7 +4275,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4705,7 +4296,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4727,7 +4317,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4749,7 +4338,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4771,7 +4359,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4793,7 +4380,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4815,7 +4401,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4837,7 +4422,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4859,7 +4443,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4881,7 +4464,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4903,7 +4485,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4925,7 +4506,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4947,7 +4527,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4969,7 +4548,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -4991,7 +4569,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5013,7 +4590,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5035,7 +4611,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5057,7 +4632,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5079,7 +4653,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5101,7 +4674,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5123,7 +4695,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5145,7 +4716,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5167,7 +4737,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5189,7 +4758,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5211,7 +4779,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5233,7 +4800,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5255,7 +4821,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5277,7 +4842,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5299,7 +4863,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5321,7 +4884,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5343,7 +4905,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5365,7 +4926,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5387,7 +4947,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5409,7 +4968,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5431,7 +4989,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5453,7 +5010,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5475,7 +5031,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5520,7 +5075,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5542,7 +5096,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,
@@ -5564,7 +5117,6 @@
         "/a/cartable-rule-disable": true,
         "/a/cartable-rule-enable": true,
         "/a/cartable-rule-save": true,
-        "/a/cartable-rule-toggle": true,
         "/a/cartable-settings-save": true,
         "/a/cartable-tag-delete": true,
         "/a/cartable-tag-save": true,

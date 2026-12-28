@@ -29,7 +29,8 @@ public static class SystemDefinitionSeeder
         var containers = LoadContainers(root);
         var result = await services.GetRequiredService<IDefinitionShipper>().ShipAsync(containers, "system", ct);
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("SystemDefinitionSeeder");
-        log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, {Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
+        log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, "
+            + "{Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
         foreach (var problem in result.Problems) log?.LogError("System definition not shipped: {Problem}", problem);
         // SCRUM-1316: a customized container is upgraded member by member; the members the customer changed stay theirs
         foreach (var member in result.KeptMembers ?? []) log?.LogWarning("Customized member kept, the rest of its container upgraded: {Member}.", member);
@@ -100,7 +101,8 @@ public static class SystemDefinitionSeeder
     /// <summary>SCRUM-1359: what a run shipped, in a few words, for the start report (<see cref="PEMS.Persistence.Initialization.StartReport"/>).
     /// Pure.</summary>
     public static string Describe(DefinitionShipResult result)
-        => $"{result.Created} created, {result.Upgraded} upgraded, {result.Unchanged} unchanged, {result.KeptCustomized} kept as customized, {result.CustomerOwned} owned by customers";
+        => $"{result.Created} created, {result.Upgraded} upgraded, {result.Unchanged} unchanged, {result.KeptCustomized} kept as customized, "
+            + $"{result.CustomerOwned} owned by customers";
 
     /// <summary>
     /// SCRUM-1250 (N5, X2): the published rows of a kind no longer registered (nothing reads them; they are kept), and in every container an administrator
@@ -121,11 +123,21 @@ public static class SystemDefinitionSeeder
             .Where(d => containers.Contains(d.Kind) && d.PublishedVersionId != null
                 && (d.IsCustomized || d.Origin == PEMS.Domain.Entities.Definitions.DefinitionOrigin.Customer))
             .Select(d => new { d.AppKey, d.Kind, d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
+        var index = changed.Count == 0 ? null : await PEMS.Persistence.Services.DefinitionStore.BuildSectionsAsync(db, ct);
         foreach (var d in changed)
-            foreach (var e in PEMS.Persistence.Services.DefinitionService.UnreadErrors(d.Kind, d.PayloadJson))
+            foreach (var e in PEMS.Persistence.Services.DefinitionService.UnreadErrors(d.Kind, d.PayloadJson)
+                .Concat(await LostAsync(index, d.AppKey, d.Kind, d.Key, d.PayloadJson)))
                 lines.Add($"{d.AppKey}:{d.Kind}:{d.Key} {e.Pointer}: {e.Message}");
         return lines;
     }
+
+    // the form fields a stored container loses today (LostParts): told, never refused
+    private static async Task<IReadOnlyList<DefinitionFieldError>> LostAsync(DefinitionSectionIndex? index, string appKey, string kind, string key,
+        string payloadJson)
+        => index is not null && System.Text.Json.Nodes.JsonNode.Parse(payloadJson) is System.Text.Json.Nodes.JsonObject payload
+            && DefinitionSections.IsSectioned(kind, payload)
+            ? await LostParts.FindAsync(kind, key, payload, null,
+                (k, name) => Task.FromResult(k is "form" or "page" ? null : index.Find(k, name, appKey)?.Definition.PayloadJson)) : [];
 
     /// <summary>
     /// SCRUM-1315: every file of the package as it is, one shipped definition per file (a container under its own kind and key, with its sections), for the
@@ -134,6 +146,7 @@ public static class SystemDefinitionSeeder
     public static IReadOnlyList<ShippedDefinition> LoadContainers(string folder)
     {
         if (!Directory.Exists(folder)) return [];
+        ShippedDefinitionFiles.Pieces(folder).Ship();   // the containers use the pieces of the modules
         var found = new List<ShippedDefinition>();
         foreach (var file in Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
         {

@@ -5,16 +5,19 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1268: the values of a data source that belong to a field the user may not read (the field's <c>read</c> roles). The record engine already sends such a value empty; with these names a page
-/// and an export leave its column and label out too. A source that reads no record type hides nothing.
+/// the values of a data source that belong to a field the user may not read (the field's <c>read</c> roles). The record engine already sends such a value
+/// empty; with these names a page and an export leave its column and label out too. A source that reads no record type hides nothing.
 /// </summary>
 public sealed class HiddenFields(IDefinitionStore store, RecordTypeRegistry types)
 {
-    /// <summary>The names, in the rows of the data source <paramref name="key"/>, of the values a user with <paramref name="roles"/> may not read: the field itself, its aliases and its lookup labels.</summary>
+    /// <summary>The names, in the rows of the data source <paramref name="key"/>, of the values a user with <paramref name="roles"/> may not read: the field
+    /// itself, its aliases and its lookup labels.</summary>
     public async Task<IReadOnlySet<string>> OfAsync(string key, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        if (await store.GetPublishedAsync("data-source", key, ct: ct) is not { } source || JsonNode.Parse(source.PayloadJson)?["parameters"] is not JsonObject parameters
-            || Str(parameters["recordType"]) is not { } typeKey || await types.GetAsync(typeKey, ct) is not { } type || type.HiddenFrom(roles) is not { Count: > 0 } hidden) return new HashSet<string>();
+        if (await store.GetPublishedAsync("data-source", key, ct: ct) is not { } source
+            || JsonNode.Parse(source.PayloadJson)?["parameters"] is not JsonObject parameters
+            || Str(parameters["recordType"]) is not { } typeKey || await types.GetAsync(typeKey, ct) is not { } type
+                || type.HiddenFrom(roles) is not { Count: > 0 } hidden) return new HashSet<string>();
         bool Hides(JsonNode? field) => Str(field) is { } name && hidden.Contains(name);
         var aliases = (parameters[RecordGridProvider.AliasParameter] as JsonObject ?? []).Where(a => Hides(a.Value)).Select(a => a.Key);
         var labels = Objects(parameters["lookups"]).Where(l => Hides(l["field"])).Select(l => Str(l["name"])).OfType<string>();
@@ -23,7 +26,8 @@ public sealed class HiddenFields(IDefinitionStore store, RecordTypeRegistry type
 }
 
 /// <summary>
-/// SCRUM-1268: the hydrate stage of a page: the columns of a list and the values of a details view that show a field the user may not read are taken out of this request's copy of the page.
+/// the hydrate stage of a page: the columns of a list and the values of a details view that show a field the user may not read are taken out of this request's
+/// copy of the page.
 /// </summary>
 public sealed partial class HiddenFieldsHydrator(HiddenFields hidden) : IDefinitionHydrator
 {
@@ -54,7 +58,8 @@ public sealed partial class HiddenFieldsHydrator(HiddenFields hidden) : IDefinit
         {
             case JsonObject o:
                 if (o["columns"] is JsonArray columns && KeyOf(o["url"]) is { } list) found.Add((list, columns));
-                if ((o["inputs"] as JsonObject)?["fields"] is JsonArray fields && KeyOf(((o["bindings"] as JsonObject)?["record"] as JsonObject)?["source"]) is { } record) found.Add((record, fields));
+                if ((o["inputs"] as JsonObject)?["fields"] is JsonArray fields
+                    && KeyOf(((o["bindings"] as JsonObject)?["record"] as JsonObject)?["source"]) is { } record) found.Add((record, fields));
                 foreach (var (_, child) in o) Find(child, found);
                 break;
             case JsonArray a:

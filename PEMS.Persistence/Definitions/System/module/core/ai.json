@@ -10,6 +10,37 @@
   },
   "payload": {
     "module": { "slug": "ai" },
+    "shared": {
+      "file-being-read": {
+        "as": "f",
+        "handler": "record.read",
+        "recordType": "ai.file",
+        "id": "field:id",
+        "match": { "id": "id" },
+        "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
+        "where": { "ai-status": "Processing" },
+        "gate": "analyse",
+        "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+      },
+      "words-read-from-a-file": {
+        "success": "success",
+        "described": "described",
+        "error": "error",
+        "summary": "summary",
+        "confidence": "confidence",
+        "keywords": "keywords",
+        "tags": "equipmentTagsKeys",
+        "category": "category",
+        "documentType": "documentType",
+        "discipline": "discipline",
+        "area": "area",
+        "revisionNo": "revisionNo",
+        "issuePurpose": "issuePurpose",
+        "vendorName": "vendorName",
+        "relatedMRNumber": "relatedMRNumber",
+        "documentNo": "documentNo"
+      }
+    },
     "permissions": {
       "ai-defaults": {
         "version": 1,
@@ -109,13 +140,19 @@
           }
         },
         "head": {
+          "let": {
+            "base": "settings['ai.settings']['confidence-base']",
+            "tagsFound": "row.equipmentTagsCount > 0 ? settings['ai.settings']['confidence-tags'] : 0",
+            "specificationsFound": "row.specificationsCount > 0 ? settings['ai.settings']['confidence-specifications'] : 0",
+            "readAsText": "row.usedOcr ? 0 : settings['ai.settings']['confidence-text']"
+          },
           "summary": {
             "en": "isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title",
             "fa": "isEmpty(row.title) ? 'مدرک شامل ' + text(row.equipmentTagsCount) + ' تگ تجهیز و ' + text(row.specificationsCount) + ' مشخصه فنی استخراج‌شده' : row.title"
           },
           "words": "(isEmpty(row.discipline) ? '' : row.discipline + ', ') + (isEmpty(row.documentType) ? '' : row.documentType + ', ') + (isEmpty(row.equipmentTagsKeys) ? '' : row.equipmentTagsKeys + ', ')",
           "keywords": "isEmpty(row.words) ? null : left(row.words, len(row.words) - 2)",
-          "confidence": "round(settings['ai.settings']['confidence-base'] + (row.equipmentTagsCount > 0 ? settings['ai.settings']['confidence-tags'] : 0) + (row.specificationsCount > 0 ? settings['ai.settings']['confidence-specifications'] : 0) + (row.usedOcr ? 0 : settings['ai.settings']['confidence-text']), 1)"
+          "confidence": "round(let.base + let.tagsFound + let.specificationsFound + let.readAsText, 1)"
         },
         "part": "head"
       },
@@ -187,17 +224,7 @@
         "title": { "en": "Note a failed analysis of a file", "fa": "ثبت خطای تحلیل فایل" },
         "success": { "en": "Noted.", "fa": "ثبت شد." },
         "steps": [
-          {
-            "as": "f",
-            "handler": "record.read",
-            "recordType": "ai.file",
-            "id": "field:id",
-            "match": { "id": "id" },
-            "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
-            "where": { "ai-status": "Processing" },
-            "gate": "analyse",
-            "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
-          },
+          { "use": "file-being-read" },
           {
             "handler": "record.update-where",
             "recordType": "ai.file",
@@ -221,41 +248,14 @@
         "title": { "en": "Read a file and note what was found", "fa": "خواندن فایل و ثبت یافته‌ها" },
         "success": { "en": "The file was analysed.", "fa": "فایل تحلیل شد." },
         "steps": [
-          {
-            "as": "f",
-            "handler": "record.read",
-            "recordType": "ai.file",
-            "id": "field:id",
-            "match": { "id": "id" },
-            "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
-            "where": { "ai-status": "Processing" },
-            "gate": "analyse",
-            "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
-          },
+          { "use": "file-being-read" },
           {
             "as": "h",
             "handler": "rows.read",
             "id": "field:id",
             "source": "ai-file-read-head",
             "args": { "id": "param:id" },
-            "first": {
-              "success": "success",
-              "described": "described",
-              "error": "error",
-              "summary": "summary",
-              "confidence": "confidence",
-              "keywords": "keywords",
-              "tags": "equipmentTagsKeys",
-              "category": "category",
-              "documentType": "documentType",
-              "discipline": "discipline",
-              "area": "area",
-              "revisionNo": "revisionNo",
-              "issuePurpose": "issuePurpose",
-              "vendorName": "vendorName",
-              "relatedMRNumber": "relatedMRNumber",
-              "documentNo": "documentNo"
-            }
+            "first": { "use": "ai.words-read-from-a-file" }
           },
           {
             "handler": "values.compute",

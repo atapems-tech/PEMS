@@ -24,7 +24,8 @@ public class NumberingPreviewRowDto
 
 public sealed record NumberingActionResult(bool Success, string? Error);
 
-/// <summary>SCRUM-638: the Admin document numbering page as operations: the schemes, one save, and the live preview. The two VDR numbers are actions of the vdr module (record.number).</summary>
+/// <summary>The Admin document numbering page as operations: the schemes, one save, and the live preview. The two VDR numbers are actions of the vdr module
+/// (record.number).</summary>
 public interface INumberingPageService
 {
     [PEMS.Application.Common.PemsOperation("Numbering", "Schemes", Roles = "SystemAdmin")]

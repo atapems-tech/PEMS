@@ -59,20 +59,17 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/km-exit-item-grid${asked}",
-                "density": "compact",
-                "id": "km-exit-item",
-                "title": { "fa": "چک‌لیست خروج", "en": "Exit checklist" },
-                "columns": [
-                  { "key": "checkLabel", "header": { "fa": "بند چک‌لیست", "en": "Checklist item" }, "width": 200 },
-                  { "key": "done", "header": { "fa": "انجام شد", "en": "Done" }, "width": 110, "type": "bool" },
-                  { "key": "confirmedBy", "header": { "fa": "تأییدکننده (نام کاربری)", "en": "Confirmed by (user name)" }, "width": 150 },
-                  { "key": "confirmedOn", "header": { "fa": "تاریخ تأیید", "en": "Confirmed on" }, "width": 130, "type": "date" },
-                  { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-exit-item/{id}" }] }
-                ]
-              }
+              "table": "/d/km-exit-item-grid${asked}",
+              "inputId": "km-exit-item",
+              "title": { "fa": "چک‌لیست خروج", "en": "Exit checklist" },
+              "columns": [
+                { "key": "checkLabel", "header": { "fa": "بند چک‌لیست", "en": "Checklist item" }, "width": 200 },
+                { "key": "done", "header": { "fa": "انجام شد", "en": "Done" }, "width": 110, "type": "bool" },
+                { "key": "confirmedBy", "header": { "fa": "تأییدکننده (نام کاربری)", "en": "Confirmed by (user name)" }, "width": 150 },
+                { "key": "confirmedOn", "header": { "fa": "تاریخ تأیید", "en": "Confirmed on" }, "width": 130, "type": "date" },
+                { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-exit-item/{id}" }] }
+              ],
+              "idField": null
             }
           ]
         }

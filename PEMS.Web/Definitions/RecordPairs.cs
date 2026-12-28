@@ -7,22 +7,23 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2): two small grid sources of the record engine.
+// two small grid sources of the record engine.
 //
-// record-pairs: every ordered pair of two different rows of a model, with whether a row of a pair model joins them: the cells of a matrix (which status may follow which).
+// record-pairs: every ordered pair of two different rows of a model, with whether a row of a pair model joins them: the cells of a matrix (which status may
+// follow which).
 //   { "kind": "grid", "provider": "record-pairs", "parameters": {
 //       "recordType": "example.status", "where": { "work-space": "param:id", "is-active": true }, "sort": ["sort-order"], "label": "name",
 //       "pair": { "recordType": "example.transition", "from": "from-status", "to": "to-status", "where": { "work-space": "param:id" } },
 //       "id": "id" } }
-//   Rows: from, fromLabel, to, toLabel, allowed ("true" | "false") and id (the request parameter named by "id", so a cell's action knows what the matrix belongs to).
-//   The rows and the pair rows are read under their read right and row access; at most MaxRows rows (so MaxRows * (MaxRows - 1) cells).
+//   Rows: from, fromLabel, to, toLabel, allowed ("true" | "false") and id (the request parameter named by "id", so a cell's action knows what the matrix
+//   belongs to). The rows and the pair rows are read under their read right and row access; at most MaxRows rows (so MaxRows * (MaxRows - 1) cells).
 //
 // user-row: one row about the reader, for a page part that shows or offers something by who reads it.
 //   { "kind": "grid", "provider": "user-row", "parameters": { "computed": [ { "name": "isAdmin", "expression": "hasRole('SystemAdmin')" },
 //       { "name": "notice", "expression": "user.employee == null", "texts": { "true": { "fa": "...", "en": "..." } } } ] } }
 //   The row has id 1 and the computed columns (RecordReadColumns: an expression over user, with texts). It reads no table.
-//   SCRUM-1087: "employee": { "fullName": "{FirstName} {LastName}", "photoUrl": "{PhotoPath}" } adds texts made of the reader's own employee record (EmployeeFields), empty when the account
-//   has none. Nobody else's record is ever read, so no permission is asked. computed may be left out then.
+//   "employee": { "fullName": "{FirstName} {LastName}", "photoUrl": "{PhotoPath}" } adds texts made of the reader's own employee record (EmployeeFields), empty
+//   when the account has none. Nobody else's record is ever read, so no permission is asked. computed may be left out then.
 
 /// <summary>The cells of a matrix of pairs (see the head of the file).</summary>
 public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-pairs"), IGridDataProvider, IAccessGate<GridDataRequest>
@@ -36,10 +37,12 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : Definitio
         if (parameters is null) return;
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-pairs");
         errors.ExpectWhere(parameters["where"], "/where");
-        if (parameters["sort"] is { } sort && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))))))
+        if (parameters["sort"] is { } sort
+            && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))))))
             errors.WrongType("/sort", "sort is a list of 1 to 5 field names (a leading - for descending).");
         if (!RecordSql.IsName(Str(parameters["label"]))) errors.Required("/label", "label names the field that labels a row and a column.");
-        if (parameters["pair"] is not JsonObject pair || !RecordSql.IsTypeKey(Str(pair["recordType"])) || !RecordSql.IsName(Str(pair["from"])) || !RecordSql.IsName(Str(pair["to"]))
+        if (parameters["pair"] is not JsonObject pair || !RecordSql.IsTypeKey(Str(pair["recordType"])) || !RecordSql.IsName(Str(pair["from"]))
+            || !RecordSql.IsName(Str(pair["to"]))
             || CatalogInputs.Of("source:record-pairs.pair").Unknown(pair).Any() || pair["where"] is { } pw && !RecordFilter.IsWhere(pw))
             errors.Required("/pair", "pair is { recordType, from, to, where }: the model whose rows join two rows, and its two lookups.");
         if (parameters["id"] is { } id && !RecordSql.IsName(Str(id)))
@@ -50,11 +53,13 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : Definitio
     public static List<Dictionary<string, object?>> Cells(IReadOnlyList<(int Id, string Label)> rows, IReadOnlySet<(int From, int To)> joined, object? id)
         => rows.SelectMany(from => rows.Where(to => to.Id != from.Id).Select(to => new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["id"] = id, ["from"] = from.Id.ToString(CultureInfo.InvariantCulture), ["fromLabel"] = from.Label, ["to"] = to.Id.ToString(CultureInfo.InvariantCulture), ["toLabel"] = to.Label,
+            ["id"] = id, ["from"] = from.Id.ToString(CultureInfo.InvariantCulture), ["fromLabel"] = from.Label,
+                ["to"] = to.Id.ToString(CultureInfo.InvariantCulture), ["toLabel"] = to.Label,
             ["allowed"] = joined.Contains((from.Id, to.Id)) ? "true" : "false",
         })).ToList();
 
-    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => await RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
+    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
+        => await RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -72,16 +77,19 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : Definitio
         await filter.WhereAsync(services, Json("where"), request.Asked, request.UserName, ct);
         var sort = request.Parameters.Json("sort") as JsonArray;
         var shown = type.HiddenFrom(request.Roles).Contains(label) ? "NULL" : RecordFields.Shown(type, label, request.Culture);
-        var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {shown} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordObjectProvider.OrderSql(type, sort, filter, request.Culture)};";
+        var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {shown} FROM "
+            + $"{RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordObjectProvider.OrderSql(type, sort, filter, request.Culture)};";
         var rows = (await RecordDb.RowsAsync(db, sql, parameters, ["id", "label"], ct))
-            .Select(r => (Id: RecordLookups.Id(r["id"]), Label: EntityJson.Show(RecordValues.Shown(r["label"])))).Where(r => r.Id is not null).Select(r => (r.Id!.Value, r.Label)).ToList();
+            .Select(r => (Id: RecordLookups.Id(r["id"]), Label: EntityJson.Show(RecordValues.Shown(r["label"])))).Where(r => r.Id is not null)
+                .Select(r => (r.Id!.Value, r.Label)).ToList();
         if (rows.Count < 2) return ([], 0);
 
         var joined = new HashSet<(int, int)>();
         var pair = Json("pair")!;
         var pairs = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(pair["recordType"]), ct);
         var from = Str(pair["from"]) ?? ""; var to = Str(pair["to"]) ?? "";
-        if (pairs is not null && RecordFields.Of(pairs, from) is not null && RecordFields.Of(pairs, to) is not null && await RecordAccess.CanReadAsync(services, pairs, request.Roles, ct))
+        if (pairs is not null && RecordFields.Of(pairs, from) is not null && RecordFields.Of(pairs, to) is not null
+            && await RecordAccess.CanReadAsync(services, pairs, request.Roles, ct))
         {
             pairs = await RecordRowAccess.BindAsync(services, pairs, request.Roles, ct);
             var pairParameters = new List<object?>();
@@ -89,7 +97,9 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : Definitio
             RecordRowAccess.Apply(pairFilter, pairs, request.Roles, request.UserName);
             await pairFilter.WhereAsync(services, pair["where"] as JsonObject, request.Asked, request.UserName, ct);
             pairFilter.Add($"{RecordSql.Column(pairs, from)} IN ({string.Join(", ", rows.Select(r => pairFilter.Param(r.Item1)))})");
-            foreach (var row in await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(pairs, from)}, {RecordSql.Column(pairs, to)} FROM {RecordSql.Quoted(pairs.Key)}{pairFilter.Sql};", pairParameters, ["from", "to"], ct))
+            foreach (var row in await RecordDb.RowsAsync(db,
+                $"SELECT {RecordSql.Column(pairs, from)}, {RecordSql.Column(pairs, to)} FROM {RecordSql.Quoted(pairs.Key)}{pairFilter.Sql};", pairParameters,
+                ["from", "to"], ct))
                 if (RecordLookups.Id(row["from"]) is { } f && RecordLookups.Id(row["to"]) is { } t) joined.Add((f, t));
         }
         var id = request.Parameters.GetValueOrDefault("id") is { } idName && RecordLookups.Id(request.Asked(idName)) is { } asked ? (object)asked : null;
@@ -102,19 +112,23 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : Definitio
 public sealed class UserRowProvider(IServiceScopeFactory scopes) : DefinitionHandler("user-row", CatalogInputs.Of("source:user-row")), IGridDataProvider
 {
     /// <summary>What a reader may see of their own employee record here.</summary>
-    public static readonly IReadOnlyList<string> EmployeeFields = ["PersonnelCode", "FirstName", "LastName", "Position", "Email", "Phone", "PhotoPath", "SignaturePath"];
+    public static readonly IReadOnlyList<string> EmployeeFields = ["PersonnelCode", "FirstName", "LastName", "Position", "Email", "Phone", "PhotoPath",
+        "SignaturePath"];
     private static readonly System.Text.RegularExpressions.Regex Slot = new(@"\{([A-Za-z]+)\}"), Column = new("^[A-Za-z][A-Za-z0-9]{0,60}$");
 
     /// <summary>The texts of the reader's own employee record; every one is empty without a record. Pure.</summary>
     public static Dictionary<string, object?> OfEmployee(JsonObject texts, PEMS.Domain.Entities.Employee? employee)
         => texts.ToDictionary(t => t.Key, t => (object?)(employee is null ? "" : Slot.Replace(Str(t.Value) ?? "",
-            m => EmployeeFields.Contains(m.Groups[1].Value) ? Convert.ToString(typeof(PEMS.Domain.Entities.Employee).GetProperty(m.Groups[1].Value)?.GetValue(employee), CultureInfo.InvariantCulture) ?? "" : "").Trim()), StringComparer.Ordinal);
+            m => EmployeeFields.Contains(m.Groups[1].Value)
+                ? Convert.ToString(typeof(PEMS.Domain.Entities.Employee).GetProperty(m.Groups[1].Value)?.GetValue(employee), CultureInfo.InvariantCulture)
+                ?? "" : "").Trim()), StringComparer.Ordinal);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?["employee"] is { } own)
         {
-            if (own is not JsonObject { Count: > 0 and <= 20 } texts || texts.Any(t => !RecordSql.IsName(t.Key) && !Column.IsMatch(t.Key) || Str(t.Value) is not { Length: > 0 and <= 300 }))
+            if (own is not JsonObject { Count: > 0 and <= 20 } texts
+                || texts.Any(t => !RecordSql.IsName(t.Key) && !Column.IsMatch(t.Key) || Str(t.Value) is not { Length: > 0 and <= 300 }))
                 errors.WrongType("/employee", "employee maps a column to a text with {Property} of the reader's employee record in it.");
             else foreach (var (name, text) in texts)
                 foreach (var asked in Slot.Matches(Str(text)!).Select(m => m.Groups[1].Value).Where(f => !EmployeeFields.Contains(f)))
@@ -138,15 +152,18 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : DefinitionHan
         var computed = request.Parameters.Json("computed") as JsonArray;
         var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = 1 };
         var expressions = (computed ?? []).OfType<JsonObject>().Select(c => Str(c["expression"])).OfType<string>().ToList();
-        var asked = expressions.SelectMany(x => PEMS.Application.Expressions.ExpressionCompiler.TryCompile(x, out var e, out _, RecordReadColumns.Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
+        var asked = expressions.SelectMany(x => PEMS.Application.Expressions.ExpressionCompiler.TryCompile(x, out var e, out _, RecordReadColumns.Roots)
+            ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();
         var permissions = new List<string>();
-        foreach (var permission in asked) if (await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, request.Roles, ct)) permissions.Add(permission);
+        foreach (var permission in asked)
+            if (await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, request.Roles, ct)) permissions.Add(permission);
         var user = await RecordReadColumns.UserAsync(services.GetRequiredService<PEMSDbContext>(), request.UserName, request.Roles, expressions, ct);
         RecordReadColumns.FillComputed([row], computed, user, permissions, Clock.Now, request.Culture, RecordReadColumns.SiteOf(services));
         if (request.Parameters.GetValueOrDefault("employee") is { } own && JsonNode.Parse(own) is JsonObject texts)
         {
             var mine = SignedInUser.From(services, request.UserName).EmployeeId;
-            var employee = mine is { } id ? await services.GetRequiredService<PEMSDbContext>().Employees.AsNoTracking().FirstOrDefaultAsync(e => e.EmployeeId == id, ct) : null;
+            var employee = mine is { } id ? await services.GetRequiredService<PEMSDbContext>().Employees.AsNoTracking()
+                .FirstOrDefaultAsync(e => e.EmployeeId == id, ct) : null;
             foreach (var (name, value) in OfEmployee(texts, employee)) row[name] = value;
         }
         return ([row], 1);

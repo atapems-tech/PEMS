@@ -17,14 +17,7 @@
       { "slug": "superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" }, "final": true }
     ],
     "transitions": [
-      {
-        "slug": "submit",
-        "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
-        "from": ["draft"],
-        "to": "under-review",
-        "gate": "submit",
-        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user" }]
-      },
+      { "use": "reliability.submitted-for-review" },
       {
         "slug": "approve",
         "title": { "en": "Approve", "fa": "تایید" },
@@ -44,14 +37,7 @@
           }
         ]
       },
-      {
-        "slug": "reject",
-        "title": { "en": "Return to draft", "fa": "بازگشت به پیش‌نویس" },
-        "from": ["under-review"],
-        "to": "draft",
-        "gate": "reject",
-        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user" }]
-      },
+      { "use": "reliability.returned-to-the-draft" },
       {
         "slug": "supersede",
         "title": { "en": "Superseded by a newer revision", "fa": "جایگزین‌شده با ویرایش تازه‌تر" },

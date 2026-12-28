@@ -6,9 +6,9 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// The row a computed field reads as <c>settings.x</c>. <c>"settings": "shop.limits"</c> is the newest active row of that model (SCRUM-1027). SCRUM-1417: a table of steps is
-/// <c>"settings": { "recordType": "shop.price-step", "upTo": "limit", "of": "amount" }</c>: the active row with the smallest <c>limit</c> that is not under the record's <c>amount</c>; a row without a
-/// limit is the last step. So the limits stand in a table an administrator edits, never in the expression.
+/// The row a computed field reads as <c>settings.x</c>. <c>"settings": "shop.limits"</c> is the newest active row of that model. A table of steps is
+/// <c>"settings": { "recordType": "shop.price-step", "upTo": "limit", "of": "amount" }</c>: the active row with the smallest <c>limit</c> that is not under the
+/// record's <c>amount</c>; a row without a limit is the last step. So the limits stand in a table an administrator edits, never in the expression.
 /// </summary>
 public sealed record ComputedSettings(string RecordType, string? UpTo, string? Of)
 {
@@ -26,7 +26,8 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
     };
 
     /// <summary>Whether an expression reads the root <c>settings</c>, in either way of writing it.</summary>
-    public static bool Asked(string? expression) => ExpressionCompiler.TryCompile(expression ?? "", out var compiled, out _) && compiled!.Roots.Contains("settings");
+    public static bool Asked(string? expression) => ExpressionCompiler.TryCompile(expression ?? "", out var compiled, out _)
+        && compiled!.Roots.Contains("settings");
 
     /// <summary>The definition check of the settings of a computed field; <paramref name="fields"/> are the names of the record's fields.</summary>
     public static void Check(JsonNode? node, string at, IEnumerable<string?> fields, List<DefinitionFieldError> errors)
@@ -34,13 +35,16 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
         if (node is JsonObject o)
             errors.ExpectOnly(o, Properties, at, "a property of the settings of a computed field");
         if (Parse(node) is not { } settings || !RecordSql.IsTypeKey(settings.RecordType))
-            errors.WrongType(at, "settings is the key of a record type or the address of a model (module.model), or { recordType, upTo, of } for the row of a table of steps.");
+            errors.WrongType(at, "settings is the key of a record type or the address of a model (module.model), or { recordType, upTo, of } for the row of a "
+                + "table of steps.");
         else if (settings.Of is { } value && !fields.Contains(value))
             errors.UnknownField(at + "/of", "of names the field of this record that is compared with the limits.");
     }
 
-    /// <summary>The rows the computed fields of <paramref name="type"/> read for this <paramref name="row"/>, by <see cref="Key"/>; a missing row has no entry.</summary>
-    public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>?> ReadAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    /// <summary>The rows the computed fields of <paramref name="type"/> read for this <paramref name="row"/>, by <see cref="Key"/>; a missing row has no
+    /// entry.</summary>
+    public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>?> ReadAsync(IServiceProvider services, PEMSDbContext db,
+        RecordType type,
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         var asked = type.Fields.Where(f => f.Compute is not null).Select(f => f.ComputeSettings).OfType<ComputedSettings>().Distinct().ToList();
@@ -48,7 +52,8 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
         var found = await RecordRules.SettingsAsync(services, db, asked.Where(s => s.UpTo is null).Select(s => s.RecordType), ct);
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         foreach (var step in asked.Where(s => s.UpTo is not null))
-            if (row.GetValueOrDefault(step.Of!) is { } value and not DBNull && await registry.GetAsync(step.RecordType, ct) is { } steps && RecordFields.Of(steps, step.UpTo!) is not null)
+            if (row.GetValueOrDefault(step.Of!) is { } value and not DBNull && await registry.GetAsync(step.RecordType, ct) is { } steps
+                && RecordFields.Of(steps, step.UpTo!) is not null)
             {
                 var names = RecordFields.All(steps);
                 var rows = await RecordDb.RowsAsync(db, StepSql(steps, step.UpTo!), [value], names, ct);
@@ -62,6 +67,7 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
     {
         var limit = RecordSql.Column(steps, upTo);
         return $"SELECT TOP (1) {string.Join(", ", RecordFields.All(steps).Select(n => RecordSql.Column(steps, n)))} FROM {RecordSql.Quoted(steps.Key)} "
-            + $"WHERE {RecordSql.Sys(steps, "isActive")} = 1 AND ({limit} IS NULL OR {limit} >= @p0) ORDER BY CASE WHEN {limit} IS NULL THEN 1 ELSE 0 END, {limit}, {RecordSql.Sys(steps, "id")};";
+            + $"WHERE {RecordSql.Sys(steps, "isActive")} = 1 AND ({limit} IS NULL OR {limit} >= @p0) ORDER BY CASE WHEN {limit} IS NULL THEN 1 ELSE 0 END, "
+                + $"{limit}, {RecordSql.Sys(steps, "id")};";
     }
 }

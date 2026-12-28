@@ -10,6 +10,12 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "rcm-analysis", "workflow": "rcm-analysis" },
+    "shared": {
+      "class-and-analysis": [
+        { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
+        { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
+      ]
+    },
     "storage": {
       "adopt": {
         "table": { "name": "RCMAnalyses", "key": "RCMAnalysisId" },
@@ -23,7 +29,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "fmea-analysis", "type": "lookup", "title": { "en": "FMEA analysis", "fa": "تحلیل FMEA" }, "target": "reliability.fmea-analysis", "required": true },
       { "slug": "revision", "type": "number", "default": { "next": { "scope": ["equipment-class"] } } },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
@@ -32,17 +38,7 @@
       { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-      "gates": {
-        "create": { "permission": "RCMFMEA.Edit" },
-        "submit": { "permission": "RCMFMEA.Edit" },
-        "approve": { "permission": "RCMFMEA.Approve" },
-        "reject": { "permission": "RCMFMEA.Approve" }
-      }
-    },
+    "access": { "use": "reliability.access-of-an-analysis" },
     "form": {
       "rcm-create-draft": {
         "title": { "en": "New RCM draft", "fa": "پیش‌نویس RCM جدید" },
@@ -86,10 +82,7 @@
           "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
-        "fields": [
-          { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
-          { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
-        ]
+        "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-approve": {
         "title": { "en": "Approve the RCM", "fa": "تأیید RCM" },
@@ -106,10 +99,7 @@
           "success": { "en": "RCM approved.", "fa": "RCM تایید شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
-        "fields": [
-          { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
-          { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
-        ]
+        "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-reject": {
         "title": { "en": "Reject the RCM to draft", "fa": "رد RCM به پیش‌نویس" },
@@ -126,10 +116,7 @@
           "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
-        "fields": [
-          { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
-          { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
-        ]
+        "fields": [{ "use": "class-and-analysis" }]
       }
     },
     "sources": {

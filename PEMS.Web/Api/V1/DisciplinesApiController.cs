@@ -37,7 +37,8 @@ public sealed class DisciplinesApiController : ApiControllerBase
     [ProducesResponseType<ApiPage<DisciplineResource>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("List disciplines")]
-    [EndpointDescription("Pages through the discipline master data. Supports q, sort, filter[isActive], filter[transmittalCode], fields, page and pageSize (offset paging, at most 10,000 rows).")]
+    [EndpointDescription("Pages through the discipline master data. Supports q, sort, filter[isActive], filter[transmittalCode], fields, "
+        + "page and pageSize (offset paging, at most 10,000 rows).")]
     public async Task<IActionResult> List(CancellationToken ct)
     {
         var errors = new List<ApiFieldError>();
@@ -85,7 +86,8 @@ public sealed class DisciplinesApiController : ApiControllerBase
     [ProducesResponseType<DisciplineResource>(StatusCodes.Status201Created)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("Create a discipline")]
-    [EndpointDescription("Creates a discipline and answers 201 with Location and ETag. A repeated Idempotency-Key with the same body returns the first response.")]
+    [EndpointDescription("Creates a discipline and answers 201 with Location and ETag. "
+        + "A repeated Idempotency-Key with the same body returns the first response.")]
     public async Task<IActionResult> Create([FromBody] DisciplineInput input, CancellationToken ct)
     {
         var user = User.Identity?.Name ?? "";

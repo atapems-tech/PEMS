@@ -81,20 +81,26 @@
               },
               "rows": "orders",
               "sets": {
-                "instances": {
-                  "entity": "WorkflowInstance",
+                "intake": {
                   "fields": {
-                    "id": "WorkflowInstanceId",
-                    "started": "StartDate",
-                    "status": "Status"
+                    "id": "id",
+                    "status": "status"
                   },
                   "limit": 1,
-                  "sort": [
-                    "-started"
-                  ],
+                  "model": "admin.workflow-task",
                   "where": {
-                    "BusinessObjectId": "param:workOrderId",
-                    "BusinessObjectType": "WorkOrderMaterialIntake"
+                    "closed-at": {
+                      "null": true
+                    },
+                    "model": "warehouse-intake",
+                    "module": "warehouse",
+                    "record": "param:workOrderId",
+                    "status": {
+                      "notIn": [
+                        "completed",
+                        "cancelled"
+                      ]
+                    }
                   }
                 },
                 "left": {
@@ -117,7 +123,7 @@
                 },
                 "lines": {
                   "add": {
-                    "intakeOpen": "sets.instances.first.status == 'Running'",
+                    "intakeOpen": "sets.intake.size > 0",
                     "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
                     "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
                     "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
@@ -199,15 +205,15 @@
                   ]
                 },
                 "orders": {
-                  "entity": "WorkOrder",
                   "fields": {
-                    "id": "WorkOrderId",
-                    "number": "WorkOrderNumber",
-                    "status": "Status"
+                    "id": "id",
+                    "number": "work-order-number",
+                    "status": "status"
                   },
+                  "model": "work.work-order",
                   "where": {
-                    "IsActive": true,
-                    "WorkOrderId": "param:workOrderId"
+                    "id": "param:workOrderId",
+                    "is-active": true
                   }
                 },
                 "picked": {
@@ -241,26 +247,26 @@
                   }
                 },
                 "site": {
-                  "entity": "Warehouse",
                   "fields": {
-                    "code": "Code",
-                    "id": "WarehouseId"
+                    "code": "code",
+                    "id": "id"
                   },
+                  "model": "warehouse.warehouse",
                   "where": {
-                    "IsActive": true,
-                    "WarehouseId": "param:warehouseId"
+                    "id": "param:warehouseId",
+                    "is-active": true
                   }
                 },
                 "sites": {
-                  "entity": "Warehouse",
                   "fields": {
-                    "code": "Code",
-                    "id": "WarehouseId"
-                  }
+                    "code": "code",
+                    "id": "id"
+                  },
+                  "model": "warehouse.warehouse"
                 },
                 "supplies": {
                   "add": {
-                    "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
+                    "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')) + ' · ' + text(row.quantity)",
                     "quantity": "coalesce(row.approved, row.requested)",
                     "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
                   },
@@ -302,11 +308,11 @@
                   "when": "not isEmpty(head)"
                 },
                 "units": {
-                  "entity": "MaterialUOM",
                   "fields": {
-                    "id": "MaterialUOMId",
-                    "name": "Name"
-                  }
+                    "id": "id",
+                    "name": "name"
+                  },
+                  "model": "warehouse.unit"
                 }
               }
             },
@@ -317,17 +323,16 @@
           },
           {
             "as": "finish",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
+              "flow": "warehouse.warehouse-intake",
               "idle": "skip",
-              "objectType": "WorkOrderMaterialIntake",
-              "objectTypes": [
-                "WorkOrderMaterialIntake"
-              ]
+              "recordType": "work.work-order"
             },
             "values": {
               "actionType": "literal:Complete",
               "comment": "step:raise.comment",
+              "id": "field:id",
               "recordId": "field:workOrderId"
             },
             "when": "steps.raise.finished == 'true'"
@@ -443,20 +448,26 @@
               },
               "rows": "orders",
               "sets": {
-                "instances": {
-                  "entity": "WorkflowInstance",
+                "intake": {
                   "fields": {
-                    "id": "WorkflowInstanceId",
-                    "started": "StartDate",
-                    "status": "Status"
+                    "id": "id",
+                    "status": "status"
                   },
                   "limit": 1,
-                  "sort": [
-                    "-started"
-                  ],
+                  "model": "admin.workflow-task",
                   "where": {
-                    "BusinessObjectId": "param:workOrderId",
-                    "BusinessObjectType": "WorkOrderMaterialIntake"
+                    "closed-at": {
+                      "null": true
+                    },
+                    "model": "warehouse-intake",
+                    "module": "warehouse",
+                    "record": "param:workOrderId",
+                    "status": {
+                      "notIn": [
+                        "completed",
+                        "cancelled"
+                      ]
+                    }
                   }
                 },
                 "left": {
@@ -479,7 +490,7 @@
                 },
                 "lines": {
                   "add": {
-                    "intakeOpen": "sets.instances.first.status == 'Running'",
+                    "intakeOpen": "sets.intake.size > 0",
                     "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
                     "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
                     "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
@@ -561,15 +572,15 @@
                   ]
                 },
                 "orders": {
-                  "entity": "WorkOrder",
                   "fields": {
-                    "id": "WorkOrderId",
-                    "number": "WorkOrderNumber",
-                    "status": "Status"
+                    "id": "id",
+                    "number": "work-order-number",
+                    "status": "status"
                   },
+                  "model": "work.work-order",
                   "where": {
-                    "IsActive": true,
-                    "WorkOrderId": "param:workOrderId"
+                    "id": "param:workOrderId",
+                    "is-active": true
                   }
                 },
                 "picked": {
@@ -603,26 +614,26 @@
                   }
                 },
                 "site": {
-                  "entity": "Warehouse",
                   "fields": {
-                    "code": "Code",
-                    "id": "WarehouseId"
+                    "code": "code",
+                    "id": "id"
                   },
+                  "model": "warehouse.warehouse",
                   "where": {
-                    "IsActive": true,
-                    "WarehouseId": "param:warehouseId"
+                    "id": "param:warehouseId",
+                    "is-active": true
                   }
                 },
                 "sites": {
-                  "entity": "Warehouse",
                   "fields": {
-                    "code": "Code",
-                    "id": "WarehouseId"
-                  }
+                    "code": "code",
+                    "id": "id"
+                  },
+                  "model": "warehouse.warehouse"
                 },
                 "supplies": {
                   "add": {
-                    "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
+                    "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')) + ' · ' + text(row.quantity)",
                     "quantity": "coalesce(row.approved, row.requested)",
                     "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
                   },
@@ -664,11 +675,11 @@
                   "when": "not isEmpty(head)"
                 },
                 "units": {
-                  "entity": "MaterialUOM",
                   "fields": {
-                    "id": "MaterialUOMId",
-                    "name": "Name"
-                  }
+                    "id": "id",
+                    "name": "name"
+                  },
+                  "model": "warehouse.unit"
                 }
               }
             },
@@ -681,17 +692,16 @@
           },
           {
             "as": "finish",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
+              "flow": "warehouse.warehouse-intake",
               "idle": "skip",
-              "objectType": "WorkOrderMaterialIntake",
-              "objectTypes": [
-                "WorkOrderMaterialIntake"
-              ]
+              "recordType": "work.work-order"
             },
             "values": {
               "actionType": "literal:Complete",
               "comment": "step:raise.comment",
+              "id": "field:id",
               "recordId": "field:workOrderId"
             },
             "when": "steps.raise.finished == 'true'"
@@ -733,33 +743,39 @@
               "noPermission": "not hasPermission('StoreRequisition.Create')",
               "nothingLeft": "hasPermission('StoreRequisition.Create') and sets.open.size == 0",
               "openLines": "sets.open.size",
-              "requestedDate": "sets.instances.first.started",
-              "state": "sets.instances.first.status == 'Running' ? 'Open' : sets.open.size == 0 ? 'Sourced' : 'NotRequested'",
+              "requestedDate": "localTime(sets.runs.first.started)",
+              "state": "sets.intake.size > 0 ? 'Open' : sets.open.size == 0 ? 'Sourced' : 'NotRequested'",
               "workOrderId": "row.id",
               "workOrderNumber": "row.number",
               "workOrderStatus": "row.status"
             },
             "from": "orders"
           },
-          "instances": {
-            "entity": "WorkflowInstance",
+          "intake": {
             "fields": {
-              "id": "WorkflowInstanceId",
-              "started": "StartDate",
-              "status": "Status"
+              "id": "id",
+              "status": "status"
             },
             "limit": 1,
-            "sort": [
-              "-started"
-            ],
+            "model": "admin.workflow-task",
             "where": {
-              "BusinessObjectId": "param:id",
-              "BusinessObjectType": "WorkOrderMaterialIntake"
+              "closed-at": {
+                "null": true
+              },
+              "model": "warehouse-intake",
+              "module": "warehouse",
+              "record": "param:id",
+              "status": {
+                "notIn": [
+                  "completed",
+                  "cancelled"
+                ]
+              }
             }
           },
           "lines": {
             "add": {
-              "intakeOpen": "sets.instances.first.status == 'Running'",
+              "intakeOpen": "sets.intake.size > 0",
               "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
               "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
               "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
@@ -845,15 +861,15 @@
             "when": "row.unsourced > 0"
           },
           "orders": {
-            "entity": "WorkOrder",
             "fields": {
-              "id": "WorkOrderId",
-              "number": "WorkOrderNumber",
-              "status": "Status"
+              "id": "id",
+              "number": "work-order-number",
+              "status": "status"
             },
+            "model": "work.work-order",
             "where": {
-              "IsActive": true,
-              "WorkOrderId": "param:id"
+              "id": "param:id",
+              "is-active": true
             }
           },
           "requisitions": {
@@ -879,16 +895,38 @@
               }
             }
           },
-          "sites": {
-            "entity": "Warehouse",
+          "runs": {
             "fields": {
-              "code": "Code",
-              "id": "WarehouseId"
+              "id": "id",
+              "started": "created-at"
+            },
+            "limit": 1,
+            "model": "admin.workflow-history",
+            "sort": [
+              "-id"
+            ],
+            "where": {
+              "from-status": {
+                "null": true
+              },
+              "legacy": {
+                "ne": true
+              },
+              "model": "warehouse-intake",
+              "module": "warehouse",
+              "record": "param:id"
             }
+          },
+          "sites": {
+            "fields": {
+              "code": "code",
+              "id": "id"
+            },
+            "model": "warehouse.warehouse"
           },
           "supplies": {
             "add": {
-              "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
+              "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')) + ' · ' + text(row.quantity)",
               "quantity": "coalesce(row.approved, row.requested)",
               "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
             },
@@ -930,11 +968,11 @@
             "when": "not isEmpty(head)"
           },
           "units": {
-            "entity": "MaterialUOM",
             "fields": {
-              "id": "MaterialUOMId",
-              "name": "Name"
-            }
+              "id": "id",
+              "name": "name"
+            },
+            "model": "warehouse.unit"
           }
         }
       },
@@ -959,25 +997,31 @@
         "recordType": "warehouse.store-requisition",
         "rows": "lines",
         "sets": {
-          "instances": {
-            "entity": "WorkflowInstance",
+          "intake": {
             "fields": {
-              "id": "WorkflowInstanceId",
-              "started": "StartDate",
-              "status": "Status"
+              "id": "id",
+              "status": "status"
             },
             "limit": 1,
-            "sort": [
-              "-started"
-            ],
+            "model": "admin.workflow-task",
             "where": {
-              "BusinessObjectId": "param:id",
-              "BusinessObjectType": "WorkOrderMaterialIntake"
+              "closed-at": {
+                "null": true
+              },
+              "model": "warehouse-intake",
+              "module": "warehouse",
+              "record": "param:id",
+              "status": {
+                "notIn": [
+                  "completed",
+                  "cancelled"
+                ]
+              }
             }
           },
           "lines": {
             "add": {
-              "intakeOpen": "sets.instances.first.status == 'Running'",
+              "intakeOpen": "sets.intake.size > 0",
               "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
               "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
               "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
@@ -1059,15 +1103,15 @@
             ]
           },
           "orders": {
-            "entity": "WorkOrder",
             "fields": {
-              "id": "WorkOrderId",
-              "number": "WorkOrderNumber",
-              "status": "Status"
+              "id": "id",
+              "number": "work-order-number",
+              "status": "status"
             },
+            "model": "work.work-order",
             "where": {
-              "IsActive": true,
-              "WorkOrderId": "param:id"
+              "id": "param:id",
+              "is-active": true
             }
           },
           "requisitions": {
@@ -1094,15 +1138,15 @@
             }
           },
           "sites": {
-            "entity": "Warehouse",
             "fields": {
-              "code": "Code",
-              "id": "WarehouseId"
-            }
+              "code": "code",
+              "id": "id"
+            },
+            "model": "warehouse.warehouse"
           },
           "supplies": {
             "add": {
-              "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
+              "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')) + ' · ' + text(row.quantity)",
               "quantity": "coalesce(row.approved, row.requested)",
               "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
             },
@@ -1144,11 +1188,11 @@
             "when": "not isEmpty(head)"
           },
           "units": {
-            "entity": "MaterialUOM",
             "fields": {
-              "id": "MaterialUOMId",
-              "name": "Name"
-            }
+              "id": "id",
+              "name": "name"
+            },
+            "model": "warehouse.unit"
           }
         }
       },
@@ -1161,14 +1205,12 @@
       "key": "warehouse-intake-warehouses",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Warehouse",
-        "label": "{Code} - {Name}",
-        "orderBy": "Code",
-        "value": "WarehouseId"
+        "label": "{code} - {name}",
+        "order": "code",
+        "recordType": "warehouse.warehouse"
       },
       "permission": "StoreRequisition.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1182,18 +1224,20 @@
           "raw-supplier",
           "raw-po-no",
           "result-material-item",
+          "match-status",
+          "review-status",
           "is-active",
           "created-at"
         ],
         "lookups": [
           {
             "field": "batch",
-            "label": "SourceFileName",
+            "label": "source-file-name",
             "name": "batch_label"
           },
           {
             "field": "result-material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "result-material-item_label"
           }
         ],
@@ -1201,7 +1245,9 @@
         "search": [
           "raw-mrs-no",
           "raw-supplier",
-          "raw-po-no"
+          "raw-po-no",
+          "match-status",
+          "review-status"
         ],
         "sort": [
           "-created-at"
@@ -1245,22 +1291,22 @@
           },
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendor_label"
           },
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse_label"
           },
           {
             "field": "purchase-order",
-            "label": "PoNumber",
+            "label": "po-number",
             "name": "purchase-order_label"
           },
           {
             "field": "received-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "received-by_label"
           }
         ],
@@ -1299,7 +1345,7 @@
           },
           {
             "field": "dispositioned-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "dispositioned-by_label"
           }
         ],
@@ -1350,7 +1396,7 @@
           },
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "changed-by_label"
           }
         ],
@@ -1413,17 +1459,17 @@
           },
           {
             "field": "material-item",
-            "label": "{MaterialCode} - {Description}",
+            "label": "{material-code} - {description}",
             "name": "material-item_label"
           },
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "uom_label"
           },
           {
             "field": "storage-location",
-            "label": "Code",
+            "label": "code",
             "name": "storage-location_label"
           },
           {
@@ -1509,22 +1555,22 @@
         "lookups": [
           {
             "field": "category",
-            "label": "Name",
+            "label": "name",
             "name": "category_label"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "discipline_label"
           },
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "uom_label"
           },
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendor_label"
           }
         ],
@@ -1586,27 +1632,27 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "material-item_label"
           },
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse_label"
           },
           {
             "field": "storage-location",
-            "label": "Code",
+            "label": "code",
             "name": "storage-location_label"
           },
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "uom_label"
           },
           {
             "field": "employee",
-            "label": "LastName",
+            "label": "last-name",
             "name": "employee_label"
           }
         ],
@@ -1660,12 +1706,12 @@
           },
           {
             "field": "material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "material-item_label"
           },
           {
             "field": "warehouse-id",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse-id_label"
           },
           {
@@ -1743,12 +1789,12 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "{MaterialCode} - {Description}",
+            "label": "{material-code} - {description}",
             "name": "material-item_label"
           },
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse_label"
           },
           {
@@ -1767,7 +1813,7 @@
           },
           {
             "field": "dismissed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "dismissed-by_label"
           }
         ],
@@ -1817,7 +1863,7 @@
           },
           {
             "field": "actor",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "actor_label"
           }
         ],
@@ -1875,7 +1921,7 @@
         "lookups": [
           {
             "field": "requested-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "requested-by_label"
           }
         ],
@@ -1997,17 +2043,17 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "{MaterialCode} - {Description}",
+            "label": "{material-code} - {description}",
             "name": "material-item_label"
           },
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse_label"
           },
           {
             "field": "work-order",
-            "label": "WorkOrderNumber",
+            "label": "work-order-number",
             "name": "work-order_label"
           },
           {
@@ -2022,7 +2068,7 @@
           },
           {
             "field": "reserved-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "reserved-by_label"
           }
         ],
@@ -2070,17 +2116,17 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "material-item_label"
           },
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse_label"
           },
           {
             "field": "storage-location",
-            "label": "Code",
+            "label": "code",
             "name": "storage-location_label"
           }
         ],
@@ -2129,22 +2175,22 @@
           },
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse_label"
           },
           {
             "field": "work-order",
-            "label": "WorkOrderNumber",
+            "label": "work-order-number",
             "name": "work-order_label"
           },
           {
             "field": "requested-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "requested-by_label"
           },
           {
             "field": "approved-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "approved-by_label"
           }
         ],
@@ -2184,7 +2230,7 @@
           },
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "changed-by_label"
           }
         ],
@@ -2237,7 +2283,7 @@
           },
           {
             "field": "material-item",
-            "label": "{MaterialCode} - {Description}",
+            "label": "{material-code} - {description}",
             "name": "material-item_label"
           }
         ],
@@ -2303,7 +2349,6 @@
           "name": "warehouseId",
           "optionsFrom": "warehouse-intake-warehouses",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "Pick a warehouse",
             "fa": "انبار را انتخاب کنید"
@@ -2332,7 +2377,6 @@
           "multiple": false,
           "name": "workOrderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2374,7 +2418,6 @@
           "name": "warehouseId",
           "optionsFrom": "warehouse-intake-warehouses",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "Pick a warehouse",
             "fa": "انبار را انتخاب کنید"
@@ -2403,7 +2446,6 @@
           "multiple": false,
           "name": "workOrderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2450,7 +2492,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2476,7 +2517,6 @@
           "name": "warehouseId",
           "optionsFrom": "warehouse-intake-warehouses",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "Pick a warehouse",
             "fa": "انبار را انتخاب کنید"
@@ -2505,7 +2545,6 @@
           "multiple": false,
           "name": "workOrderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2530,7 +2569,6 @@
           "multiple": false,
           "name": "workOrderMaterialId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2577,7 +2615,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2603,7 +2640,6 @@
           "name": "warehouseId",
           "optionsFrom": "warehouse-intake-warehouses",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "Pick a warehouse",
             "fa": "انبار را انتخاب کنید"
@@ -2632,7 +2668,6 @@
           "multiple": false,
           "name": "workOrderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2657,7 +2692,6 @@
           "multiple": false,
           "name": "workOrderMaterialId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2678,6 +2712,14 @@
         "en": "Source one line",
         "fa": "تأمین یک قلم"
       }
+    },
+    "/f/warehouse.import-batch": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/warehouse.import-batch/{id}": {
+      "found": false,
+      "kind": "form"
     },
     "/f/warehouse.import-row": {
       "found": false,
@@ -2716,6 +2758,14 @@
       "kind": "form"
     },
     "/f/warehouse.irn/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/warehouse.material-category": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/warehouse.material-category/{id}": {
       "found": false,
       "kind": "form"
     },
@@ -2799,6 +2849,14 @@
       "found": false,
       "kind": "form"
     },
+    "/f/warehouse.storage-location": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/warehouse.storage-location/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/warehouse.store-requisition": {
       "found": false,
       "kind": "form"
@@ -2823,6 +2881,22 @@
       "found": false,
       "kind": "form"
     },
+    "/f/warehouse.unit": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/warehouse.unit/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/warehouse.warehouse": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/warehouse.warehouse/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/p/warehouse-intake": {
       "key": "warehouse-intake",
       "kind": "page",
@@ -2836,6 +2910,7 @@
         "hint",
         "go",
         "lines",
+        "lines.table",
         "after-lines"
       ],
       "parts": {
@@ -2847,7 +2922,7 @@
         "go": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/WorkOrder/Details/{{params.id}}",
+            "blocks[0].href": "/p/work-order-details?id={{params.id}}",
             "blocks[1].href": "/f/warehouse-intake-source-all?workOrderId={{params.id}}"
           }
         },
@@ -2855,6 +2930,9 @@
           "component": "content-blocks"
         },
         "lines": {
+          "component": "def:warehouse-intake-lines"
+        },
+        "lines.table": {
           "columnOrder": [
             "material",
             "supply",
@@ -2868,6 +2946,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "source",
                   "label": {
                     "en": "Source this line",
@@ -3067,6 +3146,14 @@
         "fa": "دریافت انبار"
       }
     },
+    "/p/warehouse.import-batch": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/warehouse.import-batch._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/warehouse.import-row": {
       "key": "warehouse.import-row",
       "kind": "page",
@@ -3079,12 +3166,15 @@
           "columnOrder": [
             "batch_label",
             "result-material-item_label",
+            "match-status",
+            "review-status",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3128,6 +3218,23 @@
               "type": "text",
               "width": 140
             },
+            "match-status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Match",
+                "fa": "تطبیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "match-status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
             "result-material-item_label": {
               "actions": [],
               "filterable": false,
@@ -3142,6 +3249,23 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "review-status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Review status",
+                "fa": "وضعیت بررسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "review-status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
               "type": "text",
               "width": 140
             }
@@ -3184,7 +3308,9 @@
             "raw-mrs-no",
             "raw-supplier",
             "raw-po-no",
-            "result-material-item_label"
+            "result-material-item_label",
+            "match-status",
+            "review-status"
           ],
           "fields": {
             "batch_label": {
@@ -3192,6 +3318,14 @@
               "label": {
                 "en": "Import batch",
                 "fa": "دسته‌ی ورود"
+              },
+              "type": "text"
+            },
+            "match-status": {
+              "key": "match-status",
+              "label": {
+                "en": "Match",
+                "fa": "تطبیق"
               },
               "type": "text"
             },
@@ -3227,6 +3361,14 @@
               "label": {
                 "en": "Material",
                 "fa": "متریال"
+              },
+              "type": "text"
+            },
+            "review-status": {
+              "key": "review-status",
+              "label": {
+                "en": "Review status",
+                "fa": "وضعیت بررسی"
               },
               "type": "text"
             }
@@ -3265,6 +3407,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3444,6 +3587,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3680,6 +3824,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3928,6 +4073,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4585,6 +4731,14 @@
         "fa": "رسید ورودی (IRN)"
       }
     },
+    "/p/warehouse.material-category": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/warehouse.material-category._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/warehouse.material-item": {
       "key": "warehouse.material-item",
       "kind": "page",
@@ -4610,6 +4764,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5040,6 +5195,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5530,6 +5686,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5885,6 +6042,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6463,6 +6621,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6908,6 +7067,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -7423,6 +7583,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -8060,6 +8221,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -8455,6 +8617,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -8790,6 +8953,14 @@
         "fa": "موجودی"
       }
     },
+    "/p/warehouse.storage-location": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/warehouse.storage-location._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/warehouse.store-requisition": {
       "key": "warehouse.store-requisition",
       "kind": "page",
@@ -8815,6 +8986,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -9029,6 +9201,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -9293,6 +9466,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -9688,6 +9862,38 @@
         "fa": "درخواست کالا از انبار"
       }
     },
+    "/p/warehouse.unit": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/warehouse.unit._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/warehouse.warehouse": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/warehouse.warehouse._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/warehouse/import-batch": {
+      "kind": "slug",
+      "target": "/p/warehouse.import-batch"
+    },
+    "/warehouse/import-batch/new": {
+      "kind": "slug",
+      "target": "/f/warehouse.import-batch"
+    },
+    "/warehouse/import-batch/{id}": {
+      "kind": "slug",
+      "target": "/p/warehouse.import-batch._detail?id={id}"
+    },
+    "/warehouse/import-batch/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/warehouse.import-batch/{id}"
+    },
     "/warehouse/import-row": {
       "kind": "slug",
       "target": "/p/warehouse.import-row"
@@ -9767,6 +9973,22 @@
     "/warehouse/irn/{id}/edit": {
       "kind": "slug",
       "target": "/f/warehouse.irn/{id}"
+    },
+    "/warehouse/material-category": {
+      "kind": "slug",
+      "target": "/p/warehouse.material-category"
+    },
+    "/warehouse/material-category/new": {
+      "kind": "slug",
+      "target": "/f/warehouse.material-category"
+    },
+    "/warehouse/material-category/{id}": {
+      "kind": "slug",
+      "target": "/p/warehouse.material-category._detail?id={id}"
+    },
+    "/warehouse/material-category/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/warehouse.material-category/{id}"
     },
     "/warehouse/material-item": {
       "kind": "slug",
@@ -9928,6 +10150,22 @@
       "kind": "slug",
       "target": "/f/warehouse.stock/{id}"
     },
+    "/warehouse/storage-location": {
+      "kind": "slug",
+      "target": "/p/warehouse.storage-location"
+    },
+    "/warehouse/storage-location/new": {
+      "kind": "slug",
+      "target": "/f/warehouse.storage-location"
+    },
+    "/warehouse/storage-location/{id}": {
+      "kind": "slug",
+      "target": "/p/warehouse.storage-location._detail?id={id}"
+    },
+    "/warehouse/storage-location/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/warehouse.storage-location/{id}"
+    },
     "/warehouse/store-requisition": {
       "kind": "slug",
       "target": "/p/warehouse.store-requisition"
@@ -9975,6 +10213,38 @@
     "/warehouse/store-requisition/{id}/edit": {
       "kind": "slug",
       "target": "/f/warehouse.store-requisition/{id}"
+    },
+    "/warehouse/unit": {
+      "kind": "slug",
+      "target": "/p/warehouse.unit"
+    },
+    "/warehouse/unit/new": {
+      "kind": "slug",
+      "target": "/f/warehouse.unit"
+    },
+    "/warehouse/unit/{id}": {
+      "kind": "slug",
+      "target": "/p/warehouse.unit._detail?id={id}"
+    },
+    "/warehouse/unit/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/warehouse.unit/{id}"
+    },
+    "/warehouse/warehouse": {
+      "kind": "slug",
+      "target": "/p/warehouse.warehouse"
+    },
+    "/warehouse/warehouse/new": {
+      "kind": "slug",
+      "target": "/f/warehouse.warehouse"
+    },
+    "/warehouse/warehouse/{id}": {
+      "kind": "slug",
+      "target": "/p/warehouse.warehouse._detail?id={id}"
+    },
+    "/warehouse/warehouse/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/warehouse.warehouse/{id}"
     },
     "GET /api/warehouse/import-row": {
       "kind": "api",
@@ -10133,6 +10403,9 @@
       "warehouse-intake-source-all",
       "warehouse-intake-source-line"
     ],
+    "component": [
+      "warehouse-intake-lines"
+    ],
     "data-source": [
       "warehouse-intake-header",
       "warehouse-intake-lines",
@@ -10142,12 +10415,22 @@
       "warehouse-intake-source-all",
       "warehouse-intake-source-line"
     ],
+    "menu": [
+      "warehouse.irn-model-menu",
+      "warehouse.material-item-model-menu",
+      "warehouse.movement-model-menu",
+      "warehouse.replenishment-model-menu",
+      "warehouse.spare-part-model-menu",
+      "warehouse.store-requisition-model-menu"
+    ],
     "model": [
+      "warehouse.import-batch",
       "warehouse.import-row",
       "warehouse.irn",
       "warehouse.irn-disposition",
       "warehouse.irn-history",
       "warehouse.irn-line",
+      "warehouse.material-category",
       "warehouse.material-item",
       "warehouse.movement",
       "warehouse.order-line",
@@ -10158,9 +10441,12 @@
       "warehouse.reservation",
       "warehouse.spare-part",
       "warehouse.stock",
+      "warehouse.storage-location",
       "warehouse.store-requisition",
       "warehouse.store-requisition-history",
-      "warehouse.store-requisition-line"
+      "warehouse.store-requisition-line",
+      "warehouse.unit",
+      "warehouse.warehouse"
     ],
     "page": [
       "warehouse-intake"
@@ -10175,48 +10461,15 @@
       "warehouse-warehouses"
     ],
     "workflow": [
-      "warehouse-irn-disposition",
-      "warehouse-irn-hold-resolution",
-      "warehouse-warehouse-intake",
       "warehouse.irn",
+      "warehouse.irn-hold-resolution",
       "warehouse.replenishment",
-      "warehouse.store-requisition"
+      "warehouse.store-requisition",
+      "warehouse.warehouse-intake"
     ]
   },
   "facts": {
     "flows": {
-      "warehouse-irn-disposition": {
-        "statuses": {
-          "qadispositionapproval": {
-            "actors": {
-              "roles": [
-                "SystemAdmin,QAManager"
-              ]
-            }
-          }
-        },
-        "transitions": {
-          "(start) > qadispositionapproval": {
-            "from": "(start)",
-            "roles": [],
-            "to": "qadispositionapproval"
-          },
-          "qadispositionapproval > (completed)": {
-            "from": "qadispositionapproval",
-            "roles": [
-              "SystemAdmin,QAManager"
-            ],
-            "to": "(completed)"
-          },
-          "qadispositionapproval > (rejected)": {
-            "from": "qadispositionapproval",
-            "roles": [
-              "SystemAdmin,QAManager"
-            ],
-            "to": "(rejected)"
-          }
-        }
-      },
       "warehouse-irn-hold-resolution": {
         "statuses": {
           "holdresolution": {
@@ -10254,7 +10507,8 @@
           "warehouseintake": {
             "actors": {
               "roles": [
-                "WH.Manager,WH.Storekeeper"
+                "WH.Manager",
+                "WH.Storekeeper"
               ]
             }
           }
@@ -10268,14 +10522,16 @@
           "warehouseintake > (cancelled)": {
             "from": "warehouseintake",
             "roles": [
-              "WH.Manager,WH.Storekeeper"
+              "WH.Manager",
+              "WH.Storekeeper"
             ],
             "to": "(cancelled)"
           },
           "warehouseintake > (completed)": {
             "from": "warehouseintake",
             "roles": [
-              "WH.Manager,WH.Storekeeper"
+              "WH.Manager",
+              "WH.Storekeeper"
             ],
             "to": "(completed)"
           }
@@ -10586,13 +10842,56 @@
       }
     },
     "records": {
+      "warehouse.import-batch": {
+        "fields": {
+          "import-date": {},
+          "source-file-name": {},
+          "source-sheet": {},
+          "status": {
+            "choices": [
+              "cancelled",
+              "committed",
+              "in-review",
+              "staged"
+            ]
+          },
+          "total-rows": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MrsImport.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "create": "warehouse.import-batch.write",
+          "delete": "warehouse.import-batch.delete",
+          "edit": "warehouse.import-batch.write"
+        }
+      },
       "warehouse.import-row": {
         "fields": {
           "batch": {},
+          "match-status": {
+            "choices": [
+              "duplicate-in-batch",
+              "invalid",
+              "matched-existing",
+              "new"
+            ]
+          },
           "raw-mrs-no": {},
           "raw-po-no": {},
           "raw-supplier": {},
-          "result-material-item": {}
+          "result-material-item": {},
+          "review-status": {
+            "choices": [
+              "approved",
+              "pending",
+              "rejected"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -10635,13 +10934,12 @@
           {
             "counts": [
               {
-                "entity": "PurchaseOrder",
                 "match": {
-                  "PoId": "purchase-order",
-                  "VendorId": "vendor"
+                  "id": "purchase-order",
+                  "vendor-id": "vendor"
                 },
                 "name": "po",
-                "recordType": ""
+                "recordType": "core.purchase-order"
               }
             ],
             "field": "purchase-order",
@@ -10666,7 +10964,14 @@
           "dispositioned-date": {},
           "irn": {},
           "notes": {},
-          "overall-result": {},
+          "overall-result": {
+            "choices": [
+              "accepted",
+              "hold",
+              "partially-accepted",
+              "rejected"
+            ]
+          },
           "workflow-outcome": {}
         },
         "read": {},
@@ -10779,13 +11084,13 @@
             "holds": [],
             "lookups": {},
             "message": {
-              "en": "Accepted + Rejected + Hold of a line ({= coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)}) must equal exactly its received quantity ({received-quantity}).",
-              "fa": "جمع Accepted+Rejected+Hold هر خط ({= coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد."
+              "en": "Accepted + Rejected + Hold of a line ({= (coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0))}) must equal exactly its received quantity ({received-quantity}).",
+              "fa": "جمع Accepted+Rejected+Hold هر خط ({= (coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0))}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد."
             },
             "missing": false,
             "on": "update",
             "show": {},
-            "when": "not (isEmpty(values['accepted-quantity']) and isEmpty(values['rejected-quantity']) and isEmpty(values['hold-quantity'])) and coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0) != values['received-quantity']"
+            "when": "not (isEmpty(values['accepted-quantity']) and isEmpty(values['rejected-quantity']) and isEmpty(values['hold-quantity'])) and (coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)) != values['received-quantity']"
           },
           {
             "counts": [],
@@ -10804,6 +11109,29 @@
         ],
         "write": {
           "delete": "warehouse.irn-line.delete"
+        }
+      },
+      "warehouse.material-category": {
+        "fields": {
+          "code": {},
+          "description": {},
+          "name": {},
+          "parent-category": {}
+        },
+        "read": {},
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد از قبل وجود دارد."
+            }
+          }
+        ],
+        "write": {
+          "delete": "warehouse.material-category.delete"
         }
       },
       "warehouse.material-item": {
@@ -10836,6 +11164,17 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "material-code"
+            ],
+            "message": {
+              "en": "This material code is already used.",
+              "fa": "این کد ماده قبلاً استفاده شده است."
+            }
+          }
+        ],
         "write": {
           "delete": "warehouse.material-item.delete"
         }
@@ -10849,11 +11188,35 @@
           "quantity": {},
           "reason": {},
           "reference-id": {},
-          "reference-type": {},
+          "reference-type": {
+            "choices": [
+              "irn-receipt",
+              "manual",
+              "mrs-import",
+              "production-input",
+              "production-output",
+              "reservation",
+              "store-requisition",
+              "work-order"
+            ]
+          },
           "storage-location": {},
           "store-requisition-line": {},
           "transaction-date": {},
-          "transaction-type": {},
+          "transaction-type": {
+            "choices": [
+              "acceptance",
+              "adjustment",
+              "issue",
+              "receipt",
+              "reservation",
+              "reservation-release",
+              "return",
+              "transfer",
+              "transfer-in",
+              "transfer-out"
+            ]
+          },
           "uom": {},
           "warehouse": {},
           "work-order": {}
@@ -11007,7 +11370,12 @@
           },
           "started-at": {},
           "status": {
-            "default": "Started"
+            "choices": [
+              "completed",
+              "failed",
+              "started"
+            ],
+            "default": "started"
           },
           "unchanged": {
             "default": 0
@@ -11060,7 +11428,14 @@
           "reserved-by": {},
           "reserved-date": {},
           "status": {
-            "default": "Active"
+            "choices": [
+              "active",
+              "cancelled",
+              "fully-issued",
+              "partially-issued",
+              "released"
+            ],
+            "default": "active"
           },
           "store-requisition": {},
           "store-requisition-line": {},
@@ -11080,12 +11455,18 @@
       },
       "warehouse.spare-part": {
         "fields": {
+          "description": {},
           "manufacturer": {},
+          "min-stock-level": {},
+          "model": {},
           "part-name": {},
           "part-number": {},
-          "quantity-on-hand": {},
+          "quantity-on-hand": {
+            "default": 0
+          },
           "reorder-point": {},
-          "storage-location": {}
+          "storage-location": {},
+          "unit": {}
         },
         "read": {},
         "search": {
@@ -11114,21 +11495,17 @@
             "pick": false,
             "type": "SparePart",
             "urls": [
-              "/SparePart/Index"
+              "/p/spare-parts"
             ]
           },
-          "url": "/SparePart/Index",
+          "url": "/p/spare-parts",
           "weights": [
             1,
             0.8,
             0.5
           ]
         },
-        "write": {
-          "create": "warehouse.spare-part.write",
-          "delete": "warehouse.spare-part.delete",
-          "edit": "warehouse.spare-part.write"
-        }
+        "write": {}
       },
       "warehouse.stock": {
         "fields": {
@@ -11158,6 +11535,18 @@
           "create": "warehouse.stock.write",
           "delete": "warehouse.stock.delete",
           "edit": "warehouse.stock.write"
+        }
+      },
+      "warehouse.storage-location": {
+        "fields": {
+          "code": {},
+          "name": {},
+          "parent-location": {},
+          "warehouse": {}
+        },
+        "read": {},
+        "write": {
+          "delete": "warehouse.storage-location.delete"
         }
       },
       "warehouse.store-requisition": {
@@ -11288,6 +11677,51 @@
         ],
         "write": {
           "delete": "warehouse.store-requisition-line.delete"
+        }
+      },
+      "warehouse.unit": {
+        "fields": {
+          "code": {},
+          "conversion-factor": {},
+          "description": {},
+          "name": {}
+        },
+        "read": {},
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد از قبل وجود دارد."
+            }
+          }
+        ],
+        "write": {
+          "delete": "warehouse.unit.delete"
+        }
+      },
+      "warehouse.warehouse": {
+        "fields": {
+          "code": {},
+          "description": {},
+          "name": {}
+        },
+        "read": {},
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد از قبل وجود دارد."
+            }
+          }
+        ],
+        "write": {
+          "delete": "warehouse.warehouse.delete"
         }
       }
     }
@@ -16307,8 +16741,6 @@
     },
     "EngineeringManager": {
       "may": {
-        "/a/warehouse-intake-source-all": true,
-        "/a/warehouse-intake-source-line": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -16463,7 +16895,8 @@
           "after-lines": true,
           "go": true,
           "hint": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "source": true
           },
           "state": true,
@@ -16660,8 +17093,6 @@
     },
     "EngineeringSupervisor": {
       "may": {
-        "/a/warehouse-intake-source-all": true,
-        "/a/warehouse-intake-source-line": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -16816,7 +17247,8 @@
           "after-lines": true,
           "go": true,
           "hint": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "source": true
           },
           "state": true,
@@ -25363,8 +25795,6 @@
     },
     "MaintenanceEngineer": {
       "may": {
-        "/a/warehouse-intake-source-all": true,
-        "/a/warehouse-intake-source-line": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -25519,7 +25949,8 @@
           "after-lines": true,
           "go": true,
           "hint": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "source": true
           },
           "state": true,
@@ -37742,8 +38173,6 @@
     },
     "SystemAdmin": {
       "may": {
-        "/a/warehouse-intake-source-all": true,
-        "/a/warehouse-intake-source-line": true,
         "/d/warehouse-intake-header": true,
         "/d/warehouse-intake-lines": true,
         "/d/warehouse-intake-warehouses": true,
@@ -37898,7 +38327,8 @@
           "after-lines": true,
           "go": true,
           "hint": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "source": true
           },
           "state": true,
@@ -38252,7 +38682,8 @@
           "after-lines": true,
           "go": true,
           "hint": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "source": true
           },
           "state": true,
@@ -38605,7 +39036,8 @@
           "after-lines": true,
           "go": true,
           "hint": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "source": true
           },
           "state": true,
@@ -38959,7 +39391,8 @@
           "after-lines": true,
           "go": true,
           "hint": true,
-          "lines": {
+          "lines": true,
+          "lines.table": {
             "source": true
           },
           "state": true,
@@ -39156,75 +39589,6 @@
     }
   },
   "workflows": {
-    "warehouse-irn-disposition": {
-      "context": "DispositionApproval",
-      "kind": "platform",
-      "module": "IRN",
-      "name": "تایید Disposition دریافت مادی (IRN)",
-      "statuses": {
-        "qadispositionapproval": {
-          "approval": "AllApprovalsRequired",
-          "order": 1,
-          "role": "SystemAdmin,QAManager",
-          "title": {
-            "en": "QADispositionApproval",
-            "fa": "تأیید Disposition توسط QA"
-          },
-          "type": "Sequential"
-        }
-      },
-      "transitions": {
-        "(start) > qadispositionapproval : Start": {},
-        "qadispositionapproval > (end) : Approve": {},
-        "qadispositionapproval > (end) : Reject": {}
-      }
-    },
-    "warehouse-irn-hold-resolution": {
-      "context": "HoldResolution",
-      "kind": "platform",
-      "module": "IRN",
-      "name": "Goods receipt - Hold resolution",
-      "statuses": {
-        "holdresolution": {
-          "approval": "AllApprovalsRequired",
-          "order": 1,
-          "role": "WH.Manager",
-          "title": {
-            "en": "HoldResolution",
-            "fa": "تعیین تکلیف کالای نگه‌داشته"
-          },
-          "type": "Sequential"
-        }
-      },
-      "transitions": {
-        "(start) > holdresolution : Start": {},
-        "holdresolution > (end) : Cancel": {},
-        "holdresolution > (end) : Complete": {}
-      }
-    },
-    "warehouse-warehouse-intake": {
-      "context": "WarehouseIntake",
-      "kind": "platform",
-      "module": "WarehouseIntake",
-      "name": "Warehouse intake of work-order materials",
-      "statuses": {
-        "warehouseintake": {
-          "approval": "AllApprovalsRequired",
-          "order": 1,
-          "role": "WH.Manager,WH.Storekeeper",
-          "title": {
-            "en": "WarehouseIntake",
-            "fa": "تأمین از انبار"
-          },
-          "type": "Sequential"
-        }
-      },
-      "transitions": {
-        "(start) > warehouseintake : Start": {},
-        "warehouseintake > (end) : Cancel": {},
-        "warehouseintake > (end) : Complete": {}
-      }
-    },
     "warehouse.irn": {
       "kind": "model",
       "model": "warehouse.irn",
@@ -39239,7 +39603,7 @@
         "closed": {
           "title": {
             "en": "Closed",
-            "fa": "بسته"
+            "fa": "بسته‌شده"
           }
         },
         "draft": {
@@ -39422,6 +39786,65 @@
         }
       }
     },
+    "warehouse.irn-hold-resolution": {
+      "kind": "model",
+      "model": "warehouse.irn-hold-resolution",
+      "statuses": {
+        "cancelled": {
+          "final": true,
+          "title": {
+            "en": "Cancelled",
+            "fa": "لغوشده"
+          }
+        },
+        "completed": {
+          "final": true,
+          "title": {
+            "en": "Completed",
+            "fa": "تکمیل‌شده"
+          }
+        },
+        "holdresolution": {
+          "initial": true,
+          "title": {
+            "en": "HoldResolution",
+            "fa": "تعیین تکلیف کالای نگه‌داشته"
+          }
+        }
+      },
+      "transitions": {
+        "cancel": {
+          "effects": [],
+          "from": [
+            "holdresolution"
+          ],
+          "permission": "warehouse.irn-hold-resolution.cancel",
+          "roles": [
+            "WH.Manager"
+          ],
+          "title": {
+            "en": "Cancel",
+            "fa": "لغو"
+          },
+          "to": "cancelled"
+        },
+        "complete": {
+          "effects": [],
+          "from": [
+            "holdresolution"
+          ],
+          "permission": "warehouse.irn-hold-resolution.complete",
+          "roles": [
+            "WH.Manager"
+          ],
+          "title": {
+            "en": "Complete",
+            "fa": "تکمیل"
+          },
+          "to": "completed"
+        }
+      }
+    },
     "warehouse.replenishment": {
       "kind": "model",
       "model": "warehouse.replenishment",
@@ -39553,7 +39976,7 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "تأییدشده"
+            "fa": "تاییدشده"
           }
         },
         "cancelled": {
@@ -39567,7 +39990,7 @@
           "final": true,
           "title": {
             "en": "Closed",
-            "fa": "بسته"
+            "fa": "بسته‌شده"
           }
         },
         "draft": {
@@ -39580,7 +40003,7 @@
         "issued": {
           "title": {
             "en": "Issued",
-            "fa": "تحویل‌شده"
+            "fa": "صادرشده"
           }
         },
         "partially-issued": {
@@ -39765,6 +40188,67 @@
             "fa": "ارسال"
           },
           "to": "submitted"
+        }
+      }
+    },
+    "warehouse.warehouse-intake": {
+      "kind": "model",
+      "model": "warehouse.warehouse-intake",
+      "statuses": {
+        "cancelled": {
+          "final": true,
+          "title": {
+            "en": "Cancelled",
+            "fa": "لغوشده"
+          }
+        },
+        "completed": {
+          "final": true,
+          "title": {
+            "en": "Completed",
+            "fa": "تکمیل‌شده"
+          }
+        },
+        "warehouseintake": {
+          "initial": true,
+          "title": {
+            "en": "WarehouseIntake",
+            "fa": "تأمین از انبار"
+          }
+        }
+      },
+      "transitions": {
+        "cancel": {
+          "effects": [],
+          "from": [
+            "warehouseintake"
+          ],
+          "permission": "warehouse.warehouse-intake.cancel",
+          "roles": [
+            "WH.Manager",
+            "WH.Storekeeper"
+          ],
+          "title": {
+            "en": "Cancel",
+            "fa": "لغو"
+          },
+          "to": "cancelled"
+        },
+        "complete": {
+          "effects": [],
+          "from": [
+            "warehouseintake"
+          ],
+          "permission": "warehouse.warehouse-intake.complete",
+          "roles": [
+            "WH.Manager",
+            "WH.Storekeeper"
+          ],
+          "title": {
+            "en": "Complete",
+            "fa": "تکمیل"
+          },
+          "to": "completed"
         }
       }
     }

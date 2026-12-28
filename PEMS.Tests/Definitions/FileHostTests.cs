@@ -25,7 +25,7 @@ public sealed class FileHostSample : IFileHostSample
     public Task<object> FoundAsync(string code) => Task.FromResult<object>(new { success = false, code });
 }
 
-/// <summary>6b: the file source of a definition (provider operation-file, GET /x/{key}) names a read operation; the answer is a file or an object, the operation keeps its permission, the route table knows the host.</summary>
+/// <summary>A read operation called by a definition: the answer is a file or an object, the operation keeps its permission.</summary>
 public class FileHostTests
 {
     private static readonly OperationCatalog Operations = OperationCatalog.Scan(typeof(FileHostTests).Assembly);
@@ -62,16 +62,5 @@ public class FileHostTests
         var none = await Reader(true).InvokeAsync(Parameters("Picture", """{"id":"param:id"}"""), "en", ["Viewer"], "u", default, new Dictionary<string, string?>());
         Assert.True(none.NoInput);
         Assert.Null(none.Answer);
-    }
-
-    [Fact]
-    public void The_provider_checks_the_operation_and_the_disposition_and_the_route_table_accepts_the_host()
-    {
-        var provider = new OperationFileProvider(Reader(true));
-        Assert.Equal("operation-file", provider.Key);
-        Assert.Empty(provider.ValidateParameters(JsonNode.Parse("""{"model":"FileHostTest","action":"Picture","args":{"id":"param:id"},"disposition":"inline"}""")!.AsObject()));
-        Assert.NotEmpty(provider.ValidateParameters(JsonNode.Parse("""{"model":"FileHostTest","action":"Picture","args":{"id":"param:id"},"disposition":"sideways"}""")!.AsObject()));
-        Assert.NotEmpty(provider.ValidateParameters(JsonNode.Parse("""{"model":"FileHostTest","action":"Nope"}""")!.AsObject()));
-        Assert.Contains("/x/", RouteDefinitionKind.HostPrefixes);
     }
 }

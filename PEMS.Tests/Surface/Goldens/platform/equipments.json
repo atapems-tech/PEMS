@@ -64,6 +64,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "passport",
                   "label": {
                     "en": "Passport",
@@ -359,6 +360,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "passport",
                   "label": {
                     "en": "Passport",

@@ -1371,6 +1371,55 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/help.visual.visual-type.options": {
+      "items": [
+        {
+          "label": {
+            "en": "WorkflowDiagram",
+            "fa": "WorkflowDiagram"
+          },
+          "value": "WorkflowDiagram"
+        },
+        {
+          "label": {
+            "en": "ProcessFlowchart",
+            "fa": "ProcessFlowchart"
+          },
+          "value": "ProcessFlowchart"
+        },
+        {
+          "label": {
+            "en": "LifecycleDiagram",
+            "fa": "LifecycleDiagram"
+          },
+          "value": "LifecycleDiagram"
+        },
+        {
+          "label": {
+            "en": "DecisionTree",
+            "fa": "DecisionTree"
+          },
+          "value": "DecisionTree"
+        },
+        {
+          "label": {
+            "en": "StepGuide",
+            "fa": "StepGuide"
+          },
+          "value": "StepGuide"
+        },
+        {
+          "label": {
+            "en": "EntityRelationship",
+            "fa": "EntityRelationship"
+          },
+          "value": "EntityRelationship"
+        }
+      ],
+      "key": "help.visual.visual-type.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
     "/f/help-article": {
       "fieldOrder": [
         "code",
@@ -1483,7 +1532,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1509,7 +1557,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1534,7 +1581,6 @@
           "multiple": false,
           "name": "contentEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1560,7 +1606,6 @@
           "multiple": false,
           "name": "contentFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1587,7 +1632,6 @@
           "multiple": false,
           "name": "displayOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1622,7 +1666,6 @@
             "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1648,7 +1691,6 @@
           "multiple": false,
           "name": "helpKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1673,7 +1715,6 @@
           "multiple": false,
           "name": "isPublished",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1699,7 +1740,6 @@
           "multiple": false,
           "name": "relatedArticleIds",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1726,7 +1766,6 @@
           "multiple": false,
           "name": "relevantRoles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1752,7 +1791,6 @@
           "multiple": false,
           "name": "searchKeywordsEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1779,7 +1817,6 @@
           "multiple": false,
           "name": "searchKeywordsFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1806,7 +1843,6 @@
           "multiple": false,
           "name": "summaryEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1833,7 +1869,6 @@
           "multiple": false,
           "name": "summaryFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1860,7 +1895,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1886,7 +1920,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2021,7 +2054,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2047,7 +2079,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2072,7 +2103,6 @@
           "multiple": false,
           "name": "contentEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2098,7 +2128,6 @@
           "multiple": false,
           "name": "contentFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2125,7 +2154,6 @@
           "multiple": false,
           "name": "displayOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2160,7 +2188,6 @@
             "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2186,7 +2213,6 @@
           "multiple": false,
           "name": "helpKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2211,7 +2237,6 @@
           "multiple": false,
           "name": "isPublished",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2237,7 +2262,6 @@
           "multiple": false,
           "name": "relatedArticleIds",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2264,7 +2288,6 @@
           "multiple": false,
           "name": "relevantRoles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2290,7 +2313,6 @@
           "multiple": false,
           "name": "searchKeywordsEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2317,7 +2339,6 @@
           "multiple": false,
           "name": "searchKeywordsFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2344,7 +2365,6 @@
           "multiple": false,
           "name": "summaryEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2371,7 +2391,6 @@
           "multiple": false,
           "name": "summaryFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2398,7 +2417,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2424,7 +2442,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2466,7 +2483,6 @@
           "multiple": false,
           "name": "articleCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2492,7 +2508,6 @@
           "multiple": false,
           "name": "question",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "e.g. What happens if I do not respond to IDC?",
             "fa": "مثلاً اگر به IDC پاسخ ندهم چه می‌شود؟"
@@ -2537,7 +2552,6 @@
           "multiple": false,
           "name": "articleCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2563,7 +2577,6 @@
           "multiple": false,
           "name": "question",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "e.g. What happens if I do not respond to IDC?",
             "fa": "مثلاً اگر به IDC پاسخ ندهم چه می‌شود؟"
@@ -2671,7 +2684,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2697,7 +2709,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2722,7 +2733,6 @@
           "multiple": false,
           "name": "contentEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2748,7 +2758,6 @@
           "multiple": false,
           "name": "contentFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2775,7 +2784,6 @@
           "multiple": false,
           "name": "displayOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2801,7 +2809,6 @@
           "multiple": false,
           "name": "editionOrYear",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2827,7 +2834,6 @@
           "multiple": false,
           "name": "evidencePath",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2862,7 +2868,6 @@
             "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2888,7 +2893,6 @@
           "multiple": false,
           "name": "identifier",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2913,7 +2917,6 @@
           "multiple": false,
           "name": "isPublished",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2939,7 +2942,6 @@
           "multiple": false,
           "name": "issuingOrganization",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2965,7 +2967,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2992,7 +2993,6 @@
           "multiple": false,
           "name": "officialReferenceUrl",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3068,7 +3068,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3094,7 +3093,6 @@
           "multiple": false,
           "name": "relatedArticleIds",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3121,7 +3119,6 @@
           "multiple": false,
           "name": "relatedModule",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3147,7 +3144,6 @@
           "multiple": false,
           "name": "summaryEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3174,7 +3170,6 @@
           "multiple": false,
           "name": "summaryFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3201,7 +3196,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3227,7 +3221,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3289,7 +3282,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3394,7 +3386,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3420,7 +3411,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3445,7 +3435,6 @@
           "multiple": false,
           "name": "contentEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3471,7 +3460,6 @@
           "multiple": false,
           "name": "contentFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3498,7 +3486,6 @@
           "multiple": false,
           "name": "displayOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3524,7 +3511,6 @@
           "multiple": false,
           "name": "editionOrYear",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3550,7 +3536,6 @@
           "multiple": false,
           "name": "evidencePath",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3585,7 +3570,6 @@
             "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3611,7 +3595,6 @@
           "multiple": false,
           "name": "identifier",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3636,7 +3619,6 @@
           "multiple": false,
           "name": "isPublished",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3662,7 +3644,6 @@
           "multiple": false,
           "name": "issuingOrganization",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3688,7 +3669,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3715,7 +3695,6 @@
           "multiple": false,
           "name": "officialReferenceUrl",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3791,7 +3770,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3817,7 +3795,6 @@
           "multiple": false,
           "name": "relatedArticleIds",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3844,7 +3821,6 @@
           "multiple": false,
           "name": "relatedModule",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3870,7 +3846,6 @@
           "multiple": false,
           "name": "summaryEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3897,7 +3872,6 @@
           "multiple": false,
           "name": "summaryFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3924,7 +3898,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3950,7 +3923,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4012,7 +3984,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4065,7 +4036,6 @@
           "multiple": false,
           "name": "accessibilityDescriptionEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4091,7 +4061,6 @@
           "multiple": false,
           "name": "accessibilityDescriptionFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4117,7 +4086,6 @@
           "multiple": false,
           "name": "captionEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4143,7 +4111,6 @@
           "multiple": false,
           "name": "captionFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4169,7 +4136,6 @@
           "multiple": false,
           "name": "displayOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4194,7 +4160,6 @@
           "multiple": false,
           "name": "isPublished",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4220,7 +4185,6 @@
           "multiple": false,
           "name": "legendEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4246,7 +4210,6 @@
           "multiple": false,
           "name": "legendFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4272,7 +4235,6 @@
           "multiple": false,
           "name": "manualDefinitionText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4299,7 +4261,6 @@
           "multiple": false,
           "name": "relatedHelpKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4325,7 +4286,6 @@
           "name": "sourceWorkflowModule",
           "optionsFrom": "help-workflow-sources",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4349,52 +4309,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "visualType",
-          "options": [
-            {
-              "label": {
-                "en": "WorkflowDiagram",
-                "fa": "WorkflowDiagram"
-              },
-              "value": "WorkflowDiagram"
-            },
-            {
-              "label": {
-                "en": "ProcessFlowchart",
-                "fa": "ProcessFlowchart"
-              },
-              "value": "ProcessFlowchart"
-            },
-            {
-              "label": {
-                "en": "LifecycleDiagram",
-                "fa": "LifecycleDiagram"
-              },
-              "value": "LifecycleDiagram"
-            },
-            {
-              "label": {
-                "en": "DecisionTree",
-                "fa": "DecisionTree"
-              },
-              "value": "DecisionTree"
-            },
-            {
-              "label": {
-                "en": "StepGuide",
-                "fa": "StepGuide"
-              },
-              "value": "StepGuide"
-            },
-            {
-              "label": {
-                "en": "EntityRelationship",
-                "fa": "EntityRelationship"
-              },
-              "value": "EntityRelationship"
-            }
-          ],
+          "optionsFrom": "help.visual.visual-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4447,7 +4363,6 @@
           "multiple": false,
           "name": "accessibilityDescriptionEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4473,7 +4388,6 @@
           "multiple": false,
           "name": "accessibilityDescriptionFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4499,7 +4413,6 @@
           "multiple": false,
           "name": "captionEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4525,7 +4438,6 @@
           "multiple": false,
           "name": "captionFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4551,7 +4463,6 @@
           "multiple": false,
           "name": "displayOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4576,7 +4487,6 @@
           "multiple": false,
           "name": "isPublished",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4602,7 +4512,6 @@
           "multiple": false,
           "name": "legendEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4628,7 +4537,6 @@
           "multiple": false,
           "name": "legendFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4654,7 +4562,6 @@
           "multiple": false,
           "name": "manualDefinitionText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4681,7 +4588,6 @@
           "multiple": false,
           "name": "relatedHelpKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4707,7 +4613,6 @@
           "name": "sourceWorkflowModule",
           "optionsFrom": "help-workflow-sources",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4731,52 +4636,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "visualType",
-          "options": [
-            {
-              "label": {
-                "en": "WorkflowDiagram",
-                "fa": "WorkflowDiagram"
-              },
-              "value": "WorkflowDiagram"
-            },
-            {
-              "label": {
-                "en": "ProcessFlowchart",
-                "fa": "ProcessFlowchart"
-              },
-              "value": "ProcessFlowchart"
-            },
-            {
-              "label": {
-                "en": "LifecycleDiagram",
-                "fa": "LifecycleDiagram"
-              },
-              "value": "LifecycleDiagram"
-            },
-            {
-              "label": {
-                "en": "DecisionTree",
-                "fa": "DecisionTree"
-              },
-              "value": "DecisionTree"
-            },
-            {
-              "label": {
-                "en": "StepGuide",
-                "fa": "StepGuide"
-              },
-              "value": "StepGuide"
-            },
-            {
-              "label": {
-                "en": "EntityRelationship",
-                "fa": "EntityRelationship"
-              },
-              "value": "EntityRelationship"
-            }
-          ],
+          "optionsFrom": "help.visual.visual-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4877,10 +4738,14 @@
       "layout": "detail-page",
       "partOrder": [
         "filters",
-        "articles"
+        "articles",
+        "articles.table"
       ],
       "parts": {
         "articles": {
+          "component": "def:help-articles-grid"
+        },
+        "articles.table": {
           "columnOrder": [
             "title",
             "category",
@@ -4892,6 +4757,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5055,6 +4921,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -5066,6 +4933,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "visuals",
                   "label": {
                     "en": "Visuals",
@@ -5077,6 +4945,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "addvisual",
                   "label": {
                     "en": "Add a visual",
@@ -5088,6 +4957,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "history",
                   "label": {
                     "en": "History",
@@ -5099,6 +4969,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "publish",
                   "label": {
                     "en": "Publish",
@@ -5111,6 +4982,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "unpublish",
                   "label": {
                     "en": "Unpublish",
@@ -5127,6 +4999,7 @@
                     "en": "Delete this article?",
                     "fa": "این مقاله حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -5272,7 +5145,8 @@
         "head",
         "h-related",
         "related",
-        "related.grid"
+        "related.table",
+        "related.table.grid"
       ],
       "parts": {
         "ask": {
@@ -5358,6 +5232,9 @@
           }
         },
         "related": {
+          "component": "def:help-article-related"
+        },
+        "related.table": {
           "columnOrder": [
             "title",
             "type",
@@ -5367,6 +5244,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5433,7 +5311,7 @@
             "url": "/d/help-article-related?f.code={{params.code|url}}"
           }
         },
-        "related.grid": {
+        "related.table.grid": {
           "columnOrder": [
             "title",
             "type",
@@ -5443,6 +5321,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5509,6 +5388,9 @@
             "url": "/d/help-article-related?f.code={{params.code|url}}"
           }
         }
+      },
+      "problems": {
+        "Instance \"head\": the record cannot be read here.": true
       },
       "route": "help-article-view",
       "title": {
@@ -5675,6 +5557,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -5686,6 +5569,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "publish",
                   "label": {
                     "en": "Publish",
@@ -5698,6 +5582,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "unpublish",
                   "label": {
                     "en": "Unpublish",
@@ -5714,6 +5599,7 @@
                     "en": "Delete this standard reference?",
                     "fa": "این مرجع حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -5920,6 +5806,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -5931,6 +5818,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "publish",
                   "label": {
                     "en": "Publish",
@@ -5943,6 +5831,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "unpublish",
                   "label": {
                     "en": "Unpublish",
@@ -5959,6 +5848,7 @@
                     "en": "Delete this visual?",
                     "fa": "این تصویر حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -6104,6 +5994,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6810,6 +6701,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -7322,6 +7214,10 @@
       "help-visual-publish",
       "help-visual-unpublish"
     ],
+    "component": [
+      "help-article-related",
+      "help-articles-grid"
+    ],
     "data-source": [
       "help-article-related",
       "help-article-row",
@@ -7384,7 +7280,22 @@
     "records": {
       "help.article": {
         "fields": {
-          "article-type": {},
+          "article-type": {
+            "choices": [
+              "action",
+              "concept",
+              "discipline-guide",
+              "faq",
+              "field",
+              "glossary",
+              "module",
+              "page",
+              "role-guide",
+              "standard-reference",
+              "troubleshooting",
+              "workflow"
+            ]
+          },
           "category": {},
           "code": {
             "unique": true
@@ -7533,7 +7444,16 @@
           "source-module": {
             "formula": "isEmpty(values['source-module']) ? null : (contains(values['source-module'], '|') ? before(values['source-module'], '|') : values['source-module'])"
           },
-          "visual-type": {}
+          "visual-type": {
+            "choices": [
+              "decision-tree",
+              "entity-relationship",
+              "lifecycle-diagram",
+              "process-flowchart",
+              "step-guide",
+              "workflow-diagram"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -7596,6 +7516,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -7620,7 +7541,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -7642,10 +7564,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -7701,6 +7624,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -7725,7 +7649,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -7747,10 +7672,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -7806,6 +7732,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -7830,7 +7757,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -7852,10 +7780,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -7911,6 +7840,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -7935,7 +7865,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -7957,10 +7888,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8016,6 +7948,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8040,7 +7973,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -8062,10 +7996,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8121,6 +8056,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8145,7 +8081,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -8167,10 +8104,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8226,6 +8164,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8250,7 +8189,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -8272,10 +8212,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8331,6 +8272,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8355,7 +8297,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -8377,10 +8320,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8436,6 +8380,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8460,7 +8405,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -8482,10 +8428,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8541,6 +8488,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8565,7 +8513,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -8587,10 +8536,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8646,6 +8596,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8670,7 +8621,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -8692,10 +8644,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8751,6 +8704,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8775,7 +8729,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -8797,10 +8752,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8856,6 +8812,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8880,7 +8837,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -8902,10 +8860,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -8961,6 +8920,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -8985,7 +8945,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9007,10 +8968,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -9066,6 +9028,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -9090,7 +9053,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9112,10 +9076,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -9191,6 +9156,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-article": true,
         "/f/help-article/{id}": true,
         "/f/help-ask": true,
@@ -9223,7 +9189,8 @@
       },
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9245,10 +9212,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -9304,6 +9272,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -9328,7 +9297,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9350,10 +9320,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -9409,6 +9380,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -9433,7 +9405,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9455,10 +9428,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -9514,6 +9488,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -9538,7 +9513,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9560,10 +9536,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -9619,6 +9596,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -9643,7 +9621,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9665,10 +9644,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -9724,6 +9704,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -9748,7 +9729,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9770,10 +9752,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -9829,6 +9812,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -9853,7 +9837,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9875,10 +9860,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -9934,6 +9920,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -9958,7 +9945,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -9980,10 +9968,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10039,6 +10028,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -10063,7 +10053,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -10085,10 +10076,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10144,6 +10136,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -10168,7 +10161,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -10190,10 +10184,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10249,6 +10244,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -10273,7 +10269,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -10295,10 +10292,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10354,6 +10352,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -10378,7 +10377,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -10400,10 +10400,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10459,6 +10460,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -10483,7 +10485,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -10505,10 +10508,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10564,6 +10568,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -10588,7 +10593,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -10610,10 +10616,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10669,6 +10676,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -10693,7 +10701,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -10715,10 +10724,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10774,6 +10784,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -10798,7 +10809,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -10820,10 +10832,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10879,6 +10892,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -10903,7 +10917,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -10925,10 +10940,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -10984,6 +11000,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11008,7 +11025,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11030,10 +11048,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -11089,6 +11108,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11113,7 +11133,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11135,10 +11156,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -11194,6 +11216,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11218,7 +11241,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11240,10 +11264,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -11299,6 +11324,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11323,7 +11349,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11345,10 +11372,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -11404,6 +11432,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11428,7 +11457,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11450,10 +11480,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -11509,6 +11540,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11533,7 +11565,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11555,10 +11588,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -11614,6 +11648,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11638,7 +11673,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11660,10 +11696,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -11719,6 +11756,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11743,7 +11781,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11765,10 +11804,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -11824,6 +11864,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11848,7 +11889,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11870,10 +11912,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -11929,6 +11972,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -11953,7 +11997,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -11975,10 +12020,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12034,6 +12080,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -12058,7 +12105,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -12080,10 +12128,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12139,6 +12188,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -12163,7 +12213,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -12185,10 +12236,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12244,6 +12296,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -12268,7 +12321,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -12290,10 +12344,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12349,6 +12404,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -12373,7 +12429,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -12395,10 +12452,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12454,6 +12512,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -12478,7 +12537,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -12500,10 +12560,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12559,6 +12620,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -12583,7 +12645,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -12605,10 +12668,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12664,6 +12728,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -12688,7 +12753,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -12710,10 +12776,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12769,6 +12836,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -12793,7 +12861,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -12815,10 +12884,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12874,6 +12944,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -12898,7 +12969,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -12920,10 +12992,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -12979,6 +13052,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13003,7 +13077,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13025,10 +13100,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -13084,6 +13160,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13108,7 +13185,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13130,10 +13208,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -13189,6 +13268,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13213,7 +13293,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13235,10 +13316,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -13294,6 +13376,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13318,7 +13401,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13340,10 +13424,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -13399,6 +13484,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13423,7 +13509,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13445,10 +13532,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -13504,6 +13592,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13528,7 +13617,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13550,10 +13640,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -13609,6 +13700,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13633,7 +13725,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13655,10 +13748,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -13714,6 +13808,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13738,7 +13833,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13760,10 +13856,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -13819,6 +13916,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13843,7 +13941,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13865,10 +13964,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -13924,6 +14024,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -13948,7 +14049,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -13970,10 +14072,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14029,6 +14132,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14053,7 +14157,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -14075,10 +14180,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14134,6 +14240,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14158,7 +14265,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -14180,10 +14288,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14239,6 +14348,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14263,7 +14373,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -14285,10 +14396,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14344,6 +14456,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14368,7 +14481,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -14390,10 +14504,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14449,6 +14564,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14473,7 +14589,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -14495,10 +14612,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14554,6 +14672,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14578,7 +14697,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -14600,10 +14720,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14659,6 +14780,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14683,7 +14805,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -14705,10 +14828,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14764,6 +14888,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14788,7 +14913,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -14810,10 +14936,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14869,6 +14996,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14893,7 +15021,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -14915,10 +15044,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -14974,6 +15104,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -14998,7 +15129,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15020,10 +15152,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -15079,6 +15212,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -15103,7 +15237,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15125,10 +15260,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -15184,6 +15320,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -15208,7 +15345,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15230,10 +15368,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -15289,6 +15428,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -15313,7 +15453,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15335,10 +15476,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -15394,6 +15536,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -15418,7 +15561,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15440,10 +15584,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -15499,6 +15644,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -15523,7 +15669,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15545,10 +15692,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -15604,6 +15752,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -15628,7 +15777,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15650,10 +15800,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -15709,6 +15860,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -15733,7 +15885,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15755,10 +15908,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -15814,6 +15968,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -15838,7 +15993,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15860,10 +16016,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -15939,6 +16096,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-article": true,
         "/f/help-article/{id}": true,
         "/f/help-ask": true,
@@ -15971,7 +16129,8 @@
       },
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -15993,10 +16152,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -16052,6 +16212,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -16076,7 +16237,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -16098,10 +16260,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -16157,6 +16320,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -16181,7 +16345,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -16203,10 +16368,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },
@@ -16262,6 +16428,7 @@
         "/d/help.article.options": true,
         "/d/help.visual": true,
         "/d/help.visual.options": true,
+        "/d/help.visual.visual-type.options": true,
         "/f/help-ask": true,
         "/f/help-ask/{id}": true,
         "/help/article": true,
@@ -16286,7 +16453,8 @@
       "menu": {},
       "shows": {
         "/p/help": {
-          "articles": {
+          "articles": true,
+          "articles.table": {
             "open": true
           },
           "filters": true
@@ -16308,10 +16476,11 @@
           "back": true,
           "h-related": true,
           "head": true,
-          "related": {
+          "related": true,
+          "related.table": {
             "open": true
           },
-          "related.grid": {
+          "related.table.grid": {
             "open": true
           }
         },

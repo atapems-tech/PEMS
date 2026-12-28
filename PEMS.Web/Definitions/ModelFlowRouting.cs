@@ -8,21 +8,23 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1069: what a flow needs when its approval route is worked out from the record and the organisation (all optional, none names a module or a model):
+// what a flow needs when its approval route is worked out from the record and the organisation (all optional, none names a module or a model):
 //
 //   "facts": { "spare-review": { "lookup": "section", "field": "requires-spare-parts-review", "none": true }, "Region": { "field": "region" } }
-//       values the flow reads besides the record's own fields: a field of the row a lookup points to, or a field of the record under another name; none: the value when there is nothing to read.
-//       A responsible status's "when" reads record['spare-review'], and the actor resolution gets the fact under its name.
+//       values the flow reads besides the record's own fields: a field of the row a lookup points to, or a field of the record under another name; none: the
+//       value when there is nothing to read. A responsible status's "when" reads record['spare-review'], and the actor resolution gets the fact under its name.
 //   transition "route": { "otherwise": "block", "states": ["OrganizationResolutionRequired"], "reason": "block-reason", "explain": "Shop.Admin" }
-//       before the move every responsible status of the flow whose "when" holds is resolved. One that no one can take refuses the step and names every such status (with the resolver's state for who
-//       holds the permission explain). When the only failures are the named states, the transition "otherwise" (from the same status) is taken instead and the reason is written into the field; a
-//       transition named by a route is never offered or taken by itself.
+//       before the move every responsible status of the flow whose "when" holds is resolved. One that no one can take refuses the step and names every such
+//       status (with the resolver's state for who holds the permission explain). When the only failures are the named states, the transition "otherwise" (from
+//       the same status) is taken instead and the reason is written into the field; a transition named by a route is never offered or taken by itself.
 //       Without otherwise such a state refuses the step too, and the refusal names the reason.
 //   transition "comment": "required"
 //   transition "by": "gate"
-//       who passes the transition's gate takes it, also from a status that has a responsible person (the requester who withdraws a request another person is looking at).
+//       who passes the transition's gate takes it, also from a status that has a responsible person (the requester who withdraws a request another person is
+//       looking at).
 //   status "enter": [ effects ]
-//       run when a record settles in the status (after its owner was found, not on a status it skips); posted.candidate is the employee id when exactly one person was selected.
+//       run when a record settles in the status (after its owner was found, not on a status it skips); posted.candidate is the employee id when exactly one
+//       person was selected.
 
 /// <summary>A value the flow reads besides the record's own fields.</summary>
 public sealed record FlowFact(string Name, string Field, string? Lookup, JsonNode? None);
@@ -42,7 +44,7 @@ public static class ModelFlowRouting
     private static readonly Regex FactName = new("^[A-Za-z][A-Za-z0-9]*(-[A-Za-z0-9]+)*$", RegexOptions.Compiled);
     private static readonly CatalogInputs FactProperties = CatalogInputs.Of("flow.fact"), RouteProperties = CatalogInputs.Of("flow.route");
 
-    public static TranslatableText CommentNeeded { get; } = Msg("A comment is required for this step.", "برای این گام توضیح الزامی است.");
+    public static TranslatableText CommentNeeded => EngineText("model.commentRequiredStep");
 
     // ---- reading
 
@@ -56,7 +58,8 @@ public static class ModelFlowRouting
     /// <summary>Whether the transition is taken by who passes its gate, not by the candidates of the status it leaves.</summary>
     public static bool ByGate(JsonObject transition) => Str(transition["by"]) == "gate";
 
-    /// <summary>SCRUM-1399: whether the transition is taken only by a step of an action that names it (<see cref="WorkflowCancelAction"/>), never offered to a user.</summary>
+    /// <summary>Whether the transition is taken only by a step of an action that names it (<see cref="WorkflowCancelAction"/>), never offered to a
+    /// user.</summary>
     public static bool ByStep(JsonObject transition) => Str(transition["by"]) == "step";
 
     /// <summary>The checks of the inputs of this file in a flow (called by the flow's own check; the enter effects are checked there, as any effect).</summary>
@@ -64,7 +67,8 @@ public static class ModelFlowRouting
     {
         if (root["facts"] is { } facts)
         {
-            if (facts is not JsonObject { Count: >= 1 and <= MaxFacts } named) errors.WrongType("/facts", $"facts is an object of 1 to {MaxFacts} names: {{ name: {{ field, lookup, none }} }}.");
+            if (facts is not JsonObject { Count: >= 1 and <= MaxFacts } named)
+                errors.WrongType("/facts", $"facts is an object of 1 to {MaxFacts} names: {{ name: {{ field, lookup, none }} }}.");
             else foreach (var (name, node) in named)
             {
                 var at = "/facts/" + name;
@@ -81,24 +85,31 @@ public static class ModelFlowRouting
         {
             var at = $"/transitions/{i}";
             if (transitions[i]["comment"] is { } comment && Str(comment) != CommentRequired) errors.WrongType(at + "/comment", "comment is \"required\".");
-            if (transitions[i]["by"] is not null && !ByStep(transitions[i]) && (!ByGate(transitions[i]) || transitions[i]["gate"] is null)) errors.WrongType(at + "/by", "by is \"gate\", on a transition that names its gate, or \"step\".");
+            if (transitions[i]["by"] is not null && !ByStep(transitions[i]) && (!ByGate(transitions[i]) || transitions[i]["gate"] is null))
+                errors.WrongType(at + "/by", "by is \"gate\", on a transition that names its gate, or \"step\".");
             if (transitions[i]["route"] is not { } route) continue;
             if (route is not JsonObject r) { errors.WrongType(at + "/route", "route is { otherwise, states, reason, explain }."); continue; }
             KindChecks.UnknownProperties(r, at + "/route", RouteProperties, errors);
             var leaves = EntityJson.Names(transitions[i]["from"]);
-            if (r["otherwise"] is not null && (transitions.FirstOrDefault(t => Str(t["slug"]) == Str(r["otherwise"])) is not { } other || leaves.Except(EntityJson.Names(other["from"])).Any()))
-                errors.Add(new(at + "/route/otherwise", "unknown-transition", "Def_Err_UnknownField", "otherwise is the slug of a transition that leaves the same statuses."));
+            if (r["otherwise"] is not null
+                && (transitions.FirstOrDefault(t => Str(t["slug"]) == Str(r["otherwise"])) is not { } other
+                || leaves.Except(EntityJson.Names(other["from"])).Any()))
+                errors.Add(new(at + "/route/otherwise", "unknown-transition", "Def_Err_UnknownField",
+                    "otherwise is the slug of a transition that leaves the same statuses."));
             if (EntityJson.Names(r["states"]).Count == 0) errors.Required(at + "/route/states", "states lists the resolver's states that lead to otherwise.");
-            if (r["reason"] is not null && r["otherwise"] is null) errors.Add(new(at + "/route/reason", "unused", "Def_Err_Type", "reason is written when otherwise is taken."));
+            if (r["reason"] is not null && r["otherwise"] is null)
+                errors.Add(new(at + "/route/reason", "unused", "Def_Err_Type", "reason is written when otherwise is taken."));
             if (r["reason"] is { } reason && !IsSlug(reason)) errors.InvalidName(at + "/route/reason", "reason is the field the reason is written into.");
-            if (r["explain"] is { } explain && Str(explain) is not { Length: > 0 and <= 200 }) errors.WrongType(at + "/route/explain", "explain is the permission of who sees the resolver's state.");
+            if (r["explain"] is { } explain && Str(explain) is not { Length: > 0 and <= 200 })
+                errors.WrongType(at + "/route/explain", "explain is the permission of who sees the resolver's state.");
         }
     }
 
     // ---- running
 
     /// <summary>The values of the flow's facts for <paramref name="row"/>: null for a value that cannot be read and has no <c>none</c>.</summary>
-    public static async Task<Dictionary<string, object?>> ValuesAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, IReadOnlyDictionary<string, object?> row, CancellationToken ct)
+    public static async Task<Dictionary<string, object?>> ValuesAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
+        IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         var values = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var facts in flow.Facts.GroupBy(f => f.Lookup))
@@ -113,7 +124,8 @@ public static class ModelFlowRouting
     }
 
     /// <summary>The value of a <c>none</c>.</summary>
-    public static object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var flag) ? flag : v.TryGetValue<decimal>(out var number) ? number : v.TryGetValue<string>(out var text) ? text : null;
+    public static object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var flag) ? flag
+        : v.TryGetValue<decimal>(out var number) ? number : v.TryGetValue<string>(out var text) ? text : null;
 
     /// <summary>The row with the facts beside its own fields (a fact never hides a field).</summary>
     public static IReadOnlyDictionary<string, object?> With(IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> facts)
@@ -150,15 +162,17 @@ public static class ModelFlowRouting
     /// <summary>The refusal that names every status no one can take, with the resolver's state when <paramref name="explain"/>.</summary>
     public static TranslatableText Refusal(IReadOnlyList<(FlowStatus Status, string State)> failed, bool explain)
     {
-        string Names(string culture) => string.Join(culture == "fa" ? "، " : ", ", failed.Select(f => f.Status.Title(culture) + (explain ? $" ({f.State})" : "")));
-        return Msg($"No one can take these steps: {Names("en")}.", $"برای این گام‌ها فرد واجد شرایطی نیست: {Names("fa")}.");
+        string Names(string culture) => string.Join(culture == "fa" ? "، "
+            : ", ", failed.Select(f => f.Status.Title(culture) + (explain ? $" ({f.State})" : "")));
+        return EngineText("model.noOneCanTakeThese", Msg(Names("en"), Names("fa")));
     }
 
     /// <summary>
-    /// The transition a move takes: <paramref name="transition"/> itself, or the route's otherwise with the reason written into the row; a refusal when a status has no one. In the move's
-    /// transaction, before anything is written.
+    /// The transition a move takes: <paramref name="transition"/> itself, or the route's otherwise with the reason written into the row; a refusal when a
+    /// status has no one. In the move's transaction, before anything is written.
     /// </summary>
-    public static async Task<(FlowTransition Transition, ActionOutcome? Refused)> ChooseAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, int id,
+    public static async Task<(FlowTransition Transition, ActionOutcome? Refused)> ChooseAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow,
+        RecordType type, int id,
         Dictionary<string, object?> row, FlowTransition transition, IFlowEntry entry, ActionInvocation invocation, CancellationToken ct)
     {
         if (transition.Route is not { } route) return (transition, null);
@@ -166,7 +180,7 @@ public static class ModelFlowRouting
         if (ahead.Failed.Count > 0)
         {
             var explain = route.Explain is { } permission
-                && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(RecordAccess.KindOf(type), type.Key, permission, invocation.Roles, ct);
+                && await RecordAccess.OpensAsync(services, type, permission, invocation.Roles, ct);
             return (transition, ActionOutcome.Refused(Refusal(ahead.Failed, explain)));
         }
         if (ahead.Blocked is not { } reason) return (transition, null);
@@ -181,12 +195,15 @@ public static class ModelFlowRouting
     }
 
     /// <summary>The <c>enter</c> effects of the status the record settled in, with the one selected candidate as <c>posted.candidate</c>.</summary>
-    public static async Task<ActionOutcome?> SettledAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, Dictionary<string, object?> row, string? left, FlowTransition? by,
+    public static async Task<ActionOutcome?> SettledAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
+        Dictionary<string, object?> row, string? left, FlowTransition? by,
         ActionInvocation invocation, CancellationToken ct)
     {
-        if (ModelFlow.StatusField(type) is not { } statusField || flow.Status(row.GetValueOrDefault(statusField.Name) as string) is not { Enter.Count: > 0 } status) return null;
+        if (ModelFlow.StatusField(type) is not { } statusField
+            || flow.Status(row.GetValueOrDefault(statusField.Name) as string) is not { Enter.Count: > 0 } status) return null;
         var id = Convert.ToInt32(row["id"], System.Globalization.CultureInfo.InvariantCulture);
-        var selected = (await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Candidates.Where(c => c.Selected).Select(c => c.Employee).Distinct().ToList() ?? [];
+        var selected = (await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Candidates.Where(c => c.Selected).Select(c => c.Employee).Distinct().ToList()
+            ?? [];
         var values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal)
             { [Candidate] = selected.Count == 1 ? selected[0].ToString(System.Globalization.CultureInfo.InvariantCulture) : null };
         var settled = invocation with { Values = values };

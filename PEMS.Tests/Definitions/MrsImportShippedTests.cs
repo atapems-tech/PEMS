@@ -173,8 +173,8 @@ public sealed class MrsImportShippedTests
             [Line(3, "Bolt M12"), Line(4, "bolt m12"), Line(5, null, mrsNo: "A-1"), Line(6, "anything", code: "G-4")], Data(Item(11, "G-4", "Gasket"))).Rows;
         var staged = classified.Select((r, i) => StagedImportCommit.StagedRow.FromStaged(new Dictionary<string, object?>
         {
-            ["id"] = i + 1, ["rowNumber"] = r.SourceRowNumber, ["decision"] = r.Include ? StagedImportCommit.Include : "Exclude", ["level"] = r.Level, ["rowStatus"] = r.Status,
-            ["classification"] = r.Status, ["targetRecordId"] = r.TargetRecordId, ["resolvedJson"] = StagedImportCommit.ResolvedJson(r, null),
+            ["id"] = i + 1, ["row-number"] = r.SourceRowNumber, ["decision"] = r.Include ? StagedImportCommit.Include : "Exclude", ["level"] = r.Level, ["row-status"] = r.Status,
+            ["classification"] = r.Status, ["target-record-id"] = r.TargetRecordId, ["resolved-json"] = StagedImportCommit.ResolvedJson(r, null),
         })).ToList();
         var options = StagedImportCommit.Options.From(Profile());
         Assert.True(options.Partial);

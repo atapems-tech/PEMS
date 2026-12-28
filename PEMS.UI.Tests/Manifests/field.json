@@ -372,6 +372,8 @@
           "default": {
             "type": [
               "string",
+              "number",
+              "boolean",
               "null"
             ]
           },

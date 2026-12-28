@@ -304,6 +304,16 @@ public sealed class FormEngineTests
         Assert.Equal(12, form.Layout!.Regions[0].Span);
     }
 
+    [Theory]
+    [InlineData("5", "5")]
+    [InlineData("0.5", "0.5")]
+    [InlineData("true", "true")]
+    [InlineData("\"Normal\"", "Normal")]
+    [InlineData("null", null)]
+    public void A_form_field_takes_the_same_default_as_its_model_field(string written, string? read)
+        => Assert.Equal(read, JsonSerializer.Deserialize<FieldDescriptor>(
+            $$"""{"name":"a","label":{"en":"A","fa":"ا"},"default":{{written}}}""", PemsJson.Options)!.Default);
+
     [Fact]
     public void A_form_type_takes_the_same_name_check_as_a_component_type()   // SCRUM-936
     {

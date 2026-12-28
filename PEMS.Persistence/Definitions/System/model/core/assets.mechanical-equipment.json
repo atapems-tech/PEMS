@@ -35,8 +35,8 @@
         "slug": "equipment",
         "type": "lookup",
         "title": { "fa": "رکورد تجهیز", "en": "Equipment record" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
+        "target": "assets.equipment",
+        "targetLabel": "tag-number",
         "labelWith": "model"
       },
       { "slug": "tag-number", "maxLength": 100, "required": true },
@@ -352,7 +352,7 @@
               "is-active"
             ],
             "where": { "id": "param:id" },
-            "lookups": { "equipmentTag": "equipment.TagNumber" },
+            "lookups": { "equipmentTag": "equipment.tag-number" },
             "counts": [
               { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
               { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }

@@ -19,7 +19,7 @@
           { "key": "documentsCount", "header": { "en": "Documents", "fa": "اسناد" }, "type": "number" },
           { "key": "pendingDocumentsCount", "header": { "en": "Pending", "fa": "در انتظار" }, "type": "number" },
           { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "type": "number" },
-          { "key": "vDRItemsCount", "width": 90, "header": { "en": "VDR", "fa": "VDR" }, "type": "number" },
+          { "key": "vDRItemsCount", "width": 90, "header": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" }, "type": "number" },
           { "key": "openTasksCount", "header": { "en": "Open tasks", "fa": "وظایف باز" }, "type": "number" },
           { "key": "overdueTasksCount", "width": 100, "header": { "en": "Overdue", "fa": "معوق" }, "type": "number" }
         ],

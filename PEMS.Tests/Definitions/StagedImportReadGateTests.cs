@@ -53,11 +53,13 @@ public sealed class StagedImportReadGateTests
         ["Desk.Clerk"] = ["Desk.Create"],
     };
 
+    /// <summary>The models of the staged import, named by the record types they were: the engine finds each by its old key.</summary>
+    private static readonly string[] Staged = [StagedImportStageAction.BatchRecordType, StagedImportStageAction.RowRecordType];
+
     private static ServiceProvider Services(IReadOnlyDictionary<string, string[]> rights, params PublishedDefinition[] extra)
         => new ServiceCollection()
             .AddSingleton<IDefinitionStore>(new Store([
-                Published("record-type", StagedImportStageAction.BatchRecordType, Shipped("record-type", StagedImportStageAction.BatchRecordType).ToJsonString()),
-                Published("record-type", StagedImportStageAction.RowRecordType, Shipped("record-type", StagedImportStageAction.RowRecordType).ToJsonString()),
+                .. Staged.Select(slug => Published("model", "core." + slug, Shipped("model", "core." + slug).ToJsonString())),
                 .. extra]))
             .AddSingleton<IDefinitionAccess>(new Held(rights))
             .AddScoped<RecordTypeRegistry>()
@@ -83,18 +85,16 @@ public sealed class StagedImportReadGateTests
         => new RecordGridProvider(services.GetRequiredService<IServiceScopeFactory>()).MayAsync(new GridDataRequest(new GridRequest(1, 50, [], [], null), "en", roles, "reader",
             new Dictionary<string, string?> { ["recordType"] = typeKey, ["fields"] = """["id"]""" }), CancellationToken.None);
 
-    private const string BatchIn = "([profileKey] IN (@p0))";
-    private const string RowIn = "([batchId] IN (SELECT g_t.[Id] FROM [mod].[staged_import_batch] g_t WHERE g_t.[profileKey] IN (@p0)))";
+    private const string BatchIn = "([profile-key] IN (@p0))";
+    private const string RowIn = "([batch] IN (SELECT g_t.[id] FROM [core].[staged-import-batch] g_t WHERE g_t.[profile-key] IN (@p0)))";
 
     [Fact]
     public void The_shipped_staged_types_validate_and_name_the_grant()
     {
-        foreach (var key in new[] { StagedImportStageAction.BatchRecordType, StagedImportStageAction.RowRecordType })
-            Assert.Empty(new RecordTypeKind().Validate(Shipped("record-type", key).ToJsonString(), new DefinitionLimits()));
-        Assert.Equal(new RowAccessGrant("profileKey", StagedImportReadGrant.SourceName, null),
-            RecordTypeKind.Parse(StagedImportStageAction.BatchRecordType, Shipped("record-type", StagedImportStageAction.BatchRecordType).ToJsonString()).RowGrant);
-        Assert.Equal(new RowAccessGrant("batchId", StagedImportReadGrant.SourceName, "profileKey"),
-            RecordTypeKind.Parse(StagedImportStageAction.RowRecordType, Shipped("record-type", StagedImportStageAction.RowRecordType).ToJsonString()).RowGrant);
+        static RecordType Type(string slug) => ModelRecords.Parse("core", slug, Shipped("model", "core." + slug).ToJsonString());
+        foreach (var slug in Staged) Assert.Empty(new ModelDefinitionKind().Validate(Shipped("model", "core." + slug).ToJsonString(), new DefinitionLimits()));
+        Assert.Equal(new RowAccessGrant("profile-key", StagedImportReadGrant.SourceName, null), Type(StagedImportStageAction.BatchRecordType).RowGrant);
+        Assert.Equal(new RowAccessGrant("batch", StagedImportReadGrant.SourceName, "profile-key"), Type(StagedImportStageAction.RowRecordType).RowGrant);
     }
 
     [Theory]

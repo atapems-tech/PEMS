@@ -3,13 +3,15 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>One input as the catalog declares it: its name, its editor type (<see cref="DefinitionValueTypes"/>; empty when the catalog leaves it open), whether it is required, its default and its description in en and fa.</summary>
+/// <summary>One input as the catalog declares it: its name, its editor type (<see cref="DefinitionValueTypes"/>; empty when the catalog leaves it open),
+/// whether it is required, its default and its description in en and fa.</summary>
 public sealed record CatalogInput(string Name, string Type, bool Required, JsonNode? Default, string DescriptionEn, string DescriptionFa);
 
 /// <summary>
-/// SCRUM-1362: the inputs of one engine part, read from <c>inputs</c> of the definition catalog (<see cref="DefinitionCatalog"/>). An engine part asks for the inputs of its key
-/// (<c>CatalogInputs.Of("action:file.upload")</c>) and checks a name with <see cref="Contains"/>; the definition editor shows the same lines with their descriptions. So an input is declared
-/// in one place: a new one is one line of the catalog, and neither the engine's check nor the editor is edited. The names come in the catalog's order, the ones of an included key last.
+/// the inputs of one engine part, read from <c>inputs</c> of the definition catalog (<see cref="DefinitionCatalog"/>). An engine part asks for the inputs of
+/// its key (<c>CatalogInputs.Of("action:file.upload")</c>) and checks a name with <see cref="Contains"/>; the definition editor shows the same lines with their
+/// descriptions. So an input is declared in one place: a new one is one line of the catalog, and neither the engine's check nor the editor is edited. The names
+/// come in the catalog's order, the ones of an included key last.
 /// </summary>
 public sealed class CatalogInputs : IReadOnlyCollection<string>
 {
@@ -25,7 +27,8 @@ public sealed class CatalogInputs : IReadOnlyCollection<string>
             if (_byName.TryAdd(input.Name, input)) _names.Add(input.Name);
     }
 
-    /// <summary>The inputs of <paramref name="key"/>; an <see cref="InvalidOperationException"/> when the catalog does not declare the key (a part must declare its inputs before it reads them).</summary>
+    /// <summary>The inputs of <paramref name="key"/>; an <see cref="InvalidOperationException"/> when the catalog does not declare the key (a part must declare
+    /// its inputs before it reads them).</summary>
     public static CatalogInputs Of(string key) => DefinitionCatalog.Inputs(key);
 
     public string Key { get; }

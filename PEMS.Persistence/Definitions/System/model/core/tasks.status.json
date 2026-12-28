@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
-      { "slug": "name", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa", "required": true },
       { "slug": "name-fa", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "category",
@@ -30,7 +30,8 @@
           { "slug": "to-do", "value": "ToDo", "title": { "fa": "برای انجام", "en": "To do" } },
           { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در حال انجام", "en": "In progress" } },
           { "slug": "done", "value": "Done", "title": { "fa": "انجام‌شده", "en": "Done" } }
-        ]
+        ],
+        "required": true
       },
       { "slug": "sort-order", "type": "number", "default": { "next": { "scope": ["work-space"] } }, "min": 0, "max": 999, "clampInsteadOfRefuse": true }
     ],
@@ -50,8 +51,10 @@
           "when": "values['is-active'] == false and row.category == 'ToDo' and counts.otherToDo == 0",
           "message": { "fa": "فضا وضعیت فعالی در دسته‌ی «برای انجام» ندارد.", "en": "The space has no active To do status." },
           "counts": { "otherToDo": { "recordType": "tasks.status", "match": { "work-space": "work-space" }, "where": { "is-active": true, "category": "ToDo" } } }
-        }
-      ]
+        },
+        { "when": "not (values.category in choices['tasks.status.category'])", "message": { "en": "Invalid status category.", "fa": "دسته‌ی وضعیت نامعتبر است." } }
+      ],
+      "unique": [{ "fields": ["work-space", "name"], "message": { "en": "This name already exists in the space.", "fa": "این نام در فضا وجود دارد." } }]
     },
     "access": {
       "everyone": ["read"],
@@ -113,22 +116,13 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={workSpaceId}",
           "handler": "record.create",
-          "map": { "workSpaceId": "work-space", "name": "name", "nameFa": "name-fa", "category": "category" },
-          "deny": [
-            { "when": "isEmpty(values.name)", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-            {
-              "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100",
-              "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
-            },
-            { "when": "not (values.category in choices['tasks.status.category'])", "message": { "fa": "دسته‌ی وضعیت نامعتبر است.", "en": "Invalid status category." } }
-          ],
-          "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
+          "map": { "workSpaceId": "work-space", "name": "name", "nameFa": "name-fa", "category": "category" }
         },
         "fields": [
-          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
-          { "field": "name", "required": true },
+          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          { "field": "category", "label": { "en": "Category", "fa": "گروه" }, "required": true, "maxLength": null }
+          { "field": "category", "label": { "en": "Category", "fa": "گروه" }, "maxLength": null }
         ]
       },
       "tm-edit-status": {
@@ -138,35 +132,14 @@
           "title": { "en": "Edit a status", "fa": "ویرایش وضعیت" },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={workSpaceId}",
-          "steps": [
-            {
-              "as": "status",
-              "handler": "record.update",
-              "id": "field:statusId",
-              "writes": ["name", "name-fa", "category", "sort-order", "is-active"],
-              "parameters": {
-                "deny": [
-                  { "when": "isEmpty(values.name)", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-                  {
-                    "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100",
-                    "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
-                  },
-                  {
-                    "when": "not (values.category in choices['tasks.status.category'])",
-                    "message": { "fa": "دسته‌ی وضعیت نامعتبر است.", "en": "Invalid status category." }
-                  }
-                ],
-                "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
-              }
-            }
-          ]
+          "steps": [{ "as": "status", "handler": "record.update", "id": "field:statusId", "writes": ["name", "name-fa", "category", "sort-order", "is-active"] }]
         },
         "fields": [
           { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
           { "name": "statusId", "label": { "en": "Status id", "fa": "شناسه وضعیت" }, "kind": "number", "required": true },
-          { "field": "name", "required": true },
+          "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          { "field": "category", "label": { "en": "Category", "fa": "گروه" }, "required": true, "maxLength": null },
+          { "field": "category", "label": { "en": "Category", "fa": "گروه" }, "maxLength": null },
           { "field": "sort-order" },
           { "name": "isActive", "kind": "checkbox" }
         ]

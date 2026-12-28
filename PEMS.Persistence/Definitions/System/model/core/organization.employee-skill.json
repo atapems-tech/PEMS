@@ -20,13 +20,13 @@
       }
     },
     "fields": [
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
       {
         "slug": "skill",
         "type": "lookup",
         "title": { "fa": "مهارت", "en": "Skill" },
-        "target": "entity:Skill",
-        "targetLabel": "Name",
+        "target": "maintenance.skill",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true
       },
@@ -58,8 +58,8 @@
         "rows": {
           "fields": ["skill", "proficiency-level", "certified-date"],
           "where": { "employee": "param:id", "is-active": true },
-          "sort": ["skill.Name"],
-          "lookups": { "skillName": "skill.Name" },
+          "sort": ["skill.name"],
+          "lookups": { "skillName": "skill.name" },
           "computed": [{ "name": "certifiedDate", "expression": "row['certified-date'] == null ? '' : left(text(row['certified-date']), 10)" }],
           "as": { "skill": "skillName", "proficiency": "proficiency-level" }
         },
@@ -67,20 +67,7 @@
           "employee-skill-remove": {
             "title": { "en": "Remove a skill", "fa": "حذف مهارت" },
             "success": { "fa": "مهارت حذف شد.", "en": "Skill removed." },
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.update",
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  }
-                ],
-                "map": { "isActive": "is-active" },
-                "values": { "isActive": "literal:false" }
-              }
-            ]
+            "steps": { "use": "organization.remove-from-employee" }
           }
         }
       }

@@ -8,23 +8,26 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): the rows of a model as an e-mail outbox. A model keeps one row per message (address, name, subject, body, a state, the attempts, the last error, the time it
+// the rows of a model as an e-mail outbox. A model keeps one row per message (address, name, subject, body, a state, the attempts, the last error, the time it
 // was sent); earlier steps of the action write the rows (record.create, record.createFrom), and two steps hand them to the mail server of the organisation:
 //   { "handler": "mail.check" }
 //       refuses the action while the mail sender of the server is switched off (first step: nothing is read or written for a message that cannot leave).
 //   { "handler": "record.mail", "as": "mail", "values": { "ownerId": "field:ownerId", "stamp": "step:v.stamp" },
 //     "parameters": { "recordType": "shop.notice", "where": { "owner": "param:ownerId", "queued-at": "param:stamp" },
-//                     "fields": { "to": "to-address", "toName": "to-name", "subject": "subject", "body": "body", "status": "state", "attempts": "attempts", "error": "last-error", "sentAt": "sent-at" },
+//                     "fields": { "to": "to-address", "toName": "to-name", "subject": "subject", "body": "body", "status": "state", "attempts": "attempts",
+//                     "error": "last-error", "sentAt": "sent-at" },
 //                     "states": { "queued": "Queued", "sent": "Sent", "failed": "Failed" }, "maxAttempts": 3 } }
-//       queues one background job for each row the where keeps that is in the queued state (at most MaxRows; the where is the record where, "param:name" a value of the step). The jobs are
-//       queued after the commit of the action (ActionAfterCommit), so a refused action sends nothing. The user needs the edit right of the record type and sees only the rows the row access
-//       shows. toName and sentAt are optional. It returns count.
-// The job (RecordMailJob, one class for every model) sends one row: a row that is no longer queued or failed is left alone (sent rows are never sent twice); attempts is raised; a sent
-// row gets the sent state, the time and an empty error; a failure gets the failed state and the error text (cut to 1000 characters) and is given back to the job runner, which tries again
-// while attempts is below maxAttempts (1 to 10, default 3). The result is written through the update pipeline of the model (rules, audit, stamps).
+//       queues one background job for each row the where keeps that is in the queued state (at most MaxRows; the where is the record where, "param:name" a
+//       value of the step). The jobs are queued after the commit of the action (ActionAfterCommit), so a refused action sends nothing. The user needs the edit
+//       right of the record type and sees only the rows the row access shows. toName and sentAt are optional. It returns count.
+// The job (RecordMailJob, one class for every model) sends one row: a row that is no longer queued or failed is left alone (sent rows are never sent twice);
+// attempts is raised; a sent row gets the sent state, the time and an empty error; a failure gets the failed state and the error text (cut to 1000 characters)
+// and is given back to the job runner, which tries again while attempts is below maxAttempts (1 to 10, default 3). The result is written through the update
+// pipeline of the model (rules, audit, stamps).
 
 /// <summary>The mail fields and states of an outbox model, as the step names them.</summary>
-public sealed record RecordMailSpec(string To, string? ToName, string Subject, string Body, string Status, string Attempts, string Error, string? SentAt, string Queued, string Sent, string Failed, int MaxAttempts)
+public sealed record RecordMailSpec(string To, string? ToName, string Subject, string Body, string Status, string Attempts, string Error, string? SentAt,
+    string Queued, string Sent, string Failed, int MaxAttempts)
 {
     public const int DefaultAttempts = 3, MaxError = 1000;
     private static readonly CatalogInputs FieldKeys = CatalogInputs.Of("mail.fields");
@@ -36,7 +39,8 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
         if (p?["fields"] is not JsonObject f || p["states"] is not JsonObject s) return null;
         string? F(string key) => Str(f[key]) is { Length: > 0 } name ? name : null;
         string? S(string key) => Str(s[key]) is { Length: > 0 } value ? value : null;
-        if (F("to") is not { } to || F("subject") is not { } subject || F("body") is not { } body || F("status") is not { } status || F("attempts") is not { } attempts || F("error") is not { } error)
+        if (F("to") is not { } to || F("subject") is not { } subject || F("body") is not { } body || F("status") is not { } status
+            || F("attempts") is not { } attempts || F("error") is not { } error)
             return null;
         if (S("queued") is not { } queued || S("sent") is not { } sent || S("failed") is not { } failed) return null;
         var max = WholeNumber(p["maxAttempts"]) ?? DefaultAttempts;
@@ -45,11 +49,14 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
 
     /// <summary>What the job carries: the fields, the states and the attempts of the step, as text.</summary>
     public static string Carried(JsonObject p)
-        => new JsonObject { ["fields"] = p["fields"]?.DeepClone(), ["states"] = p["states"]?.DeepClone(), ["maxAttempts"] = p["maxAttempts"]?.DeepClone() }.ToJsonString();
+        => new JsonObject { ["fields"] = p["fields"]?.DeepClone(), ["states"] = p["states"]?.DeepClone(),
+            ["maxAttempts"] = p["maxAttempts"]?.DeepClone() }.ToJsonString();
 
     public static void Check(JsonObject p, List<DefinitionFieldError> errors)
     {
-        if (p["fields"] is not JsonObject fields) errors.Required("/fields", "fields is { to, toName, subject, body, status, attempts, error, sentAt }: each a field of the record (toName and sentAt are optional).");
+        if (p["fields"] is not JsonObject fields)
+            errors.Required("/fields", "fields is { to, toName, subject, body, status, attempts, error, sentAt }: each a field of the record (toName and "
+                + "sentAt are optional).");
         else
         {
             foreach (var (key, node) in fields)
@@ -57,7 +64,8 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
                 if (!FieldKeys.Contains(key)) errors.Unknown("/fields/" + key, $"'{key}' is not a mail field.");
                 else if (!RecordSql.IsName(Str(node))) errors.InvalidName("/fields/" + key, "A mail field names a field of the record.");
             }
-            foreach (var key in FieldKeys.Where(k => k is not ("toName" or "sentAt") && fields[k] is null)) errors.Required("/fields/" + key, $"fields.{key} is required.");
+            foreach (var key in FieldKeys.Where(k => k is not ("toName" or "sentAt") && fields[k] is null))
+                errors.Required("/fields/" + key, $"fields.{key} is required.");
         }
         if (p["states"] is not JsonObject states) errors.Required("/states", "states is { queued, sent, failed }: the values the status field holds.");
         else
@@ -76,7 +84,8 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
             errors.Add(new("/maxAttempts", "out-of-range", "Def_Err_Range", "maxAttempts is a whole number from 1 to 10."));
     }
 
-    /// <summary>The mail fields the record type does not have as the kind the outbox needs (texts, a whole number of attempts, a date-time of sending); empty when the type fits.</summary>
+    /// <summary>The mail fields the record type does not have as the kind the outbox needs (texts, a whole number of attempts, a date-time of sending); empty
+    /// when the type fits.</summary>
     public IReadOnlyList<string> Misfits(RecordType type)
     {
         var bad = new List<string>();
@@ -89,12 +98,14 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
 
     private static string Text(object? value) => EntityJson.Show(RecordValues.Shown(value)) ?? "";
 
-    /// <summary>Whether the job sends the row: only a queued or a failed one (a sent row, or one in a state of the model's own such as "skipped", is never sent).</summary>
+    /// <summary>Whether the job sends the row: only a queued or a failed one (a sent row, or one in a state of the model's own such as "skipped", is never
+    /// sent).</summary>
     public bool Sendable(IReadOnlyDictionary<string, object?> row) => Text(row.GetValueOrDefault(Status)) is var state && (state == Queued || state == Failed);
 
     /// <summary>The message of the row, as stored.</summary>
     public EmailMessage Message(IReadOnlyDictionary<string, object?> row)
-        => new(Text(row.GetValueOrDefault(To)), ToName is null || Text(row.GetValueOrDefault(ToName)) is not { Length: > 0 } name ? null : name, Text(row.GetValueOrDefault(Subject)), Text(row.GetValueOrDefault(Body)));
+        => new(Text(row.GetValueOrDefault(To)), ToName is null || Text(row.GetValueOrDefault(ToName)) is not { Length: > 0 } name ? null
+            : name, Text(row.GetValueOrDefault(Subject)), Text(row.GetValueOrDefault(Body)));
 
     /// <summary>The attempts of the row with this one.</summary>
     public int NextAttempt(IReadOnlyDictionary<string, object?> row)
@@ -103,14 +114,16 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
     /// <summary>The field texts of a sent row: the sent state, the attempts, no error and the time.</summary>
     public Dictionary<string, string?> SentTexts(int attempt, DateTime now)
     {
-        var texts = new Dictionary<string, string?>(StringComparer.Ordinal) { [Status] = Sent, [Attempts] = attempt.ToString(CultureInfo.InvariantCulture), [Error] = null };
+        var texts = new Dictionary<string, string?>(StringComparer.Ordinal) { [Status] = Sent, [Attempts] = attempt.ToString(CultureInfo.InvariantCulture),
+            [Error] = null };
         if (SentAt is not null) texts[SentAt] = now.ToString("s", CultureInfo.InvariantCulture);
         return texts;
     }
 
     /// <summary>The field texts of a failed attempt: the failed state, the attempts and the error, cut to <see cref="MaxError"/> characters.</summary>
     public Dictionary<string, string?> FailedTexts(int attempt, string error)
-        => new(StringComparer.Ordinal) { [Status] = Failed, [Attempts] = attempt.ToString(CultureInfo.InvariantCulture), [Error] = error.Length <= MaxError ? error : error[..MaxError] };
+        => new(StringComparer.Ordinal) { [Status] = Failed, [Attempts] = attempt.ToString(CultureInfo.InvariantCulture), [Error] = error.Length <= MaxError
+            ? error : error[..MaxError] };
 
     /// <summary>Whether the job runner tries again after a failed attempt.</summary>
     public bool Retries(int attempt) => attempt < MaxAttempts;
@@ -120,7 +133,7 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
 public sealed class MailCheckStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "mail.check";
-    public static readonly TranslatableText Off = Msg("Email is switched off on this server.", "ایمیل روی این سرور خاموش است.");
+    public static TranslatableText Off => EngineText("record.emailSwitchedOffOnServer");
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
         => (parameters ?? []).Select(p => DefinitionFieldError.Unknown("/" + p.Key, $"'{p.Key}' is not a parameter of mail.check (it has none).")).ToList();
@@ -151,7 +164,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
         RecordMailSpec.Check(parameters, errors);
     }
 
-    /// <summary>SCRUM-1364: the rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
+    /// <summary>The rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is not { } type)
@@ -189,8 +202,11 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
         // only rows that wait: a sent, failed or skipped row is never queued by a where that is too wide
         filter.Add(RecordSql.Column(type, spec.Status) + " = " + filter.Param(spec.Queued));
         var id = RecordSql.Sys(type, "id");
-        var rows = await RecordDb.RowsAsync(db, $"SELECT TOP ({(MaxRows + 1).ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};", parameters, ["id"], ct);
-        if (rows.Count > MaxRows) return ActionOutcome.Refused(Msg($"This step would send more than {MaxRows} messages; it is refused.", $"این گام بیش از {MaxRows} پیام می‌فرستاد؛ پذیرفته نشد."));
+        var rows = await RecordDb.RowsAsync(db,
+            $"SELECT TOP ({(MaxRows + 1).ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};",
+            parameters, ["id"], ct);
+        if (rows.Count > MaxRows)
+            return ActionOutcome.Refused(EngineText("record.stepWouldSendMoreThan", MaxRows));
 
         var carried = RecordMailSpec.Carried(p);
         var key = type.Key;
@@ -199,11 +215,13 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
             var rowId = RecordDb.IdOf(row);
             ActionAfterCommit.Run(db, () => jobs.Enqueue<RecordMailJob>(job => job.SendAsync(key, rowId, carried)));
         }
-        return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });
+        return ActionOutcome.Done(null, null,
+            new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });
     }
 }
 
-/// <summary>The one background job of every outbox model: sends one row and writes the result (see the head of the file). The job runner makes it in a scope of its own.</summary>
+/// <summary>The one background job of every outbox model: sends one row and writes the result (see the head of the file). The job runner makes it in a scope of
+/// its own.</summary>
 public sealed class RecordMailJob(IServiceProvider services, IEmailSender email)
 {
     public async Task SendAsync(string recordType, int id, string carried)
@@ -240,6 +258,7 @@ public sealed class RecordMailJob(IServiceProvider services, IEmailSender email)
         // a failed attempt goes back to the job runner while another one is allowed; after the last one the row stays failed (a person sends it again)
         if (failure is not null && spec.Retries(attempt)) throw new InvalidOperationException(failure.Message, failure);
         if (failure is null && refused is not null)
-            services.GetService<ILogger<RecordMailJob>>()?.LogWarning("The message {RecordType}/{Id} was sent but its row could not be updated.", recordType, id);
+            services.GetService<ILogger<RecordMailJob>>()?.LogWarning("The message {RecordType}/{Id} was sent but its row could not be updated.", recordType,
+                id);
     }
 }

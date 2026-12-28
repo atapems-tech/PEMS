@@ -15,7 +15,7 @@ public sealed class DefinitionCatalogTests
     private const string User = HeldMemberWorld.User;
 
     // declared, and read by the engines, but used by no shipped definition yet (they have a default)
-    private static readonly HashSet<string> Unused = new(StringComparer.Ordinal) { "model/access/of", "model/access/derivedOff", "model/import/*/review", "model/import/*/back", "module/module/license", "model/storage/changed", "screen/screen/form", "screen/screen/openIn", "screen/screen/origin", "module/module/origin" };   // SCRUM-1424: the product ships its forms in the model, a screen stored at a customer still has them; access.derivedOff: the word of customer definitions before access.derived; storage.changed: the editor writes it when a user changes a type (SCRUM-1418)
+    private static readonly HashSet<string> Unused = new(StringComparer.Ordinal) { "model/access/of", "model/access/derivedOff", "model/import/*/review", "model/import/*/back", "module/module/license", "model/storage/changed", "screen/screen/form", "screen/screen/openIn", "screen/screen/origin", "module/module/origin", "model/model/origin", "model/list/*/buttons/0/group", "model/list/*/buttons/0/inDialog" };   // SCRUM-1424: the product ships its forms in the model, a screen stored at a customer still has them; access.derivedOff: the word of customer definitions before access.derived; storage.changed: the editor writes it when a user changes a type (SCRUM-1418)
 
     private static IReadOnlyList<JsonObject> Shipped(string kind)
         => Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, kind), "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal)
@@ -186,12 +186,18 @@ public sealed class DefinitionCatalogTests
 
         // the designer operations change the sections themselves; everything else of the container stays
         var before = await r.PublishedAsync("screen", "desk.board");
-        var set = await r.Designer.SetValueAsync(stored, "/screen/replaces", """["old-board"]""", User);
+        var set = await r.Designer.SetValueAsync(stored, "/screen/purpose", "\"custom\"", User);
         Assert.True(set.Success, set.Error);
         var draft = (await world.New().DraftAsync("screen", "desk.board"))!;
-        Assert.Equal("""["old-board"]""", draft["screen"]!["replaces"]!.ToJsonString());
+        Assert.Equal("custom", (string)draft["screen"]!["purpose"]!);
         Assert.True(JsonNode.DeepEquals(before["pages"], draft["pages"]));
         Assert.True(JsonNode.DeepEquals(before["forms"], draft["forms"]));
+
+        // what a published screen replaces is a basic of the engines: it is read, and a change of it is refused with the reason
+        var refused = await world.New().Designer.SetValueAsync(stored, "/screen/replaces", """["old-board"]""", User);
+        Assert.False(refused.Success);
+        Assert.Contains("This part cannot be changed: ", refused.Error);
+        draft["screen"]!["replaces"] = new JsonArray("old-board");
         Assert.Equal(new[] { ("screen", "desk.old-board"), ("page", "old-board") }, DefinitionSections.Replaced("screen", "desk.board", draft));
 
         // SCRUM-88: a flow is opened with all its sections by the name of the workflow it holds
@@ -199,7 +205,7 @@ public sealed class DefinitionCatalogTests
         Assert.Equal(("flow", null), (flow!.Row.Kind, flow.Held));
 
         // a reference that names nothing is refused with the plain name
-        var none = await world.New().Designer.SetValueAsync("core:screen:desk.none@stored", "/screen/replaces", "[]", User);
+        var none = await world.New().Designer.SetValueAsync("core:screen:desk.none@stored", "/screen/purpose", "\"custom\"", User);
         Assert.False(none.Success);
         Assert.Contains("screen/desk.none", none.Error);
     }

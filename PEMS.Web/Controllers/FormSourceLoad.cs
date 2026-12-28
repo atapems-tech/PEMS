@@ -20,7 +20,8 @@ public static class FormSourceLoad
         return query;
     }
 
-    public static Task<DataResult> ReadAsync(IServiceProvider services, string source, IReadOnlyDictionary<string, string>? args, IReadOnlyDictionary<string, string?> given, string culture,
+    public static Task<DataResult> ReadAsync(IServiceProvider services, string source, IReadOnlyDictionary<string, string>? args,
+        IReadOnlyDictionary<string, string?> given, string culture,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
         => services.GetRequiredService<DataSourceExecutor>().QueryAsync(source, Query(args, given), culture, roles, userName, "core", ct);
 

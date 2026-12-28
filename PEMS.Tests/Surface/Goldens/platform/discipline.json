@@ -1,37 +1,26 @@
 {
   "addresses": {
     "/a/discipline-task-add": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "discipline-task-add",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "Status": "Open"
-        },
-        "entity": "DisciplineTask",
+        "gate": "create",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "dueDate": "DueDate",
-          "projectId": "ProjectId",
-          "responsibleEmployeeId": "ResponsibleEmployeeId",
-          "title": "Title",
-          "type": "Type"
+          "description": "description",
+          "disciplineId": "discipline",
+          "dueDate": "due-date",
+          "projectId": "project",
+          "responsibleEmployeeId": "responsible-employee",
+          "title": "title",
+          "type": "type"
         },
+        "recordType": "workspace.discipline-task",
         "required": [
-          "DisciplineId",
-          "Title"
-        ],
-        "transform": {
-          "Type": [
-            {
-              "kind": "default",
-              "value": "Task"
-            }
-          ]
-        }
+          "discipline",
+          "title"
+        ]
       },
       "redirect": "/p/discipline-workspace?id={disciplineId}",
       "success": {
@@ -40,30 +29,30 @@
       }
     },
     "/a/discipline-task-completed": {
-      "handler": "entity.update",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "discipline-task-completed",
       "kind": "action",
       "parameters": {
-        "entity": "DisciplineTask",
-        "map": {
-          "completedDate": "CompletedDate",
-          "status": "Status"
-        },
-        "transform": {
-          "CompletedDate": [
-            {
-              "kind": "default",
-              "value": "$now"
+        "steps": [
+          {
+            "as": "task",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "completedDate": "completed-date",
+                "status": "status"
+              },
+              "permission": "DisciplineWorkspace.Edit",
+              "recordType": "workspace.discipline-task"
+            },
+            "values": {
+              "completedDate": "literal:$now",
+              "id": "field:id",
+              "status": "literal:Completed"
             }
-          ],
-          "Status": [
-            {
-              "kind": "default",
-              "value": "Completed"
-            }
-          ]
-        }
+          }
+        ]
       },
       "success": {
         "en": "Status changed.",
@@ -71,23 +60,28 @@
       }
     },
     "/a/discipline-task-in-progress": {
-      "handler": "entity.update",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "discipline-task-in-progress",
       "kind": "action",
       "parameters": {
-        "entity": "DisciplineTask",
-        "map": {
-          "status": "Status"
-        },
-        "transform": {
-          "Status": [
-            {
-              "kind": "default",
-              "value": "InProgress"
+        "steps": [
+          {
+            "as": "task",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "status": "status"
+              },
+              "permission": "DisciplineWorkspace.Edit",
+              "recordType": "workspace.discipline-task"
+            },
+            "values": {
+              "id": "field:id",
+              "status": "literal:InProgress"
             }
-          ]
-        }
+          }
+        ]
       },
       "success": {
         "en": "Status changed.",
@@ -95,23 +89,28 @@
       }
     },
     "/a/discipline-task-open": {
-      "handler": "entity.update",
+      "handler": "action.steps",
       "handlerGate": true,
       "key": "discipline-task-open",
       "kind": "action",
       "parameters": {
-        "entity": "DisciplineTask",
-        "map": {
-          "status": "Status"
-        },
-        "transform": {
-          "Status": [
-            {
-              "kind": "default",
-              "value": "Open"
+        "steps": [
+          {
+            "as": "task",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "status": "status"
+              },
+              "permission": "DisciplineWorkspace.Edit",
+              "recordType": "workspace.discipline-task"
+            },
+            "values": {
+              "id": "field:id",
+              "status": "literal:Open"
             }
-          ]
-        }
+          }
+        ]
       },
       "success": {
         "en": "Status changed.",
@@ -122,13 +121,16 @@
       "key": "discipline-names",
       "kind": "data-source",
       "parameters": {
-        "entity": "Discipline",
+        "as": {
+          "disciplineId": "id"
+        },
         "fields": [
-          "Name"
+          "name"
         ],
-        "permission": "Reliability.View"
+        "permission": "Reliability.View",
+        "recordType": "organization.discipline"
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -174,7 +176,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -207,7 +208,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -232,7 +232,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -258,7 +257,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -284,7 +282,6 @@
           "name": "responsibleEmployeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -316,7 +313,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -347,31 +343,8 @@
           },
           "multiple": false,
           "name": "type",
-          "options": [
-            {
-              "label": {
-                "en": "Task",
-                "fa": "وظیفه"
-              },
-              "value": "Task"
-            },
-            {
-              "label": {
-                "en": "Activity",
-                "fa": "فعالیت"
-              },
-              "value": "Activity"
-            },
-            {
-              "label": {
-                "en": "Deliverable",
-                "fa": "خروجی"
-              },
-              "value": "Deliverable"
-            }
-          ],
+          "optionsFrom": "workspace.discipline-task.type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -418,7 +391,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -451,7 +423,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -476,7 +447,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -502,7 +472,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -528,7 +497,6 @@
           "name": "responsibleEmployeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -560,7 +528,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -591,31 +558,8 @@
           },
           "multiple": false,
           "name": "type",
-          "options": [
-            {
-              "label": {
-                "en": "Task",
-                "fa": "وظیفه"
-              },
-              "value": "Task"
-            },
-            {
-              "label": {
-                "en": "Activity",
-                "fa": "فعالیت"
-              },
-              "value": "Activity"
-            },
-            {
-              "label": {
-                "en": "Deliverable",
-                "fa": "خروجی"
-              },
-              "value": "Deliverable"
-            }
-          ],
+          "optionsFrom": "workspace.discipline-task.type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -653,10 +597,15 @@
         "t-overdue",
         "add-task",
         "tasks",
+        "tasks.table",
         "documents",
+        "documents.table",
         "equipment",
+        "equipment.table",
         "vdr",
-        "mrs"
+        "vdr.table",
+        "mrs",
+        "mrs.table"
       ],
       "parts": {
         "add-task": {
@@ -676,6 +625,9 @@
           }
         },
         "documents": {
+          "component": "def:dw-documents"
+        },
+        "documents.table": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -686,6 +638,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -693,7 +646,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/EngineeringDocuments/Details/{id}",
+                  "url": "/p/eng-doc-details?id={id}",
                   "values": {}
                 }
               ],
@@ -744,6 +697,15 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "tones": {
+                "Approved": "success",
+                "Client Approved": "success",
+                "Draft": "info",
+                "IDC Review": "warning",
+                "Issued": "success",
+                "Rejected": "danger",
+                "Submitted": "warning"
+              },
               "type": "badge",
               "width": 140
             },
@@ -771,6 +733,9 @@
           }
         },
         "equipment": {
+          "component": "def:dw-equipment"
+        },
+        "equipment.table": {
           "columnOrder": [
             "tagNumber",
             "name",
@@ -780,6 +745,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -787,7 +753,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/Equipment/Details/{id}",
+                  "url": "/p/equipment-passport?id={id}",
                   "values": {}
                 }
               ],
@@ -885,6 +851,9 @@
           "fields": {}
         },
         "mrs": {
+          "component": "def:dw-mrs"
+        },
+        "mrs.table": {
           "columnOrder": [
             "mrNumber",
             "status"
@@ -921,6 +890,16 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "state",
+              "tones": {
+                "approved": "success",
+                "cancelled": "danger",
+                "closed": "success",
+                "draft": "info",
+                "issued": "success",
+                "submitted": "warning",
+                "technical-review": "warning"
+              },
               "type": "badge",
               "width": 140
             }
@@ -973,6 +952,9 @@
           }
         },
         "tasks": {
+          "component": "def:dw-tasks"
+        },
+        "tasks.table": {
           "columnOrder": [
             "type",
             "title",
@@ -987,6 +969,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -998,6 +981,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "progress",
                   "label": {
                     "en": "In progress",
@@ -1009,6 +993,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "done",
                   "label": {
                     "en": "Completed",
@@ -1117,6 +1102,11 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "tones": {
+                "Completed": "success",
+                "InProgress": "info",
+                "Open": "info"
+              },
               "type": "badge",
               "width": 120
             },
@@ -1161,6 +1151,9 @@
           }
         },
         "vdr": {
+          "component": "def:dw-vdr-items"
+        },
+        "vdr.table": {
           "columnOrder": [
             "documentNumber",
             "vendor",
@@ -1171,6 +1164,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1178,7 +1172,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/VDR/Details/{id}",
+                  "url": "/p/vdr-details?id={id}",
                   "values": {}
                 }
               ],
@@ -1229,6 +1223,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "tones": {
+                "Closed": "success",
+                "PendingResubmission": "warning",
+                "Submitted": "warning",
+                "UnderReview": "warning"
+              },
               "type": "badge",
               "width": 140
             },
@@ -1297,6 +1297,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open workspace",
@@ -1447,7 +1448,7 @@
               "filterable": true,
               "header": {
                 "en": "VDR",
-                "fa": "VDR"
+                "fa": "رجیستر مدارک فروشنده (VDR)"
               },
               "hidden": false,
               "hideZero": false,
@@ -1585,7 +1586,6 @@
     },
     "ContractManager": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -1654,8 +1654,6 @@
         "/a/discipline-task-completed": true,
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
-        "/d/discipline-names": true,
-        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -1668,27 +1666,32 @@
         "/p/discipline-workspace": {
           "add-task": true,
           "back": true,
-          "documents": {
+          "documents": true,
+          "documents.table": {
             "open": true
           },
-          "equipment": {
+          "equipment": true,
+          "equipment.table": {
             "open": true
           },
           "filters": true,
           "hero": true,
           "mrs": true,
+          "mrs.table": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
           "t-vdr": true,
-          "tasks": {
+          "tasks": true,
+          "tasks.table": {
             "done": true,
             "open": true,
             "progress": true
           },
-          "vdr": {
+          "vdr": true,
+          "vdr.table": {
             "open": true
           }
         },
@@ -1701,8 +1704,6 @@
     },
     "DocumentController": {
       "may": {
-        "/d/discipline-names": true,
-        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -1715,27 +1716,32 @@
         "/p/discipline-workspace": {
           "add-task": true,
           "back": true,
-          "documents": {
+          "documents": true,
+          "documents.table": {
             "open": true
           },
-          "equipment": {
+          "equipment": true,
+          "equipment.table": {
             "open": true
           },
           "filters": true,
           "hero": true,
           "mrs": true,
+          "mrs.table": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
           "t-vdr": true,
-          "tasks": {
+          "tasks": true,
+          "tasks.table": {
             "done": true,
             "open": true,
             "progress": true
           },
-          "vdr": {
+          "vdr": true,
+          "vdr.table": {
             "open": true
           }
         },
@@ -1753,7 +1759,6 @@
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
         "/d/discipline-names": true,
-        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -1766,27 +1771,32 @@
         "/p/discipline-workspace": {
           "add-task": true,
           "back": true,
-          "documents": {
+          "documents": true,
+          "documents.table": {
             "open": true
           },
-          "equipment": {
+          "equipment": true,
+          "equipment.table": {
             "open": true
           },
           "filters": true,
           "hero": true,
           "mrs": true,
+          "mrs.table": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
           "t-vdr": true,
-          "tasks": {
+          "tasks": true,
+          "tasks.table": {
             "done": true,
             "open": true,
             "progress": true
           },
-          "vdr": {
+          "vdr": true,
+          "vdr.table": {
             "open": true
           }
         },
@@ -1804,7 +1814,6 @@
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
         "/d/discipline-names": true,
-        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -1817,27 +1826,32 @@
         "/p/discipline-workspace": {
           "add-task": true,
           "back": true,
-          "documents": {
+          "documents": true,
+          "documents.table": {
             "open": true
           },
-          "equipment": {
+          "equipment": true,
+          "equipment.table": {
             "open": true
           },
           "filters": true,
           "hero": true,
           "mrs": true,
+          "mrs.table": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
           "t-vdr": true,
-          "tasks": {
+          "tasks": true,
+          "tasks.table": {
             "done": true,
             "open": true,
             "progress": true
           },
-          "vdr": {
+          "vdr": true,
+          "vdr.table": {
             "open": true
           }
         },
@@ -2002,7 +2016,6 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2011,7 +2024,6 @@
     },
     "MNT.Expert": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2020,7 +2032,6 @@
     },
     "MNT.Manager": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2029,7 +2040,6 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2038,7 +2048,6 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2047,7 +2056,6 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2081,7 +2089,6 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2090,7 +2097,6 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2099,7 +2105,6 @@
     },
     "PRC.Manager": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2361,7 +2366,6 @@
         "/a/discipline-task-in-progress": true,
         "/a/discipline-task-open": true,
         "/d/discipline-names": true,
-        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -2374,27 +2378,32 @@
         "/p/discipline-workspace": {
           "add-task": true,
           "back": true,
-          "documents": {
+          "documents": true,
+          "documents.table": {
             "open": true
           },
-          "equipment": {
+          "equipment": true,
+          "equipment.table": {
             "open": true
           },
           "filters": true,
           "hero": true,
           "mrs": true,
+          "mrs.table": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
           "t-vdr": true,
-          "tasks": {
+          "tasks": true,
+          "tasks.table": {
             "done": true,
             "open": true,
             "progress": true
           },
-          "vdr": {
+          "vdr": true,
+          "vdr.table": {
             "open": true
           }
         },
@@ -2408,7 +2417,6 @@
     "Viewer": {
       "may": {
         "/d/discipline-names": true,
-        "/d/discipline-workspaces-grid": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true,
         "/p/discipline-workspace": true,
@@ -2421,27 +2429,32 @@
         "/p/discipline-workspace": {
           "add-task": true,
           "back": true,
-          "documents": {
+          "documents": true,
+          "documents.table": {
             "open": true
           },
-          "equipment": {
+          "equipment": true,
+          "equipment.table": {
             "open": true
           },
           "filters": true,
           "hero": true,
           "mrs": true,
+          "mrs.table": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
           "t-vdr": true,
-          "tasks": {
+          "tasks": true,
+          "tasks.table": {
             "done": true,
             "open": true,
             "progress": true
           },
-          "vdr": {
+          "vdr": true,
+          "vdr.table": {
             "open": true
           }
         },
@@ -2454,7 +2467,6 @@
     },
     "WH.Manager": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },
@@ -2463,7 +2475,6 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/d/discipline-names": true,
         "/f/discipline-task": true,
         "/f/discipline-task/{id}": true
       },

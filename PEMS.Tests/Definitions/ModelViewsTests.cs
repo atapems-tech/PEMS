@@ -419,7 +419,7 @@ public sealed class ModelViewsTests
 
     private static JsonObject DayMove() => JsonNode.Parse("""
         { "recordType": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day",
-          "guards": [ { "when": "planned-start == null", "message": { "en": "Not planned.", "fa": "برنامه‌ریزی نشده." } } ] }
+          "guards": [ { "when": "values['planned-start'] == null", "message": { "en": "Not planned.", "fa": "برنامه‌ریزی نشده." } } ] }
         """)!.AsObject();
 
     [Fact]
@@ -428,6 +428,9 @@ public sealed class ModelViewsTests
         var action = new ViewMoveAction(null!);
         Assert.Empty(action.ValidateParameters(DayMove()));
         Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
+        var unknownRoot = DayMove();
+        unknownRoot["guards"]![0]!["when"] = "state != 'open'";   // a rule reads values.state, so this one would never hold
+        Assert.Equal("/guards/0/when", Assert.Single(action.ValidateParameters(unknownRoot)).Pointer);
         var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "phaseGuard": {} }""")!.AsObject())
             .Select(e => e.Pointer).ToList();
         Assert.Contains("/mode", errors);

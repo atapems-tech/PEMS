@@ -6,19 +6,21 @@ using PEMS.UI.Components;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1269, SCRUM-88: the picture of a flow, from its own definition: one box per status, one arrow per step, a status as many rows below the first one as it is steps away from it. A step from
-/// several statuses is an arrow from each; a step that stays where it is has none. Pure.
+/// the picture of a flow, from its own definition: one box per status, one arrow per step, a status as many rows below the first one as it is steps away from
+/// it. A step from several statuses is an arrow from each; a step that stays where it is has none. Pure.
 /// </summary>
 public static class FlowPicture
 {
-    private static readonly TranslatableText Title = Msg("The statuses of the flow and the steps between them", "وضعیت‌های گردش‌کار و گام‌های میان آن‌ها");
-    private static readonly TranslatableText Apart = Msg("No step leads here", "هیچ گامی به اینجا نمی‌رسد");
+    private static TranslatableText Title => EngineText("flow.statusesFlowStepsBetweenThem");
+    private static TranslatableText Apart => EngineText("flow.noStepLeadsHere");
 
     public static LayeredDiagramOptions Of(JsonObject flow, CultureInfo culture)
     {
-        var statuses = Objects(flow["statuses"]).Where(s => Str(s["slug"]) is not null).DistinctBy(s => Str(s["slug"])).ToDictionary(s => Str(s["slug"])!, StringComparer.Ordinal);
-        var steps = Objects(flow["transitions"]).SelectMany(t => Arrows(t, culture)).Where(a => statuses.ContainsKey(a.From) && statuses.ContainsKey(a.To)).ToList();
-        var first = statuses.FirstOrDefault(s => DefinitionChecks.On(s.Value["initial"])).Key ?? statuses.Keys.FirstOrDefault();
+        var statuses = Objects(flow["statuses"]).Where(s => Str(s["slug"]) is not null).DistinctBy(s => Str(s["slug"]))
+            .ToDictionary(s => Str(s["slug"])!, StringComparer.Ordinal);
+        var steps = Objects(flow["transitions"]).SelectMany(t => Arrows(t, culture)).Where(a => statuses.ContainsKey(a.From) && statuses.ContainsKey(a.To))
+            .ToList();
+        var first = statuses.FirstOrDefault(s => On(s.Value["initial"])).Key ?? statuses.Keys.FirstOrDefault();
         var depth = Depths(first, steps);
         var last = depth.Count == 0 ? 0 : depth.Values.Max();
         var layers = Enumerable.Range(0, last + 1).Select(n => new DiagramLayer { Key = Layer(n), Title = Numbered(n + 1) }).ToList();
@@ -34,13 +36,13 @@ public static class FlowPicture
         };
     }
 
-    /// <summary>SCRUM-1419: the colour a status names; without one the first is primary and an end is success.</summary>
+    /// <summary>The colour a status names; without one the first is primary and an end is success.</summary>
     public static string? ToneOf(JsonObject status, bool first)
-        => Str(status["tone"]) ?? (first ? "primary" : DefinitionChecks.On(status["final"]) ? "success" : null);
+        => Str(status["tone"]) ?? (first ? "primary" : On(status["final"]) ? "success" : null);
 
     private static string Layer(int n) => n.ToString(CultureInfo.InvariantCulture);
 
-    private static TranslatableText Numbered(int n) => Msg($"Step {n}", $"گام {n}");
+    private static TranslatableText Numbered(int n) => EngineText("flow.step", n);
 
     private static IEnumerable<DiagramLink> Arrows(JsonObject step, CultureInfo culture)
     {

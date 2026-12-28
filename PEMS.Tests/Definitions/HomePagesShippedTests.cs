@@ -17,10 +17,24 @@ public sealed class HomePagesShippedTests
     [InlineData("quick-setup")]
     [InlineData("my-work")]
     [InlineData("notifications")]
-    [InlineData("my-profile")]
     public void The_screen_runs_no_operation(string screen)
     {
         var text = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", $"core.{screen}.json"));
+
+        Assert.DoesNotContain("\"operation\"", text);
+        Assert.DoesNotContain("\"operation-options\"", text);
+        Assert.DoesNotContain("\"operation.invoke\"", text);
+    }
+
+    /// <summary>The profile stands in the model of the users, beside pages that do run operations: its own parts are read.</summary>
+    [Theory]
+    [InlineData("page", "my-profile")]
+    [InlineData("form", "my-profile-photo")]
+    [InlineData("data-source", "my-profile")]
+    [InlineData("action", "profile-signature-save")]
+    public void The_profile_runs_no_operation(string kind, string key)
+    {
+        var text = ShippedDefinitions.Text(kind, key);
 
         Assert.DoesNotContain("\"operation\"", text);
         Assert.DoesNotContain("\"operation-options\"", text);
@@ -65,7 +79,8 @@ public sealed class HomePagesShippedTests
     public void The_disciplines_of_the_start_page_keep_their_names_for_everybody()   // SCRUM-1386: the label comes with the count, no right to the disciplines is asked
     {
         var item = ModelRecords.Parse("documents", "item", ShippedDefinitions.Payload("model", "documents.item"));
-        Assert.True(ModelLabelWith.Covers(RecordFields.Of(item, "discipline"), "Discipline", "Name"));
+        var discipline = ModelRecords.Parse("organization", "discipline", ShippedDefinitions.Payload("model", "organization.discipline"));
+        Assert.True(ModelLabelWith.Covers(RecordFields.Of(item, "discipline"), discipline, ["name"]));
     }
 
     private static Dictionary<string, object?> Setup(Dictionary<string, object?> counts, bool ai)

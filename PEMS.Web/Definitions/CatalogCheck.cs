@@ -5,8 +5,8 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// The parameters of a part held against what the catalog declares for it: every name is declared, the required ones are there, and each value has its declared type or is one of its listed values.
-/// It goes as deep as the catalog does. A part checks only what its own rules add.
+/// The parameters of a part held against what the catalog declares for it: every name is declared, the required ones are there, and each value has its declared
+/// type or is one of its listed values. It goes as deep as the catalog does. A part checks only what its own rules add.
 /// </summary>
 public static class CatalogCheck
 {
@@ -49,13 +49,15 @@ public static class CatalogCheck
             else if (others is JsonObject any) Check(any, value, place, errors, depth + 1);
             else if (!On(others)) errors.Unknown(place, $"'{name}' is not an input here.");
         }
-        var required = EntityJson.Names(schema["required"]).Concat((properties ?? []).Where(p => p.Value is JsonObject line && On(line["required"])).Select(p => p.Key));
+        var required = EntityJson.Names(schema["required"])
+            .Concat((properties ?? []).Where(p => p.Value is JsonObject line && On(line["required"])).Select(p => p.Key));
         foreach (var name in required.Where(n => given[n] is null)) errors.Required($"{at}/{name}", $"{name} is required.");
     }
 
     private static JsonObject? Followed(JsonNode? schema)
     {
-        for (var hop = 0; hop < 8 && schema is JsonObject o && Str(o["$ref"]) is { } reference; hop++) schema = JsonPointer.Resolve(DefinitionCatalog.Root, reference[1..]);
+        for (var hop = 0; hop < 8 && schema is JsonObject o && Str(o["$ref"]) is { } reference; hop++)
+            schema = JsonPointer.Resolve(DefinitionCatalog.Root, reference[1..]);
         return schema as JsonObject;
     }
 

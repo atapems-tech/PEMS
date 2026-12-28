@@ -34,6 +34,15 @@ public sealed class FormOldNamesTests
     [InlineData("""{ "recordType": "shop.gone", "map": { "part": "part" } }""")]
     public async Task An_action_that_saves_no_such_record_has_none(string? parameters) => Assert.Empty(await AskAsync(parameters));
 
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("""{ "model": "Users", "action": "ResetAdmin" }""", false)]
+    [InlineData("""{ "steps": [ { "handler": "record.read" } ] }""", false)]
+    [InlineData("""{ "recordType": "shop.line" }""", true)]
+    [InlineData("""{ "load": { "operation": { "model": "Users", "action": "Get" } } }""", true)]
+    public void Only_an_action_that_names_its_record_fills_the_form_from_it(string? parameters, bool names)
+        => Assert.Equal(names, FormLoader.NamesRecord(parameters is null ? null : JsonNode.Parse(parameters)!.AsObject()));
+
     [Fact]
     public async Task A_loader_without_records_has_none() => Assert.Empty(await new FormLoader().OldNamesAsync(new JsonObject(), CancellationToken.None));
 }

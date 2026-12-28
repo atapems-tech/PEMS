@@ -12,7 +12,7 @@ public enum SearchAccessKind
 }
 
 /// <summary>
-/// SCRUM-64: the security contract of an <c>ISearchableEntityProvider</c>. Every provider states the rule of the page
+/// the security contract of an <c>ISearchableEntityProvider</c>. Every provider states the rule of the page
 /// its results open (list or details page), and the central <c>GlobalSearchService</c> checks it before the provider
 /// runs, so a module the user cannot open never answers a search. Row-level limits (confidential letters, own
 /// discipline, own notifications) stay inside the provider's query and are named in <see cref="RowScope"/>.

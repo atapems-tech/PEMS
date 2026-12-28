@@ -5,14 +5,16 @@ using System.Text.Json;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1245: the definitions the product brings along beside those of its modules (<c>Registered/{kind}/{key}.json</c>, embedded): the component templates (<c>entity-list</c>, <c>related-table</c>, ...) and the layouts
-/// (<c>list-page</c>, <c>detail-page</c>, ...). They are composite components: pages keep naming them as before (<c>"template"</c>, <c>"def:{key}"</c>, <c>"layout"</c>).
-/// The definition stores serve a stored definition first; only when none is stored (no row, nothing in the files) is the registered one served. So a definition in the database,
-/// a customised row or an administrator's own definition of the same key always wins, and the kinds <c>component</c> and <c>layout</c> stay editable as data.
+/// the definitions the product brings along beside those of its modules (<c>Registered/{kind}/{key}.json</c>, embedded): the component templates
+/// (<c>entity-list</c>, <c>related-table</c>, ...) and the layouts (<c>list-page</c>, <c>detail-page</c>, ...). They are composite components: pages keep
+/// naming them as before (<c>"template"</c>, <c>"def:{key}"</c>, <c>"layout"</c>). The definition stores serve a stored definition first; only when none is
+/// stored (no row, nothing in the files) is the registered one served. So a definition in the database, a customised row or an administrator's own definition
+/// of the same key always wins, and the kinds <c>component</c> and <c>layout</c> stay editable as data.
 /// </summary>
 public static class RegisteredDefinitions
 {
-    /// <summary>One registered definition: kind, key, title and description (fa+en JSON) and the payload, validated by its kind like any stored definition.</summary>
+    /// <summary>One registered definition: kind, key, title and description (fa+en JSON) and the payload, validated by its kind like any stored
+    /// definition.</summary>
     public sealed record Entry(string Kind, string Key, string TitleJson, string? DescriptionJson, string PayloadJson);
 
     /// <summary>Registered definitions belong to the product application only.</summary>
@@ -22,7 +24,8 @@ public static class RegisteredDefinitions
 
     /// <summary>Every registered entry (for the package check, the tests and the editor's list).</summary>
     public static IReadOnlyList<Entry> All => _all.Value;
-    private static readonly Lazy<IReadOnlyList<Entry>> _all = new(() => [.. Files().OrderBy(e => e.Kind, StringComparer.Ordinal).ThenBy(e => e.Key, StringComparer.Ordinal)]);
+    private static readonly Lazy<IReadOnlyList<Entry>> _all = new(() => [.. Files().OrderBy(e => e.Kind, StringComparer.Ordinal)
+        .ThenBy(e => e.Key, StringComparer.Ordinal)]);
 
     private const string Folder = "PEMS.Registered.";
 

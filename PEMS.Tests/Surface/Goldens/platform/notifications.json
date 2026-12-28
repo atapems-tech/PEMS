@@ -49,6 +49,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -60,6 +61,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "read",
                   "label": {
                     "en": "Mark read",
@@ -76,6 +78,7 @@
                     "en": "Dismiss this notification?",
                     "fa": "این اعلان رد شود؟"
                   },
+                  "inDialog": false,
                   "key": "dismiss",
                   "label": {
                     "en": "Dismiss",
@@ -152,8 +155,8 @@
               "showAvatar": false,
               "sortable": true,
               "tones": {
-                "Dismissed": "muted",
-                "Read": "secondary",
+                "Dismissed": "neutral",
+                "Read": "neutral",
                 "Unread": "primary"
               },
               "type": "badge",

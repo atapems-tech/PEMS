@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
@@ -42,9 +43,12 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
 
     private async Task<DataStatus> FromRecordAsync(string id, CancellationToken ct)
     {
+        // a form that makes a new record beside the one of the address (the visual of an article) has nothing to read
+        if (http.Request.Query[FormModes.Parameter] == FormModes.Create) return DataStatus.Ok;
         if (form.ActionKey is null || records is null) return DataStatus.NotFound;
-        if (await records.LoadAsync(await actions.ParametersAsync(form.ActionKey, "core", ct), id, context.Roles, ct) is not { } saved)
-            return DataStatus.NotFound;
+        var action = await actions.ParametersAsync(form.ActionKey, "core", ct);
+        if (!FormLoader.NamesRecord(action)) return DataStatus.Ok;
+        if (await records.LoadAsync(action, id, context.Roles, ct) is not { } saved) return DataStatus.NotFound;
         foreach (var (name, value) in saved) if (_values.ContainsKey(name)) _values[name] = value;
         return DataStatus.Ok;
     }

@@ -77,7 +77,7 @@ public sealed class SupplyDifferencesTests
     public void Awarded_to_is_the_vendor_with_the_value(string? value, string? currency, string shown)
     {
         var lookup = Source("tender-head")["lookups"]!.AsArray().Single(l => (string)l!["field"]! == "awarded-bid")!;
-        Assert.Equal(("VendorId.Name", "FinalValue", "Currency"), ((string)lookup["columns"]!["awardedVendor"]!, (string)lookup["columns"]!["awardedValue"]!, (string)lookup["columns"]!["awardedCurrency"]!));
+        Assert.Equal(("vendor.name", "final-value", "currency"), ((string)lookup["columns"]!["awardedVendor"]!, (string)lookup["columns"]!["awardedValue"]!, (string)lookup["columns"]!["awardedCurrency"]!));
         var row = new Dictionary<string, object?> { ["tender-status"] = "Awarded", ["awarded-bid"] = 4, ["awardedVendor"] = "Pump Co", ["awardedValue"] = value, ["awardedCurrency"] = currency };
         Assert.Equal(shown, Computed("tender-head", row, true, true)["awardedTo"]);
     }

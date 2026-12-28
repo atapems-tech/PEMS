@@ -119,8 +119,8 @@ public sealed class StagedImportCommitTests
         Assert.Equal("An included row has errors. Exclude it, or fix the file and stage it again.", plan.Refusal!.Resolve(En));
 
         // the review: the rule of staged-import-row refuses to include it
-        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", "staged-import-row")!["payload"]!.ToJsonString();
-        var rowType = RecordTypeKind.Parse("staged-import-row", json);
+        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("model", "core.staged-import-row")["payload"]!.ToJsonString();
+        var rowType = ModelRecords.Parse("core", "staged-import-row", json);
         var none = new Dictionary<string, IReadOnlyDictionary<string, object?>>();
         var noCounts = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
         var broken = RecordRules.Broken(rowType.Rules!, new Dictionary<string, object?> { ["decision"] = "Include", ["level"] = "Error" }, none, noCounts, DateTime.Today);
@@ -148,8 +148,8 @@ public sealed class StagedImportCommitTests
     [Fact]
     public void A_row_staged_before_v2_reads_as_today()
     {
-        var valid = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 7, ["rowNumber"] = 3, ["decision"] = "Include", ["classification"] = "Valid" });
-        var duplicate = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 8, ["rowNumber"] = 4, ["decision"] = "Include", ["classification"] = "DuplicateExisting" });
+        var valid = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 7, ["row-number"] = 3, ["decision"] = "Include", ["classification"] = "Valid" });
+        var duplicate = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 8, ["row-number"] = 4, ["decision"] = "Include", ["classification"] = "DuplicateExisting" });
 
         Assert.Equal(O.New, valid.Outcome);
         Assert.True(C.Committable(valid));
@@ -213,14 +213,14 @@ public sealed class StagedImportCommitTests
             { "profile": "desk-ticket-stage", "recordType": "desk-ticket", "mappingVersion": "desk-v1", "folder": "desk/imports",
               "sheets": { "mode": "all", "skip": ["report"] },
               "header": { "detect": { "scan": 6, "keys": ["tag", "itemname"], "match": "contains" }, "missing": "skip-sheet", "required": ["tag"] },
-              "skipRowWhen": { "blank": "tag" }, "sheetField": "area",
+              "skipRowWhen": { "blank": "tag" },
               "columns": { "tag": ["Tag No", "Tag"], "name": ["Item Name", "Description"], "interval": 4 },
               "lookups": { "discipline": { "match": ["code", "name", "import-aliases"], "missing": "warn", "code": "code", "aliases": "importAliases" } },
               "values": { "interval": { "1M": "30" } },
               "split": { "field": "tag", "separators": [",", ";"], "parent": { "name": "{area}" }, "link": "parentCode" },
               "identityKey": ["project", "tag", { "coalesce": ["description", "name"] }, { "date": "performedAt" }],
               "existing": { "mode": "update", "keepWhenBlank": ["name"] }, "existingFirst": false, "inFileDuplicate": "warn", "conflictOn": ["name"],
-              "commit": { "mode": "group", "groupBy": "tag", "parentKey": "parent", "partial": true, "auto": false },
+              "commit": { "mode": "group", "groupBy": "tag", "parentKey": "parent", "partial": true },
               "permissions": { "stage": "Desk.ImportCreate", "commit": "Desk.ImportApprove", "discard": "Desk.ImportDelete", "reject": "Desk.ImportApprove" },
               "template": { "example": { "tag": "T-100", "name": "Pump" } },
               "statuses": { "new": "New", "invalid": "ValidationError" }, "actions": { "new": "Create" } }
@@ -342,8 +342,8 @@ public sealed class StagedImportCommitTests
 
         var row = C.StagedRow.FromStaged(new Dictionary<string, object?>
         {
-            ["id"] = 9, ["rowNumber"] = 4, ["decision"] = "Include", ["level"] = "Valid", ["classification"] = "Update", ["rowStatus"] = "Update", ["targetRecordId"] = 40,
-            ["resolvedJson"] = C.ResolvedJson(classified, "tag"),
+            ["id"] = 9, ["row-number"] = 4, ["decision"] = "Include", ["level"] = "Valid", ["classification"] = "Update", ["row-status"] = "Update", ["target-record-id"] = 40,
+            ["resolved-json"] = C.ResolvedJson(classified, "tag"),
         });
 
         Assert.Equal(O.Update, row.Outcome);
@@ -351,22 +351,6 @@ public sealed class StagedImportCommitTests
         Assert.Equal("AREA-1", row.SplitKey);
         Assert.Equal("ROOT", row.ParentKey);
         Assert.Equal("""{"name":"Pump","area":null}""", C.StagedRow.ChangesOf(C.ResolvedJson(classified, "tag")).ToJsonString());   // a blank cell clears the field
-    }
-
-    [Fact]
-    public void A_direct_import_answers_with_the_old_counts_text()
-    {
-        var rows = new List<StagedImportClassifier.ClassifiedRow>
-        {
-            new("csv", 2, O.New, "Valid", "Create", "Valid", true, "a", new Dictionary<string, object?>(), null, null, [], false, null),
-            new("csv", 3, O.DuplicateInFile, "DuplicateInFile", "Skip", "Warning", false, "a", new Dictionary<string, object?>(), null, null, [], false, null),
-            new("csv", 4, O.Invalid, "Invalid", "Reject", "Error", false, "", new Dictionary<string, object?>(), null, null,
-                [new StagedImportClassifier.Message("name", "required", "Error", TranslatableTextOf("name: required", "name: الزامی است"))], false, null),
-        };
-        var counts = C.Counts.Of(rows);
-        var result = new C.Result(1, 0, 0, 0, [], null, []);
-
-        Assert.Equal("Import finished: 1 added, 1 duplicates skipped, 1 invalid skipped. | Row 4: name: required", C.DirectMessage(rows, counts, result).Resolve(En));
     }
 
     [Fact]
@@ -386,6 +370,4 @@ public sealed class StagedImportCommitTests
         Assert.Equal([(1, "parent", "10")], total.Lines);
         Assert.Equal(1, total.Refused);
     }
-
-    private static PEMS.UI.Abstractions.TranslatableText TranslatableTextOf(string en, string fa) => PEMS.UI.Abstractions.TranslatableText.Of(("en", en), ("fa", fa));
 }

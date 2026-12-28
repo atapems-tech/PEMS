@@ -10,7 +10,8 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.UI.Manifest;
 
-/// <summary>Builds <see cref="ComponentManifest"/> from a component type: attribute metadata plus the JSON Schema of its parameters (System.Text.Json schema exporter, no extra library).</summary>
+/// <summary>Builds <see cref="ComponentManifest"/> from a component type: attribute metadata plus the JSON Schema of its parameters (System.Text.Json
+/// schema exporter, no extra library).</summary>
 public static class ComponentManifestGenerator
 {
     private static readonly JsonSerializerOptions SchemaOptions = Create();
@@ -23,14 +24,19 @@ public static class ComponentManifestGenerator
         return o;
     }
 
-    private static readonly JsonNode TextSchema = JsonNode.Parse("""{"oneOf":[{"type":"string"},{"type":"object","minProperties":1,"additionalProperties":{"type":"string"}}]}""")!;
+    private static readonly JsonNode TextSchema =
+        JsonNode.Parse("""{"oneOf":[{"type":"string"},{"type":"object","minProperties":1,"additionalProperties":{"type":"string"}}]}""")!;
+
+    /// <summary>A value read as its text (<see cref="ValueAsText"/>): written as a text, a number or yes/no.</summary>
+    private static readonly JsonNode ValueSchema = JsonNode.Parse("""{"type":["string","number","boolean","null"]}""")!;
 
     public static string CamelCase(string name) => JsonNamingPolicy.CamelCase.ConvertName(name);
 
     public static JsonNode SchemaOf(Type type) => JsonSchemaExporter.GetJsonSchemaAsNode(SchemaOptions, type, new JsonSchemaExporterOptions
     {
         TreatNullObliviousAsNonNullable = true,
-        TransformSchemaNode = (ctx, node) => ctx.TypeInfo.Type == typeof(TranslatableText) ? TextSchema.DeepClone() : node
+        TransformSchemaNode = (ctx, node) => ctx.TypeInfo.Type == typeof(TranslatableText) ? TextSchema.DeepClone()
+            : ctx.PropertyInfo?.CustomConverter is ValueAsText ? ValueSchema.DeepClone() : node
     });
 
     public static IReadOnlyList<PropertyInfo> ParametersOf(Type component) =>
@@ -45,58 +51,14 @@ public static class ComponentManifestGenerator
             throw new InvalidOperationException($"{component.FullName} is registered as '{key}' but its attribute says '{attr.Key}'.");
 
         var all = ParametersOf(component);
-        var parameters = all.Select(p => new ManifestParameter(CamelCase(p.Name), p.PropertyType.Name, KindOf(p.PropertyType), p.GetCustomAttribute<EditorRequiredAttribute>() is not null)).ToList();
+        var parameters = all.Select(p => new ManifestParameter(CamelCase(p.Name), p.PropertyType.Name, KindOf(p.PropertyType),
+            p.GetCustomAttribute<EditorRequiredAttribute>() is not null)).ToList();
         var data = all.Where(p => KindOf(p.PropertyType) == "option").ToList();
 
         // One required parameter named Options: the instance options JSON is that record itself (the common case: button, badge, states).
-        string? optionsParameter = null;
-        JsonNode schema;
-        if (data.Count == 1 && data[0].Name == "Options")
-        {
-            optionsParameter = "Options";
-            schema = SchemaOf(data[0].PropertyType);
-        }
-        else
-        {
-            var props = new JsonObject();
-            var required = new JsonArray();
-            foreach (var p in data)
-            {
-                props[CamelCase(p.Name)] = SchemaOf(p.PropertyType);
-                if (p.GetCustomAttribute<EditorRequiredAttribute>() is not null) required.Add(CamelCase(p.Name));
-            }
-            var obj = new JsonObject { ["type"] = "object", ["properties"] = props, ["additionalProperties"] = false };
-            if (required.Count > 0) obj["required"] = required;
-            schema = obj;
-        }
-
-        // SCRUM-1213, Typed Baseline: every component shows the variant input, default "default"; one that does not declare it gets it engine-provided
-        // SCRUM-1217: the same for the other two shared settings, size (sm, md, lg) and css (extra classes after the component's own)
-        if (schema["properties"] is JsonObject properties)
-        {
-            if (!properties.ContainsKey(ComponentLook.Variant))
-                properties[ComponentLook.Variant] = new JsonObject
-                {
-                    ["type"] = "string",
-                    ["pattern"] = ComponentLook.NamePatternText,
-                    ["default"] = ComponentLook.Default,
-                    [ComponentLook.EngineProvided] = true
-                };
-            if (!properties.ContainsKey(ComponentLook.Size))
-                properties[ComponentLook.Size] = new JsonObject
-                {
-                    ["enum"] = new JsonArray(ComponentSize.Sm, ComponentSize.Md, ComponentSize.Lg),
-                    ["default"] = ComponentSize.Md,
-                    [ComponentLook.EngineProvided] = true
-                };
-            if (!properties.ContainsKey(ComponentLook.Css))
-                properties[ComponentLook.Css] = new JsonObject
-                {
-                    ["type"] = "string",
-                    ["pattern"] = ComponentLook.CssPatternText,
-                    [ComponentLook.EngineProvided] = true
-                };
-        }
+        var optionsParameter = data.Count == 1 && data[0].Name == "Options" ? "Options" : null;
+        var schema = optionsParameter is null ? SchemaOf(data) : SchemaOf(data[0].PropertyType);
+        if (schema["properties"] is JsonObject properties) AddSharedSettings(properties);
         var names = (schema["properties"] as JsonObject)?.Select(p => p.Key).ToList() ?? [];
 
         return new ComponentManifest
@@ -113,6 +75,51 @@ public static class ComponentManifestGenerator
             Settings = names.Where(n => ComponentSettings.IsSetting(attr.Key, n)).ToList(),
             Inputs = names.Where(n => !ComponentSettings.IsSetting(attr.Key, n)).ToList()
         };
+    }
+
+    /// <summary>The schema of a component without one options record: an object with a property for each parameter.</summary>
+    private static JsonObject SchemaOf(List<PropertyInfo> parameters)
+    {
+        var props = new JsonObject();
+        var required = new JsonArray();
+        foreach (var p in parameters)
+        {
+            props[CamelCase(p.Name)] = SchemaOf(p.PropertyType);
+            if (p.GetCustomAttribute<EditorRequiredAttribute>() is not null) required.Add(CamelCase(p.Name));
+        }
+        var obj = new JsonObject { ["type"] = "object", ["properties"] = props, ["additionalProperties"] = false };
+        if (required.Count > 0) obj["required"] = required;
+        return obj;
+    }
+
+    /// <summary>
+    /// SCRUM-1213, Typed Baseline: every component shows the variant input, default "default"; one that does not declare it gets it engine-provided.
+    /// SCRUM-1217: the same for the other two shared settings, size (sm, md, lg) and css (extra classes after the component's own).
+    /// </summary>
+    private static void AddSharedSettings(JsonObject properties)
+    {
+        if (!properties.ContainsKey(ComponentLook.Variant))
+            properties[ComponentLook.Variant] = new JsonObject
+            {
+                ["type"] = "string",
+                ["pattern"] = ComponentLook.NamePatternText,
+                ["default"] = ComponentLook.Default,
+                [ComponentLook.EngineProvided] = true
+            };
+        if (!properties.ContainsKey(ComponentLook.Size))
+            properties[ComponentLook.Size] = new JsonObject
+            {
+                ["enum"] = new JsonArray(ComponentSize.Sm, ComponentSize.Md, ComponentSize.Lg),
+                ["default"] = ComponentSize.Md,
+                [ComponentLook.EngineProvided] = true
+            };
+        if (!properties.ContainsKey(ComponentLook.Css))
+            properties[ComponentLook.Css] = new JsonObject
+            {
+                ["type"] = "string",
+                ["pattern"] = ComponentLook.CssPatternText,
+                [ComponentLook.EngineProvided] = true
+            };
     }
 
     private static string KindOf(Type t) =>

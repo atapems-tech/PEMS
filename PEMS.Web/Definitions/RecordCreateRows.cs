@@ -8,18 +8,21 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1090 (batch B5): record.create-rows, a step that writes one new record for every row of a grid data source, or for every line of a text an earlier step returned; each through the
-// create pipeline (rules, unique, numbering, audit, stamps), all of them or none.
+// record.create-rows, a step that writes one new record for every row of a grid data source, or for every line of a text an earlier step returned; each through
+// the create pipeline (rules, unique, numbering, audit, stamps), all of them or none.
 //   { "handler": "record.create-rows", "as": "made", "values": { "days": "literal:90", "actor": "context:userName" }, "parameters": {
 //       "recordType": "shop.notice", "gate": "create",
-//       "source": "late-orders", "args": { "days": "param:days" }, "maxRows": 500,        the rows (the args of rows-pipeline over the step's values; "all": true in place of maxRows: every row, in batches), or
-//       "lines": { "of": "text", "limit": 5 },                                             the lines of the step value text: row.text, row.index (from 1), or its cells (RowsOfLines)
+//       "source": "late-orders", "args": { "days": "param:days" }, "maxRows": 500, the rows (the args of rows-pipeline over the step's values; "all": true in
+//       place of maxRows: every row, in batches), or
+//       "lines": { "of": "text", "limit": 5 }, the lines of the step value text: row.text, row.index (from 1), or its cells (RowsOfLines)
 //       "where": "row.count >= 3",                                                         keeps the rows it holds for
 //       "values": { "order": "row.id", "note": "'Late: ' + row.title", "by": "values.actor" },   field to an expression over row and values
-//       "start": { "flow": "shop.notice-approval", "permission": "Notice.Edit" },          each new record starts this flow beside it: the parameters of workflow.start without recordType
+//       "start": { "flow": "shop.notice-approval", "permission": "Notice.Edit" }, each new record starts this flow beside it: the parameters of workflow.start
+//       without recordType
 //       "empty": { fa, en } } }                                                            no row refuses with it (left out: no row is a success, count 0)
 // It returns count. A field that is not named takes its default.
-public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys,
+    IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.create-rows";
     public const string Start = "start";
@@ -32,7 +35,8 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters is null || !RecordSql.IsTypeKey(Str(parameters["recordType"]))) { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return; }
+        if (parameters is null || !RecordSql.IsTypeKey(Str(parameters["recordType"])))
+            { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record.create-rows");
         RecordGates.CheckParameter(parameters, errors);
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
@@ -55,7 +59,8 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             errors.ExpectOnly(start, StartProperties, "/start", "a part of start");
             errors.AddRange(new WorkflowStartAction(scopes).ValidateParameters(StartOf(parameters)).Select(e => e with { Pointer = "/" + Start + e.Pointer }));
         }
-        else if (parameters[Start] is not null) errors.WrongType("/start", "start is the workflow each new record starts: the parameters of workflow.start without recordType.");
+        else if (parameters[Start] is not null)
+            errors.WrongType("/start", "start is the workflow each new record starts: the parameters of workflow.start without recordType.");
     }
 
     /// <summary>The parameters of <c>workflow.start</c> for a record this step wrote: those of <c>start</c> with the record type of the step. Pure.</summary>
@@ -66,15 +71,18 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
         return start;
     }
 
-    /// <summary>The rows that are written: the values of the record for each row <c>where</c> holds for, or the reason when an expression fails or a value does not fit its field. Pure.</summary>
-    public static (List<Dictionary<string, object?>>? Records, TranslatableText? Problem) Records(RecordType type, JsonObject parameters, IEnumerable<IReadOnlyDictionary<string, object?>> rows,
+    /// <summary>The rows that are written: the values of the record for each row <c>where</c> holds for, or the reason when an expression fails or a value does
+    /// not fit its field. Pure.</summary>
+    public static (List<Dictionary<string, object?>>? Records, TranslatableText? Problem) Records(RecordType type, JsonObject parameters,
+        IEnumerable<IReadOnlyDictionary<string, object?>> rows,
         IReadOnlyDictionary<string, string?> values, string? userName, DateTime now)
     {
         var records = new List<Dictionary<string, object?>>();
         var given = values.AsRoot();
         foreach (var row in rows)
         {
-            var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = RecordPosting.Shown(row), ["values"] = given }, now);
+            var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = RecordPosting.Shown(row),
+                ["values"] = given }, now);
             try
             {
                 if (Str(parameters["where"]) is { } where && !ExpressionCompiler.Compile(where, Roots).EvaluateCondition(context)) continue;
@@ -82,13 +90,15 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
                 foreach (var (name, node) in (JsonObject)parameters["values"]!)
                 {
                     if (type.Field(name) is not { Rollup: null } field) return (null, RefusalTexts.NotSetUp);
-                    var value = RecordValues.Convert(field, ExpressionCompiler.Compile(Str(node)!, Roots).Evaluate(context) is { } result ? EntityJson.Show(result) : null, userName);
-                    if (value is EntityJson.NotConvertible) return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
+                    var value = RecordValues.Convert(field, ExpressionCompiler.Compile(Str(node)!, Roots).Evaluate(context) is { } result
+                        ? EntityJson.Show(result) : null, userName);
+                    if (value is EntityJson.NotConvertible)
+                        return (null, EngineText("engine.valueDoesNotFitIts", name));
                     record[name] = value;
                 }
                 records.Add(record);
             }
-            catch (ExpressionException) { return (null, Msg("The value could not be worked out.", "مقدار محاسبه نشد.")); }
+            catch (ExpressionException) { return (null, EngineText("engine.valueCouldNotWorkedOut2")); }
         }
         return (records, null);
     }
@@ -102,10 +112,12 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
         var services = scope.ServiceProvider;
         if (await TypeAsync(services, invocation, ct) is not { } type) return true;   // refused by the run as not set up
         if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return false;
-        if (Str(invocation.Parameters?["gate"]) is { } named && !RecordGates.Possible(await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), named))
+        if (Str(invocation.Parameters?["gate"]) is { } named
+            && !RecordGates.Possible(await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), named))
             return false;
         return Str(invocation.Parameters?["source"]) is not { } source
-            || await services.GetRequiredService<DataSourceExecutor>().AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
+            || await services.GetRequiredService<DataSourceExecutor>()
+                .AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -121,7 +133,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
         var db = services.GetRequiredService<PEMSDbContext>();
         var starts = p[Start] is JsonObject ? StartOf(p) : null;
         var count = 0;
-        using var _ = ActionScope.Enter(services);   // SCRUM-1350: the start of a workflow works on the same connection and transaction as the new row
+        using var _ = ActionScope.Enter(services);   // the start of a workflow works on the same connection and transaction as the new row
         var refused = await RecordTransaction.RunAsync<ActionOutcome?>(db, async () =>
         {
             count = 0;   // the work may be run again after a lost connection
@@ -136,18 +148,21 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             }
             return count == 0 && p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } empty ? ActionOutcome.Refused(empty) : null;
         }, stopped => stopped is null, ct);
-        return refused ?? ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = count.ToString(CultureInfo.InvariantCulture) });
+        return refused ?? ActionOutcome.Done(null, null,
+            new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = count.ToString(CultureInfo.InvariantCulture) });
     }
 
     /// <summary>Writes one record, through its gate, and starts its workflow; the refusal, or null.</summary>
-    private async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, JsonObject? starts, Dictionary<string, object?> record, ActionInvocation invocation, CancellationToken ct)
+    private async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, JsonObject? starts,
+        Dictionary<string, object?> record, ActionInvocation invocation, CancellationToken ct)
     {
         if (await RecordGates.RefusalAsync(services, db, type, p, record, invocation, ct) is { } gated) return gated;
         if (await RecordWrites.CreateAsync(services, db, type, record, invocation.UserName, invocation.Roles, null, ct) is { } stopped) return stopped;
         if (starts is null) return null;
         var started = await new WorkflowStartAction(scopes).ExecuteAsync(invocation with
         {
-            Parameters = starts, Values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordId"] = Convert.ToString(record["id"], CultureInfo.InvariantCulture) },
+            Parameters = starts, Values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordId"] = Convert.ToString(record["id"],
+                CultureInfo.InvariantCulture) },
         }, ct);
         return started.Ok ? null : started;
     }

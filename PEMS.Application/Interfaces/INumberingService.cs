@@ -15,13 +15,14 @@ public interface INumberingService
         throw new NotSupportedException("GetNextValueAsync is not supported by this numbering implementation.");
 
     /// <summary>
-    /// Lifts the counter <paramref name="documentType"/> of <paramref name="scopeKey"/> to <paramref name="floor"/> when it is below it, so the next value is above numbers made outside the counter
-    /// (typed by hand, imported). The counter is never lowered. The default is for implementations that keep no counters.
+    /// Lifts the counter <paramref name="documentType"/> of <paramref name="scopeKey"/> to <paramref name="floor"/> when it is below it, so the next value is
+    /// above numbers made outside the counter (typed by hand, imported). The counter is never lowered. The default is for implementations that keep no
+    /// counters.
     /// </summary>
     Task RaiseValueAsync(string documentType, string scopeKey, int floor) => Task.CompletedTask;
 
     /// <summary>
-    /// SCRUM-40: شماره‌ی نهایی سند تازه. با الگوی فعال: شماره‌ی خودکار، مگر الگو ورود دستی را مجاز کرده و شماره‌ای وارد شده باشد.
+    /// شماره‌ی نهایی سند تازه. با الگوی فعال: شماره‌ی خودکار، مگر الگو ورود دستی را مجاز کرده و شماره‌ای وارد شده باشد.
     /// بدون الگوی فعال: همان شماره‌ی واردشده (Trim‌شده؛ خالی بودنش را سرویس سند مثل قبل رد می‌کند).
     /// </summary>
     Task<string> ResolveNumberAsync(string documentType, string? enteredNumber, int? projectId = null, int? disciplineId = null) =>

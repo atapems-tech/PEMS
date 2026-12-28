@@ -16,7 +16,8 @@ def move(**values) -> dict:
 class ShortForms(unittest.TestCase):
     def test_a_form_that_names_a_step_saves_with_it_and_back(self):
         for form, step in [
-            ({"step": "reject", "fields": ["id", {"name": "comment", "required": True}]}, move(id="field:id", transition="literal:reject", comment="field:comment")),
+            ({"step": "reject", "fields": ["id", {"name": "comment", "required": True}]},
+            move(id="field:id", transition="literal:reject", comment="field:comment")),
             ({"step": {"take": ["check", "final"], "id": "orderId", "comment": "reason"}, "fields": ["orderId", "reason"]},
              move(id="field:orderId", transition="literal:check,final", comment="field:reason")),
             ({"step": "close", "fields": ["id"]}, move(id="field:id", transition="literal:close")),
@@ -33,8 +34,23 @@ class ShortForms(unittest.TestCase):
         self.assertEqual({"redirect": "/p/orders", "steps": [first, move(id="field:id", transition="literal:close")]}, whole["save"])
         self.assertEqual(form, fs.short_form(whole, OWN))
 
+    def test_an_action_that_names_a_step_takes_it_after_its_steps_and_back(self):
+        first = {"as": "a", "handler": "record.update"}
+        for action, steps in [
+            ({"title": "Issue", "step": "issue"}, [move(id="field:id", transition="literal:issue")]),
+            ({"title": "Check", "steps": [first], "step": {"take": ["check", "final"], "comment": "reason"}},
+             [first, move(id="field:id", transition="literal:check,final", comment="field:reason")]),
+        ]:
+            with self.subTest(action=action):
+                whole = fs.whole_action(action, OWN)
+                self.assertEqual({"title": action["title"], "steps": steps}, whole)
+                self.assertEqual(action, fs.short_action(whole, OWN))
+        with self.assertRaises(ValueError):
+            fs.whole_action({"handler": "record.update", "step": "issue"}, OWN)
+
     def test_a_step_of_another_shape_stays(self):
-        for step in (move(id="field:id", transition="step:chosen.transition"), move(recordId="field:id", actionType="literal:Approve"), {"as": "a", "handler": "record.update"}):
+        for step in (move(id="field:id", transition="step:chosen.transition"), move(recordId="field:id", actionType="literal:Approve"),
+                {"as": "a", "handler": "record.update"}):
             form = {"fields": ["id"], "save": {"steps": [step]}}
             self.assertIs(form, fs.short_form(form, OWN))
 
@@ -42,6 +58,14 @@ class ShortForms(unittest.TestCase):
         lines = ms.Model(OWN, {"payload": {"fields": []}})
         self.assertTrue(lines.form_line("id")["hidden"])
         self.assertNotIn("hidden", lines.form_line({"name": "id"}))
+
+    def test_a_line_with_choices_of_its_own_leaves_out_the_list_of_its_field(self):
+        lines = ms.Model(OWN, {"payload": {"fields": [{"slug": "item", "type": "lookup", "target": "shop.item"}]}})
+        for said, listed in (({"searchSource": "items"}, False), ({"options": [{"value": "a"}]}, False),
+                             ({"searchSource": "items", "kind": "multiSelect"}, True), ({"required": True}, True), ({"kind": "number"}, False),
+                             ({"kind": "file"}, False)):
+            for name in ("name", "field"):
+                self.assertEqual(listed, "optionsFrom" in lines.form_line({name: "item", **said}))
 
     def test_a_part_follows_the_filters_of_its_page_and_back(self):
         find = {"id": "find", "filters": [{"name": "state"}, {"name": "site"}]}

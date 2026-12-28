@@ -291,20 +291,6 @@ public sealed class StagedImportReaderTests
     }
 
     [Fact]
-    public void The_sheet_name_can_fill_a_field()
-    {
-        using var ms = Book(wb =>
-        {
-            Fill(wb.Worksheets.Add("Unit 100"), ["Doc No"], ["D-1"]);
-            Fill(wb.Worksheets.Add("Unit 200"), ["Doc No"], ["D-2"]);
-        });
-
-        var result = Read(ms, """{ "sheets": { "mode": "all" }, "sheetField": "area", "columns": { "document-number": ["Doc No"] } }""");
-
-        Assert.Equal(["Unit 100", "Unit 200"], result.Rows.Select(r => r.Values["area"]));
-    }
-
-    [Fact]
     public void With_missing_refuse_a_single_sheet_without_a_required_header_refuses_the_file()
     {
         using var ms = Book(wb => Fill(wb.Worksheets.Add("Strategies"), ["Code", "Title"], ["S-1", "Lube"]));

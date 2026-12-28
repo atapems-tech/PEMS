@@ -1,15 +1,11 @@
 {
   "addresses": {
     "/a/sod-policies-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "sod-policies-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
         "deny": [
           {
             "message": {
@@ -19,21 +15,21 @@
             "when": "values.permissionAId == values.permissionBId"
           }
         ],
-        "entity": "SoDPolicy",
         "map": {
-          "description": "Description",
-          "permissionAId": "PermissionAId",
-          "permissionBId": "PermissionBId"
+          "description": "description",
+          "permissionAId": "permission-a",
+          "permissionBId": "permission-b"
         },
+        "recordType": "core.sod-policy",
         "required": [
-          "PermissionAId",
-          "PermissionBId"
+          "permission-a",
+          "permission-b"
         ],
         "unique": [
           {
             "fields": [
-              "PermissionAId",
-              "PermissionBId"
+              "permission-a",
+              "permission-b"
             ],
             "message": {
               "en": "An active policy for this permission pair already exists.",
@@ -41,7 +37,7 @@
             },
             "symmetric": true,
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           }
         ]
@@ -53,13 +49,12 @@
       }
     },
     "/a/sod-policies-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "sod-policies-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "SoDPolicy",
-        "property": "IsActive"
+        "recordType": "core.sod-policy"
       },
       "redirect": "/p/sod-policies",
       "success": {
@@ -71,30 +66,33 @@
       "key": "sod-policies-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "SoDPolicy",
+        "as": {
+          "isActive": "is-active",
+          "permissionAId": "permission-a",
+          "permissionBId": "permission-b",
+          "soDPolicyId": "id"
+        },
         "fields": [
-          "Description",
-          "IsActive",
-          "PermissionAId",
-          "PermissionBId"
+          "description",
+          "is-active",
+          "permission-a",
+          "permission-b"
         ],
         "lookups": [
           {
-            "entity": "Permission",
-            "foreignKey": "PermissionAId",
-            "label": "Name",
+            "field": "permission-a",
+            "label": "name",
             "name": "permissionA"
           },
           {
-            "entity": "Permission",
-            "foreignKey": "PermissionBId",
-            "label": "Name",
+            "field": "permission-b",
+            "label": "name",
             "name": "permissionB"
           }
         ],
-        "search": []
+        "recordType": "core.sod-policy"
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -102,12 +100,10 @@
       "key": "sod-policies-permission-aid-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Permission",
-        "label": "Name",
-        "value": "PermissionId"
+        "label": "name",
+        "recordType": "core.permission"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -132,7 +128,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -165,7 +160,6 @@
           "name": "permissionAId",
           "optionsFrom": "sod-policies-permission-aid-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -197,7 +191,6 @@
           "name": "permissionBId",
           "optionsFrom": "sod-policies-permission-aid-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -240,7 +233,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -273,7 +265,6 @@
           "name": "permissionAId",
           "optionsFrom": "sod-policies-permission-aid-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -305,7 +296,6 @@
           "name": "permissionBId",
           "optionsFrom": "sod-policies-permission-aid-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -353,6 +343,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -566,7 +557,8 @@
       "sod-policies-create"
     ],
     "page": [
-      "sod-policies"
+      "sod-policies",
+      "sod-policies-details"
     ]
   },
   "facts": {

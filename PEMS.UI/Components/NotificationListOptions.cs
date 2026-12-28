@@ -2,8 +2,10 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-841: the list of the bell dropdown. The component writes the header, the list element and the footer; pems-notification-list.js reads the items (GET {Source}, a list of
-// { notificationId, title, message, created, isRead, openUrl }) and fills the list from the notif-item templates. The mark-all and dismiss buttons are the ones notifications-hub.js already serves (data-notif-action).
+// SCRUM-841: the list of the bell dropdown. The component writes the header, the list element and the footer; pems-notification-list.js reads the items
+// (GET {Source}, a list of
+// { notificationId, title, message, created, isRead, openUrl }) and fills the list from the notif-item templates. The mark-all and dismiss buttons are the
+// ones notifications-hub.js already serves (data-notif-action).
 
 /// <summary>The texts of the notification list (inputs, ADR-0008).</summary>
 public sealed record NotificationListTexts

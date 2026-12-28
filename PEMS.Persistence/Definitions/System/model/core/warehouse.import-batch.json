@@ -21,7 +21,17 @@
     "fields": [
       { "slug": "source-file-name", "title": { "en": "File", "fa": "فایل" }, "maxLength": 255, "required": true },
       { "slug": "source-sheet", "title": { "en": "Sheet", "fa": "برگه" }, "maxLength": 255 },
-      { "slug": "status", "maxLength": 30, "required": true },
+      {
+        "slug": "status",
+        "maxLength": 30,
+        "required": true,
+        "choices": [
+          { "slug": "staged", "value": "Staged", "title": { "fa": "مرحله‌بندی‌شده", "en": "Staged" } },
+          { "slug": "in-review", "value": "InReview", "title": { "fa": "در حال بررسی", "en": "In review" } },
+          { "slug": "committed", "value": "Committed", "title": { "fa": "ثبت‌شده", "en": "Committed" } },
+          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+        ]
+      },
       { "slug": "total-rows", "type": "number", "title": { "en": "Rows", "fa": "ردیف‌ها" } },
       { "slug": "import-date", "type": "datetime", "title": { "en": "Imported on", "fa": "تاریخ ورود" } }
     ],

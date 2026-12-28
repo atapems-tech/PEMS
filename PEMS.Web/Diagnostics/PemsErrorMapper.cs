@@ -102,7 +102,8 @@ public sealed class PemsExceptionHandler : IExceptionHandler
 
         var result = PemsErrorMapper.Problem(info, httpContext.Response);
         if (result.Value is Microsoft.AspNetCore.Mvc.ProblemDetails problem) problem.Extensions["traceId"] = PemsTrace.Current(httpContext);
-        var executor = httpContext.RequestServices.GetRequiredService<Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor<Microsoft.AspNetCore.Mvc.ObjectResult>>();
+        var executor = httpContext.RequestServices
+            .GetRequiredService<Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor<Microsoft.AspNetCore.Mvc.ObjectResult>>();
         await executor.ExecuteAsync(new Microsoft.AspNetCore.Mvc.ActionContext(httpContext, new Microsoft.AspNetCore.Routing.RouteData(),
             new Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor()), result);
         return true;

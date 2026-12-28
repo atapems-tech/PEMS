@@ -12,8 +12,9 @@ public sealed record PlacedLink(DiagramLink Link, string Path, double LabelX, do
 public sealed record PlacedLayer(DiagramLayer Layer, double Top, double Height, double TitleX);
 
 /// <summary>
-/// SCRUM-1010: the geometry of <see cref="PemsLayeredDiagram"/>, worked out on the server: a fixed width, one band per layer, the boxes of a layer spread evenly, the layer titles
-/// on the start side, and each arrow a curve from the edge of one box to the edge of the other (down, up, or sideways within a layer). Right to left mirrors every x.
+/// SCRUM-1010: the geometry of <see cref="PemsLayeredDiagram"/>, worked out on the server: a fixed width, one band per layer, the boxes of a layer spread
+/// evenly, the layer titles on the start side, and each arrow a curve from the edge of one box to the edge of the other (down, up, or sideways within a
+/// layer). Right to left mirrors every x.
 /// </summary>
 public static class LayeredDiagramLayout
 {
@@ -68,7 +69,8 @@ public static class LayeredDiagramLayout
         return new Result(layers, boxes, links, Math.Max(1, o.Layers.Count) * LayerHeight);
     }
 
-    /// <summary>The label in lines that fit the box (about 7 pixels a character at the diagram's font), the last one ending with an ellipsis when it is cut.</summary>
+    /// <summary>The label in lines that fit the box (about 7 pixels a character at the diagram's font), the last one ending with an ellipsis when it is
+    /// cut.</summary>
     public static IReadOnlyList<string> Wrap(string text, double width)
     {
         var max = Math.Max(6, (int)((width - 12) / 7));

@@ -3,21 +3,24 @@ using System.Globalization;
 
 namespace PEMS.Application.Expressions;
 
-/// <summary>What a SQL value of <see cref="CompiledExpression.ToSqlValue"/> is: nothing (NULL), a text (a date is its text yyyy-MM-ddTHH:mm:ss, as a row shows it), a number, a number without a fraction, or yes/no.</summary>
+/// <summary>What a SQL value of <see cref="CompiledExpression.ToSqlValue"/> is: nothing (NULL), a text (a date is its text yyyy-MM-ddTHH:mm:ss, as a row shows
+/// it), a number, a number without a fraction, or yes/no.</summary>
 public enum SqlKind { Nothing, Text, Number, Whole, YesNo }
 
 public sealed partial class CompiledExpression
 {
     /// <summary>
-    /// SCRUM-1384: the expression as a T-SQL value with what <see cref="Evaluate"/> gives over the same row, so a list can be filtered and ordered by it in the database. <paramref name="column"/> gives
-    /// the SQL and the kind of a name of <c>row</c>, or null when there is none; every part that does not read the row is worked out with <paramref name="context"/> and stands as a constant. Values
-    /// of two kinds are never mixed. A part without such a form throws <see cref="ExpressionException"/> with the code <c>not-translatable</c>; the caller then works the column out row by row. The one
+    /// the expression as a T-SQL value with what <see cref="Evaluate"/> gives over the same row, so a list can be filtered and ordered by it in the database.
+    /// <paramref name="column"/> gives the SQL and the kind of a name of <c>row</c>, or null when there is none; every part that does not read the row is
+    /// worked out with <paramref name="context"/> and stands as a constant. Values of two kinds are never mixed. A part without such a form throws
+    /// <see cref="ExpressionException"/> with the code <c>not-translatable</c>; the caller then works the column out row by row. The one
     /// difference: a division by zero is nothing here, also inside a coalesce.
     /// </summary>
     public (string Sql, SqlKind Kind) ToSqlValue(Func<string, (string Sql, SqlKind Kind)?> column, ExpressionContext context)
     {
         var part = new ExpressionCompiler.SqlValue(column, new ExpressionCompiler.Eval.Run(context, _limits)).Of(_root);
-        return part.Sql.Length <= ExpressionCompiler.SqlValue.Longest ? (part.Sql, part.Kind) : throw new ExpressionException("not-translatable", "The expression is too long for a database value.");
+        return part.Sql.Length <= ExpressionCompiler.SqlValue.Longest ? (part.Sql, part.Kind)
+            : throw new ExpressionException("not-translatable", "The expression is too long for a database value.");
     }
 }
 
@@ -68,13 +71,16 @@ public static partial class ExpressionCompiler
         {
             null => Null,
             bool b => new(b ? "1" : "0", SqlKind.YesNo, true),
-            double d when double.IsFinite(d) => new($"CAST({d.ToString("R", CultureInfo.InvariantCulture)} AS float)", d == Math.Floor(d) && Math.Abs(d) < 1e15 ? SqlKind.Whole : SqlKind.Number, true),
+            double d when double.IsFinite(d)
+                => new($"CAST({d.ToString("R", CultureInfo.InvariantCulture)} AS float)", d == Math.Floor(d) && Math.Abs(d) < 1e15 ? SqlKind.Whole
+                : SqlKind.Number, true),
             string s => new("N'" + s.Replace("'", "''", StringComparison.Ordinal) + "'", SqlKind.Text, true),
             _ => throw No("A list"),
         };
 
         // a condition as Evaluate reads it: nothing is false
-        private static string Is(Part p) => p.Kind switch { SqlKind.Nothing => "1 = 0", SqlKind.YesNo => $"{p.Sql} = 1", _ => throw No("A value where a condition is needed") };
+        private static string Is(Part p)
+            => p.Kind switch { SqlKind.Nothing => "1 = 0", SqlKind.YesNo => $"{p.Sql} = 1", _ => throw No("A value where a condition is needed") };
 
         private static Part Number(Part p) => p.IsNumber || p.Kind == SqlKind.Nothing ? p : throw No("A number that is a text or yes/no");
         private static Part Text(Part p) => p.Kind is SqlKind.Text or SqlKind.Nothing ? p : throw No("A text that is a number or yes/no");
@@ -83,11 +89,13 @@ public static partial class ExpressionCompiler
         private static SqlKind Common(IEnumerable<Part> parts)
         {
             var kinds = parts.Select(p => p.Kind).Where(k => k != SqlKind.Nothing).Distinct().ToList();
-            return kinds.Count == 0 ? SqlKind.Nothing : kinds.Count == 1 ? kinds[0] : kinds.All(k => k is SqlKind.Number or SqlKind.Whole) ? SqlKind.Number : throw No("A value of two kinds");
+            return kinds.Count == 0 ? SqlKind.Nothing : kinds.Count == 1 ? kinds[0] : kinds.All(k => k is SqlKind.Number or SqlKind.Whole) ? SqlKind.Number
+                : throw No("A value of two kinds");
         }
 
         private static Part Choose(Part test, Part then, Part otherwise)
-            => Common([then, otherwise]) is var kind and not SqlKind.Nothing ? new($"(CASE WHEN {Is(test)} THEN {then.Sql} ELSE {otherwise.Sql} END)", kind) : Null;
+            => Common([then, otherwise]) is var kind and not SqlKind.Nothing ? new($"(CASE WHEN {Is(test)} THEN {then.Sql} ELSE {otherwise.Sql} END)", kind)
+                : Null;
 
         private Part OfBinary(Binary b)
         {
@@ -100,7 +108,8 @@ public static partial class ExpressionCompiler
                 case "!=": return Flag($"NOT ({Same(l, r)})");
                 case "<" or "<=" or ">" or ">=":
                     if (l.Kind == SqlKind.Nothing || r.Kind == SqlKind.Nothing) return Constant(false);
-                    return Common([l, r]) == SqlKind.YesNo ? throw No("An order of yes and no") : Flag($"{l.Sql} {b.Op} {r.Sql}{(l.Kind == SqlKind.Text ? Ordinal : "")}");
+                    return Common([l, r]) == SqlKind.YesNo ? throw No("An order of yes and no")
+                        : Flag($"{l.Sql} {b.Op} {r.Sql}{(l.Kind == SqlKind.Text ? Ordinal : "")}");
             }
             if (l.Kind == SqlKind.Nothing || r.Kind == SqlKind.Nothing) return Null;
             var whole = l.Kind == SqlKind.Whole && r.Kind == SqlKind.Whole;
@@ -127,7 +136,8 @@ public static partial class ExpressionCompiler
 
         private Part In(Part left, Node list)
         {
-            var items = list is ArrayLit a ? a.Items.Select(Of) : !ReadsRow(list) && Eval.Eval1(list, run) is IList values ? values.Cast<object?>().Select(Constant) : throw No("A list that is read from the row");
+            var items = list is ArrayLit a ? a.Items.Select(Of) : !ReadsRow(list) && Eval.Eval1(list, run) is IList values
+                ? values.Cast<object?>().Select(Constant) : throw No("A list that is read from the row");
             return Flag(string.Join(" OR ", items.Select(i => Same(left, i)).DefaultIfEmpty("1 = 0")));
         }
 
@@ -144,8 +154,10 @@ public static partial class ExpressionCompiler
                 case "isEmpty": return a[0].Kind == SqlKind.Text ? Flag($"LTRIM(RTRIM(COALESCE({a[0].Sql}, N''))) = N''") : Flag(Same(a[0], Null));
                 case "text": return AsText(a[0]);
                 case "len": return Whole($"COALESCE(LEN({Text(a[0]).Sql} + N'|') - 1, 0)");
-                case "contains" when a[1] is { Kind: SqlKind.Text, Fixed: true, Sql.Length: > 3 }: return Flag($"CHARINDEX({a[1].Sql}{Ordinal}, {Text(a[0]).Sql}) > 0");
-                case "startsWith" when a[1] is { Kind: SqlKind.Text, Fixed: true, Sql.Length: > 3 }: return Flag($"CHARINDEX({a[1].Sql}{Ordinal}, {Text(a[0]).Sql}) = 1");
+                case "contains" when a[1] is { Kind: SqlKind.Text, Fixed: true,
+                    Sql.Length: > 3 }: return Flag($"CHARINDEX({a[1].Sql}{Ordinal}, {Text(a[0]).Sql}) > 0");
+                case "startsWith" when a[1] is { Kind: SqlKind.Text, Fixed: true,
+                    Sql.Length: > 3 }: return Flag($"CHARINDEX({a[1].Sql}{Ordinal}, {Text(a[0]).Sql}) = 1");
                 case "min" or "max": return Bound(c.Name, a.Where(p => p.Kind != SqlKind.Nothing).ToList());
             }
             if (a[0].Kind == SqlKind.Nothing) return Null;   // every function below gives nothing for nothing
@@ -153,12 +165,17 @@ public static partial class ExpressionCompiler
             {
                 case "lower" or "upper": return new($"{c.Name.ToUpperInvariant()}({Text(a[0]).Sql})", SqlKind.Text);
                 case "trim": return new($"LTRIM(RTRIM({Text(a[0]).Sql}))", SqlKind.Text);
-                case "left" when a[1] is { Kind: SqlKind.Whole, Fixed: true } && !a[1].Sql.Contains('-'): return new($"LEFT({Text(a[0]).Sql}, CAST({a[1].Sql} AS int))", SqlKind.Text);
+                case "left" when a[1] is { Kind: SqlKind.Whole, Fixed: true }
+                    && !a[1].Sql.Contains('-'): return new($"LEFT({Text(a[0]).Sql}, CAST({a[1].Sql} AS int))", SqlKind.Text);
                 case "abs": return new($"ABS({Number(a[0]).Sql})", a[0].Kind);
-                case "round" when a.Count == 1 || a[1] is { Kind: SqlKind.Whole, Fixed: true }: return new($"ROUND({Number(a[0]).Sql}, {(a.Count == 1 ? "0" : $"CAST({a[1].Sql} AS int)")})", a.Count == 1 ? SqlKind.Whole : a[0].Kind);
+                case "round" when a.Count == 1
+                    || a[1] is { Kind: SqlKind.Whole,
+                    Fixed: true }: return new($"ROUND({Number(a[0]).Sql}, {(a.Count == 1 ? "0" : $"CAST({a[1].Sql} AS int)")})", a.Count == 1 ? SqlKind.Whole
+                    : a[0].Kind);
                 case "number": return Number(a[0]);
                 case "diffDays": return Whole($"DATEDIFF(day, {Day(1)}, {Day(0)})");
-                case "addDays" when a[1].Kind == SqlKind.Whole: return new($"CONVERT(nvarchar(10), DATEADD(day, CAST({a[1].Sql} AS int), {Day(0)}), 23)", SqlKind.Text);
+                case "addDays" when a[1].Kind == SqlKind.Whole: return new($"CONVERT(nvarchar(10), DATEADD(day, CAST({a[1].Sql} AS int), {Day(0)}), 23)",
+                    SqlKind.Text);
                 case "year" or "month" or "day": return Whole($"{c.Name.ToUpperInvariant()}({Day(0)})");
             }
             throw No($"The function {c.Name}");
@@ -178,7 +195,8 @@ public static partial class ExpressionCompiler
             var kind = Common(parts);
             if (kind == SqlKind.Nothing) return Null;
             if (kind == SqlKind.YesNo) throw No("The largest of yes and no");
-            return new($"(SELECT {function.ToUpperInvariant()}(m.[v]{(kind == SqlKind.Text ? Ordinal : "")}) FROM (VALUES {string.Join(", ", parts.Select(p => $"({p.Sql})"))}) m([v]))", kind);
+            return new($"(SELECT {function.ToUpperInvariant()}(m.[v]{(kind == SqlKind.Text ? Ordinal : "")}) FROM (VALUES "
+                + $"{string.Join(", ", parts.Select(p => $"({p.Sql})"))}) m([v]))", kind);
         }
     }
 }

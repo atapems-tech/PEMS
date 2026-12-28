@@ -12,6 +12,9 @@
             "handler": "record.read",
             "parameters": {
               "recordType": "organization.position"
+            },
+            "values": {
+              "id": "field:id"
             }
           },
           {
@@ -658,6 +661,7 @@
               "recordType": "organization.position"
             },
             "values": {
+              "id": "field:id",
               "isActive": "literal:true"
             }
           }
@@ -754,6 +758,7 @@
             },
             "values": {
               "holders": "step:held.holders",
+              "id": "field:id",
               "isActive": "literal:false"
             }
           }
@@ -836,6 +841,62 @@
         "fa": "سلسله‌مراتب ذخیره شد."
       }
     },
+    "/a/organization.settings.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "organization.settings.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "organization.settings"
+      },
+      "permission": "organization.settings.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/organization.settings.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "organization.settings.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "certificate-soon-days",
+            "header": {
+              "en": "Certificates and qualifications: due soon within (days)",
+              "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+            }
+          }
+        ],
+        "dataSource": "organization.settings",
+        "fileName": "organization-settings",
+        "format": "xlsx",
+        "title": {
+          "en": "Organization settings",
+          "fa": "تنظیمات سازمان"
+        }
+      },
+      "permission": "organization.settings.read"
+    },
+    "/a/organization.settings.save": {
+      "handler": "record.save",
+      "key": "organization.settings.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "certificate-soon-days": "certificate-soon-days"
+        },
+        "recordType": "organization.settings"
+      },
+      "permission": "organization.settings.write",
+      "redirect": "/organization/settings/{id}",
+      "success": {
+        "en": "Organization settings saved.",
+        "fa": "تنظیمات سازمان ذخیره شد."
+      }
+    },
     "/d/organization-assignment-of": {
       "key": "organization-assignment-of",
       "kind": "data-source",
@@ -898,7 +959,7 @@
         "lookups": [
           {
             "field": "requester",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "requesterName"
           }
         ],
@@ -955,12 +1016,12 @@
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "is-active": true
@@ -971,16 +1032,16 @@
             "name": "employeeName",
             "parent": "position",
             "recordType": "organization.assignment",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "is-active": true
@@ -995,12 +1056,12 @@
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "is-active": true
@@ -1015,12 +1076,12 @@
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "is-active": true
@@ -1039,7 +1100,7 @@
         "lookups": [
           {
             "field": "department",
-            "label": "Name",
+            "label": "name",
             "name": "departmentName"
           },
           {
@@ -1089,12 +1150,12 @@
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "is-active": true,
@@ -1106,16 +1167,16 @@
             "name": "employeeName",
             "parent": "position",
             "recordType": "organization.assignment",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "is-active": true,
@@ -1123,20 +1184,21 @@
             }
           },
           {
+            "labelAccess": "grid",
             "measure": "list",
             "name": "employeeDepartment",
             "parent": "position",
             "recordType": "organization.assignment",
-            "text": "{employee.Department.Name}",
+            "text": "{employee.department.name}",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
+                "model": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "is-active": true,
@@ -1152,7 +1214,7 @@
         "lookups": [
           {
             "field": "department",
-            "label": "Name",
+            "label": "name",
             "name": "positionDepartment"
           }
         ],
@@ -1198,15 +1260,10 @@
       "key": "organization-departments",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Department",
-        "label": "Name",
-        "orderBy": [
-          "Name"
-        ],
-        "value": "DepartmentId"
+        "label": "name",
+        "recordType": "organization.department"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1214,16 +1271,14 @@
       "key": "organization-employees",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
-        "label": "{FirstName} {LastName} · {PersonnelCode}",
-        "orderBy": [
-          "LastName",
-          "FirstName"
+        "label": "{first-name} {last-name} · {personnel-code}",
+        "order": [
+          "last-name",
+          "first-name"
         ],
-        "value": "EmployeeId"
+        "recordType": "organization.employee"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1231,31 +1286,46 @@
       "key": "organization-import-batches",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "committedAt": "committed-at",
+          "committedBy": "committed-by",
+          "committedRows": "committed-rows",
+          "createdAtUtc": "created-at",
+          "createdRows": "created-rows",
+          "duplicateRows": "duplicate-rows",
+          "fileName": "file-name",
+          "invalidRows": "invalid-rows",
+          "mappingVersion": "mapping-version",
+          "parentRecordId": "parent-record-id",
+          "totalRows": "total-rows",
+          "updatedRows": "updated-rows",
+          "validRows": "valid-rows"
+        },
         "fields": [
-          "mappingVersion",
-          "parentRecordId",
-          "fileName",
+          "mapping-version",
+          "parent-record-id",
+          "file-name",
           "status",
-          "totalRows",
-          "validRows",
-          "invalidRows",
-          "duplicateRows",
-          "committedRows",
-          "createdRows",
-          "updatedRows",
-          "committedBy",
-          "committedAt",
-          "createdAtUtc"
+          "total-rows",
+          "valid-rows",
+          "invalid-rows",
+          "duplicate-rows",
+          "committed-rows",
+          "created-rows",
+          "updated-rows",
+          "committed-by",
+          "committed-at",
+          "created-at"
         ],
-        "recordType": "staged-import-batch",
+        "recordType": "core.staged-import-batch",
         "search": [
-          "fileName"
+          "file-name"
         ],
         "sort": [
-          "-createdAtUtc"
+          "-created-at"
         ],
         "where": {
-          "profileKey": "organization-import-stage"
+          "profile-key": "organization-import-stage"
         }
       },
       "provider": "record",
@@ -1266,18 +1336,21 @@
       "key": "organization-import-departments",
       "kind": "data-source",
       "parameters": {
-        "entity": "Department",
+        "as": {
+          "departmentId": "id"
+        },
         "fields": [
-          "Name"
+          "name"
         ],
+        "recordType": "organization.department",
         "sort": [
-          "Name"
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1298,8 +1371,18 @@
             "name": "code"
           },
           {
-            "expression": "'Assignment of ' + row.holder + ' starts on ' + left(text(row['start-date']), 10) + '.'",
-            "name": "message"
+            "expression": "left(text(row['start-date']), 10)",
+            "name": "day"
+          },
+          {
+            "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'",
+            "name": "message",
+            "texts": {
+              "ASSIGNMENT_NOT_YET_EFFECTIVE": {
+                "en": "Assignment of {holder} starts on {day}.",
+                "fa": "انتصاب {holder} از {day} آغاز می‌شود."
+              }
+            }
           }
         ],
         "fields": [
@@ -1317,7 +1400,7 @@
           },
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "holder"
           }
         ],
@@ -1351,8 +1434,18 @@
             "name": "code"
           },
           {
-            "expression": "'Active assignment of ' + row.holder + ' ended on ' + left(text(row['end-date']), 10) + '.'",
-            "name": "message"
+            "expression": "left(text(row['end-date']), 10)",
+            "name": "day"
+          },
+          {
+            "expression": "'ASSIGNMENT_EXPIRED'",
+            "name": "message",
+            "texts": {
+              "ASSIGNMENT_EXPIRED": {
+                "en": "Active assignment of {holder} ended on {day}.",
+                "fa": "انتصاب فعال {holder} در {day} پایان یافته است."
+              }
+            }
           }
         ],
         "fields": [
@@ -1370,7 +1463,7 @@
           },
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "holder"
           }
         ],
@@ -1408,8 +1501,14 @@
             "name": "subject"
           },
           {
-            "expression": "'The managerial chain above this position loops back on itself.'",
-            "name": "message"
+            "expression": "'HIERARCHY_CYCLE'",
+            "name": "message",
+            "texts": {
+              "HIERARCHY_CYCLE": {
+                "en": "The managerial chain above this position loops back on itself.",
+                "fa": "زنجیره‌ی مدیریتی بالای این سمت به خودش برمی‌گردد."
+              }
+            }
           }
         ],
         "fields": [
@@ -1432,8 +1531,10 @@
         ],
         "where": {
           "$expr": "row['parent-position'] == null or row['parent-position'] != row.id",
-          "parent-position": {
-            "endless": true
+          "id": {
+            "tree": {
+              "side": "loop"
+            }
           }
         }
       },
@@ -1462,8 +1563,14 @@
             "name": "subject"
           },
           {
-            "expression": "'The position\\'s department is inactive.'",
-            "name": "message"
+            "expression": "'POSITION_DEPARTMENT_INACTIVE'",
+            "name": "message",
+            "texts": {
+              "POSITION_DEPARTMENT_INACTIVE": {
+                "en": "The position's department is inactive.",
+                "fa": "دپارتمان این سمت غیرفعال است."
+              }
+            }
           }
         ],
         "fields": [
@@ -1487,12 +1594,12 @@
         "where": {
           "$expr": "row['parent-position'] == null or row['parent-position'] != row.id",
           "exists": {
-            "entity": "Department",
             "match": {
-              "DepartmentId": "department"
+              "id": "department"
             },
+            "model": "organization.department",
             "where": {
-              "IsActive": false
+              "is-active": false
             }
           },
           "is-active": true
@@ -1519,8 +1626,14 @@
             "name": "code"
           },
           {
-            "expression": "'Holder ' + row.holder + ' is inactive.'",
-            "name": "message"
+            "expression": "'HOLDER_EMPLOYEE_INACTIVE'",
+            "name": "message",
+            "texts": {
+              "HOLDER_EMPLOYEE_INACTIVE": {
+                "en": "Holder {holder} is inactive.",
+                "fa": "دارنده‌ی سمت، {holder}، غیرفعال است."
+              }
+            }
           }
         ],
         "fields": [
@@ -1538,7 +1651,7 @@
           },
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "holder"
           }
         ],
@@ -1549,12 +1662,12 @@
         "where": {
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
           "exists": {
-            "entity": "Employee",
             "match": {
-              "EmployeeId": "employee"
+              "id": "employee"
             },
+            "model": "organization.employee",
             "where": {
-              "IsActive": false
+              "is-active": false
             }
           },
           "is-active": true
@@ -1585,8 +1698,14 @@
             "name": "subject"
           },
           {
-            "expression": "'Position has neither a department nor a team.'",
-            "name": "message"
+            "expression": "'POSITION_WITHOUT_DEPARTMENT'",
+            "name": "message",
+            "texts": {
+              "POSITION_WITHOUT_DEPARTMENT": {
+                "en": "Position has neither a department nor a team.",
+                "fa": "سمت نه دپارتمان دارد و نه تیم."
+              }
+            }
           }
         ],
         "fields": [
@@ -1633,8 +1752,14 @@
             "name": "subject"
           },
           {
-            "expression": "'Active user has no effective primary position; their direct manager cannot be resolved.'",
-            "name": "message"
+            "expression": "'EMPLOYEE_NO_PRIMARY_POSITION'",
+            "name": "message",
+            "texts": {
+              "EMPLOYEE_NO_PRIMARY_POSITION": {
+                "en": "Active user has no effective primary position; their direct manager cannot be resolved.",
+                "fa": "کاربر فعال سمت اصلی مؤثر ندارد؛ مدیر مستقیم او قابل تعیین نیست."
+              }
+            }
           }
         ],
         "fields": [
@@ -1648,12 +1773,12 @@
         ],
         "where": {
           "exists": {
-            "entity": "ApplicationUser",
             "match": {
-              "EmployeeId": "id"
+              "employee-id": "id"
             },
+            "model": "core.user",
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           },
           "is-active": true,
@@ -1695,8 +1820,14 @@
             "name": "subject"
           },
           {
-            "expression": "'Parent position \\'' + row.parentName + '\\' is inactive.'",
-            "name": "message"
+            "expression": "'PARENT_POSITION_INACTIVE'",
+            "name": "message",
+            "texts": {
+              "PARENT_POSITION_INACTIVE": {
+                "en": "Parent position '{parentName}' is inactive.",
+                "fa": "سمت مافوق «{parentName}» غیرفعال است."
+              }
+            }
           }
         ],
         "fields": [
@@ -1748,8 +1879,14 @@
             "name": "subject"
           },
           {
-            "expression": "'Parent position \\'' + row.parentName + '\\' is vacant.'",
-            "name": "message"
+            "expression": "'PARENT_POSITION_VACANT'",
+            "name": "message",
+            "texts": {
+              "PARENT_POSITION_VACANT": {
+                "en": "Parent position '{parentName}' is vacant.",
+                "fa": "سمت مافوق «{parentName}» بدون دارنده است."
+              }
+            }
           }
         ],
         "fields": [
@@ -1807,8 +1944,14 @@
             "name": "code"
           },
           {
-            "expression": "'Primary position of ' + row.holder + ' is inactive.'",
-            "name": "message"
+            "expression": "'PRIMARY_POSITION_INACTIVE'",
+            "name": "message",
+            "texts": {
+              "PRIMARY_POSITION_INACTIVE": {
+                "en": "Primary position of {holder} is inactive.",
+                "fa": "سمت اصلی {holder} غیرفعال است."
+              }
+            }
           }
         ],
         "fields": [
@@ -1826,7 +1969,7 @@
           },
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "holder"
           }
         ],
@@ -1866,8 +2009,14 @@
             "name": "subject"
           },
           {
-            "expression": "'Root position: valid, but its holder has no Direct Manager (requests from this position require organization resolution).'",
-            "name": "message"
+            "expression": "'ROOT_POSITION_NO_PARENT'",
+            "name": "message",
+            "texts": {
+              "ROOT_POSITION_NO_PARENT": {
+                "en": "Root position: valid, but its holder has no Direct Manager (requests from this position require organization resolution).",
+                "fa": "سمت ریشه: معتبر است، ولی دارنده‌ی آن مدیر مستقیم ندارد (درخواست‌های این سمت نیازمند تعیین تکلیف سازمانی‌اند)."
+              }
+            }
           }
         ],
         "fields": [
@@ -1927,8 +2076,14 @@
             "name": "subject"
           },
           {
-            "expression": "'Position is its own parent.'",
-            "name": "message"
+            "expression": "'SELF_PARENT'",
+            "name": "message",
+            "texts": {
+              "SELF_PARENT": {
+                "en": "Position is its own parent.",
+                "fa": "سمت، مافوق خودش است."
+              }
+            }
           }
         ],
         "fields": [
@@ -2107,7 +2262,7 @@
             "name": "holderName",
             "parent": "position",
             "recordType": "organization.assignment",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "is-active": true
             }
@@ -2126,7 +2281,7 @@
         "lookups": [
           {
             "field": "department",
-            "label": "Name",
+            "label": "name",
             "name": "departmentName"
           },
           {
@@ -2137,7 +2292,7 @@
         ],
         "recordType": "organization.position",
         "sort": [
-          "department.Name",
+          "department.name",
           "sort-order",
           "title"
         ],
@@ -2224,12 +2379,12 @@
             "name": "activeUsersWithoutPrimaryPosition",
             "where": {
               "exists": {
-                "entity": "ApplicationUser",
                 "match": {
-                  "EmployeeId": "id"
+                  "employee-id": "id"
                 },
+                "model": "core.user",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               "notExists": {
@@ -2255,8 +2410,8 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/organization-readiness-rows": {
-      "key": "organization-readiness-rows",
+    "/d/organization-readiness-positions-rows": {
+      "key": "organization-readiness-positions-rows",
       "kind": "data-source",
       "parameters": {
         "measures": [
@@ -2309,6 +2464,60 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/organization-readiness-rows": {
+      "key": "organization-readiness-rows",
+      "kind": "data-source",
+      "parameters": {
+        "source": "organization-readiness-positions-rows",
+        "stages": [
+          {
+            "join": {
+              "columns": {
+                "activeEmployees": "activeEmployees",
+                "activeEmployeesWithPrimaryPosition": "activeEmployeesWithPrimaryPosition",
+                "activeEmployeesWithoutPersonnelCode": "activeEmployeesWithoutPersonnelCode",
+                "activeUsersWithoutPrimaryPosition": "activeUsersWithoutPrimaryPosition"
+              },
+              "source": "organization-readiness-employees-rows"
+            }
+          }
+        ]
+      },
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/organization.settings": {
+      "key": "organization.settings",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "certificate-soon-days",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "organization.settings",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "organization.settings.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/organization.settings.options": {
+      "key": "organization.settings.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "organization.settings"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/f/organization-assign": {
       "fieldOrder": [
         "employeeId",
@@ -2332,7 +2541,6 @@
           "name": "employeeId",
           "optionsFrom": "organization-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2357,7 +2565,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2382,7 +2589,6 @@
           "multiple": false,
           "name": "isPrimary",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2408,7 +2614,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2434,7 +2639,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2479,7 +2683,6 @@
           "name": "employeeId",
           "optionsFrom": "organization-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2504,7 +2707,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2529,7 +2731,6 @@
           "multiple": false,
           "name": "isPrimary",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2555,7 +2756,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2581,7 +2781,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2623,7 +2822,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2648,7 +2846,6 @@
           "multiple": false,
           "name": "isPrimary",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2673,7 +2870,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2715,7 +2911,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2740,7 +2935,6 @@
           "multiple": false,
           "name": "isPrimary",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2765,7 +2959,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2806,7 +2999,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2848,7 +3040,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2889,7 +3080,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2929,7 +3119,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -2969,7 +3158,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -3009,7 +3197,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -3049,7 +3236,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -3089,7 +3275,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3134,7 +3319,6 @@
           "name": "departmentId",
           "optionsFrom": "organization-departments",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3160,7 +3344,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3187,7 +3370,6 @@
           "name": "parentPositionId",
           "optionsFrom": "organization-positions-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3213,7 +3395,6 @@
           "multiple": false,
           "name": "positionCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3239,7 +3420,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3281,7 +3461,6 @@
           "name": "parentPositionId",
           "optionsFrom": "organization-positions-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3307,7 +3486,6 @@
           "multiple": false,
           "name": "positionCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3349,7 +3527,6 @@
           "name": "parentPositionId",
           "optionsFrom": "organization-positions-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3375,7 +3552,6 @@
           "multiple": false,
           "name": "positionCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3419,7 +3595,6 @@
           "name": "departmentId",
           "optionsFrom": "organization-departments",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3445,7 +3620,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3472,7 +3646,6 @@
           "multiple": false,
           "name": "positionCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3498,7 +3671,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3549,6 +3721,14 @@
       "kind": "form"
     },
     "/f/organization.crew/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/organization.department": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/organization.department/{id}": {
       "found": false,
       "kind": "form"
     },
@@ -3615,6 +3795,92 @@
     "/f/organization.position/{id}": {
       "found": false,
       "kind": "form"
+    },
+    "/f/organization.settings": {
+      "fieldOrder": [
+        "certificate-soon-days"
+      ],
+      "fields": {
+        "certificate-soon-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Certificates and qualifications: due soon within (days)",
+            "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 0,
+          "multiple": false,
+          "name": "certificate-soon-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "organization.settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "organization.settings.write",
+      "submits": "/a/organization.settings.save",
+      "title": {
+        "en": "New Organization settings",
+        "fa": "ثبت تنظیمات سازمان"
+      }
+    },
+    "/f/organization.settings/{id}": {
+      "fieldOrder": [
+        "certificate-soon-days"
+      ],
+      "fields": {
+        "certificate-soon-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Certificates and qualifications: due soon within (days)",
+            "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 0,
+          "multiple": false,
+          "name": "certificate-soon-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "organization.settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "organization.settings.write",
+      "submits": "/a/organization.settings.save",
+      "title": {
+        "en": "Edit Organization settings",
+        "fa": "ویرایش تنظیمات سازمان"
+      }
     },
     "/f/organization.team": {
       "found": false,
@@ -3695,6 +3961,22 @@
     "/organization/crew/{id}/edit": {
       "kind": "slug",
       "target": "/f/organization.crew/{id}"
+    },
+    "/organization/department": {
+      "kind": "slug",
+      "target": "/p/organization.department"
+    },
+    "/organization/department/new": {
+      "kind": "slug",
+      "target": "/f/organization.department"
+    },
+    "/organization/department/{id}": {
+      "kind": "slug",
+      "target": "/p/organization.department._detail?id={id}"
+    },
+    "/organization/department/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/organization.department/{id}"
     },
     "/organization/discipline": {
       "kind": "slug",
@@ -3823,6 +4105,22 @@
     "/organization/position/{id}/edit": {
       "kind": "slug",
       "target": "/f/organization.position/{id}"
+    },
+    "/organization/settings": {
+      "kind": "slug",
+      "target": "/p/organization.settings"
+    },
+    "/organization/settings/new": {
+      "kind": "slug",
+      "target": "/f/organization.settings"
+    },
+    "/organization/settings/{id}": {
+      "kind": "slug",
+      "target": "/p/organization.settings._detail?id={id}"
+    },
+    "/organization/settings/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/organization.settings/{id}"
     },
     "/organization/team": {
       "kind": "slug",
@@ -4498,10 +4796,14 @@
       "layout": "detail-page",
       "partOrder": [
         "intro",
-        "batches"
+        "batches",
+        "batches.table"
       ],
       "parts": {
         "batches": {
+          "component": "def:organization-import-batches"
+        },
+        "batches.table": {
           "columnOrder": [
             "fileName",
             "status",
@@ -4517,6 +4819,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "review",
                   "label": {
                     "en": "Review",
@@ -4717,7 +5020,8 @@
         "t-holder-changed",
         "t-holder-same",
         "actions",
-        "rows"
+        "rows",
+        "rows.table"
       ],
       "parts": {
         "actions": {
@@ -4730,6 +5034,9 @@
           }
         },
         "rows": {
+          "component": "def:staged-import-review-rows"
+        },
+        "rows.table": {
           "columnOrder": [
             "sourceRowNumber",
             "previewTitle",
@@ -5008,8 +5315,9 @@
         "issues",
         "issues.grid",
         "blocked",
-        "blocked.title",
-        "blocked.grid",
+        "blocked.table",
+        "blocked.table.title",
+        "blocked.table.grid",
         "consistency",
         "consistency.title",
         "consistency.grid",
@@ -5019,6 +5327,9 @@
       ],
       "parts": {
         "blocked": {
+          "component": "def:organization-blocked-rows"
+        },
+        "blocked.table": {
           "columnOrder": [
             "module",
             "requestNumber",
@@ -5122,7 +5433,7 @@
             "url": "/d/organization-blocked-rows"
           }
         },
-        "blocked.grid": {
+        "blocked.table.grid": {
           "columnOrder": [
             "module",
             "requestNumber",
@@ -5222,7 +5533,7 @@
             "url": "/d/organization-blocked-rows"
           }
         },
-        "blocked.title": {
+        "blocked.table.title": {
           "component": "content-blocks"
         },
         "consistency": {
@@ -5998,6 +6309,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -6009,6 +6321,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "hierarchy",
                   "label": {
                     "en": "Hierarchy",
@@ -6020,6 +6333,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "assign",
                   "label": {
                     "en": "Assign",
@@ -6032,6 +6346,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "assignment",
                   "label": {
                     "en": "Edit the assignment",
@@ -6044,6 +6359,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "end",
                   "label": {
                     "en": "End the assignment",
@@ -6060,6 +6376,7 @@
                     "en": "Deactivate this position?",
                     "fa": "این سمت غیرفعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "deactivate",
                   "label": {
                     "en": "Deactivate",
@@ -6076,6 +6393,7 @@
                     "en": "Reactivate this position?",
                     "fa": "این سمت دوباره فعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "activate",
                   "label": {
                     "en": "Reactivate",
@@ -6262,6 +6580,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -6273,6 +6592,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "hierarchy",
                   "label": {
                     "en": "Hierarchy",
@@ -6284,6 +6604,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "assign",
                   "label": {
                     "en": "Assign",
@@ -6296,6 +6617,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "assignment",
                   "label": {
                     "en": "Edit the assignment",
@@ -6308,6 +6630,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "end",
                   "label": {
                     "en": "End the assignment",
@@ -6324,6 +6647,7 @@
                     "en": "Deactivate this position?",
                     "fa": "این سمت غیرفعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "deactivate",
                   "label": {
                     "en": "Deactivate",
@@ -6340,6 +6664,7 @@
                     "en": "Reactivate this position?",
                     "fa": "این سمت دوباره فعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "activate",
                   "label": {
                     "en": "Reactivate",
@@ -6536,194 +6861,6 @@
         "fa": "سمت‌های سازمانی"
       }
     },
-    "/p/organization-readiness": {
-      "key": "organization-readiness",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "grid"
-      ],
-      "parts": {
-        "grid": {
-          "columnOrder": [
-            "activePositions",
-            "positionsWithParent",
-            "rootPositions",
-            "vacantPositions",
-            "activePositionsWithoutDepartment",
-            "activeEmployees",
-            "activeEmployeesWithPrimaryPosition",
-            "activeEmployeesWithoutPersonnelCode",
-            "activeUsersWithoutPrimaryPosition"
-          ],
-          "columns": {
-            "activeEmployees": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Active employees",
-                "fa": "کارمندان فعال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeEmployees",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            },
-            "activeEmployeesWithPrimaryPosition": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "With a primary position",
-                "fa": "دارای سمت اصلی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeEmployeesWithPrimaryPosition",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 170
-            },
-            "activeEmployeesWithoutPersonnelCode": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "No personnel code",
-                "fa": "بدون کد پرسنلی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeEmployeesWithoutPersonnelCode",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 150
-            },
-            "activePositions": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Active positions",
-                "fa": "سمت‌های فعال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activePositions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            },
-            "activePositionsWithoutDepartment": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "No department",
-                "fa": "بدون دپارتمان"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activePositionsWithoutDepartment",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 130
-            },
-            "activeUsersWithoutPrimaryPosition": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Users without a position",
-                "fa": "کاربران بدون سمت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeUsersWithoutPrimaryPosition",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 170
-            },
-            "positionsWithParent": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "With a parent",
-                "fa": "دارای مافوق"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "positionsWithParent",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 130
-            },
-            "rootPositions": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Roots",
-                "fa": "ریشه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "rootPositions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
-            },
-            "vacantPositions": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Vacant",
-                "fa": "بدون دارنده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "vacantPositions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 110
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/organization-readiness-rows"
-          }
-        }
-      },
-      "route": "organization-readiness",
-      "template": "entity-list",
-      "title": {
-        "en": "Organization readiness",
-        "fa": "آمادگی ساختار سازمانی"
-      }
-    },
     "/p/organization.assignment": {
       "found": false,
       "kind": "page"
@@ -6753,6 +6890,14 @@
       "kind": "page"
     },
     "/p/organization.crew._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/organization.department": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/organization.department._detail": {
       "found": false,
       "kind": "page"
     },
@@ -6820,6 +6965,183 @@
       "found": false,
       "kind": "page"
     },
+    "/p/organization.settings": {
+      "key": "organization.settings",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "certificate-soon-days",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "organization.settings.read",
+                  "tone": "secondary",
+                  "url": "/organization/settings/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "organization.settings.write",
+                  "tone": "secondary",
+                  "url": "/organization/settings/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Organization settings row?",
+                    "fa": "این ردیف «تنظیمات سازمان» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "organization.settings.delete",
+                  "tone": "danger",
+                  "url": "/a/organization.settings.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "certificate-soon-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Certificates and qualifications: due soon within (days)",
+                "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "certificate-soon-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/organization/settings/export",
+            "url": "/d/organization.settings"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/organization/settings/new"
+          },
+          "permission": "organization.settings.write"
+        }
+      },
+      "permission": "organization.settings.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Organization settings",
+        "fa": "تنظیمات سازمان"
+      }
+    },
+    "/p/organization.settings._detail": {
+      "key": "organization.settings._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/organization/settings"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/organization/settings/{{params.id|url}}/edit"
+          },
+          "permission": "organization.settings.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "certificate-soon-days"
+          ],
+          "fields": {
+            "certificate-soon-days": {
+              "key": "certificate-soon-days",
+              "label": {
+                "en": "Certificates and qualifications: due soon within (days)",
+                "fa": "گواهینامه و صلاحیت: «به‌زودی» از چند روز مانده"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "organization.settings.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Organization settings",
+        "fa": "تنظیمات سازمان"
+      }
+    },
     "/p/organization.team": {
       "found": false,
       "kind": "page"
@@ -6835,6 +7157,30 @@
     "/p/organization.team._detail": {
       "found": false,
       "kind": "page"
+    },
+    "DELETE /api/organization/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/organization.settings.delete"
+    },
+    "GET /api/organization/settings": {
+      "kind": "api",
+      "runs": "/d/organization.settings"
+    },
+    "GET /api/organization/settings/export": {
+      "kind": "api",
+      "runs": "/a/organization.settings.export"
+    },
+    "GET /api/organization/settings/{id}": {
+      "kind": "api",
+      "runs": "/d/organization.settings"
+    },
+    "POST /api/organization/settings": {
+      "kind": "api",
+      "runs": "/a/organization.settings.save"
+    },
+    "PUT /api/organization/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/organization.settings.save"
     },
     "redirect /Admin/Organization/Chart/{*rest}": {
       "declared": "/p/organization-chart",
@@ -6926,13 +7272,6 @@
       "goesTo": "/p/organization-positions",
       "kind": "redirect",
       "sample": "/organization-positions"
-    },
-    "redirect /organization-readiness": {
-      "declared": "/p/organization-readiness",
-      "definition": "organization-readiness",
-      "goesTo": "/p/organization-readiness",
-      "kind": "redirect",
-      "sample": "/organization-readiness"
     }
   },
   "appliers": {},
@@ -6952,6 +7291,10 @@
       "organization-position-deactivate",
       "organization-position-edit",
       "organization-position-hierarchy"
+    ],
+    "component": [
+      "organization-blocked-rows",
+      "organization-import-batches"
     ],
     "data-source": [
       "organization-assignment-of",
@@ -6982,6 +7325,7 @@
       "organization-positions-options",
       "organization-positions-rows",
       "organization-readiness-employees-rows",
+      "organization-readiness-positions-rows",
       "organization-readiness-rows"
     ],
     "form": [
@@ -6994,11 +7338,21 @@
       "organization-position",
       "organization-position-hierarchy"
     ],
+    "menu": [
+      "organization.crew-model-menu",
+      "organization.department-model-menu",
+      "organization.discipline-model-menu",
+      "organization.employee-model-menu",
+      "organization.position-model-menu",
+      "organization.settings-model-menu",
+      "organization.team-model-menu"
+    ],
     "model": [
       "organization.assignment",
       "organization.blocked-request",
       "organization.crew",
       "organization.crew-member",
+      "organization.department",
       "organization.discipline",
       "organization.employee",
       "organization.employee-certification",
@@ -7007,6 +7361,7 @@
       "organization.employee-skill",
       "organization.maintenance-group",
       "organization.position",
+      "organization.settings",
       "organization.team",
       "organization.team-member"
     ],
@@ -7018,12 +7373,16 @@
       "organization-import-review",
       "organization-issues",
       "organization-legacy-positions",
-      "organization-positions",
-      "organization-readiness"
+      "organization-positions"
     ],
     "permission-set": [
       "organization-defaults",
       "organization-entities"
+    ],
+    "reference-data": [
+      "organization-departments",
+      "organization-disciplines",
+      "organization-operations"
     ]
   },
   "facts": {
@@ -7032,7 +7391,11 @@
       "organization.assignment": {
         "fields": {
           "assignment-type": {
-            "default": "Primary"
+            "choices": [
+              "primary",
+              "secondary"
+            ],
+            "default": "primary"
           },
           "employee": {},
           "end-date": {},
@@ -7120,6 +7483,17 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "A crew with the code \"{code}\" already exists.",
+              "fa": "Crew با کد «{code}» قبلاً وجود دارد."
+            }
+          }
+        ],
         "write": {
           "delete": "organization.crew.delete"
         }
@@ -7149,12 +7523,11 @@
           {
             "counts": [
               {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
                 "name": "person",
-                "recordType": ""
+                "recordType": "organization.employee"
               }
             ],
             "holds": [],
@@ -7171,14 +7544,13 @@
           {
             "counts": [
               {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
                 "name": "activePerson",
-                "recordType": "",
+                "recordType": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               }
             ],
@@ -7196,12 +7568,11 @@
           {
             "counts": [
               {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
                 "name": "person",
-                "recordType": ""
+                "recordType": "organization.employee"
               }
             ],
             "holds": [],
@@ -7218,14 +7589,13 @@
           {
             "counts": [
               {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "employee"
+                  "id": "employee"
                 },
                 "name": "activePerson",
-                "recordType": "",
+                "recordType": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               }
             ],
@@ -7245,10 +7615,32 @@
           "delete": "organization.crew-member.delete"
         }
       },
+      "organization.department": {
+        "fields": {
+          "code": {},
+          "description": {},
+          "name": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin",
+              "EngineeringManager"
+            ]
+          }
+        ],
+        "write": {
+          "delete": "organization.department.delete"
+        }
+      },
       "organization.discipline": {
         "fields": {
           "code": {},
-          "name": {}
+          "description": {},
+          "import-aliases": {},
+          "name": {},
+          "transmittal-code": {}
         },
         "read": {},
         "rowAccess": [
@@ -7290,9 +7682,7 @@
           ]
         },
         "write": {
-          "create": "organization.discipline.write",
-          "delete": "organization.discipline.delete",
-          "edit": "organization.discipline.write"
+          "delete": "organization.discipline.delete"
         }
       },
       "organization.employee": {
@@ -7354,7 +7744,13 @@
           },
           "personnel-code": {},
           "personnel-type": {
-            "default": "Internal",
+            "choices": [
+              "contractor",
+              "external",
+              "internal",
+              "temporary"
+            ],
+            "default": "internal",
             "readRoles": [
               "EngineeringManager",
               "SystemAdmin"
@@ -7374,6 +7770,7 @@
               "SystemAdmin"
             ]
           },
+          "photo-path": {},
           "shift": {
             "readRoles": [
               "EngineeringManager",
@@ -7428,8 +7825,8 @@
           "subLabel": "job-title",
           "subLabels": [
             "job-title",
-            "department.Name",
-            "discipline.Name"
+            "department.name",
+            "discipline.name"
           ],
           "title": {
             "en": "Employees",
@@ -7489,7 +7886,11 @@
           "employee": {},
           "rate": {},
           "rate-type": {
-            "default": "Normal"
+            "choices": [
+              "normal",
+              "overtime"
+            ],
+            "default": "normal"
           }
         },
         "read": {},
@@ -7532,7 +7933,13 @@
           "certified-date": {},
           "employee": {},
           "proficiency-level": {
-            "default": "Basic"
+            "choices": [
+              "advanced",
+              "basic",
+              "expert",
+              "intermediate"
+            ],
+            "default": "basic"
           },
           "skill": {}
         },
@@ -7552,7 +7959,11 @@
       "organization.maintenance-group": {
         "fields": {
           "code": {},
+          "description": {},
           "discipline": {},
+          "is-system-default": {
+            "default": false
+          },
           "name": {},
           "parent-group": {}
         },
@@ -7572,9 +7983,7 @@
           }
         ],
         "write": {
-          "create": "organization.maintenance-group.write",
-          "delete": "organization.maintenance-group.delete",
-          "edit": "organization.maintenance-group.write"
+          "delete": "organization.maintenance-group.delete"
         }
       },
       "organization.position": {
@@ -7614,13 +8023,56 @@
           "delete": "organization.position.delete"
         }
       },
+      "organization.settings": {
+        "afterSave": "detail",
+        "fields": {
+          "certificate-soon-days": {
+            "default": 30
+          }
+        },
+        "read": {
+          "permission": "organization.settings.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "organization.settings",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "organization.settings.write",
+          "delete": "organization.settings.delete",
+          "edit": "organization.settings.write"
+        }
+      },
       "organization.team": {
         "fields": {
           "code": {},
           "maintenance-group": {},
           "name": {},
           "node-kind": {
-            "default": "Team"
+            "choices": [
+              "shift",
+              "team",
+              "unit"
+            ],
+            "default": "team"
           },
           "parent-team": {},
           "shift": {},
@@ -7709,6 +8161,18 @@
       },
       "titleKey": "Positions",
       "url": "/p/organization-positions"
+    },
+    "organization.settings": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Organization settings",
+        "fa": "تنظیمات سازمان"
+      },
+      "titleKey": "Organization settings",
+      "url": "/organization/settings"
     }
   },
   "roles": {
@@ -7736,8 +8200,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -7753,15 +8216,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -7809,9 +8274,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -7839,8 +8301,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -7856,15 +8317,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -7912,9 +8375,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -7943,8 +8403,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -7960,7 +8419,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -7968,6 +8428,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -7983,8 +8444,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8032,9 +8494,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8063,8 +8522,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8080,7 +8538,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -8088,6 +8547,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -8103,8 +8563,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8152,9 +8613,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8183,8 +8641,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8200,7 +8657,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -8208,6 +8666,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -8223,8 +8682,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8272,9 +8732,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8302,8 +8759,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8319,15 +8775,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8375,9 +8833,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8405,8 +8860,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8422,15 +8876,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8478,9 +8934,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8508,8 +8961,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8525,15 +8977,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8581,9 +9035,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8611,8 +9062,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8628,15 +9078,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8684,9 +9136,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8714,8 +9163,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8731,15 +9179,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8787,9 +9237,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8817,8 +9264,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8834,15 +9280,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8890,9 +9338,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8920,8 +9365,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8937,15 +9381,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -8993,9 +9439,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9023,8 +9466,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9040,15 +9482,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -9096,9 +9540,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9127,8 +9568,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9144,7 +9584,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -9152,6 +9593,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -9167,8 +9609,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -9216,9 +9659,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9247,8 +9687,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9264,7 +9703,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -9272,6 +9712,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -9287,8 +9728,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -9336,9 +9778,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9367,8 +9806,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9384,7 +9822,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -9392,6 +9831,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -9407,8 +9847,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -9456,9 +9897,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9487,8 +9925,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9504,7 +9941,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -9512,6 +9950,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -9527,8 +9966,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -9576,9 +10016,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9606,8 +10043,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9623,15 +10059,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -9679,9 +10117,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9709,8 +10144,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9726,15 +10160,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -9782,9 +10218,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9812,8 +10245,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9829,15 +10261,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -9885,9 +10319,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9915,8 +10346,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9932,15 +10362,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -9988,9 +10420,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10018,8 +10447,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10035,15 +10463,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -10091,9 +10521,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10121,8 +10548,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10138,15 +10564,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -10194,9 +10622,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10224,8 +10649,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10241,15 +10665,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -10297,9 +10723,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10327,8 +10750,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10344,15 +10766,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -10400,9 +10824,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10430,8 +10851,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10447,15 +10867,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -10503,9 +10925,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10533,8 +10952,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10550,15 +10968,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -10606,9 +11026,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10636,8 +11053,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10653,15 +11069,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -10709,9 +11127,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10739,8 +11154,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10756,15 +11170,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -10812,9 +11228,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10842,8 +11255,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10859,15 +11271,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -10915,9 +11329,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10945,8 +11356,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10962,15 +11372,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11018,9 +11430,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11048,8 +11457,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11065,15 +11473,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11121,9 +11531,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11151,8 +11558,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11168,15 +11574,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11224,9 +11632,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11254,8 +11659,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11271,15 +11675,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11327,9 +11733,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11357,8 +11760,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11374,15 +11776,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11430,9 +11834,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11460,8 +11861,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11477,15 +11877,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11533,9 +11935,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11563,8 +11962,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11580,15 +11978,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11636,9 +12036,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11666,8 +12063,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11683,15 +12079,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11739,9 +12137,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11769,8 +12164,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11786,15 +12180,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11842,9 +12238,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11872,8 +12265,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11889,15 +12281,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -11945,9 +12339,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11975,8 +12366,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11992,15 +12382,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12048,9 +12440,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12078,8 +12467,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12095,15 +12483,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12151,9 +12541,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12182,8 +12569,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12199,7 +12585,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -12207,6 +12594,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -12222,8 +12610,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12271,9 +12660,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12301,8 +12687,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12318,15 +12703,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12374,9 +12761,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12404,8 +12788,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12421,15 +12804,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12477,9 +12862,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12507,8 +12889,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12524,15 +12905,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12580,9 +12963,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12610,8 +12990,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12627,15 +13006,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12683,9 +13064,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12713,8 +13091,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12730,15 +13107,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12786,9 +13165,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12816,8 +13192,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12833,15 +13208,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12889,9 +13266,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12919,8 +13293,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12936,15 +13309,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -12992,9 +13367,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13022,8 +13394,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13039,15 +13410,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -13095,9 +13468,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13125,8 +13495,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13142,15 +13511,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -13198,9 +13569,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13228,8 +13596,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13245,15 +13612,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -13301,9 +13670,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13331,8 +13697,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13348,15 +13713,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -13404,9 +13771,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13434,8 +13798,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13451,15 +13814,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -13507,9 +13872,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13537,8 +13899,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13554,15 +13915,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -13610,9 +13973,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13640,8 +14000,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13657,15 +14016,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -13713,9 +14074,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13743,8 +14101,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13760,15 +14117,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -13816,9 +14175,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13846,8 +14202,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13863,15 +14218,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -13919,9 +14276,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13949,8 +14303,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13966,15 +14319,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14022,9 +14377,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14052,8 +14404,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14069,15 +14420,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14125,9 +14478,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14155,8 +14505,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14172,15 +14521,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14228,9 +14579,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14258,8 +14606,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14275,15 +14622,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14331,9 +14680,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14361,8 +14707,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14378,15 +14723,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14434,9 +14781,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14464,8 +14808,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14481,15 +14824,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14537,9 +14882,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14567,8 +14909,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14584,15 +14925,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14640,9 +14983,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14670,8 +15010,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14687,15 +15026,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14743,9 +15084,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14773,8 +15111,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14790,15 +15127,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14846,9 +15185,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14876,8 +15212,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14893,15 +15228,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -14949,9 +15286,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14979,8 +15313,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14996,15 +15329,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15052,9 +15387,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15082,8 +15414,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15099,15 +15430,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15155,9 +15488,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15185,8 +15515,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15202,15 +15531,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15258,9 +15589,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15288,8 +15616,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15305,15 +15632,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15361,9 +15690,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15391,8 +15717,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15408,15 +15733,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15464,9 +15791,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15494,8 +15818,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15511,15 +15834,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15567,9 +15892,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15597,8 +15919,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15614,15 +15935,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15670,9 +15993,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15700,8 +16020,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15717,15 +16036,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15773,9 +16094,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15803,8 +16121,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15820,15 +16137,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15876,9 +16195,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15906,8 +16222,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15923,15 +16238,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -15979,9 +16296,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -16001,6 +16315,9 @@
         "/a/organization-position-deactivate": true,
         "/a/organization-position-edit": true,
         "/a/organization-position-hierarchy": true,
+        "/a/organization.settings.delete": true,
+        "/a/organization.settings.export": true,
+        "/a/organization.settings.save": true,
         "/d/organization-assignment-of": true,
         "/d/organization-blocked-rows": true,
         "/d/organization-chart-rows": true,
@@ -16029,7 +16346,10 @@
         "/d/organization-positions-options": true,
         "/d/organization-positions-rows": true,
         "/d/organization-readiness-employees-rows": true,
+        "/d/organization-readiness-positions-rows": true,
         "/d/organization-readiness-rows": true,
+        "/d/organization.settings": true,
+        "/d/organization.settings.options": true,
         "/f/organization-assign": true,
         "/f/organization-assign/{id}": true,
         "/f/organization-assignment-edit": true,
@@ -16046,6 +16366,12 @@
         "/f/organization-position-hierarchy": true,
         "/f/organization-position-hierarchy/{id}": true,
         "/f/organization-position/{id}": true,
+        "/f/organization.settings": true,
+        "/f/organization.settings/{id}": true,
+        "/organization/settings": true,
+        "/organization/settings/new": true,
+        "/organization/settings/{id}": true,
+        "/organization/settings/{id}/edit": true,
         "/p/organization-blocked": true,
         "/p/organization-chart": true,
         "/p/organization-department-consistency": true,
@@ -16054,11 +16380,19 @@
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
         "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization.settings": true,
+        "/p/organization.settings._detail": true,
+        "DELETE /api/organization/settings/{id}": true,
+        "GET /api/organization/settings": true,
+        "GET /api/organization/settings/export": true,
+        "GET /api/organization/settings/{id}": true,
+        "POST /api/organization/settings": true,
+        "PUT /api/organization/settings/{id}": true
       },
       "menu": {
         "admin.org": true,
-        "admin.positions": true
+        "admin.positions": true,
+        "organization.settings": true
       },
       "shows": {
         "/p/organization-blocked": {
@@ -16073,7 +16407,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -16081,6 +16416,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -16096,8 +16432,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -16146,8 +16483,18 @@
           "note": true,
           "tree": true
         },
-        "/p/organization-readiness": {
-          "grid": true
+        "/p/organization.settings": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/organization.settings._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
         }
       }
     },
@@ -16176,8 +16523,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -16193,7 +16539,8 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
@@ -16201,6 +16548,7 @@
         "/p/organization-import-review": {
           "actions": true,
           "rows": true,
+          "rows.table": true,
           "t-committed": true,
           "t-created": true,
           "t-file": true,
@@ -16216,8 +16564,9 @@
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -16265,9 +16614,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -16295,8 +16641,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -16312,15 +16657,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -16368,9 +16715,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -16398,8 +16742,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -16415,15 +16758,17 @@
           "grid": true
         },
         "/p/organization-import": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "review": true
           },
           "intro": true
         },
         "/p/organization-issues": {
           "blocked": true,
-          "blocked.grid": true,
-          "blocked.title": true,
+          "blocked.table": true,
+          "blocked.table.grid": true,
+          "blocked.table.title": true,
           "consistency": true,
           "consistency.grid": true,
           "consistency.title": true,
@@ -16471,9 +16816,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     }

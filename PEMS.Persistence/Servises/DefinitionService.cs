@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using DetailOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Application.Definitions.DefinitionDetail>;
 using VersionOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Application.Definitions.DefinitionVersionPayload>;
 
@@ -130,9 +131,11 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var key = (c.Key ?? "").Trim();
         if (!Known(kind)) errors.Add(UnknownKind("/kind", kind));
         if (key.Length is 0 or > 200 || !KeyPattern.IsMatch(key))
-            errors.Add(Err("/key", "invalid-key", "Def_Err_InvalidKey", "Use lower-case letters, digits and . _ - (for example work-orders.list).", "حروف کوچک انگلیسی، رقم و . _ - به کار ببرید (مانند work-orders.list)."));
+            errors.Add(Err("/key", "invalid-key", "Def_Err_InvalidKey", "Use lower-case letters, digits and . _ - "
+                + "(for example work-orders.list).", "حروف کوچک انگلیسی، رقم و . _ - به کار ببرید (مانند work-orders.list)."));
         if (appKey.Length > 100 || !AppKeyPattern.IsMatch(appKey))
-            errors.Add(Err("/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "Use lower-case letters, digits and -.", "حروف کوچک انگلیسی، رقم و - به کار ببرید."));
+            errors.Add(Err("/appKey", "invalid-app-key", "Def_Err_InvalidAppKey",
+                "Use lower-case letters, digits and -.", "حروف کوچک انگلیسی، رقم و - به کار ببرید."));
         CheckTexts(c.TitleJson, c.DescriptionJson, errors);
         var canonical = Canonicalize(c.PayloadJson, out var payloadError);
         if (payloadError != null) errors.Add(payloadError with { Pointer = "/payload" });
@@ -169,9 +172,11 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     private static void CheckTexts(string titleJson, string? descriptionJson, List<DefinitionFieldError> errors)
     {
         if (!IsJsonValue(titleJson))
-            errors.Add(Err("/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map.", "عنوان باید متن یا فهرستی از متن هر زبان باشد."));
+            errors.Add(Err("/title", "invalid-json", "Def_Err_InvalidJson",
+                "The title must be a string or a language map.", "عنوان باید متن یا فهرستی از متن هر زبان باشد."));
         if (descriptionJson != null && !IsJsonValue(descriptionJson))
-            errors.Add(Err("/description", "invalid-json", "Def_Err_InvalidJson", "The description must be a string or a language map.", "توضیح باید متن یا فهرستی از متن هر زبان باشد."));
+            errors.Add(Err("/description", "invalid-json", "Def_Err_InvalidJson",
+                "The description must be a string or a language map.", "توضیح باید متن یا فهرستی از متن هر زبان باشد."));
     }
 
     public async Task<VersionOutcome> CreateDraftAsync(int id, int? fromVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default)
@@ -207,6 +212,9 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (draft!.Revision != expectedDraftRevision) return VersionOutcome.Stale();
         var canonical = Canonicalize(payloadJson, out var error);
         if (error != null) return VersionOutcome.Invalid(new[] { error with { Pointer = "/payload" } });
+        // SCRUM-1456: what no draft may change is refused when it is saved, whichever editor sends it
+        if (DefinitionPublishScope.Current is not { Undoing: true } && ReadOnlyPlaces.Refused(def!, draft.PayloadJson, canonical!) is { Count: > 0 } fixedParts)
+            return VersionOutcome.Invalid(fixedParts);
 
         Touch(draft, expectedDraftRevision);
         draft.PayloadJson = canonical!;
@@ -257,8 +265,10 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var undoing = DefinitionPublishScope.Current is { Undoing: true };   // what comes back was published before
         if (!undoing && FlatOverContainer(def, payloadJson) is { } flat) return [flat];
         var errors = Check(def.Kind, payloadJson).ToList();
+        if (!undoing && def.PublishedVersion is { } served) errors.AddRange(ReadOnlyParts.Changed(def.Kind, def.Key, served.PayloadJson, payloadJson));
         // SCRUM-1250 (N5): only what this draft brings in
         if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));
+        if (!undoing && errors.Count == 0) errors.AddRange(await LostErrorsAsync(def, payloadJson, together is { Count: > 1 }, ct));
         if (!undoing) errors.AddRange(await HeldElsewhereAsync(def, payloadJson, together ?? [], ct));
         return errors.Count > 0 ? errors : await KeyedErrorsAsync(def, payloadJson, ct);
     }

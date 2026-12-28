@@ -4,17 +4,20 @@ using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Shared.Search;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1014: the rows of every record type and model that declares <c>search</c>, in the global search. The central check lets any signed-in user ask; the provider itself answers only from the types
-/// the user may read, with their row access, active rows and fixed filter, so it is never wider than the record grid of the same type. SCRUM-1087: a search with a <c>type</c>
-/// (<see cref="RecordSearchTyped"/>) is a group of its own and answers the pickers of that type.
+/// the rows of every record type and model that declares <c>search</c>, in the global search. The central check lets any signed-in user ask; the provider
+/// itself answers only from the types the user may read, with their row access, active rows and fixed filter, so it is never wider than the record grid of the
+/// same type. A search with a <c>type</c> (<see cref="RecordSearchTyped"/>) is a group of its own and answers the pickers of that type.
 /// </summary>
-public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUserContext currentUser, IHttpContextAccessor? http = null) : ISearchableEntityProvider, ITypedSearch
+public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUserService currentUser,
+    IHttpContextAccessor? http = null) : ISearchableEntityProvider, ITypedSearch
 {
-    /// <summary>The most rows read of one typed search, the rows under which near matches are looked for, the entries asked of the knowledge base and how alike they must be.</summary>
+    /// <summary>The most rows read of one typed search, the rows under which near matches are looked for, the entries asked of the knowledge base and how alike
+    /// they must be.</summary>
     private const int MaxTypedRows = 500, FewRows = 5, MaxMeant = 15, MaxSubLabel = 120;
     private const string Mark = "mark";
     private const double Alike = 0.55;
@@ -42,10 +45,13 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     }
 
     public async Task<IReadOnlyList<TypedSearch>> TypesAsync(CancellationToken ct)
-        => (await SearchedAsync(ct)).Where(t => t.Search?.Typed is not null).Select(t => new TypedSearch(t.Search!.Typed!.Type, t.Search.Title?.Resolve(CultureInfo.CurrentUICulture) ?? t.Search.Typed.Type, t.Search.Icon, t.Search.Typed.Palette))
+        => (await SearchedAsync(ct)).Where(t => t.Search?.Typed is not null)
+            .Select(t => new TypedSearch(t.Search!.Typed!.Type, t.Search.Title?.Resolve(CultureInfo.CurrentUICulture)
+            ?? t.Search.Typed.Type, t.Search.Icon, t.Search.Typed.Palette))
             .OrderBy(t => t.Type, StringComparer.Ordinal).ToList();
 
-    public async Task<(List<GlobalSearchResultItemDto> Items, int TotalCount)> SearchTypeAsync(string type, string query, int page, int pageSize, int? projectId, bool pick, CancellationToken ct)
+    public async Task<(List<GlobalSearchResultItemDto> Items, int TotalCount)> SearchTypeAsync(string type, string query, int page, int pageSize,
+        int? projectId, bool pick, CancellationToken ct)
     {
         var term = query?.Trim() ?? "";
         if (term.Length == 0 || !currentUser.UserId.HasValue) return ([], 0);
@@ -58,7 +64,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private async Task<IReadOnlyList<RecordType>> SearchedAsync(CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        // SCRUM-1260: the models [m].[x] that declare search too
+        // the models [m].[x] that declare search too
         return (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).Where(t => t.Search is not null).ToList();
     }
 
@@ -69,10 +75,13 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         return (all.Skip((Math.Max(page, 1) - 1) * pageSize).Take(pageSize).ToList(), all.Count);
     }
 
-    /// <summary>The columns one search reads: the names of the select list with their SQL, and which of them are searched, weighed, shown and part of the address.</summary>
-    private sealed record Columns(string Label, IReadOnlyList<(string Field, string Sql)> Subs, IReadOnlyList<(string Field, double Weight, string Sql)> Searched, IReadOnlyList<(string Field, string Sql)> Address, string? Mark);
+    /// <summary>The columns one search reads: the names of the select list with their SQL, and which of them are searched, weighed, shown and part of the
+    /// address.</summary>
+    private sealed record Columns(string Label, IReadOnlyList<(string Field, string Sql)> Subs,
+        IReadOnlyList<(string Field, double Weight, string Sql)> Searched, IReadOnlyList<(string Field, string Sql)> Address, string? Mark);
 
-    private async Task<List<GlobalSearchResultItemDto>> FindAsync(RecordType type, RecordSearchSpec spec, string term, int? projectId, bool pick, CancellationToken ct)
+    private async Task<List<GlobalSearchResultItemDto>> FindAsync(RecordType type, RecordSearchSpec spec, string term, int? projectId, bool pick,
+        CancellationToken ct)
     {
         var open = pick && spec.Typed is { Pick: true };
         if (!open && !await RecordAccess.CanReadAsync(services, type, currentUser.Roles, ct)) return [];
@@ -86,7 +95,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
             var matched = rows.Select(RecordDb.IdOf).ToHashSet();
             var meant = spec.Typed?.Meaning is { } meaning ? await MeantAsync(meaning, term) : [];
             if (meant.Where(id => !matched.Contains(id)).ToList() is { Count: > 0 } missing)
-                rows.AddRange(await Read(filter => filter.Add($"{RecordSql.Sys(type, "id")} IN ({string.Join(", ", missing.Select(id => filter.Param(id)))})")));
+                rows.AddRange(await Read(filter
+                    => filter.Add($"{RecordSql.Sys(type, "id")} IN ({string.Join(", ", missing.Select(id => filter.Param(id)))})")));
             if (spec.Typed is { Near: true } && matched.Count < FewRows && term.Length is >= 2 and <= 25)
             {
                 var known = rows.Select(RecordDb.IdOf).ToHashSet();
@@ -102,7 +112,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         }
     }
 
-    /// <summary>The SQL of the columns. SCRUM-1263: a field the reader may not read is not searched and shows nothing; SCRUM-1250: "lookup.property" is a property of the row a lookup points to.</summary>
+    /// <summary>The SQL of the columns. A field the reader may not read is not searched and shows nothing; "lookup.property" is a property of the row a lookup
+    /// points to.</summary>
     private async Task<Columns> ColumnsAsync(RecordType type, RecordSearchSpec spec, CancellationToken ct)
     {
         var culture = CultureInfo.CurrentUICulture.Name;
@@ -110,14 +121,16 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         async Task<string?> ViaAsync(string name) => RecordGridProvider.LabelSort(name) is { } via && !hidden.Contains(via.Lookup)
             ? await RecordGridProvider.SearchViaSqlAsync(services, type, via.Lookup, via.Field, currentUser.Roles, ct) : null;
         async Task<string> ShownAsync(string? name)
-            => name is null || hidden.Contains(name) ? "NULL" : await ViaAsync(name) ?? (RecordGridProvider.LabelSort(name) is null ? RecordFields.Shown(type, name, culture) : "NULL");
+            => name is null || hidden.Contains(name) ? "NULL" : await ViaAsync(name)
+                ?? (RecordGridProvider.LabelSort(name) is null ? RecordFields.Shown(type, name, culture) : "NULL");
 
         var searched = new List<(string, double, string)>();
         for (var i = 0; i < spec.Fields.Count; i++)
             if (await ViaAsync(spec.Fields[i]) is { } via) searched.Add((spec.Fields[i], spec.Weights?[i] ?? 1, via));
-            else if (!hidden.Contains(spec.Fields[i]) && RecordFields.Of(type, spec.Fields[i]) is { IsText: true }) searched.Add((spec.Fields[i], spec.Weights?[i] ?? 1, RecordSql.Column(type, spec.Fields[i])));
+            else if (!hidden.Contains(spec.Fields[i]) && RecordFields.Of(type, spec.Fields[i]) is { IsText: true })
+                searched.Add((spec.Fields[i], spec.Weights?[i] ?? 1, RecordSql.Column(type, spec.Fields[i])));
 
-        var labelName = spec.LabelIn(Language) ?? spec.Fields[0];   // SCRUM-1250: the field of the reader's language
+        var labelName = spec.LabelIn(Language) ?? spec.Fields[0];   // the field of the reader's language
         var label = "";
         if (RecordSearchTyped.LabelTemplate(labelName) is { } parts)
         {
@@ -135,7 +148,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         return new Columns(label, subs, searched, address, spec.Typed?.Mark is { } mark ? RecordOrderBy.Value(type, mark.When, hidden) : null);
     }
 
-    private static IReadOnlyList<string> Urls(RecordSearchSpec spec) => spec.Typed is { Urls.Count: > 0 } typed ? typed.Urls : spec.Url.Length == 0 ? [] : [spec.Url];
+    private static IReadOnlyList<string> Urls(RecordSearchSpec spec) => spec.Typed is { Urls.Count: > 0 } typed ? typed.Urls : spec.Url.Length == 0 ? []
+        : [spec.Url];
 
     /// <summary>The condition of the text: one of the searched columns holds it, or a code holds it without its separators.</summary>
     private static void Matches(RecordFilter filter, RecordSearchSpec spec, Columns columns, string term)
@@ -154,14 +168,16 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private static string Bare(string text) => string.Concat(RecordSearchWords.Split(text));
 
     /// <summary>The rows the reader may find (every active row under the fixed filter for an open picker), narrowed by <paramref name="narrow"/>.</summary>
-    private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordType type, RecordSearchSpec spec, Columns columns, bool open, int? projectId, Action<RecordFilter>? narrow, CancellationToken ct)
+    private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordType type, RecordSearchSpec spec, Columns columns, bool open, int? projectId,
+        Action<RecordFilter>? narrow, CancellationToken ct)
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         await RecordFindable.NarrowAsync(services, filter, type, Finder, open, ct);
         narrow?.Invoke(filter);
-        // SCRUM-1250 (E11): the project of the search narrows the rows by the field the search names; without one the project is not used
-        if (projectId.HasValue && spec.Project is { } project && RecordFields.Of(type, project) is not null) filter.Add($"{RecordSql.Column(type, project)} = {filter.Param(projectId.Value)}");
+        // the project of the search narrows the rows by the field the search names; without one the project is not used
+        if (projectId.HasValue && spec.Project is { } project && RecordFields.Of(type, project) is not null)
+            filter.Add($"{RecordSql.Column(type, project)} = {filter.Param(projectId.Value)}");
 
         var id = RecordSql.Sys(type, "id");
         var select = new List<(string Name, string Sql)> { ("id", id), ("label", columns.Label) };
@@ -169,37 +185,46 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         select.AddRange(columns.Searched.Select((c, i) => ("text" + i.ToString(CultureInfo.InvariantCulture), c.Sql)));
         select.AddRange(columns.Address.Select((c, i) => ("url" + i.ToString(CultureInfo.InvariantCulture), c.Sql)));
         if (columns.Mark is { } mark) select.Add((Mark, mark));
-        var order = spec.Typed is not { } typed ? [] : typed.Order.Count > 0 ? typed.Order.Select(f => RecordSql.Column(type, f.TrimStart('-')) + (f.StartsWith('-') ? " DESC" : " ASC")).ToList()
+        var order = spec.Typed is not { } typed ? [] : typed.Order.Count > 0
+            ? typed.Order.Select(f => RecordSql.Column(type, f.TrimStart('-')) + (f.StartsWith('-') ? " DESC" : " ASC")).ToList()
             : columns.Label == "NULL" ? [] : new List<string> { columns.Label + " ASC" };
         order.Add(id + " DESC");
         var top = spec.Typed is null ? RecordSearch.MaxRowsPerType : MaxTypedRows;
-        var sql = $"SELECT TOP ({top}) {string.Join(", ", select.Select(c => c.Sql))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {string.Join(", ", order)};";
+        var sql = $"SELECT TOP ({top}) {string.Join(", ", select.Select(c => c.Sql))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY "
+            + $"{string.Join(", ", order)};";
         return await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, select.Select(c => c.Name).ToList(), ct);
     }
 
-    /// <summary>The titles sub-label values show: of a choice and a status (SCRUM-1250, E11), and the <c>texts</c> of a typed search.</summary>
-    private async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>?> TitlesAsync(RecordType type, RecordSearchSpec spec, CancellationToken ct)
+    /// <summary>The titles sub-label values show: of a choice and a status, and the <c>texts</c> of a typed search.</summary>
+    private async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>?> TitlesAsync(RecordType type, RecordSearchSpec spec,
+        CancellationToken ct)
     {
         if (spec.SubLabels is null) return null;
-        var titles = (await RecordSearch.SubLabelTitlesAsync(services, type, spec.SubLabels, CultureInfo.CurrentUICulture.Name, ct)).ToDictionary(t => t.Key, t => t.Value, StringComparer.Ordinal);
+        var titles = (await RecordSearch.SubLabelTitlesAsync(services, type, spec.SubLabels, CultureInfo.CurrentUICulture.Name, ct))
+            .ToDictionary(t => t.Key, t => t.Value, StringComparer.Ordinal);
         foreach (var (field, texts) in spec.Typed?.TextsIn(Language) ?? new Dictionary<string, IReadOnlyDictionary<string, object?>>()) titles[field] = texts;
         return titles;
     }
 
     /// <summary>The hit of a row; null when a row read as a near match is not near.</summary>
-    private GlobalSearchResultItemDto? Hit(RecordSearchSpec spec, Columns columns, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? titles, string term, Dictionary<string, object?> row, HashSet<int> matched, HashSet<int> meant)
+    private GlobalSearchResultItemDto? Hit(RecordSearchSpec spec, Columns columns, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? titles,
+        string term, Dictionary<string, object?> row, HashSet<int> matched, HashSet<int> meant)
     {
         string Text(string name, int i) => EntityJson.Show(row[name + i.ToString(CultureInfo.InvariantCulture)]);
         var id = RecordDb.IdOf(row);
         var label = EntityJson.Show(row["label"]);
-        var sub = titles is null ? Text("sub", 0) : RecordSearch.SubLabelText(columns.Subs.Select(s => s.Field).ToList(), columns.Subs.Select((s, i) => Short(spec, row["sub" + i.ToString(CultureInfo.InvariantCulture)])).ToList(), titles);
-        var mark = columns.Mark is not null && Convert.ToInt32(row[Mark], CultureInfo.InvariantCulture) == 1 ? AccessSteps.Text(spec.Typed!.Mark!.Value.Text)?.Resolve(CultureInfo.CurrentUICulture) : null;
-        // SCRUM-1250: with weights the score counts where the text was found, else the label and the sub-label do
+        var sub = titles is null ? Text("sub", 0)
+            : RecordSearch.SubLabelText(columns.Subs.Select(s => s.Field).ToList(),
+            columns.Subs.Select((s, i) => Short(spec, row["sub" + i.ToString(CultureInfo.InvariantCulture)])).ToList(), titles);
+        var mark = columns.Mark is not null && Convert.ToInt32(row[Mark], CultureInfo.InvariantCulture) == 1
+            ? AccessSteps.Text(spec.Typed!.Mark!.Value.Text)?.Resolve(CultureInfo.CurrentUICulture) : null;
+        // with weights the score counts where the text was found, else the label and the sub-label do
         var score = spec.Weights is null && spec.Typed is null ? SearchScoring.ComputeWeightedScore(term, (label, 1.0), (sub, 0.6))
             : SearchScoring.ComputeWeightedScore(term, columns.Searched.Select((c, i) => ((string?)Text("text", i), c.Weight)).ToArray());
         if (Bare(term) is { Length: >= 3 } bare)
             for (var i = 0; i < columns.Searched.Count; i++)
-                if (IsCode(spec, columns.Searched[i].Field)) score = Math.Max(score, (int)Math.Round(SearchScoring.ComputeFieldScore(Bare(Text("text", i)), bare) * 0.9));
+                if (IsCode(spec, columns.Searched[i].Field))
+                    score = Math.Max(score, (int)Math.Round(SearchScoring.ComputeFieldScore(Bare(Text("text", i)), bare) * 0.9));
         if (meant.Contains(id)) score = Math.Max(score, SearchScoring.ScoreFuzzy);
         if (matched.Contains(id)) score = Math.Max(score, 1);   // found in a searched field that is not the label
         if (score <= 0) return null;
@@ -221,15 +246,19 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     }
 
     /// <summary>A long text of the second line of a typed search is cut (a summary, a message).</summary>
-    private static object? Short(RecordSearchSpec spec, object? value) => spec.Typed is not null && value is string { Length: > MaxSubLabel } text ? text[..MaxSubLabel] + "..." : value;
+    private static object? Short(RecordSearchSpec spec, object? value) => spec.Typed is not null && value is string { Length: > MaxSubLabel } text
+        ? text[..MaxSubLabel] + "..." : value;
 
-    /// <summary>The rows the knowledge base finds near in meaning; none when it is not reachable. One question per text and request, however many types ask.</summary>
+    /// <summary>The rows the knowledge base finds near in meaning; none when it is not reachable. One question per text and request, however many types
+    /// ask.</summary>
     private async Task<HashSet<int>> MeantAsync(string source, string term)
     {
         if (services.GetService<IKnowledgeBaseService>() is not { } knowledge) return [];
         try
         {
-            if (_meant is not { } asked || asked.Term != term) _meant = asked = (term, knowledge.SearchAsync(new KnowledgeBaseQuestion(term, MaxMeant, Finder.Roles, Finder.UserName) { Least = Alike }, Aborted));
+            if (_meant is not { } asked || asked.Term != term)
+                _meant = asked = (term, knowledge.SearchAsync(new KnowledgeBaseQuestion(term, MaxMeant, Finder.Roles, Finder.UserName) { Least = Alike },
+                    Aborted));
             return (await asked.Found).Where(r => r.SourceType == source).Select(r => r.SourceId).ToHashSet();
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

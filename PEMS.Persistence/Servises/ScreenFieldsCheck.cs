@@ -36,9 +36,7 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
         if (model is null)
         {
             var errors = ScreenFields.ModuleScreen(screen).ToList();
-            if (await ModelAsync(app, Slug.Address(module, slug), ct) is not null)
-                errors.Add(new("", "slug-taken", "Def_Err_UnknownField",
-                    $"The module {module} has a model '{slug}': a module screen and a model both live at /{module}/{slug}, so the screen needs another slug.", $"ماژول {module} مدل «{slug}» را دارد: صفحه‌ی ماژول و مدل هر دو در نشانی /{module}/{slug} هستند، پس صفحه نام کوتاه دیگری می‌خواهد."));
+            if (await ModelAsync(app, Slug.Address(module, slug), ct) is not null) errors.Add(SlugTaken(module, slug, $"/{module}/{slug}"));
             return errors;
         }
         var problems = (await ScreenFields.UnknownAsync(screen, Slug.Address(module, model), k => ModelAsync(app, k, ct))).ToList();
@@ -60,6 +58,13 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
                     : e with { Pointer = "/view/" + (refs[0].Pointer.Split('/')[2]) + "/model" });
         }
         return problems;
+    }
+
+    private static DefinitionFieldError SlugTaken(string module, string slug, string address)
+    {
+        var message = $"The module {module} has a model '{slug}': a module screen and a model both live at {address}, so the screen needs another slug.";
+        var messageFa = $"ماژول {module} مدل «{slug}» را دارد: صفحه‌ی ماژول و مدل هر دو در نشانی {address} هستند، پس صفحه نام کوتاه دیگری می‌خواهد.";
+        return new("", "slug-taken", "Def_Err_UnknownField", message, messageFa);
     }
 
     /// <summary>The payload of the model <paramref name="key"/>: its open draft, else its published version; null when there is none.</summary>

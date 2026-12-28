@@ -125,7 +125,8 @@ public sealed class ChangeSetPublishSqlTests
             Assert.True(edited.Success, edited.Error);
             if (oldKind == "record-type")
             {
-                var added = await r.Designer.SetValueAsync(reference, "/fields/1", """{"name":"note","type":"text","maxLength":60,"title":{"en":"Note","fa":"یادداشت"}}""", User);
+                var added = await r.Designer.SetValueAsync(reference, "/fields",
+                    """[{"name":"name","type":"text","maxLength":80,"title":{"en":"Edited","fa":"ویرایش‌شده"}},{"name":"note","type":"text","maxLength":60,"title":{"en":"Note","fa":"یادداشت"}}]""", User);
                 Assert.True(added.Success, added.Error);
             }
             var valid = await r.Workbench.ValidateAsync(reference, User);

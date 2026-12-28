@@ -14,7 +14,8 @@ public static class ComponentSettings
     public const string InputsKey = "inputs";
     public const string Css = "css";
 
-    private static readonly (HashSet<string> Shared, HashSet<string> Names, Dictionary<string, (HashSet<string> Settings, HashSet<string> Inputs)> Components) Data = Load();
+    private static readonly (HashSet<string> Shared, HashSet<string> Names,
+        Dictionary<string, (HashSet<string> Settings, HashSet<string> Inputs)> Components) Data = Load();
 
     /// <summary>The three settings every component has: variant, size and css.</summary>
     public static IReadOnlyCollection<string> Shared => Data.Shared;
@@ -30,7 +31,8 @@ public static class ComponentSettings
         return Data.Shared.Contains(option) || Data.Names.Contains(option);
     }
 
-    /// <summary>The options of a rendered component as one object for the component: its settings, then its inputs (a copy; the instance is not changed).</summary>
+    /// <summary>The options of a rendered component as one object for the component: its settings, then its inputs (a copy; the instance is not
+    /// changed).</summary>
     public static JsonObject Options(JsonObject instance)
     {
         var all = new JsonObject();

@@ -27,6 +27,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",

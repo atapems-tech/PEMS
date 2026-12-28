@@ -93,22 +93,19 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/km-transfer-step-grid${asked}",
-                "density": "compact",
-                "id": "km-transfer-step",
-                "title": { "fa": "گام‌های انتقال", "en": "Transfer steps" },
-                "columns": [
-                  { "key": "topic", "header": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "width": 220 },
-                  { "key": "method", "width": 150 },
-                  { "key": "dueDate", "width": 130, "type": "date" },
-                  { "key": "learningCheck", "header": { "fa": "سنجش یادگیری", "en": "Learning check" }, "width": 150 },
-                  { "key": "progress", "header": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "width": 120, "type": "number" },
-                  { "key": "evidenceNote", "header": { "fa": "شواهد", "en": "Evidence" }, "width": 150 },
-                  { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-transfer-step/{id}" }] }
-                ]
-              }
+              "table": "/d/km-transfer-step-grid${asked}",
+              "inputId": "km-transfer-step",
+              "title": { "fa": "گام‌های انتقال", "en": "Transfer steps" },
+              "columns": [
+                { "key": "topic", "header": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "width": 220 },
+                { "key": "method", "width": 150 },
+                { "key": "dueDate", "width": 130, "type": "date" },
+                { "key": "learningCheck", "header": { "fa": "سنجش یادگیری", "en": "Learning check" }, "width": 150 },
+                { "key": "progress", "header": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "width": 120, "type": "number" },
+                { "key": "evidenceNote", "header": { "fa": "شواهد", "en": "Evidence" }, "width": 150 },
+                { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-transfer-step/{id}" }] }
+              ],
+              "idField": null
             }
           ]
         }

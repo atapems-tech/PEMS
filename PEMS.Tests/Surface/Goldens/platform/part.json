@@ -1,5 +1,92 @@
 {
   "addresses": {
+    "/a/part-catalogue.limits.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "part-catalogue.limits.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "part-catalogue.limits"
+      },
+      "permission": "PartCatalogue.Admin",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/part-catalogue.limits.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "part-catalogue.limits.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "low-value-up-to",
+            "header": {
+              "en": "Low value asset up to (IRR)",
+              "fa": "دارایی کم‌ارزش تا قیمت (ریال)"
+            }
+          }
+        ],
+        "dataSource": "part-catalogue.limits",
+        "fileName": "part-catalogue-limits",
+        "format": "xlsx",
+        "title": {
+          "en": "Part catalogue limits",
+          "fa": "حدهای کاتالوگ قطعات"
+        }
+      },
+      "permission": "PartCatalogue.Admin"
+    },
+    "/a/part-catalogue.limits.save": {
+      "handler": "record.save",
+      "key": "part-catalogue.limits.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "low-value-up-to": "low-value-up-to"
+        },
+        "recordType": "part-catalogue.limits"
+      },
+      "permission": "PartCatalogue.Admin",
+      "redirect": "/part-catalogue/limits/{id}",
+      "success": {
+        "en": "Part catalogue limits saved.",
+        "fa": "حدهای کاتالوگ قطعات ذخیره شد."
+      }
+    },
+    "/d/part-catalogue.limits": {
+      "key": "part-catalogue.limits",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "low-value-up-to",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "part-catalogue.limits",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "PartCatalogue.Admin",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/part-catalogue.limits.options": {
+      "key": "part-catalogue.limits.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "part-catalogue.limits"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/f/part-catalogue.approver": {
       "found": false,
       "kind": "form"
@@ -39,6 +126,92 @@
     "/f/part-catalogue.group-child/{id}": {
       "found": false,
       "kind": "form"
+    },
+    "/f/part-catalogue.limits": {
+      "fieldOrder": [
+        "low-value-up-to"
+      ],
+      "fields": {
+        "low-value-up-to": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "250000",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Low value asset up to (IRR)",
+            "fa": "دارایی کم‌ارزش تا قیمت (ریال)"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "low-value-up-to",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "1"
+        }
+      },
+      "key": "part-catalogue.limits",
+      "kind": "form",
+      "mode": "create",
+      "permission": "PartCatalogue.Admin",
+      "submits": "/a/part-catalogue.limits.save",
+      "title": {
+        "en": "New Part catalogue limits",
+        "fa": "ثبت حدهای کاتالوگ قطعات"
+      }
+    },
+    "/f/part-catalogue.limits/{id}": {
+      "fieldOrder": [
+        "low-value-up-to"
+      ],
+      "fields": {
+        "low-value-up-to": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "250000",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Low value asset up to (IRR)",
+            "fa": "دارایی کم‌ارزش تا قیمت (ریال)"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "low-value-up-to",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "1"
+        }
+      },
+      "key": "part-catalogue.limits",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "PartCatalogue.Admin",
+      "submits": "/a/part-catalogue.limits.save",
+      "title": {
+        "en": "Edit Part catalogue limits",
+        "fa": "ویرایش حدهای کاتالوگ قطعات"
+      }
     },
     "/f/part-catalogue.manufacturer": {
       "found": false,
@@ -247,6 +420,183 @@
     "/p/part-catalogue.group-child._detail": {
       "found": false,
       "kind": "page"
+    },
+    "/p/part-catalogue.limits": {
+      "key": "part-catalogue.limits",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "low-value-up-to",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "PartCatalogue.Admin",
+                  "tone": "secondary",
+                  "url": "/part-catalogue/limits/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "PartCatalogue.Admin",
+                  "tone": "secondary",
+                  "url": "/part-catalogue/limits/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Part catalogue limits row?",
+                    "fa": "این ردیف «حدهای کاتالوگ قطعات» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "PartCatalogue.Admin",
+                  "tone": "danger",
+                  "url": "/a/part-catalogue.limits.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "low-value-up-to": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Low value asset up to (IRR)",
+                "fa": "دارایی کم‌ارزش تا قیمت (ریال)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "low-value-up-to",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/part-catalogue/limits/export",
+            "url": "/d/part-catalogue.limits"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/part-catalogue/limits/new"
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      },
+      "permission": "PartCatalogue.Admin",
+      "template": "entity-list",
+      "title": {
+        "en": "Part catalogue limits",
+        "fa": "حدهای کاتالوگ قطعات"
+      }
+    },
+    "/p/part-catalogue.limits._detail": {
+      "key": "part-catalogue.limits._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/part-catalogue/limits"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/part-catalogue/limits/{{params.id|url}}/edit"
+          },
+          "permission": "PartCatalogue.Admin"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "low-value-up-to"
+          ],
+          "fields": {
+            "low-value-up-to": {
+              "key": "low-value-up-to",
+              "label": {
+                "en": "Low value asset up to (IRR)",
+                "fa": "دارایی کم‌ارزش تا قیمت (ریال)"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "PartCatalogue.Admin",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Part catalogue limits",
+        "fa": "حدهای کاتالوگ قطعات"
+      }
     },
     "/p/part-catalogue.manufacturer": {
       "found": false,
@@ -495,6 +845,22 @@
     "/part-catalogue/group-child/{id}/edit": {
       "kind": "slug",
       "target": "/f/part-catalogue.group-child/{id}"
+    },
+    "/part-catalogue/limits": {
+      "kind": "slug",
+      "target": "/p/part-catalogue.limits"
+    },
+    "/part-catalogue/limits/new": {
+      "kind": "slug",
+      "target": "/f/part-catalogue.limits"
+    },
+    "/part-catalogue/limits/{id}": {
+      "kind": "slug",
+      "target": "/p/part-catalogue.limits._detail?id={id}"
+    },
+    "/part-catalogue/limits/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/part-catalogue.limits/{id}"
     },
     "/part-catalogue/manufacturer": {
       "kind": "slug",
@@ -831,12 +1197,38 @@
     "/part-catalogue/type-designation/{id}/edit": {
       "kind": "slug",
       "target": "/f/part-catalogue.type-designation/{id}"
+    },
+    "DELETE /api/part-catalogue/limits/{id}": {
+      "kind": "api",
+      "runs": "/a/part-catalogue.limits.delete"
+    },
+    "GET /api/part-catalogue/limits": {
+      "kind": "api",
+      "runs": "/d/part-catalogue.limits"
+    },
+    "GET /api/part-catalogue/limits/export": {
+      "kind": "api",
+      "runs": "/a/part-catalogue.limits.export"
+    },
+    "GET /api/part-catalogue/limits/{id}": {
+      "kind": "api",
+      "runs": "/d/part-catalogue.limits"
+    },
+    "POST /api/part-catalogue/limits": {
+      "kind": "api",
+      "runs": "/a/part-catalogue.limits.save"
+    },
+    "PUT /api/part-catalogue/limits/{id}": {
+      "kind": "api",
+      "runs": "/a/part-catalogue.limits.save"
     }
   },
   "appliers": {},
   "definitions": {
     "menu": [
-      "part-catalogue-menu"
+      "part-catalogue-menu",
+      "part-catalogue.limits-model-menu",
+      "part-catalogue.request-model-menu"
     ],
     "model": [
       "part-catalogue.approver",
@@ -844,6 +1236,7 @@
       "part-catalogue.commodity-responsible",
       "part-catalogue.currency",
       "part-catalogue.group-child",
+      "part-catalogue.limits",
       "part-catalogue.manufacturer",
       "part-catalogue.planning-method",
       "part-catalogue.position",
@@ -1271,7 +1664,9 @@
           "priority": {
             "default": 1
           },
-          "responsibility-key": {}
+          "responsibility-key": {},
+          "valid-from": {},
+          "valid-to": {}
         },
         "read": {},
         "rowAccess": [
@@ -1353,8 +1748,58 @@
           }
         },
         "read": {},
+        "unique": [
+          {
+            "fields": [
+              "parent-group",
+              "child-group"
+            ],
+            "message": {
+              "en": "Already exists.",
+              "fa": "قبلاً ثبت شده است."
+            }
+          }
+        ],
         "write": {
           "edit": "part-catalogue.group-child.write"
+        }
+      },
+      "part-catalogue.limits": {
+        "afterSave": "detail",
+        "fields": {
+          "low-value-up-to": {
+            "default": 250000
+          }
+        },
+        "read": {
+          "permission": "PartCatalogue.Admin"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "part-catalogue.limits",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "PartCatalogue.Admin",
+          "delete": "PartCatalogue.Admin",
+          "edit": "PartCatalogue.Admin"
         }
       },
       "part-catalogue.manufacturer": {
@@ -1423,7 +1868,12 @@
       "part-catalogue.request": {
         "fields": {
           "asset-type": {
-            "default": "None"
+            "choices": [
+              "fixed-asset",
+              "low-value-asset",
+              "none"
+            ],
+            "default": "none"
           },
           "assigned-part-number": {},
           "attributes": {},
@@ -1504,7 +1954,11 @@
           },
           "request-number": {},
           "request-type": {
-            "default": "Add"
+            "choices": [
+              "add",
+              "change"
+            ],
+            "default": "add"
           },
           "requester": {},
           "route-status": {},
@@ -1538,7 +1992,15 @@
           },
           "spare-part-serial-no": {},
           "status": {
-            "default": "Draft"
+            "choices": [
+              "cancelled",
+              "completed",
+              "draft",
+              "in-approval",
+              "org-resolution",
+              "returned"
+            ],
+            "default": "draft"
           },
           "stock-grade": {
             "choices": [
@@ -1631,7 +2093,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['minimum-stock'] != null and values['minimum-stock'] < 0)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['minimum-stock'] != null and values['minimum-stock'] < 0)"
           },
           {
             "counts": [],
@@ -1644,7 +2106,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['max-consumption-rate'] != null and values['max-consumption-rate'] < 0)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['max-consumption-rate'] != null and values['max-consumption-rate'] < 0)"
           },
           {
             "counts": [],
@@ -1657,7 +2119,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['first-purchase-quantity'] != null and values['first-purchase-quantity'] < 0)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['first-purchase-quantity'] != null and values['first-purchase-quantity'] < 0)"
           },
           {
             "counts": [],
@@ -1670,7 +2132,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['issued-qty'] != null and values['issued-qty'] < 0)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['issued-qty'] != null and values['issued-qty'] < 0)"
           },
           {
             "counts": [],
@@ -1683,7 +2145,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['part-price'] != null and values['part-price'] < 0)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['part-price'] != null and values['part-price'] < 0)"
           },
           {
             "counts": [],
@@ -1696,7 +2158,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['part-price'] != null and values['part-price'] > 0 and values.currency == null)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['part-price'] != null and values['part-price'] > 0 and values.currency == null)"
           },
           {
             "counts": [],
@@ -1706,12 +2168,13 @@
               "currency": "currency"
             },
             "message": {
-              "en": "Asset Type: Low Value Asset applies only below the configured price threshold. (250,000)",
-              "fa": "نوع دارایی: دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است. (250,000)"
+              "en": "Asset Type: Low Value Asset applies only below the configured price threshold. ({settings.low-value-up-to})",
+              "fa": "نوع دارایی: دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است. ({settings.low-value-up-to})"
             },
             "missing": false,
+            "settings": "part-catalogue.limits",
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['asset-type'] == 'LowValueAsset' and values['part-price'] != null and values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR' and values['part-price'] > 250000)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and values['asset-type'] == 'LowValueAsset' and (values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR') and values['part-price'] != null and values['part-price'] > settings['low-value-up-to']"
           },
           {
             "counts": [],
@@ -1724,7 +2187,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and isEmpty(values['new-manufacturer-name']))"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['is-new-manufacturer'] == true and isEmpty(values['new-manufacturer-name']))"
           },
           {
             "counts": [],
@@ -1737,7 +2200,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and not matches(values['new-manufacturer-name'], '[A-Za-z0-9][A-Za-z0-9 .,&()/+_\\'\\\\-]*'))"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and not matches(values['new-manufacturer-name'], '[A-Za-z0-9][A-Za-z0-9 .,&()/+_\\'\\\\-]*'))"
           },
           {
             "counts": [
@@ -1762,7 +2225,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and counts.known > 0)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and counts.known > 0)"
           },
           {
             "counts": [],
@@ -1777,7 +2240,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] != true and values.manufacturer != null and lookups.manufacturer['is-wrong'] == true)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['is-new-manufacturer'] != true and values.manufacturer != null and lookups.manufacturer['is-wrong'] == true)"
           },
           {
             "counts": [
@@ -1806,7 +2269,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values.section != null and values['commodity-group-1'] != null and counts.mapped > 0 and counts.allowed == 0)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values.section != null and values['commodity-group-1'] != null and counts.mapped > 0 and counts.allowed == 0)"
           },
           {
             "counts": [
@@ -1835,7 +2298,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['commodity-group-1'] != null and values['commodity-group-2'] != null and counts.mapped > 0 and counts.allowed == 0)"
+            "when": "((row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled') and (values['commodity-group-1'] != null and values['commodity-group-2'] != null and counts.mapped > 0 and counts.allowed == 0)"
           },
           {
             "counts": [
@@ -1864,7 +2327,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "row['current-step-key'] == 'PartCataloguer' and values['current-step-key'] == 'PartCataloguer' and values['assigned-part-number'] != null and values['request-type'] == 'Add' and row['assigned-part-number'] != values['assigned-part-number'] and counts.used > 0"
+            "when": "(row['current-step-key'] == 'PartCataloguer' and values['current-step-key'] == 'PartCataloguer') and values['assigned-part-number'] != null and values['request-type'] == 'Add' and row['assigned-part-number'] != values['assigned-part-number'] and counts.used > 0"
           },
           {
             "counts": [],
@@ -1910,10 +2373,28 @@
           "action-date": {},
           "actor": {},
           "comment": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "cancelled",
+              "completed",
+              "draft",
+              "in-approval",
+              "org-resolution",
+              "returned"
+            ]
+          },
           "request": {},
           "step-key": {},
-          "to-status": {}
+          "to-status": {
+            "choices": [
+              "cancelled",
+              "completed",
+              "draft",
+              "in-approval",
+              "org-resolution",
+              "returned"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -1938,7 +2419,13 @@
             "default": 0
           },
           "kind": {
-            "default": "Document"
+            "choices": [
+              "datasheet",
+              "document",
+              "drawing",
+              "image"
+            ],
+            "default": "document"
           },
           "request": {},
           "storage-key": {},
@@ -2073,7 +2560,15 @@
           "request": {},
           "skip-reason": {},
           "status": {
-            "default": "Pending"
+            "choices": [
+              "active",
+              "approved",
+              "cancelled",
+              "pending",
+              "returned",
+              "skipped"
+            ],
+            "default": "pending"
           },
           "step-key": {},
           "step-order": {
@@ -2099,7 +2594,15 @@
           "description": {},
           "display-name": {},
           "display-name-fa": {},
-          "kind": {},
+          "kind": {
+            "choices": [
+              "assignment-pool",
+              "commodity-position",
+              "position-scope",
+              "record-field",
+              "requester-manager"
+            ]
+          },
           "manager-level": {},
           "positions": {},
           "required-action": {},
@@ -2108,9 +2611,22 @@
             "unique": true
           },
           "role-name": {},
-          "scope-type": {},
+          "scope-type": {
+            "choices": [
+              "department",
+              "discipline",
+              "maintenance-group",
+              "none",
+              "team"
+            ]
+          },
           "scope-value": {},
-          "selection-strategy": {}
+          "selection-strategy": {
+            "choices": [
+              "queue",
+              "single-actor"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -2188,12 +2704,11 @@
           {
             "counts": [
               {
-                "entity": "ApplicationRole",
                 "match": {
-                  "Name": "role-name"
+                  "name": "role-name"
                 },
                 "name": "role",
-                "recordType": ""
+                "recordType": "core.role"
               }
             ],
             "field": "role-name",
@@ -2302,6 +2817,18 @@
           }
         },
         "read": {},
+        "unique": [
+          {
+            "fields": [
+              "section",
+              "commodity-group"
+            ],
+            "message": {
+              "en": "Already exists.",
+              "fa": "قبلاً ثبت شده است."
+            }
+          }
+        ],
         "write": {
           "edit": "part-catalogue.section-group.write"
         }
@@ -2309,7 +2836,12 @@
       "part-catalogue.settings": {
         "fields": {
           "part-no-format": {},
-          "part-no-generation-method": {},
+          "part-no-generation-method": {
+            "choices": [
+              "api",
+              "manual"
+            ]
+          },
           "singleton-key": {
             "default": 1
           }
@@ -2385,7 +2917,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values['part-no-generation-method'] == 'API' and not isEmpty(values['part-no-format']) and matches(values['part-no-format'], '^[A-Za-z0-9._/#-]+$') and not matches(values['part-no-format'], '^.*N{3,10}.*$')"
+            "when": "values['part-no-generation-method'] == 'API' and not isEmpty((values['part-no-format'])) and matches((values['part-no-format']), '^[A-Za-z0-9._/#-]+$') and not matches((values['part-no-format']), '^.*N{3,10}.*$')"
           },
           {
             "counts": [
@@ -2414,9 +2946,21 @@
       },
       "part-catalogue.step": {
         "fields": {
-          "approver-source": {},
+          "approver-source": {
+            "choices": [
+              "assigned-pool",
+              "direct-manager",
+              "superior-manager"
+            ]
+          },
           "condition-key": {},
-          "kind": {},
+          "kind": {
+            "choices": [
+              "approval",
+              "registration",
+              "review"
+            ]
+          },
           "name-en": {},
           "name-fa": {},
           "needs-confirmation": {
@@ -4883,9 +5427,43 @@
       }
     },
     "SystemAdmin": {
-      "may": {},
+      "may": {
+        "/a/part-catalogue.limits.delete": true,
+        "/a/part-catalogue.limits.export": true,
+        "/a/part-catalogue.limits.save": true,
+        "/d/part-catalogue.limits": true,
+        "/d/part-catalogue.limits.options": true,
+        "/f/part-catalogue.limits": true,
+        "/f/part-catalogue.limits/{id}": true,
+        "/p/part-catalogue.limits": true,
+        "/p/part-catalogue.limits._detail": true,
+        "/part-catalogue/limits": true,
+        "/part-catalogue/limits/new": true,
+        "/part-catalogue/limits/{id}": true,
+        "/part-catalogue/limits/{id}/edit": true,
+        "DELETE /api/part-catalogue/limits/{id}": true,
+        "GET /api/part-catalogue/limits": true,
+        "GET /api/part-catalogue/limits/export": true,
+        "GET /api/part-catalogue/limits/{id}": true,
+        "POST /api/part-catalogue/limits": true,
+        "PUT /api/part-catalogue/limits/{id}": true
+      },
       "menu": {},
-      "shows": {},
+      "shows": {
+        "/p/part-catalogue.limits": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/part-catalogue.limits._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
+        }
+      },
       "steps": {
         "part-catalogue.request approve-commodity-group-review": true,
         "part-catalogue.request approve-direct-manager": true,
@@ -4943,9 +5521,43 @@
       }
     },
     "WH.Manager": {
-      "may": {},
+      "may": {
+        "/a/part-catalogue.limits.delete": true,
+        "/a/part-catalogue.limits.export": true,
+        "/a/part-catalogue.limits.save": true,
+        "/d/part-catalogue.limits": true,
+        "/d/part-catalogue.limits.options": true,
+        "/f/part-catalogue.limits": true,
+        "/f/part-catalogue.limits/{id}": true,
+        "/p/part-catalogue.limits": true,
+        "/p/part-catalogue.limits._detail": true,
+        "/part-catalogue/limits": true,
+        "/part-catalogue/limits/new": true,
+        "/part-catalogue/limits/{id}": true,
+        "/part-catalogue/limits/{id}/edit": true,
+        "DELETE /api/part-catalogue/limits/{id}": true,
+        "GET /api/part-catalogue/limits": true,
+        "GET /api/part-catalogue/limits/export": true,
+        "GET /api/part-catalogue/limits/{id}": true,
+        "POST /api/part-catalogue/limits": true,
+        "PUT /api/part-catalogue/limits/{id}": true
+      },
       "menu": {},
-      "shows": {},
+      "shows": {
+        "/p/part-catalogue.limits": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/part-catalogue.limits._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
+        }
+      },
       "steps": {
         "part-catalogue.request approve-commodity-group-review": true,
         "part-catalogue.request approve-direct-manager": true,

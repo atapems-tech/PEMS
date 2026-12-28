@@ -3,7 +3,7 @@ using PEMS.Application.DTOs;
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// کدهای بازیابی یکبارمصرف حساب مدیر (SCRUM-355 / ۳۵۳.۲). جادوی راه‌اندازی اولیه (SCRUM-188) بعد از ثبت MFA و پروفایل مدیر
+/// کدهای بازیابی یکبارمصرف حساب مدیر. جادوی راه‌اندازی اولیه بعد از ثبت MFA و پروفایل مدیر
 /// هر دو <see cref="GenerateAsync"/> را صدا می‌زنند. ممیزی، ابطال نشست و اعلان بازیابی از <see cref="IRecoveryEventService"/> می‌آید.
 /// </summary>
 public interface IAdminRecoveryCodeService

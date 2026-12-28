@@ -10,18 +10,33 @@
    اصلاح: توکن‌ها در site.css (:root و :root[data-theme="dark"])، و این‌جا فقط کامپوننت‌هایی که رنگ ثابت داشتند.
    ========================================================================================= */
 
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-cta-line: rgba(0, 0, 0, .1);
+    --pems-selected-bg: #1d4ed8;
+    --pems-progress-bar: #2563eb;
+    --pems-dark-scrollbar: #3a4a60;
+    --pems-dark-line-raised: #34425a;
+    --pems-dark-shadow-dialog: rgba(0, 0, 0, .5);
+    --pems-dark-menu-hover-bg: rgba(91, 156, 248, .16);
+    --pems-dark-scrim: #04070b;
+    --pems-danger-fill: #b42318;
+    --pems-danger-fill-pressed: #912018;
+    --pems-danger-text: #b42318;
+}
+
 /* --- اقدام اصلی: کهربایی با متن تیره (۶.۷ تا ۹.۹:۱)، یک ظاهر برای همه‌ی خانواده‌های «دکمه‌ی اصلی» پروژه --- */
-:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .vs-btn--primary, .btn-pems,
-        .admin-page .btn-primary, .admin-page-shell .btn-pems-solid) {
+:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .btn-pems,
+        .admin-page-shell .btn-pems-solid) {
     background: linear-gradient(135deg, var(--pems-cta-start), var(--pems-cta-end));
-    border: 1px solid rgba(0, 0, 0, .10);
+    border: 1px solid var(--pems-cta-line);
     color: var(--pems-on-accent);
     font-weight: 700;
 }
 
-:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .vs-btn--primary, .btn-pems,
-        .admin-page .btn-primary, .admin-page-shell .btn-pems-solid):is(:hover, :focus) {
-    background: linear-gradient(135deg, var(--pems-color-ffcb78), var(--pems-cta-start));
+:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .btn-pems,
+        .admin-page-shell .btn-pems-solid):is(:hover, :focus) {
+    background: linear-gradient(135deg, var(--pems-cta-hover-start), var(--pems-cta-start));
     color: var(--pems-on-accent);
     opacity: 1;
 }
@@ -56,49 +71,56 @@
 :is([data-theme="light"], [data-theme="dark"]) :is(.form-control, .form-select).is-invalid { border-color: var(--pems-chart-danger-text); }
 
 :is([data-theme="light"], [data-theme="dark"]) .form-check-input { border-color: var(--pems-border-strong); background-color: var(--pems-input-bg); }
-:is([data-theme="light"], [data-theme="dark"]) .form-check-input:checked { background-color: var(--pems-color-1d4ed8); border-color: var(--pems-color-1d4ed8); }
-:is([data-theme="light"], [data-theme="dark"]) .form-check-input:focus { border-color: var(--pems-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pems-focus) 28%, transparent); }
+:is([data-theme="light"], [data-theme="dark"]) .form-check-input:checked { background-color: var(--pems-selected-bg); border-color: var(--pems-selected-bg); }
+:is([data-theme="light"], [data-theme="dark"]) .form-check-input:focus { border-color: var(--pems-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pems-focus) 28%, transparent); }
 
 /* --- «حالت فعال» کامپوننت‌ها: آبی برند با متن سفید (۶.۷:۱) به‌جای #0d6efd پیش‌فرض (۵.۲:۱ ولی رنگ خارج از پالت) --- */
 :is([data-theme="light"], [data-theme="dark"]) .list-group {
-    --bs-list-group-active-bg: var(--pems-color-1d4ed8); --bs-list-group-active-border-color: var(--pems-color-1d4ed8); --bs-list-group-active-color: var(--pems-color-fff);
+    --bs-list-group-active-bg: var(--pems-selected-bg); --bs-list-group-active-border-color: var(--pems-selected-bg);
+    --bs-list-group-active-color: var(--pems-text-on-color);
 }
 :is([data-theme="light"], [data-theme="dark"]) .pagination {
-    --bs-pagination-active-bg: var(--pems-color-1d4ed8); --bs-pagination-active-border-color: var(--pems-color-1d4ed8); --bs-pagination-active-color: var(--pems-color-fff);
+    --bs-pagination-active-bg: var(--pems-selected-bg); --bs-pagination-active-border-color: var(--pems-selected-bg);
+    --bs-pagination-active-color: var(--pems-text-on-color);
     --bs-pagination-color: var(--pems-link); --bs-pagination-hover-color: var(--pems-link-hover);
 }
-:is([data-theme="light"], [data-theme="dark"]) .progress { --bs-progress-bar-bg: var(--pems-color-2563eb); }
-:is([data-theme="light"], [data-theme="dark"]) .nav-pills { --bs-nav-pills-link-active-bg: var(--pems-color-1d4ed8); --bs-nav-pills-link-active-color: var(--pems-color-fff); }
-:is([data-theme="light"], [data-theme="dark"]) .dropdown-menu { --bs-dropdown-link-active-bg: var(--pems-color-1d4ed8); --bs-dropdown-link-active-color: var(--pems-color-fff); }
+:is([data-theme="light"], [data-theme="dark"]) .progress { --bs-progress-bar-bg: var(--pems-progress-bar); }
+:is([data-theme="light"], [data-theme="dark"]) .nav-pills { --bs-nav-pills-link-active-bg: var(--pems-selected-bg);
+    --bs-nav-pills-link-active-color: var(--pems-text-on-color); }
+:is([data-theme="light"], [data-theme="dark"]) .dropdown-menu { --bs-dropdown-link-active-bg: var(--pems-selected-bg);
+    --bs-dropdown-link-active-color: var(--pems-text-on-color); }
 
 /* =========================================================================================
    فقط Dark
    ========================================================================================= */
-[data-theme="dark"] body { scrollbar-color: var(--pems-color-3a4a60) transparent; scrollbar-width: thin; }
+[data-theme="dark"] body { scrollbar-color: var(--pems-dark-scrollbar) transparent; scrollbar-width: thin; }
 
 /* منو/مودال بالاتر از کارت (elev-menu) با حاشیه‌ی روشن‌تر؛ بوت‌استرپ dark متن/هاور را از توکن‌ها می‌گیرد */
 [data-theme="dark"] :is(.dropdown-menu, .modal-content) {
     background: var(--pems-elev-menu);
-    border-color: var(--pems-color-34425a);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+    border-color: var(--pems-dark-line-raised);
+    box-shadow: 0 16px 40px var(--pems-dark-shadow-dialog);
     --bs-dropdown-link-color: var(--pems-text);
-    --bs-dropdown-link-hover-color: var(--pems-color-fff);
-    --bs-dropdown-link-hover-bg: rgba(91, 156, 248, .16);
+    --bs-dropdown-link-hover-color: var(--pems-text-bright);
+    --bs-dropdown-link-hover-bg: var(--pems-dark-menu-hover-bg);
     --bs-dropdown-header-color: var(--pems-text-muted);
-    --bs-dropdown-divider-bg: var(--pems-color-34425a);
+    --bs-dropdown-divider-bg: var(--pems-dark-line-raised);
 }
-[data-theme="dark"] :is(.modal-header, .modal-footer) { border-color: var(--pems-color-34425a); }
-[data-theme="dark"] .modal-backdrop { --bs-backdrop-bg: var(--pems-color-04070b); --bs-backdrop-opacity: .7; }
+[data-theme="dark"] :is(.modal-header, .modal-footer) { border-color: var(--pems-dark-line-raised); }
+[data-theme="dark"] .modal-backdrop { --bs-backdrop-bg: var(--pems-dark-scrim); --bs-backdrop-opacity: .7; }
 
 /* chip/دکمه‌ی خطر: #ba1a1a (۲.۵:۱ روی تیره) → رنگ متنی AA */
 [data-theme="dark"] .btn-outline-danger {
-    --bs-btn-color: var(--pems-color-ff8f84); --bs-btn-border-color: rgba(255, 143, 132, .55);
-    --bs-btn-hover-bg: var(--pems-color-b42318); --bs-btn-hover-color: var(--pems-color-fff); --bs-btn-hover-border-color: var(--pems-color-b42318);
-    --bs-btn-active-bg: var(--pems-color-912018); --bs-btn-active-color: var(--pems-color-fff); --bs-btn-active-border-color: var(--pems-color-912018);
+    --bs-btn-color: var(--pems-danger-text-soft); --bs-btn-border-color: var(--pems-danger-line-soft);
+    --bs-btn-hover-bg: var(--pems-danger-fill); --bs-btn-hover-color: var(--pems-text-on-color); --bs-btn-hover-border-color: var(--pems-danger-fill);
+    --bs-btn-active-bg: var(--pems-danger-fill-pressed);
+    --bs-btn-active-color: var(--pems-text-on-color);
+    --bs-btn-active-border-color: var(--pems-danger-fill-pressed);
 }
 
 /* آیکون‌های KPI و پیوند «فعال» منو روی تیره */
-[data-theme="dark"] .kpi-label, [data-theme="dark"] .section-subtitle, [data-theme="dark"] .pems-breadcrumb,
+[data-theme="dark"] .kpi-label, [data-theme="dark"] .pems-breadcrumb,
 [data-theme="dark"] .pems-breadcrumb a { color: var(--pems-text-muted); }
 [data-theme="dark"] .pems-search input::placeholder { color: var(--pems-text-faint); }
 
@@ -106,4 +128,5 @@
    فقط Light
    ========================================================================================= */
 /* chip خطر در Light همان #ba1a1a (۶.۳:۱) می‌ماند؛ فقط دکمه‌ی خطر روی سفید ۴.۵:۱ مرزی بود → کمی تیره‌تر */
-[data-theme="light"] .btn-outline-danger { --bs-btn-color: var(--pems-color-b42318); --bs-btn-border-color: var(--pems-color-b42318); --bs-btn-hover-bg: var(--pems-color-b42318); --bs-btn-hover-color: var(--pems-color-fff); }
+[data-theme="light"] .btn-outline-danger { --bs-btn-color: var(--pems-danger-text); --bs-btn-border-color: var(--pems-danger-text);
+    --bs-btn-hover-bg: var(--pems-danger-fill); --bs-btn-hover-color: var(--pems-text-on-color); }

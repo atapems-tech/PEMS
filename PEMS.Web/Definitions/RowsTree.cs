@@ -7,14 +7,17 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1111 (ERP finish B3): the rows of grid data sources as nested JSON for a script of a page (a chart, a picker). A data source of kind provider, served by GET /x/{key}:
+// the rows of grid data sources as nested JSON for a script of a page (a chart, a picker). A data source of kind provider, served by GET /x/{key}:
 //   { "kind": "provider", "provider": "rows-tree", "permission": "X.View", "parameters": {
 //       "source": "chart-groups", "pass": ["disciplineId"],               the rows of this grid source; request parameters handed on to it
-//       "id": "id", "parent": "parentId", "children": "children",         a tree in the rows themselves: a row is put into the children of the row its parent column names
-//       "lists": { "teams": { "source": "chart-teams", "on": "groupId",   the rows of another source, put into each row whose id their "on" column holds; a list has the same inputs again
+//       "id": "id", "parent": "parentId", "children": "children", a tree in the rows themselves: a row is put into the children of the row its parent column
+//       names
+//       "lists": { "teams": { "source": "chart-teams", "on": "groupId", the rows of another source, put into each row whose id their "on" column holds; a list
+//       has the same inputs again
 //                  "id": "id", "parent": "parentId", "lists": { ... } } } } }
-// With "source" alone the answer is the flat list. Every source is read as the signed-in user (its own permission, roles, gate and row access): a refused first source refuses the answer, a
-// refused list is empty. A row whose parent is not among the rows is a root; the rows of a loop are left out. The columns are those of the sources ("as", computed).
+// With "source" alone the answer is the flat list. Every source is read as the signed-in user (its own permission, roles, gate and row access): a refused first
+// source refuses the answer, a refused list is empty. A row whose parent is not among the rows is a root; the rows of a loop are left out. The columns are
+// those of the sources ("as", computed).
 public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "rows-tree";
@@ -41,10 +44,13 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
         errors.ExpectOnly(level, allowed, at, "an input of rows-tree here");
         if (!IsSlug(level["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
         foreach (var name in new[] { "id", "parent", "children", "on" })
-            if (level[name] is { } column && !IsName(column)) errors.InvalidName($"{at}/{name}", $"{name} is a column of the rows (children: the name of the new list).");
-        if (level["id"] is null && (level["parent"] is not null || level["lists"] is not null)) errors.Required(at + "/id", "id is the column a parent or a list points to.");
+            if (level[name] is { } column && !IsName(column))
+                errors.InvalidName($"{at}/{name}", $"{name} is a column of the rows (children: the name of the new list).");
+        if (level["id"] is null && (level["parent"] is not null || level["lists"] is not null))
+            errors.Required(at + "/id", "id is the column a parent or a list points to.");
         if (level["lists"] is not { } lists) return;
-        if (lists is not JsonObject named || named.Count is 0 or > MaxLists || depth >= MaxDepth) { errors.WrongType(at + "/lists", $"lists is an object of 1 to {MaxLists} lists, at most {MaxDepth} levels deep."); return; }
+        if (lists is not JsonObject named || named.Count is 0 or > MaxLists || depth >= MaxDepth)
+            { errors.WrongType(at + "/lists", $"lists is an object of 1 to {MaxLists} lists, at most {MaxDepth} levels deep."); return; }
         foreach (var (name, node) in named)
         {
             var there = $"{at}/lists/{name}";
@@ -55,10 +61,12 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
     }
 
     /// <summary>The nested rows for the signed-in user; null when the first source refuses the user.</summary>
-    public static async Task<JsonArray?> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, IReadOnlyDictionary<string, string?> query, CancellationToken ct)
+    public static async Task<JsonArray?> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request,
+        IReadOnlyDictionary<string, string?> query, CancellationToken ct)
     {
         var executor = services.GetRequiredService<DataSourceExecutor>();
-        if (await executor.AccessAsync(Str(parameters["source"]) ?? "", request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok) return null;
+        if (await executor.AccessAsync(Str(parameters["source"]) ?? "", request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok)
+            return null;
         var passed = RowsUnionProvider.Passed(EntityJson.Names(parameters["pass"]).ToList(), query);
         var rows = new Dictionary<string, IReadOnlyList<JsonObject>>(StringComparer.Ordinal);
         async Task ReadLevelAsync(JsonObject level, string at, IReadOnlyList<KeyValuePair<string, string?>> values)
@@ -71,7 +79,8 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
         return Build(parameters, at => rows.GetValueOrDefault(at) ?? []);
     }
 
-    /// <summary>The nested answer from the rows of each level (<c>""</c> the first source, <c>/teams</c> a list, <c>/teams/positions</c> a list of a list). Pure.</summary>
+    /// <summary>The nested answer from the rows of each level (<c>""</c> the first source, <c>/teams</c> a list, <c>/teams/positions</c> a list of a list).
+    /// Pure.</summary>
     public static JsonArray Build(JsonObject parameters, Func<string, IReadOnlyList<JsonObject>> rowsOf)
         => new([.. Level(parameters, "", rowsOf)[""]]);
 
@@ -80,10 +89,12 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
     {
         string? id = Str(level["id"]), parent = Str(level["parent"]), on = at.Length == 0 ? null : Str(level["on"]);
         var children = Str(level["children"]) ?? "children";
-        var lists = (level["lists"] as JsonObject ?? []).Where(l => l.Value is JsonObject).ToDictionary(l => l.Key, l => Level((JsonObject)l.Value!, $"{at}/{l.Key}", rowsOf), StringComparer.Ordinal);
+        var lists = (level["lists"] as JsonObject ?? []).Where(l => l.Value is JsonObject)
+            .ToDictionary(l => l.Key, l => Level((JsonObject)l.Value!, $"{at}/{l.Key}", rowsOf), StringComparer.Ordinal);
         var rows = rowsOf(at);
         var ids = id is null ? [] : rows.Select(r => Text(r, id)).Where(k => k.Length > 0).ToHashSet(StringComparer.Ordinal);
-        var below = parent is null ? null : rows.Where(r => Text(r, parent) is var p && p.Length > 0 && ids.Contains(p)).ToLookup(r => Text(r, parent), StringComparer.Ordinal);
+        var below = parent is null ? null
+            : rows.Where(r => Text(r, parent) is var p && p.Length > 0 && ids.Contains(p)).ToLookup(r => Text(r, parent), StringComparer.Ordinal);
         JsonNode Finish(JsonObject row)
         {
             var made = (JsonObject)row.DeepClone();
@@ -96,5 +107,6 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
         return roots.ToLookup(r => on is null ? "" : Text(r, on), r => (JsonNode?)Finish(r), StringComparer.Ordinal);
     }
 
-    private static string Text(JsonObject row, string column) => row[column] is JsonValue value ? Convert.ToString(Str(value) ?? value.ToJsonString(), CultureInfo.InvariantCulture) ?? "" : "";
+    private static string Text(JsonObject row, string column) => row[column] is JsonValue value
+        ? Convert.ToString(AsText(value)!, CultureInfo.InvariantCulture) ?? "" : "";
 }

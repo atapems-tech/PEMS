@@ -23,8 +23,8 @@
             "key": "LetterContactGroupId",
             "value": "EmployeeId",
             "set": { "CreatedDate": "{now}" },
-            "target": "entity:Employee",
-            "targetLabel": "{FirstName} {LastName}",
+            "target": "organization.employee",
+            "targetLabel": "{first-name} {last-name}",
             "max": 200
           },
           "parties": {
@@ -33,8 +33,8 @@
             "key": "LetterContactGroupId",
             "value": "CorrespondentPartyId",
             "set": { "CreatedDate": "{now}" },
-            "target": "entity:CorrespondentParty",
-            "targetLabel": "Name",
+            "target": "correspondence.party",
+            "targetLabel": "name",
             "max": 200
           }
         },
@@ -94,14 +94,7 @@
         "columns": [
           { "key": "name", "width": 220, "header": { "en": "Group", "fa": "گروه" } },
           { "key": "memberNames", "width": 360, "header": { "en": "Members", "fa": "اعضا" } },
-          {
-            "key": "isPersonal",
-            "width": 105,
-            "header": { "en": "Scope", "fa": "محدوده" },
-            "type": "badge",
-            "tones": { "true": "info", "false": "neutral" },
-            "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
-          }
+          { "use": "correspondence.column-personal-or-shared" }
         ],
         "buttons": [
           { "key": "edit", "url": "/f/cartable-group-create/{id}", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
@@ -131,14 +124,7 @@
                 "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
                 "showHeading": true,
                 "current": "contacts",
-                "items": [
-                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
-                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
-                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
-                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
-                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
-                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
-                ]
+                "items": [{ "use": "correspondence.settings-pages" }]
               }
             }
           ],

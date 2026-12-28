@@ -34,8 +34,8 @@
         "slug": "material-item",
         "type": "lookup",
         "title": { "fa": "متریال", "en": "Material" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "fa": "متریال پیدا نشد.", "en": "The material was not found." } }
@@ -43,8 +43,8 @@
       {
         "slug": "warehouse",
         "type": "lookup",
-        "target": "entity:Warehouse",
-        "targetLabel": "Code",
+        "target": "warehouse.warehouse",
+        "targetLabel": "code",
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "fa": "انبار پیدا نشد.", "en": "The warehouse was not found." } }
@@ -53,8 +53,8 @@
         "slug": "storage-location",
         "type": "lookup",
         "title": { "fa": "محل نگهداری", "en": "Storage location" },
-        "target": "entity:StorageLocation",
-        "targetLabel": "Code",
+        "target": "warehouse.storage-location",
+        "targetLabel": "code",
         "labelWith": "model"
       },
       { "scale": 3, "slug": "on-hand-quantity", "type": "decimal", "title": { "fa": "موجود", "en": "On hand" }, "required": true, "default": 0 },
@@ -91,7 +91,7 @@
           },
           "orderBy": [{ "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
           "where": { "is-active": true, "$expr": "row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']" },
-          "lookups": { "warehouseText": "warehouse.Code" },
+          "lookups": { "warehouseText": "warehouse.code" },
           "computed": [{ "name": "available", "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
           "limit": 10
         }
@@ -127,7 +127,7 @@
           ],
           "where": { "material-item": "param:materialItemId", "is-active": true },
           "sort": ["id"],
-          "lookups": { "warehouseCode": "warehouse.Code", "locationCode": "storage-location.Code" },
+          "lookups": { "warehouseCode": "warehouse.code", "locationCode": "storage-location.code" },
           "computed": [
             { "name": "available", "expression": "row['on-hand-quantity'] - row['reserved-quantity']" },
             {

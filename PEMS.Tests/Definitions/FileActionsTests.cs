@@ -410,7 +410,7 @@ public sealed class FileActionsTests
     [Fact]
     public void A_pdf_setting_is_checked_when_the_definition_is_loaded()
     {
-        Assert.Contains(new FileExportAction(Scopes()).ValidateParameters(P(ExportJson.Replace("\"format\": \"csv\"", "\"format\": \"pdf\", \"landscape\": 1"))), e => e.Pointer == "/landscape");
+        Assert.Empty(new FileExportAction(Scopes()).ValidateParameters(P(ExportJson.Replace("\"format\": \"csv\"", "\"format\": \"pdf\""))));
         Assert.Contains(new FileExportAction(Scopes()).ValidateParameters(P(ExportJson.Replace("\"format\": \"csv\"", "\"format\": \"doc\""))), e => e.Pointer == "/format");
     }
 

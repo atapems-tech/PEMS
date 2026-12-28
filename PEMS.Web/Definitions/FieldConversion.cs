@@ -1,12 +1,13 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1418: a value to convert: the SQL that reads it, the SQL type it is stored as (<see cref="RecordSql.Declared"/>) and the field type it was stored for (null: not known).</summary>
+/// <summary>A value to convert: the SQL that reads it, the SQL type it is stored as (<see cref="RecordSql.Declared"/>) and the field type it was stored for
+/// (null: not known).</summary>
 public sealed record StoredValue(string Sql, string Declared, string? Type);
 
 /// <summary>
-/// SCRUM-1418: the SQL that turns a stored value into the value of a field of another type, or into NULL when it does not fit. A value goes through one text form first (<see cref="Text"/>), so every
-/// type has one way in and one way out. Only what comes back whole fits: 12.7 is no whole number, a text longer than the field is not cut, and a date is a day of the Gregorian calendar written
-/// year first (a Persian year would be read as another day). Pure.
+/// the SQL that turns a stored value into the value of a field of another type, or into NULL when it does not fit. A value goes through one text form first
+/// (<see cref="Text"/>), so every type has one way in and one way out. Only what comes back whole fits: 12.7 is no whole number, a text longer than the field
+/// is not cut, and a date is a day of the Gregorian calendar written year first (a Persian year would be read as another day). Pure.
 /// </summary>
 public static class FieldConversion
 {
@@ -31,7 +32,8 @@ public static class FieldConversion
         => $"NULLIF(LTRIM(RTRIM(TRANSLATE(CONVERT(nvarchar(4000), {text}) COLLATE Latin1_General_100_BIN2, N'{DigitsFa}', N'{Digits}'))), N'')";
 
     /// <summary>
-    /// The value of <paramref name="field"/> out of the text form <paramref name="text"/> (a column name: it is read more than once), which was stored for a field of type <paramref name="held"/> (null: not known).
+    /// The value of <paramref name="field"/> out of the text form <paramref name="text"/> (a column name: it is read more than once), which was stored for a
+    /// field of type <paramref name="held"/> (null: not known).
     /// <paramref name="target"/> is the table and key of a lookup's target (null: not there, so no id fits).
     /// </summary>
     public static string To(ModelField field, string text, string? held, (string Table, string Key)? target)
@@ -45,7 +47,8 @@ public static class FieldConversion
             "lookup" when held == "lookup" => Whole(t),
             "lookup" when target is { } to => $"(SELECT MAX(x.{to.Key}) FROM {to.Table} x WHERE x.{to.Key} = {Whole(t)})",
             "decimal" => Exact(t, field),
-            "bool" => $"CAST(CASE WHEN LOWER({t}) IN (N'true', N'yes', N'1', N'{YesFa}') THEN 1 WHEN LOWER({t}) IN (N'false', N'no', N'0', N'{NoFa}') THEN 0 END AS bit)",
+            "bool" => $"CAST(CASE WHEN LOWER({t}) IN (N'true', N'yes', N'1', N'{YesFa}') THEN 1 WHEN LOWER({t}) IN (N'false', N'no', N'0', N'{NoFa}') THEN 0 "
+                + "END AS bit)",
             "date" => $"CONVERT(date, {Moment(t)})",
             "datetime" => Moment(t),
             "choice" when field.Titles.Count > 0 => Choice(text, field),
@@ -54,7 +57,8 @@ public static class FieldConversion
     }
 
     private static string Fitting(string text, string sqlType)
-        => sqlType.EndsWith("(max)", StringComparison.OrdinalIgnoreCase) ? text : $"CASE WHEN DATALENGTH({text}) <= 2 * {sqlType[(sqlType.IndexOf('(') + 1)..^1]} THEN {text} END";
+        => sqlType.EndsWith("(max)", StringComparison.OrdinalIgnoreCase) ? text
+            : $"CASE WHEN DATALENGTH({text}) <= 2 * {sqlType[(sqlType.IndexOf('(') + 1)..^1]} THEN {text} END";
 
     private static string Whole(string t)
     {
@@ -77,7 +81,8 @@ public static class FieldConversion
     private static string Choice(string text, ModelField field)
     {
         var rows = field.Titles.Select((c, i) => $"({ModelAdoptions.Literal(c.Slug)}, {ModelAdoptions.Literal(c.En)}, {ModelAdoptions.Literal(c.Fa)}, {i})");
-        return $"(SELECT TOP (1) c.[slug] FROM (VALUES {string.Join(", ", rows)}) c ([slug], [en], [fa], [place]) WHERE LTRIM(RTRIM({text})) IN (c.[slug], c.[en], c.[fa]) "
+        return $"(SELECT TOP (1) c.[slug] FROM (VALUES {string.Join(", ", rows)}) c ([slug], [en], [fa], [place]) WHERE LTRIM(RTRIM({text})) IN (c.[slug], "
+            + "c.[en], c.[fa]) "
                + $"ORDER BY CASE WHEN c.[slug] = LTRIM(RTRIM({text})) THEN 0 ELSE 1 END, c.[place])";
     }
 }

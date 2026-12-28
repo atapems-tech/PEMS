@@ -80,7 +80,7 @@ public sealed class TreeSelectTests
         Assert.Contains("SEARCH_MIN = 2", js);
         Assert.Contains("data.hasMore", js);
         Assert.Contains("parentId", js);
-        Assert.Contains("clone(name)", js);              // the markup is the registered script template, not a string or createElement
+        Assert.Contains("Dom.tpl", js);              // the markup is the registered script template, not a string or createElement
         Assert.Contains("'ts-item'", js);
         Assert.DoesNotContain("createElement", js);
         Assert.Contains("'aria-expanded'", js);

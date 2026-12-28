@@ -10,6 +10,10 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "bid", "titleField": "bid-number" },
+    "shared": {
+      "bid": { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true },
+      "tender-and-comment": [{ "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true }, { "use": "bid" }]
+    },
     "storage": {
       "adopt": {
         "entity": "Bid",
@@ -34,7 +38,7 @@
     "fields": [
       { "slug": "bid-number", "title": { "fa": "شماره پیشنهاد", "en": "Bid number" }, "maxLength": 50, "numbering": "BID-{yyyy}-{counter:Bid:{yyyy}:4}" },
       { "slug": "tender", "type": "lookup", "target": "core.tender", "required": true },
-      { "slug": "vendor", "type": "lookup", "required": true, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "required": true, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "submitted-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Submitted" }, "default": "$now" },
       { "slug": "original-value", "type": "decimal", "title": { "fa": "مبلغ اولیه", "en": "Original value" } },
       { "slug": "currency", "maxLength": 10, "default": "USD" },
@@ -42,7 +46,21 @@
       { "slug": "final-value", "type": "decimal", "title": { "fa": "مبلغ نهایی", "en": "Final value" } },
       { "slug": "technical-submission-reference", "title": { "fa": "مرجع فنی", "en": "Technical reference" }, "maxLength": 200 },
       { "slug": "commercial-submission-reference", "title": { "fa": "مرجع بازرگانی", "en": "Commercial reference" }, "maxLength": 200 },
-      { "slug": "bid-status", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Submitted" }
+      {
+        "slug": "bid-status",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "maxLength": 50,
+        "default": "Submitted",
+        "choices": [
+          { "slug": "submitted", "value": "Submitted", "title": { "en": "Submitted", "fa": "ارسال‌شده" } },
+          { "slug": "under-technical-evaluation", "value": "UnderTechnicalEvaluation", "title": { "en": "Under technical evaluation", "fa": "در ارزیابی فنی" } },
+          { "slug": "under-commercial-evaluation", "value": "UnderCommercialEvaluation", "title": { "en": "Under commercial evaluation", "fa": "در ارزیابی بازرگانی" } },
+          { "slug": "under-negotiation", "value": "UnderNegotiation", "title": { "en": "Under negotiation", "fa": "در مذاکره" } },
+          { "slug": "won", "value": "Won", "title": { "en": "Won", "fa": "برنده" } },
+          { "slug": "lost", "value": "Lost", "title": { "en": "Lost", "fa": "بازنده" } },
+          { "slug": "withdrawn", "value": "Withdrawn", "title": { "en": "Withdrawn", "fa": "انصراف‌داده" } }
+        ]
+      }
     ],
     "rules": {
       "unique": [
@@ -120,7 +138,7 @@
           ],
           "where": { "tender": "param:id" },
           "sort": ["id"],
-          "lookups": { "vendorName": "vendor.Name", "tenderStatus": "tender.tender-status" },
+          "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },
           "counts": [
             { "name": "technicalPassed", "recordType": "core.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Technical", "decision": "Passed" } },
             { "name": "commercialPassed", "recordType": "core.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Commercial", "decision": "Passed" } },
@@ -143,10 +161,7 @@
         "title": { "en": "Approve the negotiation", "fa": "تأیید مذاکره" },
         "submitLabel": { "en": "Approve", "fa": "تأیید" },
         "warnOnLeave": true,
-        "fields": [
-          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
-          { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true }
-        ],
+        "fields": { "use": "tender-and-comment" },
         "columns": 1
       },
       "tender-record-evaluation": {
@@ -156,7 +171,7 @@
         "columns": 1,
         "fields": [
           { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "optionsFrom": null },
-          { "name": "bidId", "kind": "number", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "required": true },
+          { "use": "bid" },
           {
             "name": "evaluationType",
             "kind": "select",
@@ -175,7 +190,7 @@
         "columns": 1,
         "fields": [
           { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "optionsFrom": null },
-          { "name": "bidId", "kind": "number", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "required": true },
+          { "use": "bid" },
           { "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true },
           { "name": "justification", "maxLength": 1000 }
         ]
@@ -184,10 +199,7 @@
         "title": { "en": "Select the winner", "fa": "انتخاب برنده" },
         "submitLabel": { "en": "Select as winner", "fa": "انتخاب به‌عنوان برنده" },
         "warnOnLeave": true,
-        "fields": [
-          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
-          { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true }
-        ],
+        "fields": { "use": "tender-and-comment" },
         "columns": 1
       },
       "tender-submit-bid": {
@@ -199,14 +211,7 @@
           "success": { "fa": "پیشنهاد ثبت شد.", "en": "The bid was submitted." },
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
-            {
-              "as": "tender",
-              "handler": "record.read",
-              "recordType": "core.tender",
-              "match": { "id": "tenderKey" },
-              "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-              "values": { "tenderKey": "field:tenderId" }
-            },
+            { "use": "supply.read-tender" },
             {
               "as": "m",
               "handler": "record.measure",

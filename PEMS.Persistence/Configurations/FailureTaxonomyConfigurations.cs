@@ -71,28 +71,14 @@ public sealed class FailureCauseMechanismConfiguration() : Mapping<FailureCauseM
 // طبق بند ۱۹: ارتباط افزودنی/اختیاری WorkOrder/FailureRecord → تاکسونومی مرجع جدید
 public sealed class WorkOrderFailureTaxonomyLinkConfiguration() : Mapping<WorkOrder>(builder =>
 {
-    builder.HasOne(x => x.FailureModeRef)
-        .WithMany()
-        .HasForeignKey(x => x.FailureModeId)
-        .OnDelete(DeleteBehavior.Restrict);
-
-    builder.HasOne(x => x.FailureCauseRef)
-        .WithMany()
-        .HasForeignKey(x => x.FailureCauseId)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.FailureModeRef, x => x.FailureModeId);
+    builder.RestrictBy(x => x.FailureCauseRef, x => x.FailureCauseId);
 });
 
 public sealed class FailureRecordFailureTaxonomyLinkConfiguration() : Mapping<FailureRecord>(builder =>
 {
-    builder.HasOne(x => x.FailureModeRef)
-        .WithMany()
-        .HasForeignKey(x => x.FailureModeId)
-        .OnDelete(DeleteBehavior.Restrict);
-
-    builder.HasOne(x => x.FailureCauseRef)
-        .WithMany()
-        .HasForeignKey(x => x.FailureCauseId)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.FailureModeRef, x => x.FailureModeId);
+    builder.RestrictBy(x => x.FailureCauseRef, x => x.FailureCauseId);
 });
 
 // طبق بند ۶: سلسله‌مراتب اختیاری EquipmentClass (Self-Reference)

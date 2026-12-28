@@ -10,6 +10,21 @@
   },
   "payload": {
     "module": { "slug": "core", "enabled": true },
+    "shared": {
+      "report-links": {
+        "id": "report-nav",
+        "settings": { "variant": "buttons" },
+        "blocks": [
+          { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+          { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+          { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" } },
+          { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+          { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+          { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+          { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+        ]
+      }
+    },
     "contents": {
       "models": [
         "core.audit-log",
@@ -30,27 +45,17 @@
         "core.user-role"
       ],
       "screens": [
-        "core.audit-log",
-        "core.authorization-audit",
-        "core.authorization-effective-role",
-        "core.authorization-effective-user",
-        "core.authorization-simulate",
-        "core.authorization-user-assignments",
-        "core.change-set",
-        "core.change-set-queue",
-        "core.change-sets",
-        "core.coming-soon",
         "core.component-catalog",
         "core.dashboard-settings",
         "core.database-update",
         "core.database-update-pending",
         "core.definition-details",
         "core.definition-editor",
-        "core.definition-grants",
         "core.definition-history",
         "core.definition-kinds",
         "core.definition-sod",
         "core.definition-storage",
+        "core.definition-texts",
         "core.definition-translations",
         "core.definition-workbench",
         "core.designer",
@@ -73,29 +78,15 @@
         "core.kpi-executive",
         "core.license",
         "core.migrator-history",
-        "core.my-profile",
         "core.my-work",
         "core.navigation-menu",
-        "core.navigation-visibility",
-        "core.navigation-visibility-role",
-        "core.navigation-visibility-user",
         "core.notifications",
         "core.numbering",
         "core.numbering-preview",
-        "core.performance",
-        "core.permission-matrix",
-        "core.privacy",
         "core.quick-setup",
-        "core.roles",
-        "core.security-events",
         "core.settings",
-        "core.shared-people",
         "core.shared-platform",
-        "core.sod-policies",
-        "core.staged-import-review",
-        "core.storage-providers",
-        "core.storage-routing",
-        "core.users"
+        "core.staged-import-review"
       ]
     },
     "menu": {
@@ -116,24 +107,6 @@
         { "key": "proc.sub.avl", "parent": "sec.procurement", "kind": "subheading", "order": 15, "title": { "en": "Oil & Gas AVL", "fa": "AVL صنعت نفت و گاز" } },
         { "key": "proc.sub.purchasing", "parent": "sec.procurement", "kind": "subheading", "order": 20, "title": { "en": "Purchasing", "fa": "خرید" } },
         { "key": "proc.sub.contracts", "parent": "sec.procurement", "kind": "subheading", "order": 30, "title": { "en": "Contracts", "fa": "قراردادها" } },
-        {
-          "key": "proc.milestones",
-          "parent": "proc.sub.contracts",
-          "order": 20,
-          "title": { "en": "Contract Milestones", "fa": "نقاط عطف قرارداد" },
-          "icon": "bi-flag",
-          "url": "/ComingSoon?title=Contract%20Milestones&section=Contract%20Management",
-          "roles": ["SystemAdmin", "EngineeringManager", "ContractManager"]
-        },
-        {
-          "key": "proc.claims",
-          "parent": "proc.sub.contracts",
-          "order": 30,
-          "title": { "en": "Claims", "fa": "ادعاها" },
-          "icon": "bi-exclamation-diamond",
-          "url": "/ComingSoon?title=Claims&section=Contract%20Management",
-          "roles": ["SystemAdmin", "EngineeringManager", "ContractManager"]
-        },
         { "key": "proc.sub.warehouse", "parent": "sec.procurement", "kind": "subheading", "order": 40, "title": { "en": "Warehouse", "fa": "انبار" } },
         { "key": "sec.projctrl", "kind": "section", "order": 600, "title": { "en": "Project Controls", "fa": "کنترل پروژه" }, "icon": "bi-sliders" },
         { "key": "sec.cmms", "kind": "section", "order": 700, "title": { "en": "CMMS Integration", "fa": "نگهداری و تعمیرات (CMMS)" }, "icon": "bi-tools" },

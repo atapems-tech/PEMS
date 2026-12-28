@@ -3,8 +3,9 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>The central authorization decision: Authorize(user, resource, action, resourceId, context). Named AccessControl so it does not clash with IAuthorizationService of ASP.NET Core.
-/// IPermissionService.HasPermissionAsync and IRoleModuleActionService.HasActionAsync ask it through AuthorizeForRolesAsync, which keeps their old behaviour exactly.</summary>
+/// <summary>The central authorization decision: Authorize(user, resource, action, resourceId, context). Named AccessControl so it does not clash with
+/// IAuthorizationService of ASP.NET Core. IPermissionService.HasPermissionAsync and IRoleModuleActionService.HasActionAsync ask it through
+/// AuthorizeForRolesAsync, which keeps their old behaviour exactly.</summary>
 public interface IAccessControlService
 {
     /// <summary>
@@ -22,7 +23,7 @@ public interface IAccessControlService
     /// </summary>
     Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName);
 
-    /// <summary>The same decision on many permissions at once, in the order given (SCRUM-1429).</summary>
+    /// <summary>The same decision on many permissions at once, in the order given .</summary>
     async Task<IReadOnlyList<AccessDecision>> AuthorizeForRolesAsync(IReadOnlyCollection<string> roles, IReadOnlyCollection<Permission> permissions)
     {
         var decisions = new List<AccessDecision>();

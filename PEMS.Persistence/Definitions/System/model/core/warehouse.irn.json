@@ -10,6 +10,31 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "irn", "titleField": "irn-number", "workflow": "irn" },
+    "shared": {
+      "id-and-reason": [{ "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true }, { "name": "reason", "maxLength": 500 }],
+      "open-holds": {
+        "as": "holds",
+        "handler": "record.measure",
+        "id": "field:id",
+        "measures": [
+          {
+            "name": "open",
+            "recordType": "warehouse.irn-line",
+            "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
+          }
+        ]
+      },
+      "head-fields": [
+        { "key": "irnNumber", "label": { "en": "IRN", "fa": "رسید کالا (IRN)" }, "mono": true },
+        "status",
+        "vendorName",
+        { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
+        { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
+        { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
+        { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
+        "notes"
+      ]
+    },
     "menu": {
       "in": "proc.sub.warehouse",
       "order": 30,
@@ -36,23 +61,23 @@
     "fields": [
       { "slug": "irn-number", "title": { "fa": "شماره‌ی IRN", "en": "IRN number" }, "maxLength": 50, "numbering": "IRN-{yyyy}-{counter:IRN:{yyyy}:4}" },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
-      { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "receiving-date", "type": "datetime", "title": { "fa": "تاریخ دریافت", "en": "Receiving date" }, "required": true, "default": "$now" },
-      { "slug": "warehouse", "type": "lookup", "target": "entity:Warehouse", "targetLabel": "Code", "labelWith": "model", "required": true },
+      { "slug": "warehouse", "type": "lookup", "target": "warehouse.warehouse", "targetLabel": "code", "labelWith": "model", "required": true },
       {
         "slug": "purchase-order",
         "type": "lookup",
         "title": { "fa": "سفارش خرید", "en": "Purchase order" },
-        "target": "entity:PurchaseOrder",
-        "targetLabel": "PoNumber",
+        "target": "core.purchase-order",
+        "targetLabel": "po-number",
         "labelWith": "model"
       },
       {
         "slug": "received-by",
         "type": "lookup",
         "title": { "fa": "دریافت‌کننده", "en": "Received by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "required": true,
         "default": "$employee"
@@ -64,7 +89,7 @@
         {
           "when": "not isEmpty(values['purchase-order']) and counts.po == 0",
           "field": "purchase-order",
-          "counts": { "po": { "entity": "PurchaseOrder", "match": { "PoId": "purchase-order", "VendorId": "vendor" } } },
+          "counts": { "po": { "recordType": "core.purchase-order", "match": { "id": "purchase-order", "vendor-id": "vendor" } } },
           "message": { "fa": "سفارش خرید متعلق به این فروشنده نیست.", "en": "The purchase order does not belong to this vendor." }
         }
       ]
@@ -156,7 +181,7 @@
           ],
           "where": { "is-active": true, "state": "param:status?" },
           "sort": ["-receiving-date", "-id"],
-          "lookups": { "vendorName": "vendor.Name", "warehouseCode": "warehouse.Code", "receivedBy": "received-by.{FirstName} {LastName}" },
+          "lookups": { "vendorName": "vendor.name", "warehouseCode": "warehouse.code", "receivedBy": "received-by.{first-name} {last-name}" },
           "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }]
         }
       }
@@ -207,18 +232,7 @@
           "redirect": "/p/irn-details?id={id}",
           "steps": [
             { "as": "move", "handler": "workflow.transition", "values": { "transition": "field:decision", "comment": "field:comment" } },
-            {
-              "as": "holds",
-              "handler": "record.measure",
-              "id": "field:id",
-              "measures": [
-                {
-                  "name": "open",
-                  "recordType": "warehouse.irn-line",
-                  "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
-                }
-              ]
-            },
+            { "use": "open-holds" },
             { "handler": "workflow.start", "when": "number(steps.holds.open) > 0", "flow": "warehouse.irn-hold-resolution", "values": { "recordId": "field:id" } }
           ]
         },
@@ -242,7 +256,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "cancel", "comment": "reason", "values": { "reason": "field:reason" } },
         "save": { "permission": "IRN.View", "success": { "fa": "IRN لغو شد.", "en": "The IRN was cancelled." }, "redirect": "/p/irn-details?id={id}" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true }, { "name": "reason", "maxLength": 500 }]
+        "fields": { "use": "id-and-reason" }
       },
       "irn-disposition": {
         "columns": 1,
@@ -323,7 +337,7 @@
           "success": { "fa": "IRN برای بازرسی ارسال شد.", "en": "The IRN was submitted for inspection." },
           "redirect": "/p/irn-details?id={id}"
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true }, { "name": "reason", "maxLength": 500 }]
+        "fields": { "use": "id-and-reason" }
       }
     },
     "detail": {
@@ -336,21 +350,7 @@
         "permission": "IRN.View",
         "parts": {
           "content": [
-            {
-              "id": "record",
-              "record": "/d/irn-detail",
-              "inputId": "irn-record",
-              "fields": [
-                { "key": "irnNumber", "label": { "en": "IRN", "fa": "رسید کالا (IRN)" }, "mono": true },
-                "status",
-                "vendorName",
-                { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
-                { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
-                { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
-                { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
-                "notes"
-              ]
-            },
+            { "id": "record", "record": "/d/irn-detail", "inputId": "irn-record", "fields": { "use": "head-fields" } },
             {
               "id": "actions",
               "settings": { "variant": "buttons" },
@@ -393,7 +393,12 @@
               { "name": "received-by", "hidden": true }
             ],
             "where": { "id": "param:id" },
-            "lookups": { "vendorName": "vendor.Name", "warehouseCode": "warehouse.Code", "poNumber": "purchase-order.PoNumber", "receivedBy": "received-by.{FirstName} {LastName}" },
+            "lookups": {
+              "vendorName": "vendor.name",
+              "warehouseCode": "warehouse.code",
+              "poNumber": "purchase-order.po-number",
+              "receivedBy": "received-by.{first-name} {last-name}"
+            },
             "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.irn.state" }],
             "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
           }
@@ -408,21 +413,7 @@
         "permission": "IRN.View",
         "parts": {
           "content": [
-            {
-              "id": "record",
-              "record": "/d/irn-detail",
-              "inputId": "irn-osd-record",
-              "fields": [
-                { "key": "irnNumber", "label": { "en": "IRN", "fa": "رسید کالا (IRN)" }, "mono": true },
-                "status",
-                "vendorName",
-                { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
-                { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
-                { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
-                { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
-                "notes"
-              ]
-            },
+            { "id": "record", "record": "/d/irn-detail", "inputId": "irn-osd-record", "fields": { "use": "head-fields" } },
             { "id": "back", "blocks": [{ "href": "/p/irn-details?id={{params.id}}", "text": { "en": "Back to the receipt", "fa": "بازگشت به رسید" } }] },
             { "id": "osd", "component": "def:irn-osd-osd", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
@@ -436,7 +427,7 @@
         "kind": "provider",
         "provider": "record-options",
         "recordType": "core.purchase-order",
-        "label": "{po-number} - {vendor-id.Name}",
+        "label": "{po-number} - {vendor-id.name}",
         "order": "-id",
         "where": { "state": "issued" }
       },
@@ -457,13 +448,7 @@
         "permission": "IRN.View",
         "success": { "fa": "Disposition این قلم ثبت شد.", "en": "The disposition of the line was recorded." },
         "redirect": "/p/irn-details?id={id}",
-        "steps": [
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "values": { "transition": "literal:disposition-line", "line": "field:lineId", "accepted": "field:accepted", "rejected": "field:rejected", "hold": "field:hold" }
-          }
-        ]
+        "step": { "take": "disposition-line", "values": { "line": "field:lineId", "accepted": "field:accepted", "rejected": "field:rejected", "hold": "field:hold" } }
       },
       "irn-resolve-hold": {
         "title": { "fa": "رفع تعلیق", "en": "Resolve a hold" },
@@ -483,18 +468,7 @@
               "comment": "field:notes"
             }
           },
-          {
-            "as": "holds",
-            "handler": "record.measure",
-            "id": "field:id",
-            "measures": [
-              {
-                "name": "open",
-                "recordType": "warehouse.irn-line",
-                "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
-              }
-            ]
-          },
+          { "use": "open-holds" },
           {
             "handler": "workflow.transition",
             "when": "number(steps.holds.open) == 0",

@@ -3,11 +3,12 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1023, SCRUM-1030: the modules that are switched off in this installation. A module is the set of definitions it holds or lists (<see cref="ModuleContents"/>), and its
-/// switch is data of the module: the definition of kind <c>module</c> with the module key (<c>module/core/{module}.json</c>, payload <c>{ "enabled": false }</c>), shipped by the
-/// system seeder into the definition tables and changed by an administrator like any definition (a customized one is kept on upgrade). A switched-off module is only
-/// hidden: nothing is deleted, and publishing <c>enabled: true</c> switches it on again. The list is read from the store at start (after the system seeder, <see cref="Changed"/>)
-/// and then again at most every <see cref="Fresh"/>, so a published change shows without a restart. No setting in env.
+/// the modules that are switched off in this installation. A module is the set of definitions it holds or lists (<see cref="ModuleContents"/>), and its
+/// switch is data of the module: the definition of kind <c>module</c> with the module key (<c>module/core/{module}.json</c>, payload <c>{ "enabled": false
+/// }</c>), shipped by the system seeder into the definition tables and changed by an administrator like any definition (a customized one is kept on upgrade). A
+/// switched-off module is only
+/// hidden: nothing is deleted, and publishing <c>enabled: true</c> switches it on again. The list is read from the store at start (after the system seeder,
+/// <see cref="Changed"/>) and then again at most every <see cref="Fresh"/>, so a published change shows without a restart. No setting in env.
 /// </summary>
 public sealed class ModuleSwitch
 {
@@ -23,13 +24,15 @@ public sealed class ModuleSwitch
     /// <summary>The kinds behind a slug address, and behind the pages, forms, sources and actions derived from them.</summary>
     private static readonly string[] SlugKindsOfLinks = [DefinitionSections.Model, DefinitionSections.Screen];
 
-    /// <summary>What a setting name of <c>enabledFrom</c> starts with: a definition may ask a feature switch of the installation, never another setting.</summary>
+    /// <summary>What a setting name of <c>enabledFrom</c> starts with: a definition may ask a feature switch of the installation, never another
+    /// setting.</summary>
     public const string SettingPrefix = "Features:";
 
     private readonly bool _fixed;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile string[] _disabled = [];
-    private volatile IReadOnlyDictionary<(string Kind, string Key), bool> _opened = new Dictionary<(string, string), bool>();   // SCRUM-1417: what a link opens, and whether its module is off
+    // what a link opens, and whether its module is off
+    private volatile IReadOnlyDictionary<(string Kind, string Key), bool> _opened = new Dictionary<(string, string), bool>();
     private long _readAtTicks;   // UTC ticks of the last read; 0 = read at the next use
 
     /// <summary>The switch of the installation: read from the module definitions.</summary>
@@ -45,8 +48,10 @@ public sealed class ModuleSwitch
         _disabled = Normalize((disabled ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
     }
 
-    /// <summary>The keys in lower case, once each. SCRUM-1254: never the system module <c>admin</c>, which defines the system itself (and whose sidebar keys are <c>admin.*</c>).</summary>
-    private static string[] Normalize(IEnumerable<string> keys) => keys.Where(k => !string.IsNullOrWhiteSpace(k)).Select(m => m.Trim().ToLowerInvariant()).Where(m => m != Slug.AdminModule).Distinct().ToArray();
+    /// <summary>The keys in lower case, once each. Never the system module <c>admin</c>, which defines the system itself (and whose sidebar keys are
+    /// <c>admin.*</c>).</summary>
+    private static string[] Normalize(IEnumerable<string> keys)
+        => keys.Where(k => !string.IsNullOrWhiteSpace(k)).Select(m => m.Trim().ToLowerInvariant()).Where(m => m != Slug.AdminModule).Distinct().ToArray();
 
     /// <summary>The switched-off module keys, in lower case.</summary>
     public IReadOnlyList<string> Disabled => _disabled;
@@ -54,18 +59,23 @@ public sealed class ModuleSwitch
     public bool Any => _disabled.Length > 0;
 
     /// <summary>
-    /// The keys of the module definitions that say <c>"enabled": false</c>; a definition without a readable <c>enabled</c> leaves its module on. SCRUM-1066: <c>enabledFrom</c> names the
-    /// feature switch the installation used before the module became a definition (<c>"Features:X:Enabled"</c>): while that setting is exactly true the module is on, so an upgrade keeps it on.
+    /// The keys of the module definitions that say <c>"enabled": false</c>; a definition without a readable <c>enabled</c> leaves its module on.
+    /// <c>enabledFrom</c> names the feature switch the installation used before the module became a definition (<c>"Features:X:Enabled"</c>): while that
+    /// setting is exactly true the module is on, so an upgrade keeps it on.
     /// </summary>
     public static IReadOnlyList<string> DisabledOf(IEnumerable<PublishedDefinition> modules, Func<string, string?>? setting = null)
-        => Normalize(modules.Where(d => JsonNode.Parse(d.PayloadJson) is JsonObject o && o["enabled"] is JsonValue v && v.TryGetValue<bool>(out var on) && !on && !SwitchedOn(o["enabledFrom"], setting)).Select(d => d.Key));
+        => Normalize(modules.Where(d => JsonNode.Parse(d.PayloadJson) is JsonObject o && o["enabled"] is JsonValue v && v.TryGetValue<bool>(out var on) && !on
+            && !SwitchedOn(o["enabledFrom"], setting)).Select(d => d.Key));
 
     /// <summary>Whether a value is the name of a feature switch.</summary>
-    public static bool IsSettingName(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var name) && name.Length > SettingPrefix.Length && name.StartsWith(SettingPrefix, StringComparison.Ordinal);
+    public static bool IsSettingName(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var name) && name.Length > SettingPrefix.Length
+        && name.StartsWith(SettingPrefix, StringComparison.Ordinal);
 
-    private static bool SwitchedOn(JsonNode? name, Func<string, string?>? setting) => setting is not null && IsSettingName(name) && bool.TryParse(setting(name!.GetValue<string>()), out var on) && on;
+    private static bool SwitchedOn(JsonNode? name, Func<string, string?>? setting) => setting is not null && IsSettingName(name)
+        && bool.TryParse(setting(name!.GetValue<string>()), out var on) && on;
 
-    /// <summary>Reads the module definitions again from <paramref name="store"/> when the list is older than <see cref="Fresh"/> (or after <see cref="Changed"/>). A fixed list is never read.</summary>
+    /// <summary>Reads the module definitions again from <paramref name="store"/> when the list is older than <see cref="Fresh"/> (or after
+    /// <see cref="Changed"/>). A fixed list is never read.</summary>
     public async Task RefreshAsync(IDefinitionStore store, CancellationToken ct = default)
     {
         if (_fixed || Clock.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
@@ -89,8 +99,9 @@ public sealed class ModuleSwitch
     public void Changed() => Interlocked.Exchange(ref _readAtTicks, 0);
 
     /// <summary>
-    /// True when the key is a switched-off module key or starts with one followed by a hyphen ("supply" hides "supply-menu", not "supplyx"). SCRUM-1254: or by a dot, the slug
-    /// address of the redesign (design §3.4d): "survey" hides the model "survey.question", the screens "survey.question.board" and "survey.home", and the workflow "survey.question".
+    /// True when the key is a switched-off module key or starts with one followed by a hyphen ("supply" hides "supply-menu", not "supplyx"). Or by a dot, the
+    /// slug address of the redesign (design §3.4d): "survey" hides the model "survey.question", the screens "survey.question.board" and "survey.home", and the
+    /// workflow "survey.question".
     /// </summary>
     public bool IsDisabled(string? key)
     {
@@ -101,12 +112,14 @@ public sealed class ModuleSwitch
         return false;
     }
 
-    /// <summary>SCRUM-1417: true when the module the definition belongs to is switched off, whatever its key starts with; a definition of no container is judged by its key.</summary>
-    public bool IsDisabled(PublishedDefinition definition) => definition.Module is { } module ? _disabled.Contains(module, StringComparer.OrdinalIgnoreCase) : IsDisabled(definition.Key);
+    /// <summary>True when the module the definition belongs to is switched off, whatever its key starts with; a definition of no container is judged by its
+    /// key.</summary>
+    public bool IsDisabled(PublishedDefinition definition) => definition.Module is { } module ? _disabled.Contains(module, StringComparer.OrdinalIgnoreCase)
+        : IsDisabled(definition.Key);
 
     /// <summary>
-    /// SCRUM-1283: the module rule itself: the key belongs to <paramref name="module"/> (lower case) when it is the module key or starts with it and a hyphen or a dot, any case. <see cref="IsDisabled"/>
-    /// asks it for every switched-off module; it holds for the system module <c>admin</c> too, which is never switched off.
+    /// the module rule itself: the key belongs to <paramref name="module"/> (lower case) when it is the module key or starts with it and a hyphen or a dot, any
+    /// case. <see cref="IsDisabled"/> asks it for every switched-off module; it holds for the system module <c>admin</c> too, which is never switched off.
     /// </summary>
     public static bool Owns(string module, string? key)
     {
@@ -116,8 +129,8 @@ public sealed class ModuleSwitch
     }
 
     /// <summary>
-    /// SCRUM-1283: the module rule for a link: the key after <c>/p/ /f/ /a/ /d/</c> (query and fragment ignored), else the module slug of a slug address (<see cref="ModuleOfAddress"/>).
-    /// <see cref="IsDisabledPath"/> asks it; null when the path names no module.
+    /// the module rule for a link: the key after <c>/p/ /f/ /a/ /d/</c> (query and fragment ignored), else the module slug of a slug address
+    /// (<see cref="ModuleOfAddress"/>). <see cref="IsDisabledPath"/> asks it; null when the path names no module.
     /// </summary>
     public static string? KeyOfPath(string? path, out bool isSlug)
     {
@@ -136,14 +149,16 @@ public sealed class ModuleSwitch
         return ModuleOfAddress(p);
     }
 
-    /// <summary>SCRUM-1283: whether a link belongs to <paramref name="module"/>: its definition key by <see cref="Owns"/>, or its slug address by the module slug.</summary>
+    /// <summary>Whether a link belongs to <paramref name="module"/>: its definition key by <see cref="Owns"/>, or its slug address by the module
+    /// slug.</summary>
     public static bool OwnsPath(string module, string? path)
         => KeyOfPath(path, out var isSlug) is { } key && (isSlug ? key == module : Owns(module, key));
 
     /// <summary>
-    /// True when a link points at a definition of a switched-off module (/p/, /f/, /a/, /d/ followed by its key; query and fragment ignored). SCRUM-1254 (SCRUM-1258): also a slug address
-    /// of a module, <c>/m</c>, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/&lt;screen&gt;</c>, <c>/m/&lt;screen&gt;</c>, and its API <c>/api/m/x</c>: the first segment (after <c>/api</c>) is
-    /// the module slug. Slug addresses are lower case, so an old address such as <c>/Supply/Index</c> is not one.
+    /// True when a link points at a definition of a switched-off module (/p/, /f/, /a/, /d/ followed by its key; query and fragment ignored). also a slug
+    /// address of a module, <c>/m</c>, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/&lt;screen&gt;</c>, <c>/m/&lt;screen&gt;</c>, and its API
+    /// <c>/api/m/x</c>: the first segment (after <c>/api</c>) is the module slug. Slug addresses are lower case, so an old address such as <c>/Supply/Index</c>
+    /// is not one.
     /// </summary>
     public bool IsDisabledPath(string? path)
     {
@@ -151,20 +166,23 @@ public sealed class ModuleSwitch
         return Opened(path) ?? _disabled.Any(m => OwnsPath(m, path));
     }
 
-    /// <summary>SCRUM-1417: whether the module of what a link opens is off: of the stored definition itself, else of the model or screen it is derived from; null when neither is known.</summary>
+    /// <summary>Whether the module of what a link opens is off: of the stored definition itself, else of the model or screen it is derived from; null when
+    /// neither is known.</summary>
     private bool? Opened(string path)
     {
         if (KeyOfPath(path, out var isSlug)?.ToLowerInvariant() is not { } key) return null;
         var clean = path.Split('?', '#')[0];
         if (isSlug) key = string.Join('.', clean.Split('/', StringSplitOptions.RemoveEmptyEntries).SkipWhile(s => s == "api")).ToLowerInvariant();
-        else if (_opened.TryGetValue((RoutePrefixes.First(p => clean.Contains(p.Prefix, StringComparison.OrdinalIgnoreCase)).Kind, key), out var off)) return off;
+        else if (_opened.TryGetValue((RoutePrefixes.First(p => clean.Contains(p.Prefix, StringComparison.OrdinalIgnoreCase)).Kind, key), out var off))
+            return off;
         for (; key.Contains('.'); key = key[..key.LastIndexOf('.')])   // m.x.s, then m.x
             foreach (var kind in SlugKindsOfLinks)
                 if (_opened.TryGetValue((kind, key), out var derived)) return derived;
         return null;
     }
 
-    /// <summary>SCRUM-1254: the module slug of a slug address (<c>/m/...</c> or <c>/api/m/...</c>), or null when the path is not one (a reserved prefix, an upper-case segment, no slug).</summary>
+    /// <summary>The module slug of a slug address (<c>/m/...</c> or <c>/api/m/...</c>), or null when the path is not one (a reserved prefix, an upper-case
+    /// segment, no slug).</summary>
     public static string? ModuleOfAddress(string? path)
     {
         if (string.IsNullOrEmpty(path) || !path.StartsWith('/') || path.StartsWith("//", StringComparison.Ordinal)) return null;
@@ -176,9 +194,9 @@ public sealed class ModuleSwitch
 }
 
 /// <summary>
-/// SCRUM-1023: the runtime read side without the switched-off modules. A definition of such a module is "not found" (pages, forms, actions and data
+/// the runtime read side without the switched-off modules. A definition of such a module is "not found" (pages, forms, actions and data
 /// sources answer 404) and is left out of every list, so the menu, reference-data, permission-set, workflow and record-type appliers
-/// do not ship it. SCRUM-1030: the switch is read from the module definitions of <paramref name="inner"/> first; a module definition itself is never hidden.
+/// do not ship it. The switch is read from the module definitions of <paramref name="inner"/> first; a module definition itself is never hidden.
 /// </summary>
 public sealed class ModuleSwitchDefinitionStore(IDefinitionStore inner, ModuleSwitch modules) : IDefinitionStore
 {

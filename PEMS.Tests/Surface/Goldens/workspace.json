@@ -45,6 +45,14 @@
       "found": false,
       "kind": "form"
     },
+    "/f/workspace.discipline-task": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/workspace.discipline-task/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/workspace.notification": {
       "found": false,
       "kind": "form"
@@ -74,6 +82,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -279,6 +288,14 @@
         "fa": "ابزارک داشبورد کاربر"
       }
     },
+    "/p/workspace.discipline-task": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/workspace.discipline-task._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/workspace.notification": {
       "found": false,
       "kind": "page"
@@ -302,6 +319,22 @@
     "/workspace/dashboard-widget/{id}/edit": {
       "kind": "slug",
       "target": "/f/workspace.dashboard-widget/{id}"
+    },
+    "/workspace/discipline-task": {
+      "kind": "slug",
+      "target": "/p/workspace.discipline-task"
+    },
+    "/workspace/discipline-task/new": {
+      "kind": "slug",
+      "target": "/f/workspace.discipline-task"
+    },
+    "/workspace/discipline-task/{id}": {
+      "kind": "slug",
+      "target": "/p/workspace.discipline-task._detail?id={id}"
+    },
+    "/workspace/discipline-task/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/workspace.discipline-task/{id}"
     },
     "/workspace/notification": {
       "kind": "slug",
@@ -332,6 +365,7 @@
   "definitions": {
     "model": [
       "workspace.dashboard-widget",
+      "workspace.discipline-task",
       "workspace.notification"
     ],
     "module": [
@@ -369,6 +403,43 @@
           }
         ],
         "write": {}
+      },
+      "workspace.discipline-task": {
+        "fields": {
+          "completed-date": {},
+          "description": {},
+          "discipline": {},
+          "due-date": {},
+          "project": {},
+          "responsible-employee": {},
+          "status": {
+            "choices": [
+              "completed",
+              "in-progress",
+              "open"
+            ],
+            "default": "open"
+          },
+          "title": {},
+          "type": {
+            "choices": [
+              "activity",
+              "deliverable",
+              "task"
+            ],
+            "default": "task"
+          }
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "DisciplineWorkspace.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "delete": "workspace.discipline-task.delete"
+        }
       },
       "workspace.notification": {
         "fields": {

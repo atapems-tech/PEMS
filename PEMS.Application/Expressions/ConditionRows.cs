@@ -10,8 +10,8 @@ public sealed record ConditionRow(string Field, string Operator, string Value);
 public sealed record RowCondition(bool Any, IReadOnlyList<ConditionRow> Rows);
 
 /// <summary>
-/// SCRUM-1419: a condition over <c>record</c> as the rows field, operator, value that people fill in, and back. A condition that is more than such rows (a function, a mix of and and or, another
-/// root) has no rows: it stays the text it is. The rows of a form are one line each, <c>field | operator | value</c>.
+/// a condition over <c>record</c> as the rows field, operator, value that people fill in, and back. A condition that is more than such rows (a function, a mix
+/// of and and or, another root) has no rows: it stays the text it is. The rows of a form are one line each, <c>field | operator | value</c>.
 /// </summary>
 public static class ConditionRows
 {
@@ -41,7 +41,8 @@ public static class ConditionRows
 
     public static IReadOnlyList<ConditionRow> FromLines(string? lines)
         => (lines ?? "").Split('\n', StringSplitOptions.TrimEntries).Where(l => l.Trim('|', ' ').Length > 0)
-            .Select(l => l.Split('|', 3, StringSplitOptions.TrimEntries)).Select(p => new ConditionRow(p[0], p.ElementAtOrDefault(1) ?? "", p.ElementAtOrDefault(2) ?? "")).ToList();
+            .Select(l => l.Split('|', 3, StringSplitOptions.TrimEntries))
+                .Select(p => new ConditionRow(p[0], p.ElementAtOrDefault(1) ?? "", p.ElementAtOrDefault(2) ?? "")).ToList();
 
     private static IEnumerable<Compiler.Node> Parts(Compiler.Node node, string word)
         => node is Compiler.Binary b && b.Op == word ? Parts(b.Left, word).Concat(Parts(b.Right, word)) : [node];
@@ -50,7 +51,8 @@ public static class ConditionRows
     {
         Compiler.Call { Name: "isEmpty", Args: [var asked] } when FieldOf(asked) is { } field => new(field, Empty, ""),
         Compiler.Unary { Op: "not", Operand: Compiler.Call { Name: "isEmpty", Args: [var asked] } } when FieldOf(asked) is { } field => new(field, Filled, ""),
-        Compiler.Binary { Right: Compiler.Literal { Value: { } value } } b when FieldOf(b.Left) is { } field && Operators.FirstOrDefault(o => o.Value == b.Op).Key is { } sign && Shown(value) is { } text
+        Compiler.Binary { Right: Compiler.Literal { Value: { } value } } b when FieldOf(b.Left) is { } field
+            && Operators.FirstOrDefault(o => o.Value == b.Op).Key is { } sign && Shown(value) is { } text
             => new(field, sign, text),
         _ => null,
     };
@@ -85,7 +87,8 @@ public static class ConditionRows
         switch (type)
         {
             case "number" or "decimal":
-                return decimal.TryParse(row.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var number) ? number.ToString(CultureInfo.InvariantCulture)
+                return decimal.TryParse(row.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)
+                    ? number.ToString(CultureInfo.InvariantCulture)
                     : throw new FormatException($"'{row.Field}' is compared with a number, not with '{row.Value}'.");
             case "bool":
                 return row.Value is "true" or "false" ? row.Value : throw new FormatException($"'{row.Field}' is compared with true or false.");

@@ -7,23 +7,24 @@
   "description": { "en": "Production output, quality and losses for a period (page definition)", "fa": "تولید، کیفیت و ضایعات یک دوره (تعریف صفحه)" },
   "payload": {
     "screen": { "module": "core", "slug": "report-operations" },
+    "shared": {
+      "totals": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "{value}" }, "numbers": { "value": 1 } } },
+      "runs": {
+        "byParam": "productionWorkCenterId",
+        "other": {
+          "inRows": {
+            "model": "production.run",
+            "where": { "$or": [{ "work-center": "param:productionWorkCenterId" }, { "work-center": null, "order.work-center": "param:productionWorkCenterId" }] }
+          }
+        }
+      },
+      "in-period": { "period": { "type": "param:periodType?", "from": "param:anchorOrFrom?", "to": "param:toDate?" } }
+    },
     "pages": {
       "report-operations": {
         "parts": {
           "content": [
-            {
-              "id": "report-nav",
-              "settings": { "variant": "buttons" },
-              "blocks": [
-                { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
-                { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" } },
-                { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
-                { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
-                { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
-                { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
-              ]
-            },
+            { "use": "core.report-links" },
             {
               "id": "filters",
               "filters": [
@@ -81,7 +82,7 @@
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-slate" },
               "inputs": { "label": { "en": "Total Output", "fa": "کل تولید" }, "icon": "bi-box-seam" },
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalOutputQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals", "with": { "value": "TotalOutputQuantity" } },
               "col": { "sm": 6, "md": 2 },
               "row": "new",
               "filtered": true
@@ -91,7 +92,7 @@
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-green" },
               "inputs": { "label": { "en": "Accepted", "fa": "پذیرفته‌شده" }, "icon": "bi-check-circle" },
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "AcceptedQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals", "with": { "value": "AcceptedQuantity" } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
             },
@@ -100,7 +101,7 @@
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-red" },
               "inputs": { "label": { "en": "Rejected", "fa": "ردشده" }, "icon": "bi-x-circle" },
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "RejectedQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals", "with": { "value": "RejectedQuantity" } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
             },
@@ -109,7 +110,7 @@
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-amber" },
               "inputs": { "label": { "en": "Awaiting QC", "fa": "در انتظار QC" }, "icon": "bi-hourglass-split" },
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "PendingQcQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals", "with": { "value": "PendingQcQuantity" } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
             },
@@ -118,7 +119,7 @@
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-purple" },
               "inputs": { "label": { "en": "Blocked", "fa": "مسدود" }, "icon": "bi-slash-circle" },
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "BlockedQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals", "with": { "value": "BlockedQuantity" } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
             },
@@ -127,7 +128,7 @@
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-teal" },
               "inputs": { "label": { "en": "Loss", "fa": "تلفات" }, "icon": "bi-dash-circle" },
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalLossQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals", "with": { "value": "TotalLossQuantity" } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
             },
@@ -137,14 +138,14 @@
               "component": "kpi-tile",
               "settings": { "compact": true },
               "inputs": { "label": { "en": "Target", "fa": "هدف" } },
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalTargetQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals", "with": { "value": "TotalTargetQuantity" } },
               "col": { "sm": 6, "md": 2 },
               "row": "new",
               "filtered": true
             },
             {
               "component": "kpi-tile",
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalOutputQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals", "with": { "value": "TotalOutputQuantity" } },
               "col": { "sm": 6, "md": 2 },
               "id": "ta-TotalOutputQuantity",
               "settings": { "compact": true },
@@ -156,7 +157,7 @@
               "component": "kpi-tile",
               "settings": { "compact": true },
               "inputs": { "label": { "en": "Variance", "fa": "انحراف" } },
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "VarianceQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals", "with": { "value": "VarianceQuantity" } },
               "col": { "sm": 6, "md": 2 },
               "filtered": true
             },
@@ -183,19 +184,7 @@
         "description": { "en": "The output of the period in total and by the quality status of its batch", "fa": "تولید دوره در مجموع و به تفکیک وضعیت کیفی بچ" },
         "permission": "Production.View",
         "recordType": "production.output",
-        "where": {
-          "transaction-date": { "period": { "type": "param:periodType?", "from": "param:anchorOrFrom?", "to": "param:toDate?" } },
-          "material": "param:materialItemId?",
-          "run": {
-            "byParam": "productionWorkCenterId",
-            "other": {
-              "inRows": {
-                "model": "production.run",
-                "where": { "$or": [{ "work-center": "param:productionWorkCenterId" }, { "work-center": null, "order.work-center": "param:productionWorkCenterId" }] }
-              }
-            }
-          }
-        },
+        "where": { "transaction-date": { "use": "in-period" }, "material": "param:materialItemId?", "run": { "use": "runs" } },
         "measures": [
           { "name": "output", "fn": "sum", "field": "quantity" },
           { "name": "accepted", "fn": "sum", "field": "quantity", "where": { "batch.quality-status": "released" } },
@@ -213,18 +202,7 @@
         },
         "permission": "Production.View",
         "recordType": "production.loss",
-        "where": {
-          "transaction-date": { "period": { "type": "param:periodType?", "from": "param:anchorOrFrom?", "to": "param:toDate?" } },
-          "run": {
-            "byParam": "productionWorkCenterId",
-            "other": {
-              "inRows": {
-                "model": "production.run",
-                "where": { "$or": [{ "work-center": "param:productionWorkCenterId" }, { "work-center": null, "order.work-center": "param:productionWorkCenterId" }] }
-              }
-            }
-          }
-        },
+        "where": { "transaction-date": { "use": "in-period" }, "run": { "use": "runs" } },
         "measures": [{ "name": "loss", "fn": "sum", "field": "quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
       },
       "report-operations-target": {
@@ -232,12 +210,7 @@
         "description": { "en": "The active production targets of the period", "fa": "هدف‌های فعال تولید در دوره" },
         "permission": "Production.View",
         "recordType": "production.target",
-        "where": {
-          "is-active": true,
-          "target-date": { "period": { "type": "param:periodType?", "from": "param:anchorOrFrom?", "to": "param:toDate?" } },
-          "material": "param:materialItemId?",
-          "work-center": "param:productionWorkCenterId?"
-        },
+        "where": { "is-active": true, "target-date": { "use": "in-period" }, "material": "param:materialItemId?", "work-center": "param:productionWorkCenterId?" },
         "measures": [{ "name": "target", "fn": "sum", "field": "target-quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
       },
       "report-operations-totals": {

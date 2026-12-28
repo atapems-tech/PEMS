@@ -3,15 +3,17 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1398: the rows of a day in a where of a record source, for a span that touches it:
+// the rows of a day in a where of a record source, for a span that touches it:
 //   "planned-start": { "beforeDayEnd": "param:date?" }, "planned-finish": { "afterDayStart": "param:date?" }
-// The value is "$today", today moved by days ("$today-90d"), a date or a parameter; an optional parameter without a value is today. A text that is no day keeps no row.
+// The value is "$today", today moved by days ("$today-90d"), a date or a parameter; an optional parameter without a value is today. A text that is no day keeps
+// no row.
 
 /// <summary>The two day operators of a record where: they become a plain comparison with the first moment of the next day, or of the day.</summary>
 public static class RecordWhereDays
 {
     public static bool IsShape(string op, JsonNode? operand)
-        => WhereDays.Is(op) && Str(operand) is { Length: > 0 } text && (text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) || WhereDays.Day(text, Clock.Today) is not null);
+        => WhereDays.Is(op) && Str(operand) is { Length: > 0 } text
+            && (text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) || WhereDays.Day(text, Clock.Today) is not null);
 
     private static bool IsEntry(JsonNode? value) => value is JsonObject entry && entry.Any(p => WhereDays.Is(p.Key));
     public static bool Has(JsonObject where) => where.Any(e => IsEntry(e.Value) || e.Key.StartsWith('$') && Objects(e.Value).Any(Has));

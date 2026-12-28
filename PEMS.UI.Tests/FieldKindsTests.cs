@@ -143,15 +143,6 @@ public sealed class FieldKindsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Action_bar_renders_its_buttons_and_the_sticky_variant()
-    {
-        var options = new ActionBarOptions { Actions = [new ButtonOptions { Label = T("ذخیره", "Save"), Type = "submit" }, new ButtonOptions { Label = T("انصراف", "Cancel"), Tone = Tone.Neutral, Href = "/x" }], Sticky = true };
-        var html = WebUtility.HtmlDecode(await _renderer.RenderAsync("action-bar", new Dictionary<string, object?> { ["Options"] = options }, new CultureInfo("en")));
-        Has("role=\"group\"", html); Has("pems-actionbar--sticky", html); Has(">Save</button>", html); Has("href=\"/x\"", html);
-        HasNot("pems-actionbar--sticky", WebUtility.HtmlDecode(await _renderer.RenderAsync("action-bar", new Dictionary<string, object?> { ["Options"] = options with { Sticky = false } }, new CultureInfo("en"))));
-    }
-
-    [Fact]
     public async Task Form_asks_for_the_leave_guard_only_when_the_definition_says_so()
     {
         var def = new FormDefinition { Id = "f", Title = T("فرم", "Form"), Action = "/x", Fields = [], SubmitLabel = T("ثبت", "Save") };

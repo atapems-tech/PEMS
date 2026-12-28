@@ -54,7 +54,7 @@
         "required": true
       },
       { "slug": "position", "type": "lookup", "target": "part-catalogue.position" },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "priority", "type": "number", "default": 1 },
       { "slug": "valid-from", "type": "datetime", "title": { "fa": "معتبر از", "en": "Valid from" } },
       { "slug": "valid-to", "type": "datetime", "title": { "fa": "معتبر تا", "en": "Valid to" } }
@@ -110,7 +110,7 @@
             "id"
           ],
           "sort": ["responsibility-key", "commodity-group"],
-          "lookups": { "group": "commodity-group.{description}-{code}", "employeeName": "employee.{FirstName} {LastName}" },
+          "lookups": { "group": "commodity-group.{description}-{code}", "employeeName": "employee.{first-name} {last-name}" },
           "counts": [
             {
               "name": "positionText",
@@ -118,7 +118,7 @@
               "parent": "position-no",
               "on": "position",
               "measure": "list",
-              "text": "{title}[ ({team.Name})]"
+              "text": "{title}[ ({team.name})]"
             }
           ],
           "as": { "responsibilityKey": "responsibility-key", "position": "positionText", "employee": "employeeName", "isActive": "is-active" }

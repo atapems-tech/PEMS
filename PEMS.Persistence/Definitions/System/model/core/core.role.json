@@ -7,6 +7,20 @@
   "description": { "en": "The roles of the system, on the AspNetRoles table; its access is fixed.", "fa": "نقش‌های سامانه، روی جدول AspNetRoles؛ دسترسی آن ثابت است." },
   "payload": {
     "model": { "module": "core", "slug": "role", "titleField": "name" },
+    "shared": {
+      "navigation-links": [
+        {
+          "text": {
+            "en": "Choose which sidebar sections a Role sees. This never changes what a Role is allowed to do - only what it sees by default.",
+            "fa": "انتخاب کنید کدام بخش‌های سایدبار برای یک نقش نمایان باشد. این هرگز کاری که نقش مجاز به انجام آن است را تغییر نمی‌دهد - فقط چیزی که به‌طور پیش‌فرض می‌بیند."
+          }
+        },
+        { "href": "/p/navigation-visibility", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
+        { "href": "/p/navigation-visibility-role", "text": { "en": "Sidebar of a role", "fa": "سایدبار یک نقش" } },
+        { "href": "/p/navigation-visibility-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
+      ]
+    },
+    "menu": { "in": "admin.sub.access", "order": 20, "key": "admin.roles", "icon": "bi-shield-check", "page": "roles" },
     "storage": {
       "adopt": {
         "table": { "name": "AspNetRoles", "key": "Id" },
@@ -24,7 +38,7 @@
       { "slug": "is-system-role", "type": "bool", "title": { "en": "System role", "fa": "نقش سیستمی" } },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"], "owns": ["AspNetRoleClaims", "NavigationVisibilityOverrides"] } },
+    "access": { "everyone": ["read"], "fixed": { "read": ["SystemAdmin"], "owns": ["AspNetRoleClaims", "NavigationVisibilityOverrides"] }, "derived": "none" },
     "list": {
       "navigation-visibility-roles": {
         "title": { "en": "Roles of the navigation visibility", "fa": "نقش‌های نمایش ناوبری" },
@@ -37,6 +51,193 @@
         "width": 160,
         "columns": [{ "key": "name", "header": { "en": "Role", "fa": "نقش" }, "width": 260 }, { "key": "displayName", "width": 240 }, "domain", "category"],
         "args": { "id": "navigation-visibility", "idField": "name", "viewsKey": null }
+      },
+      "permission-matrix": {
+        "title": { "en": "Permission matrix", "fa": "ماتریس مجوز" },
+        "description": { "en": "Roles whose permissions can be edited (page definition)", "fa": "نقش‌هایی که مجوزهایشان قابل ویرایش است (تعریف صفحه)" },
+        "columns": [
+          { "key": "name", "width": 260, "header": { "en": "Role", "fa": "نقش" } },
+          { "key": "displayName", "width": 240 },
+          "domain",
+          { "key": "category" },
+          {
+            "key": "configuredModules",
+            "header": { "en": "Configured modules", "fa": "ماژول‌های پیکربندی‌شده" },
+            "type": "number",
+            "sortable": false,
+            "filterable": false
+          }
+        ],
+        "width": 160,
+        "buttons": [{ "key": "edit", "url": "/f/permission-matrix-edit/{id}", "label": { "en": "Edit permissions", "fa": "ویرایش مجوزها" } }],
+        "buttonsWidth": 200,
+        "args": { "idField": "name", "viewsKey": null },
+        "rows": {
+          "key": "permission-matrix-roles",
+          "title": { "en": "Roles of the permission matrix", "fa": "نقش‌های ماتریس مجوز" },
+          "description": { "en": "The roles whose permissions can be edited", "fa": "نقش‌هایی که مجوزهایشان قابل ویرایش است" },
+          "fields": ["name", "display-name", "domain", "category"],
+          "as": { "displayName": "display-name", "id": "id" },
+          "search": ["name", "display-name"],
+          "sort": ["name"],
+          "sourceCounts": [{ "name": "configuredModules", "source": "permission-matrix-rights", "column": "roleName", "on": "name" }]
+        },
+        "reads": {
+          "permission-matrix-rights": {
+            "title": { "en": "Module rights by role name", "fa": "حق‌های ماژول بر اساس نام نقش" },
+            "description": {
+              "en": "One row per module a role has rights in, for the count of the role list",
+              "fa": "یک ردیف برای هر ماژولی که نقش در آن حق دارد، برای شمارش فهرست نقش‌ها"
+            },
+            "recordType": "core.role-permission",
+            "fields": ["role-name"],
+            "as": { "roleName": "role-name" },
+            "sort": ["id"]
+          }
+        }
+      },
+      "roles": {
+        "title": { "en": "Roles", "fa": "نقش‌ها" },
+        "description": { "en": "Roles list (page definition)", "fa": "فهرست نقش‌ها (تعریف صفحه)" },
+        "columns": [
+          { "key": "name", "width": 180 },
+          { "key": "displayName", "width": 200 },
+          { "key": "description", "width": 280 },
+          { "key": "category", "width": 120 },
+          { "key": "domain", "width": 120 },
+          "isSystemRole",
+          { "key": "users", "width": 100, "header": { "en": "Users", "fa": "کاربران" }, "type": "number" },
+          { "key": "permissions", "header": { "en": "Permissions", "fa": "مجوزها" }, "type": "number" },
+          { "key": "sortOrder", "width": 90 }
+        ],
+        "width": 110,
+        "buttons": [{ "key": "delete", "confirm": { "en": "Delete this record?", "fa": "این رکورد حذف شود؟" }, "showWhen": "row.isSystemRole == false" }],
+        "buttonsWidth": 280,
+        "args": { "newUrl": "/f/roles-create", "newLabel": { "en": "New role", "fa": "نقش جدید" } },
+        "rows": {
+          "title": { "en": "Roles rows", "fa": "ردیف‌های نقش‌ها" },
+          "description": { "en": "The rows of the roles grid", "fa": "ردیف‌های جدول نقش‌ها" },
+          "fields": ["name", "display-name", "description", "category", "domain", "is-system-role", "sort-order"],
+          "as": { "displayName": "display-name", "isSystemRole": "is-system-role", "sortOrder": "sort-order", "id": "id" },
+          "search": ["name", "display-name", "description"],
+          "sort": ["sort-order", "name"],
+          "counts": [
+            { "name": "users", "recordType": "core.user-role", "parent": "role" },
+            { "name": "permissions", "recordType": "core.role-permission-grant", "parent": "role", "where": { "is-active": true } }
+          ]
+        },
+        "actions": {
+          "roles-delete": {
+            "title": { "en": "Delete", "fa": "حذف" },
+            "success": { "en": "Role deleted.", "fa": "نقش حذف شد." },
+            "redirect": "/p/roles",
+            "handler": "entity.delete",
+            "entity": "ApplicationRole",
+            "deny": [
+              {
+                "let": {
+                  "isBaseRole": "row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer']"
+                },
+                "when": "row.IsSystemRole or let.isBaseRole",
+                "message": { "en": "System roles cannot be deleted.", "fa": "نقش‌های سیستمی حذف نمی‌شوند." }
+              }
+            ]
+          }
+        }
+      },
+      "authorization-effective-role": {
+        "title": { "en": "Effective permissions of a role", "fa": "مجوزهای مؤثر یک نقش" },
+        "description": { "en": "Effective permissions of a role (page definition)", "fa": "مجوزهای مؤثر یک نقش (تعریف صفحه)" },
+        "columns": [
+          { "key": "roleName", "header": { "en": "Role", "fa": "نقش" }, "width": 280 },
+          { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" }, "width": 200 },
+          { "key": "actionName", "header": { "en": "Action", "fa": "کنش" }, "width": 160 },
+          { "key": "allowed", "width": 100, "type": "bool" },
+          { "key": "isDestructive", "header": { "en": "Destructive", "fa": "مخرب" }, "width": 110, "type": "bool" },
+          { "key": "detail", "width": 360 }
+        ],
+        "args": {
+          "id": "authorization-effective-role",
+          "url": "/d/authorization-effective-role-grid?f.roleName=eq:{{params.roleName|url}}",
+          "idField": "resourceName",
+          "viewsKey": null
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "intro",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "authorization-effective-role-intro",
+                "blocks": [
+                  {
+                    "text": {
+                      "en": "See what a Role can do, read live from the authorization engine.",
+                      "fa": "ببینید یک نقش چه کارهایی می‌تواند انجام دهد - مستقیماً از موتور مجوزدهی."
+                    }
+                  },
+                  {
+                    "type": "alert",
+                    "tone": "info",
+                    "text": { "en": "SystemAdmin bypasses this matrix by design.", "fa": "SystemAdmin طبق طراحی از این ماتریس عبور می‌کند." }
+                  },
+                  { "href": "/p/authorization-effective-role", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
+                  { "href": "/p/authorization-effective-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
+                ]
+              }
+            },
+            {
+              "id": "filters",
+              "filters": [{ "name": "roleName", "kind": "select", "valueField": "name", "source": "/d/navigation-visibility-roles", "labelField": "displayName" }],
+              "inputId": "effective-role-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/authorization-effective-role"
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "rows": {
+          "description": { "en": "Effective permissions of a role rows", "fa": "ردیف‌های مجوزهای مؤثر یک نقش" },
+          "provider": "operation",
+          "model": "Authorization",
+          "action": "EffectiveForRole",
+          "args": { "roleName": "param:roleName" }
+        }
+      },
+      "navigation-visibility-role": {
+        "title": { "en": "Navigation seen by a role", "fa": "ناوبری قابل مشاهده برای یک نقش" },
+        "description": { "en": "Type the exact role name in the Role filter (page definition)", "fa": "نام دقیق نقش را در فیلتر بنویسید (تعریف صفحه)" },
+        "columns": [
+          { "key": "roleName", "header": { "en": "Role", "fa": "نقش" }, "width": 240 },
+          { "key": "node", "header": { "en": "Node", "fa": "گره" }, "width": 280 },
+          { "key": "defaultVisible", "header": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool", "filterable": false },
+          { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "filterable": false, "width": null },
+          { "key": "effectiveVisible", "header": { "en": "Effective", "fa": "مؤثر" }, "type": "bool", "filterable": false },
+          { "key": "source", "width": 300, "filterable": false }
+        ],
+        "width": 110,
+        "args": { "id": "navigation-visibility-role", "url": "/d/navigation-visibility-role-rows?f.roleName=eq:{{params.roleName|url}}", "idField": "node", "viewsKey": null },
+        "parts": {
+          "content": [
+            { "id": "intro", "component": "content-blocks", "inputs": { "id": "navvis-role-intro", "blocks": { "use": "navigation-links" } } },
+            {
+              "id": "filters",
+              "filters": [{ "name": "roleName", "kind": "select", "valueField": "name", "source": "/d/navigation-visibility-roles", "labelField": "displayName" }],
+              "inputId": "navvis-role-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/navigation-visibility-role"
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "rows": {
+          "key": "navigation-visibility-role-rows",
+          "description": { "en": "What a role sees", "fa": "آنچه یک نقش می‌بیند" },
+          "provider": "operation",
+          "model": "NavigationVisibility",
+          "action": "RoleRows",
+          "args": { "roleName": "param:roleName" }
+        }
       }
     },
     "form": {
@@ -74,6 +275,154 @@
           { "field": "display-name", "kind": "text", "maxLength": 200, "span": null },
           { "field": "description", "kind": "textArea", "maxLength": 500 }
         ]
+      },
+      "navigation-visibility-edit": {
+        "title": { "en": "Navigation overrides of the role", "fa": "استثناهای ناوبری نقش" },
+        "name": { "en": "Navigation overrides of a role", "fa": "استثناهای ناوبری یک نقش" },
+        "description": { "en": "Show or hide navigation nodes for one role", "fa": "نمایش یا پنهان‌سازی گره‌های ناوبری برای یک نقش" },
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Save navigation overrides", "fa": "ذخیره‌ی استثناهای ناوبری" },
+          "description": { "en": "Save the overrides of one role", "fa": "ذخیره‌ی استثناهای یک نقش" },
+          "success": { "en": "Overrides saved.", "fa": "استثناها ذخیره شد." },
+          "redirect": "/p/navigation-visibility",
+          "handler": "operation.invoke",
+          "model": "NavigationVisibility",
+          "action": "SetRoleOverrides",
+          "args": { "roleName": "field:id", "cells": "field:cells", "actingUser": "context:userName" },
+          "load": { "operation": { "model": "NavigationVisibility", "action": "OverridesOfRole", "args": { "roleName": "param:id" } } }
+        },
+        "fields": [
+          {
+            "name": "cells",
+            "kind": "checkboxMatrix",
+            "label": { "en": "Nodes: Show forces visible, Hide forces hidden, none keeps the default", "fa": "گره‌ها: نمایش اجباری، پنهان اجباری، بدون انتخاب = پیش‌فرض" },
+            "optionsFrom": "navigation-visibility-nodes",
+            "columns": [{ "value": "Show", "label": { "en": "Show", "fa": "نمایش" } }, { "value": "Hide", "label": { "en": "Hide", "fa": "پنهان" } }]
+          }
+        ],
+        "columns": 1,
+        "reads": {
+          "navigation-visibility-nodes": {
+            "title": { "en": "Navigation nodes", "fa": "گره‌های ناوبری" },
+            "description": { "en": "The rows of the visibility matrix", "fa": "ردیف‌های ماتریس نمایش" },
+            "kind": "provider",
+            "provider": "operation-options",
+            "model": "NavigationVisibility",
+            "action": "Nodes",
+            "value": "node",
+            "label": "label"
+          }
+        }
+      },
+      "permission-matrix-edit": {
+        "title": { "en": "Permissions of the role", "fa": "مجوزهای نقش" },
+        "name": { "en": "Edit permissions of a role", "fa": "ویرایش مجوزهای یک نقش" },
+        "description": { "en": "The permission matrix of one role", "fa": "ماتریس مجوز یک نقش" },
+        "warnOnLeave": true,
+        "submitActions": [{ "key": "save-now", "label": { "en": "Save now", "fa": "ذخیره‌ی فوری" }, "actionKey": "permission-matrix-edit" }],
+        "autoSave": {
+          "submit": "save-now",
+          "onChange": true,
+          "saved": { "en": "All changes saved", "fa": "همه‌ی تغییرها ذخیره شد" },
+          "failed": { "en": "Could not save.", "fa": "ذخیره ناموفق بود." }
+        },
+        "save": {
+          "title": { "en": "Save permissions of a role", "fa": "ذخیره‌ی مجوزهای یک نقش" },
+          "description": { "en": "Save all cells of one role", "fa": "ذخیره‌ی همه‌ی خانه‌های یک نقش" },
+          "success": { "en": "Permissions saved.", "fa": "مجوزها ذخیره شد." },
+          "redirect": "/p/permission-matrix",
+          "handler": "operation.invoke",
+          "model": "PermissionMatrix",
+          "action": "SetRole",
+          "args": { "roleName": "field:id", "cells": "field:cells" },
+          "load": { "operation": { "model": "PermissionMatrix", "action": "CellsOfRole", "args": { "roleName": "param:id" } } }
+        },
+        "fields": [
+          {
+            "name": "cells",
+            "kind": "checkboxMatrix",
+            "label": { "en": "Modules and actions", "fa": "ماژول‌ها و کنش‌ها" },
+            "optionsFrom": "permission-matrix-modules",
+            "columns": [
+              { "value": "View", "label": { "en": "View", "fa": "مشاهده" } },
+              { "value": "Create", "label": { "en": "Create", "fa": "ایجاد" } },
+              { "value": "Edit", "label": { "en": "Edit", "fa": "ویرایش" } },
+              { "value": "Delete", "label": { "en": "Delete", "fa": "حذف" } },
+              { "value": "Approve", "label": { "en": "Approve", "fa": "تأیید" } },
+              { "value": "ManualNumber", "label": { "en": "Manual number", "fa": "شماره‌ی دستی" } },
+              { "value": "Freeze", "label": { "en": "Freeze", "fa": "فریز" } },
+              { "value": "Unfreeze", "label": { "en": "Unfreeze", "fa": "رفع فریز" } },
+              { "value": "Hold", "label": { "en": "Hold", "fa": "نگه‌داشت" } },
+              { "value": "ReleaseHold", "label": { "en": "Release hold", "fa": "رفع نگه‌داشت" } }
+            ],
+            "rowToggles": true,
+            "columnToggles": true,
+            "rowFilter": true
+          }
+        ],
+        "columns": 1,
+        "reads": {
+          "permission-matrix-modules": {
+            "title": { "en": "Permission matrix modules", "fa": "ماژول‌های ماتریس مجوز" },
+            "description": { "en": "The rows of the permission matrix", "fa": "ردیف‌های ماتریس مجوز" },
+            "kind": "provider",
+            "provider": "operation-options",
+            "model": "PermissionMatrix",
+            "action": "Modules",
+            "value": "module",
+            "label": "module"
+          }
+        }
+      }
+    },
+    "detail": {
+      "roles-details": {
+        "title": { "en": "Roles details", "fa": "جزئیات نقش‌ها" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "roles-record",
+          "url": "/d/roles-grid",
+          "idField": "id",
+          "fields": [
+            "name",
+            "displayName",
+            { "key": "description", "wide": true },
+            "category",
+            "domain",
+            { "key": "isSystemRole", "type": "bool" },
+            { "key": "users", "label": { "en": "Users", "fa": "کاربران" }, "type": "number" },
+            { "key": "permissions", "label": { "en": "Permissions", "fa": "مجوزها" }, "type": "number" },
+            { "key": "sortOrder", "type": "number" }
+          ],
+          "backUrl": "/p/roles",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" }
+        }
+      }
+    },
+    "views": {
+      "navigation-visibility": {
+        "title": { "en": "Navigation visibility", "fa": "نمایش ناوبری" },
+        "description": { "en": "Roles whose navigation can be overridden (page definition)", "fa": "نقش‌هایی که ناوبری‌شان قابل استثنا است (تعریف صفحه)" },
+        "parts": {
+          "content": [
+            { "id": "intro", "component": "content-blocks", "inputs": { "id": "navvis-intro", "blocks": { "use": "navigation-links" } } },
+            { "id": "list", "component": "def:navigation-visibility-roles" }
+          ]
+        },
+        "layout": "list-page"
+      }
+    },
+    "sources": {
+      "navigation-visibility-roles": {
+        "title": { "en": "Roles of the navigation visibility", "fa": "نقش‌های نمایش ناوبری" },
+        "description": { "en": "Roles whose navigation can be overridden", "fa": "نقش‌هایی که ناوبری‌شان قابل استثنا است" },
+        "fields": ["name", "display-name", "domain", "category"],
+        "as": { "displayName": "display-name", "id": "id" },
+        "search": ["name", "display-name"],
+        "sort": ["name"]
       }
     }
   }

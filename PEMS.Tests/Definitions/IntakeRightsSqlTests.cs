@@ -40,7 +40,7 @@ public sealed class IntakeRightsSqlTests
         }
     }
 
-    private static string Shipped(string template, string model) => template.Replace("@rule", ShippedDefinitions.Payload("model", model)["access"]!["rowAccess"]!.ToJsonString(), StringComparison.Ordinal);
+    private static string Shipped(string template, string model) => template.Replace("@rule", ShippedDefinitions.Payload("model", model)["rowAccess"]!.ToJsonString(), StringComparison.Ordinal);
 
     [Fact]
     public async Task Nobody_routes_or_rejects_a_file_they_may_not_see()

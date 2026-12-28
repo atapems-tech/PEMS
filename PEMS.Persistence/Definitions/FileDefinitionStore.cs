@@ -29,6 +29,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
     private readonly ILogger<FileDefinitionStore>? _log;
     private readonly string _folder;
     private readonly object _gate = new();
+    private ModulePieces _pieces = new();   // what the modules of the folder share; read again with the files
     private FileSystemWatcher? _watcher;
     private Timer? _debounce;
     private volatile Snapshot _snapshot =
@@ -36,7 +37,8 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
     private long _generation;
 
     // SCRUM-1313: Descriptions by key (the seeder ships them); FileKeys: the keys each file gave, so an invalid container keeps its last good definitions
-    private sealed record Snapshot(IReadOnlyDictionary<string, PublishedDefinition> ByKey, IReadOnlyList<PublishedDefinition> All, IReadOnlyList<DefinitionFileProblem> Problems,
+    private sealed record Snapshot(IReadOnlyDictionary<string, PublishedDefinition> ByKey, IReadOnlyList<PublishedDefinition> All,
+        IReadOnlyList<DefinitionFileProblem> Problems,
         IReadOnlyDictionary<string, string?> Descriptions, IReadOnlyDictionary<string, IReadOnlyList<string>> FileKeys);
 
     public FileDefinitionStore(IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionFileOptions options,
@@ -83,6 +85,8 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
             var owners = new Dictionary<(string Kind, string Key), string>();   // SCRUM-1313: one file or container per (kind, key)
             var problems = new List<DefinitionFileProblem>();
             var modules = new ModuleContents();
+            _pieces = ShippedDefinitionFiles.Pieces(_folder);
+            _pieces.Ship();
             if (Directory.Exists(_folder))
             {
                 foreach (var file in Directory.EnumerateFiles(_folder, "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
@@ -199,7 +203,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
     /// <summary>The definitions a sectioned container holds and its own flat payload; each is checked as a file of its own kind would be.</summary>
     private List<(PublishedDefinition, string?)> Held(PublishedDefinition file, JsonObject payload, string? description, Action<string, string> bad)
     {
-        var container = DefinitionSections.Expand(file.Kind, file.Key, payload);
+        var container = DefinitionSections.Expand(file.Kind, file.Key, payload, _pieces);
         foreach (var e in container.Problems) bad("/payload" + e.Pointer, e.Message);
         var given = new List<(PublishedDefinition, string?)>();
         foreach (var held in container.Definitions)

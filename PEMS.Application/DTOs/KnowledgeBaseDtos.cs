@@ -8,7 +8,7 @@ public class KnowledgeBaseSearchResultDto
     public double SimilarityScore { get; set; }
 }
 
-/// <summary>SCRUM-1342: a question to the semantic search: the text, how many entries at most, and who asks (without a reader there is no question).</summary>
+/// <summary>A question to the semantic search: the text, how many entries at most, and who asks (without a reader there is no question).</summary>
 public sealed record KnowledgeBaseQuestion(string Text, int Top, IReadOnlyCollection<string> Roles, string? UserName)
 {
     /// <summary>The entry types asked for; empty = all.</summary>

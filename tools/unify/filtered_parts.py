@@ -4,14 +4,15 @@
     python tools/unify/filtered_parts.py --write [module ...]    # writes these parts short (of every module when none is named)
     python tools/unify/filtered_parts.py --check [module ...]    # answers 1 when a part could be shorter
 
-`"filtered": true`: every address of rows (/d/key) in the part asks `f.{name}` for each filter of the page, with the value of the page. A list names the filters it follows; a filter the
+`"filtered": true`: every address of rows (/d/key) in the part asks `f.{name}` for each filter of the page, with the value of the page. A list names the
+filters it follows; a filter the
 address asks already stays as it is written. A part is kept short only when it gives back the same part. Standard library only.
 """
 from __future__ import annotations
 
 import sys
 
-import model_sections as ms
+import section_words as ms
 
 ROWS = "/d/"
 
@@ -21,12 +22,15 @@ def whole_regions(regions):
     if not any(ms.FILTERED in p for p in ms.parts_of(regions)):
         return regions
     every = names_of(regions)
-    return changed(regions, lambda p: ask({k: v for k, v in p.items() if k != ms.FILTERED}, every if p[ms.FILTERED] is True else p[ms.FILTERED] or []) if ms.FILTERED in p else p)
+    return changed(regions,
+        lambda p: ask({k: v for k, v in p.items() if k != ms.FILTERED}, every if p[ms.FILTERED] is True else p[ms.FILTERED] or []) if ms.FILTERED in p else p)
 
 
 def names_of(regions) -> list[str]:
     """The filters of a page by name, in their order."""
-    fields = [f for p in ms.parts_of(regions) for f in (p["filters"] if isinstance(p.get("filters"), list) else (p.get("inputs") or {}).get("fields") or [] if p.get("component") == ms.FILTERS else [])]
+    fields = [f for p in ms.parts_of(regions)
+        for f in (p["filters"] if isinstance(p.get("filters"), list) else (p.get("inputs") or {}).get("fields") or [] if p.get("component") == ms.FILTERS
+        else [])]
     return list(dict.fromkeys(n for f in fields if (n := f.get("name") if isinstance(f, dict) else f)))
 
 
@@ -48,7 +52,8 @@ def asked(name: str) -> str:
 
 
 def changed(regions, change):
-    return {name: [change(p) if isinstance(p, dict) else p for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions
+    return ({name: [change(p) if isinstance(p, dict) else p for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()}
+        if isinstance(regions, dict) else regions)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ writing short

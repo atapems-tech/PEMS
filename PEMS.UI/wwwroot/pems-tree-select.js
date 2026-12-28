@@ -1,195 +1,167 @@
-// PEMS.UI tree select (SCRUM-513). Loaded once by the layout. A field that picks one node of a large tree (functional location, organization unit, PBS, equipment)
-// without loading the tree: <div data-pems-tree-select data-url="/x/functional-location-tree-nodes"> written by pems-field for a select field with a tree (FieldDescriptor.Tree, SCRUM-1222).
+// PEMS.UI tree select. A field that picks one node of a large tree (functional location, organization unit, PBS, equipment) without loading the tree:
+// <div data-pems-tree-select data-url="/x/functional-location-tree-nodes"> written by pems-field for a select field with a tree (FieldDescriptor.Tree).
 //   GET url?parentId=&q=&page=  ->  { items: [{ value, text, sub?, hasChildren }], hasMore }      (the server applies the user's permissions)
-//   No parentId: the roots. A level is read 20 nodes at a time ("more" asks the next page). A search of two characters or more is a flat list over the whole tree.
+//   No parentId: the roots. A level is read 20 nodes at a time ("more" asks the next page). A search of two characters or more is a flat list over the whole
+//   tree.
 // Keyboard (WAI-ARIA tree): Down/Up move, Right opens or enters a node, Left closes or goes to the parent, Home/End, Enter or Space picks, Escape closes.
-// The picked id goes to the hidden input (a "change" event bubbles) and its text to the button. Texts are the page's own (data-loading, data-no-results, data-more, data-clear).
+// The picked id goes to the hidden input (a "change" event bubbles) and its text to the button. Texts are the page's own (data-loading, data-no-results,
+// data-more, data-placeholder).
 (function () {
     'use strict';
+
+    var Dom = window.PemsDom, tpl = Dom.tpl;
 
     var SEARCH_MIN = 2;
     var DELAY = 300;
 
-    // the markup of a node and of the "more" row is the registered script template (ts-item, ts-more); this file only fills it
-    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
+    // ---- one field `s`: its elements and the number of the last request, so that a late answer never overwrites a newer list
 
-    function init(root) {
-        if (root.getAttribute('data-pems-tree-select-ready') !== null) return;
-        root.setAttribute('data-pems-tree-select-ready', '');
-        var url = root.getAttribute('data-url');
-        var hidden = root.querySelector('[data-pems-tree-select-value]');
-        var button = root.querySelector('.pems-tree-select__button');
-        var panel = root.querySelector('.pems-tree-select__panel');
-        var search = root.querySelector('.pems-tree-select__search');
-        var tree = root.querySelector('.pems-tree-select__tree');
-        var status = root.querySelector('.pems-tree-select__status');
-        var texts = {
-            loading: root.getAttribute('data-loading') || '',
-            none: root.getAttribute('data-no-results') || '',
-            more: root.getAttribute('data-more') || '',
-            clear: root.getAttribute('data-clear') || '',
-            placeholder: root.getAttribute('data-placeholder') || ''
+    function treeParts(root) {
+        function treePart(name) { return root.querySelector('.pems-tree-select__' + name); }
+        return {
+            root: root, url: root.getAttribute('data-url'), hidden: root.querySelector('[data-pems-tree-select-value]'),
+            button: treePart('button'), panel: treePart('panel'), search: treePart('search'), tree: treePart('tree'), status: treePart('status'),
+            loaded: false, asked: 0
         };
-        var loaded = false;
-        var timer = null;
-        var token = 0;   // a late answer of an older search must not overwrite the newer list
+    }
 
-        function say(text) { status.textContent = text || ''; }
+    function treeText(s, name) { return s.root.getAttribute('data-' + name) || ''; }
+    function sayTree(s, message) { s.status.textContent = message; }
 
-        function request(parentId, q, page) {
-            var params = new URLSearchParams();
-            if (parentId) params.set('parentId', parentId);
-            if (q) params.set('q', q);
-            if (page > 1) params.set('page', String(page));
-            return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + params.toString(), { headers: { 'Accept': 'application/json' } })
-                .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
-        }
+    /** The nodes in view: none inside a closed node. */
+    function visibleNodes(s) {
+        return Array.prototype.filter.call(s.tree.querySelectorAll('[role="treeitem"]'), function (li) {
+            var closed = li.parentElement.closest('[hidden]');
+            return !closed || !s.tree.contains(closed);
+        });
+    }
 
-        function items() { return Array.prototype.slice.call(tree.querySelectorAll('[role="treeitem"]')).filter(visible); }
-        function visible(li) {
-            for (var p = li.parentElement; p && p !== tree; p = p.parentElement) if (p.hidden) return false;
-            return true;
-        }
-        function focusItem(li) {
-            items().forEach(function (x) { x.setAttribute('tabindex', '-1'); });
-            if (!li) return;
-            li.setAttribute('tabindex', '0');
-            li.focus();
-        }
+    function focusItem(s, li) {
+        visibleNodes(s).forEach(function (x) { x.setAttribute('tabindex', '-1'); });
+        if (!li) return;
+        li.setAttribute('tabindex', '0');
+        li.focus();
+    }
 
-        function nodeItem(data, level) {
-            var li = tpl('ts-item', {
-                label: data.text,
-                sub: data.sub ? data.sub : null,
-                toggle: data.hasChildren ? '' : null,
-                spacer: data.hasChildren ? null : '',
-                group: data.hasChildren ? '' : null
-            });
-            li.setAttribute('aria-level', String(level));
-            li.setAttribute('aria-selected', String(hidden.value === data.value));
-            li.setAttribute('data-value', data.value);
-            li.setAttribute('data-text', data.text);
-            if (data.hasChildren) li.setAttribute('aria-expanded', 'false');
-            return li;
-        }
+    // ---- reading the tree
 
-        // one page of children (or of a search) into a list; "more" asks the next page of the same list
-        function fill(list, parentId, q, page, level, flat, mine) {
-            say(texts.loading);
-            return request(parentId, q, page).then(function (data) {
-                if (mine !== token) return;
-                var more = list.querySelector(':scope > .pems-tree-select__more-item');
-                if (more) more.remove();
-                (data.items || []).forEach(function (d) { list.appendChild(nodeItem(d, level)); });
-                if (data.hasMore) {
-                    var row = tpl('ts-more', { button: texts.more });
-                    row.querySelector('button').addEventListener('click', function () { token++; fill(list, parentId, q, page + 1, level, flat, token); });
-                    list.appendChild(row);
-                }
-                say(list.querySelector('[role="treeitem"]') ? '' : texts.none);
-                if (page === 1 && !tree.querySelector('[tabindex="0"]')) { var first = items()[0]; if (first) first.setAttribute('tabindex', '0'); }
-            }).catch(function () { if (mine === token) say(texts.none); });
-        }
+    function nodeItem(s, data, level) {
+        var branch = data.hasChildren ? '' : null;
+        var li = tpl('ts-item', { label: data.text, sub: data.sub || null, toggle: branch, spacer: data.hasChildren ? null : '', group: branch });
+        li.setAttribute('aria-level', String(level));
+        li.setAttribute('aria-selected', String(s.hidden.value === data.value));
+        li.setAttribute('data-value', data.value);
+        li.setAttribute('data-text', data.text);
+        if (data.hasChildren) li.setAttribute('aria-expanded', 'false');
+        return li;
+    }
 
-        function loadRoots() {
-            token++;
-            tree.textContent = '';
-            return fill(tree, '', '', 1, 1, false, token);
-        }
-
-        function runSearch() {
-            var q = search.value.trim();
-            if (q.length < SEARCH_MIN) return loadRoots();
-            token++;
-            tree.textContent = '';
-            return fill(tree, '', q, 1, 1, true, token);
-        }
-
-        function expand(li) {
-            if (li.getAttribute('aria-expanded') !== 'false') return;
-            var group = li.querySelector(':scope > .pems-tree-select__group');
-            li.setAttribute('aria-expanded', 'true');
-            group.hidden = false;
-            if (!group.getAttribute('data-loaded')) {
-                group.setAttribute('data-loaded', '');
-                token++;
-                fill(group, li.getAttribute('data-value'), '', 1, Number(li.getAttribute('aria-level')) + 1, false, token);
+    /** Reads a page of nodes into a list; query names the parent or the searched text. "More" asks the next page of the same list. */
+    function fillNodes(s, list, query, level, page) {
+        var params = new URLSearchParams(query), mine = ++s.asked;
+        if (page > 1) params.set('page', String(page));
+        sayTree(s, treeText(s, 'loading'));
+        return Dom.getJson(Dom.withQuery(s.url, params.toString())).then(function (data) {
+            if (mine !== s.asked) return;
+            var more = list.querySelector(':scope > .pems-tree-select__more-item');
+            if (more) more.remove();
+            (data.items || []).forEach(function (d) { list.appendChild(nodeItem(s, d, level)); });
+            if (data.hasMore) {
+                more = tpl('ts-more', { button: treeText(s, 'more') });
+                more.querySelector('button').addEventListener('click', function () { fillNodes(s, list, query, level, page + 1); });
+                list.appendChild(more);
             }
-        }
-        function collapse(li) {
-            if (li.getAttribute('aria-expanded') !== 'true') return;
-            li.setAttribute('aria-expanded', 'false');
-            li.querySelector(':scope > .pems-tree-select__group').hidden = true;
-        }
+            sayTree(s, list.querySelector('[role="treeitem"]') ? '' : treeText(s, 'no-results'));
+            var first = visibleNodes(s)[0];
+            if (first && !s.tree.querySelector('[tabindex="0"]')) first.setAttribute('tabindex', '0');
+        }).catch(function () { if (mine === s.asked) sayTree(s, treeText(s, 'no-results')); });
+    }
 
-        function pick(li) {
-            hidden.value = li ? li.getAttribute('data-value') : '';
-            button.textContent = li ? li.getAttribute('data-text') : texts.placeholder;
-            hidden.dispatchEvent(new Event('change', { bubbles: true }));
-            close(true);
-        }
+    function drawTree(s) {
+        var q = s.search.value.trim();
+        s.tree.textContent = '';
+        fillNodes(s, s.tree, q.length < SEARCH_MIN ? {} : { q: q }, 1, 1);
+    }
 
-        function open() {
-            if (button.disabled) return;
-            panel.hidden = false;
-            button.setAttribute('aria-expanded', 'true');
-            if (!loaded) { loaded = true; loadRoots(); }
-            search.focus();
-        }
-        function close(focusButton) {
-            panel.hidden = true;
-            button.setAttribute('aria-expanded', 'false');
-            if (focusButton) button.focus();
-        }
+    function setExpanded(s, li, on) {
+        var group = li.querySelector(':scope > .pems-tree-select__group');
+        if (!group) return;
+        li.setAttribute('aria-expanded', on ? 'true' : 'false');
+        group.hidden = !on;
+        if (!on || group.hasAttribute('data-loaded')) return;
+        group.setAttribute('data-loaded', '');
+        fillNodes(s, group, { parentId: li.getAttribute('data-value') }, Number(li.getAttribute('aria-level')) + 1, 1);
+    }
 
-        button.addEventListener('click', function () { if (panel.hidden) open(); else close(true); });
-        button.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' && panel.hidden) { e.preventDefault(); open(); } });
-        search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(runSearch, DELAY); });
+    function isExpanded(li) { return li.getAttribute('aria-expanded') === 'true'; }
 
-        tree.addEventListener('click', function (e) {
+    // ---- the panel under the button
+
+    function openTree(s) {
+        if (s.button.disabled) return;
+        s.panel.hidden = false;
+        s.button.setAttribute('aria-expanded', 'true');
+        if (!s.loaded) { s.loaded = true; drawTree(s); }
+        s.search.focus();
+    }
+
+    function closeTree(s, focusButton) {
+        s.panel.hidden = true;
+        s.button.setAttribute('aria-expanded', 'false');
+        if (focusButton) s.button.focus();
+    }
+
+    function pickNode(s, li) {
+        s.hidden.value = li.getAttribute('data-value');
+        s.button.textContent = li.getAttribute('data-text');
+        s.hidden.dispatchEvent(new Event('change', { bubbles: true }));
+        closeTree(s, true);
+    }
+
+    function enter(s, li) {
+        if (isExpanded(li)) { var child = li.querySelector('[role="treeitem"]'); if (child) focusItem(s, child); } else setExpanded(s, li, true);
+    }
+
+    function leaveNode(s, li) {
+        var parent = li.parentElement.closest('[role="treeitem"]');
+        if (isExpanded(li)) setExpanded(s, li, false); else if (parent) focusItem(s, parent);
+    }
+
+    // what a key does in the panel, with the nodes in view and the place of the focused one (-1 in the search box)
+    var KEYS = {
+        'Escape': function (s) { closeTree(s, true); },
+        'ArrowDown': function (s, list, at) { focusItem(s, list[Math.min(at + 1, list.length - 1)]); },
+        'ArrowUp': function (s, list, at) { if (at <= 0) s.search.focus(); else focusItem(s, list[at - 1]); }
+    };
+    var NODE_KEYS = {
+        'Home': function (s, list) { focusItem(s, list[0]); },
+        'End': function (s, list) { focusItem(s, list[list.length - 1]); },
+        'ArrowRight': function (s, list, at) { enter(s, list[at]); },
+        'ArrowLeft': function (s, list, at) { leaveNode(s, list[at]); },
+        'Enter': function (s, list, at) { pickNode(s, list[at]); },
+        ' ': function (s, list, at) { pickNode(s, list[at]); }
+    };
+
+    function initTreeSelect(root) {
+        if (root.hasAttribute('data-pems-tree-select-ready')) return;
+        root.setAttribute('data-pems-tree-select-ready', '');
+        var s = treeParts(root), timer = null;
+        s.button.addEventListener('click', function () { if (s.panel.hidden) openTree(s); else closeTree(s, true); });
+        s.button.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' && s.panel.hidden) { e.preventDefault(); openTree(s); } });
+        s.search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { drawTree(s); }, DELAY); });
+        s.tree.addEventListener('click', function (e) {
             var li = e.target.closest('[role="treeitem"]');
-            if (!li || !tree.contains(li)) return;
-            if (e.target.closest('.pems-tree-select__toggle')) { if (li.getAttribute('aria-expanded') === 'true') collapse(li); else expand(li); return; }
-            pick(li);
+            if (!li) return;
+            if (e.target.closest('.pems-tree-select__toggle')) setExpanded(s, li, !isExpanded(li)); else pickNode(s, li);
         });
-
-        panel.addEventListener('keydown', function (e) {
-            var current = e.target.closest && e.target.closest('[role="treeitem"]');
-            var list = items();
-            var at = current ? list.indexOf(current) : -1;
-            if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
-            if (e.key === 'ArrowDown') { e.preventDefault(); focusItem(list[Math.min(at + 1, list.length - 1)]); return; }
-            if (e.key === 'ArrowUp') { e.preventDefault(); if (at <= 0) search.focus(); else focusItem(list[at - 1]); return; }
-            if (!current) return;
-            if (e.key === 'Home') { e.preventDefault(); focusItem(list[0]); }
-            else if (e.key === 'End') { e.preventDefault(); focusItem(list[list.length - 1]); }
-            else if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                if (current.getAttribute('aria-expanded') === 'false') expand(current);
-                else if (current.getAttribute('aria-expanded') === 'true') { var child = current.querySelector('[role="treeitem"]'); if (child) focusItem(child); }
-            } else if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                if (current.getAttribute('aria-expanded') === 'true') collapse(current);
-                else { var parent = current.parentElement && current.parentElement.closest('[role="treeitem"]'); if (parent) focusItem(parent); }
-            } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(current); }
+        s.panel.addEventListener('keydown', function (e) {
+            var list = visibleNodes(s), at = list.indexOf(e.target.closest('[role="treeitem"]')), run = KEYS[e.key] || (at >= 0 ? NODE_KEYS[e.key] : null);
+            if (!run) return;
+            e.preventDefault();
+            run(s, list, at);
         });
-
-        document.addEventListener('click', function (e) { if (!panel.hidden && !root.contains(e.target)) close(false); });
+        document.addEventListener('click', function (e) { if (!s.panel.hidden && !root.contains(e.target)) closeTree(s, false); });
     }
 
-    function scan(scope) {
-        (scope || document).querySelectorAll('[data-pems-tree-select]').forEach(init);
-    }
-
-    function boot() {
-        scan(document);
-        new MutationObserver(function (mutations) {
-            mutations.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-tree-select]')) init(n); scan(n); } }); });
-        }).observe(document.body, { childList: true, subtree: true });
-    }
-
-    window.PemsTreeSelect = { init: init, scan: scan };
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
+    window.PemsTreeSelect = { init: initTreeSelect, scan: Dom.mount('[data-pems-tree-select]', initTreeSelect) };
 })();

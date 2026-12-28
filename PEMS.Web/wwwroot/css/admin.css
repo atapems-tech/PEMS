@@ -1,3 +1,13 @@
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-topbar-search-line: #e2e6ec;
+    --pems-sidebar-title: #9fb0c4;
+    --pems-sidebar-title-hover-bg: rgba(255, 255, 255, .04);
+    --pems-sidebar-link-hover-bg: rgba(255, 255, 255, .05);
+    --pems-sidebar-link-active-bg: rgba(217, 140, 43, .12);
+    --pems-sidebar-subheading: rgba(255, 255, 255, .45);
+}
+
 :root {
     --pems-navy: #142033;
     --pems-navy-2: #1b2a44;
@@ -7,14 +17,14 @@
     --pems-steel: #5c6f85;
     --pems-bg: #f3f5f8;
     --sidebar-width: 260px;
-    --pems-surface: #ffffff;
+    --pems-surface: #fff;
     --pems-surface-border: #edf0f4;
     --pems-text: #1b2733;
     --pems-text-muted: #5c6f85;
-    --pems-topbar-bg: #ffffff;
+    --pems-topbar-bg: #fff;
     --pems-topbar-border: #e4e8ee;
     --pems-table-header-bg: #f5f7fa;
-    --pems-row-hover: rgba(31, 78, 120, 0.04);
+    --pems-row-hover: rgba(31, 78, 120, .04);
 }
 
 /* =========================================
@@ -31,7 +41,7 @@
     --pems-topbar-bg: #1a2230;
     --pems-topbar-border: #2a3444;
     --pems-table-header-bg: #212b3a;
-    --pems-row-hover: rgba(217, 140, 43, 0.08);
+    --pems-row-hover: rgba(217, 140, 43, .08);
 }
 
     /* Override های مشترک برای تمام تم‌های تاریک - طبق «PEMS Global Three-Theme Design System»:
@@ -56,7 +66,7 @@
     [data-theme="turquoise"] .table {
         --bs-table-bg: var(--pems-surface);
         --bs-table-color: var(--pems-text);
-        --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+        --bs-table-striped-bg: var(--pems-table-stripe-dark);
         --bs-table-striped-color: var(--pems-text);
         --bs-table-hover-bg: var(--pems-row-hover);
         --bs-table-hover-color: var(--pems-text);
@@ -119,7 +129,7 @@ body {
             height: 34px;
             border-radius: 8px;
             background: linear-gradient(135deg, var(--pems-accent), var(--pems-accent-dark));
-            color: #fff;
+            color: var(--pems-text-on-color);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -154,7 +164,7 @@ body {
 
     .pems-search input {
         border-radius: 20px;
-        border: 1px solid #e2e6ec;
+        border: 1px solid var(--pems-topbar-search-line);
         padding: 6px 16px;
         font-size: 13px;
     }
@@ -174,7 +184,7 @@ body {
     height: 32px;
     border-radius: 50%;
     background: var(--pems-navy);
-    color: #fff;
+    color: var(--pems-text-on-color);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -193,7 +203,7 @@ body {
 .pems-sidebar {
     width: var(--sidebar-width);
     background: var(--pems-navy-dark);
-    color: #cbd6e4;
+    color: var(--pems-sidebar-link);
     flex-shrink: 0;
     padding: 14px 0 40px 0;
     transition: margin-left .2s ease-in-out, width .2s ease-in-out, padding .2s ease-in-out;
@@ -204,7 +214,7 @@ body {
         text-transform: uppercase;
         font-size: 11px;
         letter-spacing: .06em;
-        color: #9fb0c4;
+        color: var(--pems-sidebar-title);
         padding: 12px 20px;
         margin-top: 4px;
         display: flex;
@@ -216,8 +226,8 @@ body {
     }
 
         .pems-sidebar .nav-section-title:hover {
-            color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.04);
+            color: var(--pems-text-bright);
+            background-color: var(--pems-sidebar-title-hover-bg);
         }
 
     .pems-sidebar .nav-section-chevron {
@@ -230,7 +240,7 @@ body {
         }
 
     .pems-sidebar .nav-link {
-        color: var(--pems-color-cbd6e4);
+        color: var(--pems-sidebar-link);
         padding: 9px 20px;
         font-size: 13.5px;
         display: flex;
@@ -239,13 +249,13 @@ body {
     }
 
         .pems-sidebar .nav-link:hover {
-            background: rgba(255,255,255,0.05);
-            color: #fff;
+            background: var(--pems-sidebar-link-hover-bg);
+            color: var(--pems-text-bright);
         }
 
         .pems-sidebar .nav-link.active {
-            background: rgba(217,140,43,0.12);
-            color: #fff;
+            background: var(--pems-sidebar-link-active-bg);
+            color: var(--pems-text-bright);
         }
 
         .pems-sidebar .nav-link i {
@@ -256,7 +266,7 @@ body {
         }
 
     .pems-sidebar .nav-subitem {
-        padding-right: 46px;
+        padding-inline-end: 46px;
         font-size: 13px;
     }
 
@@ -269,14 +279,7 @@ body {
         font-weight: 600;
         letter-spacing: .04em;
         text-transform: uppercase;
-        color: rgba(255,255,255,0.45);
-    }
-
-    /* حالت جمع شده سایدبار در دسکتاپ */
-    .pems-sidebar.collapsed {
-        width: 0;
-        padding: 0;
-        border: none;
+        color: var(--pems-sidebar-subheading);
     }
 
 @media (max-width: 991px) {
@@ -284,273 +287,7 @@ body {
         position: fixed;
         top: 60px;
         bottom: 0;
-        right: 0;
-        margin-right: calc(-1 * var(--sidebar-width));
         z-index: 1040;
         overflow-y: auto;
     }
-
-        .pems-sidebar.show {
-            margin-right: 0;
-            box-shadow: -8px 0 24px rgba(0,0,0,0.25);
-        }
 }
-
-/* =========================
-   Content
-========================= */
-.pems-content {
-    flex: 1;
-    min-width: 0;
-    padding: 20px 24px 40px 24px;
-}
-
-.pems-breadcrumb {
-    font-size: 13px;
-    color: var(--pems-steel);
-    margin-bottom: 14px;
-}
-
-    .pems-breadcrumb a {
-        color: var(--pems-steel);
-        text-decoration: none;
-    }
-
-        .pems-breadcrumb a:hover {
-            color: var(--pems-accent-dark);
-        }
-
-/* =========================
-   Cards / KPI
-========================= */
-.content-card {
-    background: var(--pems-surface);
-    border-radius: 14px;
-    padding: 20px;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
-    border: 1px solid var(--pems-surface-border);
-    color: var(--pems-text);
-}
-
-.section-head {
-    border-bottom: 1px solid var(--pems-surface-border);
-    padding-bottom: 12px;
-}
-
-.section-title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: var(--pems-primary);
-}
-
-.section-subtitle {
-    font-size: 0.75rem;
-    color: var(--pems-steel);
-}
-
-.kpi-card {
-    background: var(--pems-surface);
-    border-radius: 10px;
-    padding: 12px 14px;
-    box-shadow: none;
-    border: 1px solid var(--pems-surface-border);
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    height: 100%;
-    position: relative;
-    color: var(--pems-text);
-    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.kpi-card:is(.kpi-link, .kpi-popover) {
-    cursor: pointer;
-}
-
-.kpi-card:is(.kpi-link, .kpi-popover):hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
-    border-color: var(--pems-primary);
-    background: color-mix(in srgb, var(--pems-primary) 3%, var(--pems-surface));
-}
-
-.kpi-link:focus-visible,
-.kpi-popover__summary:focus-visible {
-    outline: 2px solid var(--pems-focus, var(--pems-primary));
-    outline-offset: 2px;
-}
-
-.kpi-card.kpi-link .kpi-label::after {
-    content: " ›";
-    opacity: 0.45;
-    transition: opacity 0.15s ease;
-}
-
-html[dir="rtl"] .kpi-card.kpi-link .kpi-label::after {
-    content: " ‹";
-}
-
-.kpi-card.kpi-link:hover .kpi-label::after {
-    opacity: 1;
-    color: var(--pems-primary);
-}
-
-/* Prevent duplicate chevron on minimal KPI tiles (which render a single corner chevron on .kpi-card::after) */
-.kpi-card[data-pems-variant="minimal"].kpi-link .kpi-label::after,
-html[dir="rtl"] .kpi-card[data-pems-variant="minimal"].kpi-link .kpi-label::after {
-    content: none;
-}
-
-.kpi-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    color: var(--pems-primary);
-    background: color-mix(in srgb, var(--pems-primary) 11%, transparent);
-    flex-shrink: 0;
-}
-
-.kpi-value {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--pems-text);
-    line-height: 1.15;
-    font-variant-numeric: tabular-nums;
-}
-
-html[dir="rtl"] .kpi-value {
-    direction: ltr;
-    unicode-bidi: isolate;
-    text-align: right;
-}
-
-.kpi-label {
-    font-size: 12px;
-    color: var(--pems-text-muted, var(--pems-steel));
-    line-height: 1.3;
-    margin-top: 2px;
-}
-
-/* SCRUM-337 KpiTile: optional line under the label (<pems-kpi-tile sub="...">) */
-.kpi-sub {
-    font-size: 11px;
-    color: var(--pems-text-muted, var(--pems-steel));
-    margin-top: 2px;
-}
-
-/* SCRUM-337 KpiTile: small tile on a detail page (<pems-kpi-tile compact>) */
-.kpi-card--compact { padding: 9px 12px; gap: 9px; box-shadow: none; }
-/* R2 of the Typed Baseline: a KPI tile that opens a list of its rows (the baseline "vendors at risk" chip) */
-.kpi-card.kpi-popover { display: block; position: relative; }
-.kpi-popover__summary { display: flex; align-items: center; gap: 11px; cursor: pointer; list-style: none; }
-.kpi-popover__summary::-webkit-details-marker { display: none; }
-.kpi-popover__list { position: absolute; inset-inline-start: 0; top: 100%; z-index: 20; min-width: 100%; margin-top: 4px; padding: .5rem .75rem; background: var(--pems-surface); border: 1px solid var(--pems-surface-border); border-radius: 8px; box-shadow: 0 10px 18px rgba(20,32,51,0.08); }
-.kpi-popover__item + .kpi-popover__item { margin-top: .25rem; }
-.kpi-card--compact:not(.kpi-link):hover { transform: none; box-shadow: none; border-color: var(--pems-surface-border); }
-.kpi-card--compact .kpi-value { font-size: 18px; }
-
-/* Soft-tinted semantic icon pills (minimal enterprise dashboard style) */
-.bg-icon-blue {
-    background: color-mix(in srgb, var(--pems-primary, #1d4ed8) 12%, transparent);
-    color: var(--pems-primary, #1d4ed8);
-}
-
-.bg-icon-orange {
-    background: color-mix(in srgb, var(--bs-warning, #d97706) 15%, transparent);
-    color: var(--pems-chart-warning-text, #b45309);
-}
-
-.bg-icon-amber {
-    background: color-mix(in srgb, var(--bs-warning, #d97706) 15%, transparent);
-    color: var(--pems-chart-warning-text, #b45309);
-}
-
-.bg-icon-green {
-    background: color-mix(in srgb, var(--bs-success, #15803d) 14%, transparent);
-    color: var(--pems-chart-positive-text, #15803d);
-}
-
-.bg-icon-red {
-    background: color-mix(in srgb, var(--bs-danger, #dc2626) 14%, transparent);
-    color: var(--pems-chart-danger-text, #b91c1c);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .kpi-card { transition: none; }
-    .kpi-card:is(.kpi-link, .kpi-popover):hover { transform: none; }
-}
-
-.bg-icon-purple {
-    background: color-mix(in srgb, var(--pems-chart-accent, var(--bs-purple, #7c3aed)) 13%, transparent);
-    color: var(--pems-chart-accent, var(--bs-purple, #7c3aed));
-}
-
-.bg-icon-teal {
-    background: linear-gradient(135deg,#14b8a6,#0f766e);
-}
-
-.bg-icon-slate {
-    background: linear-gradient(135deg,#64748b,#334155);
-}
-
-/* =========================
-   Table
-========================= */
-
-.table-scroll-area {
-    max-height: 65vh;
-    overflow-y: auto;
-}
-
-.btn-pems-solid {
-    background: linear-gradient(135deg, var(--pems-accent), var(--pems-accent-dark));
-    border: none;
-    color: #fff;
-    font-weight: 600;
-}
-
-    .btn-pems-solid:hover {
-        color: #fff;
-        opacity: 0.92;
-    }
-
-/* =========================
-   Sidebar toggle button (Hamburger Fix)
-========================= */
-.sidebar-toggle-btn {
-    display: inline-flex; /* نمایش در دسکتاپ و موبایل */
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: transparent;
-    font-size: 20px;
-    color: var(--pems-primary);
-    cursor: pointer;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    transition: background 0.2s;
-}
-
-    .sidebar-toggle-btn:hover {
-        background: var(--pems-bg);
-    }
-
-/* استایل کارت‌های کلیک‌پذیر در داشبورد */
-.kpi-link {
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
-}
-
-    .kpi-link:hover .kpi-value {
-        color: var(--pems-accent);
-    }
-
-/* ---- Chip های فیلتر فعال ---- */
-

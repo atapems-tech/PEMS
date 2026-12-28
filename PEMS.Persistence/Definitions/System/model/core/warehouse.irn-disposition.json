@@ -26,13 +26,24 @@
         "slug": "dispositioned-by",
         "type": "lookup",
         "title": { "fa": "ثبت‌کننده", "en": "Dispositioned by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "required": true
       },
       { "slug": "dispositioned-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
-      { "slug": "overall-result", "title": { "fa": "نتیجه", "en": "Result" }, "maxLength": 30, "required": true },
+      {
+        "slug": "overall-result",
+        "title": { "fa": "نتیجه", "en": "Result" },
+        "maxLength": 30,
+        "required": true,
+        "choices": [
+          { "slug": "accepted", "value": "Accepted", "title": { "fa": "پذیرفته", "en": "Accepted" } },
+          { "slug": "partially-accepted", "value": "PartiallyAccepted", "title": { "fa": "پذیرش بخشی", "en": "Partially accepted" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
+          { "slug": "hold", "value": "Hold", "title": { "fa": "معلق", "en": "Hold" } }
+        ]
+      },
       { "slug": "notes", "multiline": true },
       { "slug": "workflow-outcome", "title": { "fa": "نتیجه‌ی گردش‌کار", "en": "Workflow outcome" }, "maxLength": 30, "required": true }
     ],
@@ -56,7 +67,7 @@
           "fields": ["id", "dispositioned-date", "overall-result", "notes", "workflow-outcome", { "name": "dispositioned-by", "hidden": true }],
           "where": { "irn": "param:id" },
           "sort": ["-dispositioned-date"],
-          "lookups": [{ "name": "by", "field": "dispositioned-by", "label": "{FirstName} {LastName}" }],
+          "lookups": [{ "name": "by", "field": "dispositioned-by", "label": "{first-name} {last-name}" }],
           "as": { "date": "dispositioned-date", "result": "overall-result", "workflowOutcome": "workflow-outcome" }
         }
       }

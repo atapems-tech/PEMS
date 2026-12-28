@@ -29,7 +29,8 @@ public sealed class PemsImageTagHelper(IPemsComponentRenderer renderer) : TagHel
     {
         var (pageClass, attrs) = ListRender.Page(output);
         var alt = string.IsNullOrEmpty(Alt) ? null : TranslatableText.Literal(System.Net.WebUtility.HtmlDecode(Alt));
-        return ListRender.Replace<PemsImage>(renderer, output, new ImageOptions { Src = Resolve(Src), Alt = alt, Css = ListRender.Fold(Css, pageClass), Size = Size, Attributes = attrs });
+        return ListRender.Replace<PemsImage>(renderer, output, new ImageOptions { Src = Resolve(Src), Alt = alt, Css = ListRender.Fold(Css, pageClass),
+            Size = Size, Attributes = attrs });
     }
 
     private string? Resolve(string? src) =>

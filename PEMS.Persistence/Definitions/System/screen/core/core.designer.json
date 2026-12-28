@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)", "fa": "طراح تعریف" },
-  "description": { "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)", "fa": "طراح تعریف" },
+  "description": { "en": "The parts of a definition at one place, for what has no designer of its own", "fa": "بخش‌های یک تعریف در یک جا، برای آنچه طراح جداگانه ندارد" },
   "payload": {
     "screen": { "module": "core", "slug": "designer" },
     "pages": {
@@ -64,7 +64,18 @@
           },
           { "name": "pointer", "required": true, "maxLength": 300, "placeholder": { "en": "/columns/0/header", "fa": "/columns/0/header" } },
           { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300, "default": "/" },
-          { "name": "value", "kind": "textArea", "label": { "en": "Value (JSON)", "fa": "مقدار (JSON)" }, "required": true, "maxLength": 100000, "span": 2 }
+          { "name": "value", "kind": "textArea", "label": { "en": "Value (JSON)", "fa": "مقدار (JSON)" }, "required": true, "maxLength": 100000, "span": 2, "readOnlyWhen": "!isEmpty(values.whole)" },
+          { "name": "whole", "label": { "en": "Whole part fixed", "fa": "کل بخش ثابت" }, "hidden": true, "maxLength": 5 },
+          {
+            "name": "fixed",
+            "kind": "textArea",
+            "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+            "readOnly": true,
+            "rows": 2,
+            "maxLength": 20000,
+            "span": 2,
+            "visible": "!isEmpty(values.fixed)"
+          }
         ]
       },
       "designer-part": {

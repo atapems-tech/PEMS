@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Common;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 using static PEMS.Shared.Localization.CurrentText;
 
@@ -140,7 +141,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (await ServedDefinitions.CurrentAsync(definitions, served) is not { OwnJson: { } document } version) return [];
         var summary = served.Summary;
         return [new DefinitionDraftRow($"{summary.AppKey}:{summary.Kind}:{summary.Key}", summary.Kind, summary.Key, summary.AppKey, Indented(document),
-            version.IsDraft, version.Info.ChangeSummary)];
+            version.IsDraft, version.Info.ChangeSummary, version.Root is { } root ? ReadOnlyPlaces.Of(served, version).Told(root, "/") : "")];
     }
 
     public async Task<OperationAnswer> ResetToShippedAsync(string reference, string actor)

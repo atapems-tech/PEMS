@@ -182,8 +182,8 @@ public sealed class StockReadsShippedTests
         var rule = Assert.Single(type.Rules!);
         Assert.Equal("purchase-order", rule.Field);
         var count = Assert.Single(rule.Counts);
-        Assert.Equal("PurchaseOrder", count.Entity);
-        Assert.Equal(["PoId", "VendorId"], count.Match!.Select(m => m.Key));
+        Assert.Equal("core.purchase-order", count.RecordType);
+        Assert.Equal(["id", "vendor-id"], count.Match!.Select(m => m.Key));
         // the create posts only what the form sends: the status and the receiver are never posted
         var map = (JsonObject)ShippedDefinitions.Payload("action", "irn-create")["parameters"]!["map"]!;
         Assert.DoesNotContain(map, m => (string?)m.Value is "status" or "state" or "received-by" or "irn-number");

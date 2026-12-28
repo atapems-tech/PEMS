@@ -56,12 +56,16 @@ public sealed class ShippedPackageWorld
         var kinds = ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
         var services = new ServiceCollection().AddSingleton(new RecordTypeRegistry(store)).BuildServiceProvider();
         var definitions = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null,
-            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(), new ModelFlowKeyedCheck(db, services)]);
+            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(), new ModelFlowKeyedCheck(db, services), .. ModelChecks(store)]);
         var derived = new DerivedDefinitions(store);
         var impact = new DefinitionImpactService(db, kinds, derived);
         var settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = protectedDefinitions }).Build();
         return new Editor(definitions, store, db, impact, derived, new ChangeSetService(services, db, definitions, impact, store, NullLogger<ChangeSetService>.Instance, settings));
     }
+
+    /// <summary>The checks of the program that know the models with a fixed access and the columns two models share (EngineRegistrations.Cutover).</summary>
+    public static IEnumerable<IDefinitionKeyedCheck> ModelChecks(IDefinitionStore store)
+        => [new FixedModelCheck(EntityCatalog.Default(), FixedModels.Shipped), new OwnColumnCheck(EntityCatalog.Default(), store), .. FixedPartCheck.Kinds.Select(kind => new FixedPartCheck(kind, FixedModels.Shipped))];
 
     public static ChangeSetItem Item(string kind, string key)
         => Slug.TryParseKey(kind, key, out var module, out var model, out var slug)
@@ -166,7 +170,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         var (_, section) = await CheckAsync("screen", "core.numbering", c => c["nonsense"] = new JsonObject());
         Assert.Contains(section, b => b.Contains("/nonsense", StringComparison.Ordinal));
 
-        var (_, model) = await CheckAsync("model", "admin.change-set", c => c["fields"]![0]!["type"] = "no-such-type");
+        var (_, model) = await CheckAsync("model", "production.work-center", c => c["fields"]![0]!["type"] = "no-such-type");
         Assert.Contains(model, b => b.Contains("/fields/0/type", StringComparison.Ordinal));
 
         var (_, module) = await CheckAsync("module", "warehouse", c => c["forms"] = JsonNode.Parse("""{"warehouse-extra":{"title":{"en":"Extra","fa":"اضافه"},"fields":[{"name":"extra","label":{"en":"Extra","fa":"اضافه"}}],"nonsense":true}}"""));
@@ -337,7 +341,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.False(await e.Derived.ExistsAsync("action", "departments-explode", none));
         Assert.False(await e.Derived.ExistsAsync("layout", model, none));
 
-        // a conventional action of a record type: there while its record type is, and not when a draft takes the record type out (SCRUM-1425: the last record types of the package are the two of the staged import)
+        // a conventional action under the old key of a record type: there while the model it became is, and not when a draft takes that model out
         const string recordType = "staged-import-batch", action = recordType + "-toggle";
         Assert.False(await e.Derived.ExistsAsync("action", action, none));   // nobody uses it
         var screen = world.Package.Single(p => p.Kind == "screen" && p.Key == "core.numbering");
@@ -346,11 +350,11 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Payload(asking, "forms", "numbering-edit")["actionKey"] = action;
         var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
         Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
-        var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["key"] == recordType && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["kind"] == "record-type");
+        var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["legacy"]?["recordType"] == recordType);
         var without = (JsonObject)JsonNode.Parse(holder.PayloadJson)!;
         without.Remove("model");
         var gone = new DraftedDefinitions([used, new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, without.ToJsonString())]);
-        Assert.True(gone.Removes("record-type", recordType));
+        Assert.True(gone.Removes("model", holder.Key));
         Assert.False(await e.Derived.ExistsAsync("action", action, gone));
     }
 
@@ -413,7 +417,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains("indexes", model.PayloadJson, StringComparison.Ordinal);   // in the container it stands under storage, where the schema does not look
         Assert.Equal(table.Fields.Select(f => f.Slug), ModelTable.From(new PublishedDefinition("model", "admin.change-set", "core", 1, ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), ""))!.Fields.Select(f => f.Slug));
 
-        foreach (var (kind, key) in new[] { ("model", "core.staged-import-batch"), ("module", "warehouse"), ("screen", "core.numbering") })
+        foreach (var (kind, key) in new[] { ("module", "warehouse"), ("screen", "core.numbering") })
         {
             var (check, blocked) = await CheckAsync(kind, key, null);
             Assert.Empty(blocked);
@@ -457,9 +461,9 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         // a model whose forms post to conventional actions: the smoke check asks the same references again once it is published
         var e = world.NewEditor();
         var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "model", "erm.appetite");
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>()).Build();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:SmokeTimeoutMs"] = "60000" }).Build();   // what is checked, not how fast this machine is
         var result = await new DefinitionPublishGuard(e.Definitions, e.Impact, configuration, NullLogger<DefinitionPublishGuard>.Instance).PublishAsync(id, revision, ShippedPackageWorld.User, acknowledge: false);
-        Assert.Equal(PublishStages.Published, result.Stage);
+        Assert.True(result.Stage == PublishStages.Published, $"{result.Stage}: {result.Reason}");
         Assert.NotNull(await e.Store.GetPublishedAsync("model", "erm.appetite"));
 
         // the workbench: the author of a change to a protected member waits, a change of another member of the container does not

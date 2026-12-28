@@ -1,0 +1,139 @@
+// The helpers every PEMS.UI script shares: templates and their slots, texts, local addresses, requests and start-up.
+// The layouts load it before every other PEMS script (window.PemsDom). It knows no component; a helper two scripts need belongs here, never in both.
+(function () {
+    'use strict';
+
+    // ---- templates (pems-template.js) and texts
+
+    /** A fresh copy of a registered script template with its slots filled. */
+    function tpl(name, values, doc) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name, doc), values || {}); }
+
+    /** The node of a slot: the element itself or one inside it. */
+    function slot(el, name) {
+        var selector = '[data-slot="' + name + '"]';
+        return el.matches(selector) ? el : el.querySelector(selector);
+    }
+
+    function text(v) { return v === null || v === undefined ? '' : String(v); }
+
+    /** The text with {0}, {1}... replaced by the values after it. */
+    function fmt(template) {
+        var out = String(template || '');
+        for (var i = 1; i < arguments.length; i++) out = out.split('{' + (i - 1) + '}').join(String(arguments[i]));
+        return out;
+    }
+
+    /** One spelling of a text, to compare what people type: Arabic letter forms, joiners, spaces and case make no difference. */
+    function normalize(v) {
+        return text(v).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200b-\u200d\u0640]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    /** The words an icon-only link says to a screen reader stand for its text. */
+    function linkLabel(a) {
+        return a ? (a.textContent || '').trim() || a.getAttribute('aria-label') || a.getAttribute('title') || '' : '';
+    }
+
+    // ---- the page: its language and direction
+
+    function isFa() { return (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0; }
+    function isRtl(el) { return getComputedStyle(el).direction === 'rtl'; }
+
+    // ---- rows and addresses
+
+    /** A value of a row by its name; another case of the letters counts too. */
+    function valueOf(row, name) {
+        if (!row || !name) return '';
+        if (Object.prototype.hasOwnProperty.call(row, name)) return row[name];
+        var lower = name.toLowerCase();
+        var found = Object.keys(row).filter(function (k) { return k.toLowerCase() === lower; })[0];
+        return found === undefined ? '' : row[found];
+    }
+
+    /** True for an address of this site ("//host" and "/\host" lead away from it). */
+    function isLocal(href) {
+        return typeof href === 'string' && href.charAt(0) === '/' && href.charAt(1) !== '/' && href.charAt(1) !== '\\';
+    }
+
+    function withQuery(url, query) { return url + (url.indexOf('?') < 0 ? '?' : '&') + query; }
+
+    // ---- requests: JSON in, JSON out, as the signed-in user
+
+    /** The antiforgery token of the page; '' when it has none. */
+    function token() {
+        var el = document.querySelector('input[name="__RequestVerificationToken"]');
+        return el ? el.value : '';
+    }
+
+    /** GET; the answer read as JSON, any refusal is a rejection. */
+    function getJson(url, options) {
+        return fetch(url, Object.assign({ headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }, options))
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+    }
+
+    /** The rows of a data source ({ items: [...] }); none when the answer has no list. */
+    function getItems(url) {
+        return getJson(url).then(function (data) { return data && Array.isArray(data.items) ? data.items : []; });
+    }
+
+    /** POST of a JSON body; gives the response, any refusal is a rejection. */
+    function postJson(url, body) {
+        return fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() },
+            body: JSON.stringify(body)
+        }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r; });
+    }
+
+    // ---- forms
+
+    /** A named control of a form (a radio group or a list of check boxes is not a single value and is left out). */
+    function control(form, name) {
+        var c = form && form.elements && name ? form.elements.namedItem(name) : null;
+        return c && c.tagName ? c : null;
+    }
+
+    // ---- start-up
+
+    function ready(run) {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { run(); });
+        else run();
+    }
+
+    var mounts = [];   // one observer serves every component of the page
+
+    function observe() {
+        new MutationObserver(function (records) {
+            records.forEach(function (record) {
+                record.addedNodes.forEach(function (node) {
+                    if (node.nodeType !== 1) return;
+                    mounts.forEach(function (m) { if (!m.skip || !node.closest(m.skip)) m.scan(node); });
+                });
+            });
+        }).observe(document.body, { childList: true, subtree: true });
+    }
+
+    /**
+     * Runs init on every element of the selector: those on the page now and those added later (a dialog, a refreshed part). init guards itself against
+     * a second run. Nodes inside `skip` are left alone. Gives scan(scope), for a script that wants to run it at once.
+     */
+    function mount(selector, init, skip) {
+        function scan(scope) {
+            var root = scope || document;
+            if (root.matches && root.matches(selector)) init(root);
+            root.querySelectorAll(selector).forEach(function (el) { init(el); });
+        }
+        ready(function () {
+            scan();
+            if (!mounts.length) observe();
+            mounts.push({ scan: scan, skip: skip });
+        });
+        return scan;
+    }
+
+    window.PemsDom = {
+        tpl: tpl, slot: slot, text: text, fmt: fmt, normalize: normalize, linkLabel: linkLabel, isFa: isFa, isRtl: isRtl,
+        valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems,
+        postJson: postJson, control: control, ready: ready, mount: mount
+    };
+})();

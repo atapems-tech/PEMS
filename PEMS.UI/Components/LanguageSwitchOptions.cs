@@ -2,7 +2,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-1370: the languages of the product as a row of choices; each one sets the language of the visitor (/Culture/SetCulture) and comes back to the page it is on.
+// SCRUM-1370: the languages of the product as a row of choices; each one sets the language of the visitor (/Culture/SetCulture) and comes back to the page
+// it is on.
 
 /// <summary>A language: its culture (<c>fa</c>), what the choice shows and what a screen reader says.</summary>
 public sealed record LanguageChoice

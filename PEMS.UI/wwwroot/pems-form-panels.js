@@ -9,35 +9,25 @@
 (function () {
     'use strict';
 
+    var Dom = window.PemsDom, tpl = Dom.tpl, text = Dom.text, valueOf = Dom.valueOf, isLocal = Dom.isLocal;
+
     var urls = new WeakMap();   // pane -> object URLs it made (revoked when the files change)
     var seq = new WeakMap();    // pane -> number of the last read (an older answer is dropped)
 
-    function isLocal(href) { return typeof href === 'string' && href.charAt(0) === '/' && href.charAt(1) !== '/' && href.charAt(1) !== '\\'; }
-
-    function valueOf(item, name) {
-        if (!item || !name) return '';
-        if (Object.prototype.hasOwnProperty.call(item, name)) return item[name];
-        var lower = name.toLowerCase();
-        for (var k in item) if (Object.prototype.hasOwnProperty.call(item, k) && k.toLowerCase() === lower) return item[k];
-        return '';
-    }
-
-    function text(v) { return v === null || v === undefined ? '' : String(v); }
-
-    function size(n) {
+    function sizeText(n) {
         if (n < 1024) return n + ' B';
         if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
         return (n / 1024 / 1024).toFixed(1) + ' MB';
     }
 
-    function kindOf(file) {
+    function fileKind(file) {
         var type = (file.type || '').toLowerCase();
         if (type === 'application/pdf' || /\.pdf$/i.test(file.name)) return 'pdf';
         if (/^image\/(png|jpe?g|gif|webp)$/.test(type)) return 'image';
         return 'other';
     }
 
-    function show(pane, nodes) {
+    function showNodes(pane, nodes) {
         var list = pane.querySelector('[data-pems-panel-list]');
         var empty = pane.querySelector('[data-pems-panel-empty]');
         if (!list) return;
@@ -45,8 +35,6 @@
         nodes.forEach(function (n) { list.appendChild(n); });
         if (empty) empty.hidden = nodes.length > 0;
     }
-
-    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
 
     function fieldOf(form, name) {
         return form.querySelector('[name="' + (window.CSS && CSS.escape ? CSS.escape(name) : name) + '"]');
@@ -58,8 +46,8 @@
         var input = fieldOf(form, pane.getAttribute('data-pems-panel-field'));
         var files = input && input.files ? Array.prototype.slice.call(input.files) : [];
         var nodes = files.map(function (file) {
-            var box = tpl('panel-file', { name: file.name, size: size(file.size) });
-            var kind = kindOf(file);
+            var box = tpl('panel-file', { name: file.name, size: sizeText(file.size) });
+            var kind = fileKind(file);
             if (kind !== 'other') {
                 var url = URL.createObjectURL(file);
                 made.push(url);
@@ -71,7 +59,7 @@
             return box;
         });
         urls.set(pane, made);
-        show(pane, nodes);
+        showNodes(pane, nodes);
     }
 
     function renderRows(form, pane) {
@@ -80,11 +68,10 @@
         var value = field ? field.value : '';
         var mine = (seq.get(pane) || 0) + 1;
         seq.set(pane, mine);
-        if (!value || !isLocal(source)) { show(pane, []); return; }
+        if (!value || !isLocal(source)) { showNodes(pane, []); return; }
         var url = source.split('{value}').join(encodeURIComponent(value));
         pane.setAttribute('aria-busy', 'true');
-        fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-            .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        Dom.getJson(url)
             .then(function (data) {
                 if (seq.get(pane) !== mine) return;
                 var labelName = pane.getAttribute('data-pems-panel-label');
@@ -93,7 +80,9 @@
                 var items = data && Array.isArray(data.items) ? data.items : [];
                 var nodes = items.map(function (item) {
                     var label = text(valueOf(item, labelName));
-                    var href = hrefTemplate ? hrefTemplate.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, function (_, name) { return encodeURIComponent(text(valueOf(item, name))); }) : '';
+                    var href = (hrefTemplate || '').replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, function (_, name) {
+                        return encodeURIComponent(text(valueOf(item, name)));
+                    });
                     var sub = subName ? text(valueOf(item, subName)) : '';
                     var row = tpl('panel-row', { label: label, sub: sub || null });
                     if (isLocal(href)) {
@@ -108,14 +97,14 @@
                 if (nodes.length) {
                     var ul = tpl('panel-rows');
                     nodes.forEach(function (n) { ul.appendChild(n); });
-                    show(pane, [ul]);
-                } else show(pane, []);
+                    showNodes(pane, [ul]);
+                } else showNodes(pane, []);
             })
-            .catch(function () { if (seq.get(pane) === mine) show(pane, []); })
+            .catch(function () { if (seq.get(pane) === mine) showNodes(pane, []); })
             .then(function () { if (seq.get(pane) === mine) pane.removeAttribute('aria-busy'); });
     }
 
-    function render(form, pane) {
+    function renderPanel(form, pane) {
         if (pane.getAttribute('data-pems-panel') === 'files') renderFiles(form, pane); else renderRows(form, pane);
     }
 
@@ -125,18 +114,22 @@
         });
     }
 
-    function init(root) {
+    function initPanels(root) {
         root = root || document;
         var forms = root.querySelectorAll ? Array.prototype.slice.call(root.querySelectorAll('form')) : [];
         if (root.matches && root.matches('form')) forms.push(root);
-        forms.forEach(function (form) { panesOf(form).forEach(function (pane) { render(form, pane); }); });
+        forms.forEach(function (form) { panesOf(form).forEach(function (pane) { renderPanel(form, pane); }); });
     }
 
     function start() {
-        init();
+        initPanels();
         // a form opened later (the shared form dialog) fills its panes too (SCRUM-996)
         new MutationObserver(function (mutations) {
-            mutations.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && (n.matches('form') || n.querySelector('[data-pems-form-panels]'))) init(n.closest('form') || n); }); });
+            mutations.forEach(function (m) {
+                m.addedNodes.forEach(function (n) {
+                    if (n.nodeType === 1 && (n.matches('form') || n.querySelector('[data-pems-form-panels]'))) initPanels(n.closest('form') || n);
+                });
+            });
         }).observe(document.body, { childList: true, subtree: true });
     }
 
@@ -144,9 +137,9 @@
         var target = e.target;
         var form = target && target.form;
         if (!form || !target.name) return;
-        panesOf(form, target.name).forEach(function (pane) { render(form, pane); });
+        panesOf(form, target.name).forEach(function (pane) { renderPanel(form, pane); });
     });
 
-    window.PemsFormPanels = { init: init };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    window.PemsFormPanels = { init: initPanels };
+    Dom.ready(start);
 })();

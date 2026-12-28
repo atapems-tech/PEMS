@@ -49,7 +49,8 @@ public static class OrganizationManagerChain
             if (!parentId.HasValue)
             {
                 if (step == 1) return Fail(result, OrganizationIssueCodes.RootPosition,
-                    T($"«{PName(current)}» بالاترین سمت است و مدیر مستقیم ندارد.", $"'{PName(current)}' is a root position without a parent; there is no Direct Manager."));
+                    T($"«{PName(current)}» بالاترین سمت است ", $"'{PName(current)}' is a root position without a parent; ")
+                        + T("و مدیر مستقیم ندارد.", "there is no Direct Manager."));
                 result.NoSuperior = true;
                 result.Path.Add(T("مقام بالاتر: ندارد (سمت مدیر مستقیم بالاترین سمت است)", "Superior: none (the direct manager position is the root)"));
                 return result;

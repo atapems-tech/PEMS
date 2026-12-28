@@ -100,7 +100,7 @@ public sealed class ProcurementPackageShippedTests
         var deny = update["parameters"]!["deny"]!.AsArray().Select(d => d!["when"]!.GetValue<string>()).ToArray();
 
         Assert.Equal(4, deny.Length);
-        Assert.Contains("values.newStage != 'Approval'", deny[0]);
+        Assert.Equal("not (values.newStage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response', 'Approval', 'Closeout'])", deny[0]);
         Assert.Equal("values.newStage == 'Closeout'", deny[1]);
         Assert.Equal("row['package-status'] == 'Closed'", deny[2]);
         Assert.Equal("row['package-status'] == 'Cancelled'", deny[3]);
@@ -121,10 +121,10 @@ public sealed class ProcurementPackageShippedTests
         var rules = Type("procurement-package").Rules!;
         Assert.Equal(2, rules.Count);
         Assert.All(rules, r => Assert.Equal("update", r.On));
-        Assert.All(rules, r => Assert.All(r.Counts, c => Assert.Equal("InspectionTestPlan", c.Entity)));
+        Assert.All(rules, r => Assert.All(r.Counts, c => Assert.Equal("quality.itp", c.RecordType)));
         Assert.Contains("counts.plans == 0", rules[0].When);
         Assert.Contains("counts.plans > counts.closed", rules[1].When);
-        Assert.Equal("Closed", rules[1].Counts.Single(c => c.Name == "closed").Where!["Status"]!.GetValue<string>());
+        Assert.Equal("closed", rules[1].Counts.Single(c => c.Name == "closed").Where!["status"]!.GetValue<string>());
     }
 
     [Fact]
@@ -138,8 +138,7 @@ public sealed class ProcurementPackageShippedTests
 
         var approve = Steps("procurement-package-approve");
         Assert.Equal(new[] { "access.check", "record.read", "record.create", "record.update" }, approve.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
-        Assert.StartsWith("values.decision == 'Approved' and (", approve[3]!["when"]!.GetValue<string>());
-        Assert.EndsWith("steps.package.stage == 'Response')", approve[3]!["when"]!.GetValue<string>());
+        Assert.Equal("values.decision == 'Approved' and steps.package.stage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response']", approve[3]!["when"]!.GetValue<string>());
         Assert.Equal("literal:Approval", approve[3]!["values"]!["stage"]!.GetValue<string>());
     }
 

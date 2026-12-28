@@ -7,6 +7,26 @@
   "description": { "en": "Recurring NCR patterns and the root cause of document delays (page definition)", "fa": "الگوهای تکراری NCR و تحلیل ریشه‌ای تاخیر مدارک (تعریف صفحه)" },
   "payload": {
     "screen": { "module": "core", "slug": "ai-insights" },
+    "shared": {
+      "delay-table": {
+        "id": "by-{group}",
+        "grid": "/d/ai-insights-delay-{group}",
+        "settings": { "pageSize": 20, "height": 240 },
+        "idField": "groupName",
+        "columns": [
+          { "field": "groupName", "width": 220 },
+          { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
+          { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
+        ]
+      },
+      "longest-delays-by-group": [
+        { "group": { "by": ["{column}"], "measures": { "count": { "calc": "count" }, "average": { "calc": "avg", "of": "days" } } } },
+        { "compute": { "avgDelayDays": "round(row.average, 1)" } },
+        { "sort": ["-count"] },
+        { "limit": 10 },
+        { "select": { "groupName": "{column}", "count": "count", "avgDelayDays": "avgDelayDays" } }
+      ]
+    },
     "menu": {
       "in": "sec.ai",
       "order": 50,
@@ -21,6 +41,7 @@
           "content": [
             {
               "id": "intro",
+              "bindings": { "record": { "source": "/d/ai-insights-ncr-from", "first": true, "map": { "blocks.2.text": "text" } } },
               "blocks": [
                 {
                   "css": "text-muted small",
@@ -32,7 +53,7 @@
                 { "level": 5, "text": { "en": "Recurring NCR patterns: suggest an MOC review", "fa": "الگوهای تکراری NCR: پیشنهاد بررسی MOC" } },
                 {
                   "css": "text-muted small",
-                  "text": { "en": "Equipment that received at least 3 NCRs in the last 180 days.", "fa": "تجهیزاتی که در ۱۸۰ روز اخیر حداقل ۳ بار NCR گرفته‌اند." }
+                  "text": { "en": "Equipment with repeated NCRs in the last 180 days.", "fa": "تجهیزاتی که در ۱۸۰ روز اخیر چند بار NCR گرفته‌اند." }
                 }
               ]
             },
@@ -72,41 +93,11 @@
               "fields": [{ "key": "narrativeSummary", "label": { "en": "AI summary", "fa": "خلاصه‌ی هوش مصنوعی" }, "wide": true }]
             },
             { "id": "by-discipline-title", "blocks": [{ "level": 6, "text": { "en": "By discipline", "fa": "به تفکیک دیسیپلین" } }] },
-            {
-              "id": "by-discipline",
-              "grid": "/d/ai-insights-delay-discipline",
-              "settings": { "pageSize": 20, "height": 240 },
-              "idField": "groupName",
-              "columns": [
-                { "field": "groupName", "width": 220 },
-                { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
-                { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
-              ]
-            },
+            { "use": "delay-table", "with": { "group": "discipline" } },
             { "id": "by-stage-title", "blocks": [{ "level": 6, "text": { "en": "By status", "fa": "به تفکیک وضعیت" } }] },
-            {
-              "settings": { "pageSize": 20, "height": 240 },
-              "idField": "groupName",
-              "columns": [
-                { "field": "groupName", "width": 220 },
-                { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
-                { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
-              ],
-              "id": "by-stage",
-              "grid": "/d/ai-insights-delay-stage"
-            },
+            { "use": "delay-table", "with": { "group": "stage" } },
             { "id": "by-vendor-title", "blocks": [{ "level": 6, "text": { "en": "By vendor (VDR)", "fa": "به تفکیک وندور (VDR)" } }] },
-            {
-              "settings": { "pageSize": 20, "height": 240 },
-              "idField": "groupName",
-              "columns": [
-                { "field": "groupName", "width": 220 },
-                { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
-                { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
-              ],
-              "id": "by-vendor",
-              "grid": "/d/ai-insights-delay-vendor"
-            }
+            { "use": "delay-table", "with": { "group": "vendor" } }
           ]
         },
         "layout": "detail-page",
@@ -152,26 +143,14 @@
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "source": "ai-insights-delayed",
         "maxRows": 50000,
-        "stages": [
-          { "group": { "by": ["disciplineName"], "measures": { "count": { "calc": "count" }, "average": { "calc": "avg", "of": "days" } } } },
-          { "compute": { "avgDelayDays": "round(row.average, 1)" } },
-          { "sort": ["-count"] },
-          { "limit": 10 },
-          { "select": { "groupName": "disciplineName", "count": "count", "avgDelayDays": "avgDelayDays" } }
-        ]
+        "stages": [{ "use": "longest-delays-by-group", "with": { "column": "disciplineName" } }]
       },
       "ai-insights-delay-stage": {
         "title": { "en": "Delay by status", "fa": "تاخیر به تفکیک وضعیت" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "source": "ai-insights-delayed",
         "maxRows": 50000,
-        "stages": [
-          { "group": { "by": ["status"], "measures": { "count": { "calc": "count" }, "average": { "calc": "avg", "of": "days" } } } },
-          { "compute": { "avgDelayDays": "round(row.average, 1)" } },
-          { "sort": ["-count"] },
-          { "limit": 10 },
-          { "select": { "groupName": "status", "count": "count", "avgDelayDays": "avgDelayDays" } }
-        ]
+        "stages": [{ "use": "longest-delays-by-group", "with": { "column": "status" } }]
       },
       "ai-insights-delay-vendor": {
         "title": { "en": "Delay by vendor", "fa": "تاخیر به تفکیک وندور" },
@@ -182,11 +161,7 @@
           { "where": "row.kind == 'vendor'" },
           { "compute": { "vendorName": "isEmpty(row.vendorName) ? 'none' : row.vendorName" } },
           { "texts": { "vendorName": { "of": "vendorName", "texts": { "none": { "en": "Unknown", "fa": "نامشخص" } } } } },
-          { "group": { "by": ["vendorName"], "measures": { "count": { "calc": "count" }, "average": { "calc": "avg", "of": "days" } } } },
-          { "compute": { "avgDelayDays": "round(row.average, 1)" } },
-          { "sort": ["-count"] },
-          { "limit": 10 },
-          { "select": { "groupName": "vendorName", "count": "count", "avgDelayDays": "avgDelayDays" } }
+          { "use": "longest-delays-by-group", "with": { "column": "vendorName" } }
         ]
       },
       "ai-insights-ncr": {
@@ -236,13 +211,30 @@
           }
         ]
       },
+      "ai-insights-ncr-from": {
+        "title": { "en": "From how many NCRs an equipment is shown", "fa": "تجهیز از چند NCR به بعد نشان داده می‌شود" },
+        "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
+        "provider": "figures",
+        "figures": { "from": { "expr": "settings['ai.settings']['ncr-pattern-from']" } },
+        "rows": [
+          {
+            "when": "not isEmpty(figures.from)",
+            "columns": {
+              "text": {
+                "en": "Equipment that received at least {from} NCRs in the last 180 days.",
+                "fa": "تجهیزاتی که در ۱۸۰ روز اخیر حداقل {from} بار NCR گرفته‌اند."
+              }
+            }
+          }
+        ]
+      },
       "ai-insights-ncr-rows": {
         "title": { "en": "NCRs of equipment in the last 180 days", "fa": "NCRهای تجهیزات در ۱۸۰ روز اخیر" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "recordType": "quality.ncr",
         "fields": ["id", "ncr-number", "equipment", { "name": "discipline", "hidden": true }],
         "where": { "is-active": true, "equipment": { "null": false }, "raised-date": { "gte": "$today-180d" } },
-        "lookups": { "tag": "equipment.{TagNumber}", "equipmentName": "equipment.{Name}", "qc": "discipline.{Name}" },
+        "lookups": { "tag": "equipment.{tag-number}", "equipmentName": "equipment.{name}", "qc": "discipline.{name}" },
         "sort": ["id"]
       },
       "ai-insights-ncr-disciplines": {
@@ -270,7 +262,7 @@
         "recordType": "documents.item",
         "fields": ["id", "status", "planned-date", "actual-date", { "name": "discipline", "hidden": true }],
         "where": { "is-active": true, "planned-date": { "null": false } },
-        "lookups": { "disciplineName": "discipline.{Name}" },
+        "lookups": { "disciplineName": "discipline.{name}" },
         "sort": ["id"]
       },
       "ai-insights-planned-vendor-documents": {
@@ -279,7 +271,7 @@
         "recordType": "vdr.item",
         "fields": ["id", "status", "planned-date", "actual-date", { "name": "discipline", "hidden": true }, { "name": "vendor", "hidden": true }],
         "where": { "is-active": true, "planned-date": { "null": false } },
-        "lookups": { "disciplineName": "discipline.{Name}", "vendorName": "vendor.{Name}" },
+        "lookups": { "disciplineName": "discipline.{name}", "vendorName": "vendor.{name}" },
         "sort": ["id"]
       },
       "ai-insights-delayed": {

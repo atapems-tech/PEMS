@@ -22,7 +22,14 @@
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
       { "slug": "from-status" },
       { "slug": "to-status" },
-      { "slug": "changed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "default": "$employee" },
+      {
+        "slug": "changed-by",
+        "type": "lookup",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
+        "labelWith": "model",
+        "default": "$employee"
+      },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
       { "slug": "reason" }
     ],
@@ -49,7 +56,7 @@
           "fields": ["from-status", "to-status", "reason", "changed-date", { "name": "changed-by", "hidden": true }],
           "where": { "work-request": "param:id" },
           "sort": ["-changed-date"],
-          "lookups": [{ "name": "changedBy", "field": "changed-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
+          "lookups": [{ "name": "changedBy", "field": "changed-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
           "as": { "fromStatus": "from-status", "toStatus": "to-status", "changedDate": "changed-date" }
         }
       }

@@ -10,15 +10,6 @@ public enum ComponentSkin { Bootstrap, Pems }
 
 public enum AlertTone { Info, Success, Warning, Danger, Primary, Secondary, Light, None }
 
-/// <summary>The size setting of a modal (SCRUM-1217): <c>sm</c>, <c>md</c>, <c>lg</c>, <c>xl</c> in JSON and attributes.</summary>
-public enum OverlaySize
-{
-    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Sm)] Small,
-    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Md)] Medium,
-    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Lg)] Large,
-    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Xl)] ExtraLarge
-}
-
 public enum DrawerSide { End, Start }
 
 /// <summary>
@@ -30,26 +21,17 @@ public sealed record AlertOptions
     public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
     public TranslatableText? Title { get; init; }
     public TranslatableText? Message { get; init; }
-    /// <summary>Extra Bootstrap utility classes added after the tone class in the Bootstrap skin, as today's pages write them (<c>py-2 px-3 small</c>).</summary>
+    /// <summary>Extra Bootstrap utility classes added after the tone class in the Bootstrap skin, as today's pages write them (<c>py-2 px-3
+    /// small</c>).</summary>
     public string? Css { get; init; }
     public AlertTone Tone { get; init; } = AlertTone.Info;
     public string? TraceId { get; init; }
     public TranslatableText? TraceLabel { get; init; }
     public TranslatableText? CopyLabel { get; init; }
     public TranslatableText? DismissLabel { get; init; }
-    /// <summary>Bootstrap skin only: the other attributes of the element (id, role, hidden, aria-*, data-*), written after the role so a page can set its own role.</summary>
+    /// <summary>Bootstrap skin only: the other attributes of the element (id, role, hidden, aria-*, data-*), written after the role so a page can set its
+    /// own role.</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsModal"/>: a native dialog opened by any element with <c>data-pems-open="#id"</c>. One modal serves many rows: the opener's <c>data-pems-row-key</c> is copied into the dialog.</summary>
-public sealed record ModalOptions
-{
-    public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
-    public required string Id { get; init; }
-    public required TranslatableText Title { get; init; }
-    public required TranslatableText CloseLabel { get; init; }
-    public TranslatableText? Body { get; init; }
-    public OverlaySize Size { get; init; } = OverlaySize.Medium;
 }
 
 /// <summary>Inputs of <see cref="PemsDrawer"/>: a side panel dialog. Same opening rule as the modal.</summary>
@@ -67,27 +49,6 @@ public sealed record DrawerOptions
     public string? Css { get; init; }
     /// <summary>Frame only: the other attributes of the element (tabindex, aria-*, data-*), written after the class.</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
-}
-
-/// <summary>
-/// Inputs of <see cref="PemsConfirmDialog"/>: a question with confirm and cancel that posts a form. With a <see cref="ReasonLabel"/> the user
-/// must give a reason (a required text posted as <see cref="ReasonName"/>), as the lifecycle actions of work orders, permits and letters need.
-/// The opener's row key is posted as <c>key</c>.
-/// </summary>
-public sealed record ConfirmDialogOptions
-{
-    public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
-    public required string Id { get; init; }
-    public required string Action { get; init; }
-    public required TranslatableText Title { get; init; }
-    public required TranslatableText Message { get; init; }
-    public required TranslatableText ConfirmLabel { get; init; }
-    public required TranslatableText CancelLabel { get; init; }
-    public Tone Tone { get; init; } = Tone.Danger;
-    public TranslatableText? ReasonLabel { get; init; }
-    public string ReasonName { get; init; } = "reason";
-    public string? RequestToken { get; init; }
-    public string RequestTokenName { get; init; } = "__RequestVerificationToken";
 }
 
 public sealed record TabItem
@@ -136,21 +97,24 @@ public sealed record StepperOptions
 {
     public required TranslatableText Label { get; init; }
     public required IReadOnlyList<Step> Steps { get; init; }
-    /// <summary>Typed Baseline (owner decision 2026-12-02; SCRUM-1024: variant): the general look a screen chooses (see <see cref="StepperVariants"/>). Null or <c>default</c> keeps the baseline stepper.</summary>
+    /// <summary>Typed Baseline (owner decision 2026-12-02; SCRUM-1024: variant): the general look a screen chooses (see <see cref="StepperVariants"/>).
+    /// Null or <c>default</c> keeps the baseline stepper.</summary>
     public string? Variant { get; init; }
     /// <summary>
-    /// Typed Baseline (SCRUM-938): <c>vertical</c> puts the stages in a column joined by a vertical line (the look the stepper had only inside an aside, now declared);
-    /// null keeps the baseline row. Any variant works in either orientation.
+    /// Typed Baseline (SCRUM-938): <c>vertical</c> puts the stages in a column joined by a vertical line (the look the stepper had only inside an aside,
+    /// now declared); null keeps the baseline row. Any variant works in either orientation.
     /// </summary>
     public string? Orientation { get; init; }
     /// <summary>SCRUM-1249: when true, omits the stepper markup entirely if <see cref="Steps"/> is empty.</summary>
     public bool HideWhenEmpty { get; init; }
 }
 
-/// <summary>The variants of <see cref="PemsStepper"/> (Typed Baseline, owner decision 2026-12-02): general look names; <c>default</c> or a variant not listed keeps the baseline look.</summary>
+/// <summary>The variants of <see cref="PemsStepper"/> (Typed Baseline, owner decision 2026-12-02): general look names; <c>default</c> or a variant not
+/// listed keeps the baseline look.</summary>
 public static class StepperVariants
 {
-    /// <summary>The settings of a variant. <c>Marks</c>: a check, an arrow or a cross in each stage mark, the stage name with its detail in a column under it, one row of equal stages (SCRUM-889, the baseline stage tracker).</summary>
+    /// <summary>The settings of a variant. <c>Marks</c>: a check, an arrow or a cross in each stage mark, the stage name with its detail in a column under
+    /// it, one row of equal stages (SCRUM-889, the baseline stage tracker).</summary>
     public sealed record Look(bool Marks);
 
     public static readonly IReadOnlyDictionary<string, Look> All = new Dictionary<string, Look>(StringComparer.Ordinal)
@@ -197,7 +161,8 @@ public sealed record NavItem
     public bool HideWhenZero { get; init; }
     /// <summary>SCRUM-1249: optional semantic tone for the count pill (<c>accent</c>, <c>danger</c>, <c>warning</c>, <c>neutral</c>).</summary>
     public string? CountTone { get; init; }
-    /// <summary>SCRUM-1249: optional color token (<c>primary</c>, <c>success</c>, <c>danger</c>, <c>warning</c>, <c>info</c>, <c>secondary</c>, <c>dark</c>) rendered as a small dot.</summary>
+    /// <summary>SCRUM-1249: optional color token (<c>primary</c>, <c>success</c>, <c>danger</c>, <c>warning</c>, <c>info</c>, <c>secondary</c>,
+    /// <c>dark</c>) rendered as a small dot.</summary>
     public string? DotColor { get; init; }
     /// <summary>SCRUM-1249: optional trailing Bootstrap icon class (e.g. <c>bi-person</c> for personal tags).</summary>
     public string? FlagIcon { get; init; }
@@ -212,7 +177,8 @@ public sealed record SidePanelNavOptions
     public required IReadOnlyList<NavItem> Items { get; init; }
     /// <summary>SCRUM-845: a count of 0 is not shown (a mailbox shows only the folders that hold something); default false keeps every count.</summary>
     public bool HideZero { get; init; }
-    /// <summary>SCRUM-845: the current value (for example <c>{{params.folder}}</c> of the page); the item with the same <c>Key</c> is shown as active. Null or empty: only <c>Active</c> counts.</summary>
+    /// <summary>SCRUM-845: the current value (for example <c>{{params.folder}}</c> of the page); the item with the same <c>Key</c> is shown as active. Null
+    /// or empty: only <c>Active</c> counts.</summary>
     public string? Current { get; init; }
     /// <summary>SCRUM-1249: fallback key highlighted when <see cref="Current"/> is null or empty.</summary>
     public string? DefaultKey { get; init; }

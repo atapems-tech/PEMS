@@ -27,7 +27,7 @@ public sealed class OrganizationCrewShippedTests
     [Fact]
     public void A_list_count_takes_a_text_of_placeholders_instead_of_a_field()
     {
-        Assert.Empty(Checked("""{ "name": "people", "recordType": "shop.line", "parent": "order", "measure": "list", "text": "{buyer.FirstName} ({kind})", "separator": "; ", "order": "line-no" }"""));
+        Assert.Empty(Checked("""{ "name": "people", "recordType": "shop.line", "parent": "order", "measure": "list", "text": "{buyer.first-name} ({kind})", "separator": "; ", "order": "line-no" }"""));
         Assert.Empty(Checked("""{ "name": "ids", "recordType": "shop.line", "parent": "order", "measure": "list", "field": "kind" }"""));   // the plain list, as before
 
         Assert.Contains(Checked("""{ "name": "people", "recordType": "shop.line", "parent": "order", "measure": "list", "text": "{kind}", "field": "kind" }"""), e => e.Pointer.EndsWith("/field"));
@@ -50,7 +50,7 @@ public sealed class OrganizationCrewShippedTests
         Assert.Equal(new object?[] { ": ", "!" }, parameters);
         Assert.Null(RecordListTexts.Unknown(type, "{line-no} {kind}"));
         Assert.Equal("{nope}", RecordListTexts.Unknown(type, "{kind} {nope}"));
-        Assert.Equal("{kind.Name}", RecordListTexts.Unknown(type, "{kind.Name}"));   // a property is of the entity a lookup points to; kind is no lookup
+        Assert.Equal("{kind.name}", RecordListTexts.Unknown(type, "{kind.name}"));   // a field is of the model a lookup points to; kind is no lookup
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class OrganizationCrewShippedTests
         // a person who is gone or switched off joins no crew: the model's own rules, on the new row and on the row that is switched on again
         var rules = ShippedDefinitions.Payload("model", "organization.crew-member")["rules"]!.AsArray();
         Assert.Equal(4, rules.Count);
-        Assert.All(rules, r => Assert.Equal("Employee", r!["counts"]!.AsObject().Single().Value!["entity"]!.GetValue<string>()));
+        Assert.All(rules, r => Assert.Equal("organization.employee", r!["counts"]!.AsObject().Single().Value!["recordType"]!.GetValue<string>()));
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public sealed class OrganizationCrewShippedTests
         }
         var counts = ShippedDefinitions.Payload("data-source", "crew-list")["parameters"]!["counts"]!.AsArray();
         Assert.Equal(new[] { "memberCount", "members" }, counts.Select(c => c!["name"]!.GetValue<string>()));
-        Assert.Equal("{employee.FirstName} {employee.LastName} ({role.Name})", counts[1]!["text"]!.GetValue<string>());
+        Assert.Equal("{employee.first-name} {employee.last-name} ({role.name})", counts[1]!["text"]!.GetValue<string>());
         var errors = new List<DefinitionFieldError>();
         RecordReadColumns.Check(ShippedDefinitions.Payload("data-source", "crew-list")["parameters"]!.AsObject(), ["code", "name", "work-order", "workOrderNumber"], errors);
         Assert.Empty(errors);

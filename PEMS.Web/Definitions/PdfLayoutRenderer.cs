@@ -13,23 +13,30 @@ using QuestPDF.Infrastructure;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-839: the PDF engine. A PDF layout is a definition (the parameters of a data source of the provider <c>pdf</c>): the page (size, orientation, margin, font, direction), named datasets (read operations, read with the rights of the user),
-/// and the blocks of the header, the body and the footer. One renderer draws every PDF of the product from such a layout; a form or page gets its PDF by naming the layout's key, and the layout is a stored definition that the form editor can edit later.
+/// the PDF engine. A PDF layout is a definition (the parameters of a data source of the provider <c>pdf</c>): the page (size, orientation, margin, font,
+/// direction), named datasets (read operations, read with the rights of the user), and the blocks of the header, the body and the footer. One renderer draws
+/// every PDF of the product from such a layout; a form or page gets its PDF by naming the layout's key, and the layout is a stored definition that the form
+/// editor can edit later.
 ///
-/// Blocks (field <c>type</c>): <c>text</c>, <c>heading</c> (text, size, bold, align, color), <c>keyValue</c> (rows of label and value), <c>table</c> (dataset, columns with header, field, width, align), <c>html</c> (rich text drawn as plain text),
-/// <c>row</c> (items with a width and blocks), <c>line</c>, <c>spacer</c> (height), <c>pageNumber</c>, <c>image</c> (a base64 value), <c>svg</c> (a picture as SVG text), <c>code</c> (field: the text drawn as a barcode or QR code; symbology: one of <see cref="CodeSymbols.Names"/>, or <c>{{field}}</c>). A text may hold <c>{{dataset.field}}</c> (the first row of the dataset), inside a table cell <c>{{field}}</c> is the row;
-/// a block with <c>showWhen</c> ("dataset.field") is drawn only when that value is not empty or false. A text is a translatable text (<c>{"en", "fa"}</c>) or a plain string.
+/// Blocks (field <c>type</c>): <c>text</c>, <c>heading</c> (text, size, bold, align, color), <c>keyValue</c> (rows of label and value), <c>table</c> (dataset,
+/// columns with header, field, width, align), <c>html</c> (rich text drawn as plain text), <c>row</c> (items with a width and blocks), <c>line</c>,
+/// <c>spacer</c> (height), <c>pageNumber</c>, <c>image</c> (a base64 value), <c>svg</c> (a picture as SVG text), <c>code</c> (field: the text drawn as a
+/// barcode or QR code; symbology: one of <see cref="CodeSymbols.Names"/>, or <c>{{field}}</c>). A text may hold <c>{{dataset.field}}</c> (the first row of the
+/// dataset), inside a table cell <c>{{field}}</c> is the row; a block with <c>showWhen</c> ("dataset.field") is drawn only when that value is not empty or
+/// false. A text is a translatable text (<c>{"en", "fa"}</c>) or a plain string.
 /// </summary>
 public static class PdfLayoutRenderer
 {
     private static readonly string[] Types = ["text", "heading", "keyValue", "table", "html", "row", "line", "spacer", "pageNumber", "image", "svg", "code"];
     private static readonly Regex Merge = new(@"\{\{([A-Za-z0-9_.]{1,80})\}\}", RegexOptions.Compiled);
 
-    /// <summary>SCRUM-1416: the fonts that travel inside the program (Definitions/Fonts, the licence beside them), so a PDF does not depend on the fonts of the server.</summary>
+    /// <summary>The fonts that travel inside the program (Definitions/Fonts, the licence beside them), so a PDF does not depend on the fonts of the
+    /// server.</summary>
     static PdfLayoutRenderer()
     {
         var program = typeof(PdfLayoutRenderer).Assembly;
-        foreach (var name in program.GetManifestResourceNames().Where(n => n.StartsWith("fonts/", StringComparison.Ordinal) && n.EndsWith(".ttf", StringComparison.Ordinal)))
+        foreach (var name in program.GetManifestResourceNames()
+            .Where(n => n.StartsWith("fonts/", StringComparison.Ordinal) && n.EndsWith(".ttf", StringComparison.Ordinal)))
             using (var font = program.GetManifestResourceStream(name)!) FontManager.RegisterFont(font);
     }
 
@@ -50,10 +57,15 @@ public static class PdfLayoutRenderer
         {
             if (blocks[i] is not JsonObject b) { errors.WrongType($"{at}/{i}", "A block is an object."); continue; }
             var type = Str(b["type"]);
-            if (type is null || !Types.Contains(type)) { errors.Add(new($"{at}/{i}/type", "wrong-value", "Def_Err_Type", $"The block type must be one of: {string.Join(", ", Types)}.")); continue; }
-            if (type == "table" && (Str(b["dataset"]) is not { } d || !datasets.Contains(d))) errors.Add(new($"{at}/{i}/dataset", "unknown-dataset", "Def_Err_UnknownField", "A table names one of the datasets of the layout."));
-            if (type == "code" && (Str(b["field"]) is not { Length: > 0 } || Str(b["symbology"]) is { } symbology && !symbology.Contains("{{") && !CodeSymbols.IsKnown(symbology)))
-                errors.Add(new($"{at}/{i}", "wrong-value", "Def_Err_Type", $"A code names the field that holds its text, and its symbology: {string.Join(", ", CodeSymbols.Names)}, or a field that holds one as {{{{field}}}}."));
+            if (type is null || !Types.Contains(type))
+                { errors.Add(new($"{at}/{i}/type", "wrong-value", "Def_Err_Type", $"The block type must be one of: {string.Join(", ", Types)}.")); continue; }
+            if (type == "table" && (Str(b["dataset"]) is not { } d || !datasets.Contains(d)))
+                errors.Add(new($"{at}/{i}/dataset", "unknown-dataset", "Def_Err_UnknownField", "A table names one of the datasets of the layout."));
+            if (type == "code" && (Str(b["field"]) is not { Length: > 0 } || Str(b["symbology"]) is { } symbology && !symbology.Contains("{{")
+                && !CodeSymbols.IsKnown(symbology)))
+                errors.Add(new($"{at}/{i}", "wrong-value", "Def_Err_Type",
+                    $"A code names the field that holds its text, and its symbology: {string.Join(", ", CodeSymbols.Names)}, or a field that holds one as "
+                    + $"{{{{field}}}}."));
             if (type == "table" && b["columns"] is not JsonArray) errors.Required($"{at}/{i}/columns", "A table needs columns.");
             if (type == "row" && b["items"] is JsonArray items)
                 for (var j = 0; j < items.Count; j++)
@@ -72,7 +84,7 @@ public static class PdfLayoutRenderer
             if (node is null) return "";
             if (node is JsonObject o && (o["en"] is not null || o["fa"] is not null))
                 return Fill(o.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(Culture) ?? "");
-            return Fill(Str(node) ?? "");
+            return Fill(node is JsonValue ? AsText(node) : "");
         }
 
         public string Fill(string text) => Merge.Replace(text, m => Value(m.Groups[1].Value));
@@ -82,7 +94,8 @@ public static class PdfLayoutRenderer
             JsonNode? node;
             var dot = path.IndexOf('.');
             if (Row is not null && Row.ContainsKey(dot < 0 ? path : path[..dot])) node = Path(Row, path);
-            else if (dot > 0 && Data.TryGetValue(path[..dot], out var rows) && rows.Count > 0 && rows[0] is JsonObject first) node = Path(first, path[(dot + 1)..]);
+            else if (dot > 0 && Data.TryGetValue(path[..dot], out var rows) && rows.Count > 0 && rows[0] is JsonObject first)
+                node = Path(first, path[(dot + 1)..]);
             else if (dot < 0 && Row is not null) node = Row[path];
             else node = null;
             return Show(node);
@@ -100,29 +113,34 @@ public static class PdfLayoutRenderer
             if (node is null) return "";
             if (node is JsonValue v)
             {
-                if (v.TryGetValue<DateTime>(out var dt)) return dt.ToString(dt.TimeOfDay == TimeSpan.Zero ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                if (v.TryGetValue<DateTime>(out var dt))
+                    return dt.ToString(dt.TimeOfDay == TimeSpan.Zero ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
                 if (v.TryGetValue<bool>(out var b)) return b ? "✓" : "";
-                if (v.TryGetValue<string>(out var s)) return DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) && s.Length >= 10 && char.IsDigit(s[0]) && s.Contains('-') ? d.ToString(d.TimeOfDay == TimeSpan.Zero ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) : s;
+                if (v.TryGetValue<string>(out var s))
+                    return DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) && s.Length >= 10 && char.IsDigit(s[0])
+                        && s.Contains('-') ? d.ToString(d.TimeOfDay == TimeSpan.Zero ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) : s;
                 return v.ToString();
             }
             return node.ToJsonString();
         }
 
-        public bool Truthy(string path) { var s = Value(path); return !string.IsNullOrWhiteSpace(s) && s != "0" && !string.Equals(s, "false", StringComparison.OrdinalIgnoreCase); }
+        public bool Truthy(string path) { var s = Value(path);
+            return !string.IsNullOrWhiteSpace(s) && s != "0" && !string.Equals(s, "false", StringComparison.OrdinalIgnoreCase); }
     }
 
-    /// <summary>SCRUM-1069: a text with <c>{{dataset.field}}</c> slots filled from the first row of each dataset, as the blocks of a layout fill theirs.</summary>
+    /// <summary>A text with <c>{{dataset.field}}</c> slots filled from the first row of each dataset, as the blocks of a layout fill theirs.</summary>
     public static string FillText(string text, IReadOnlyDictionary<string, JsonArray> data, CultureInfo culture) => new Context(data, culture).Fill(text);
 
-    private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : n is JsonValue v2 ? v2.ToString() : null;
     private static float Num(JsonNode? n, float fallback) => n is JsonValue v && v.TryGetValue<double>(out var d) ? (float)d : fallback;
 
-    /// <summary>The datasets are the answers of the read operations as JSON (an object is one row); <paramref name="culture"/> picks the texts and the direction of a layout whose direction is <c>auto</c>.</summary>
+    /// <summary>The datasets are the answers of the read operations as JSON (an object is one row); <paramref name="culture"/> picks the texts and the
+    /// direction of a layout whose direction is <c>auto</c>.</summary>
     public static byte[] Render(JsonObject layout, IReadOnlyDictionary<string, JsonArray> data, CultureInfo culture)
     {
         QuestPDF.Settings.License = LicenseType.Community;
         var page = layout["page"] as JsonObject ?? [];
-        var size = Str(page["size"]) switch { "A3" => PageSizes.A3, "A5" => PageSizes.A5, "Letter" => PageSizes.Letter, "custom" => new PageSize(Num(page["width"], 10f) * 28.3465f, Num(page["height"], 6f) * 28.3465f), _ => PageSizes.A4 };
+        var size = Str(page["size"]) switch { "A3" => PageSizes.A3, "A5" => PageSizes.A5, "Letter" => PageSizes.Letter,
+            "custom" => new PageSize(Num(page["width"], 10f) * 28.3465f, Num(page["height"], 6f) * 28.3465f), _ => PageSizes.A4 };
         if (Str(page["orientation"]) == "landscape") size = size.Landscape();
         var margin = Num(page["margin"], 2f);
         var fontSize = Num(page["fontSize"], 10f);
@@ -132,7 +150,8 @@ public static class PdfLayoutRenderer
         if (Str(page["fontFamily"]) is { } named) fonts = [named, .. fonts];
         var context = new Context(data, culture);
 
-        // a layout with pagePerRecord (a dataset name) draws the header, body and footer once for every row of that dataset, each row on its own page (labels, certificates)
+        // a layout with pagePerRecord (a dataset name) draws the header, body and footer once for every row of that dataset, each row on its own page (labels,
+        // certificates)
         var perRecord = Str(layout["pagePerRecord"]) is { } set && data.TryGetValue(set, out var records) ? records.OfType<JsonObject>().ToList() : null;
         List<Context> contexts = perRecord is null ? new List<Context> { context } : perRecord.Select(r => new Context(data, culture) { Row = r }).ToList();
         var document = Document.Create(container =>
@@ -189,10 +208,13 @@ public static class PdfLayoutRenderer
                 container.Height(Num(b["height"], 8f));
                 break;
             case "pageNumber":
-                container.AlignCenter().Text(t => { t.DefaultTextStyle(x => x.FontSize(Num(b["size"], 8f))); if (Str(b["prefix"]) is { } prefix) t.Span(ctx.Text(b["prefix"])); t.CurrentPageNumber(); t.Span(" / "); t.TotalPages(); });
+                container.AlignCenter().Text(t => { t.DefaultTextStyle(x => x.FontSize(Num(b["size"], 8f)));
+                    if (Str(b["prefix"]) is { } prefix) t.Span(ctx.Text(b["prefix"])); t.CurrentPageNumber(); t.Span(" / "); t.TotalPages(); });
                 break;
             case "svg": DrawSvg(container, b, ctx.Value(Str(b["field"]) ?? "")); break;
-            case "code": DrawSvg(container, b, ctx.Value(Str(b["field"]) ?? "") is { Length: > 0 } code ? CodeSymbols.Svg(code, ctx.Text(b["symbology"])) : ""); break;   // SCRUM-1374: a text as a barcode or a QR code
+            // a text as a barcode or a QR code
+            case "code": DrawSvg(container, b, ctx.Value(Str(b["field"]) ?? "") is { Length: > 0 } code ? CodeSymbols.Svg(code, ctx.Text(b["symbology"])) : "");
+                break;
             case "image": DrawImage(container, b, ctx); break;
         }
     }
@@ -202,7 +224,8 @@ public static class PdfLayoutRenderer
         if (svg.Length > 0) container.Height(Num(b["height"], 55f)).AlignCenter().Svg(svg).FitArea();
     }
 
-    private static IContainer Aligned(IContainer container, JsonNode? align) => Str(align) switch { "center" => container.AlignCenter(), "end" => container.AlignRight(), _ => container };
+    private static IContainer Aligned(IContainer container, JsonNode? align)
+        => Str(align) switch { "center" => container.AlignCenter(), "end" => container.AlignRight(), _ => container };
 
     private static void DrawText(IContainer container, JsonObject b, Context ctx)
     {
@@ -295,7 +318,9 @@ public static class PdfLayoutRenderer
     }
 }
 
-/// <summary>SCRUM-839: the data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (name to a read operation: model, action, args with param:x from the query), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>; served by <c>GET /x/{key}</c>.</summary>
+/// <summary>The data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (name to a read operation:
+/// model, action, args with param:x from the query), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>; served by <c>GET
+/// /x/{key}</c>.</summary>
 public sealed class PdfLayoutProvider(OperationReader reader) : DefinitionHandler("pdf"), IDataSourceProvider
 {
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -303,7 +328,8 @@ public sealed class PdfLayoutProvider(OperationReader reader) : DefinitionHandle
         var datasets = parameters?["datasets"] as JsonObject ?? [];
         foreach (var (name, spec) in datasets)
         {
-            if (FileDatasets.IsSource(spec)) { FileDatasets.Check((JsonObject)spec!, "/datasets/" + name, errors); continue; }   // SCRUM-1069: the rows of a grid data source
+            // the rows of a grid data source
+            if (FileDatasets.IsSource(spec)) { FileDatasets.Check((JsonObject)spec!, "/datasets/" + name, errors); continue; }
             foreach (var e in reader.Validate(spec as JsonObject)) errors.Add(new($"/datasets/{name}{e.Pointer}", e.Code, e.MessageKey, e.Message));
         }
         errors.AddRange(PdfLayoutRenderer.Validate(parameters?["layout"] as JsonObject, datasets.Select(d => d.Key).ToList()));

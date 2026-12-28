@@ -15,10 +15,13 @@ public interface INavigationMenuService
     Task<IReadOnlyList<NavigationMenuItemDto>> GetAllForAdminAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// همگام‌سازی افزایشی آیتم‌های تعریف‌ها؛ تعداد آیتم‌های درج/به‌روزشده را برمی‌گرداند. <paramref name="whole"/>: فهرست همه‌ی منوست، پس آیتم سیستمی‌ای که هیچ تعریفی نام نمی‌برد دیگر دیده نمی‌شود
-    /// (ردیف و تغییرهای مدیر می‌ماند و با برگشت تعریف دوباره دیده می‌شود).
+    /// همگام‌سازی افزایشی آیتم‌های تعریف‌ها؛ تعداد آیتم‌های درج/به‌روزشده را برمی‌گرداند. <paramref name="whole"/>: فهرست همه‌ی منوست،
+    /// پس آیتم سیستمی‌ای که هیچ تعریفی نام نمی‌برد دیگر دیده نمی‌شود
+    /// (ردیف و تغییرهای مدیر می‌ماند و با برگشت تعریف دوباره دیده می‌شود). <paramref name="before"/>: آیتم‌ها پیش از
+    /// انتشار؛ فیلدی که انتشار تغییر داده، روی تغییر قدیمی مدیر هم می‌نشیند.
     /// </summary>
-    Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false);
+    Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false,
+        IReadOnlyList<NavigationMenuItemDefinition>? before = null);
 
     Task<NavigationMenuResult> UpdateAsync(NavigationMenuItemEditInput input, CancellationToken ct = default);
 

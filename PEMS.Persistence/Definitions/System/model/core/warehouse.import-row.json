@@ -24,8 +24,8 @@
         "slug": "batch",
         "type": "lookup",
         "title": { "fa": "دسته‌ی ورود", "en": "Import batch" },
-        "target": "entity:MrsImportBatch",
-        "targetLabel": "SourceFileName",
+        "target": "warehouse.import-batch",
+        "targetLabel": "source-file-name",
         "labelWith": "model",
         "required": true
       },
@@ -36,12 +36,30 @@
         "slug": "result-material-item",
         "type": "lookup",
         "title": { "fa": "متریال", "en": "Material" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
         "labelWith": "model"
       },
-      { "slug": "match-status", "title": { "en": "Match", "fa": "تطبیق" }, "maxLength": 30 },
-      { "slug": "review-status", "maxLength": 30 }
+      {
+        "slug": "match-status",
+        "title": { "en": "Match", "fa": "تطبیق" },
+        "maxLength": 30,
+        "choices": [
+          { "slug": "new", "value": "New", "title": { "fa": "جدید", "en": "New" } },
+          { "slug": "matched-existing", "value": "MatchedExisting", "title": { "fa": "منطبق با موجود", "en": "Matches an existing one" } },
+          { "slug": "duplicate-in-batch", "value": "DuplicateInBatch", "title": { "fa": "تکراری در فایل", "en": "Duplicate in the file" } },
+          { "slug": "invalid", "value": "Invalid", "title": { "fa": "نامعتبر", "en": "Invalid" } }
+        ]
+      },
+      {
+        "slug": "review-status",
+        "maxLength": 30,
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ]
+      }
     ],
     "access": {
       "everyone": ["read"],
@@ -66,8 +84,8 @@
           "permission": "MaterialItem.View",
           "fields": ["id", "batch", "raw-mrs-no", "raw-supplier", "raw-po-no"],
           "where": { "result-material-item": "param:materialItemId" },
-          "sort": ["-batch.ImportDate", "-id"],
-          "lookups": [{ "name": "sourceFile", "field": "batch", "label": "SourceFileName", "columns": { "importDate": "ImportDate" } }],
+          "sort": ["-batch.import-date", "-id"],
+          "lookups": [{ "name": "sourceFile", "field": "batch", "label": "source-file-name", "columns": { "importDate": "import-date" } }],
           "as": { "mrsImportBatchId": "batch", "mrsNo": "raw-mrs-no", "supplier": "raw-supplier", "poNo": "raw-po-no" }
         }
       }

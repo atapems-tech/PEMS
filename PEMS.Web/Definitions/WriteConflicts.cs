@@ -6,19 +6,19 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1090: the answer of an action whose write lost to a unique index: another request saved the same thing between this one's checks and its write. The unique rules of a model are checked
-/// before the write and answer first; only a real race (or an index no rule tells about) comes here. The transaction of the action is rolled back when the exception leaves it, so nothing is kept.
+/// the answer of an action whose write lost to a unique index: another request saved the same thing between this one's checks and its write. The unique rules
+/// of a model are checked before the write and answer first; only a real race (or an index no rule tells about) comes here. The transaction of the action is
+/// rolled back when the exception leaves it, so nothing is kept.
 /// </summary>
 public static class WriteConflicts
 {
     /// <summary>Cannot insert a duplicate key: 2601 a unique index, 2627 a unique or primary key constraint.</summary>
     private static readonly HashSet<int> Duplicate = [2601, 2627];
 
-    public static readonly TranslatableText Lost = TranslatableText.Of(
-        ("en", "The same record was saved by someone else at this moment, or it already exists; reload and try again."),
-        ("fa", "همین رکورد هم‌زمان توسط کاربر دیگری ثبت شد یا از قبل وجود دارد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."));
+    public static TranslatableText Lost => EngineText("write.sameRecordSavedBySomeone");
 
-    /// <summary>Whether <paramref name="exception"/> is a refused duplicate of a unique index, itself or as the reason of a wrapper (DbUpdateException).</summary>
+    /// <summary>Whether <paramref name="exception"/> is a refused duplicate of a unique index, itself or as the reason of a wrapper
+    /// (DbUpdateException).</summary>
     public static bool IsDuplicate(Exception? exception)
     {
         for (var e = exception; e is not null; e = e.InnerException)
@@ -26,7 +26,7 @@ public static class WriteConflicts
         return false;
     }
 
-    /// <summary>SCRUM-1383: whether the database could not save: its own error, itself or as the reason of a wrapper (DbUpdateException, a retry that gave up).</summary>
+    /// <summary>Whether the database could not save: its own error, itself or as the reason of a wrapper (DbUpdateException, a retry that gave up).</summary>
     public static bool IsFailedSave(Exception? exception)
     {
         for (var e = exception; e is not null; e = e.InnerException)

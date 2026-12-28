@@ -217,7 +217,7 @@ public class WorkOrderPhaseAccessShippedMatrixTests
         "بخش «ساعت‌کار واقعی» در این مرحله (Work Order ایجاد‌شده) در دسترس نیست.")]
     [InlineData("Crew", "Closed", true, true, "r", "WorkOrderImmutable", 400,
         "The Work Order is Closed and immutable; \"Crew\" is read-only. It must be reopened (with permission and a reason) before it can change.",
-        "Work Order بسته‌شده است و تغییرناپذیر است؛ «Crew» فقط‌خواندنی است. برای تغییر باید ابتدا با مجوز و دلیل «بازگشایی» شود.")]
+        "Work Order بسته‌شده است و تغییرناپذیر است؛ «گروه کاری» فقط‌خواندنی است. برای تغییر باید ابتدا با مجوز و دلیل «بازگشایی» شود.")]
     [InlineData("Schedule", "Execution", true, true, "r", "SectionReadOnly", 400, "\"Planned schedule\" is read-only at the \"In Execution\" stage.",
         "«زمان‌بندی برنامه‌ریزی‌شده» در مرحله‌ی «در حال اجرا» فقط‌خواندنی است.")]
     [InlineData("ResponsibleDiscipline", "Planning", false, true, "r", "MissingPermission", 403, "Permission WorkOrder.Plan is required.", "مجوز WorkOrder.Plan لازم است.")]
@@ -246,7 +246,7 @@ public class WorkOrderPhaseAccessShippedMatrixTests
     [InlineData("Rejected", "Rejected", "ردشده")]
     [InlineData("RequiredSkills", "Required Skills", "مهارت‌های موردنیاز")]
     [InlineData("RequiredMaterials", "Required Materials", "متریال موردنیاز")]
-    [InlineData("Crew", "Crew", "Crew")]
+    [InlineData("Crew", "Crew", "گروه کاری")]
     [InlineData("Labor", "Labor (actual hours)", "ساعت‌کار واقعی")]
     [InlineData("SpareParts", "Spare Parts Used", "قطعات مصرفی")]
     [InlineData("DisciplineReview", "Multi-discipline review", "بازبینی چند-دیسیپلینه")]
@@ -707,7 +707,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     {
         var field = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "organization.crew")["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "work-order")!;
 
-        Assert.Equal("entity:WorkOrder", field["target"]!.GetValue<string>());
+        Assert.Equal("work.work-order", field["target"]!.GetValue<string>());
         Assert.NotNull(field["mustExist"]!["message"]!["fa"]);
     }
 

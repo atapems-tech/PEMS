@@ -6,11 +6,15 @@ namespace PEMS.Application.Definitions;
 /// <summary>
 /// What a container writes once and uses in several places. It is written out before anything else reads the container:
 /// <list type="bullet">
-/// <item>the section <c>shared</c> gives a piece a name; <c>{ "use": "name" }</c> stands for it anywhere in the container. A piece that is a list goes into the list it is used in;</item>
-/// <item>what stands beside <c>use</c> is what differs: an object goes into the object of the piece, any other value takes its place, and null takes a line away;</item>
+/// <item>the section <c>shared</c> gives a piece a name; <c>{ "use": "name" }</c> stands for it anywhere in the container. A piece that is a list goes into the
+/// list it is used in;</item>
+/// <item>what stands beside <c>use</c> is what differs: an object goes into the object of the piece, any other value takes its place, and null takes a line
+/// away;</item>
 /// <item><c>"with": { "word": value }</c> fills <c>{word}</c> in the piece; a text that is only <c>{word}</c> becomes the value itself;</item>
 /// <item><c>{ "each": [ {...}, {...} ], "part": {...} }</c> in a list stands for the part once per entry, filled with the entry;</item>
-/// <item><c>"let": { "due": "expression" }</c> names an expression: <c>let.due</c> in the object that says it, and in all it holds, is that expression. A later name may use an earlier one.</item>
+/// <item><c>"let": { "due": "expression" }</c> names an expression: <c>let.due</c> in the object that says it, and in all it holds, is that expression. A later
+/// name may use an earlier one.</item>
+/// <item>a name with a point, <c>{ "use": "module.name" }</c>, is a piece of a module, for all its containers (<see cref="ModulePieces"/>).</item>
 /// </list>
 /// tools/unify/shared_pieces.py holds the same rules.
 /// </summary>
@@ -21,12 +25,12 @@ public static partial class SharedPieces
     [GeneratedRegex(@"\blet\.([A-Za-z][A-Za-z0-9-]*)")]
     private static partial Regex LetName();
 
-    /// <summary>The container with every piece written out; the container itself when it uses none.</summary>
-    public static JsonObject Whole(JsonObject payload, List<DefinitionFieldError> problems)
+    /// <summary>The container with every piece written out; the container itself when it uses none. <paramref name="modules"/>: the modules at hand.</summary>
+    public static JsonObject Whole(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
     {
         if (!payload.ContainsKey(Section) && !Holds(payload)) return payload;
         if (payload[Section] is not (null or JsonObject)) problems.Add(Wrong("/" + Section, "shared gives each piece a name: { name: piece }."));
-        var reader = new Reader(payload[Section] as JsonObject ?? [], problems);
+        var reader = new Reader(payload[Section] as JsonObject ?? [], modules, problems);
         return new JsonObject(payload.Where(p => p.Key != Section).Select(p => KeyValuePair.Create(p.Key, reader.Read(p.Value, "/" + p.Key))));
     }
 
@@ -37,6 +41,18 @@ public static partial class SharedPieces
         JsonArray list => list.SelectMany(Used),
         _ => [],
     };
+
+    /// <summary>Takes away the expressions of the object's <c>let</c> that nothing in it names any more.</summary>
+    public static void DropUnusedNames(JsonObject node)
+    {
+        if (node[Let] is not JsonObject named) return;
+        var asked = LetName().Matches(string.Join('\n', node.Where(p => p.Key != Let).Select(p => p.Value?.ToJsonString()))).Select(m => m.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var (name, expression) in named.Reverse().ToList())   // a later name may use an earlier one
+            if (asked.Contains(name)) asked.UnionWith(LetName().Matches(Str(expression) ?? "").Select(m => m.Groups[1].Value));
+            else named.Remove(name);
+        if (named.Count == 0) node.Remove(Let);
+    }
 
     private static bool IsUse(JsonNode? node) => node is JsonObject o && Str(o[Use]) is not null;
 
@@ -51,7 +67,7 @@ public static partial class SharedPieces
 
     private static DefinitionFieldError Wrong(string at, string message) => new(at, "wrong-type", "Def_Err_Type", message);
 
-    private sealed class Reader(JsonObject pieces, List<DefinitionFieldError> problems)
+    private sealed class Reader(JsonObject pieces, ModulePieces? modules, List<DefinitionFieldError> problems)
     {
         private readonly Stack<string> _open = new();   // the pieces being written out, so one that uses itself is found
 
@@ -93,12 +109,13 @@ public static partial class SharedPieces
         private JsonNode? ReadUse(JsonObject use, string at)
         {
             var name = Str(use[Use])!;
-            if (!pieces.TryGetPropertyValue(name, out var piece)) return Refused($"{at}/{Use}", $"'{name}' is not a piece of shared.");
+            if ((pieces[name] ?? ModulePieces.Find(name, modules)) is not { } piece)
+                return Refused($"{at}/{Use}", $"'{name}' is not a piece of shared, here or in the module it names.");
             if (_open.Contains(name)) return Refused($"{at}/{Use}", $"The piece '{name}' uses itself.");
             _open.Push(name);
             try
             {
-                var said = use[With] is JsonObject words ? Filled(piece, words) : piece?.DeepClone();
+                var said = use[With] is JsonObject words ? Filled(piece, words) : piece.DeepClone();
                 var differs = new JsonObject(use.Where(p => p.Key is not (Use or With)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
                 if (differs.Count == 0) return Read(said, at);
                 if (said is not JsonObject whole) return Refused(at, $"The piece '{name}' is no object, so nothing can differ from it.");
@@ -119,11 +136,16 @@ public static partial class SharedPieces
         private JsonObject Named(JsonObject read, JsonNode? let, string at)
         {
             if (let is not JsonObject { Count: > 0 } names) return read;
-            var meant = new Dictionary<string, string>(StringComparer.Ordinal);
-            string In(string text) => LetName().Replace(text, m => meant.TryGetValue(m.Groups[1].Value, out var expression) ? "(" + expression + ")" : m.Value);
-            foreach (var (name, node) in names)
-                if (Str(node) is { } expression) meant[name] = In(expression);
-                else problems.Add(Wrong($"{at}/{Let}/{name}", "let names an expression: a text."));
+            foreach (var (name, _) in names.Where(n => Str(n.Value) is null)) problems.Add(Wrong($"{at}/{Let}/{name}", "let names an expression: a text."));
+            var open = new HashSet<string>(StringComparer.Ordinal);   // the names being written out: one that means itself stays as it stands
+            string In(string text) => LetName().Replace(text, Meant);
+            string Meant(Match said)
+            {
+                var name = said.Groups[1].Value;
+                if (Str(names[name]) is not { } expression || !open.Add(name)) return said.Value;
+                try { return "(" + In(expression) + ")"; }
+                finally { open.Remove(name); }
+            }
             return (JsonObject)Texts(read, In)!;
         }
     }
@@ -144,12 +166,14 @@ public static partial class SharedPieces
     /// <summary>The piece with its words filled in, also in the names of its properties.</summary>
     private static JsonNode? Filled(JsonNode? piece, JsonObject words)
     {
-        string In(string text) => words.Aggregate(text, (said, w) => w.Value is JsonValue v ? said.Replace("{" + w.Key + "}", v.ToString(), StringComparison.Ordinal) : said);
+        string In(string text) => words.Aggregate(text, (said, w) => w.Value is JsonValue v
+            ? said.Replace("{" + w.Key + "}", v.ToString(), StringComparison.Ordinal) : said);
         return piece switch
         {
             JsonObject o => new JsonObject(o.Select(p => KeyValuePair.Create(In(p.Key), Filled(p.Value, words)))),
             JsonArray list => new JsonArray([.. list.Select(n => Filled(n, words))]),
-            JsonValue v when Str(v) is { } text => words.FirstOrDefault(w => text == "{" + w.Key + "}") is { Key: not null } whole ? whole.Value?.DeepClone() : JsonValue.Create(In(text)),
+            JsonValue v when Str(v) is { } text => words.FirstOrDefault(w => text == "{" + w.Key + "}") is { Key: not null } whole ? whole.Value?.DeepClone()
+                : JsonValue.Create(In(text)),
             _ => piece?.DeepClone(),
         };
     }

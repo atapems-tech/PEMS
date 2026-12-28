@@ -10,6 +10,16 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "material-requisition", "titleField": "mr-number", "workflow": "material-requisition" },
+    "shared": {
+      "approved-texts": [
+        { "name": "source", "expression": "'request'" },
+        { "name": "text", "expression": "isEmpty(row.description) ? row['part-number'] : row['part-number'] + ' — ' + trim(row.description)" }
+      ],
+      "stock-texts": [
+        { "name": "source", "expression": "'material'" },
+        { "name": "text", "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)" }
+      ]
+    },
     "menu": {
       "in": "proc.sub.purchasing",
       "order": 10,
@@ -59,19 +69,19 @@
       {
         "slug": "project-id",
         "type": "lookup",
-        "target": "entity:Project",
-        "targetLabel": "ProjectName",
+        "target": "core.project",
+        "targetLabel": "project-name",
         "labelWith": "model",
-        "mustExist": { "where": { "IsActive": true }, "message": { "en": "The selected project is invalid or inactive.", "fa": "پروژه‌ی انتخاب‌شده نامعتبر یا غیرفعال است." } },
+        "mustExist": { "where": { "is-active": true }, "message": { "en": "The selected project is invalid or inactive.", "fa": "پروژه‌ی انتخاب‌شده نامعتبر یا غیرفعال است." } },
         "required": true
       },
       {
         "slug": "discipline-id",
         "type": "lookup",
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model",
-        "mustExist": { "where": { "IsActive": true }, "message": { "en": "The selected discipline is invalid or inactive.", "fa": "دیسیپلین انتخاب‌شده نامعتبر یا غیرفعال است." } },
+        "mustExist": { "where": { "is-active": true }, "message": { "en": "The selected discipline is invalid or inactive.", "fa": "دیسیپلین انتخاب‌شده نامعتبر یا غیرفعال است." } },
         "required": true
       },
       { "slug": "equipment-tag", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "maxLength": 100 },
@@ -81,11 +91,11 @@
         "slug": "engineer-id",
         "type": "lookup",
         "title": { "en": "Responsible engineer", "fa": "مهندس مسئول" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "mustExist": {
-          "where": { "IsActive": true },
+          "where": { "is-active": true },
           "message": { "en": "The selected responsible engineer is invalid or inactive.", "fa": "مهندس مسئول انتخاب‌شده نامعتبر یا غیرفعال است." }
         }
       },
@@ -183,7 +193,7 @@
           "sort": ["-created-at", "-id"],
           "search": ["mr-number", "description"],
           "counts": [{ "name": "quotations", "recordType": "supply.mr-quotation", "parent": "requisition" }],
-          "lookups": { "project": "project-id.ProjectName", "discipline": "discipline-id.Name" },
+          "lookups": { "project": "project-id.project-name", "discipline": "discipline-id.name" },
           "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
           "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date", "createdDate": "created-at" }
         }
@@ -343,11 +353,8 @@
               "where": { "is-active": true, "status": "Completed", "part-number": { "null": false, "codeEq": "param:code" } },
               "sort": ["-completed-date"],
               "limit": 60,
-              "lookups": { "unit": "uom.Code" },
-              "computed": [
-                { "name": "source", "expression": "'request'" },
-                { "name": "text", "expression": "isEmpty(row.description) ? row['part-number'] : row['part-number'] + ' — ' + trim(row.description)" }
-              ],
+              "lookups": { "unit": "uom.code" },
+              "computed": { "use": "approved-texts" },
               "as": { "partNumber": "part-number", "sourceId": "id" },
               "permission": "MaterialRequisition.Create"
             }
@@ -362,11 +369,8 @@
               "where": { "is-active": true, "material-code": { "codeEq": "param:code" } },
               "sort": ["id"],
               "limit": 60,
-              "lookups": { "unit": "uom.Code" },
-              "computed": [
-                { "name": "source", "expression": "'material'" },
-                { "name": "text", "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)" }
-              ],
+              "lookups": { "unit": "uom.code" },
+              "computed": { "use": "stock-texts" },
               "as": { "partNumber": "material-code", "sourceId": "id" },
               "permission": "MaterialRequisition.Create"
             }
@@ -411,11 +415,8 @@
               },
               "sort": ["-completed-date"],
               "limit": 60,
-              "lookups": { "unit": "uom.Code" },
-              "computed": [
-                { "name": "source", "expression": "'request'" },
-                { "name": "text", "expression": "isEmpty(row.description) ? row['part-number'] : row['part-number'] + ' — ' + trim(row.description)" }
-              ],
+              "lookups": { "unit": "uom.code" },
+              "computed": { "use": "approved-texts" },
               "as": { "partNumber": "part-number", "sourceId": "id" },
               "permission": "MaterialRequisition.Create"
             }
@@ -433,11 +434,8 @@
               "where": { "is-active": true, "$or": [{ "material-code": { "codeHas": "param:code" } }, { "manufacturer-part-number": { "codeHas": "param:code" } }] },
               "sort": ["material-code"],
               "limit": 60,
-              "lookups": { "unit": "uom.Code" },
-              "computed": [
-                { "name": "source", "expression": "'material'" },
-                { "name": "text", "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)" }
-              ],
+              "lookups": { "unit": "uom.code" },
+              "computed": { "use": "stock-texts" },
               "as": { "partNumber": "material-code", "sourceId": "id" },
               "permission": "MaterialRequisition.Create"
             }
@@ -452,11 +450,8 @@
               "where": { "is-active": true },
               "sort": ["material-code"],
               "limit": 60,
-              "lookups": { "unit": "uom.Code" },
-              "computed": [
-                { "name": "source", "expression": "'material'" },
-                { "name": "text", "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)" }
-              ],
+              "lookups": { "unit": "uom.code" },
+              "computed": { "use": "stock-texts" },
               "as": { "partNumber": "material-code", "sourceId": "id" },
               "searchParam": "code",
               "search": ["description", "long-description"],
@@ -655,12 +650,16 @@
                 "everyRow": true
               }
             ],
-            "lookups": { "project": "project-id.ProjectName", "discipline": "discipline-id.Name", "responsible": "engineer-id.{FirstName} {LastName}" },
+            "lookups": { "project": "project-id.project-name", "discipline": "discipline-id.name", "responsible": "engineer-id.{first-name} {last-name}" },
             "computed": [
               { "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" },
               {
+                "let": {
+                  "open": "row['is-active'] && row.state != 'closed' && row.state != 'cancelled'",
+                  "covered": "row.state == 'issued' || (coalesce(row.itemCount, 0) > 0 && coalesce(row.itemsWithoutDemand, 0) == 0)"
+                },
                 "name": "canCreatePo",
-                "expression": "hasPermission('PurchaseOrder.Create') && row['is-active'] && row.state != 'closed' && row.state != 'cancelled' && (row.state == 'issued' || (coalesce(row.itemCount, 0) > 0 && coalesce(row.itemsWithoutDemand, 0) == 0)) && coalesce(row.openDemands, 0) == 0"
+                "expression": "hasPermission('PurchaseOrder.Create') && let.open && let.covered && coalesce(row.openDemands, 0) == 0"
               }
             ],
             "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date", "equipmentTag": "equipment-tag" }
@@ -687,7 +686,7 @@
       "fields": ["mr-number", "equipment-tag", "description"],
       "weights": [1, 0.7, 0.6],
       "label": "mr-number",
-      "subLabel": ["description", "discipline-id.Name", "state"],
+      "subLabel": ["description", "discipline-id.name", "state"],
       "url": "/p/mr-details?id={id}",
       "project": "project-id",
       "near": true,
@@ -724,15 +723,7 @@
         ],
         "sort": ["id"],
         "lookups": { "mrNumber": "requisition.mr-number" },
-        "as": {
-          "mrqId": "id",
-          "mrqNumber": "mrq-number",
-          "mrId": "requisition",
-          "vendor": "vendor-name",
-          "inquiryDate": "inquiry-date",
-          "quotedAmount": "quoted-amount",
-          "status": "quotation-status"
-        },
+        "as": { "use": "supply.quotation-names" },
         "where": { "requisition": "param:id" }
       }
     }

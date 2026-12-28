@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "tender", "type": "lookup", "target": "core.tender", "required": true },
-      { "slug": "vendor", "type": "lookup", "required": true, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "required": true, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "invited-date", "type": "datetime", "title": { "fa": "تاریخ دعوت", "en": "Invited" }, "default": "$now" },
       { "slug": "qualification-confirmed", "type": "bool", "title": { "fa": "صلاحیت تأییدشده", "en": "Qualification confirmed" }, "default": false }
     ],
@@ -48,7 +48,7 @@
             "fields": ["tender", "vendor", "qualification-confirmed"],
             "as": { "vendor": "vendorText", "tenderId": "tender", "vendorId": "vendor", "qualificationConfirmed": "qualification-confirmed", "tenderInvitedVendorId": "id" },
             "where": { "is-active": true },
-            "lookups": { "vendorText": "vendor.Name" },
+            "lookups": { "vendorText": "vendor.name" },
             "permission": "Tender.View"
           }
         }
@@ -65,14 +65,7 @@
           "success": { "fa": "تامین‌کننده دعوت شد.", "en": "The vendor was invited." },
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
-            {
-              "as": "tender",
-              "handler": "record.read",
-              "recordType": "core.tender",
-              "match": { "id": "tenderKey" },
-              "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-              "values": { "tenderKey": "field:tenderId" }
-            },
+            { "use": "supply.read-tender" },
             {
               "as": "m",
               "handler": "record.measure",

@@ -83,11 +83,12 @@ public sealed class SetPublishFollowTests
         var refused = await Sets(r, told).InTransactionAsync(7, User, async (scope, _, changed) =>
         {
             Assert.Null(await Sets(r).PublishDraftsAsync([Module()], User, scope, changed));
-            return ChangeSetOutcome.Refused("The schema failed.", "ساختار ناموفق بود.");
+            return ChangeSetOutcome.Refused(new ChangeSetText("The schema failed.", "ساختار ناموفق بود."));
         }, CancellationToken.None);
         Assert.False(refused!.Ok);
         var thrown = await Sets(r, told).InTransactionAsync(8, User, (_, _, changed) => throw new InvalidOperationException("broken"), CancellationToken.None);
-        Assert.Contains("broken", thrown!.Message.En);
+        Assert.Contains("Nothing was changed", thrown!.Message.En);   // the cause is in the log, not on the screen
+        Assert.DoesNotContain("broken", thrown.Message.En);
         Assert.Empty(told.Calls);
     }
 
@@ -103,7 +104,7 @@ public sealed class SetPublishFollowTests
             row.PublishedVersion!.PayloadJson = row.PublishedVersion.PayloadJson.Replace("\"New\"", "\"After\"", StringComparison.Ordinal);
         await r.Db.SaveChangesAsync();
         Assert.Contains("New", (await world.New().Store.GetPublishedAsync("form", "desk.new"))!.PayloadJson);   // still the cached one
-        Assert.NotNull(await Sets(r).InTransactionAsync(7, User, (_, _, _) => Task.FromResult<ChangeSetOutcome?>(ChangeSetOutcome.Refused("No.", "نه.")), CancellationToken.None));
+        Assert.NotNull(await Sets(r).InTransactionAsync(7, User, (_, _, _) => Task.FromResult<ChangeSetOutcome?>(ChangeSetOutcome.Refused(new ChangeSetText("No.", "نه."))), CancellationToken.None));
         Assert.Contains("After", (await world.New().Store.GetPublishedAsync("form", "desk.new"))!.PayloadJson);
         Assert.Contains("After", (await world.New().Store.GetPublishedAsync("form", "board.new"))!.PayloadJson);   // also a container that is not in the set
         Assert.Contains(await world.New().Store.ListPublishedAsync("form"), f => f.Key == "board.new" && f.PayloadJson.Contains("After", StringComparison.Ordinal));

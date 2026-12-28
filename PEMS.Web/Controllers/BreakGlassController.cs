@@ -108,7 +108,9 @@ public class BreakGlassController : Controller
         BreakGlassResetStatus.TokenInvalid => _localizer["The vendor recovery token is not valid for this server, has expired or was already used."],
         BreakGlassResetStatus.TargetNotFound or BreakGlassResetStatus.TargetNotAdmin => _localizer["Only an active administrator account can be reset here."],
         BreakGlassResetStatus.AuditFailed
-            => _localizer["The password was changed but recording or session revocation failed. No temporary password is shown; place a new request file and run the reset again."],
+            => _localizer[
+                "The password was changed but recording or session revocation failed. No temporary password is shown; "
+                + "place a new request file and run the reset again."],
         BreakGlassResetStatus.WindowClosed => _localizer["The recovery window is closed. Place a new request file on the server."],
         _ => _localizer["The reset failed. Nothing was shown; try again."]
     };

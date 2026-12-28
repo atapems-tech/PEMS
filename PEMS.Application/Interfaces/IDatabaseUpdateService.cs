@@ -23,8 +23,8 @@ public interface IDatabaseUpdateService
     Task<DatabaseUpdateResultDto> ApplyAsync(string trigger, string? performedBy, CancellationToken ct = default);
 
     /// <summary>
-    /// SCRUM-1397: installs what this version ships again although it is installed, which puts back what is missing in the database (a start with the same version does not look). Refused while
-    /// migrations are pending: applying them installs too.
+    /// installs what this version ships again although it is installed, which puts back what is missing in the database (a start with the same version does not
+    /// look). Refused while migrations are pending: applying them installs too.
     /// </summary>
     [PEMS.Application.Common.PemsOperation("DatabaseUpdate", "Reinstall", Roles = "SystemAdmin")]
     Task<PEMS.Application.Common.OperationAnswer> ReinstallAsync(string? performedBy, CancellationToken ct = default);

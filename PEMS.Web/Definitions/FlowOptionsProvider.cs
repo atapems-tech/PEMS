@@ -4,7 +4,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2, P7): the flows a help picture can be drawn from, as options: <c>{ "kind": "provider", "provider": "flow-options" }</c>. One option per published flow (value
+/// the flows a help picture can be drawn from, as options: <c>{ "kind": "provider", "provider": "flow-options" }</c>. One option per published flow (value
 /// <c>module|flow</c>). It takes no parameter; the data source definition names who may read it.
 /// </summary>
 public sealed class FlowOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("flow-options"), IDataSourceProvider

@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Web;
 
@@ -16,7 +17,7 @@ public class StatGridAndModalTextsTests
     [Fact]
     public void TheStatGrid_IsAGridOnEveryPage()
     {
-        var css = Read("PEMS.UI", "wwwroot", "pems-ui.css");
+        var css = StyleSheets.Text("pems-ui.css");
         Assert.Matches(@"(^|\n)\.admin-kpi-grid \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(185px, 1fr\)\)", css);   // as many as fit (SCRUM-1249); not scoped to .admin-page
         Assert.Contains("@media (max-width: 992px) { .admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }", css);
         Assert.Contains("@media (max-width: 576px) { .admin-kpi-grid { grid-template-columns: 1fr; } }", css);

@@ -2,10 +2,13 @@
 """SCRUM-1429: writes the containers short, and proves that nothing changed (readable.py --compare).
 
     python tools/unify/shorten.py assets production core     # the containers of these modules: `contents` of the module, or the first part of the key
-    python tools/unify/shorten.py --check                    # answers 1 when a container of a module that was shortened could be shorter or stands in another layout
+    python tools/unify/shorten.py --check                    # answers 1 when a container of a module that was shortened could be shorter or stands in another
+    layout
 
-A page, form, source or action of a member section is written as an entry of `list`, `form`, `reads` and `actions` is; a form line names the field of the model it fills, a step the fields it
-writes. SCRUM-1443: a label is written only where it differs from the one the model or the standard texts give. Each is kept only when it gives back the same document. Standard library only.
+A page, form, source or action of a member section is written as an entry of `list`, `form`, `reads` and `actions` is; a form line names the field of the
+model it fills, a step the fields it
+writes. SCRUM-1443: a label is written only where it differs from the one the model or the standard texts give. Each is kept only when it gives back the same
+document. Standard library only.
 """
 from __future__ import annotations
 
@@ -23,6 +26,7 @@ import grant_shapes
 import model_sections as ms
 import part_shapes
 import readable as rd
+import shared_pieces
 import step_shapes
 
 TEXT = {"en": "{label} is required.", "fa": "{label} الزامی است."}   # what most forms say of a required field that is empty
@@ -52,12 +56,14 @@ def bare(one, whole, *texts: str):
 
 
 def bare_options(line):
-    return {**line, "options": [bare(o, lambda x: ms.as_value(x, "label"), "label") for o in line["options"]]} if isinstance(line, dict) and isinstance(line.get("options"), list) else line
+    return ({**line, "options": [bare(o, lambda x: ms.as_value(x, "label"), "label") for o in line["options"]]} if isinstance(line, dict)
+        and isinstance(line.get("options"), list) else line)
 
 
 def bare_field(field: dict) -> dict:
     """A field of a model without the title its name gives and the type and size it has anyway, its choices without the titles their values give."""
-    out = {**field, "choices": [bare(c, lambda x: ms.as_value(x, "title"), "title") for c in field["choices"]]} if isinstance(field.get("choices"), list) else field
+    out = ({**field, "choices": [bare(c, lambda x: ms.as_value(x, "title"), "title") for c in field["choices"]]} if isinstance(field.get("choices"), list)
+        else field)
     return bare(out, ms.whole_field, "title", *ms.unsaid(field))
 
 
@@ -135,7 +141,8 @@ def short_step(m: ms.Model, written, filled: dict):
         gone = {n for n, slug in names.items() if slug in writes}
         rest, left = {k: v for k, v in names.items() if k not in gone}, {k: v for k, v in values.items() if k not in gone}
         q = {k: v for k, v in p.items() if k != "map"} | ({"map": rest} if rest or ("map" in p and not writes) else {})
-        s = {**out, **({"writes": writes} if writes else {}), **({"parameters": q} if q or "parameters" in full and not writes and not m.record else {}), **({"values": left} if left or ("values" in full and not writes) else {})}
+        s = {**out, **({"writes": writes} if writes else {}), **({"parameters": q} if q or "parameters" in full and not writes and not m.record else {}),
+            **({"values": left} if left or ("values" in full and not writes) else {})}
         if ms.same(ms.step(m, s, filled), full):
             found.append(s)
     return shorter(written, found)
@@ -155,7 +162,8 @@ def short_form(m: ms.Model, e: dict) -> dict:
 
     def with_text(required):
         fields = [short_line(m, f, required) for f in full]
-        return None if None in fields else {k: v for k, v in e.items() if k not in ("requiredText", "fields")} | ({"requiredText": required} if required else {}) | {"fields": fields}
+        return (None if None in fields else {k: v for k, v in e.items() if k not in ("requiredText", "fields")}
+            | ({"requiredText": required} if required else {}) | {"fields": fields})
 
     def saves(entry):
         filled = {f["field"]: m.form_line(f)["name"] for f in entry["fields"] if isinstance(f, dict) and "field" in f}
@@ -171,13 +179,16 @@ def short_parts(regions):
     def of_tile(p):
         record = (p.get("bindings") or {}).get("record") or {}
         shown = (record.get("map") or {}).get("value")
-        ok = p.get("component") == "kpi-tile" and set(p["bindings"]) == {"record"} and isinstance(shown, str) and ms.same(record, {"source": record.get("source"), "first": True, "map": {"value": shown}})
+        ok = (p.get("component") == "kpi-tile" and set(p["bindings"]) == {"record"} and isinstance(shown, str)
+            and ms.same(record, {"source": record.get("source"), "first": True, "map": {"value": shown}}))
         return record["source"] if ok and not set(p.get("inputs") or {}) & {*ms.PART, "value"} else None
 
     def group(tiles):
         plain = [{k: v for k, v in p.items() if k not in ("component", "inputs", "bindings")} for p in tiles]
         common = {k: v for k, v in plain[0].items() if k != "id" and all(k in p and ms.same(p[k], v) for p in plain)}
-        return {"source": of_tile(tiles[0]), **common, ms.TILES: [{"id": q["id"], "value": p["bindings"]["record"]["map"]["value"], **(p.get("inputs") or {}), **{k: v for k, v in q.items() if k not in common and k != "id"}}
+        return {"source": of_tile(tiles[0]), **common,
+            ms.TILES: [{"id": q["id"], "value": p["bindings"]["record"]["map"]["value"], **(p.get("inputs") or {}),
+            **{k: v for k, v in q.items() if k not in common and k != "id"}}
                                                                   for p, q in zip(tiles, plain)]}
 
     def short(parts):
@@ -188,7 +199,8 @@ def short_parts(regions):
                 tiles = []
             if isinstance(p, dict) and of_tile(p):
                 tiles.append(p)
-            elif isinstance(p, dict) and p.get("component") == "content-blocks" and set(p.get("inputs") or {}) == {"id", ms.BLOCKS} and p["inputs"]["id"] == p.get("id"):
+            elif isinstance(p, dict) and p.get("component") == "content-blocks" and set(p.get("inputs") or {}) == {"id",
+                    ms.BLOCKS} and p["inputs"]["id"] == p.get("id"):
                 out.append({**{k: v for k, v in p.items() if k not in ("component", "inputs")}, ms.BLOCKS: p["inputs"][ms.BLOCKS]})
             elif p is not None:
                 out.append(p)
@@ -235,7 +247,8 @@ def untitled(doc: dict) -> dict:
         less = [{k: v for k, v in e.items() if k not in out} for out in (("title", "description"), ("title",))] if isinstance(e, dict) else []
         return next((x for x in less if x != e and texts(section, key, x) == texts(section, key, e)), e)
     payload = doc["payload"]
-    return {**doc, "payload": {**payload, **{s: {k: short(s, k, e) for k, e in payload[s].items()} for s in (*ms.PAGES, *ms.HELD) if isinstance(payload.get(s), dict)}}}
+    return {**doc,
+        "payload": {**payload, **{s: {k: short(s, k, e) for k, e in payload[s].items()} for s in (*ms.PAGES, *ms.HELD) if isinstance(payload.get(s), dict)}}}
 
 
 def shorten(doc: dict, used: dict) -> dict:
@@ -251,10 +264,13 @@ def shorten(doc: dict, used: dict) -> dict:
                 continue
             taken: set = set()
             entry = short_member(m, section, key, old, {k: e for k, e in own.items() if k not in gone and ("forms", key) in used[("actions", k)]}, taken)
-            for e in ([entry, *([short_form(m, entry)] if section == "forms" else [short_steps(m, entry, {})] if section == "actions" else [short_page(m, key, entry)] if section == "pages" else [])][::-1] if entry and entry.get("payload", 1) else []):
+            for e in ([entry,
+                    *([short_form(m, entry)] if section == "forms" else [short_steps(m, entry, {})] if section == "actions" else [short_page(m, key, entry)]
+                    if section == "pages" else [])][::-1] if entry and entry.get("payload", 1) else []):
                 want = {(section, key): old, **{("actions", a): own[a] for a in taken}}
                 got = {(s, k): d for s, k, d, _ in ms.held(m, {"payload": {section: {key: e}}})}
-                if got.keys() == want.keys() and all(ms.same(rd_member(got[w]), rd_member(want[w])) for w in want) and size(e) < size(old) + sum(size(own[a]) for a in taken):
+                if got.keys() == want.keys() and all(ms.same(rd_member(got[w]), rd_member(want[w])) for w in want) and size(e) < size(old) + sum(size(own[a])
+                        for a in taken):
                     made[section][key] = e
                     gone |= taken
                     break
@@ -278,7 +294,9 @@ def shorten(doc: dict, used: dict) -> dict:
         rest = {k: v for k, v in adopt["columns"].items() if k not in same}
         if len(same) > 1:
             at = {k: v for k, v in adopt.items() if k != "columns"}
-            payload["storage"] = {**payload["storage"], "adopt": {**{k: v for k, v in at.items() if k in ("entity", "table")}, ms.SAME: same, **({"columns": rest} if rest else {}), **{k: v for k, v in at.items() if k not in ("entity", "table")}}}
+            payload["storage"] = {**payload["storage"],
+                "adopt": {**{k: v for k, v in at.items() if k in ("entity", "table")}, ms.SAME: same, **({"columns": rest} if rest else {}),
+                **{k: v for k, v in at.items() if k not in ("entity", "table")}}}
     new = untitled({**doc, "payload": payload})
     assert same_documents(doc, new), doc["key"]
     return new
@@ -359,6 +377,8 @@ def main() -> int:
     chosen, before, after, wrong = done if a.check else set(a.modules), 0, 0, []
     for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
         text = (base / path).read_text(encoding="utf-8-sig")
+        if shared_pieces.uses_pieces(json.loads(text)["payload"]):
+            continue   # written from the whole container it would lose the names of its pieces
         new = rd.written(shapes(shorten(docs[path], used))) + "\n"
         if len(new) >= len(text):   # another order of the same members is not shorter
             new = text
@@ -369,7 +389,8 @@ def main() -> int:
             (base / path).write_text(new, encoding="utf-8", newline="\n")
     if not a.check:
         DONE.write_text(json.dumps(sorted(done | chosen), indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"{len([p for p, m in of.items() if m in chosen])} containers of {len(chosen)} modules: {before} -> {after} lines", *(f"NOT SHORT {p}" for p in wrong), sep="\n")
+    print(f"{len([p for p, m in of.items() if m in chosen])} containers of {len(chosen)} modules: {before} -> {after} lines",
+        *(f"NOT SHORT {p}" for p in wrong), sep="\n")
     return 1 if wrong else 0
 
 

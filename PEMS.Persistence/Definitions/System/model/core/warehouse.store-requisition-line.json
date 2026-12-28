@@ -33,8 +33,8 @@
         "type": "lookup",
         "title": { "fa": "متریال", "en": "Material" },
         "required": true,
-        "target": "entity:MaterialItem",
-        "targetLabel": "{MaterialCode} - {Description}",
+        "target": "supply.material-part",
+        "targetLabel": "{material-code} - {description}",
         "labelWith": "model"
       },
       { "scale": 3, "slug": "requested-quantity", "type": "decimal", "title": { "fa": "مقدار درخواستی", "en": "Requested quantity" }, "required": true },
@@ -102,7 +102,7 @@
           "fields": ["id", "requested-quantity", "approved-quantity", "issued-quantity", { "name": "material-item", "hidden": true }],
           "where": { "store-requisition": "param:id", "is-active": true },
           "sort": ["id"],
-          "lookups": { "material": "material-item.{MaterialCode} - {Description}" },
+          "lookups": { "material": "material-item.{material-code} - {description}" },
           "computed": [{ "name": "remaining", "expression": "max(0, coalesce(row['approved-quantity'], row['requested-quantity']) - row['issued-quantity'])" }],
           "as": { "requested": "requested-quantity", "approved": "approved-quantity", "issued": "issued-quantity" }
         }

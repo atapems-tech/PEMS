@@ -4,13 +4,15 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-// SCRUM-1252 (W1-A of SCRUM-1250, design §3.4d): every name in the system (schema, table, column, address, permission, text key) is built from slugs only, so an engine needs nothing
-// but the slugs to find anything. This file is the one rule for a slug: its format, how it is made from the English name, the reserved words, and the free slug among siblings. Pure.
+// every name in the system (schema, table, column, address, permission, text key) is built from slugs only, so an engine needs nothing
+// but the slugs to find anything. This file is the one rule for a slug: its format, how it is made from the English name, the reserved words, and the free slug
+// among siblings. Pure.
 
 /// <summary>The objects that carry a slug, and so the sibling scopes of the uniqueness rule.</summary>
 public static class SlugKinds
 {
-    public const string Module = "module", Model = "model", Screen = "screen", Field = "field", Workflow = "workflow", Status = "status", Transition = "transition", Choice = "choice";
+    public const string Module = "module", Model = "model", Screen = "screen", Field = "field", Workflow = "workflow", Status = "status",
+        Transition = "transition", Choice = "choice";
 
     public static readonly IReadOnlyList<string> All = [Module, Model, Screen, Field, Workflow, Status, Transition, Choice];
 
@@ -39,7 +41,8 @@ public sealed record SlugCheck(string Slug, bool Available, string? Suggestion, 
     public (string Fa, string En) Message => Problem switch
     {
         SlugProblem.Empty => ("نام انگلیسی را بنویسید؛ شناسه از آن ساخته می‌شود.", "Type the English name; the slug is made from it."),
-        SlugProblem.Format => ("شناسه فقط حرف کوچک انگلیسی، رقم و خط تیره دارد، با حرف شروع می‌شود و حداکثر ۶۰ نویسه است.", "A slug has only lowercase letters, digits and dashes, starts with a letter and has at most 60 characters."),
+        SlugProblem.Format => ("شناسه فقط حرف کوچک انگلیسی، رقم و خط تیره دارد، با حرف شروع می‌شود و حداکثر ۶۰ نویسه است.", "A slug has only "
+            + "lowercase letters, digits and dashes, starts with a letter and has at most 60 characters."),
         SlugProblem.Reserved => ("این شناسه رزرو شده است.", "This slug is reserved."),
         SlugProblem.Taken => ("این شناسه را مورد دیگری در همین سطح دارد.", "Another item at the same level has this slug."),
         SlugProblem.OnePerModel => ("این مدل گردش‌کار دارد؛ هر مدل فقط یک گردش‌کار دارد.", "This model already has a workflow; a model has one workflow."),
@@ -55,25 +58,30 @@ public static class Slug
 
     private static readonly Regex Shape = new("^[a-z](-?[a-z0-9])*$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    /// <summary>The system columns of every table, as slugs; reserved as field slugs. SCRUM-1303 (G-RD): <c>record-key</c>, the stable key of a shipped row (null for other rows).</summary>
-    public static readonly IReadOnlyList<string> SystemColumns = ["id", "record-key", "is-active", "created-at", "created-by", "updated-at", "updated-by", "row-version"];
+    /// <summary>The system columns of every table, as slugs; reserved as field slugs. <c>record-key</c>, the stable key of a shipped row (null for other
+    /// rows).</summary>
+    public static readonly IReadOnlyList<string> SystemColumns = ["id", "record-key", "is-active", "created-at", "created-by", "updated-at", "updated-by",
+        "row-version"];
 
     /// <summary>Module slugs: the system module, SQL schemas of the server, and today's address prefixes.</summary>
-    public static readonly IReadOnlyList<string> ReservedModules = ["admin", "dbo", "sys", "guest", "information-schema", "api", "account", "preview", "p", "f", "d", "a"];
+    public static readonly IReadOnlyList<string> ReservedModules = ["admin", "dbo", "sys", "guest", "information-schema", "api", "account", "preview", "p", "f",
+        "d", "a"];
 
-    /// <summary>Model slugs that are addresses under the model (<c>/m/x/new</c>, <c>/m/x/{id}/edit</c>); the same words for the screens of a model, which live at <c>/m/x/&lt;screen&gt;</c>.</summary>
+    /// <summary>Model slugs that are addresses under the model (<c>/m/x/new</c>, <c>/m/x/{id}/edit</c>); the same words for the screens of a model, which live
+    /// at <c>/m/x/&lt;screen&gt;</c>.</summary>
     public static readonly IReadOnlyList<string> ReservedModels = ["new", "edit"];
 
     /// <summary>The slug of the system module.</summary>
     public const string AdminModule = "admin";
 
-    /// <summary>True for a slug of the right format: lowercase letters, digits and single dashes, a letter first, no dash last, at most 60 characters.</summary>
+    /// <summary>True for a slug of the right format: lowercase letters, digits and single dashes, a letter first, no dash last, at most 60
+    /// characters.</summary>
     public static bool IsValid(string? slug) => slug is { Length: > 0 and <= MaxLength } && Shape.IsMatch(slug);
 
     /// <summary>
-    /// The slug made from an English name: A-Z lowercased (ASCII only, SCRUM-1253: the same rule as <c>PemsSlug.make</c> in pems-slug.js; both run
-    /// <c>tools/js-tests/slug-cases.json</c>), every run of other characters becomes one dash, the dashes at the ends go, a letter is put first when it starts with a digit,
-    /// and it is cut to 60 characters (no dash left at the end). A name with no Latin letter or digit gives the empty text.
+    /// The slug made from an English name: A-Z lowercased (ASCII only, the same rule as <c>PemsSlug.make</c> in pems-slug.js; both run
+    /// <c>tools/js-tests/slug-cases.json</c>), every run of other characters becomes one dash, the dashes at the ends go, a letter is put first when it starts
+    /// with a digit, and it is cut to 60 characters (no dash left at the end). A name with no Latin letter or digit gives the empty text.
     /// </summary>
     public static string FromName(string? name)
     {
@@ -106,10 +114,12 @@ public static class Slug
 
     public static bool IsReserved(string kind, string slug) => Reserved(kind).Contains(slug, StringComparer.Ordinal);
 
-    /// <summary>The slug in PascalCase, the name a permission set gives its module: <c>tool-loans</c> is <c>ToolLoans</c>, <c>part-2</c> is <c>Part2</c>.</summary>
+    /// <summary>The slug in PascalCase, the name a permission set gives its module: <c>tool-loans</c> is <c>ToolLoans</c>, <c>part-2</c> is
+    /// <c>Part2</c>.</summary>
     public static string PascalName(string slug) => string.Concat(slug.Split('-').Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
 
-    /// <summary>The first free slug: the slug itself, else <c>slug-2</c>, <c>slug-3</c> ..., the base cut so the whole stays within 60 characters. Null for a slug that is not valid.</summary>
+    /// <summary>The first free slug: the slug itself, else <c>slug-2</c>, <c>slug-3</c> ..., the base cut so the whole stays within 60 characters. Null for a
+    /// slug that is not valid.</summary>
     public static string? Free(string kind, string slug, IReadOnlyCollection<string> taken)
     {
         if (!IsValid(slug)) return null;
@@ -125,8 +135,8 @@ public static class Slug
     }
 
     /// <summary>
-    /// Checks a slug against the format, the reserved words of its kind and the slugs of its siblings (<paramref name="taken"/>, without the item itself). <paramref name="workflowExists"/>:
-    /// for a workflow, the model already has one (one workflow per model).
+    /// Checks a slug against the format, the reserved words of its kind and the slugs of its siblings (<paramref name="taken"/>, without the item itself).
+    /// <paramref name="workflowExists"/>: for a workflow, the model already has one (one workflow per model).
     /// </summary>
     public static SlugCheck Check(string kind, string? slug, IReadOnlyCollection<string> taken, bool workflowExists = false)
     {
@@ -143,10 +153,12 @@ public static class Slug
         return new SlugCheck(slug, true, slug, SlugProblem.None);
     }
 
-    /// <summary>The address of a definition: its parent's address, then <c>.slug</c> (<c>m</c>, <c>m.x</c>, <c>m.x.s</c>); the key of the four kinds in the definition store.</summary>
+    /// <summary>The address of a definition: its parent's address, then <c>.slug</c> (<c>m</c>, <c>m.x</c>, <c>m.x.s</c>); the key of the four kinds in the
+    /// definition store.</summary>
     public static string Address(params string?[] slugs) => string.Join('.', slugs.Where(s => !string.IsNullOrEmpty(s)));
 
-    /// <summary>The key of a definition of the four kinds from its slugs: a module <c>m</c>, a model <c>m.x</c>, a screen <c>m.x.s</c> or <c>m.s</c> (module screen), a workflow <c>m.x</c> (one per model).</summary>
+    /// <summary>The key of a definition of the four kinds from its slugs: a module <c>m</c>, a model <c>m.x</c>, a screen <c>m.x.s</c> or <c>m.s</c> (module
+    /// screen), a workflow <c>m.x</c> (one per model).</summary>
     public static string? KeyOf(string kind, string module, string? model, string? slug) => kind switch
     {
         SlugKinds.Module => module,
@@ -157,8 +169,8 @@ public static class Slug
     };
 
     /// <summary>
-    /// The slugs of a key of the four kinds (the reverse of <see cref="KeyOf"/>): module, model (null for a module or a module screen) and the item's own slug. False for a key that is not made
-    /// of valid slugs (an old key such as a workflow <c>erm-approval</c> has no module and model).
+    /// The slugs of a key of the four kinds (the reverse of <see cref="KeyOf"/>): module, model (null for a module or a module screen) and the item's own slug.
+    /// False for a key that is not made of valid slugs (an old key such as a workflow <c>erm-approval</c> has no module and model).
     /// </summary>
     public static bool TryParseKey(string kind, string? key, out string module, out string? model, out string slug)
     {
@@ -177,7 +189,9 @@ public static class Slug
         }
     }
 
-    /// <summary>The slugs of the objects of a list in a payload (<c>fields</c>, <c>statuses</c>, <c>transitions</c>, <c>choices</c>): the <c>slug</c> of each item.</summary>
+    /// <summary>The slugs of the objects of a list in a payload (<c>fields</c>, <c>statuses</c>, <c>transitions</c>, <c>choices</c>): the <c>slug</c> of each
+    /// item.</summary>
     public static IReadOnlyList<string> SlugsIn(JsonNode? list)
-        => (list as JsonArray ?? []).OfType<JsonObject>().Select(o => o["slug"] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToList();
+        => (list as JsonArray ?? []).OfType<JsonObject>().Select(o => o["slug"] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>()
+            .ToList();
 }

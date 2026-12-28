@@ -59,7 +59,7 @@ public sealed class DefinitionCutoverTests
         // SCRUM-1245 moved the layouts into code (RegisteredDefinitions); these tests ship, customise and upgrade a layout, so the registered layouts join the package here, as files did
         public IReadOnlyList<ShippedDefinition> PackageItems() =>
         [
-            .. SystemDefinitionSeeder.LoadPackage(Kinds, new DefinitionLimits(), Package),
+            .. SystemDefinitionSeeder.LoadContainers(Package),
             .. RegisteredDefinitions.All.Where(e => e.Kind == "layout").Select(e => new ShippedDefinition(e.Kind, e.Key, RegisteredDefinitions.AppKey, e.TitleJson, e.DescriptionJson, e.PayloadJson)),
         ];
     }
@@ -100,7 +100,9 @@ public sealed class DefinitionCutoverTests
             Assert.False(d.IsCustomized);
             Assert.Equal(DefinitionStatus.Published, d.Versions.Single().Status);
         });
-        foreach (var item in items)
+        // a container without a head is served as the definitions it holds
+        foreach (var item in items.SelectMany(i => JsonNode.Parse(i.PayloadJson) is JsonObject payload && DefinitionSections.IsSectioned(i.Kind, payload)
+            ? DefinitionSections.Expand(i.Kind, i.Key, payload).Definitions.Select(d => (d.Kind, d.Key, i.AppKey)) : [(i.Kind, i.Key, i.AppKey)]).Distinct())
         {
             var read = await store.GetPublishedAsync(item.Kind, item.Key, item.AppKey);
             Assert.NotNull(read);
@@ -117,6 +119,7 @@ public sealed class DefinitionCutoverTests
         await service.ShipAsync(items, "system");
         var before = await db.DefinitionVersions.CountAsync();
         var again = await f.NewService().Service.ShipAsync(items, "system");
+        Assert.True(again.Ok, string.Join("; ", again.Problems));
         Assert.Equal((0, 0, items.Count), (again.Created, again.Upgraded, again.Unchanged));
         Assert.Equal(before, await db.DefinitionVersions.CountAsync());
     }

@@ -30,14 +30,14 @@
       "key": "condition-point-equipment-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "Equipment",
+        "activeOnly": false,
         "field": "equipment",
-        "label": "TagNumber",
+        "label": "tag-number",
         "model": "reliability.condition-point",
-        "value": "EquipmentId"
+        "recordType": "assets.equipment"
       },
       "permission": "Reliability.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -55,6 +55,7 @@
         "counts": [
           {
             "name": "readingCount",
+            "on": "id",
             "parent": "point",
             "recordType": "reliability.condition-reading"
           },
@@ -62,6 +63,7 @@
             "field": "reading-date",
             "measure": "latest",
             "name": "lastReadingDate",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -70,6 +72,7 @@
             "field": "value",
             "measure": "latest",
             "name": "lastValue",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -78,6 +81,7 @@
             "field": "is-alarm",
             "measure": "latest",
             "name": "lastIsAlarm",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -86,6 +90,7 @@
             "field": "evaluation-status",
             "measure": "latest",
             "name": "lastStatus",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -94,6 +99,7 @@
             "field": "id",
             "measure": "latest",
             "name": "lastReadingId",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -126,12 +132,12 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTagNumber"
           },
           {
             "field": "evaluation-profile",
-            "label": "Code",
+            "label": "code",
             "name": "evaluationProfileCode"
           }
         ],
@@ -159,6 +165,7 @@
         "counts": [
           {
             "name": "readingCount",
+            "on": "id",
             "parent": "point",
             "recordType": "reliability.condition-reading"
           },
@@ -166,6 +173,7 @@
             "field": "reading-date",
             "measure": "latest",
             "name": "lastReadingDate",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -174,6 +182,7 @@
             "field": "value",
             "measure": "latest",
             "name": "lastValue",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -182,6 +191,7 @@
             "field": "is-alarm",
             "measure": "latest",
             "name": "lastIsAlarm",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -190,6 +200,7 @@
             "field": "evaluation-status",
             "measure": "latest",
             "name": "lastStatus",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -198,6 +209,7 @@
             "field": "id",
             "measure": "latest",
             "name": "lastReadingId",
+            "on": "id",
             "order": "reading-date",
             "parent": "point",
             "recordType": "reliability.condition-reading"
@@ -230,12 +242,12 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTagNumber"
           },
           {
             "field": "evaluation-profile",
-            "label": "Code",
+            "label": "code",
             "name": "evaluationProfileCode"
           }
         ],
@@ -328,9 +340,12 @@
           {
             "compute": {
               "custom": "param.range == 'custom' and not isEmpty(param.from) and not isEmpty(param.to)",
-              "days": "if(param.range == '7', 7, if(param.range == '90', 90, if(param.range == '365', 365, 30)))",
-              "fromDate": "if(row.custom, if(diffDays(left(param.to, 10), left(param.from, 10)) >= 730, addDays(left(param.to, 10), -730) + 'T23:59:59', left(param.from, 10) + 'T00:00:00'), addHours(now(), -24 * row.days))",
-              "toDate": "if(row.custom, left(param.to, 10) + 'T23:59:59', now())"
+              "days": "if(param.range in ['7','90','365'], number(param.range), 30)",
+              "firstDay": "left(param.from, 10)",
+              "fromDate": "if(not row.custom, addHours(now(), -24 * row.days), if(diffDays(row.lastDay, row.firstDay) >= row.most, addDays(row.lastDay, -row.most) + 'T23:59:59', row.firstDay + 'T00:00:00'))",
+              "lastDay": "left(param.to, 10)",
+              "most": "settings['reliability.settings']['trend-days-max']",
+              "toDate": "if(row.custom, row.lastDay + 'T23:59:59', now())"
             }
           }
         ]

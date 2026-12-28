@@ -1,6 +1,6 @@
 namespace PEMS.Application.Uploads;
 
-/// <summary>What an upload action accepts. Every action that receives a file names one profile (SCRUM-202).</summary>
+/// <summary>What an upload action accepts. Every action that receives a file names one profile .</summary>
 public enum UploadProfile
 {
     /// <summary>Business attachments: office files, PDF, images, mail, CAD, archives. No executables, scripts, HTML or SVG.</summary>
@@ -13,14 +13,14 @@ public enum UploadProfile
     Csv,
     /// <summary>A single PDF (OCR scan).</summary>
     Pdf,
-    /// <summary>A licence file or licence bundle (SCRUM-26).</summary>
+    /// <summary>A licence file or licence bundle .</summary>
     LicenceFile,
-    /// <summary>A signed migration package (SCRUM-581, 582): a zip the migrator reads; its signature and checksums are checked after the upload checks.</summary>
+    /// <summary>A signed migration package: a zip the migrator reads; its signature and checksums are checked after the upload checks.</summary>
     MigrationPackage,
 }
 
 /// <summary>
-/// The upload allowlist (SCRUM-202): per extension the content types a browser may declare, the first bytes the
+/// The upload allowlist: per extension the content types a browser may declare, the first bytes the
 /// content must start with, and whether the file may be shown inline. This is a security policy, so it lives in
 /// code, not in the env files; only the size limits are settings (<see cref="UploadOptions"/>).
 /// </summary>
@@ -55,7 +55,8 @@ public static class UploadPolicy
         [".tif"] = new("image/tiff", Array.Empty<string>(), new[] { new byte[] { 0x49, 0x49, 0x2A, 0x00 }, new byte[] { 0x4D, 0x4D, 0x00, 0x2A } }),
         [".tiff"] = new("image/tiff", Array.Empty<string>(), new[] { new byte[] { 0x49, 0x49, 0x2A, 0x00 }, new byte[] { 0x4D, 0x4D, 0x00, 0x2A } }),
         [".docx"] = Office("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/zip", "application/x-zip-compressed"),
-        [".xlsx"] = Office("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/zip", "application/x-zip-compressed", "application/vnd.ms-excel"),
+        [".xlsx"] = Office("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/zip", "application/x-zip-compressed",
+            "application/vnd.ms-excel"),
         [".xlsm"] = Office("application/vnd.ms-excel.sheet.macroEnabled.12", "application/zip", "application/x-zip-compressed", "application/vnd.ms-excel"),
         [".pptx"] = Office("application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/zip", "application/x-zip-compressed"),
         [".odt"] = Office("application/vnd.oasis.opendocument.text", "application/zip"),

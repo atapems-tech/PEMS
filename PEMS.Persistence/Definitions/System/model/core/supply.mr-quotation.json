@@ -35,7 +35,19 @@
       { "slug": "inquiry-date", "type": "datetime", "title": { "en": "Inquiry date", "fa": "تاریخ استعلام" } },
       { "slug": "quoted-amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } },
       { "slug": "currency", "maxLength": 10, "default": "USD" },
-      { "slug": "quotation-status", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 50, "default": "Not Sent" },
+      {
+        "slug": "quotation-status",
+        "title": { "en": "Status", "fa": "وضعیت" },
+        "maxLength": 50,
+        "default": "Not Sent",
+        "choices": [
+          { "slug": "not-sent", "value": "Not Sent", "title": { "en": "Not sent", "fa": "ارسال‌نشده" } },
+          { "slug": "sent", "value": "Sent", "title": { "en": "Sent", "fa": "ارسال‌شده" } },
+          { "slug": "received", "value": "Received", "title": { "en": "Received", "fa": "دریافت‌شده" } },
+          { "slug": "under-evaluation", "value": "Under Evaluation", "title": { "en": "Under evaluation", "fa": "در حال ارزیابی" } },
+          { "slug": "evaluated", "value": "Evaluated", "title": { "en": "Evaluated", "fa": "ارزیابی‌شده" } }
+        ]
+      },
       { "slug": "technical", "title": { "en": "Technical", "fa": "فنی" }, "maxLength": 50, "default": "Pending" },
       { "slug": "commercial", "title": { "en": "Commercial", "fa": "بازرگانی" }, "maxLength": 50, "default": "Pending" },
       { "slug": "approval", "title": { "en": "Approval", "fa": "تأیید" }, "maxLength": 50, "default": "Pending" },
@@ -101,15 +113,7 @@
           ],
           "sort": ["-created-at", "-id"],
           "lookups": { "mrNumber": "requisition.mr-number" },
-          "as": {
-            "mrqId": "id",
-            "mrqNumber": "mrq-number",
-            "mrId": "requisition",
-            "vendor": "vendor-name",
-            "inquiryDate": "inquiry-date",
-            "quotedAmount": "quoted-amount",
-            "status": "quotation-status"
-          }
+          "as": { "use": "supply.quotation-names" }
         }
       },
       "mr-details-quotations": {

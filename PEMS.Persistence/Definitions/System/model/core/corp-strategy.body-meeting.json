@@ -32,7 +32,7 @@
           "description": { "fa": "خواندن جدول جلسه‌ی نهاد", "en": "Reads the body meeting table" },
           "search": ["body"],
           "sort": ["body"],
-          "lookups": { "bodyName": "body.title", "meetingName": "meeting.Title" },
+          "lookups": { "bodyName": "body.title", "meetingName": "meeting.title" },
           "as": { "meetingId": "meeting", "decisionFa": "decision-fa", "isActive": "is-active" }
         }
       }

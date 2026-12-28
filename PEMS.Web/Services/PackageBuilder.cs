@@ -29,7 +29,12 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
     {
         var (_, _, set, refused, keys, error) = PrepareFeed(entity, mode, rowsJson, keyFields);
         if (error != null) return Task.FromResult(new MigratorResult(false, error));
-        var lines = new List<string> { T($"بسته‌ی داده برای نسخه‌ی {toVersion}: موجودیت {set!.Entity}، روش {set.Mode}، کلید {string.Join(" + ", keys)}، {set.Rows} ردیف.", $"Feed package to version {toVersion}: entity {set!.Entity}, mode {set.Mode}, key {string.Join(" + ", keys)}, {set.Rows} row(s).") };
+        var lines = new List<string>
+        {
+            T($"بسته‌ی داده برای نسخه‌ی {toVersion}: ", $"Feed package to version {toVersion}: ")
+                + T($"موجودیت {set!.Entity}، روش {set.Mode}، ", $"entity {set!.Entity}, mode {set.Mode}, ")
+                + T($"کلید {string.Join(" + ", keys)}، {set.Rows} ردیف.", $"key {string.Join(" + ", keys)}, {set.Rows} row(s).")
+        };
         lines.Add(refused.Count == 0 ? T("همه‌ی ردیف‌ها با موجودیت هم‌خوان است.", "Every row passes the entity check.")
             : T($"{refused.Count} ردیف پذیرفته نشد و بسته ساخته نمی‌شود: ", $"{refused.Count} row(s) are refused and the package would not be built: ")
             + string.Join(" ", refused.Take(5)));
@@ -57,7 +62,8 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
         catch (FormatException e) { return (null, null, null, none, none, e.Message); }
         if (array.Count == 0 || array.Any(r => r is not JsonObject))
             return (null, null, null, none, none,
-                T("ردیف‌ها باید آرایه‌ی JSON از شیءها (نام فیلد به متن) یا CSV با سطر عنوان باشد، دست‌کم یک ردیف.", "The rows are a JSON array of objects (field name to text) or CSV with a header line, at least one row."));
+                T("ردیف‌ها باید آرایه‌ی JSON از شیءها (نام فیلد به متن) ", "The rows are a JSON array of objects (field name to text) ")
+                    + T("یا CSV با سطر عنوان باشد، دست‌کم یک ردیف.", "or CSV with a header line, at least one row."));
 
         var keys = (keyFields ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         if (keys.Count == 0) keys = [FeedRows.DefaultKey(array)];
@@ -119,7 +125,8 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
         var keyId = configuration["Migrator:SignerKeyId"];
         if (string.IsNullOrWhiteSpace(keyText) || string.IsNullOrWhiteSpace(keyId))
             return Refuse(
-                T("این نصب کلید امضای سازنده را ندارد؛ بسته‌ها در نصب خود سازنده ساخته می‌شود.", "This installation has no vendor signing key; packages are built on the vendor's own deployment."));
+                T("این نصب کلید امضای سازنده را ندارد؛ ", "This installation has no vendor signing key; ")
+                    + T("بسته‌ها در نصب خود سازنده ساخته می‌شود.", "packages are built on the vendor's own deployment."));
         try
         {
             using var key = ECDsa.Create();
@@ -178,7 +185,8 @@ public static class FeedRows
             if (table[r].Count == 1 && table[r][0].Trim().Length == 0) continue;   // a blank line
             if (table[r].Count != header.Count)
                 throw new FormatException(
-                    T($"سطر {r + 1} CSV دارای {table[r].Count} خانه است، ولی سطر عنوان {header.Count} خانه دارد.", $"CSV line {r + 1} has {table[r].Count} cells; the header has {header.Count}."));
+                    T($"سطر {r + 1} CSV دارای {table[r].Count} خانه است، ", $"CSV line {r + 1} has {table[r].Count} cells; ")
+                        + T($"ولی سطر عنوان {header.Count} خانه دارد.", $"the header has {header.Count}."));
             var row = new JsonObject();
             for (var c = 0; c < header.Count; c++) row[header[c]] = table[r][c];
             array.Add(row);

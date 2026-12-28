@@ -18,9 +18,18 @@
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "cycle", "type": "number", "title": { "en": "Cycle", "fa": "چرخه" }, "default": 1 },
-      { "slug": "decision", "required": true, "maxLength": 20 },
+      {
+        "slug": "decision",
+        "choices": [
+          { "slug": "approve", "value": "Approve", "title": { "en": "Approve (no objection)", "fa": "تایید (بدون ایراد)" } },
+          { "slug": "comment", "value": "Comment", "title": { "en": "Approve with a note", "fa": "تایید با یادداشت" } },
+          { "slug": "reject", "value": "Reject", "title": { "en": "Serious objection", "fa": "ایراد جدی دارد" } }
+        ],
+        "required": true,
+        "maxLength": 20
+      },
       { "slug": "findings", "title": { "en": "Findings", "fa": "یافته‌ها" } },
       {
         "slug": "failure-mode-code",
@@ -54,8 +63,8 @@
         "slug": "responded-by",
         "type": "lookup",
         "title": { "en": "Responded by", "fa": "پاسخ‌دهنده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "default": "$employee"
       },
@@ -85,7 +94,7 @@
           "fields": ["cycle", "decision", "findings", "failure-mode-code", "failure-cause-code", "responded-date", { "name": "discipline", "hidden": true }],
           "where": { "work-order": "param:id" },
           "sort": ["-responded-date"],
-          "lookups": [{ "name": "disciplineName", "field": "discipline", "label": "Name", "labelAccess": "grid" }],
+          "lookups": [{ "name": "disciplineName", "field": "discipline", "label": "name", "labelAccess": "grid" }],
           "as": {
             "discipline": "disciplineName",
             "cycleNumber": "cycle",
@@ -164,16 +173,7 @@
         },
         "fields": [
           { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
-          {
-            "field": "decision",
-            "kind": "select",
-            "options": [
-              { "value": "Approve", "label": { "en": "Approve (no objection)", "fa": "تایید (بدون ایراد)" } },
-              { "value": "Comment", "label": { "en": "Approve with a note", "fa": "تایید با یادداشت" } },
-              { "value": "Reject", "label": { "en": "Serious objection", "fa": "ایراد جدی دارد" } }
-            ],
-            "maxLength": null
-          },
+          { "field": "decision", "maxLength": null },
           { "field": "findings", "label": { "en": "Findings / explanation", "fa": "یافته / توضیح" }, "kind": "textarea", "maxLength": 2000, "span": 2 },
           { "field": "failure-mode-code", "label": { "en": "Failure mode (from this discipline, optional)", "fa": "حالت خرابی (از دید این دیسیپلین - اختیاری)" } },
           { "field": "failure-cause-code", "label": { "en": "Failure cause (from this discipline, optional)", "fa": "علت خرابی (از دید این دیسیپلین - اختیاری)" } }

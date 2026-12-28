@@ -4,7 +4,10 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" },
-  "description": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" },
+  "description": {
+    "en": "The start page of quality: how many NCRs are open and ITPs active, the latest of both, and the links to their lists and forms.",
+    "fa": "صفحه‌ی شروع کیفیت: شمار NCR های باز و ITP های فعال، تازه‌ترین‌های هر دو، و پیوند به فهرست‌ها و فرم‌هایشان."
+  },
   "payload": {
     "screen": { "module": "core", "slug": "qc" },
     "menu": { "in": "sec.quality", "order": 10, "key": "quality.qc", "title": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" }, "icon": "bi-patch-check" },

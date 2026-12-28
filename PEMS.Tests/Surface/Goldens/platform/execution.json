@@ -142,6 +142,18 @@
             }
           },
           {
+            "as": "words",
+            "handler": "values.compute",
+            "parameters": {
+              "texts": {
+                "none": {
+                  "en": "None (the gate was already eligible, so the override was not needed).",
+                  "fa": "هیچ‌کدام (دروازه از قبل مجاز بود - عبور اضطراری لازم نبود)."
+                }
+              }
+            }
+          },
+          {
             "as": "passed",
             "handler": "values.compute",
             "parameters": {
@@ -155,11 +167,12 @@
                 }
               ],
               "values": {
-                "reasons": "values.failed == '0' ? 'هیچ‌کدام (Gate از قبل Eligible بود - Override واقعاً لازم نبوده).' : values.text"
+                "reasons": "values.failed == '0' ? values.none : values.text"
               }
             },
             "values": {
               "failed": "step:gate.failed",
+              "none": "step:words.none",
               "text": "step:gate.text"
             }
           },
@@ -180,7 +193,7 @@
         ]
       },
       "permission": "ExecutionGate.EmergencyOverride",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "Emergency override recorded and work started.",
@@ -311,7 +324,7 @@
                 {
                   "message": {
                     "en": "Execution Gate: BLOCKED — {text}",
-                    "fa": "Execution Gate: BLOCKED — {text}"
+                    "fa": "دروازه اجرا: مسدود — {text}"
                   },
                   "when": "values.failed != '0'"
                 }
@@ -340,7 +353,7 @@
         ]
       },
       "permission": "ExecutionGate.StartWork",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "Work started: the permit is now Active.",
@@ -366,7 +379,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -392,7 +404,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -433,7 +444,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -459,7 +469,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -499,7 +508,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -539,7 +547,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,

@@ -35,8 +35,8 @@
         "slug": "evaluator",
         "type": "lookup",
         "title": { "fa": "ارزیاب", "en": "Evaluator" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "discipline-role", "title": { "fa": "نقش دیسیپلین", "en": "Discipline role" } },

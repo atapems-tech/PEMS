@@ -7,33 +7,41 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: object-json, an answer of GET /x/{key} (FileHostController): one JSON object put together from grid data sources, for a script of a page that wants all its data at once.
+// object-json, an answer of GET /x/{key} (FileHostController): one JSON object put together from grid data sources, for a script of a page that wants all its
+// data at once.
 //   { "kind": "provider", "provider": "object-json", "parameters": {
 //       "failed": "failedSections",
 //       "object": {
 //         "orderId": "if(isEmpty(param.orderId), null, number(param.orderId))",                                       an expression
-//         "orders": { "name": "Orders", "permission": ["Order.View", "Order.Approve"],                                an object of its own; null without one of the permissions
-//                     "from": [ { "source": "orders-totals", "args": { "project": "param:projectId?" } } ],            the columns of the first row of each source become properties
+//         "orders": { "name": "Orders", "permission": ["Order.View", "Order.Approve"], an object of its own; null without one of the permissions
+//                     "from": [ { "source": "orders-totals", "args": { "project": "param:projectId?" } } ], the columns of the first row of each source become
+//                     properties
 //                     "object": { "share": "round(figures.open * 100 / figures.total, 0)",
 //                                 "byState": { "rows": "orders-by-state", "columns": { "label": "row.state", "value": "row.number" } } } },
-//         "attention": { "list": [ { "when": "figures.orders.late > 0", "columns": { "key": "'Late'", "rank": "0", "count": "figures.orders.late" } } ], "sort": ["rank", "-count"] } } } }
+//         "attention": { "list": [ { "when": "figures.orders.late > 0", "columns": { "key": "'Late'", "rank": "0", "count": "figures.orders.late" } } ],
+//         "sort": ["rank", "-count"] } } } }
 // The parts are worked out in their order. A part is
-//   a text            an expression over figures (the parts before it in the same object), param, user, site (site.now: the moment of the answer) and hasPermission('Module.Action');
+//   a text an expression over figures (the parts before it in the same object), param, user, site (site.now: the moment of the answer) and
+//   hasPermission('Module.Action');
 //   { "object" }      an object, with "from" the first rows it starts with;
 //   { "rows" }        the rows of a grid source, "columns" (name to an expression, also over row) in place of its own columns, at most "maxRows";
 //   { "list" }        rows worked out from the figures, in the shape of the rows of the provider figures, in the order of "sort".
 // Of a part that is not a text:
 //   "when"            the part is empty (null, or no rows) while the expression does not hold;
-//   "permission"      one Module.Action or several, of which the reader holds at least one; else the part is empty. The sources inside are read under that permission (as the sources of a
+//   "permission" one Module.Action or several, of which the reader holds at least one; else the part is empty. The sources inside are read under that
+//   permission (as the sources of a
 //                     rows-pipeline are), so they need no permission of their own, and nobody reads them on their own without the right of their model;
-//   "name"            a part that cannot be read is left empty and its name stands in the property "failed"; without a name the part around it fails, and at the top the whole answer.
+//   "name" a part that cannot be read is left empty and its name stands in the property "failed"; without a name the part around it fails, and at the top the
+//   whole answer.
 public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "object-json";
     public const int MaxParts = 60, MaxDepth = 4, MaxRows = 500, DefaultRows = 200;
     public static readonly string[] Roots = [.. FiguresProvider.Roots, "row"];
-    private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled), Permission = new(@"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$", RegexOptions.Compiled);
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:object-json"), PartInputs = CatalogInputs.Of("object-json.part"), FromInputs = CatalogInputs.Of("object-json.from");
+    private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled),
+        Permission = new(@"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$", RegexOptions.Compiled);
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:object-json"), PartInputs = CatalogInputs.Of("object-json.part"),
+        FromInputs = CatalogInputs.Of("object-json.from");
 
     /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
@@ -41,15 +49,12 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         void Known(JsonObject node, CatalogInputs inputs, string at) => errors.ExpectOnly(node, inputs, at, "an input here");
-        void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots) => errors.ExpectExpression(node, roots, at, "An expression is expected.", int.MaxValue);
-        void Source(JsonNode? key, JsonNode? args, string at, string input)
-        {
-            if (!IsSlug(key)) errors.Required($"{at}/{input}", $"{input} is the key of a grid data source.");
-            errors.Expect(args, IsSourceArgs, at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
-        }
+        void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots)
+            => errors.ExpectExpression(node, roots, at, "An expression is expected.", int.MaxValue);
         void Object(JsonNode? node, string at, int depth)
         {
-            if (node is not JsonObject { Count: > 0 and <= MaxParts } parts || depth > MaxDepth) { errors.Required(at, $"object names 1 to {MaxParts} parts, at most {MaxDepth} deep."); return; }
+            if (node is not JsonObject { Count: > 0 and <= MaxParts } parts || depth > MaxDepth)
+                { errors.Required(at, $"object names 1 to {MaxParts} parts, at most {MaxDepth} deep."); return; }
             foreach (var (name, part) in parts) Part(part, $"{at}/{name}", name, depth);
         }
         void Part(JsonNode? node, string at, string name, int depth)
@@ -57,41 +62,62 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
             if (!Name.IsMatch(name)) errors.WrongType(at, "A part has a name of letters, digits, - and _.");
             if (node is not JsonObject part) { Expression(node, at, FiguresProvider.Roots); return; }
             Known(part, PartInputs, at);
-            if (new[] { "object", "rows", "list" }.Count(k => part[k] is not null) != 1) { errors.WrongType(at, "A part is an expression, or has one of object, rows and list."); return; }
+            if (new[] { "object", "rows", "list" }.Count(k => part[k] is not null) != 1)
+                { errors.WrongType(at, "A part is an expression, or has one of object, rows and list."); return; }
             if (part["when"] is { } when) Expression(when, at + "/when", FiguresProvider.Roots);
             if (part["name"] is { } called && Str(called) is not { Length: > 0 and <= 60 }) errors.WrongType(at + "/name", "name is a short text.");
-            if (part["permission"] is { } asked && (Permissions(asked) is not { Count: > 0 and <= 5 } several || several.Any(p => !Permission.IsMatch(p)))) errors.InvalidName(at + "/permission", "permission is Module.Action, or a list of up to five.");
-            if (part["from"] is { } from)
-            {
-                if (part["object"] is null || from is not JsonArray { Count: > 0 and <= 10 } sources) errors.WrongType(at + "/from", "from lists the sources an object starts with, 1 to 10.");
-                else
-                    for (var i = 0; i < sources.Count; i++)
-                        if (sources[i] is JsonObject one) { Known(one, FromInputs, $"{at}/from/{i}"); Source(one["source"], one["args"], $"{at}/from/{i}", "source"); }
-                        else errors.WrongType($"{at}/from/{i}", "An entry of from is { source, args }.");
-            }
+            if (part["permission"] is { } asked && (Permissions(asked) is not { Count: > 0 and <= 5 } several || several.Any(p => !Permission.IsMatch(p))))
+                errors.InvalidName(at + "/permission", "permission is Module.Action, or a list of up to five.");
+            if (part["from"] is { } from) CheckFrom(from, part["object"] is not null, at, errors);
             if (part["object"] is { } inner) Object(inner, at + "/object", depth + 1);
             if (part["list"] is { } list)
             {
                 foreach (var error in FiguresProvider.CheckRows(list, at + "/list", null)) errors.Add(error);
-                if (part["sort"] is { } sort && (sort is not JsonArray { Count: > 0 } order || order.Any(o => Str(o) is not { } by || !Name.IsMatch(by.TrimStart('-'))))) errors.WrongType(at + "/sort", "sort lists columns, with - for descending.");
+                if (part["sort"] is { } sort && (sort is not JsonArray { Count: > 0 } order
+                    || order.Any(o => Str(o) is not { } by || !Name.IsMatch(by.TrimStart('-'))))) errors.WrongType(at + "/sort",
+                    "sort lists columns, with - for descending.");
             }
             else if (part["sort"] is not null) errors.WrongType(at + "/sort", "sort belongs to list; the rows of a source come in its own order.");
             if (part["rows"] is not { } key)
             {
-                foreach (var extra in new[] { "args", "columns", "maxRows" }.Where(k => part[k] is not null)) errors.WrongType($"{at}/{extra}", $"{extra} belongs to rows.");
+                foreach (var extra in new[] { "args", "columns", "maxRows" }.Where(k => part[k] is not null))
+                    errors.WrongType($"{at}/{extra}", $"{extra} belongs to rows.");
                 return;
             }
-            Source(key, part["args"], at, "rows");
-            if (part["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows)) errors.WrongType(at + "/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
+            CheckSource(key, part["args"], at, "rows", errors);
+            if (part["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows))
+                errors.WrongType(at + "/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
             if (part["columns"] is not { } columns) return;
-            if (columns is not JsonObject { Count: > 0 } named || named.Any(c => !Name.IsMatch(c.Key))) { errors.WrongType(at + "/columns", "columns maps a name to an expression over row."); return; }
+            if (columns is not JsonObject { Count: > 0 } named || named.Any(c => !Name.IsMatch(c.Key)))
+                { errors.WrongType(at + "/columns", "columns maps a name to an expression over row."); return; }
             foreach (var (column, expression) in named) Expression(expression, $"{at}/columns/{column}", Roots);
         }
 
         var p = parameters ?? [];
         Known(p, Properties, "");
-        if (p["failed"] is { } failed && (Str(failed) is not { } property || !Name.IsMatch(property))) errors.WrongType("/failed", "failed is the name of a property.");
+        if (p["failed"] is { } failed && (Str(failed) is not { } property || !Name.IsMatch(property)))
+            errors.WrongType("/failed", "failed is the name of a property.");
         Object(p["object"], "/object", 1);
+    }
+
+    /// <summary>The sources an object starts with.</summary>
+    private static void CheckFrom(JsonNode from, bool isObject, string at, List<DefinitionFieldError> errors)
+    {
+        if (!isObject || from is not JsonArray { Count: > 0 and <= 10 } sources)
+            { errors.WrongType(at + "/from", "from lists the sources an object starts with, 1 to 10."); return; }
+        for (var i = 0; i < sources.Count; i++)
+        {
+            var place = $"{at}/from/{i}";
+            if (sources[i] is not JsonObject one) { errors.WrongType(place, "An entry of from is { source, args }."); continue; }
+            errors.ExpectOnly(one, FromInputs, place, "an input here");
+            CheckSource(one["source"], one["args"], place, "source", errors);
+        }
+    }
+
+    private static void CheckSource(JsonNode? key, JsonNode? args, string at, string input, List<DefinitionFieldError> errors)
+    {
+        if (!IsSlug(key)) errors.Required($"{at}/{input}", $"{input} is the key of a grid data source.");
+        errors.Expect(args, IsSourceArgs, at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
     }
 
     private static List<string>? Permissions(JsonNode? node) => node switch
@@ -102,24 +128,30 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
     };
 
     /// <summary>A source that could not be read; the named part around it answers it.</summary>
-    private sealed class PartFailedException(string source, DataStatus status, Exception? inner = null) : Exception($"The data source '{source}' was not read ({status}).", inner)
+    private sealed class PartFailedException(string source, DataStatus status,
+        Exception? inner = null) : Exception($"The data source '{source}' was not read ({status}).", inner)
     {
         public DataStatus Status => status;
     }
 
-    private sealed record Reading(IServiceProvider Services, DataSourceExecutor Executor, DataSourceRequest Request, IReadOnlyDictionary<string, string?> Given, IReadOnlyDictionary<string, object?> Param,
-        IReadOnlyDictionary<string, object?> User, IReadOnlyDictionary<string, object?> Site, IReadOnlyCollection<string> Held, List<string> Failed, ILogger? Logger, CancellationToken Ct);
+    private sealed record Reading(IServiceProvider Services, DataSourceExecutor Executor, DataSourceRequest Request, IReadOnlyDictionary<string, string?> Given,
+        IReadOnlyDictionary<string, object?> Param,
+        IReadOnlyDictionary<string, object?> User, IReadOnlyDictionary<string, object?> Site, IReadOnlyCollection<string> Held, List<string> Failed,
+            ILogger? Logger, CancellationToken Ct);
 
     /// <summary>The object (null: a source of an unnamed part could not be read, a 404), or that such a source refuses this reader.</summary>
-    public static async Task<(IReadOnlyDictionary<string, object?>? Answer, bool Refused)> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+    public static async Task<(IReadOnlyDictionary<string, object?>? Answer, bool Refused)> ReadAsync(IServiceProvider services, JsonObject parameters,
+        DataSourceRequest request, CancellationToken ct)
     {
         if (parameters["object"] is not JsonObject parts) return (null, false);
         var given = new Dictionary<string, string?>(request.Query ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase);
         var site = ValuesComputeStep.Site(services.GetService<IConfiguration>());
         site["now"] = Clock.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
         var failed = new List<string>();
-        var reading = new Reading(services, services.GetRequiredService<DataSourceExecutor>(), request, given, given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal),
-            new Dictionary<string, object?> { ["roles"] = request.Roles.ToList(), ["name"] = request.UserName }, site, await HeldPermissions.OfAsync(services, HeldPermissions.AskedBy(Expressions(parts)), request.Roles, ct),
+        var reading = new Reading(services, services.GetRequiredService<DataSourceExecutor>(), request, given,
+            given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal),
+            new Dictionary<string, object?> { ["roles"] = request.Roles.ToList(), ["name"] = request.UserName }, site,
+                await HeldPermissions.OfAsync(services, HeldPermissions.AskedBy(Expressions(parts)), request.Roles, ct),
             failed, services.GetService<ILogger<ObjectJsonProvider>>(), ct);
         try
         {
@@ -142,7 +174,8 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
     {
         var made = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var start in (from ?? []).OfType<JsonObject>())
-            foreach (var (name, value) in (await RowsAsync(reading, Str(start["source"])!, start["args"] as JsonObject, 1, under)).FirstOrDefault() ?? []) made[name] = value;
+            foreach (var (name, value) in (await RowsAsync(reading, Str(start["source"])!, start["args"] as JsonObject, 1, under)).FirstOrDefault() ?? [])
+                made[name] = value;
         foreach (var (name, node) in parts)
             made[name] = node is JsonObject part ? await PartAsync(reading, part, made, under) : Value(reading, Str(node) ?? "null", made, null);
         return made;
@@ -170,7 +203,8 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
             var max = WholeNumber(part["maxRows"]) ?? DefaultRows;
             var read = await RowsAsync(reading, Str(part["rows"])!, part["args"] as JsonObject, max, under);
             return part["columns"] is not JsonObject columns ? read
-                : read.Select(row => columns.ToDictionary(c => c.Key, c => Value(reading, Str(c.Value) ?? "null", figures, row), StringComparer.Ordinal)).ToList();
+                : read.Select(row => columns.ToDictionary(c => c.Key, c => Value(reading, Str(c.Value) ?? "null", figures, row), StringComparer.Ordinal))
+                    .ToList();
         }
         catch (Exception ex) when (ex is not OperationCanceledException && Str(part["name"]) is not null)
         {
@@ -186,14 +220,17 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
         if (RowsPipelineProvider.Filters(args, reading.Given) is not { } filters) return [];   // a required value of the request is not given
         filters.Add(new("pageSize", max.ToString(CultureInfo.InvariantCulture)));
         DataResult result;
-        try { result = await reading.Executor.QueryAsync(source, filters, reading.Request.Culture, reading.Request.Roles, reading.Request.UserName, "core", reading.Ct, under); }
+        try { result = await reading.Executor.QueryAsync(source, filters, reading.Request.Culture, reading.Request.Roles, reading.Request.UserName, "core",
+            reading.Ct, under); }
         catch (Exception ex) when (ex is not OperationCanceledException) { throw new PartFailedException(source, DataStatus.Invalid, ex); }
-        return result.Status == DataStatus.Ok ? (result.Items ?? []).Take(max).Select(GridRows.Of).ToList() : throw new PartFailedException(source, result.Status);
+        return result.Status == DataStatus.Ok ? (result.Items ?? []).Take(max).Select(GridRows.Of).ToList()
+            : throw new PartFailedException(source, result.Status);
     }
 
     private static ExpressionContext Context(Reading reading, IReadOnlyDictionary<string, object?> figures, Dictionary<string, object?>? row)
         => row is null ? FiguresProvider.Context(figures, reading.Param, reading.User, reading.Site, reading.Held)
-            : new(new Dictionary<string, object?> { ["figures"] = figures, ["param"] = reading.Param, ["user"] = reading.User, ["site"] = reading.Site, ["row"] = row }, Clock.Now) { Permissions = reading.Held };
+            : new(new Dictionary<string, object?> { ["figures"] = figures, ["param"] = reading.Param, ["user"] = reading.User, ["site"] = reading.Site,
+                ["row"] = row }, Clock.Now) { Permissions = reading.Held };
 
     private static object? Value(Reading reading, string expression, IReadOnlyDictionary<string, object?> figures, Dictionary<string, object?>? row)
         => FiguresProvider.Value(expression, Context(reading, figures, row), Roots);

@@ -27,31 +27,31 @@
         "slug": "material",
         "type": "lookup",
         "title": { "fa": "متریال", "en": "Material" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
         "required": true,
         "labelWith": "model",
-        "mustExist": { "message": { "fa": "متریال انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." }, "where": { "IsActive": true } }
+        "mustExist": { "message": { "fa": "متریال انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." }, "where": { "is-active": true } }
       },
       {
         "slug": "work-center",
         "type": "lookup",
-        "target": "entity:ProductionWorkCenter",
-        "targetLabel": "Code",
+        "target": "production.work-center",
+        "targetLabel": "code",
         "required": true,
         "labelWith": "model",
-        "mustExist": { "message": { "fa": "مرکز کاری انتخاب‌شده معتبر نیست.", "en": "The selected work center is not valid." }, "where": { "IsActive": true } }
+        "mustExist": { "message": { "fa": "مرکز کاری انتخاب‌شده معتبر نیست.", "en": "The selected work center is not valid." }, "where": { "is-active": true } }
       },
       {
         "slug": "shift",
         "type": "lookup",
-        "target": "entity:ShiftDefinition",
-        "targetLabel": "Code",
+        "target": "production.shift",
+        "targetLabel": "code",
         "labelWith": "model",
-        "mustExist": { "message": { "fa": "شیفت انتخاب‌شده معتبر نیست.", "en": "The selected shift is not valid." }, "where": { "IsActive": true } }
+        "mustExist": { "message": { "fa": "شیفت انتخاب‌شده معتبر نیست.", "en": "The selected shift is not valid." }, "where": { "is-active": true } }
       },
       { "slug": "target-quantity", "type": "decimal", "title": { "fa": "مقدار هدف", "en": "Target quantity" }, "required": true },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" }
+      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" }
     ],
     "rules": {
       "validation": [
@@ -77,29 +77,6 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "permission": "Production.View" },
-          { "permission": "Production.Create" },
-          { "permission": "Production.Edit" },
-          { "permission": "Production.Approve" },
-          { "permission": "Production.Hold" },
-          { "permission": "Production.ReleaseHold" },
-          { "permission": "Production.Delete" }
-        ]
-      },
-      "gates": {
-        "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-      }
-    }
+    "access": { "use": "production.access" }
   }
 }

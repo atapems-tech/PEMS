@@ -7,356 +7,99 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-437 (#437, ADR-0014): data sources and actions as definitions. A data source says where a list of choices comes from (inline items, or a registered provider by key); an action says what happens
-// when a form is submitted or a button is pressed (a registered handler by key, who may run it, what the user is told, where to go next). JSON names the provider or the handler; the code behind
-// them is registered in the host, so a definition can never run code that is not reviewed, and an unknown name is refused when the definition is loaded.
-
-/// <summary>What a data source provider is asked: the signed-in user and the language, plus the parameters of the definition.</summary>
-public sealed record DataSourceRequest(string Culture, IReadOnlyCollection<string> Roles, string? UserName, IReadOnlyDictionary<string, string?> Parameters, IReadOnlyDictionary<string, string?>? Query = null, OptionSearch? Search = null);
-
-/// <summary>A registered source of choices (departments, equipment statuses ...). Reads through the REST-level services with the same rights as the rest of the product.</summary>
-public interface IDataSourceProvider
-{
-    string Key { get; }
-    /// <summary>Roles that may read it; null = any signed-in user (the data source definition may still name a permission).</summary>
-    IReadOnlyCollection<string>? AllowedRoles { get; }
-    Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct);
-    /// <summary>Checks the <c>parameters</c> of a data source definition that names this provider; refused at load.</summary>
-    IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];
-    /// <summary>SCRUM-574: seconds the options may be shared by the users of one permission set (the roles); 0 = never cached. Opt in only when the options do not depend on the user beyond the roles (no row-level rule, no "my items").</summary>
-    int CacheSeconds => 0;
-    /// <summary>SCRUM-1384: whether the provider answers <see cref="DataSourceRequest.Search"/> for a source with these parameters in the database; else the host searches the list as read.</summary>
-    bool Searches(IReadOnlyDictionary<string, string?> parameters) => false;
-}
-
-/// <summary>The values an action works on and who runs it.</summary>
-public sealed record ActionInvocation(IReadOnlyDictionary<string, string?> Values, string Culture, IReadOnlyCollection<string> Roles, string? UserName, JsonObject? Parameters = null, string? IpAddress = null, string? UserAgent = null,
-    IReadOnlyList<UploadedFile>? Files = null);
-
-/// <summary>One value of a secret page: its label and the value (shown once, never stored).</summary>
-public sealed record SecretItem(TranslatableText Label, string Value);
-
-/// <summary>SCRUM-816: the page shown once after an action that produced a secret.</summary>
-public sealed record ActionSecret(TranslatableText Title, TranslatableText? Note, IReadOnlyList<SecretItem> Items, string? BackUrl, TranslatableText BackLabel);
-
-/// <summary>What an action did. A refused action says why per field or for the form as a whole; a text is always in both languages.</summary>
-public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IReadOnlyDictionary<string, TranslatableText>? FieldErrors = null, TranslatableText? FormError = null, string? Redirect = null,
-    IReadOnlyDictionary<string, string?>? Returned = null, FileResult? File = null, ActionSecret? Secret = null)
-{
-    /// <summary>SCRUM-816: the action produced a value to show once (a temporary password); the host answers with a no-store page, no redirect, no TempData.</summary>
-    public static ActionOutcome Revealed(ActionSecret secret) => new(true, null, null, null, null, null, null, secret);
-
-    /// <summary>SCRUM-615: the action produced a file for the user to download; the host sends it instead of redirecting.</summary>
-    public static ActionOutcome Download(FileResult file, TranslatableText? message = null) => new(true, message, null, null, null, null, file);
-
-    /// <summary>SCRUM-594: <paramref name="returned"/> are values the action produced (the id of a new row): later steps and the {name} placeholders of the redirect can use them.</summary>
-    public static ActionOutcome Done(TranslatableText? message = null, string? redirect = null, IReadOnlyDictionary<string, string?>? returned = null) => new(true, message, null, null, redirect, returned);
-    /// <summary>The refusal of an action whose definition misses something the run needs.</summary>
-    public static readonly ActionOutcome NotSetUp = Refused(RefusalTexts.NotSetUp);
-
-    /// <summary>The refusal of a caller without the right.</summary>
-    public static readonly ActionOutcome NotPermitted = Refused(RefusalTexts.NotPermitted);
-
-    public static ActionOutcome Refused(TranslatableText formError) => new(false, null, null, formError);
-    public static ActionOutcome Refused(string field, TranslatableText error) => new(false, null, new Dictionary<string, TranslatableText> { [field] = error });
-
-    /// <summary>SCRUM-1383: every refusal at once: the texts of one field together at the field, those without a field for the form; null when there is none.</summary>
-    public static ActionOutcome? RefusedAll(IEnumerable<(string? Field, TranslatableText Text)> refusals)
-    {
-        var told = refusals.ToList();
-        if (told.Count == 0) return null;
-        var fields = told.Where(r => r.Field is not null).GroupBy(r => r.Field!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => RefusalTexts.Join(g.Select(r => r.Text))!, StringComparer.Ordinal);
-        return new(false, null, fields.Count == 0 ? null : fields, RefusalTexts.Join(told.Where(r => r.Field is null).Select(r => r.Text)));
-    }
-
-    /// <summary>SCRUM-1383: two refusals as one; the other one when one is null.</summary>
-    public static ActionOutcome? Both(ActionOutcome? first, ActionOutcome? second)
-        => first is null || second is null ? first ?? second : RefusedAll(first.Refusals.Concat(second.Refusals));
-
-    private IEnumerable<(string? Field, TranslatableText Text)> Refusals
-    {
-        get
-        {
-            foreach (var told in FieldErrors ?? new Dictionary<string, TranslatableText>()) yield return (told.Key, told.Value);
-            if (FormError is not null) yield return (null, FormError);
-        }
-    }
-
-    /// <summary>SCRUM-1383: every text of a refusal as one, for a caller that shows no fields; null when there is none.</summary>
-    public TranslatableText? Reason => RefusalTexts.Join([FormError, .. FieldErrors?.Values ?? []]);
-}
-
-/// <summary>The rows a grid or a view asks of a data source (SCRUM-437): the standard grid query (paging, sorting, filters, quick search) already parsed, and who asks.
-/// SCRUM-1302 (A13): <paramref name="Query"/> holds the request's own query values, for a provider that reads a value the grid query does not name (the parent of a tree level); null when none.</summary>
-public sealed record GridDataRequest(GridRequest Grid, string Culture, IReadOnlyCollection<string> Roles, string? UserName, IReadOnlyDictionary<string, string?> Parameters,
-    IReadOnlyDictionary<string, string?>? Query = null);
-
-/// <summary>A registered source of grid rows: reads through the product's services with the rights of the user (row-level rules included) and answers with items and the total.</summary>
-public interface IGridDataProvider
-{
-    string Key { get; }
-    /// <summary>Roles that may read it; null = any signed-in user (the data source definition may still name a permission).</summary>
-    IReadOnlyCollection<string>? AllowedRoles { get; }
-    /// <summary>Items are anonymous or typed rows; they are written as JSON with the MVC defaults (camel case).</summary>
-    Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct);
-    /// <summary>Checks the <c>parameters</c> of a data source definition that names this provider; refused at load.</summary>
-    IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];
-}
-
-/// <summary>A registered action: the code a stored action definition may name.</summary>
-public interface IActionHandler
-{
-    string Key { get; }
-    /// <summary>Roles that may run it; null = any signed-in user (the action definition may still name a permission).</summary>
-    IReadOnlyCollection<string>? AllowedRoles { get; }
-    Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct);
-    /// <summary>Checks the <c>parameters</c> object of an action definition that names this handler (what the handler needs besides the posted values); refused at load.</summary>
-    IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];
-}
-
 /// <summary>
-/// SCRUM-1283: the access decision a handler or provider takes in its own body, beyond <c>AllowedRoles</c> and the definition's permission: the rights of the record type, model, entity or operation
-/// its definition names. The handler's run asks this same decision first (one method, called by the run and by <see cref="MayAsync"/>), so a caller that asks it gets the runtime's own answer.
-/// It reads definitions and grants only, never a row. <typeparamref name="TRequest"/> is what the run gets: <see cref="ActionInvocation"/> (with the definition's parameters),
-/// <see cref="GridDataRequest"/> or <see cref="DataSourceRequest"/>.
+/// Runs a stored action: resolve the definition, authorize (the definition's permission and the handler's roles), confirm with a security key when the
+/// definition declares <c>stepUp</c>, run the handler, return what to tell the user and where to go. A redirect may use <c>{name}</c>: a value the handler
+/// returned, else a value of the request.
 /// </summary>
-public interface IAccessGate<in TRequest>
-{
-    /// <summary>False when the run would refuse this caller for their rights; true otherwise (a definition that is not set up is refused for another reason, not this one).</summary>
-    Task<bool> MayAsync(TRequest request, CancellationToken ct);
-}
-
-/// <summary>SCRUM-1283: what a gate decided before a run: go on, refuse because the caller lacks the right (<see cref="Denied"/>), or refuse for another reason (the definition is not set up).</summary>
-public sealed record GateResult(ActionOutcome? Refusal, bool Denied)
-{
-    public static readonly GateResult Pass = new(null, false);
-    public static GateResult Deny(ActionOutcome refusal) => new(refusal, true);
-    public static GateResult Stop(ActionOutcome refusal) => new(refusal, false);
-    public bool Passed => Refusal is null;
-}
-
-/// <summary><see cref="StepUpRequired"/> (SCRUM-595): the action needs a security-key confirmation first; <see cref="ActionResult.StepUpOptionsJson"/> is the challenge to run in the browser.</summary>
-public enum ActionStatus { Ok, NotFound, Forbidden, Refused, StepUpRequired }
-
-/// <summary>SCRUM-1283: what <see cref="ActionExecutor.AccessAsync"/> decided: <see cref="Forbidden"/> by the executor (permission, handler roles), <see cref="Denied"/> by the handler's gate.</summary>
-public enum ActionAccess { Allowed, NotFound, Forbidden, Denied }
-
-public sealed record ActionResult(ActionStatus Status, ActionOutcome? Outcome, TranslatableText? Message, string? Redirect, string? StepUpOptionsJson = null, bool RedirectBack = false);
-
-/// <summary>The data source definition kind: <c>{ "kind": "static", "items": [...] }</c> or <c>{ "kind": "provider", "provider": "departments", "parameters": {...}, "permission": "Module.Action" }</c>.</summary>
-public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> providers, IEnumerable<IGridDataProvider>? grids = null) : IDefinitionKind
-{
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("source");
-    private readonly Dictionary<string, IDataSourceProvider> _providers = providers.ToDictionary(p => p.Key, StringComparer.Ordinal);
-    private readonly Dictionary<string, IGridDataProvider> _grids = (grids ?? []).ToDictionary(p => p.Key, StringComparer.Ordinal);
-
-    public string Key => "data-source";
-
-    public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
-    {
-        var errors = new List<DefinitionFieldError>();
-        if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A data source is an object.")];
-        root = DefinitionRoles.CheckHead(root, Allowed, "a data source", errors);
-        var kind = Str(root["kind"]);
-        if (kind != "grid" && root[OpenedAction.Property] is not null) errors.Overlap("/opened", "Only a grid data source has opened.");   // SCRUM-1082
-        switch (kind)
-        {
-            case "static":
-                if (root["items"] is not JsonArray items || items.Count == 0) { errors.Required("/items", "A static data source needs items."); break; }
-                var seen = new HashSet<string>(StringComparer.Ordinal);
-                for (var i = 0; i < items.Count; i++)
-                {
-                    var value = items[i] is JsonObject o ? Str(o["value"]) : null;
-                    if (string.IsNullOrEmpty(value)) errors.Required($"/items/{i}/value", "An item needs a value.");
-                    else if (!seen.Add(value)) errors.Duplicate($"/items/{i}/value", $"The value '{value}' is used twice.");
-                    if (items[i] is JsonObject lo) CheckLabel(lo["label"], $"/items/{i}/label", errors);
-                }
-                if (root["provider"] is not null) errors.Overlap("/provider", "A static data source has no provider.");
-                break;
-            case "provider":
-                CheckProvider(root, _providers, p => p.ValidateParameters(root["parameters"] as JsonObject), "provider data source", "data source provider", errors);
-                if (root["items"] is not null) errors.Overlap("/items", "A provider data source has no inline items.");
-                break;
-            case "grid":
-                CheckProvider(root, _grids, p => p.ValidateParameters(root["parameters"] as JsonObject), "grid data source", "grid data provider", errors);
-                if (root["items"] is not null) errors.Overlap("/items", "A grid data source has no inline items.");
-                if (root[OpenedAction.Property] is { } opened && string.IsNullOrEmpty(Str(opened))) errors.WrongType("/opened", "opened is the key of an action.");   // SCRUM-1082
-                break;
-            default:
-                errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is static, provider or grid."));
-                break;
-        }
-        return errors;
-    }
-
-    /// <summary>The provider a data source names is a registered one, and its parameters are right for it.</summary>
-    private static void CheckProvider<T>(JsonObject root, IReadOnlyDictionary<string, T> registered, Func<T, IReadOnlyList<DefinitionFieldError>> check, string source, string what, List<DefinitionFieldError> errors)
-    {
-        var key = Str(root["provider"]);
-        if (string.IsNullOrEmpty(key)) errors.Required("/provider", $"A {source} needs a provider key.");
-        else if (!registered.TryGetValue(key, out var provider)) errors.Add(new("/provider", "unknown-provider", "Def_Err_UnknownProvider", $"'{key}' is not a registered {what}."));
-        else errors.AddRange(CatalogCheck.With(check(provider), "source:" + key, root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
-    }
-
-    internal static void CheckLabel(JsonNode? label, string at, List<DefinitionFieldError> errors)
-    {
-        try
-        {
-            var text = label?.Deserialize<TranslatableText>(PemsJson.Options);
-            if (text is null || text.MissingLanguages(["fa", "en"]).Count > 0) errors.Add(new(at, "missing-translation", "Def_Err_Translation", "A text needs both fa and en."));
-        }
-        catch (JsonException) { errors.WrongType(at, "A text is an object with fa and en."); }
-    }
-
-    public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
-}
-
-/// <summary>The action definition kind: <c>{ "kind": "handler", "handler": "department.create", "permission": "Module.Action", "success": {fa,en}, "redirect": "/Department" }</c>.</summary>
-public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) : IDefinitionKind
-{
-    private static readonly CatalogInputs Allowed = CatalogInputs.Of("action");
-    private readonly Dictionary<string, IActionHandler> _handlers = handlers.ToDictionary(h => h.Key, StringComparer.Ordinal);
-
-    public string Key => "action";
-
-    public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
-    {
-        var errors = new List<DefinitionFieldError>();
-        if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "An action is an object.")];
-        root = DefinitionRoles.CheckHead(root, Allowed, "an action", errors);
-        var kind = Str(root["kind"]);
-        var handler = Str(root["handler"]);
-        if (kind == ActionConventions.Kind) ValidateOverride(root, errors);   // SCRUM-1236: only what differs from the conventional action of the key
-        else if (kind != "handler") errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is handler, or convention for the standard action of a record type."));
-        else if (string.IsNullOrEmpty(handler)) errors.Required("/handler", "An action needs a handler key.");
-        else if (!_handlers.TryGetValue(handler, out var registered)) errors.Add(new("/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handler}' is not a registered action handler."));
-        else
-        {
-            if (root["parameters"] is not null and not JsonObject) errors.WrongType("/parameters", "parameters is an object.");
-            else errors.AddRange(CatalogCheck.With(registered.ValidateParameters(root["parameters"] as JsonObject), "action:" + handler, root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
-        }
-        if (root["stepUp"] is { } stepUp)
-        {
-            if (stepUp is not JsonObject confirmation) errors.WrongType("/stepUp", "stepUp is an object: { resource, action }.");
-            else
-            {
-                errors.ExpectOnly(confirmation, CatalogInputs.Of("action.stepUp"), "/stepUp", "a stepUp setting (resource, action)");
-                if (string.IsNullOrWhiteSpace(Str(confirmation["resource"])) || string.IsNullOrWhiteSpace(Str(confirmation["action"])))
-                    errors.Required("/stepUp", "stepUp names the resource and the action that are audited when the confirmation is refused (for example Permit and Close).");
-            }
-        }
-        if (root["success"] is { } success) DataSourceDefinitionKind.CheckLabel(success, "/success", errors);
-        if (root["confirm"] is { } confirm) DataSourceDefinitionKind.CheckLabel(confirm, "/confirm", errors);
-        errors.Expect(root["redirectBack"], IsYesNo, "/redirectBack", "redirectBack is true or false: go back to the local address the form posted as returnUrl (else to redirect).");
-        var redirect = Str(root["redirect"]);
-        if (redirect is not null && (!redirect.StartsWith('/') || redirect.StartsWith("//") || redirect.Contains('\\')))
-            errors.Add(new("/redirect", "invalid-redirect", "Def_Err_Redirect", "redirect is a path of this site (starts with one /)."));
-        return errors;
-    }
-
-    public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
-
-    /// <summary>
-    /// SCRUM-1236: an override of a conventional action names no handler (the key's verb names it) and no record type (the key names it); its parameters are checked as the record handlers check
-    /// theirs (names, required, defaults, unique, deny, deactivate, field), with no map required. That the key is conventional and its record type exists is checked when it runs.
-    /// </summary>
-    private void ValidateOverride(JsonObject root, List<DefinitionFieldError> errors)
-    {
-        if (root.ContainsKey("handler")) errors.Unknown("/handler", "An action of kind convention takes its handler from the verb of its key.");
-        if (root["parameters"] is null) return;
-        if (root["parameters"] is not JsonObject parameters) { errors.WrongType("/parameters", "parameters is an object."); return; }
-        if (parameters.ContainsKey("recordType")) errors.Unknown("/parameters/recordType", "An action of kind convention takes its record type from its key.");
-        if (!_handlers.TryGetValue("record.delete", out var check)) return;   // the record handlers are not registered (a test host): only the shape above
-        var copy = (JsonObject)parameters.DeepClone();
-        copy["recordType"] = "convention";   // any valid key: the base check needs one; the real one is the key's
-        errors.AddRange(check.ValidateParameters(copy).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
-        if (parameters["field"] is { } f && !Regex.IsMatch(Str(f) ?? "", "^[a-zA-Z][a-zA-Z0-9]*$"))
-            errors.InvalidName("/parameters/field", "field is a bool field (isActive when omitted).");
-    }
-
-    /// <summary>SCRUM-1236: the shipper may retire a System action that is no longer shipped when the convention of its key says the same (a record action of the key's verb and record type).</summary>
-    public bool SupersededByConvention(string key, string payloadJson)
-        => JsonNode.Parse(payloadJson) is JsonObject root && ActionConventions.IsRecordActionOfKey(key, root);
-}
-
-/// <summary>
-/// Runs a stored action: resolve the definition, authorize (the definition's permission and the handler's roles), confirm with a security key when the definition declares <c>stepUp</c> (SCRUM-595),
-/// run the handler, return what to tell the user and where to go. A redirect may use <c>{name}</c>: a value the handler returned (SCRUM-594), else a value of the request.
-/// </summary>
-public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IActionHandler> handlers, IStepUpVerifier? stepUp = null, ActionConventions? conventions = null, ParameterSettings? settings = null)
+public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IActionHandler> handlers, IStepUpVerifier? stepUp = null,
+    ActionConventions? conventions = null, ParameterSettings? settings = null)
 {
     private readonly Dictionary<string, IActionHandler> _handlers = handlers.ToDictionary(h => h.Key, StringComparer.Ordinal);
     private readonly ActionConventions _conventions = conventions ?? new ActionConventions(store);
 
-    /// <summary>SCRUM-1236: the action of a key as it runs: the stored one, or the conventional one of a record type with the stored override merged over it; null when there is none.</summary>
+    /// <summary>The action of a key as it runs: the stored one, or the conventional one of a record type with the stored override merged over it; null when
+    /// there is none.</summary>
     public async Task<JsonObject?> ResolveAsync(string key, string appKey = "core", CancellationToken ct = default)
     {
         var published = await store.GetPublishedAsync("action", key, appKey, ct);
         return await _conventions.ResolveAsync(key, published is null ? null : JsonNode.Parse(published.PayloadJson) as JsonObject, appKey, ct);
     }
 
-    /// <summary>The <c>parameters</c> of a published action (null when there is none): an edit form uses them to know which row to load and how its fields map to the row.</summary>
+    /// <summary>The <c>parameters</c> of a published action (null when there is none): an edit form uses them to know which row to load and how its fields map
+    /// to the row.</summary>
     public async Task<JsonObject?> ParametersAsync(string key, string appKey = "core", CancellationToken ct = default)
         => (await ResolveAsync(key, appKey, ct))?["parameters"] as JsonObject;
 
-    /// <summary>SCRUM-1283: the executor's own decision before a run: the definition's permission (with its grants) and the handler's roles. <see cref="RunAsync"/> asks it.</summary>
+    /// <summary>The executor's own decision before a run: the definition's permission (with its grants) and the handler's roles. <see cref="RunAsync"/> asks
+    /// it.</summary>
     private Task<bool> AllowedAsync(string key, JsonObject root, IActionHandler handler, IReadOnlyCollection<string> roles, CancellationToken ct)
         => DefinitionRoles.MayAsync(access, "action", key, root, handler.AllowedRoles, roles, ct);
 
-    /// <summary>SCRUM-1383: the refusal of a forbidden action: the right the user lacks, when it is the definition's permission.</summary>
+    /// <summary>The refusal of a forbidden action: the right the user lacks, when it is the definition's permission.</summary>
     private async Task<ActionOutcome> ForbiddenAsync(string key, JsonObject root, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        if (Str(root["permission"]) is not { } permission || permission.LastIndexOf('.') is not (> 0 and var dot) || await access.CanOpenAsync("action", key, permission, roles, ct)) return ActionOutcome.NotPermitted;
+        if (Str(root["permission"]) is not { } permission || permission.LastIndexOf('.') is not (> 0 and var dot)
+            || await access.CanOpenAsync("action", key, permission, roles, ct)) return ActionOutcome.NotPermitted;
         var (module, right) = (permission[..dot], permission[(dot + 1)..]);
-        return ActionOutcome.Refused(Msg($"Your role does not have the right «{right}» of the module «{module}».", $"نقش کاربر اجازه‌ی «{right}» روی ماژول «{module}» را ندارد."));
+        return ActionOutcome.Refused(EngineText("definition.yourRoleDoesNotHave", right, module));
     }
 
     /// <summary>
-    /// SCRUM-1283: whether <paramref name="invocation"/> may run the action, as <see cref="RunAsync"/> decides it before anything is written: not found, forbidden by the executor
-    /// (<see cref="AllowedAsync"/>), refused by the handler's own gate (<see cref="IAccessGate{TRequest}"/>, the check its run makes first), else allowed (<see cref="ActionAccess.Allowed"/>; a step-up
-    /// or a refusal of the values may still follow).
+    /// whether <paramref name="invocation"/> may run the action, as <see cref="RunAsync"/> decides it before anything is written: not found, forbidden by the
+    /// executor (<see cref="AllowedAsync"/>), refused by the handler's own gate (<see cref="IAccessGate{TRequest}"/>, the check its run makes first), else
+    /// allowed (<see cref="ActionAccess.Allowed"/>; a step-up or a refusal of the values may still follow).
     /// </summary>
     public async Task<ActionAccess> AccessAsync(string key, ActionInvocation invocation, string appKey = "core", CancellationToken ct = default)
     {
         var root = await ResolveAsync(key, appKey, ct);
         if (root is null || Str(root["handler"]) is not { } handlerKey || !_handlers.TryGetValue(handlerKey, out var handler)) return ActionAccess.NotFound;
         if (!await AllowedAsync(key, root, handler, invocation.Roles, ct)) return ActionAccess.Forbidden;
-        if (handler is IAccessGate<ActionInvocation> gate && !await gate.MayAsync(invocation with { Parameters = root["parameters"] as JsonObject }, ct)) return ActionAccess.Denied;
+        if (handler is IAccessGate<ActionInvocation> gate && !await gate.MayAsync(invocation with { Parameters = root["parameters"] as JsonObject }, ct))
+            return ActionAccess.Denied;
         return ActionAccess.Allowed;
     }
 
     public async Task<ActionResult> RunAsync(string key, ActionInvocation invocation, string appKey = "core", CancellationToken ct = default)
     {
         var root = await ResolveAsync(key, appKey, ct);
-        if (root is null || Str(root["handler"]) is not { } handlerKey || !_handlers.TryGetValue(handlerKey, out var handler)) return new ActionResult(ActionStatus.NotFound, null, null, null);
-        if (!await AllowedAsync(key, root, handler, invocation.Roles, ct)) return new ActionResult(ActionStatus.Forbidden, await ForbiddenAsync(key, root, invocation.Roles, ct), null, null);
+        if (root is null || Str(root["handler"]) is not { } handlerKey || !_handlers.TryGetValue(handlerKey, out var handler))
+            return new ActionResult(ActionStatus.NotFound, null, null, null);
+        if (!await AllowedAsync(key, root, handler, invocation.Roles, ct))
+            return new ActionResult(ActionStatus.Forbidden, await ForbiddenAsync(key, root, invocation.Roles, ct), null, null);
         if (root["stepUp"] is JsonObject confirmation && await UnconfirmedAsync(confirmation, invocation, ct) is { } unconfirmed) return unconfirmed;
 
-        var parameters = settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct);   // SCRUM-1420
-        // SCRUM-1090: a write that lost to a unique index is a refusal, not an error page
+        var parameters = settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct);
+        // a write that lost to a unique index is a refusal, not an error page
         var outcome = await WriteConflicts.GuardAsync(() => handler.ExecuteAsync(invocation with { Parameters = parameters as JsonObject }, ct));
         var address = Str(root["redirect"]);
-        // an error brings the user back to the address the action goes to, when every {name} of it is a value that was posted (the page the form came from), not to the home page
-        if (!outcome.Ok) return new ActionResult(ActionStatus.Refused, outcome, null, Filled(address, name => invocation.Values.GetValueOrDefault(name), whole: true));
+        // an error brings the user back to the address the action goes to, when every {name} of it is a value that was posted (the page the form came from),
+        // not to the home page
+        if (!outcome.Ok)
+            return new ActionResult(ActionStatus.Refused, outcome, null, Filled(address, name => invocation.Values.GetValueOrDefault(name), whole: true));
 
         var success = root["success"]?.Deserialize<TranslatableText>(PemsJson.Options);
-        // {name} in a redirect is a value the action returned (the id it created, {step.id} of action.steps) or a value of the request (the id of the record it ran on), so "to the new record" is data, not code
-        var redirect = Filled(outcome.Redirect ?? address, name => outcome.Returned is not null && outcome.Returned.TryGetValue(name, out var returned) ? returned : invocation.Values.GetValueOrDefault(name));
+        // {name} in a redirect is a value the action returned (the id it created, {step.id} of action.steps) or a value of the request (the id of the record it
+        // ran on), so "to the new record" is data, not code
+        var redirect = Filled(outcome.Redirect ?? address, name => outcome.Returned is not null && outcome.Returned.TryGetValue(name, out var returned)
+            ? returned : invocation.Values.GetValueOrDefault(name));
         return new ActionResult(ActionStatus.Ok, outcome, outcome.Message ?? success, redirect, null, On(root["redirectBack"]));
     }
 
-    /// <summary>SCRUM-595: the answer to a caller who has not confirmed with a security key; null when they have.</summary>
+    /// <summary>The answer to a caller who has not confirmed with a security key; null when they have.</summary>
     private async Task<ActionResult?> UnconfirmedAsync(JsonObject confirmation, ActionInvocation invocation, CancellationToken ct)
     {
-        var refused = ActionOutcome.Refused(Msg("Confirm with your security key to continue.", "برای ادامه با کلید امنیتی خود تأیید کنید."));
-        if (stepUp is null) return new ActionResult(ActionStatus.Refused, refused, null, null);      // a definition that needs a confirmation never runs without a verifier
+        var refused = ActionOutcome.Refused(EngineText("definition.confirmYourSecurityKeyContinue"));
+        // a definition that needs a confirmation never runs without a verifier
+        if (stepUp is null) return new ActionResult(ActionStatus.Refused, refused, null, null);
         var asked = new StepUpRequest(invocation.UserName, Str(confirmation["resource"]) ?? "", Str(confirmation["action"]) ?? "",
             invocation.Values.GetValueOrDefault("webAuthnAssertionJson"), invocation.Values.GetValueOrDefault("webAuthnOptionsJson"), invocation.IpAddress);
         var check = await stepUp.VerifyAsync(asked, ct);
         return check.Status switch
         {
             StepUpStatus.Challenge => new ActionResult(ActionStatus.StepUpRequired, refused, null, null, check.OptionsJson),
-            StepUpStatus.Denied => new ActionResult(ActionStatus.Refused, ActionOutcome.Refused(Msg("The security key confirmation was refused.", "تأیید با کلید امنیتی پذیرفته نشد.")), null, null),
+            StepUpStatus.Denied => new ActionResult(ActionStatus.Refused,
+                ActionOutcome.Refused(EngineText("definition.securityKeyConfirmationRefused")), null, null),
             _ => null
         };
     }
@@ -376,31 +119,15 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
     }
 }
 
-public enum DataStatus { Ok, NotFound, Forbidden, Invalid }
-
-/// <summary>
-/// SCRUM-1283: what <see cref="FormOptionsHydrator.AccessAsync"/> decided about a data source of options: <see cref="Forbidden"/> by its permission, <see cref="ProviderForbidden"/> by the provider's
-/// roles, <see cref="Denied"/> by the provider's gate; <see cref="Missing"/>, <see cref="NotOptions"/> and <see cref="NoProvider"/> are a definition that is not set up.
-/// </summary>
-public enum OptionsAccess { Allowed, Missing, Forbidden, NotOptions, NoProvider, ProviderForbidden, Denied }
-
-/// <summary>SCRUM-1302 (A13): <paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then).</summary>
-public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null, bool HasMore = false, string? Opened = null);
-
-/// <summary>SCRUM-1090: a provider that asks the <c>permission</c> of its parameters itself (<see cref="RecordAccess.Permission"/>), so a source that reads it may hand its own on.</summary>
-public interface IReadsUnderPermission
-{
-    static string? Of(IReadOnlyDictionary<string, string?> parameters) => parameters.GetValueOrDefault(RecordAccess.Permission);
-
-    static void Check(JsonObject parameters, List<DefinitionFieldError> errors) => RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/" + RecordAccess.Permission, errors);
-}
-
-/// <summary>Reads a grid data source definition: resolve, authorize (the definition's permission and the provider's roles), query with the standard grid request. Nothing is read for a user who may not.</summary>
-public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IGridDataProvider> providers, ParameterSettings? settings = null)
+/// <summary>Reads a grid data source definition: resolve, authorize (the definition's permission and the provider's roles), query with the standard grid
+/// request. Nothing is read for a user who may not.</summary>
+public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IGridDataProvider> providers,
+    ParameterSettings? settings = null)
 {
     private readonly Dictionary<string, IGridDataProvider> _providers = providers.ToDictionary(p => p.Key, StringComparer.Ordinal);
 
-    /// <summary>SCRUM-1283: the executor's own decision before a read: the definition's permission (with its grants) and the provider's roles. <see cref="QueryAsync"/> asks it.</summary>
+    /// <summary>The executor's own decision before a read: the definition's permission (with its grants) and the provider's roles. <see cref="QueryAsync"/>
+    /// asks it.</summary>
     private Task<bool> AllowedAsync(string key, JsonObject root, IGridDataProvider provider, IReadOnlyCollection<string> roles, CancellationToken ct)
         => DefinitionRoles.MayAsync(access, "data-source", key, root, provider.AllowedRoles, roles, ct);
 
@@ -413,19 +140,20 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     }
 
     /// <summary>
-    /// The parameters of the definition. SCRUM-1090: <paramref name="under"/> is the permission of the source that reads this one (a rows-pipeline, never a request): a provider that asks the
-    /// permission itself reads under it when its own parameters name none. The permission of the definition is asked before, as always.
+    /// The parameters of the definition. <paramref name="under"/> is the permission of the source that reads this one (a rows-pipeline, never a request): a
+    /// provider that asks the permission itself reads under it when its own parameters name none. The permission of the definition is asked before, as always.
     /// </summary>
     internal static Dictionary<string, string?> ParametersOf(JsonNode? given, IGridDataProvider? provider = null, string? under = null)
     {
-        var parameters = (given as JsonObject ?? []).ToDictionary(p => p.Key, p => Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal);
+        var parameters = (given as JsonObject ?? []).ToDictionary(p => p.Key, p => AsText(p.Value), StringComparer.Ordinal);
         if (!string.IsNullOrEmpty(under) && provider is IReadsUnderPermission) parameters.TryAdd(RecordAccess.Permission, under);
         return parameters;
     }
 
     /// <summary>
-    /// SCRUM-1283: whether these roles may read the grid data source, as <see cref="QueryAsync"/> decides it before a row is read: not found (no grid, no provider), forbidden by the executor
-    /// (<see cref="AllowedAsync"/>) or by the provider's gate (<see cref="IAccessGate{TRequest}"/>, the check its query makes first, which the executor answers as forbidden), else ok.
+    /// whether these roles may read the grid data source, as <see cref="QueryAsync"/> decides it before a row is read: not found (no grid, no provider),
+    /// forbidden by the executor (<see cref="AllowedAsync"/>) or by the provider's gate (<see cref="IAccessGate{TRequest}"/>, the check its query makes first,
+    /// which the executor answers as forbidden), else ok.
     /// </summary>
     public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
         CancellationToken ct = default, string? under = null)
@@ -435,13 +163,15 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         if (!await AllowedAsync(key, root, provider, roles, ct)) return DataStatus.Forbidden;
         if (provider is IAccessGate<GridDataRequest> gate)
         {
-            var parameters = ParametersOf(settings is null ? root["parameters"] : await settings.WithStagesAsync(root["parameters"], ct), provider, under);   // SCRUM-1427: the sources of shared stages count too
+            // the sources of shared stages count too
+            var parameters = ParametersOf(settings is null ? root["parameters"] : await settings.WithStagesAsync(root["parameters"], ct), provider, under);
             if (!await gate.MayAsync(new GridDataRequest(GridRequest.FromQuery([]), culture, roles, userName, parameters), ct)) return DataStatus.Forbidden;
         }
         return DataStatus.Ok;
     }
 
-    public async Task<DataResult> QueryAsync(string key, IEnumerable<KeyValuePair<string, string?>> query, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
+    public async Task<DataResult> QueryAsync(string key, IEnumerable<KeyValuePair<string, string?>> query, string culture, IReadOnlyCollection<string> roles,
+        string? userName, string appKey = "core",
         CancellationToken ct = default, string? under = null)
     {
         if (await GridAsync(key, appKey, ct) is not { } found) return new DataResult(DataStatus.NotFound);
@@ -452,10 +182,11 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         GridRequest grid;
         try { grid = GridRequest.FromQuery(asked); }
         catch (GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message); }
-        var parameters = ParametersOf(settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct), provider, under);   // SCRUM-1420
+        var parameters = ParametersOf(settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct), provider, under);
         try
         {
-            var values = asked.GroupBy(q => q.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase);   // SCRUM-1302 (A13)
+            var values = asked.GroupBy(q => q.Key, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase);
             var (items, total) = await provider.QueryAsync(new GridDataRequest(grid, culture, roles, userName, parameters, values), ct);
             return new DataResult(DataStatus.Ok, items, total, HasMore: (long)grid.Page * grid.PageSize < total, Opened: Str(root[OpenedAction.Property]));
         }

@@ -10,6 +10,57 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "demand", "titleField": "description" },
+    "shared": {
+      "demand": { "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true },
+      "decided": {
+        "gate": "decide",
+        "map": { "status": "status", "decidedAt": "decided-at", "decidedByEmployee": "decided-by-employee", "decidedByUser": "decided-by-user", "requisition": "requisition" }
+      },
+      "line-columns": {
+        "requisition": "requisition",
+        "description": "description",
+        "partNumber": "part-number",
+        "materialItem": "material-item",
+        "quantity": "quantity",
+        "unit": "unit",
+        "demand": "demand",
+        "remarks": "remarks"
+      },
+      "close-review": {
+        "as": "review",
+        "handler": "workflow.transition",
+        "flow": "supply.pre-procurement",
+        "idle": "skip",
+        "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Converted" }
+      },
+      "read-part": {
+        "as": "part",
+        "handler": "record.read",
+        "when": "!isEmpty(steps.d['material-item'])",
+        "recordType": "warehouse.material-item",
+        "id": "step:d.material-item",
+        "optional": true,
+        "permission": "PreProcurement.Edit",
+        "match": { "id": "id" }
+      },
+      "read-unit": {
+        "as": "unit",
+        "handler": "record.read",
+        "when": "!isEmpty(steps.d['uom-id'])",
+        "recordType": "warehouse.unit",
+        "id": "step:d.uom-id",
+        "optional": true,
+        "permission": "PreProcurement.Edit",
+        "match": { "id": "id" }
+      },
+      "lookups": [
+        { "name": "materialCode", "field": "material-item", "label": "material-code", "permission": "PreProcurement.View" },
+        { "name": "unit", "field": "uom-id", "label": "name", "permission": "PreProcurement.View" },
+        { "name": "warehouse", "field": "warehouse-id", "label": "code", "permission": "PreProcurement.View" },
+        { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "permission": "PreProcurement.View" },
+        { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
+      ]
+    },
     "menu": { "in": "proc.sub.purchasing", "order": 5, "key": "proc.preprocurement", "icon": "bi-inbox" },
     "storage": {
       "adopt": {
@@ -33,7 +84,15 @@
       }
     },
     "fields": [
-      { "slug": "source-type", "title": { "en": "Source", "fa": "منبع" } },
+      {
+        "slug": "source-type",
+        "title": { "en": "Source", "fa": "منبع" },
+        "choices": [
+          { "slug": "replenishment", "value": "Replenishment", "title": { "en": "Stock shortage", "fa": "کمبود انبار" } },
+          { "slug": "work-order-direct-purchase", "value": "WorkOrderDirectPurchase", "title": { "en": "Work-order direct purchase", "fa": "خرید مستقیم دستورکار" } },
+          { "slug": "material-requisition", "value": "MaterialRequisition", "title": { "en": "Engineering MR", "fa": "MR مهندسی" } }
+        ]
+      },
       { "slug": "source-requisition", "type": "lookup", "title": { "en": "Source MR", "fa": "MR منبع" }, "target": "supply.material-requisition" },
       { "slug": "source-row", "type": "number", "title": { "en": "Source row", "fa": "ردیف منبع" } },
       { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition" },
@@ -52,10 +111,10 @@
       { "slug": "raised-at", "type": "datetime", "title": { "en": "Raised at", "fa": "زمان ثبت" } },
       { "slug": "raised-by-employee", "type": "number", "title": { "en": "Raised by (employee)", "fa": "ثبت‌کننده (کارمند)" } },
       { "slug": "raised-by-user", "title": { "en": "Raised by", "fa": "ثبت‌کننده" } },
-      { "slug": "material-item", "type": "lookup", "title": { "en": "Stock item", "fa": "قلم انبار" }, "target": "entity:MaterialItem", "targetLabel": "MaterialCode" },
-      { "slug": "uom-id", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "entity:MaterialUOM", "targetLabel": "Name" },
-      { "slug": "warehouse-id", "type": "lookup", "target": "entity:Warehouse", "targetLabel": "Code" },
-      { "slug": "work-order", "type": "lookup", "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber" },
+      { "slug": "material-item", "type": "lookup", "title": { "en": "Stock item", "fa": "قلم انبار" }, "target": "supply.material-part", "targetLabel": "material-code" },
+      { "slug": "uom-id", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "warehouse.unit", "targetLabel": "name" },
+      { "slug": "warehouse-id", "type": "lookup", "target": "warehouse.warehouse", "targetLabel": "code" },
+      { "slug": "work-order", "type": "lookup", "target": "work.work-order", "targetLabel": "work-order-number" },
       { "slug": "decision-reason", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 },
       { "slug": "decided-at", "type": "datetime", "title": { "en": "Decided at", "fa": "زمان تصمیم" } },
       { "slug": "decided-by-employee", "type": "number", "title": { "en": "Decided by (employee)", "fa": "تصمیم‌گیرنده (کارمند)" } },
@@ -103,16 +162,7 @@
               "id": "filters",
               "filters": [
                 { "name": "status", "kind": "select", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }, "source": "/d/supply.demand.status.options" },
-                {
-                  "name": "source",
-                  "kind": "select",
-                  "options": [
-                    { "value": "Replenishment", "label": { "en": "Stock shortage", "fa": "کمبود انبار" } },
-                    { "value": "WorkOrderDirectPurchase", "label": { "en": "Work-order direct purchase", "fa": "خرید مستقیم دستورکار" } },
-                    { "value": "MaterialRequisition", "label": { "en": "Engineering MR", "fa": "MR مهندسی" } }
-                  ],
-                  "allText": { "en": "All sources", "fa": "همه‌ی منابع" }
-                }
+                { "name": "source", "kind": "select", "source": "/d/supply.demand.source-type.options", "allText": { "en": "All sources", "fa": "همه‌ی منابع" } }
               ],
               "inputId": "ppr-filters",
               "settings": { "variant": "minimal" },
@@ -141,13 +191,7 @@
           ],
           "orderBy": [{ "expression": "row.status == 'Open'", "desc": true }],
           "sort": ["-raised-at", "-id"],
-          "lookups": [
-            { "name": "materialCode", "field": "material-item", "label": "MaterialCode", "permission": "PreProcurement.View" },
-            { "name": "unit", "field": "uom-id", "label": "Name", "permission": "PreProcurement.View" },
-            { "name": "warehouse", "field": "warehouse-id", "label": "Code", "permission": "PreProcurement.View" },
-            { "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber", "permission": "PreProcurement.View" },
-            { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
-          ],
+          "lookups": { "use": "lookups" },
           "computed": [
             { "name": "item", "expression": "isEmpty(row.materialCode) ? row.description : row.materialCode + ' - ' + row.description" },
             {
@@ -201,7 +245,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true }]
+        "fields": [{ "use": "demand" }]
       },
       "pre-procurement-convert-existing": {
         "title": { "en": "Add to a Draft requisition", "fa": "افزودن به MR پیش‌نویس" },
@@ -247,43 +291,12 @@
               },
               "values": { "state": "step:mr.state", "mr": "step:mr.id" }
             },
-            {
-              "as": "part",
-              "handler": "record.read",
-              "when": "!isEmpty(steps.d['material-item'])",
-              "recordType": "warehouse.material-item",
-              "id": "step:d.material-item",
-              "optional": true,
-              "permission": "PreProcurement.Edit",
-              "match": { "id": "id" }
-            },
-            {
-              "as": "unit",
-              "handler": "record.read",
-              "when": "!isEmpty(steps.d['uom-id'])",
-              "recordType": "warehouse.unit",
-              "id": "step:d.uom-id",
-              "optional": true,
-              "permission": "PreProcurement.Edit",
-              "match": { "id": "id" }
-            },
+            { "use": "read-part" },
+            { "use": "read-unit" },
             {
               "as": "line",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "supply.mr-item",
-                "map": {
-                  "requisition": "requisition",
-                  "description": "description",
-                  "partNumber": "part-number",
-                  "materialItem": "material-item",
-                  "quantity": "quantity",
-                  "unit": "unit",
-                  "demand": "demand",
-                  "remarks": "remarks"
-                },
-                "gate": "add"
-              },
+              "parameters": { "recordType": "supply.mr-item", "map": { "use": "line-columns" }, "gate": "add" },
               "values": {
                 "requisition": "field:existingMrId",
                 "description": "step:d.description",
@@ -298,16 +311,7 @@
             {
               "as": "decision",
               "handler": "record.update",
-              "parameters": {
-                "gate": "decide",
-                "map": {
-                  "status": "status",
-                  "decidedAt": "decided-at",
-                  "decidedByEmployee": "decided-by-employee",
-                  "decidedByUser": "decided-by-user",
-                  "requisition": "requisition"
-                }
-              },
+              "parameters": { "use": "decided" },
               "values": {
                 "status": "literal:Converted",
                 "decidedAt": "step:c.now",
@@ -316,13 +320,7 @@
                 "requisition": "field:existingMrId"
               }
             },
-            {
-              "as": "review",
-              "handler": "workflow.transition",
-              "flow": "supply.pre-procurement",
-              "idle": "skip",
-              "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Converted" }
-            }
+            { "use": "close-review" }
           ]
         },
         "columns": 1,
@@ -341,7 +339,7 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true },
+          { "use": "demand" },
           {
             "name": "existingMrId",
             "kind": "select",
@@ -392,42 +390,12 @@
               },
               "values": { "mrDescription": "step:c.description" }
             },
-            {
-              "as": "part",
-              "handler": "record.read",
-              "when": "!isEmpty(steps.d['material-item'])",
-              "recordType": "warehouse.material-item",
-              "id": "step:d.material-item",
-              "optional": true,
-              "permission": "PreProcurement.Edit",
-              "match": { "id": "id" }
-            },
-            {
-              "as": "unit",
-              "handler": "record.read",
-              "when": "!isEmpty(steps.d['uom-id'])",
-              "recordType": "warehouse.unit",
-              "id": "step:d.uom-id",
-              "optional": true,
-              "permission": "PreProcurement.Edit",
-              "match": { "id": "id" }
-            },
+            { "use": "read-part" },
+            { "use": "read-unit" },
             {
               "as": "line",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "supply.mr-item",
-                "map": {
-                  "requisition": "requisition",
-                  "description": "description",
-                  "partNumber": "part-number",
-                  "materialItem": "material-item",
-                  "quantity": "quantity",
-                  "unit": "unit",
-                  "demand": "demand",
-                  "remarks": "remarks"
-                }
-              },
+              "parameters": { "recordType": "supply.mr-item", "map": { "use": "line-columns" } },
               "values": {
                 "requisition": "step:mr.id",
                 "description": "step:d.description",
@@ -442,16 +410,7 @@
             {
               "as": "decision",
               "handler": "record.update",
-              "parameters": {
-                "gate": "decide",
-                "map": {
-                  "status": "status",
-                  "decidedAt": "decided-at",
-                  "decidedByEmployee": "decided-by-employee",
-                  "decidedByUser": "decided-by-user",
-                  "requisition": "requisition"
-                }
-              },
+              "parameters": { "use": "decided" },
               "values": {
                 "status": "literal:Converted",
                 "decidedAt": "step:c.now",
@@ -460,13 +419,7 @@
                 "requisition": "step:mr.id"
               }
             },
-            {
-              "as": "review",
-              "handler": "workflow.transition",
-              "flow": "supply.pre-procurement",
-              "idle": "skip",
-              "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Converted" }
-            }
+            { "use": "close-review" }
           ]
         },
         "reads": {
@@ -493,7 +446,7 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true },
+          { "use": "demand" },
           { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50 },
           { "field": "project", "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
           { "name": "disciplineId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-disciplines" },
@@ -575,7 +528,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Demand id", "fa": "شناسه‌ی تقاضا" }, "required": true },
+          { "use": "demand" },
           { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true, "maxLength": 500 }
         ]
       }
@@ -654,13 +607,7 @@
         "reads": {
           "pre-procurement-detail": {
             "permission": "PreProcurement.View",
-            "lookups": [
-              { "name": "materialCode", "field": "material-item", "label": "MaterialCode", "permission": "PreProcurement.View" },
-              { "name": "unit", "field": "uom-id", "label": "Name", "permission": "PreProcurement.View" },
-              { "name": "warehouse", "field": "warehouse-id", "label": "Code", "permission": "PreProcurement.View" },
-              { "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber", "permission": "PreProcurement.View" },
-              { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
-            ],
+            "lookups": { "use": "lookups" },
             "title": { "en": "Procurement demand", "fa": "مورد کارتابل تدارکات" },
             "fields": [
               "id",
@@ -685,11 +632,16 @@
               { "name": "item", "expression": "isEmpty(row.materialCode) ? row.description : row.materialCode + ' - ' + row.description" },
               {
                 "name": "sourceNumber",
-                "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition'])))"
+                "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition']))"
               },
               {
+                "let": {
+                  "replenishment": "'/p/replenishment-details?id=' + text(row['source-requisition'])",
+                  "work-order": "if(row['work-order'] == null, '', '/p/work-order-details?id=' + text(row['work-order']))",
+                  "requisition": "'/p/mr-details?id=' + text(row['source-requisition'])"
+                },
                 "name": "sourceHref",
-                "expression": "if(row['source-type'] == 'Replenishment', '/p/replenishment-details?id=' + text(row['source-requisition']), if(row['source-type'] == 'WorkOrderDirectPurchase', if(row['work-order'] == null, '', '/p/work-order-details?id=' + text(row['work-order'])), if(row['source-type'] == 'MaterialRequisition', '/p/mr-details?id=' + text(row['source-requisition']), '')))"
+                "expression": "pick(row['source-type'], 'Replenishment', let.replenishment, 'WorkOrderDirectPurchase', let.work-order, 'MaterialRequisition', let.requisition, '')"
               },
               { "name": "inCatalogue", "expression": "row['material-item'] != null" },
               { "name": "isMaterialRequisition", "expression": "row['source-type'] == 'MaterialRequisition'" },

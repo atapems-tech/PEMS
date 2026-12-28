@@ -10,16 +10,19 @@ using static PEMS.Web.Definitions.EntityExpressions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398: the rows of a table that can have no model (a view whose key is a text), under the rights of its registration:
-/// <c>{ "kind": "grid", "provider": "entity", "parameters": { "entity": "DefinitionGrantSummary", "fields": ["Kind", "RoleCount"], "search": ["Kind"], "sort": ["Kind", "-RoleCount"] } }</c>.
-/// Every other table is read by the record sources.
+/// the rows of a table that can have no model (a view whose key is a text), under the rights of its registration:
+/// <c>{ "kind": "grid", "provider": "entity", "parameters": { "entity": "DefinitionGrantSummary", "fields": ["Kind", "RoleCount"], "search": ["Kind"], "sort":
+/// ["Kind", "-RoleCount"] } }</c>. Every other table is read by the record sources.
 /// </summary>
-public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler("entity"), IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler("entity"), IGridDataProvider,
+    IAccessGate<GridDataRequest>
 {
-    private static IReadOnlyList<string> Names(GridDataRequest request, string key) => EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]"));
+    private static IReadOnlyList<string> Names(GridDataRequest request, string key)
+        => EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]"));
 
     private static async Task<bool> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
-        => await EntityAccess.ReadableAsync(services, entity, request.Roles, ct) is { } readable && Names(request, "fields").Concat(Names(request, "search")).All(readable.Contains);
+        => await EntityAccess.ReadableAsync(services, entity, request.Roles, ct) is { } readable
+            && Names(request, "fields").Concat(Names(request, "search")).All(readable.Contains);
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -33,10 +36,12 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         var entity = catalog.Get(request.Parameters.GetValueOrDefault("entity")) ?? throw new GridQueryException("unknown entity");
         using var scope = scopes.CreateScope();
         if (!await GateAsync(scope.ServiceProvider, entity, request, ct)) throw new UnauthorizedAccessException();
-        return await Call<Task<(IReadOnlyList<object>, int)>>(typeof(EntityGridProvider), nameof(RowsAsync), [entity.ClrType], scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), entity, request, ct);
+        return await Call<Task<(IReadOnlyList<object>, int)>>(typeof(EntityGridProvider), nameof(RowsAsync), [entity.ClrType],
+            scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), entity, request, ct);
     }
 
-    private static async Task<(IReadOnlyList<object> Items, int Total)> RowsAsync<T>(PEMSDbContext db, EntityRegistration entity, GridDataRequest request, CancellationToken ct) where T : class
+    private static async Task<(IReadOnlyList<object> Items, int Total)> RowsAsync<T>(PEMSDbContext db, EntityRegistration entity, GridDataRequest request,
+        CancellationToken ct) where T : class
     {
         var (fields, search) = (Names(request, "fields"), Names(request, "search"));
         var shown = fields.Append(entity.KeyProperty).Distinct().Select(f => typeof(T).GetProperty(f)!).ToList();
@@ -51,7 +56,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         foreach (var row in await query.ApplyGridSort(asked, columns).Paged(asked).ToListAsync(ct))
         {
             var cells = shown.ToDictionary(f => EntityCatalog.Camel(f.Name), f => Cell(f.GetValue(row)));
-            cells.TryAdd("id", cells[EntityCatalog.Camel(entity.KeyProperty)]);   // SCRUM-1350: the key under the name a record source gives it
+            cells.TryAdd("id", cells[EntityCatalog.Camel(entity.KeyProperty)]);   // the key under the name a record source gives it
             rows.Add(cells);
         }
         return (rows, total);
@@ -71,10 +76,12 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         var errors = new List<DefinitionFieldError>();
         var (fields, search) = (EntityJson.Names(parameters!["fields"]), EntityJson.Names(parameters["search"]));
         if (fields.Count == 0) errors.Required("/fields", "A grid needs the list of fields it exposes.");
-        foreach (var f in fields.Concat(search).Distinct().Where(f => !entity.Readable.Contains(f))) errors.NotReadable("/fields", $"'{f}' is not a readable property of {entity.Name}.");
+        foreach (var f in fields.Concat(search).Distinct().Where(f => !entity.Readable.Contains(f)))
+            errors.NotReadable("/fields", $"'{f}' is not a readable property of {entity.Name}.");
         foreach (var s in search.Where(s => entity.ClrType.GetProperty(s)?.PropertyType != typeof(string)))
             errors.Add(new("/search", "not-text", "Def_Err_Type", $"'{s}' is not a text property; only text properties are searched."));
-        foreach (var s in EntityJson.Names(parameters["sort"]).Where(s => !fields.Contains(s.TrimStart('-')))) errors.NotExposed("/sort", $"The default sort '{s}' must be one of the fields.");
+        foreach (var s in EntityJson.Names(parameters["sort"]).Where(s => !fields.Contains(s.TrimStart('-'))))
+            errors.NotExposed("/sort", $"The default sort '{s}' must be one of the fields.");
         return errors;
     }
 }

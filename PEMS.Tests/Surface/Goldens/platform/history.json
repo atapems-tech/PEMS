@@ -60,7 +60,10 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row excluded from commit.",
@@ -79,7 +82,10 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row included for commit.",
@@ -232,32 +238,46 @@
       "key": "history-import-batches-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "committedAt": "committed-at",
+          "committedBy": "committed-by",
+          "committedRows": "committed-rows",
+          "createdAtUtc": "created-at",
+          "duplicateRows": "duplicate-rows",
+          "fileName": "file-name",
+          "fileSha256": "file-sha256",
+          "invalidRows": "invalid-rows",
+          "mappingVersion": "mapping-version",
+          "parentRecordId": "parent-record-id",
+          "totalRows": "total-rows",
+          "validRows": "valid-rows"
+        },
         "fields": [
-          "mappingVersion",
-          "parentRecordId",
-          "fileName",
-          "fileSha256",
+          "mapping-version",
+          "parent-record-id",
+          "file-name",
+          "file-sha256",
           "status",
-          "totalRows",
-          "validRows",
-          "invalidRows",
-          "duplicateRows",
-          "committedRows",
-          "committedBy",
-          "committedAt",
-          "createdAtUtc"
+          "total-rows",
+          "valid-rows",
+          "invalid-rows",
+          "duplicate-rows",
+          "committed-rows",
+          "committed-by",
+          "committed-at",
+          "created-at"
         ],
-        "recordType": "staged-import-batch",
+        "recordType": "core.staged-import-batch",
         "search": [
-          "fileName",
-          "mappingVersion",
-          "fileSha256"
+          "file-name",
+          "mapping-version",
+          "file-sha256"
         ],
         "sort": [
-          "-createdAtUtc"
+          "-created-at"
         ],
         "where": {
-          "targetRecordType": "work.maintenance-history"
+          "target-record-type": "work.maintenance-history"
         }
       },
       "provider": "record",
@@ -282,7 +302,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -322,7 +341,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -362,7 +380,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -402,7 +419,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -444,7 +460,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -470,7 +485,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -496,7 +510,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -538,7 +551,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -564,7 +576,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -590,7 +601,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -630,7 +640,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -670,7 +679,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -718,6 +726,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "review",
                   "label": {
                     "en": "Review",

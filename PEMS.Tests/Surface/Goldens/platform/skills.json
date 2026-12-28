@@ -1,34 +1,20 @@
 {
   "addresses": {
     "/a/skills-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "skills-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "Skill",
+        "gate": "create",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
+        "recordType": "maintenance.skill",
         "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A skill with this name already exists.",
-              "fa": "مهارتی با همین نام از قبل وجود دارد."
-            }
-          }
+          "name"
         ]
       },
       "redirect": "/p/skills",
@@ -38,30 +24,20 @@
       }
     },
     "/a/skills-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "skills-edit",
       "kind": "action",
       "parameters": {
-        "entity": "Skill",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.skill",
         "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A skill with this name already exists.",
-              "fa": "مهارتی با همین نام از قبل وجود دارد."
-            }
-          }
+          "name"
         ]
       },
       "redirect": "/p/skills",
@@ -71,13 +47,13 @@
       }
     },
     "/a/skills-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "skills-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "Skill",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.skill"
       },
       "redirect": "/p/skills",
       "success": {
@@ -89,12 +65,10 @@
       "key": "skills-discipline-id-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
-        "label": "Name",
-        "value": "DisciplineId"
+        "label": "name",
+        "recordType": "organization.discipline"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -102,27 +76,32 @@
       "key": "skills-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "Skill",
+        "as": {
+          "discipline": "disciplineText",
+          "disciplineId": "discipline",
+          "isActive": "is-active",
+          "skillId": "id"
+        },
         "fields": [
-          "Name",
-          "Description",
-          "IsActive",
-          "DisciplineId"
+          "name",
+          "description",
+          "is-active",
+          "discipline"
         ],
         "lookups": [
           {
-            "entity": "Discipline",
-            "foreignKey": "DisciplineId",
-            "label": "Name",
-            "name": "discipline"
+            "field": "discipline",
+            "label": "name",
+            "name": "disciplineText"
           }
         ],
+        "recordType": "maintenance.skill",
         "search": [
-          "Name",
-          "Description"
+          "name",
+          "description"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -147,7 +126,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -174,7 +152,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -206,7 +183,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -249,7 +225,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -276,7 +251,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -308,7 +282,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -351,6 +324,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -366,6 +340,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -484,87 +459,6 @@
         "fa": "مهارت‌ها"
       }
     },
-    "/p/skills-details": {
-      "key": "skills-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/skills"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/skills/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "name",
-            "discipline",
-            "description",
-            "isActive"
-          ],
-          "fields": {
-            "description": {
-              "key": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "wide": true
-            },
-            "discipline": {
-              "key": "discipline",
-              "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              }
-            },
-            "isActive": {
-              "key": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "name": {
-              "key": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              }
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Skills details",
-        "fa": "جزئیات مهارت‌ها"
-      }
-    },
     "redirect /skills": {
       "declared": "/p/skills",
       "definition": "skills",
@@ -600,10 +494,11 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -613,20 +508,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Admin": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -636,20 +527,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Avl.Manager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -659,20 +546,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Avl.Specialist": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -682,20 +565,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Avl.Viewer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -705,21 +584,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "ContractManager": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -729,20 +603,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -752,20 +622,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -775,20 +641,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -798,20 +660,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -821,20 +679,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -844,20 +698,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -867,20 +717,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Definitions.Editor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -890,21 +736,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "DisciplineEngineer": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -914,21 +755,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "DocumentController": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -938,11 +774,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -955,8 +786,7 @@
         "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -966,11 +796,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -983,8 +808,7 @@
         "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -994,20 +818,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Erm.Auditor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1017,20 +837,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Erm.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1040,20 +856,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1063,20 +875,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1086,20 +894,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1109,20 +913,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Finance": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1132,20 +932,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "HSE": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1155,20 +951,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1178,20 +970,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Indicators.Owner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1201,20 +989,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1224,20 +1008,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1247,20 +1027,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1270,20 +1046,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1293,20 +1065,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1316,20 +1084,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1339,20 +1103,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1362,20 +1122,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1385,20 +1141,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1408,20 +1160,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Legal": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1431,21 +1179,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "MNT.DisciplineHead": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1455,21 +1198,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "MNT.Expert": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1479,21 +1217,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "MNT.Manager": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1503,21 +1236,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "MNT.PlanningExpert": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1527,21 +1255,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "MNT.PlanningHead": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1551,21 +1274,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "MNT.SeniorExpert": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1575,11 +1293,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1592,8 +1305,7 @@
         "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1603,20 +1315,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1626,20 +1334,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1649,21 +1353,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "OPS.IssueAuthority": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1673,21 +1372,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "PRC.Buyer": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1697,21 +1391,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "PRC.Manager": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1721,20 +1410,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1744,20 +1429,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Productivity.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1767,20 +1448,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1790,20 +1467,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1813,20 +1486,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1836,20 +1505,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1859,20 +1524,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1882,20 +1543,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "QAManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1905,20 +1562,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1928,20 +1581,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.Analyst": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1951,20 +1600,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1974,20 +1619,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -1997,20 +1638,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2020,20 +1657,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.Manager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2043,20 +1676,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2066,20 +1695,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.Requester": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2089,20 +1714,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.Security": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2112,20 +1733,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2135,20 +1752,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2158,20 +1771,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2181,20 +1790,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Supply.Buyer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2204,20 +1809,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Supply.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2227,20 +1828,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2250,20 +1847,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2273,20 +1866,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2296,20 +1885,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Supply.Manager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2319,20 +1904,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Supply.Planner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2342,20 +1923,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2365,20 +1942,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Survey.Analyst": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2388,20 +1961,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Survey.Manager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2411,20 +1980,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "Survey.Respondent": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2434,11 +1999,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2451,8 +2011,7 @@
         "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2462,11 +2021,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2476,8 +2030,7 @@
         "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2487,21 +2040,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "WH.Manager": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2511,21 +2059,16 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
     "WH.Storekeeper": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
-        "/p/skills": true,
-        "/p/skills-details": true
+        "/p/skills": true
       },
       "menu": {},
       "shows": {
@@ -2535,11 +2078,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/skills-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     }

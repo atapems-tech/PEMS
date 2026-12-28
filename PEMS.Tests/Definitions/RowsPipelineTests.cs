@@ -146,6 +146,7 @@ public sealed class RowsPipelineTests
     [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "mode", "of": "x" } } } } ] }""", "/stages/0/group/measures/n")]
     [InlineData("""{ "source": "a", "stages": [ { "group": { "by": [], "measures": { "n": { "calc": "slope", "of": "x" } } } } ] }""", "/stages/0/group/measures/n/over")]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "columns": { "x": "y" }, "outer": true } } ] }""", "/stages/0/join/outer")]
+    [InlineData("""{ "source": "a", "stages": [ { "union": { "source": "b", "when": "row.x == 1" } } ] }""", "/stages/0/union/when")]
     [InlineData("""{ "source": "a", "args": { "id": "classId" }, "stages": [ { "limit": 5 } ] }""", "/args")]
     [InlineData("""{ "source": "a", "maxRows": 60000, "stages": [ { "limit": 5 } ] }""", "/maxRows")]
     [InlineData("""{ "source": "a", "sorts": [], "stages": [ { "limit": 5 } ] }""", "/sorts")]
@@ -176,6 +177,15 @@ public sealed class RowsPipelineTests
 
         var (closed, _) = await RunEach("""[ { "compute": { "wanted": "'closed'" } }, { "join": { "source": "lines", "args": { "order": "row:order" }, "match": { "wanted": "state" }, "columns": { "line": "id" } } } ]""", [Row(("order", 5))]);
         Assert.Equal("5b", Assert.Single(closed)["line"]);
+    }
+
+    [Theory]
+    [InlineData("list", 0, 2)]
+    [InlineData("tree", 1, 4)]
+    public async Task A_source_that_is_not_needed_is_not_asked(string view, int reads, int rows)
+    {
+        var (all, asked) = await RunEach("""[ { "union": { "source": "lines", "when": "param.view == 'tree'", "columns": { "order": "id" } } } ]""", [Row(("order", 5)), Row(("order", 7))], ("view", view));
+        Assert.Equal((reads, rows), (asked.Count, all.Count));
     }
 
     [Fact]

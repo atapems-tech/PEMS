@@ -8,12 +8,15 @@
 }
 else
 {
-    <button type="@Options.Type" name="@Options.Name" value="@Options.Value" class="@state.Css" disabled="@Options.Disabled" data-pems-open="@(Options.Opens is null ? null : "#" + Options.Opens)" data-pems-row-key="@Options.RowKey" aria-haspopup="@(Options.Opens is null ? null : "dialog")" data-pems-confirm="@confirm">@Face(label)</button>
+    <button type="@Options.Type" name="@Options.Name" value="@Options.Value" class="@state.Css" disabled="@Options.Disabled"
+        data-pems-open="@(Options.Opens is null ? null : "#" + Options.Opens)" data-pems-row-key="@Options.RowKey"
+        aria-haspopup="@(Options.Opens is null ? null : "dialog")" data-pems-confirm="@confirm">@Face(label)</button>
 }
 @code {
     [Parameter, EditorRequired] public ButtonOptions Options { get; set; } = default!;
 
-    /// <summary>SCRUM-1370: the label with its icon; a button with a busy text also holds what stands in their place while the form is on its way (pems-form.js).</summary>
+    /// <summary>SCRUM-1370: the label with its icon; a button with a busy text also holds what stands in their place while the form is on its
+    /// way (pems-form.js).</summary>
     private RenderFragment Face(string label) => Options.Busy is not { } busy ? Labelled(label) : b =>
     {
         b.OpenElement(0, "span");

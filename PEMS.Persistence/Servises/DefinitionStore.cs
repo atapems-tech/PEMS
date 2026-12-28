@@ -5,6 +5,8 @@ using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
+using DefaultTexts = PEMS.UI.Abstractions.DefaultTexts;
+using TranslatableText = PEMS.UI.Abstractions.TranslatableText;
 
 namespace PEMS.Persistence.Services;
 
@@ -161,13 +163,24 @@ public sealed class DefinitionStore : IDefinitionStore
         var stamp = 0L;
         foreach (var container in DefinitionSections.ContainerKinds) stamp += await OwnStampAsync(container, ct);
         stamp += await OwnStampAsync(MenuSection.Kind, ct);   // SCRUM-1250: a menu row of its own may win over a module's menu section
-        if (_cache.TryGetValue(SectionsKey, out SectionsEntry? hit) && hit!.Stamp == stamp) return hit.Value;
+        if (_cache.TryGetValue(SectionsKey, out SectionsEntry? hit) && hit!.Stamp == stamp) return Served(hit.Value);
         var index = await BuildSectionsAsync(_db, ct);
         Keep(SectionsKey, new SectionsEntry(stamp, index), TimeSpan.FromHours(1), generation);
-        return index;
+        return Served(index);
     }
 
     private const string SectionsKey = "defsections";
+    private static IReadOnlyDictionary<string, (string? En, string? Fa)>? _texts;   // the changed engine texts as last told
+
+    /// <summary>Only the index that is served says which module pieces and changed engine texts are published, also after a change that was rolled
+    /// back.</summary>
+    private static DefinitionSectionIndex Served(DefinitionSectionIndex index)
+    {
+        index.Pieces.Publish();
+        if (Interlocked.Exchange(ref _texts, index.Texts) != index.Texts)
+            DefaultTexts.Change(index.Texts.ToDictionary(t => t.Key, t => TranslatableText.Of(("en", t.Value.En), ("fa", t.Value.Fa)), StringComparer.Ordinal));
+        return index;
+    }
 
     /// <summary>SCRUM-1315: the index built from the published container rows of the database (no cache; the start-up archive and the impact check read it
     /// once).</summary>
@@ -193,7 +206,8 @@ public sealed class DefinitionStore : IDefinitionStore
     /// workbench tools (translations, counts, the editor's examples) and the impact check enumerate definitions through this, so an old row archived into
     /// its container is still seen, by its old kind and key.
     /// </summary>
-    public static async Task<IReadOnlyList<PublishedDefinition>> PublishedOfKindsAsync(PEMSDbContext db, DefinitionSectionIndex index, IReadOnlyCollection<string> kinds, CancellationToken ct = default)
+    public static async Task<IReadOnlyList<PublishedDefinition>> PublishedOfKindsAsync(PEMSDbContext db, DefinitionSectionIndex index,
+        IReadOnlyCollection<string> kinds, CancellationToken ct = default)
     {
         var wanted = kinds.Distinct(StringComparer.Ordinal).ToList();
         var held = index.All.Select(h => h.Definition).Where(d => wanted.Contains(d.Kind)).ToList();

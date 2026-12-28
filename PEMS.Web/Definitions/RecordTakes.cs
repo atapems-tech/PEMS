@@ -5,10 +5,11 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2f): the "takes" input of record.create and record.update: a posted value that only some users may send.
+// the "takes" input of record.create and record.update: a posted value that only some users may send.
 //   "takes": { "letterNumber": { "when": "values.useManualNumber == 'true'", "permission": "Correspondence.ManualNumber" } }
-// The entry names a posted value (the form field, as map does). It is taken only when its permission is held by the user and its when (over values and user, as deny) holds; otherwise the value is
-// left out of the posted ones, as if the form had not sent it, so the write goes on without it (a numbered field the form left empty is numbered by the engine, a default applies). Nothing is
+// The entry names a posted value (the form field, as map does). It is taken only when its permission is held by the user and its when (over values and user, as
+// deny) holds; otherwise the value is left out of the posted ones, as if the form had not sent it, so the write goes on without it (a numbered field the form
+// left empty is numbered by the engine, a default applies). Nothing is
 // refused: the user who may not choose the value simply gets what the system gives. Without the input every posted value is taken, as before.
 
 public static class RecordTakes
@@ -35,12 +36,14 @@ public static class RecordTakes
             }
             if (o["permission"] is { } permission && !(Str(permission) is { } text && PermissionName.IsMatch(text)))
                 errors.InvalidName(at + "/permission", "permission is Module.Action.");
-            if (o["when"] is { } when && (Str(when) is not { Length: > 0 } expression || !ExpressionCompiler.TryCompile(expression, out _, out var ex, EntityJson.RuleRoots)))
+            if (o["when"] is { } when && (Str(when) is not { Length: > 0 } expression
+                || !ExpressionCompiler.TryCompile(expression, out _, out var ex, EntityJson.RuleRoots)))
                 errors.Add(new(at + "/when", "invalid-expression", "Def_Err_Expression", "when is an expression over values and user."));
         }
     }
 
-    private static readonly System.Text.RegularExpressions.Regex PermissionName = new("^[A-Z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]*$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static readonly System.Text.RegularExpressions.Regex PermissionName = new("^[A-Z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]*$",
+        System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>The invocation without the posted values the user may not send (see above); the same one when the action has no <c>takes</c>.</summary>
     public static async Task<ActionInvocation> ApplyAsync(IServiceProvider services, JsonObject p, ActionInvocation invocation)
@@ -50,7 +53,9 @@ public static class RecordTakes
         foreach (var (name, node) in entries)
         {
             if (node is not JsonObject o || !values.ContainsKey(name)) continue;
-            var holds = Str(o["when"]) is not { } when || ExpressionCompiler.Compile(when, EntityJson.RuleRoots).EvaluateCondition(EntityJson.RuleContext(null, invocation.Values, invocation.UserName, invocation.Roles));
+            var holds = Str(o["when"]) is not { } when
+                || ExpressionCompiler.Compile(when, EntityJson.RuleRoots)
+                .EvaluateCondition(EntityJson.RuleContext(null, invocation.Values, invocation.UserName, invocation.Roles));
             if (holds && Str(o["permission"]) is { } permission)
             {
                 var parts = permission.Split('.');

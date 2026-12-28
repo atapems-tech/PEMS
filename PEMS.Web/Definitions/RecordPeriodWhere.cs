@@ -5,11 +5,12 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: the named period of a report in a where:
+// the named period of a report in a where:
 //   "transaction-date": { "period": { "type": "param:periodType?", "from": "param:from?", "to": "param:to?" } }
-// "type" is Day (when left out), Month or CustomRange, fixed or from the request; "from" is the day, a day of the month, or the first day of the range (today when left out, except for a
-// range, which needs both days); "to" is the last day of a range, counted in full. The rules are those of ReportingPeriod, so every source of a report page reads the same period.
-// A period that cannot be worked out (an unknown type, a range without both days or with the days in the wrong order) keeps no row. It stands where a field condition stands, also in "$or".
+// "type" is Day (when left out), Month or CustomRange, fixed or from the request; "from" is the day, a day of the month, or the first day of the range (today
+// when left out, except for a range, which needs both days); "to" is the last day of a range, counted in full. The rules are those of ReportingPeriod, so every
+// source of a report page reads the same period. A period that cannot be worked out (an unknown type, a range without both days or with the days in the wrong
+// order) keeps no row. It stands where a field condition stands, also in "$or".
 public static class RecordPeriodWhere
 {
     public const string Key = "period";
@@ -33,7 +34,8 @@ public static class RecordPeriodWhere
         return (range.Start, range.End);
     }
 
-    /// <summary>The where with each period replaced by its first day and the day after its last, at the top level and in the groups; before the parameters are bound, since a period reads its own.</summary>
+    /// <summary>The where with each period replaced by its first day and the day after its last, at the top level and in the groups; before the parameters are
+    /// bound, since a period reads its own.</summary>
     public static JsonObject Resolve(JsonObject where, Func<string, string?>? parameter, DateTime now)
     {
         if (!Has(where)) return where;
@@ -42,14 +44,16 @@ public static class RecordPeriodWhere
             resolved[name] = value switch
             {
                 JsonObject { Count: 1 } entry when entry[Key] is JsonObject period => Bounds(period, parameter, now),
-                JsonArray groups when name.StartsWith('$') => new JsonArray(groups.Select(g => g is JsonObject group && Has(group) ? Resolve(group, parameter, now) : g?.DeepClone()).ToArray()),
+                JsonArray groups when name.StartsWith('$')
+                    => new JsonArray(groups.Select(g => g is JsonObject group && Has(group) ? Resolve(group, parameter, now) : g?.DeepClone()).ToArray()),
                 _ => value?.DeepClone(),
             };
         return resolved;
     }
 
     private static bool Has(JsonObject where)
-        => where.Any(e => e.Value is JsonObject { Count: 1 } entry && entry.ContainsKey(Key) || e.Key.StartsWith('$') && e.Value is JsonArray groups && groups.OfType<JsonObject>().Any(Has));
+        => where.Any(e => e.Value is JsonObject { Count: 1 } entry && entry.ContainsKey(Key) || e.Key.StartsWith('$') && e.Value is JsonArray groups
+            && groups.OfType<JsonObject>().Any(Has));
 
     private static JsonObject Bounds(JsonObject period, Func<string, string?>? parameter, DateTime now)
     {

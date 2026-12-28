@@ -4,10 +4,12 @@ using PEMS.Application.AI.Parser;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1376: a table of a PDF read without AI (PdfTableReader finds the lines and cells), by the words of the definition:
+// a table of a PDF read without AI (PdfTableReader finds the lines and cells), by the words of the definition:
 //   "table": { "list": "items",                                                     the list of the input answer its lines are rows of
-//     "heading": { "words": ["code", "note"], "least": 2, "counting": ["no"] },     how the heading is known; counting: headings of a column that only counts the lines
-//     "columns": { "code": "code|number", "note": "note" },                         the field of a column: the first whose pattern its heading holds; any other cell goes to rest of the list
+//     "heading": { "words": ["code", "note"], "least": 2, "counting": ["no"] }, how the heading is known; counting: headings of a column that only counts the
+//     lines
+//     "columns": { "code": "code|number", "note": "note" }, the field of a column: the first whose pattern its heading holds; any other cell goes to rest of
+//     the list
 //     "anchor": "code",                                                             a line without it belongs to the nearest line that has it
 //     "flags": { "spare": "SPARE" },                                                true when a cell holds the word
 //     "moves": [ { "from": ["note"], "pattern": "\\d+ kg", "to": "weight" } ],      parts that stand in the wrong column
@@ -19,9 +21,11 @@ public static class FileTable
 
     public static FileReading Read(string path, string ending, JsonObject table, FileAnswer answer)
     {
-        if (!ending.Equals(".pdf", StringComparison.OrdinalIgnoreCase)) return FileReading.Failed($"A table is read without AI only from a PDF (this file: {ending}).", $"استخراج بدون AI فقط برای PDF پشتیبانی می‌شود (فایل فعلی: {ending}).");
+        if (!ending.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+            return FileReading.Failed(EngineText("file.tableReadWithoutAiOnly", ending));
         var heading = table["heading"]!;
-        var found = PdfTableReader.Read(path, new PdfTableHeading(EntityJson.Names(heading["words"]), (int)heading["least"]!, EntityJson.Names(heading["counting"])));
+        var found = PdfTableReader.Read(path,
+            new PdfTableHeading(EntityJson.Names(heading["words"]), (int)heading["least"]!, EntityJson.Names(heading["counting"])));
         var list = answer.List(Str(table["list"]))!;
         return new FileReading(true)
         {
@@ -29,7 +33,8 @@ public static class FileTable
             Understood = found.Tables.Count,
             About = found.Pages.Select(page => About(page, table["about"] as JsonObject ?? [], answer)).FirstOrDefault(a => a.Values.Any(v => v is not null)),
             Lists = new() { [list.Name] = found.Tables.SelectMany(lines => Rows(lines, table, list)).ToList() },
-            Warnings = found.Tables.Count > 0 ? [] : [FileReading.Say("No page has a table with a known heading.", "هیچ صفحه‌ای جدولی با سرستون شناخته‌شده ندارد.")],
+            Warnings = found.Tables.Count > 0 ? []
+                : [FileReading.Say(EngineText("file.noPageTableKnownHeading"))],
         };
     }
 
@@ -57,7 +62,8 @@ public static class FileTable
             (Y, Row) = (line.Y, list.Blank());
             foreach (var (heading, text) in line.Cells)
             {
-                var field = (table["columns"] as JsonObject ?? []).FirstOrDefault(c => Regex.IsMatch(heading, Str(c.Value)!, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, Limit)).Key;
+                var field = (table["columns"] as JsonObject ?? [])
+                    .FirstOrDefault(c => Regex.IsMatch(heading, Str(c.Value)!, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, Limit)).Key;
                 if (field is not null && Row[field] is null) Row[field] = text;
                 else Keep(field ?? heading, text);
             }
@@ -72,7 +78,8 @@ public static class FileTable
         /// <summary>Adds what another line says to this one; a text that has a value already gets both.</summary>
         public void Take(Line other)
         {
-            foreach (var (field, value) in other.Row) if (value is not null) Row[field] = value is string text && Row[field] is string own ? $"{own}; {text}" : value;
+            foreach (var (field, value) in other.Row)
+                if (value is not null) Row[field] = value is string text && Row[field] is string own ? $"{own}; {text}" : value;
             foreach (var (name, text) in other.Rest) Keep(name, text);
         }
 
@@ -99,7 +106,8 @@ public static class FileTable
 
     private static void TakeOff(Dictionary<string, object?> row, string field, string next)
     {
-        while (row[field] is string text && row[next] is string following && text.LastIndexOf(' ') is var space && space > 0 && following.StartsWith(text[(space + 1)..], StringComparison.OrdinalIgnoreCase))
+        while (row[field] is string text && row[next] is string following && text.LastIndexOf(' ') is var space && space > 0
+            && following.StartsWith(text[(space + 1)..], StringComparison.OrdinalIgnoreCase))
             row[field] = text[..space].TrimEnd();
     }
 

@@ -25,11 +25,22 @@
         }
       }
     },
+    "shared": {
+      "strategy-columns": [
+        { "key": "code" },
+        { "key": "unitCode" },
+        { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
+        "title",
+        "titleFa",
+        { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" } },
+        "status"
+      ]
+    },
     "menu": { "in": "corp-strategy", "order": 41, "key": "corp-strategy-unit-strategy-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },
       { "slug": "unit-code", "maxLength": 30 },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "organization.department", "targetLabel": "name" },
       { "slug": "strategy-type", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "corp-strategy.strategy-type", "required": true },
       { "slug": "internal-factor", "type": "lookup", "title": { "fa": "عامل داخلی", "en": "Internal factor" }, "target": "corp-strategy.factor" },
       { "slug": "external-factor", "type": "lookup", "title": { "fa": "عامل خارجی", "en": "External factor" }, "target": "corp-strategy.factor" },
@@ -42,17 +53,7 @@
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-      "rowAccess": {
-        "default": "all",
-        "rules": [
-          { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
-          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
-        ]
-      },
-      "derived": "read"
-    },
+    "access": { "use": "corp-strategy.access-of-a-unit" },
     "list": {
       "corp-strategy-unit-strategy": {
         "description": { "fa": "فهرست استراتژی واحد (تعریف صفحه)", "en": "Unit strategy list (page definition)" },
@@ -66,7 +67,7 @@
           "search": ["code", "title", "title-fa", "unit-code"],
           "sort": ["code"],
           "lookups": {
-            "unitName": "unit.Name",
+            "unitName": "unit.name",
             "strategyTypeName": "strategy-type.title",
             "internalFactorName": "internal-factor.title",
             "externalFactorName": "external-factor.title",
@@ -91,45 +92,21 @@
       "corp-strategy-unit-strategy-grid": {
         "title": { "fa": "استراتژی واحد (عامل داخلی)", "en": "Unit strategy (Internal factor)" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "unitCode" },
-          { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
-          "title",
-          "titleFa",
-          { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" } },
-          "status"
-        ],
+        "columns": [{ "use": "strategy-columns" }],
         "width": 160,
         "args": { "id": "corp-strategy-factor-unit-strategy-internalFactorId" }
       },
       "corp-strategy-factor-details-unit-strategy-externalFactorId": {
         "title": { "fa": "استراتژی واحد (عامل خارجی)", "en": "Unit strategy (External factor)" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "unitCode" },
-          { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
-          "title",
-          "titleFa",
-          { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" } },
-          "status"
-        ],
+        "columns": [{ "use": "strategy-columns" }],
         "width": 160,
         "args": { "url": "/d/corp-strategy-unit-strategy-grid", "id": "corp-strategy-factor-unit-strategy-externalFactorId" }
       },
       "corp-strategy-macro-strategy-details-unit-strategy": {
         "title": { "fa": "استراتژی واحد", "en": "Unit strategy" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "unitCode" },
-          { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
-          "title",
-          "titleFa",
-          { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" } },
-          "status"
-        ],
+        "columns": [{ "use": "strategy-columns" }],
         "width": 160,
         "args": { "url": "/d/corp-strategy-unit-strategy-grid", "id": "corp-strategy-macro-strategy-unit-strategy" }
       }

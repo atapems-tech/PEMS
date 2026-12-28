@@ -82,6 +82,23 @@ public sealed class ModelUniqueSqlTests
     }
 
     [Fact]
+    public async Task A_rule_that_counts_when_changed_lets_an_old_duplicate_be_saved_and_refuses_a_new_one()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket.Replace("\"ignoreEmpty\": true,", "\"ignoreEmpty\": true, \"whenChanged\": true,",
+            StringComparison.Ordinal)));
+        var first = await h.CreateAsync("ticket", Map, Values("hardware", "A1", "Printer"));
+        Assert.True((await h.CreateAsync("ticket", Map, Values("hardware", "A2", "Scanner"))).Ok);
+        Assert.True((await h.CreateAsync("ticket", Map, Values("hardware", "A3", "Plotter"))).Ok);
+        using (var scope = h.Scopes.CreateScope())   // the second row became a duplicate before the rule was there
+            await scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Database.ExecuteSqlRawAsync(
+                $"UPDATE {ModelSql.Table(h.Module, "ticket")} SET {ModelSql.Name("name")} = N'Printer' WHERE {ModelSql.Name("code")} = N'A2';");
+        Dictionary<string, string?> Of(string code, string name) => new(Values("hardware", code, name), StringComparer.Ordinal) { ["id"] = first.Returned!["id"] };
+        Assert.True((await h.UpdateAsync("ticket", Map, Of("A9", "Printer"))).Ok);    // its name is as before
+        Assert.False((await h.UpdateAsync("ticket", Map, Of("A9", "Plotter"))).Ok);   // a changed name may not repeat another
+        Assert.False((await h.CreateAsync("ticket", Map, Values("hardware", "A4", "Printer"))).Ok);
+    }
+
+    [Fact]
     public async Task CreateFrom_checks_unique_per_row()
     {
         await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket), ("template", Template));
@@ -156,6 +173,10 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
 
     /// <summary>Publishes the redesign workflow of a model (key <c>m.x</c>).</summary>
     public void Workflow(string model, string payload) => _definitions.Add(new PublishedDefinition(SlugKinds.Workflow, Key(model), "core", 1, Own(payload), "w-" + model));
+
+    /// <summary>Publishes a value list whose rows are those of a model.</summary>
+    public void List(string key, string model) => _definitions.Add(new PublishedDefinition("reference-data", key, "core", 1,
+        new JsonObject { ["list"] = key, ["recordType"] = Key(model), ["keyField"] = "code", ["rows"] = new JsonArray() }.ToJsonString(), "r-" + key));
 
     /// <summary>Publishes the grid of a model (key <c>m.x</c>) with these fields.</summary>
     public void Grid(string model, params string[] fields) => _definitions.Add(new PublishedDefinition("data-source", Key(model), "core", 1,

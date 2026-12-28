@@ -10,6 +10,34 @@
   },
   "payload": {
     "module": { "slug": "supply", "enabled": true },
+    "shared": {
+      "order-row-access": {
+        "default": "none",
+        "rules": [
+          { "permission": "PurchaseOrder.View" },
+          { "permission": "PurchaseOrder.Create" },
+          { "permission": "PurchaseOrder.Edit" },
+          { "permission": "PurchaseOrder.Approve" }
+        ]
+      },
+      "read-tender": {
+        "as": "tender",
+        "handler": "record.read",
+        "recordType": "core.tender",
+        "match": { "id": "tenderKey" },
+        "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
+        "values": { "tenderKey": "field:tenderId" }
+      },
+      "quotation-names": {
+        "mrqId": "id",
+        "mrqNumber": "mrq-number",
+        "mrId": "requisition",
+        "vendor": "vendor-name",
+        "inquiryDate": "inquiry-date",
+        "quotedAmount": "quoted-amount",
+        "status": "quotation-status"
+      }
+    },
     "contents": {
       "models": [
         "core.avl-entry",

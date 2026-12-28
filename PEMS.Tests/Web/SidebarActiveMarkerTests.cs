@@ -10,14 +10,7 @@ namespace PEMS.Tests.Web;
 /// </summary>
 public class SidebarActiveMarkerTests
 {
-    private static string Css(string file)
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.slnx"))) dir = dir.Parent;
-        Assert.NotNull(dir);
-        var css = File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.Web", "wwwroot", "css", file));
-        return Regex.Replace(css, @"/\*.*?\*/", "", RegexOptions.Singleline);
-    }
+    private static string Css(string file) => Regex.Replace(PEMS.Tests.TestSupport.StyleSheets.Text(file), @"/\*.*?\*/", "", RegexOptions.Singleline);
 
     private static IEnumerable<(string Selector, string Body)> SidebarLinkRules(string file) =>
         Regex.Matches(Css(file), @"(?<sel>[^{}]+)\{(?<body>[^{}]*)\}")
@@ -47,6 +40,6 @@ public class SidebarActiveMarkerTests
     public void AdminCss_UsesTheColourToken_NotAHardCodedColour()
     {
         var link = SidebarLinkRules("admin.css").Single(r => r.Selector == ".pems-sidebar .nav-link");
-        Assert.Contains("var(--pems-color-cbd6e4)", link.Body);
+        Assert.Contains("var(--pems-sidebar-link)", link.Body);
     }
 }

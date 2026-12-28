@@ -43,7 +43,7 @@
     },
     "fields": [
       { "slug": "transmittal-no", "title": { "fa": "کد ترنسمیتال", "en": "Transmittal code" }, "required": true, "maxLength": 100 },
-      { "slug": "project-id", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
+      { "slug": "project-id", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       { "slug": "from-party", "title": { "fa": "از", "en": "From" }, "required": true, "maxLength": 200 },
       { "slug": "to-party", "title": { "fa": "به", "en": "To" }, "maxLength": 1000 },
       { "slug": "purpose-code", "title": { "fa": "هدف", "en": "Purpose" }, "required": true, "maxLength": 100, "default": "For Information" },
@@ -55,8 +55,8 @@
         "slug": "sent-by",
         "type": "lookup",
         "title": { "fa": "ارسال‌کننده", "en": "Sent by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "response-required", "type": "bool", "title": { "fa": "نیاز به پاسخ", "en": "Response required" }, "default": false },
@@ -69,8 +69,8 @@
         "slug": "cancelled-by",
         "type": "lookup",
         "title": { "fa": "لغوکننده", "en": "Cancelled by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "supersedes", "type": "lookup", "title": { "fa": "صدور مجدد از", "en": "Reissued from" }, "target": "documents.transmittal" }
@@ -126,21 +126,7 @@
         "buttons": [{ "key": "open", "url": "/p/transmittal-details?id={id}", "label": { "en": "View", "fa": "مشاهده" }, "method": null }],
         "buttonsWidth": 100,
         "args": { "id": "transmittals", "newUrl": "/f/transmittal-create", "newLabel": { "en": "New transmittal", "fa": "ترنسمیتال جدید" } },
-        "parts": {
-          "content": [
-            {
-              "id": "nav",
-              "settings": { "variant": "toolbar-strip" },
-              "blocks": [
-                { "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
-                { "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
-                { "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
-                { "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
-              ]
-            },
-            { "id": "list", "list": "def:entity-list" }
-          ]
-        },
+        "parts": { "content": [{ "use": "documents.document-pages" }, { "id": "list", "list": "def:entity-list" }] },
         "rows": {
           "key": "transmittal-list",
           "title": { "fa": "ترنسمیتال‌ها", "en": "Transmittals" },
@@ -166,7 +152,7 @@
           "where": { "is-active": true },
           "sort": ["-transmittal-date", "-id"],
           "counts": [{ "name": "items", "recordType": "documents.transmittal-item", "parent": "transmittal" }],
-          "lookups": { "project": "project-id.ProjectName" },
+          "lookups": { "project": "project-id.project-name" },
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
@@ -240,7 +226,7 @@
             { "name": "supersededById", "recordType": "documents.transmittal", "parent": "supersedes", "measure": "max", "field": "id" },
             { "name": "supersededBy", "recordType": "documents.transmittal", "parent": "supersedes", "measure": "latest", "field": "transmittal-no", "order": "id" }
           ],
-          "lookups": { "project": "project-id.ProjectName", "reissuedFrom": "supersedes.transmittal-no" },
+          "lookups": { "project": "project-id.project-name", "reissuedFrom": "supersedes.transmittal-no" },
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
@@ -276,7 +262,7 @@
               "en": "Draft created from cancelled transmittal - update transmittal number and re-send."
             },
             "redirect": "/p/transmittals",
-            "steps": [{ "as": "copy", "handler": "workflow.transition", "values": { "transition": "literal:reissue" } }]
+            "step": { "take": "reissue", "as": "copy" }
           }
         }
       }

@@ -45,7 +45,17 @@
       { "slug": "published-date", "type": "datetime", "title": { "en": "Published on", "fa": "تاریخ انتشار" } },
       { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "از تاریخ" } },
       { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } },
-      { "slug": "status", "maxLength": 30, "default": "Current" }
+      {
+        "slug": "status",
+        "choices": [
+          { "slug": "current", "value": "Current", "title": { "en": "Current", "fa": "معتبر" } },
+          { "slug": "superseded", "value": "Superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" } },
+          { "slug": "withdrawn", "value": "Withdrawn", "title": { "en": "Withdrawn", "fa": "پس‌گرفته‌شده" } },
+          { "slug": "under-revision", "value": "UnderRevision", "title": { "en": "Under revision", "fa": "در حال بازنگری" } }
+        ],
+        "maxLength": 30,
+        "default": "Current"
+      }
     ],
     "rules": {
       "unique": [

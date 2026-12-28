@@ -10,6 +10,57 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "criticality-assessment", "workflow": "criticality-assessment" },
+    "shared": {
+      "assessment-as-stored": {
+        "permission": "CriticalityAssessment.View",
+        "fields": [
+          "state",
+          "framework-version",
+          "prepared-by",
+          "approved-by",
+          "reviewed-by",
+          "approved-at",
+          "assessment-date",
+          "reason-for-change",
+          "created-at",
+          "safety-score",
+          "production-score",
+          "environment-score",
+          "rationale",
+          { "name": "equipment", "hidden": true }
+        ],
+        "sort": ["-created-at"],
+        "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentClassId": "equipment-class" } }],
+        "as": {
+          "frameworkVersion": "framework-version",
+          "preparedBy": "prepared-by",
+          "approvedBy": "approved-by",
+          "reviewedBy": "reviewed-by",
+          "approvedAt": "approved-at",
+          "assessmentDate": "assessment-date",
+          "reasonForChange": "reason-for-change",
+          "createdDate": "created-at",
+          "safetyScore": "safety-score",
+          "productionScore": "production-score",
+          "environmentScore": "environment-score",
+          "equipmentId": "equipment"
+        }
+      },
+      "score-choices": [
+        { "slug": "negligible", "value": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
+        { "slug": "minor", "value": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
+        { "slug": "moderate", "value": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
+        { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
+        { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
+      ],
+      "state-in-words": {
+        "as": "w",
+        "handler": "values.compute",
+        "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
+        "values": { "state": "step:a.state" }
+      },
+      "chosen-assessment": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }]
+    },
     "menu": {
       "in": "sec.cmms",
       "order": 180,
@@ -44,7 +95,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       { "slug": "framework-version", "title": { "en": "Framework", "fa": "چارچوب" }, "maxLength": 50, "default": "PEMS-CRIT-1.0" },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "assessment-date", "type": "datetime", "title": { "en": "Assessment date", "fa": "تاریخ ارزیابی" } },
@@ -53,42 +104,9 @@
       { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved at", "fa": "تاریخ تایید" } },
       { "slug": "superseded-by", "type": "lookup", "title": { "en": "Replaced by", "fa": "جایگزین‌شده با" }, "target": "reliability.criticality-assessment" },
-      {
-        "slug": "safety-score",
-        "type": "number",
-        "title": { "en": "Safety score", "fa": "امتیاز ایمنی" },
-        "choices": [
-          { "slug": "negligible", "value": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
-          { "slug": "minor", "value": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
-          { "slug": "moderate", "value": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
-          { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
-          { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
-        ]
-      },
-      {
-        "slug": "production-score",
-        "type": "number",
-        "title": { "en": "Production score", "fa": "امتیاز تولید" },
-        "choices": [
-          { "slug": "negligible", "value": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
-          { "slug": "minor", "value": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
-          { "slug": "moderate", "value": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
-          { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
-          { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
-        ]
-      },
-      {
-        "slug": "environment-score",
-        "type": "number",
-        "title": { "en": "Environment score", "fa": "امتیاز محیط‌زیست" },
-        "choices": [
-          { "slug": "negligible", "value": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
-          { "slug": "minor", "value": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
-          { "slug": "moderate", "value": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
-          { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
-          { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
-        ]
-      },
+      { "slug": "safety-score", "type": "number", "title": { "en": "Safety score", "fa": "امتیاز ایمنی" }, "choices": [{ "use": "score-choices" }] },
+      { "slug": "production-score", "type": "number", "title": { "en": "Production score", "fa": "امتیاز تولید" }, "choices": [{ "use": "score-choices" }] },
+      { "slug": "environment-score", "type": "number", "title": { "en": "Environment score", "fa": "امتیاز محیط‌زیست" }, "choices": [{ "use": "score-choices" }] },
       { "slug": "rationale", "title": { "en": "Rationale", "fa": "توجیه" }, "multiline": true, "maxLength": 4000 },
       { "slug": "reason-for-change", "title": { "en": "Reason for change", "fa": "دلیل تغییر" }, "multiline": true, "maxLength": 4000 }
     ],
@@ -158,7 +176,8 @@
             },
             {
               "compute": {
-                "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-a-from'], 'A', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-b-from'], 'B', 'C')))"
+                "let": { "class-a-from": "settings['reliability.settings']['criticality-a-from']", "class-b-from": "settings['reliability.settings']['criticality-b-from']" },
+                "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= let.class-a-from, 'A', if(row.calculatedMaxScore >= let.class-b-from, 'B', 'C')))"
               }
             },
             { "texts": { "statusText": { "of": "state", "texts": "reliability.criticality-assessment.state" } } }
@@ -181,41 +200,9 @@
             "parameters": { "recordType": "assets.equipment-class", "fields": ["name"], "permission": "CriticalityAssessment.View" }
           },
           "criticality-assessment-rows": {
+            "use": "assessment-as-stored",
             "title": { "en": "Criticality assessments, as stored", "fa": "ارزیابی‌های بحرانی‌بودن، چنان‌که ذخیره شده" },
-            "permission": "CriticalityAssessment.View",
-            "fields": [
-              "state",
-              "framework-version",
-              "prepared-by",
-              "approved-by",
-              "reviewed-by",
-              "approved-at",
-              "assessment-date",
-              "reason-for-change",
-              "created-at",
-              "safety-score",
-              "production-score",
-              "environment-score",
-              "rationale",
-              { "name": "equipment", "hidden": true }
-            ],
-            "where": { "is-active": true },
-            "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
-            "as": {
-              "frameworkVersion": "framework-version",
-              "preparedBy": "prepared-by",
-              "approvedBy": "approved-by",
-              "reviewedBy": "reviewed-by",
-              "approvedAt": "approved-at",
-              "assessmentDate": "assessment-date",
-              "reasonForChange": "reason-for-change",
-              "createdDate": "created-at",
-              "safetyScore": "safety-score",
-              "productionScore": "production-score",
-              "environmentScore": "environment-score",
-              "equipmentId": "equipment"
-            }
+            "where": { "is-active": true }
           }
         }
       }
@@ -296,12 +283,7 @@
               "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
               "permission": "CriticalityAssessment.Edit"
             },
-            {
-              "as": "w",
-              "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
-              "values": { "state": "step:a.state" }
-            },
+            { "use": "state-in-words" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -326,7 +308,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true },
+          { "use": "chosen-assessment" },
           {
             "name": "sourceType",
             "kind": "select",
@@ -354,12 +336,7 @@
               "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
               "permission": "CriticalityAssessment.Approve"
             },
-            {
-              "as": "w",
-              "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
-              "values": { "state": "step:a.state" }
-            },
+            { "use": "state-in-words" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -454,7 +431,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }]
+        "fields": [{ "use": "chosen-assessment" }]
       },
       "criticality-assessment-reject": {
         "title": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" },
@@ -471,12 +448,7 @@
               "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
               "permission": "CriticalityAssessment.Approve"
             },
-            {
-              "as": "w",
-              "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
-              "values": { "state": "step:a.state" }
-            },
+            { "use": "state-in-words" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -497,7 +469,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }]
+        "fields": [{ "use": "chosen-assessment" }]
       },
       "criticality-assessment-set-scores": {
         "title": { "en": "Set dimension scores", "fa": "ثبت امتیازها" },
@@ -513,12 +485,7 @@
               "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
               "permission": "CriticalityAssessment.Edit"
             },
-            {
-              "as": "w",
-              "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
-              "values": { "state": "step:a.state" }
-            },
+            { "use": "state-in-words" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -532,7 +499,12 @@
                     }
                   },
                   {
-                    "when": "(not isEmpty(values.safety) and (number(values.safety) < 1 or number(values.safety) > 5)) or (not isEmpty(values.production) and (number(values.production) < 1 or number(values.production) > 5)) or (not isEmpty(values.environment) and (number(values.environment) < 1 or number(values.environment) > 5))",
+                    "let": {
+                      "safety-outside": "not isEmpty(values.safety) and (number(values.safety) < 1 or number(values.safety) > 5)",
+                      "production-outside": "not isEmpty(values.production) and (number(values.production) < 1 or number(values.production) > 5)",
+                      "environment-outside": "not isEmpty(values.environment) and (number(values.environment) < 1 or number(values.environment) > 5)"
+                    },
+                    "when": "let.safety-outside or let.production-outside or let.environment-outside",
                     "message": { "en": "The score of each dimension must be between 1 and 5.", "fa": "امتیاز هر بُعد باید بین 1 تا 5 باشد." }
                   }
                 ],
@@ -556,7 +528,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true },
+          { "use": "chosen-assessment" },
           { "field": "safety-score", "label": { "en": "Safety (1 negligible to 5 severe)", "fa": "ایمنی (۱ ناچیز تا ۵ شدید)" } },
           { "field": "production-score", "label": { "en": "Production / availability", "fa": "تولید / دسترس‌پذیری" } },
           { "field": "environment-score", "label": { "en": "Environment", "fa": "محیط‌زیست" } },
@@ -578,12 +550,7 @@
               "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
               "permission": "CriticalityAssessment.Edit"
             },
-            {
-              "as": "w",
-              "handler": "values.compute",
-              "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
-              "values": { "state": "step:a.state" }
-            },
+            { "use": "state-in-words" },
             {
               "as": "e",
               "handler": "record.read",
@@ -639,7 +606,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }]
+        "fields": [{ "use": "chosen-assessment" }]
       }
     },
     "detail": {
@@ -732,77 +699,13 @@
             ]
           },
           "criticality-assessment-row": {
+            "use": "assessment-as-stored",
             "title": { "en": "One criticality assessment, as stored", "fa": "یک ارزیابی بحرانی‌بودن، چنان‌که ذخیره شده" },
-            "permission": "CriticalityAssessment.View",
-            "fields": [
-              "state",
-              "framework-version",
-              "prepared-by",
-              "approved-by",
-              "reviewed-by",
-              "approved-at",
-              "assessment-date",
-              "reason-for-change",
-              "created-at",
-              "safety-score",
-              "production-score",
-              "environment-score",
-              "rationale",
-              { "name": "equipment", "hidden": true }
-            ],
-            "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
-            "as": {
-              "frameworkVersion": "framework-version",
-              "preparedBy": "prepared-by",
-              "approvedBy": "approved-by",
-              "reviewedBy": "reviewed-by",
-              "approvedAt": "approved-at",
-              "assessmentDate": "assessment-date",
-              "reasonForChange": "reason-for-change",
-              "createdDate": "created-at",
-              "safetyScore": "safety-score",
-              "productionScore": "production-score",
-              "environmentScore": "environment-score",
-              "equipmentId": "equipment"
-            },
             "where": { "id": "param:id" }
           },
           "criticality-assessment-all-rows": {
+            "use": "assessment-as-stored",
             "title": { "en": "Every criticality assessment, as stored", "fa": "همه‌ی ارزیابی‌های بحرانی‌بودن، چنان‌که ذخیره شده" },
-            "permission": "CriticalityAssessment.View",
-            "fields": [
-              "state",
-              "framework-version",
-              "prepared-by",
-              "approved-by",
-              "reviewed-by",
-              "approved-at",
-              "assessment-date",
-              "reason-for-change",
-              "created-at",
-              "safety-score",
-              "production-score",
-              "environment-score",
-              "rationale",
-              { "name": "equipment", "hidden": true }
-            ],
-            "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
-            "as": {
-              "frameworkVersion": "framework-version",
-              "preparedBy": "prepared-by",
-              "approvedBy": "approved-by",
-              "reviewedBy": "reviewed-by",
-              "approvedAt": "approved-at",
-              "assessmentDate": "assessment-date",
-              "reasonForChange": "reason-for-change",
-              "createdDate": "created-at",
-              "safetyScore": "safety-score",
-              "productionScore": "production-score",
-              "environmentScore": "environment-score",
-              "equipmentId": "equipment"
-            },
             "where": {}
           }
         }

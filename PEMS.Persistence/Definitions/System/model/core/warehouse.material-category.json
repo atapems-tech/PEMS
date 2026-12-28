@@ -7,6 +7,15 @@
   "description": { "en": "The tree of material categories, on the MaterialCategories table.", "fa": "درخت گروه‌های کالا، روی جدول MaterialCategories." },
   "payload": {
     "model": { "module": "warehouse", "slug": "material-category", "titleField": "name" },
+    "shared": {
+      "columns": [
+        { "key": "code", "width": 140 },
+        { "key": "name", "width": 240 },
+        { "key": "description", "width": 300 },
+        { "key": "parentCategoryId", "header": { "en": "Parent", "fa": "والد" }, "type": "number" },
+        "isActive"
+      ]
+    },
     "storage": {
       "adopt": {
         "table": { "name": "MaterialCategories", "key": "MaterialCategoryId" },
@@ -31,13 +40,7 @@
       "material-categories": {
         "title": { "en": "Material categories", "fa": "دسته‌بندی‌های مواد" },
         "description": { "en": "Material categories list (page definition)", "fa": "فهرست دسته‌بندی‌های مواد (تعریف صفحه)" },
-        "columns": [
-          { "key": "code", "width": 140 },
-          { "key": "name", "width": 240 },
-          { "key": "description", "width": 300 },
-          { "key": "parentCategoryId", "header": { "en": "Parent", "fa": "والد" }, "type": "number" },
-          "isActive"
-        ],
+        "columns": { "use": "columns" },
         "width": 100,
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
@@ -54,13 +57,7 @@
         "title": { "en": "Material categories rows", "fa": "ردیف‌های دسته‌بندی‌های مواد" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
-        "columns": [
-          { "key": "code", "width": 140 },
-          { "key": "name", "width": 240 },
-          { "key": "description", "width": 300 },
-          { "key": "parentCategoryId", "header": { "en": "Parent", "fa": "والد" }, "type": "number" },
-          "isActive"
-        ],
+        "columns": { "use": "columns" },
         "width": 100,
         "buttons": [{ "key": "edit", "url": "/f/material-categories/{id}" }, { "key": "toggle", "url": "/a/material-categories-toggle" }],
         "buttonsWidth": 280,
@@ -120,30 +117,6 @@
           { "field": "parent-category", "optionsFrom": "material-categories-parent-category-id-options" },
           { "field": "description", "kind": "textArea", "maxLength": 500 }
         ]
-      }
-    },
-    "detail": {
-      "material-categories-details": {
-        "title": { "en": "Material categories details", "fa": "جزئیات دسته‌بندی‌های مواد" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
-        "template": "entity-details",
-        "route": null,
-        "args": {
-          "id": "material-categories-record",
-          "url": "/d/material-categories-grid",
-          "idField": "materialCategoryId",
-          "fields": [
-            "code",
-            "name",
-            { "key": "description", "wide": true },
-            { "key": "parentCategoryId", "label": { "en": "Parent", "fa": "والد" }, "type": "number" },
-            { "key": "isActive", "type": "bool" }
-          ],
-          "backUrl": "/p/material-categories",
-          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
-          "editUrl": "/f/material-categories",
-          "editLabel": { "en": "Edit", "fa": "ویرایش" }
-        }
       }
     },
     "actions": {

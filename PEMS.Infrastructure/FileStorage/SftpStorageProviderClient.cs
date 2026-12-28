@@ -159,89 +159,39 @@ public class SftpStorageProviderClient : IStorageProviderClient
 
     public async Task<StorageHealthResultDto> TestConnectionAsync(CancellationToken cancellationToken = default)
     {
-        var result = new StorageHealthResultDto();
         using var client = CreateClient();
+        var probe = ResolveRemotePath(StorageConnectionTest.ProbePath());
 
-        try
+        return await new StorageConnectionTest
         {
-            await client.ConnectAsync(cancellationToken);
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = true });
-        }
-        catch (SshAuthenticationException)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false,
-                Detail = T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong.") });
-            result.OverallStatus = StorageHealthStatuses.AuthenticationFailed;
-            result.Message = T("احراز هویت ناموفق بود.", "Authentication failed.");
-            return result;
-        }
-        catch (Exception)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false,
-                Detail = T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out.") });
-            result.OverallStatus = StorageHealthStatuses.Offline;
-            result.Message = T("اتصال به سرور SFTP ناموفق بود.", "Connecting to the SFTP server failed.");
-            return result;
-        }
-
-        try
-        {
-            var rootExists = client.Exists(_rootPath);
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "RootPath", Pass = rootExists, Detail = _rootPath });
-            if (!rootExists)
+            Protocol = "SFTP",
+            RootPath = _rootPath,
+            Connect = () => client.ConnectAsync(cancellationToken),
+            IsSignInRefusal = ex => ex is SshAuthenticationException,
+            RootExists = () => Task.FromResult(client.Exists(_rootPath)),
+            Write = async () =>
             {
-                result.OverallStatus = StorageHealthStatuses.PermissionDenied;
-                result.Message = T("مسیر ریشه‌ی پیکربندی‌شده روی سرور یافت نشد.", "The configured root path was not found on the server.");
+                EnsureRemoteDirectory(client, probe);
+                await using var content = StorageConnectionTest.ProbeContent();
+                await client.UploadFileAsync(content, probe, cancellationToken);
+                return true;
+            },
+            Read = async () =>
+            {
+                await using var read = new MemoryStream();
+                await client.DownloadFileAsync(probe, read, cancellationToken);
+                return true;
+            },
+            Delete = async () =>
+            {
+                if (client.Exists(probe)) await client.DeleteFileAsync(probe, cancellationToken);
+                return true;
+            },
+            Disconnect = () =>
+            {
                 client.Disconnect();
-                return result;
+                return Task.CompletedTask;
             }
-        }
-        catch (Exception ex)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "RootPath", Pass = false, Detail = ex.Message });
-        }
-
-        var probeRelativePath = $"__pems_healthcheck__/{Guid.NewGuid()}.tmp";
-        var probeRemotePath = ResolveRemotePath(probeRelativePath);
-
-        try
-        {
-            EnsureRemoteDirectory(client, probeRemotePath);
-            await using (var ms = new MemoryStream(new byte[] { 1, 2, 3 }))
-                await client.UploadFileAsync(ms, probeRemotePath, cancellationToken);
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Write", Pass = true });
-        }
-        catch (Exception ex)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Write", Pass = false, Detail = ex.Message });
-        }
-
-        try
-        {
-            await using var readBuf = new MemoryStream();
-            await client.DownloadFileAsync(probeRemotePath, readBuf, cancellationToken);
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Read", Pass = true });
-        }
-        catch (Exception ex)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Read", Pass = false, Detail = ex.Message });
-        }
-
-        try
-        {
-            if (client.Exists(probeRemotePath)) await client.DeleteFileAsync(probeRemotePath, cancellationToken);
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Delete", Pass = true });
-        }
-        catch (Exception ex)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Delete", Pass = false, Detail = ex.Message });
-        }
-
-        client.Disconnect();
-
-        result.OverallStatus = result.Steps.All(x => x.Pass) ? StorageHealthStatuses.Online : StorageHealthStatuses.PermissionDenied;
-        return result;
+        }.RunAsync();
     }
 }

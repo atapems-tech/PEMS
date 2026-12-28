@@ -145,23 +145,20 @@ public sealed class RecordNumbersTests
             { "slug": "item-key", "type": "text", "numbering": "{{numbering}}", "title": { "fa": "کلید", "en": "Key" } },
             { "slug": "revision-no", "type": "text", "title": { "fa": "بازنگری", "en": "Revision" } },
             { "slug": "work-space", "type": "lookup", "target": "wq.space", "title": { "fa": "فضا", "en": "Space" } },
-            { "slug": "owner", "type": "lookup", "target": "entity:W2Owner", "targetLabel": "Name", "title": { "fa": "مالک", "en": "Owner" } } {{more}} ] }
+            { "slug": "owner", "type": "lookup", "target": "wq.owner", "targetLabel": "name", "title": { "fa": "مالک", "en": "Owner" } } {{more}} ] }
         """;
 
-    public class W2Owner { public int W2OwnerId { get; set; } public string Name { get; set; } = ""; public string Code { get; set; } = ""; }
-
     private static IReadOnlyList<DefinitionFieldError> Validate(string numbering)
-        => new ModelDefinitionKind(new EntityCatalog().Add<W2Owner>("W2OwnerId", b => b.Read("W2.Read").Readable("Name", "Code"))).Validate(Model(numbering), new DefinitionLimits());
+        => new ModelDefinitionKind().Validate(Model(numbering), new DefinitionLimits());
 
     [Fact]
     public void A_model_field_takes_a_composed_pattern_and_an_old_pattern_is_unchanged()
     {
         Assert.Empty(Validate("{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"));
-        Assert.Empty(Validate("{field:owner.Code}-{field:revision-no:int}-{counter:WorkItem:{field:owner.id}:4}"));   // a property of a platform entity, through its lookup
+        Assert.Empty(Validate("{field:owner.code}-{field:revision-no:int}-{counter:WorkItem:{field:owner.id}:4}"));   // a field of the row a lookup points to
         Assert.Empty(Validate("WI-{jyyyy}-{seq:4}"));
         Assert.Empty(Validate("{field:work-space.key}-{seq:3}"));
-        // the old rule stays for a {seq:N} pattern: its token reads a model, or the id of any lookup
-        Assert.Contains(Validate("{field:owner.Code}-{seq:3}"), e => e.Pointer == "/fields/0/numbering");
+        Assert.Contains(Validate("{field:revision-no.key}-{seq:3}"), e => e.Pointer == "/fields/0/numbering");   // not a lookup
         Assert.Contains(Validate("{field:nope.key}-{counter:WorkItem:x}"), e => e.Pointer == "/fields/0/numbering" && e.Message.Contains("'nope'", StringComparison.Ordinal));
         Assert.Contains(Validate("{field:revision-no.key}-{counter:WorkItem:x}"), e => e.Pointer == "/fields/0/numbering" && e.Message.Contains("not a lookup", StringComparison.Ordinal));
         Assert.Contains(Validate("{counter:WorkItem:{id}}"), e => e.Pointer == "/fields/0/numbering");   // a new record has no id yet

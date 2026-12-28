@@ -10,10 +10,12 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "user", "titleField": "user-name" },
+    "menu": { "in": "admin.sub.access", "order": 10, "key": "admin.users", "icon": "bi-people", "page": "users" },
     "storage": {
       "adopt": {
         "table": { "name": "AspNetUsers", "key": "Id" },
-        "same": ["user-name", "full-name", "employee-id"],
+        "same": ["user-name", "full-name"],
+        "columns": { "employee-id": "EmployeeId" },
         "write": false,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -21,13 +23,13 @@
     "fields": [
       { "slug": "user-name", "title": { "en": "User name", "fa": "نام کاربری" }, "maxLength": 256 },
       { "slug": "full-name", "title": { "en": "Full name", "fa": "نام کامل" }, "multiline": true, "required": true },
-      { "slug": "employee-id", "type": "number" }
+      { "slug": "employee-id", "type": "lookup", "target": "organization.employee" }
     ],
     "access": {
       "everyone": ["read"],
-      "derived": "none",
       "fixed": {
         "read": ["SystemAdmin"],
+        "labels": ["user-name", "full-name", "employee-id"],
         "owns": [
           "AspNetUserClaims",
           "AspNetUserLogins",
@@ -39,6 +41,228 @@
           "RoleAssignments",
           "EmployeeAreaScopes"
         ]
+      },
+      "derived": "none"
+    },
+    "list": {
+      "authorization-effective-user": {
+        "title": { "en": "Effective permissions of a user", "fa": "مجوزهای مؤثر یک کاربر" },
+        "description": { "en": "Effective permissions of a user (page definition)", "fa": "مجوزهای مؤثر یک کاربر (تعریف صفحه)" },
+        "columns": [
+          { "key": "userId", "header": { "en": "User", "fa": "کاربر" }, "width": 220, "type": "number" },
+          { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" }, "width": 200 },
+          { "key": "actionName", "header": { "en": "Action", "fa": "کنش" }, "width": 160 },
+          { "key": "allowed", "width": 100, "type": "bool" },
+          { "key": "isDestructive", "header": { "en": "Destructive", "fa": "مخرب" }, "width": 110, "type": "bool" },
+          { "key": "detail", "width": 360 }
+        ],
+        "args": {
+          "id": "authorization-effective-user",
+          "url": "/d/authorization-effective-user-grid?f.userId=eq:{{params.userId|url}}",
+          "idField": "resourceName",
+          "viewsKey": null
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "intro",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "authorization-effective-user-intro",
+                "blocks": [
+                  {
+                    "text": {
+                      "en": "See what a User can do, and which Role/Scope grants it.",
+                      "fa": "ببینید یک کاربر چه کارهایی می‌تواند انجام دهد و کدام نقش/دامنه آن را اعطا می‌کند."
+                    }
+                  },
+                  {
+                    "type": "alert",
+                    "tone": "info",
+                    "text": {
+                      "en": "A user who holds SystemAdmin bypasses the permission matrix by design.",
+                      "fa": "کاربری که نقش SystemAdmin را دارد طبق طراحی از ماتریس مجوزها عبور می‌کند."
+                    }
+                  },
+                  { "href": "/p/authorization-effective-role", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
+                  { "href": "/p/authorization-effective-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
+                ]
+              }
+            },
+            {
+              "id": "filters",
+              "filters": [{ "name": "userId", "kind": "select", "valueField": "id", "source": "/d/users-grid", "labelField": "userName" }],
+              "inputId": "effective-user-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/authorization-effective-user"
+            },
+            {
+              "id": "roles",
+              "table": "/d/authorization-user-assignments-grid?f.userId=eq:{{params.userId|url}}",
+              "inputId": "effective-user-roles",
+              "title": { "en": "Roles and scope", "fa": "نقش‌ها و دامنه" },
+              "pageSize": 20,
+              "columns": [
+                "roleName",
+                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" } },
+                { "key": "scopeValue", "header": { "en": "Scope value", "fa": "مقدار دامنه" } }
+              ],
+              "idField": null
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "rows": {
+          "description": { "en": "Effective permissions of a user rows", "fa": "ردیف‌های مجوزهای مؤثر یک کاربر" },
+          "provider": "operation",
+          "model": "Authorization",
+          "action": "EffectiveForUser",
+          "args": { "userId": "param:userId" }
+        }
+      },
+      "authorization-simulate": {
+        "title": { "en": "Permission simulator", "fa": "شبیه‌ساز مجوز" },
+        "description": { "en": "Permission simulator (page definition)", "fa": "شبیه‌ساز مجوز (تعریف صفحه)" },
+        "columns": [
+          { "key": "userId", "width": 140, "header": { "en": "User id", "fa": "شناسه‌ی کاربر" }, "type": "number" },
+          { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" } },
+          { "key": "actionName", "width": 160, "header": { "en": "Action", "fa": "کنش" } },
+          { "key": "resourceId", "header": { "en": "Resource id (optional)", "fa": "شناسه‌ی منبع (اختیاری)" } },
+          { "key": "allowed", "width": 100, "type": "bool", "filterable": false },
+          { "key": "reason", "width": 160, "filterable": false },
+          { "key": "detail", "width": 300, "filterable": false },
+          { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "filterable": false },
+          { "key": "matchedScopeType", "width": 120, "header": { "en": "Scope", "fa": "دامنه" }, "filterable": false }
+        ],
+        "width": 180,
+        "args": { "idField": "userId", "viewsKey": null },
+        "rows": {
+          "description": { "en": "Permission simulator rows", "fa": "ردیف‌های شبیه‌ساز مجوز" },
+          "provider": "operation",
+          "model": "Authorization",
+          "action": "Simulate",
+          "args": { "userId": "param:userId", "resourceName": "param:resourceName", "actionName": "param:actionName", "resourceId": "param:resourceId" }
+        }
+      },
+      "navigation-visibility-user": {
+        "title": { "en": "Navigation seen by a user", "fa": "ناوبری قابل مشاهده برای یک کاربر" },
+        "description": { "en": "Type the user id in the filter (page definition)", "fa": "شناسه‌ی کاربر را در فیلتر بنویسید (تعریف صفحه)" },
+        "columns": [
+          { "key": "userId", "header": { "en": "User", "fa": "کاربر" }, "width": 200, "type": "number" },
+          { "key": "node", "header": { "en": "Node", "fa": "گره" }, "width": 280 },
+          { "key": "defaultVisible", "header": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool", "filterable": false },
+          { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "filterable": false, "width": null },
+          { "key": "effectiveVisible", "header": { "en": "Effective", "fa": "مؤثر" }, "type": "bool", "filterable": false },
+          { "key": "source", "width": 300, "filterable": false }
+        ],
+        "width": 110,
+        "args": { "id": "navigation-visibility-user", "url": "/d/navigation-visibility-user-rows?f.userId=eq:{{params.userId|url}}", "idField": "node", "viewsKey": null },
+        "parts": {
+          "content": [
+            {
+              "id": "intro",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "navvis-user-intro",
+                "blocks": [
+                  {
+                    "text": {
+                      "en": "See exactly what a specific user's sidebar looks like right now - a read-only preview, never a real sign-in as that user.",
+                      "fa": "دقیقاً ببینید سایدبار یک کاربر خاص همین الان چه شکلی است - فقط یک پیش‌نمایش فقط‌خواندنی، هرگز ورود واقعی به‌جای آن کاربر نیست."
+                    }
+                  },
+                  {
+                    "type": "alert",
+                    "tone": "info",
+                    "text": {
+                      "en": "This is a visualization only - it does not sign in as this user, and hidden items may still be reachable by direct URL if the user is actually authorized (Hidden is not the same as Unauthorized).",
+                      "fa": "این فقط یک نمایش بصری است - به‌جای این کاربر وارد نمی‌شود؛ آیتم‌های مخفی ممکن است همچنان از طریق URL مستقیم در دسترس باشند اگر کاربر واقعاً مجاز باشد (مخفی با غیرمجاز یکی نیست)."
+                    }
+                  },
+                  { "href": "/p/navigation-visibility", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
+                  { "href": "/p/navigation-visibility-role", "text": { "en": "Sidebar of a role", "fa": "سایدبار یک نقش" } },
+                  { "href": "/p/navigation-visibility-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
+                ]
+              }
+            },
+            {
+              "id": "filters",
+              "filters": [{ "name": "userId", "kind": "select", "valueField": "id", "source": "/d/users-grid", "labelField": "userName" }],
+              "inputId": "navvis-user-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/navigation-visibility-user"
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "rows": {
+          "key": "navigation-visibility-user-rows",
+          "description": { "en": "What a user sees", "fa": "آنچه یک کاربر می‌بیند" },
+          "provider": "operation",
+          "model": "NavigationVisibility",
+          "action": "UserRows",
+          "args": { "userId": "param:userId" }
+        }
+      },
+      "users": {
+        "title": { "en": "Users", "fa": "کاربران" },
+        "description": { "en": "User accounts (page definition)", "fa": "حساب‌های کاربری (تعریف صفحه)" },
+        "columns": [
+          { "key": "userName", "header": { "en": "User name", "fa": "نام کاربری" } },
+          { "key": "fullName", "header": { "en": "Full name", "fa": "نام کامل" }, "width": 200 },
+          { "key": "email", "width": 220 },
+          { "key": "roles", "width": 260 },
+          { "key": "isActive", "width": 90 },
+          { "key": "lockedOut", "header": { "en": "Locked out", "fa": "قفل‌شده" }, "width": 100, "type": "bool" },
+          { "key": "lastLoginDate", "header": { "en": "Last sign-in", "fa": "آخرین ورود" }, "type": "datetime" }
+        ],
+        "width": 160,
+        "buttons": [
+          { "key": "details", "label": { "en": "Access", "fa": "دسترسی" }, "url": "/p/users-details?id={id}", "method": null },
+          { "key": "edit", "method": null },
+          {
+            "key": "deactivate",
+            "url": "/a/users-toggle",
+            "method": "post",
+            "tone": "danger",
+            "confirm": { "en": "Deactivate this user?", "fa": "این کاربر غیرفعال شود؟" },
+            "showWhen": "row.isActive == true"
+          },
+          { "key": "activate", "label": { "en": "Activate", "fa": "فعال‌سازی" }, "url": "/a/users-toggle", "method": "post", "showWhen": "row.isActive == false" },
+          {
+            "key": "reset",
+            "label": { "en": "Reset administrator", "fa": "ریست مدیر" },
+            "url": "/f/users-reset-admin/{id}",
+            "tone": "danger",
+            "showWhen": "row.isAdmin == true",
+            "method": null
+          }
+        ],
+        "buttonsWidth": 420,
+        "args": { "id": "users", "viewsKey": "users" },
+        "parts": {
+          "header": [
+            { "id": "new", "component": "button", "settings": {}, "inputs": { "label": { "en": "New user", "fa": "کاربر جدید" }, "href": "/f/users" } },
+            {
+              "id": "export",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Export", "fa": "خروجی" }, "href": "/f/users-export" }
+            }
+          ],
+          "content": [{ "id": "grid", "list": "data-grid", "settings": { "variant": "minimal", "density": "compact", "fit": "viewport" } }]
+        },
+        "rows": { "provider": "operation", "model": "Users", "action": "Rows" },
+        "actions": {
+          "users-toggle": {
+            "title": { "en": "Activate or deactivate a user", "fa": "فعال یا غیرفعال کردن کاربر" },
+            "redirect": "/p/users",
+            "handler": "operation.invoke",
+            "model": "Users",
+            "action": "ToggleActive",
+            "args": { "id": "field:id" }
+          }
+        }
       }
     },
     "form": {
@@ -178,6 +402,368 @@
             }
           }
         ]
+      },
+      "my-profile-photo": {
+        "title": { "en": "Profile photo", "fa": "عکس پروفایل" },
+        "description": { "en": "Choose a new profile photo", "fa": "انتخاب عکس پروفایل جدید" },
+        "submitLabel": { "en": "Save photo", "fa": "ذخیره عکس" },
+        "actionKey": "profile-photo-save",
+        "save": {
+          "title": { "en": "Save my profile photo", "fa": "ذخیره عکس پروفایل من" },
+          "version": 2,
+          "success": { "en": "Profile photo saved.", "fa": "عکس پروفایل ذخیره شد." },
+          "redirect": "/p/my-profile",
+          "handler": "image.save",
+          "field": "file",
+          "folder": "profile-photos",
+          "row": { "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "employee" },
+          "maxFileMb": 10,
+          "noRow": {
+            "en": "No employee is linked to your account; to save a photo or a signature your account must be linked to an Employee record.",
+            "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد Employee وصل باشد."
+          }
+        },
+        "fields": [
+          {
+            "name": "file",
+            "label": { "en": "Photo (jpg, png, webp)", "fa": "عکس (jpg، png، webp)" },
+            "kind": "file",
+            "required": true,
+            "messages": { "required": { "en": "Choose a photo.", "fa": "یک عکس انتخاب کنید." } }
+          }
+        ],
+        "columns": 1
+      }
+    },
+    "detail": {
+      "my-profile": {
+        "title": { "en": "My Profile", "fa": "پروفایل من" },
+        "description": { "en": "My photo and my drawn signature (page definition)", "fa": "عکس و امضای ترسیمی من (تعریف صفحه)" },
+        "parts": {
+          "content": [
+            {
+              "source": "/d/my-profile",
+              "tiles": [
+                { "id": "t-message", "value": "message", "label": { "en": "Account", "fa": "حساب کاربری" }, "icon": "bi-info-circle" },
+                { "id": "t-name", "value": "fullName", "label": { "en": "Employee", "fa": "کارمند" }, "icon": "bi-person-circle" },
+                { "id": "t-position", "value": "position", "label": { "en": "Position", "fa": "سمت" }, "icon": "bi-briefcase" },
+                { "id": "t-code", "value": "personnelCode", "label": { "en": "Personnel code", "fa": "کد پرسنلی" }, "icon": "bi-hash" }
+              ]
+            },
+            { "id": "h-photo", "blocks": [{ "level": 6, "text": { "en": "Profile photo", "fa": "عکس پروفایل" } }] },
+            {
+              "id": "photo",
+              "component": "image",
+              "settings": { "css": "rounded-circle", "size": 150 },
+              "inputs": { "alt": { "en": "Profile photo", "fa": "عکس پروفایل" }, "empty": { "en": "No photo yet.", "fa": "هنوز عکسی ثبت نشده." } },
+              "bindings": { "record": { "source": "/d/my-profile", "first": true, "map": { "src": "photoUrl" } } }
+            },
+            { "id": "photo-link", "blocks": [{ "href": "/f/my-profile-photo", "text": { "en": "Change the photo", "fa": "تغییر عکس" } }] },
+            { "id": "h-signature", "blocks": [{ "level": 6, "text": { "en": "Digital signature (drawn)", "fa": "امضای دیجیتال (ترسیمی)" } }] },
+            {
+              "id": "signature",
+              "component": "signature-pad",
+              "inputs": {
+                "id": "signature",
+                "action": "profile-signature-save",
+                "field": "signatureDataUrl",
+                "clearLabel": { "en": "Clear", "fa": "پاک کردن" },
+                "saveLabel": { "en": "Save signature", "fa": "ذخیره امضا" },
+                "emptyText": { "en": "Draw your signature first.", "fa": "ابتدا امضا کنید." },
+                "savedText": { "en": "Signature saved.", "fa": "امضا ذخیره شد." },
+                "errorText": { "en": "The signature was not saved.", "fa": "امضا ذخیره نشد." },
+                "hint": {
+                  "en": "Draw in the box below with the mouse or your finger. The signature is used where an approver's signature is shown (for example workflow approvals).",
+                  "fa": "با موس یا انگشت روی کادر زیر امضا کنید. این امضا در جاهایی که امضای تأییدکننده نمایش داده می‌شود (مثلاً تأییدهای گردش‌کار) استفاده می‌شود."
+                },
+                "currentLabel": { "en": "Current signature", "fa": "امضای فعلی" }
+              },
+              "bindings": { "record": { "source": "/d/my-profile", "first": true, "map": { "currentUrl": "signatureUrl" } } }
+            }
+          ]
+        },
+        "reads": {
+          "my-profile": {
+            "title": { "en": "My profile", "fa": "پروفایل من" },
+            "provider": "user-row",
+            "employee": {
+              "fullName": "{FirstName} {LastName}",
+              "position": "{Position}",
+              "personnelCode": "{PersonnelCode}",
+              "photoUrl": "{PhotoPath}",
+              "signatureUrl": "{SignaturePath}"
+            },
+            "computed": [
+              {
+                "name": "message",
+                "expression": "user.employee == null",
+                "texts": {
+                  "true": {
+                    "en": "No employee is linked to this account - to save a photo or a signature the account must be linked to an employee record.",
+                    "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد کارمند وصل باشد."
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "actions": {
+          "profile-signature-save": {
+            "title": { "en": "Save my signature", "fa": "ذخیره امضای من" },
+            "version": 2,
+            "success": { "en": "Signature saved.", "fa": "امضای دیجیتال ذخیره شد." },
+            "handler": "image.save",
+            "field": "signatureDataUrl",
+            "source": "drawn",
+            "folder": "signatures",
+            "row": { "entity": "Employee", "property": "SignaturePath", "owner": "EmployeeId", "user": "employee" },
+            "noRow": {
+              "en": "No employee is linked to your account; to save a photo or a signature your account must be linked to an Employee record.",
+              "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد Employee وصل باشد."
+            }
+          }
+        }
+      },
+      "users-details": {
+        "title": { "en": "User access", "fa": "دسترسی کاربر" },
+        "description": { "en": "One user with access and authorization views (page definition)", "fa": "یک کاربر با نماهای دسترسی و مجوزدهی (تعریف صفحه)" },
+        "parts": {
+          "header": [
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/users" }
+            },
+            { "id": "edit", "component": "button", "settings": {}, "inputs": { "label": { "en": "Edit", "fa": "ویرایش" }, "href": "/f/users/{{params.id}}" } }
+          ],
+          "content": [
+            {
+              "id": "user",
+              "record": "/d/users-summary",
+              "tab": { "key": "overview", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-info-circle" },
+              "fields": [
+                { "key": "userName", "label": { "en": "User name", "fa": "نام کاربری" } },
+                { "key": "fullName", "label": { "en": "Full name", "fa": "نام کامل" } },
+                "email",
+                "isActive",
+                { "key": "lockedOut", "label": { "en": "Locked out", "fa": "قفل‌شده" }, "type": "bool" },
+                { "key": "lastLoginDate", "label": { "en": "Last sign-in", "fa": "آخرین ورود" }, "type": "datetime" }
+              ]
+            },
+            {
+              "id": "user-organization",
+              "record": "/d/users-summary",
+              "tab": { "key": "organization", "label": { "en": "Organization", "fa": "سازمان" }, "icon": "bi-building" },
+              "fields": ["department", "discipline", "position", { "key": "hasLinkedEmployee", "label": { "en": "Linked employee", "fa": "کارمند مرتبط" }, "type": "bool" }]
+            },
+            {
+              "id": "user-roles",
+              "record": "/d/users-summary",
+              "tab": { "key": "roles", "label": { "en": "Roles", "fa": "نقش‌ها" }, "icon": "bi-people" },
+              "fields": [{ "key": "roles", "wide": true }]
+            },
+            {
+              "id": "roles-note",
+              "tab": { "key": "roles" },
+              "blocks": [
+                { "text": { "en": "Role assignment itself is changed from the Edit page.", "fa": "تخصیص نقش از صفحه ویرایش تغییر می‌کند." } },
+                { "href": "/f/users/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }
+              ]
+            },
+            { "id": "assignments-title", "tab": { "key": "roles" }, "blocks": [{ "level": 6, "text": { "en": "Role assignments", "fa": "انتساب نقش‌ها" } }] },
+            {
+              "id": "assignments",
+              "grid": "/d/authorization-user-assignments-grid?f.userId=eq:{{params.id|url}}",
+              "tab": { "key": "roles" },
+              "idField": "roleName",
+              "columns": [
+                { "field": "roleName", "width": 200 },
+                { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120 },
+                { "key": "scopeValue", "header": { "en": "Scope value", "fa": "مقدار دامنه" }, "width": 160 },
+                { "key": "assignmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 200 },
+                { "key": "effectiveFrom", "header": { "en": "From", "fa": "از" }, "width": 150, "type": "datetime" },
+                { "key": "effectiveTo", "header": { "en": "To", "fa": "تا" }, "width": 150, "type": "datetime" },
+                {
+                  "width": 160,
+                  "actions": [{ "key": "permissions", "label": { "en": "Edit permissions", "fa": "ویرایش مجوزها" }, "url": "/f/permission-matrix-edit/{id}" }]
+                }
+              ]
+            },
+            {
+              "id": "access-links",
+              "tab": { "key": "access", "label": { "en": "Access & Authorization", "fa": "دسترسی و مجوز" }, "icon": "bi-shield-lock" },
+              "blocks": [
+                { "href": "/p/permission-matrix", "text": { "en": "Open full permission matrix", "fa": "باز کردن ماتریس کامل مجوزها" } },
+                { "href": "/p/authorization-simulate", "text": { "en": "Access simulator", "fa": "شبیه‌ساز دسترسی" } }
+              ]
+            },
+            {
+              "id": "access-note",
+              "tab": { "key": "access" },
+              "blocks": [
+                {
+                  "type": "alert",
+                  "tone": "warning",
+                  "text": {
+                    "en": "Changes save immediately to the role's permissions, so they apply to every user holding the role, not only this user. Edit a role's permissions from the Roles tab or the full permission matrix.",
+                    "fa": "تغییرات بلافاصله در مجوزهای نقش ذخیره می‌شوند و برای همه کاربران دارای آن نقش اعمال می‌شوند، نه فقط این کاربر. مجوزهای هر نقش را از زبانه نقش‌ها یا ماتریس کامل مجوزها ویرایش کنید."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "effective-permissions-title",
+              "tab": { "key": "access" },
+              "blocks": [{ "level": 6, "text": { "en": "Effective permissions", "fa": "مجوزهای مؤثر" } }]
+            },
+            {
+              "id": "effective-permissions",
+              "grid": "/d/authorization-effective-user-grid?f.userId=eq:{{params.id|url}}",
+              "tab": { "key": "access" },
+              "idField": "resourceName",
+              "columns": [
+                { "field": "resourceName", "width": 200 },
+                { "key": "actionName", "header": { "en": "Action", "fa": "کنش" }, "width": 160 },
+                { "field": "allowed", "width": 100, "type": "bool" },
+                { "key": "isDestructive", "header": { "en": "Destructive", "fa": "مخرب" }, "width": 110, "type": "bool" },
+                { "field": "detail", "width": 360 }
+              ]
+            },
+            {
+              "id": "simulator-title",
+              "tab": { "key": "access" },
+              "blocks": [
+                { "level": 6, "text": { "en": "Simulator", "fa": "شبیه‌ساز" } },
+                {
+                  "text": {
+                    "en": "Evaluates one resource and action for this user. Nothing is written.",
+                    "fa": "یک منبع و کنش را برای این کاربر ارزیابی می‌کند. چیزی ذخیره نمی‌شود."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "simulator-filters",
+              "filters": [
+                { "name": "id", "label": { "en": "User", "fa": "کاربر" }, "hidden": true },
+                { "name": "resourceName", "kind": "text" },
+                { "name": "actionName", "label": { "en": "Action", "fa": "کنش" }, "kind": "text" },
+                { "name": "resourceId", "label": { "en": "Resource id (optional)", "fa": "شناسه منبع (اختیاری)" }, "kind": "text" }
+              ],
+              "tab": { "key": "access" },
+              "inputId": "user-simulator",
+              "resetUrl": "/p/users-details?id={{params.id|url}}",
+              "submit": { "en": "Run", "fa": "اجرا" }
+            },
+            {
+              "id": "simulator",
+              "tab": { "key": "access" },
+              "component": "data-grid",
+              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 160 },
+              "inputs": {
+                "url": "/d/authorization-simulate-grid?f.userId=eq:{{params.id|url}}",
+                "id": "user-simulator-result",
+                "idField": "resourceName",
+                "columns": [
+                  { "key": "allowed", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 100, "type": "bool", "filterable": false },
+                  { "key": "reason", "width": 160, "filterable": false },
+                  { "field": "detail", "width": 320, "filterable": false },
+                  { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "width": 180, "filterable": false },
+                  { "key": "matchedScopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120, "filterable": false }
+                ]
+              },
+              "filtered": ["resourceName", "actionName", "resourceId"]
+            },
+            { "id": "sod-title", "tab": { "key": "access" }, "blocks": [{ "level": 6, "text": { "en": "Separation of duties", "fa": "تفکیک وظایف" } }] },
+            {
+              "id": "sod",
+              "grid": "/d/users-sod-rows?f.id=eq:{{params.id|url}}",
+              "tab": { "key": "access" },
+              "idField": "permissionA",
+              "columns": [
+                { "key": "permissionA", "header": { "en": "Permission A", "fa": "مجوز الف" }, "width": 260 },
+                { "key": "permissionB", "header": { "en": "Permission B", "fa": "مجوز ب" }, "width": 260 },
+                { "key": "policy", "header": { "en": "Policy", "fa": "سیاست" }, "width": 260 },
+                { "key": "userHoldsBoth", "header": { "en": "User holds both", "fa": "کاربر هر دو را دارد" }, "type": "bool" }
+              ]
+            },
+            {
+              "id": "sod-link",
+              "tab": { "key": "access" },
+              "blocks": [{ "href": "/p/sod-policies", "text": { "en": "Manage separation of duties policies", "fa": "مدیریت سیاست‌های تفکیک وظایف" } }]
+            },
+            { "id": "navigation-title", "tab": { "key": "access" }, "blocks": [{ "level": 6, "text": { "en": "Navigation", "fa": "ناوبری" } }] },
+            {
+              "id": "navigation",
+              "grid": "/d/navigation-visibility-user-rows?f.userId=eq:{{params.id|url}}",
+              "tab": { "key": "access" },
+              "idField": "node",
+              "columns": [
+                { "key": "node", "header": { "en": "Node", "fa": "گره" }, "width": 280 },
+                { "key": "defaultVisible", "header": { "en": "Default", "fa": "پیش‌فرض" }, "width": 110, "type": "bool", "filterable": false },
+                { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "filterable": false },
+                { "key": "effectiveVisible", "header": { "en": "Effective", "fa": "مؤثر" }, "width": 110, "type": "bool", "filterable": false },
+                { "field": "source", "width": 300, "filterable": false }
+              ]
+            },
+            {
+              "id": "navigation-link",
+              "tab": { "key": "access" },
+              "blocks": [{ "href": "/p/navigation-visibility", "text": { "en": "Manage navigation visibility by role", "fa": "مدیریت نمایش ناوبری بر اساس نقش" } }]
+            },
+            {
+              "id": "audit",
+              "grid": "/d/users-audit-rows?f.userId=eq:{{params.id|url}}",
+              "tab": { "key": "audit", "label": { "en": "Audit", "fa": "ممیزی" }, "icon": "bi-clock-history" },
+              "idField": "timestamp",
+              "columns": [
+                { "key": "timestamp", "header": { "en": "Time", "fa": "زمان" }, "width": 170, "type": "datetime" },
+                { "field": "resourceName", "width": 180 },
+                { "key": "actionName", "header": { "en": "Action", "fa": "عملیات" } },
+                { "key": "resourceId", "header": { "en": "Resource id", "fa": "شناسه منبع" }, "width": 120 },
+                { "field": "decision", "width": 110 },
+                { "key": "reason", "width": 200 }
+              ]
+            }
+          ]
+        },
+        "reads": {
+          "users-audit-rows": {
+            "title": { "en": "Recent authorization decisions of a user", "fa": "تصمیم‌های اخیر مجوزدهی یک کاربر" },
+            "provider": "operation",
+            "model": "Users",
+            "action": "AuditRows",
+            "args": { "userId": "param:userId" }
+          },
+          "users-sod-rows": {
+            "title": { "en": "Separation of duties exposure of a user", "fa": "در معرض بودن کاربر نسبت به تفکیک وظایف" },
+            "provider": "operation",
+            "model": "Users",
+            "action": "SodRows",
+            "args": { "id": "param:id" }
+          },
+          "users-summary": { "title": { "en": "One user", "fa": "یک کاربر" }, "provider": "operation", "model": "Users", "action": "Summary", "args": { "id": "param:id" } }
+        }
+      }
+    },
+    "sources": {
+      "authorization-user-assignments-grid": {
+        "title": { "en": "Role assignments of a user", "fa": "تخصیص‌های نقشی یک کاربر" },
+        "description": { "en": "Role assignments of a user rows", "fa": "ردیف‌های تخصیص‌های نقشی یک کاربر" },
+        "provider": "operation",
+        "model": "Authorization",
+        "action": "AssignmentsOfUser",
+        "args": { "userId": "param:userId" }
+      },
+      "users-roles": {
+        "title": { "en": "Roles", "fa": "نقش‌ها" },
+        "kind": "provider",
+        "provider": "operation-options",
+        "model": "Users",
+        "action": "RoleOptions",
+        "value": "value",
+        "label": "label"
       }
     }
   }

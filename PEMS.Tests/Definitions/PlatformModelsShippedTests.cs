@@ -28,7 +28,7 @@ public sealed class PlatformModelsShippedTests
         Assert.Equal(13, Package.Keys.Count);
         foreach (var key in Package.Keys)
         {
-            var type = ModelRecords.Parse("core", key["core.".Length..], Package.PayloadOf(key)!);
+            var type = ModelRecords.Parse("core", key["core.".Length..], Package.Of(key)!.ToJsonString());
             Assert.True(type.Fixed);
             Assert.Equal(["SystemAdmin"], type.ReadRoles!);
             string[] writers = Written.Contains(key) ? ["SystemAdmin"] : [];
@@ -41,8 +41,8 @@ public sealed class PlatformModelsShippedTests
     public void Every_table_they_keep_exists_and_no_other_shipped_model_adopts_one()
     {
         var tables = Database.GetEntityTypes().Select(t => $"{t.GetSchema() ?? "dbo"}.{t.GetTableName()}").ToHashSet(StringComparer.OrdinalIgnoreCase);
-        string[] withoutClass = ["dbo.WorkflowConfigAudits", "dbo.EmployeeAreaScopes"];   // the table stays, its class has left the program
-        Assert.Empty(Package.Owners.Keys.Where(t => !tables.Contains(t)).Except(withoutClass, StringComparer.OrdinalIgnoreCase));
+        string[] kept = ["dbo.EmployeeAreaScopes", "dbo.WorkflowConfigAudits"];   // SCRUM-1429: no class reads them any more, their tables and rows stay
+        Assert.Equal(kept, Package.Owners.Keys.Where(t => !tables.Contains(t)).Order(StringComparer.Ordinal));
         // what decides rights or keeps the audit trail without a page of its own
         Assert.All(new[] { "RoleModuleActions", "RoleAssignments", "NavigationVisibilityOverrides", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowStages", "LicenseEvent" }, t => Assert.NotNull(Package.OwnerOf(null, t)));
         Assert.Empty(Models.Select(m => (m.Key, Adopt: ModelAdoption.Parse(m.Payload["adopt"]))).Where(m => m.Adopt is not null)
@@ -90,7 +90,7 @@ public sealed class PlatformModelsShippedTests
         var shown = EntityJson.Names(p["fields"]).Append("id").Select(f => names.FirstOrDefault(a => JsonText.Str(a.Value) == f).Key ?? f).Distinct();
         Assert.Empty(columns.Split(',').Except(shown));
 
-        ModelAdoptions.Register(ModelRecords.Parse("core", JsonText.Str(p["recordType"])!["core.".Length..], Package.PayloadOf(JsonText.Str(p["recordType"])!)!), EntityCatalog.Default(), Database);
+        ModelAdoptions.Register(ModelRecords.Parse("core", JsonText.Str(p["recordType"])!["core.".Length..], Package.Of(JsonText.Str(p["recordType"])!)!.ToJsonString()), EntityCatalog.Default(), Database);
         async Task<string> AskedAsync(string role)
         {
             var connection = new OneRowConnection();
@@ -130,7 +130,7 @@ public sealed class PlatformModelsShippedTests
 
         // the audit log names the tables as before
         foreach (var (key, entity) in new[] { ("core.sod-policy", "SoDPolicy"), ("core.definition-grant", "DefinitionGrant") })
-            Assert.Equal(entity, RecordAudit.EntityOf(ModelRecords.Parse("core", key["core.".Length..], Package.PayloadOf(key)!)));
+            Assert.Equal(entity, RecordAudit.EntityOf(ModelRecords.Parse("core", key["core.".Length..], Package.Of(key)!.ToJsonString())));
     }
 
     [Theory]
@@ -142,7 +142,7 @@ public sealed class PlatformModelsShippedTests
         Assert.Equal(model, (string?)load["recordType"]);
         var map = (JsonObject)load["map"]!;
         Assert.Equal(fields.Split(',').Order(StringComparer.Ordinal), map.Select(m => m.Key).Order(StringComparer.Ordinal));
-        var type = ModelRecords.Parse("core", model["core.".Length..], Package.PayloadOf(model)!);
+        var type = ModelRecords.Parse("core", model["core.".Length..], Package.Of(model)!.ToJsonString());
         Assert.All(map, m => Assert.NotNull(type.Field(JsonText.Str(m.Value))));
         Assert.DoesNotContain(type.Adopt!.Columns.Values, c => c.Contains("Password", StringComparison.OrdinalIgnoreCase));
     }

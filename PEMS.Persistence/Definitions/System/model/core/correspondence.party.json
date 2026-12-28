@@ -18,7 +18,7 @@
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       },
-      "follows": { "entity": "Vendor", "field": "vendor", "values": { "name": "{Name}", "code": "{VendorCode}", "party-type": "Vendor" } }
+      "follows": { "field": "vendor", "values": { "name": "{name}", "code": "{vendor-code}", "party-type": "Vendor" } }
     },
     "fields": [
       { "slug": "name", "required": true, "maxLength": 200 },
@@ -35,7 +35,7 @@
           { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
         ]
       },
-      { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name" },
+      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name" },
       { "slug": "is-provisional", "type": "bool", "title": { "fa": "موقت", "en": "Provisional" } }
     ],
     "access": {

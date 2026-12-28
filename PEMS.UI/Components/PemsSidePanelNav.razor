@@ -67,9 +67,11 @@
     private NavItem WithCurrent(NavItem each)
     {
         var activeKey = !string.IsNullOrEmpty(Options.Current) ? Options.Current : Options.DefaultKey;
-        return each with { Active = each.Active || (!string.IsNullOrEmpty(activeKey) && string.Equals(each.Key, activeKey, StringComparison.OrdinalIgnoreCase)) };
+        return each with { Active = each.Active || (!string.IsNullOrEmpty(activeKey)
+            && string.Equals(each.Key, activeKey, StringComparison.OrdinalIgnoreCase)) };
     }
-    private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/') && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
+    private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/')
+        && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
     private static string SafeToken(string token) => token.ToLowerInvariant() switch
     {
         "primary" or "secondary" or "success" or "danger" or "warning" or "info" or "dark" or "accent" or "neutral" => token.ToLowerInvariant(),

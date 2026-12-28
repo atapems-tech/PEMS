@@ -14,11 +14,20 @@ namespace PEMS.Tests.TestSupport;
 /// </summary>
 public static class ShippedDefinitions
 {
+    /// <summary>Another package to read in place of the shipped one (PEMS_TEST_DEFINITIONS), to compare the pages of two packages on one build.</summary>
+    private static readonly string? Given = Environment.GetEnvironmentVariable("PEMS_TEST_DEFINITIONS") is { Length: > 0 } folder ? folder : null;
+
     /// <summary>The source package (PEMS.Persistence/Definitions/System of the repository); the copy next to the tests (definitions-system) when no repository is found.</summary>
-    public static string Folder { get; } = Locate();
+    public static string Folder { get; } = Given ?? Locate();
+
+    /// <summary>As at every start of the program: the pieces the modules share are known before a test reads a container.</summary>
+#pragma warning disable CA2255   // the test run is the application here
+    [System.Runtime.CompilerServices.ModuleInitializer]
+#pragma warning restore CA2255
+    internal static void ShipPieces() => ShippedDefinitionFiles.Pieces(Folder).Ship();
 
     /// <summary>The copy of the package the build puts next to the tests (definitions-system), what the seeder reads at start.</summary>
-    public static string Copy => Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
+    public static string Copy => Given ?? Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
 
     private static string Locate()
     {
@@ -31,9 +40,15 @@ public static class ShippedDefinitions
     public static ShippedFileDefinition? Find(string kind, string key, string? folder = null)
         => ShippedDefinitionFiles.Find(folder ?? Folder, kind, key) is { } found ? Drawn(found, folder ?? Folder) : null;
 
-    /// <summary>SCRUM-1428: a page with every table of a model it names (<c>def:&lt;key&gt;</c>) in its place, filled in by the engine; any other definition as it is.</summary>
+    /// <summary>SCRUM-1428: a page with every table of a model it names (<c>def:&lt;key&gt;</c>) in its place, filled in by the engine; a model with the access and choices it takes from another; any other definition as it is.</summary>
     private static ShippedFileDefinition Drawn(ShippedFileDefinition page, string folder)
     {
+        if (page.Kind == "model" && page.Envelope["payload"] is JsonObject model && BorrowedModelParts.ModelsOf(model).Count > 0)
+        {
+            var whole = (JsonObject)page.Envelope.DeepClone();
+            whole["payload"] = BorrowedModelParts.Whole(model, other => ShippedDefinitionFiles.Find(folder, "model", other)?.Envelope["payload"] as JsonObject);
+            return page with { Envelope = whole };
+        }
         if (page.Kind != "page" || page.Envelope["payload"] is not JsonObject payload) return page;
         var copy = (JsonObject)page.Envelope.DeepClone();
         var changed = false;
@@ -74,9 +89,9 @@ public static class ShippedDefinitions
         return File.Exists(path) ? File.ReadAllText(path, System.Text.Encoding.UTF8) : throw new FileNotFoundException($"The {kind} container '{key}' is not shipped.", path);
     }
 
-    /// <summary>The payload (the sections) of a sectioned container file, with its short members, steps, parts, sources and grants, the titles of its fields and the columns of its adoption written out (SCRUM-1429, SCRUM-1443, SCRUM-1444, SCRUM-1446).</summary>
+    /// <summary>The payload (the sections) of a sectioned container file, with its shared pieces, named expressions, short members, steps, parts, sources and grants, the titles of its fields and the columns of its adoption written out (SCRUM-1429, SCRUM-1443, SCRUM-1444, SCRUM-1446).</summary>
     public static JsonObject ContainerPayload(string kind, string key, string? folder = null)
-        => Lengthened(kind, key, WithWholeParts(GrantShapes.Whole(StepShapes.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!))));
+        => Lengthened(kind, key, WithWholeParts(GrantShapes.Whole(StepShapes.Whole(SharedPieces.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!, [], ShippedDefinitionFiles.Pieces(folder ?? Folder))))));
 
     // SCRUM-1446: every short part of the pages written out
     private static JsonObject WithWholeParts(JsonObject node)

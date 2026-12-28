@@ -132,31 +132,31 @@
       "permission": "Definitions.View"
     },
     "/a/definition-grant-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "definition-grant-create",
       "kind": "action",
       "parameters": {
-        "entity": "DefinitionGrant",
         "map": {
-          "definitionKey": "DefinitionKey",
-          "effect": "Effect",
-          "kind": "Kind",
-          "reason": "Reason",
-          "roleName": "RoleName"
+          "definitionKey": "definition-key",
+          "effect": "effect",
+          "kind": "kind",
+          "reason": "reason",
+          "roleName": "role-name"
         },
+        "recordType": "core.definition-grant",
         "required": [
-          "Kind",
-          "DefinitionKey",
-          "RoleName",
-          "Effect"
+          "kind",
+          "definition-key",
+          "role-name",
+          "effect"
         ],
         "unique": [
           {
             "fields": [
-              "Kind",
-              "DefinitionKey",
-              "RoleName"
+              "kind",
+              "definition-key",
+              "role-name"
             ],
             "message": {
               "en": "This role already has a grant for this definition.",
@@ -173,12 +173,12 @@
       }
     },
     "/a/definition-grant-delete": {
-      "handler": "entity.delete",
+      "handler": "record.delete",
       "handlerGate": true,
       "key": "definition-grant-delete",
       "kind": "action",
       "parameters": {
-        "entity": "DefinitionGrant"
+        "recordType": "core.definition-grant"
       },
       "permission": "Definitions.Approve",
       "redirect": "/p/definition-grants",
@@ -237,49 +237,6 @@
         "fa": "تعریف به نسخه عرضه‌شده بازگشت."
       }
     },
-    "/a/definition-rollback": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "definition-rollback",
-      "kind": "action",
-      "parameters": {
-        "action": "Rollback",
-        "args": {
-          "actor": "context:userName",
-          "reference": "field:id",
-          "toVersion": "field:toVersion"
-        },
-        "model": "Definition"
-      },
-      "redirect": "/p/definition-workbench",
-      "success": {
-        "en": "The definition was rolled back.",
-        "fa": "تعریف به نسخه قبلی برگشت."
-      }
-    },
-    "/a/definition-save-draft": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "definition-save-draft",
-      "kind": "action",
-      "parameters": {
-        "action": "SaveDraft",
-        "args": {
-          "actor": "context:userName",
-          "appKey": "field:appKey",
-          "changeSummary": "field:changeSummary",
-          "key": "field:key",
-          "kind": "field:kind",
-          "payloadJson": "field:payload"
-        },
-        "model": "Definition"
-      },
-      "redirect": "/p/definition-workbench",
-      "success": {
-        "en": "The draft was saved.",
-        "fa": "پیش‌نویس ذخیره شد."
-      }
-    },
     "/a/definition-validate": {
       "handler": "operation.invoke",
       "handlerGate": true,
@@ -307,57 +264,37 @@
       "provider": "definition-diff",
       "serves": "grid"
     },
-    "/d/definition-grant-summary-grid": {
-      "key": "definition-grant-summary-grid",
-      "kind": "data-source",
-      "parameters": {
-        "entity": "DefinitionGrantSummary",
-        "fields": [
-          "GrantKey",
-          "Kind",
-          "DefinitionKey",
-          "AllowCount",
-          "DenyCount",
-          "RoleCount"
-        ],
-        "search": [
-          "DefinitionKey"
-        ],
-        "sort": [
-          "Kind",
-          "DefinitionKey"
-        ]
-      },
-      "permission": "Definitions.View",
-      "provider": "entity",
-      "providerGate": true,
-      "serves": "grid"
-    },
     "/d/definition-grants-grid": {
       "key": "definition-grants-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "DefinitionGrant",
+        "as": {
+          "createdBy": "granted-by",
+          "createdDate": "created-at",
+          "definitionGrantId": "id",
+          "definitionKey": "definition-key",
+          "roleName": "role-name"
+        },
         "fields": [
-          "DefinitionGrantId",
-          "Kind",
-          "DefinitionKey",
-          "RoleName",
-          "Effect",
-          "Reason",
-          "CreatedBy",
-          "CreatedDate"
+          "kind",
+          "definition-key",
+          "role-name",
+          "effect",
+          "reason",
+          "granted-by",
+          "created-at"
         ],
+        "recordType": "core.definition-grant",
         "search": [
-          "DefinitionKey",
-          "RoleName"
+          "definition-key",
+          "role-name"
         ],
         "sort": [
-          "-CreatedDate"
+          "-created-at"
         ]
       },
       "permission": "Definitions.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -425,6 +362,14 @@
       "provider": "definition-sod",
       "serves": "grid"
     },
+    "/d/definition-texts-grid": {
+      "key": "definition-texts-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.View",
+      "provider": "definition-texts",
+      "serves": "grid"
+    },
     "/d/definition-translations-grid": {
       "key": "definition-translations-grid",
       "kind": "data-source",
@@ -482,7 +427,6 @@
           "multiple": false,
           "name": "appKey",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "core",
             "fa": "core"
@@ -512,7 +456,6 @@
           "multiple": false,
           "name": "changeSummary",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -545,7 +488,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "pattern": "[a-z0-9][a-z0-9._-]*",
           "readOnly": false,
           "reload": false,
@@ -578,7 +520,6 @@
           "multiple": false,
           "name": "kind",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "page, form, action, data-source, component, route, layout, menu",
             "fa": "page, form, action, ..."
@@ -618,7 +559,6 @@
           "multiple": false,
           "name": "payload",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -651,7 +591,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -683,7 +622,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -731,7 +669,6 @@
           "multiple": false,
           "name": "appKey",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "core",
             "fa": "core"
@@ -761,7 +698,6 @@
           "multiple": false,
           "name": "changeSummary",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -794,7 +730,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "pattern": "[a-z0-9][a-z0-9._-]*",
           "readOnly": false,
           "reload": false,
@@ -827,7 +762,6 @@
           "multiple": false,
           "name": "kind",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "page, form, action, data-source, component, route, layout, menu",
             "fa": "page, form, action, ..."
@@ -867,7 +801,6 @@
           "multiple": false,
           "name": "payload",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -900,7 +833,6 @@
           "multiple": false,
           "name": "titleEn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -932,7 +864,6 @@
           "multiple": false,
           "name": "titleFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -962,6 +893,7 @@
         "key",
         "appKey",
         "payload",
+        "fixed",
         "changeSummary"
       ],
       "fields": {
@@ -979,7 +911,6 @@
           "multiple": false,
           "name": "appKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1005,7 +936,6 @@
           "multiple": false,
           "name": "changeSummary",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1017,6 +947,34 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2
+        },
+        "fixed": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "What cannot be changed",
+            "fa": "آنچه تغییر نمی‌کند"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "fixed",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "rows": 4,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2,
+          "visible": "!isEmpty(values.fixed)"
         },
         "key": {
           "autoFocus": false,
@@ -1032,7 +990,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1058,7 +1015,6 @@
           "multiple": false,
           "name": "kind",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1094,7 +1050,6 @@
           "multiple": false,
           "name": "payload",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1121,7 +1076,6 @@
           "multiple": false,
           "name": "ref",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1151,6 +1105,7 @@
         "key",
         "appKey",
         "payload",
+        "fixed",
         "changeSummary"
       ],
       "fields": {
@@ -1168,7 +1123,6 @@
           "multiple": false,
           "name": "appKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1194,7 +1148,6 @@
           "multiple": false,
           "name": "changeSummary",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1206,6 +1159,34 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2
+        },
+        "fixed": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "What cannot be changed",
+            "fa": "آنچه تغییر نمی‌کند"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "fixed",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "rows": 4,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2,
+          "visible": "!isEmpty(values.fixed)"
         },
         "key": {
           "autoFocus": false,
@@ -1221,7 +1202,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1247,7 +1227,6 @@
           "multiple": false,
           "name": "kind",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1283,7 +1262,6 @@
           "multiple": false,
           "name": "payload",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1310,7 +1288,6 @@
           "multiple": false,
           "name": "ref",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1362,7 +1339,6 @@
           "multiple": false,
           "name": "definitionKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1394,7 +1370,6 @@
           "multiple": false,
           "name": "effect",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1426,7 +1401,6 @@
           "multiple": false,
           "name": "kind",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1452,7 +1426,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1485,7 +1458,6 @@
           "multiple": false,
           "name": "roleName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1537,7 +1509,6 @@
           "multiple": false,
           "name": "definitionKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1569,7 +1540,6 @@
           "multiple": false,
           "name": "effect",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1601,7 +1571,6 @@
           "multiple": false,
           "name": "kind",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1627,7 +1596,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1660,7 +1628,6 @@
           "multiple": false,
           "name": "roleName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1701,7 +1668,6 @@
           "multiple": false,
           "name": "package",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1742,7 +1708,6 @@
           "multiple": false,
           "name": "package",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1763,362 +1728,6 @@
       "title": {
         "en": "Import definitions (a .zip definitions package, or an older .json package); they become drafts in your open change set",
         "fa": "ورود تعریف‌ها (بستهٔ تعریف ‎.zip یا بستهٔ قدیمی‌تر ‎.json)؛ پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند"
-      }
-    },
-    "/f/definition-save-draft": {
-      "fieldOrder": [
-        "kind",
-        "key",
-        "appKey",
-        "payload",
-        "changeSummary"
-      ],
-      "fields": {
-        "appKey": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "App",
-            "fa": "برنامه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "multiple": false,
-          "name": "appKey",
-          "ordered": false,
-          "owner": "application",
-          "placeholder": {
-            "en": "core",
-            "fa": "core"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "changeSummary": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "What changed",
-            "fa": "چه تغییر کرد"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
-          "name": "changeSummary",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "key": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Key",
-            "fa": "کلید"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "messages": {
-            "required": {
-              "en": "Key is required.",
-              "fa": "کلید الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "key",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "kind": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Kind",
-            "fa": "نوع"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "messages": {
-            "required": {
-              "en": "Kind is required.",
-              "fa": "نوع الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "kind",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "payload": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "helpText": {
-            "en": "The JSON payload of the definition, checked by the kind when you save.",
-            "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود."
-          },
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Payload (JSON)",
-            "fa": "بار (JSON)"
-          },
-          "labelHidden": false,
-          "maxLength": 1000000,
-          "messages": {
-            "required": {
-              "en": "Payload (JSON) is required.",
-              "fa": "بار (JSON) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "payload",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        }
-      },
-      "key": "definition-save-draft",
-      "kind": "form",
-      "mode": "create",
-      "permission": "Definitions.Edit",
-      "submits": "/a/definition-save-draft",
-      "title": {
-        "en": "Save a draft",
-        "fa": "ذخیره پیش‌نویس"
-      }
-    },
-    "/f/definition-save-draft/{id}": {
-      "fieldOrder": [
-        "kind",
-        "key",
-        "appKey",
-        "payload",
-        "changeSummary"
-      ],
-      "fields": {
-        "appKey": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "App",
-            "fa": "برنامه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "multiple": false,
-          "name": "appKey",
-          "ordered": false,
-          "owner": "application",
-          "placeholder": {
-            "en": "core",
-            "fa": "core"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "changeSummary": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "What changed",
-            "fa": "چه تغییر کرد"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
-          "name": "changeSummary",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "key": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Key",
-            "fa": "کلید"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "messages": {
-            "required": {
-              "en": "Key is required.",
-              "fa": "کلید الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "key",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "kind": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Kind",
-            "fa": "نوع"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "messages": {
-            "required": {
-              "en": "Kind is required.",
-              "fa": "نوع الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "kind",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "payload": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "helpText": {
-            "en": "The JSON payload of the definition, checked by the kind when you save.",
-            "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود."
-          },
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Payload (JSON)",
-            "fa": "بار (JSON)"
-          },
-          "labelHidden": false,
-          "maxLength": 1000000,
-          "messages": {
-            "required": {
-              "en": "Payload (JSON) is required.",
-              "fa": "بار (JSON) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "payload",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        }
-      },
-      "key": "definition-save-draft",
-      "kind": "form",
-      "mode": "edit",
-      "permission": "Definitions.Edit",
-      "submits": "/a/definition-save-draft",
-      "title": {
-        "en": "Save a draft",
-        "fa": "ذخیره پیش‌نویس"
       }
     },
     "/p/definition-details": {
@@ -2337,7 +1946,9 @@
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
+        "add",
         "validate",
+        "preview",
         "publish",
         "discard",
         "reset",
@@ -2347,6 +1958,7 @@
         "history",
         "details",
         "parts-title",
+        "fixed",
         "definition-editor-parts",
         "schema-title",
         "definition-editor-schema",
@@ -2356,6 +1968,16 @@
         "definition-editor-upstream"
       ],
       "parts": {
+        "add": {
+          "component": "button",
+          "label": {
+            "en": "Add a part here",
+            "fa": "افزودن بخش در اینجا"
+          },
+          "links": {
+            "href": "/f/designer-part?ref={{params.ref|url}}&pointer={{params.pointer|url}}&back={{params.pointer|url}}&add=yes"
+          }
+        },
         "definition-editor-parts": {
           "columnOrder": [
             "index",
@@ -2371,6 +1993,7 @@
               "actions": [
                 {
                   "icon": "bi-box-arrow-in-down-right",
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2383,6 +2006,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2396,26 +2020,44 @@
                 },
                 {
                   "icon": "bi-arrow-up",
+                  "inDialog": false,
                   "key": "up",
                   "label": {
                     "en": "Up",
                     "fa": "بالا"
                   },
                   "method": "post",
+                  "showWhen": "row.readOnly == ''",
                   "tone": "secondary",
                   "url": "/a/designer-move-up",
                   "values": {}
                 },
                 {
                   "icon": "bi-arrow-down",
+                  "inDialog": false,
                   "key": "down",
                   "label": {
                     "en": "Down",
                     "fa": "پایین"
                   },
                   "method": "post",
+                  "showWhen": "row.readOnly == ''",
                   "tone": "secondary",
                   "url": "/a/designer-move-down",
+                  "values": {}
+                },
+                {
+                  "icon": "bi-braces",
+                  "inDialog": false,
+                  "key": "json",
+                  "label": {
+                    "en": "As JSON",
+                    "fa": "به شکل JSON"
+                  },
+                  "method": "get",
+                  "showWhen": "row.jsonUrl != ''",
+                  "tone": "secondary",
+                  "url": "{raw.jsonUrl}",
                   "values": {}
                 },
                 {
@@ -2423,12 +2065,14 @@
                     "en": "Remove this part from the draft?",
                     "fa": "این بخش از پیش‌نویس حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
                     "fa": "حذف"
                   },
                   "method": "post",
+                  "showWhen": "row.readOnly == ''",
                   "tone": "danger",
                   "url": "/a/designer-remove-row",
                   "values": {}
@@ -2447,7 +2091,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 260
+              "width": 300
             },
             "en": {
               "actions": [],
@@ -2569,6 +2213,7 @@
               "actions": [
                 {
                   "icon": "bi-box-arrow-in-down-right",
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2581,6 +2226,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2681,6 +2327,21 @@
             "_actions": {
               "actions": [
                 {
+                  "icon": "bi-box-arrow-in-down-right",
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "showWhen": "row.openUrl != ''",
+                  "tone": "secondary",
+                  "url": "{raw.openUrl}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2706,7 +2367,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 120
+              "width": 160
             },
             "description": {
               "actions": [],
@@ -2864,6 +2525,7 @@
               "actions": [
                 {
                   "icon": "bi-box-arrow-in-down-right",
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2999,6 +2661,13 @@
             "fa": "حذف پیش‌نویس"
           }
         },
+        "fixed": {
+          "component": "card-list",
+          "label": {
+            "en": "What cannot be changed",
+            "fa": "آنچه تغییر نمی‌کند"
+          }
+        },
         "history": {
           "component": "button",
           "label": {
@@ -3021,6 +2690,16 @@
         },
         "parts-title": {
           "component": "content-blocks"
+        },
+        "preview": {
+          "component": "button",
+          "label": {
+            "en": "Preview",
+            "fa": "پیش‌نمایش"
+          },
+          "links": {
+            "href": "/preview/definition?ref={{params.ref|url}}"
+          }
         },
         "problems-title": {
           "component": "content-blocks"
@@ -3074,6 +2753,9 @@
         }
       },
       "permission": "Definitions.View",
+      "problems": {
+        "Instance \"fixed\": the fill cannot be read here.": true
+      },
       "route": "definition-editor",
       "title": {
         "en": "Definition editor",
@@ -3227,6 +2909,7 @@
                     "en": "Remove this grant?",
                     "fa": "این مجوز حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -3432,6 +3115,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "preview",
                   "label": {
                     "en": "Preview",
@@ -3443,6 +3127,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "export",
                   "label": {
                     "en": "Export",
@@ -4178,6 +3863,136 @@
         "fa": "حجم ذخیره تعریف‌ها"
       }
     },
+    "/p/definition-texts": {
+      "key": "definition-texts",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "key",
+            "en",
+            "fa",
+            "changed",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/designer-part?ref=core%3Amodule%3Acore%40stored&pointer=%2Fsettings%2Ftexts%2F{key}&back=%2Fsettings%2Ftexts",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "changed": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Changed",
+                "fa": "تغییرکرده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "changed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "en": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "English",
+                "fa": "انگلیسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "en",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 380
+            },
+            "fa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Persian",
+                "fa": "فارسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fa",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 380
+            },
+            "key": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "key",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/definition-texts-grid"
+          }
+        }
+      },
+      "permission": "Definitions.View",
+      "route": "definition-texts",
+      "template": "entity-list",
+      "title": {
+        "en": "Texts of the program",
+        "fa": "متن‌های برنامه"
+      }
+    },
     "/p/definition-translations": {
       "key": "definition-translations",
       "kind": "page",
@@ -4302,6 +4117,7 @@
       "partOrder": [
         "new",
         "import",
+        "texts",
         "grid"
       ],
       "parts": {
@@ -4321,6 +4137,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -4332,6 +4149,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4343,6 +4161,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "validate",
                   "label": {
                     "en": "Validate",
@@ -4358,6 +4177,7 @@
                     "en": "Publish the draft?",
                     "fa": "پیش‌نویس منتشر شود؟"
                   },
+                  "inDialog": false,
                   "key": "publish",
                   "label": {
                     "en": "Publish",
@@ -4373,6 +4193,7 @@
                     "en": "Discard the draft?",
                     "fa": "پیش‌نویس حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "discard",
                   "label": {
                     "en": "Discard draft",
@@ -4560,6 +4381,16 @@
           "links": {
             "href": "/f/definition-create"
           }
+        },
+        "texts": {
+          "component": "button",
+          "label": {
+            "en": "Texts of the program",
+            "fa": "متن‌های برنامه"
+          },
+          "links": {
+            "href": "/p/definition-texts"
+          }
         }
       },
       "permission": "Definitions.View",
@@ -4619,6 +4450,13 @@
       "kind": "redirect",
       "sample": "/definition-storage"
     },
+    "redirect /definition-texts": {
+      "declared": "/p/definition-texts",
+      "definition": "definition-texts",
+      "goesTo": "/p/definition-texts",
+      "kind": "redirect",
+      "sample": "/definition-texts"
+    },
     "redirect /definition-translations": {
       "declared": "/p/definition-translations",
       "definition": "definition-translations",
@@ -4649,13 +4487,10 @@
       "definition-import",
       "definition-publish",
       "definition-reset-shipped",
-      "definition-rollback",
-      "definition-save-draft",
       "definition-validate"
     ],
     "data-source": [
       "definition-diff-grid",
-      "definition-grant-summary-grid",
       "definition-grants-grid",
       "definition-growth-grid",
       "definition-health-grid",
@@ -4665,6 +4500,7 @@
       "definition-problems-grid",
       "definition-schema-grid",
       "definition-sod-grid",
+      "definition-texts-grid",
       "definition-translations-grid",
       "definition-upstream-grid",
       "definition-usages-grid",
@@ -4674,8 +4510,7 @@
       "definition-create",
       "definition-edit-json",
       "definition-grant-create",
-      "definition-import",
-      "definition-save-draft"
+      "definition-import"
     ],
     "page": [
       "definition-details",
@@ -4685,6 +4520,7 @@
       "definition-kinds",
       "definition-sod",
       "definition-storage",
+      "definition-texts",
       "definition-translations",
       "definition-workbench"
     ]
@@ -4742,7 +4578,6 @@
         "/a/definition-editor-validate": true,
         "/a/definition-export": true,
         "/a/definition-import": true,
-        "/a/definition-save-draft": true,
         "/a/definition-validate": true,
         "/d/definition-diff-grid": true,
         "/d/definition-growth-grid": true,
@@ -4753,6 +4588,7 @@
         "/d/definition-problems-grid": true,
         "/d/definition-schema-grid": true,
         "/d/definition-sod-grid": true,
+        "/d/definition-texts-grid": true,
         "/d/definition-translations-grid": true,
         "/d/definition-upstream-grid": true,
         "/d/definition-usages-grid": true,
@@ -4763,8 +4599,6 @@
         "/f/definition-edit-json/{id}": true,
         "/f/definition-import": true,
         "/f/definition-import/{id}": true,
-        "/f/definition-save-draft": true,
-        "/f/definition-save-draft/{id}": true,
         "/p/definition-details": true,
         "/p/definition-editor": true,
         "/p/definition-grants": true,
@@ -4772,6 +4606,7 @@
         "/p/definition-kinds": true,
         "/p/definition-sod": true,
         "/p/definition-storage": true,
+        "/p/definition-texts": true,
         "/p/definition-translations": true,
         "/p/definition-workbench": true
       },
@@ -4789,9 +4624,11 @@
           "usages": true
         },
         "/p/definition-editor": {
+          "add": true,
           "definition-editor-parts": {
             "down": true,
             "edit": true,
+            "json": true,
             "open": true,
             "remove": true,
             "up": true
@@ -4801,16 +4638,19 @@
             "open": true
           },
           "definition-editor-schema": {
-            "edit": true
+            "edit": true,
+            "open": true
           },
           "definition-editor-upstream": {
             "open": true
           },
           "details": true,
           "discard": true,
+          "fixed": true,
           "history": true,
           "json": true,
           "parts-title": true,
+          "preview": true,
           "problems-title": true,
           "publish": true,
           "reset": true,
@@ -4851,6 +4691,11 @@
           "health": true,
           "health-title": true
         },
+        "/p/definition-texts": {
+          "grid": {
+            "edit": true
+          }
+        },
         "/p/definition-translations": {
           "grid": true
         },
@@ -4863,7 +4708,8 @@
             "validate": true
           },
           "import": true,
-          "new": true
+          "new": true,
+          "texts": true
         }
       }
     },
@@ -4881,11 +4727,8 @@
         "/a/definition-import": true,
         "/a/definition-publish": true,
         "/a/definition-reset-shipped": true,
-        "/a/definition-rollback": true,
-        "/a/definition-save-draft": true,
         "/a/definition-validate": true,
         "/d/definition-diff-grid": true,
-        "/d/definition-grant-summary-grid": true,
         "/d/definition-grants-grid": true,
         "/d/definition-growth-grid": true,
         "/d/definition-health-grid": true,
@@ -4895,6 +4738,7 @@
         "/d/definition-problems-grid": true,
         "/d/definition-schema-grid": true,
         "/d/definition-sod-grid": true,
+        "/d/definition-texts-grid": true,
         "/d/definition-translations-grid": true,
         "/d/definition-upstream-grid": true,
         "/d/definition-usages-grid": true,
@@ -4907,8 +4751,6 @@
         "/f/definition-grant-create/{id}": true,
         "/f/definition-import": true,
         "/f/definition-import/{id}": true,
-        "/f/definition-save-draft": true,
-        "/f/definition-save-draft/{id}": true,
         "/p/definition-details": true,
         "/p/definition-editor": true,
         "/p/definition-grants": true,
@@ -4916,6 +4758,7 @@
         "/p/definition-kinds": true,
         "/p/definition-sod": true,
         "/p/definition-storage": true,
+        "/p/definition-texts": true,
         "/p/definition-translations": true,
         "/p/definition-workbench": true
       },
@@ -4933,9 +4776,11 @@
           "usages": true
         },
         "/p/definition-editor": {
+          "add": true,
           "definition-editor-parts": {
             "down": true,
             "edit": true,
+            "json": true,
             "open": true,
             "remove": true,
             "up": true
@@ -4945,16 +4790,19 @@
             "open": true
           },
           "definition-editor-schema": {
-            "edit": true
+            "edit": true,
+            "open": true
           },
           "definition-editor-upstream": {
             "open": true
           },
           "details": true,
           "discard": true,
+          "fixed": true,
           "history": true,
           "json": true,
           "parts-title": true,
+          "preview": true,
           "problems-title": true,
           "publish": true,
           "reset": true,
@@ -4995,6 +4843,11 @@
           "health": true,
           "health-title": true
         },
+        "/p/definition-texts": {
+          "grid": {
+            "edit": true
+          }
+        },
         "/p/definition-translations": {
           "grid": true
         },
@@ -5007,7 +4860,8 @@
             "validate": true
           },
           "import": true,
-          "new": true
+          "new": true,
+          "texts": true
         }
       }
     }

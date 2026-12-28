@@ -30,8 +30,8 @@
         "slug": "saved-by",
         "type": "lookup",
         "title": { "fa": "ذخیره‌کننده", "en": "Saved by" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "FullName",
+        "target": "core.user",
+        "targetLabel": "full-name",
         "labelWith": "model"
       },
       { "slug": "saved-date", "type": "datetime", "title": { "fa": "ذخیره‌شده", "en": "Saved on" } }
@@ -66,7 +66,7 @@
           "fields": ["id", "letter", "version-no", "reason", "saved-by", "saved-date", "subject"],
           "where": { "letter": "param:id" },
           "sort": ["-version-no"],
-          "lookups": { "savedBy": "saved-by.{FullName}" },
+          "lookups": { "savedBy": "saved-by.{full-name}" },
           "as": { "versionNo": "version-no", "saved": "saved-date" }
         }
       }

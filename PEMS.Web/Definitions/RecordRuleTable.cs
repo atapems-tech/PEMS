@@ -8,19 +8,23 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1086 (batch B3): a rule table: known texts of a record to a row of a coded list, in tiers from certain to likely. A certain match fills fields of the record, a likely one only makes a
-// suggestion a person decides on. Two parts read one definition:
+// a rule table: known texts of a record to a row of a coded list, in tiers from certain to likely. A certain match fills fields of the record, a likely one
+// only makes a suggestion a person decides on. Two parts read one definition:
 //   the action record.apply-rules (with "start": true also run once at every start, for the rows that came in since):
 //   { "kind": "handler", "handler": "record.apply-rules", "permission": "X.Edit", "parameters": {
 //       "recordType": "shop.item", "start": true, "where": { "is-active": true, "kind": null }, "result": { "recordType": "shop.kind", "code": "code" },
-//       "tiers": [ { "name": "EXACT", "do": "fill", "label": "EXACT", "match": { "type-text": "equals" }, "rules": [ { "when": ["pump"], "result": "PUMP", "reason": "..." } ] },
+//       "tiers": [ { "name": "EXACT", "do": "fill", "label": "EXACT", "match": { "type-text": "equals" }, "rules": [ { "when": ["pump"], "result": "PUMP",
+//       "reason": "..." } ] },
 //                  { "name": "MEDIUM", "do": "suggest", "match": { "type-text": "equals", "title": "starts" }, "rules": [ ... ] } ],
 //       "fill": { "kind": "result", "kind-from": "tier", "kind-source": "literal:RULE" },
-//       "suggest": { "recordType": "shop.kind-suggestion", "once": ["item", "kind"], "set": { "item": "record", "kind": "result", "reason": "reason", "status": "literal:PENDING" } } } }
-//   the grid source record-rule-match, which says which rule fits one record today: { "provider": "record-rule-match", "parameters": { "action": "item-kind-rules", "record": "id", "labels": { "title": { "fa": "...", "en": "Title" } } } }
+//       "suggest": { "recordType": "shop.kind-suggestion", "once": ["item", "kind"], "set": { "item": "record", "kind": "result", "reason": "reason", "status":
+//       "literal:PENDING" } } } }
+//   the grid source record-rule-match, which says which rule fits one record today: { "provider": "record-rule-match", "parameters": { "action":
+//   "item-kind-rules", "record": "id", "labels": { "title": { "fa": "...", "en": "Title" } } } }
 //     one row: id, tier (its label), input (what was compared), reason, result (the code); a record no rule fits has the row with empty cells.
-// where names the rows still to be decided (a decided row is never overwritten). when holds one text for each field of match, in its order; texts are compared trimmed and without case. The
-// tiers are tried in order; a rule whose code is not in the list is passed over. once: no second suggestion with the same values, whatever became of the first (a rejected one stays rejected).
+// where names the rows still to be decided (a decided row is never overwritten). when holds one text for each field of match, in its order; texts are compared
+// trimmed and without case. The tiers are tried in order; a rule whose code is not in the list is passed over. once: no second suggestion with the same values,
+// whatever became of the first (a rejected one stays rejected).
 
 /// <summary>One rule of a tier: the texts it wants, the code it gives and why.</summary>
 public sealed record RuleTableRule(IReadOnlyList<string> When, string Result, string? Reason);
@@ -29,7 +33,8 @@ public sealed record RuleTableRule(IReadOnlyList<string> When, string Result, st
 public sealed record RuleTableTier(string Name, string Label, bool Fill, IReadOnlyList<(string Field, bool Starts)> Match, IReadOnlyList<RuleTableRule> Rules);
 
 /// <summary>A rule table read from the parameters of its action (see the head of the file).</summary>
-public sealed record RuleTable(string RecordType, JsonObject Where, string ResultType, string ResultCode, IReadOnlyList<RuleTableTier> Tiers, JsonObject Fill, JsonObject? Suggest)
+public sealed record RuleTable(string RecordType, JsonObject Where, string ResultType, string ResultCode, IReadOnlyList<RuleTableTier> Tiers, JsonObject Fill,
+    JsonObject? Suggest)
 {
     public static readonly IReadOnlyCollection<string> Values = ["record", "result", "tier", "reason", "code"];
 
@@ -38,9 +43,11 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
 
     public static RuleTable? Of(JsonObject? p)
     {
-        if (Str(p?["recordType"]) is not { } type || p!["where"] is not JsonObject where || p["result"] is not JsonObject result || p["tiers"] is not JsonArray tiers || p["fill"] is not JsonObject fill)
+        if (Str(p?["recordType"]) is not { } type || p!["where"] is not JsonObject where || p["result"] is not JsonObject result
+            || p["tiers"] is not JsonArray tiers || p["fill"] is not JsonObject fill)
             return null;
-        return new(type, where, Str(result["recordType"]) ?? "", Str(result["code"]) ?? "", tiers.OfType<JsonObject>().Select(Tier).ToList(), fill, p["suggest"] as JsonObject);
+        return new(type, where, Str(result["recordType"]) ?? "", Str(result["code"])
+            ?? "", tiers.OfType<JsonObject>().Select(Tier).ToList(), fill, p["suggest"] as JsonObject);
     }
 
     private static RuleTableTier Tier(JsonObject t)
@@ -48,10 +55,13 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
         var name = Str(t["name"]) ?? "";
         return new(name, Str(t["label"]) ?? name, Str(t["do"]) != "suggest",
             (t["match"] as JsonObject ?? []).Select(m => (m.Key, Str(m.Value) == "starts")).ToList(),
-            (t["rules"] as JsonArray ?? []).OfType<JsonObject>().Select(r => new RuleTableRule((r["when"] as JsonArray ?? []).Select(w => Str(w) ?? "").ToList(), Str(r["result"]) ?? "", Str(r["reason"]))).ToList());
+            (t["rules"] as JsonArray ?? []).OfType<JsonObject>()
+                .Select(r => new RuleTableRule((r["when"] as JsonArray ?? []).Select(w => Str(w) ?? "").ToList(), Str(r["result"]) ?? "", Str(r["reason"])))
+                .ToList());
     }
 
-    /// <summary>The first rule that fits the texts of a row, in the order of the tiers; with <paramref name="known"/> only rules whose code is one of them. Pure.</summary>
+    /// <summary>The first rule that fits the texts of a row, in the order of the tiers; with <paramref name="known"/> only rules whose code is one of them.
+    /// Pure.</summary>
     public (RuleTableTier Tier, RuleTableRule Rule)? Find(IReadOnlyDictionary<string, object?> row, IReadOnlySet<string>? known = null)
     {
         foreach (var tier in Tiers)
@@ -76,7 +86,11 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
 
     /// <summary>What was compared, in words: each field by its title, with its text (or the start the rule asks for). Pure.</summary>
     public static string Input(RuleTableTier tier, RuleTableRule rule, IReadOnlyDictionary<string, object?> row, Func<string, string> title, bool persian)
-        => string.Join(persian ? "، " : ", ", tier.Match.Select((m, i) => m.Starts ? $"{title(m.Field)} {(persian ? "با این متن شروع می‌شود:" : "starts with")} \"{rule.When[i]}\"" : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
+    {
+        var (comma, starts) = persian ? ("، ", "با این متن شروع می‌شود:") : (", ", "starts with");
+        return string.Join(comma, tier.Match.Select((m, i) => m.Starts
+            ? $"{title(m.Field)} {starts} \"{rule.When[i]}\"" : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
+    }
 
     /// <summary>The values a match writes: each field of <paramref name="set"/> to record, result, tier, reason, code or literal:text. Pure.</summary>
     public static Dictionary<string, object?> Written(JsonObject set, int record, int result, RuleTableTier tier, RuleTableRule rule)
@@ -93,7 +107,8 @@ public static class RuleTableRun
 {
     public const int PageRows = 1000;
 
-    public static async Task<(int Filled, int Suggested, IReadOnlyList<string> Problems)> RunAsync(IServiceProvider services, RuleTable table, string userName, CancellationToken ct)
+    public static async Task<(int Filled, int Suggested, IReadOnlyList<string> Problems)> RunAsync(IServiceProvider services, RuleTable table, string userName,
+        CancellationToken ct)
     {
         var rows = services.GetRequiredService<IRecordRows>();
         var codes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -115,7 +130,8 @@ public static class RuleTableRun
                 string? refused;
                 if (match.Tier.Fill)
                 {
-                    refused = await rows.UpdateAsync(table.RecordType, id, RuleTable.Written(table.Fill, id, codes[match.Rule.Result], match.Tier, match.Rule), userName, ct);
+                    refused = await rows.UpdateAsync(table.RecordType, id, RuleTable.Written(table.Fill, id, codes[match.Rule.Result], match.Tier, match.Rule),
+                        userName, ct);
                     if (refused is null) filled++;
                 }
                 else
@@ -123,7 +139,8 @@ public static class RuleTableRun
                     if (table.Suggest is not { } suggest || Str(suggest["recordType"]) is not { } to || suggest["set"] is not JsonObject set) continue;
                     var values = RuleTable.Written(set, id, codes[match.Rule.Result], match.Tier, match.Rule);
                     var same = new JsonObject();
-                    foreach (var name in (suggest["once"] as JsonArray ?? []).Select(Str).OfType<string>()) same[name] = JsonValue.Create(values.GetValueOrDefault(name));
+                    foreach (var name in (suggest["once"] as JsonArray ?? []).Select(Str).OfType<string>())
+                        same[name] = JsonValue.Create(values.GetValueOrDefault(name));
                     if (same.Count > 0 && await rows.CountAsync(to, same, ct) > 0) continue;
                     refused = (await services.GetRequiredService<IRecordCreator>().CreateAsync(to, values, userName, null, ct)).Refusal;
                     if (refused is null) suggested++;
@@ -135,19 +152,22 @@ public static class RuleTableRun
         return (filled, suggested, problems);
     }
 
-    /// <summary>The rule tables with <c>start: true</c>, run once at the start of the application. A failure of one is logged and stops neither the others nor the start.</summary>
+    /// <summary>The rule tables with <c>start: true</c>, run once at the start of the application. A failure of one is logged and stops neither the others nor
+    /// the start.</summary>
     public static async Task<int> StartAsync(IServiceProvider services, ILogger logger, CancellationToken ct = default)
     {
         var changed = 0;
         foreach (var action in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("action", ct: ct))
         {
-            if (JsonNode.Parse(action.PayloadJson) is not JsonObject root || Str(root["handler"]) != ApplyRulesAction.HandlerKey || root["parameters"] is not JsonObject p) continue;
+            if (JsonNode.Parse(action.PayloadJson) is not JsonObject root || Str(root["handler"]) != ApplyRulesAction.HandlerKey
+                || root["parameters"] is not JsonObject p) continue;
             if (p["start"] is not JsonValue start || !start.TryGetValue<bool>(out var on) || !on || RuleTable.Of(p) is not { } table) continue;
             try
             {
                 var (filled, suggested, problems) = await RunAsync(services, table, "system:rules", ct);
                 changed += filled + suggested;
-                if (filled + suggested > 0) logger.LogInformation("Rules {Action}: {Filled} records filled, {Suggested} suggestions made.", action.Key, filled, suggested);
+                if (filled + suggested > 0)
+                    logger.LogInformation("Rules {Action}: {Filled} records filled, {Suggested} suggestions made.", action.Key, filled, suggested);
                 foreach (var problem in problems) logger.LogWarning("Rules {Action}: {Problem}", action.Key, problem);
             }
             catch (Exception e) when (e is not OperationCanceledException) { logger.LogWarning(e, "Rules {Action} did not run.", action.Key); }
@@ -160,7 +180,8 @@ public static class RuleTableRun
 public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.apply-rules";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.apply-rules"), Tier = CatalogInputs.Of("action:record.apply-rules.tier"), Rule = CatalogInputs.Of("action:record.apply-rules.rule"),
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.apply-rules"), Tier = CatalogInputs.Of("action:record.apply-rules.tier"),
+        Rule = CatalogInputs.Of("action:record.apply-rules.rule"),
         Result = CatalogInputs.Of("action:record.apply-rules.result"), Suggest = CatalogInputs.Of("action:record.apply-rules.suggest");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -169,9 +190,11 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         if (parameters is null) return;
         void Set(JsonNode? node, string at)
         {
-            if (node is not JsonObject { Count: > 0 } set) { errors.WrongType(at, "An object is expected: a field to record, result, tier, reason, code or literal:text."); return; }
+            if (node is not JsonObject { Count: > 0 } set)
+                { errors.WrongType(at, "An object is expected: a field to record, result, tier, reason, code or literal:text."); return; }
             foreach (var (name, value) in set)
-                if (!RecordSql.IsName(name) || Str(value) is not { } text || !(RuleTable.Values.Contains(text) || text.StartsWith("literal:", StringComparison.Ordinal)))
+                if (!RecordSql.IsName(name) || Str(value) is not { } text
+                    || !(RuleTable.Values.Contains(text) || text.StartsWith("literal:", StringComparison.Ordinal)))
                     errors.WrongType($"{at}/{name}", "The value is record, result, tier, reason, code or literal:text.");
         }
 
@@ -191,7 +214,8 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
             {
                 errors.ExpectOnly(suggest, Suggest, "/suggest", "an input here");
                 Set(suggest["set"], "/suggest/set");
-                if (suggest["once"] is { } once && (once is not JsonArray names || names.Any(n => Str(n) is not { } name || (suggest["set"] as JsonObject)?.ContainsKey(name) != true)))
+                if (suggest["once"] is { } once
+                    && (once is not JsonArray names || names.Any(n => Str(n) is not { } name || (suggest["set"] as JsonObject)?.ContainsKey(name) != true)))
                     errors.WrongType("/suggest/once", "once is a list of fields of set.");
             }
         }
@@ -206,11 +230,14 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
             else if (Str(tier["do"]) == "suggest" && parameters["suggest"] is null)
                 errors.Required("/suggest", "A tier that suggests needs suggest.");
             var fields = tier["match"] as JsonObject;
-            if (fields is not { Count: > 0 and <= 5 } || fields.Any(m => !RecordSql.IsName(m.Key) || Str(m.Value) is not ("equals" or "starts"))) { errors.WrongType(at + "/match", "match is an object of 1 to 5 fields to equals or starts."); continue; }
-            if (tier["rules"] is not JsonArray { Count: > 0 and <= 2000 } rules) { errors.Required(at + "/rules", "rules is a list of 1 to 2000 rules."); continue; }
+            if (fields is not { Count: > 0 and <= 5 } || fields.Any(m => !RecordSql.IsName(m.Key) || Str(m.Value) is not ("equals" or "starts")))
+                { errors.WrongType(at + "/match", "match is an object of 1 to 5 fields to equals or starts."); continue; }
+            if (tier["rules"] is not JsonArray { Count: > 0 and <= 2000 } rules)
+                { errors.Required(at + "/rules", "rules is a list of 1 to 2000 rules."); continue; }
             for (var r = 0; r < rules.Count; r++)
             {
-                if (rules[r] is not JsonObject rule || rule["when"] is not JsonArray when || when.Count != fields.Count || when.Any(w => string.IsNullOrWhiteSpace(Str(w))) || string.IsNullOrWhiteSpace(Str(rule["result"])))
+                if (rules[r] is not JsonObject rule || rule["when"] is not JsonArray when || when.Count != fields.Count
+                    || when.Any(w => string.IsNullOrWhiteSpace(Str(w))) || string.IsNullOrWhiteSpace(Str(rule["result"])))
                 { errors.WrongType($"{at}/rules/{r}", "A rule is { when, result, reason }: when has one text for each field of match."); continue; }
                 errors.ExpectOnly(rule, Rule, $"{at}/rules/{r}", "an input here");
             }
@@ -222,7 +249,8 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        return RuleTable.Of(invocation.Parameters) is not { } table || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is not { } type
+        return RuleTable.Of(invocation.Parameters) is not { } table
+            || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is not { } type
             || await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct);
     }
 
@@ -230,12 +258,14 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        if (RuleTable.Of(invocation.Parameters) is not { } table || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is null)
+        if (RuleTable.Of(invocation.Parameters) is not { } table
+            || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is null)
             return ActionOutcome.NotSetUp;
         if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         var (filled, suggested, problems) = await RuleTableRun.RunAsync(services, table, invocation.UserName ?? "system:rules", ct);
-        if (problems.Count > 0) return ActionOutcome.Refused(Msg($"{filled} records were filled and {suggested} suggestions made; some were refused: {problems[0]}", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد؛ برخی پذیرفته نشدند: {problems[0]}"));
-        return ActionOutcome.Done(Msg($"{filled} records were filled and {suggested} suggestions made.", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد."));
+        if (problems.Count > 0)
+            return ActionOutcome.Refused(EngineText("record.recordsWereFilledSuggestionsMade", filled, suggested, problems[0]));
+        return ActionOutcome.Done(EngineText("record.recordsWereFilledSuggestionsMade2", filled, suggested));
     }
 }
 
@@ -248,14 +278,17 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
     {
         if (!Slug.IsValid(Str(parameters?["action"]))) errors.Required("/action", "action is the key of the record.apply-rules action that holds the rules.");
         if (!RecordSql.IsName(Str(parameters?["record"]))) errors.Required("/record", "record names the request parameter with the id of the record.");
-        if (parameters?["labels"] is { } labels && (labels is not JsonObject texts || texts.Any(t => !RecordSql.IsName(t.Key) || Str(t.Value?["en"]) is null || Str(t.Value?["fa"]) is null)))
+        if (parameters?["labels"] is { } labels
+            && (labels is not JsonObject texts || texts.Any(t => !RecordSql.IsName(t.Key) || Str(t.Value?["en"]) is null || Str(t.Value?["fa"]) is null)))
             errors.WrongType("/labels", "labels is an object: a compared field to its name in fa and en.");
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-rule-match");
     }
 
-    private static async Task<(RuleTable? Table, RecordType? Type)> TableAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters, CancellationToken ct)
+    private static async Task<(RuleTable? Table, RecordType? Type)> TableAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters,
+        CancellationToken ct)
     {
-        var action = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("action", parameters.GetValueOrDefault("action") ?? "", "core", ct);
+        var action = await services.GetRequiredService<IDefinitionStore>()
+            .GetPublishedAsync("action", parameters.GetValueOrDefault("action") ?? "", "core", ct);
         var table = action is null ? null : RuleTable.Of((JsonNode.Parse(action.PayloadJson) as JsonObject)?["parameters"] as JsonObject);
         return (table, table is null ? null : await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct));
     }
@@ -286,7 +319,9 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
         var hidden = type.HiddenFrom(request.Roles);
         var inputs = table.Inputs.Where(i => RecordFields.Of(type, i) is not null && !hidden.Contains(i)).ToList();
         if (inputs.Count != table.Inputs.Count) return ([], 0);   // a reader who may not see what is compared is not told the outcome
-        var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), $"SELECT {string.Join(", ", inputs.Select(i => RecordSql.Column(type, i)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, inputs, ct);
+        var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
+            $"SELECT {string.Join(", ", inputs.Select(i => RecordSql.Column(type, i)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, inputs,
+            ct);
         if (rows.Count == 0) return ([], 0);
         var match = table.Find(rows[0]);
         var labels = request.Parameters.Json("labels") as JsonObject;

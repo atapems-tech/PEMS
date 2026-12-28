@@ -21,21 +21,7 @@
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
       { "slug": "name", "maxLength": 200, "required": true },
       { "slug": "name-fa", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 200 },
-      {
-        "slug": "criterion",
-        "type": "choice",
-        "title": { "en": "EFQM criterion", "fa": "معیار EFQM" },
-        "required": true,
-        "choices": [
-          { "slug": "c1", "title": { "en": "Purpose, vision and strategy", "fa": "مأموریت، چشم‌انداز و استراتژی" } },
-          { "slug": "c2", "title": { "en": "Organizational culture and leadership", "fa": "فرهنگ سازمانی و رهبری" } },
-          { "slug": "c3", "title": { "en": "Engaging stakeholders", "fa": "درگیرسازی ذی‌نفعان" } },
-          { "slug": "c4", "title": { "en": "Creating sustainable value", "fa": "ایجاد ارزش پایدار" } },
-          { "slug": "c5", "title": { "en": "Driving performance and transformation", "fa": "هدایت عملکرد و تحول" } },
-          { "slug": "c6", "title": { "en": "Stakeholder perceptions", "fa": "برداشت ذی‌نفعان" } },
-          { "slug": "c7", "title": { "en": "Strategic and operational performance", "fa": "عملکرد راهبردی و عملیاتی" } }
-        ]
-      },
+      { "slug": "criterion", "type": "choice", "title": { "en": "EFQM criterion", "fa": "معیار EFQM" }, "required": true, "choices": "productivity.assessment.criterion" },
       { "slug": "secretary", "type": "user", "title": { "en": "Secretary", "fa": "دبیر" } },
       { "slug": "member-units", "title": { "en": "Member units", "fa": "واحدهای عضو" }, "maxLength": 500 }
     ],

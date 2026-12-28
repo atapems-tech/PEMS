@@ -22,12 +22,24 @@
     },
     "fields": [
       { "slug": "tender", "type": "lookup", "target": "core.tender", "required": true },
-      { "slug": "vendor", "type": "lookup", "required": true, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "required": true, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "to-address", "title": { "fa": "به", "en": "To" }, "required": true, "maxLength": 256 },
       { "slug": "to-name", "title": { "fa": "نام گیرنده", "en": "Recipient name" }, "maxLength": 256 },
       { "slug": "subject", "required": true, "maxLength": 400 },
       { "slug": "body", "required": true, "multiline": true },
-      { "slug": "dispatch-status", "title": { "fa": "وضعیت", "en": "Status" }, "required": true, "maxLength": 20, "default": "Queued" },
+      {
+        "slug": "dispatch-status",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "required": true,
+        "maxLength": 20,
+        "default": "Queued",
+        "choices": [
+          { "slug": "queued", "value": "Queued", "title": { "en": "Queued", "fa": "در صف ارسال" } },
+          { "slug": "sent", "value": "Sent", "title": { "en": "Sent", "fa": "ارسال‌شده" } },
+          { "slug": "failed", "value": "Failed", "title": { "en": "Failed", "fa": "ناموفق" } },
+          { "slug": "skipped", "value": "Skipped", "title": { "en": "Skipped (no email)", "fa": "ردشده (بدون ایمیل)" } }
+        ]
+      },
       { "slug": "attempts", "type": "number", "title": { "fa": "تلاش‌ها", "en": "Attempts" }, "default": 0 },
       { "slug": "last-error", "title": { "fa": "آخرین خطا", "en": "Last error" }, "maxLength": 1000 },
       { "slug": "queued-by", "title": { "fa": "ثبت‌کننده", "en": "Queued by" }, "maxLength": 256 },
@@ -70,7 +82,7 @@
           "fields": ["id", "to-address", "dispatch-status", "attempts", "queued-by", "queued-at", "sent-at", "last-error", "vendor", { "name": "tender", "hidden": true }],
           "where": { "tender": "param:id" },
           "sort": ["-queued-at", "-id"],
-          "lookups": { "vendorName": "vendor.Name", "tenderStatus": "tender.tender-status" },
+          "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },
           "computed": [
             {
               "name": "canResend",
@@ -142,13 +154,21 @@
                 }
               ],
               "compute": {
+                "let": {
+                  "solar-issue": "text(jalaliYear(values.issue)) + '/' + padLeft(text(jalaliMonth(values.issue)), 2, '0') + '/' + padLeft(text(jalaliDay(values.issue)), 2, '0')",
+                  "solar-due": "text(jalaliYear(values.due)) + '/' + padLeft(text(jalaliMonth(values.due)), 2, '0') + '/' + padLeft(text(jalaliDay(values.due)), 2, '0')",
+                  "technical": "isEmpty(values.technical) ? '' : '\\n\\n' + trim(values.technical)",
+                  "commercial": "isEmpty(values.commercial) ? '' : '\\n\\n' + trim(values.commercial)",
+                  "inspection": "isEmpty(values.inspection) ? '' : '\\n\\n' + trim(values.inspection)",
+                  "contractual": "isEmpty(values.contractual) ? '' : '\\n\\n' + trim(values.contractual)"
+                },
                 "all": "isEmpty(values.vendorIds) ? 'true' : ''",
                 "one": "isEmpty(values.vendorIds) ? '' : 'true'",
                 "stamp": "now()",
                 "company": "site.name",
-                "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? text(jalaliYear(values.issue)) + '/' + padLeft(text(jalaliMonth(values.issue)), 2, '0') + '/' + padLeft(text(jalaliDay(values.issue)), 2, '0') : left(values.issue, 10))",
-                "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? text(jalaliYear(values.due)) + '/' + padLeft(text(jalaliMonth(values.due)), 2, '0') + '/' + padLeft(text(jalaliDay(values.due)), 2, '0') : left(values.due, 10))",
-                "requirements": "(isEmpty(values.technical) ? '' : '\\n\\n' + trim(values.technical)) + (isEmpty(values.commercial) ? '' : '\\n\\n' + trim(values.commercial)) + (isEmpty(values.inspection) ? '' : '\\n\\n' + trim(values.inspection)) + (isEmpty(values.contractual) ? '' : '\\n\\n' + trim(values.contractual))"
+                "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? let.solar-issue : left(values.issue, 10))",
+                "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? let.solar-due : left(values.due, 10))",
+                "requirements": "let.technical + let.commercial + let.inspection + let.contractual"
               },
               "values": {
                 "status": "step:tender.tender-status",
@@ -165,8 +185,13 @@
               "as": "m",
               "handler": "values.compute",
               "compute": {
-                "subject": "replace(replace(replace(replace(replace(replace(replace(values.subject, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)",
-                "body": "replace(replace(replace(replace(replace(replace(replace(values.body, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)"
+                "let": {
+                  "requirements": "isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n')",
+                  "subject": "replace(replace(replace(replace(values.subject, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate)",
+                  "body": "replace(replace(replace(replace(values.body, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate)"
+                },
+                "subject": "replace(replace(replace(let.subject, '{Deadline}', values.deadline), '{Requirements}', let.requirements), '{Company}', values.company)",
+                "body": "replace(replace(replace(let.body, '{Deadline}', values.deadline), '{Requirements}', let.requirements), '{Company}', values.company)"
               },
               "values": {
                 "subject": "step:x.subject",
@@ -209,7 +234,8 @@
                               }
                             },
                             {
-                              "$expr": "len(trim(row['contact-email'])) > 3 and len(trim(row['contact-email'])) <= 256 and len(before(trim(row['contact-email']), '@')) > 0 and contains(after(trim(row['contact-email']), '@'), '.') and !startsWith(after(trim(row['contact-email']), '@'), '.') and !contains(after(trim(row['contact-email']), '@'), '@') and !contains(trim(row['contact-email']), ' ')"
+                              "let": { "mail": "trim(row['contact-email'])", "host": "after(let.mail, '@')" },
+                              "$expr": "len(let.mail) > 3 and len(let.mail) <= 256 and len(before(let.mail, '@')) > 0 and contains(let.host, '.') and !startsWith(let.host, '.') and !contains(let.host, '@') and !contains(let.mail, ' ')"
                             }
                           ]
                         }
@@ -220,14 +246,17 @@
                 },
                 "map": { "name": "to-name" },
                 "values": {
+                  "let": {
+                    "can-mail": "matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256"
+                  },
                   "tender": "values.tenderId",
                   "vendor": "source.id",
                   "to-address": "isEmpty(source['contact-email']) ? '-' : left(trim(source['contact-email']), 256)",
                   "to-name": "left(coalesce(source['contact-name'], source.name), 256)",
                   "subject": "left(replace(values.subject, '{Vendor}', coalesce(source['contact-name'], source.name)), 400)",
                   "body": "replace(values.body, '{Vendor}', coalesce(source['contact-name'], source.name))",
-                  "dispatch-status": "(matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256) ? 'Queued' : 'Skipped'",
-                  "last-error": "(matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256) ? '' : values.noAddress",
+                  "dispatch-status": "let.can-mail ? 'Queued' : 'Skipped'",
+                  "last-error": "let.can-mail ? '' : values.noAddress",
                   "queued-at": "values.stamp"
                 },
                 "defaults": { "queued-by": "$user", "attempts": 0 }

@@ -24,7 +24,7 @@
       { "slug": "irn", "type": "lookup", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" }, "target": "warehouse.irn", "required": true },
       { "slug": "from-status", "maxLength": 30, "required": true },
       { "slug": "to-status", "maxLength": 30, "required": true },
-      { "slug": "changed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "changed-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ تغییر", "en": "Changed date" }, "required": true },
       { "slug": "reason", "multiline": true }
     ],
@@ -48,7 +48,7 @@
           "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
           "where": { "irn": "param:id" },
           "sort": ["-changed-date"],
-          "lookups": [{ "name": "by", "field": "changed-by", "label": "{FirstName} {LastName}" }],
+          "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}" }],
           "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
         }
       }

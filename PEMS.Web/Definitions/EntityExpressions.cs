@@ -4,7 +4,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The pieces of a query over a registered entity, whose type is known at run time only: each is built here once, for the grid, the options and the writes.</summary>
+/// <summary>The pieces of a query over a registered entity, whose type is known at run time only: each is built here once, for the grid, the options and the
+/// writes.</summary>
 internal static class EntityExpressions
 {
     /// <summary>The type under Nullable.</summary>

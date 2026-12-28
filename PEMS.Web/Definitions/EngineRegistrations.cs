@@ -1,9 +1,9 @@
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1286 (redesign C0): the registration seam of the model engines, so that no engine slice edits Program.cs.
+/// the registration seam of the model engines, so that no engine slice edits Program.cs.
 /// Each stream adds its services in its own file: <c>EngineRegistrations.Model.cs</c> (stream A, model and write pipeline),
-/// <c>EngineRegistrations.Flow.cs</c> (stream B, flow) and <c>EngineRegistrations.Platform.cs</c> (stream C, platform); SCRUM-1303 (G7): <c>EngineRegistrations.Imports.cs</c>
+/// <c>EngineRegistrations.Flow.cs</c> (stream B, flow) and <c>EngineRegistrations.Platform.cs</c> (stream C, platform); <c>EngineRegistrations.Imports.cs</c>
 /// (stream D, staged import), <c>.Components.cs</c> (stream E) and <c>.Cutover.cs</c> (stream F).
 /// Program.cs calls the three phases where the lines they replace stood, so every service keeps its place among the
 /// others of its type (the order of IEnumerable&lt;T&gt;: the global search lists its providers in it, and the host starts
@@ -35,14 +35,14 @@ public static partial class EngineRegistrations
     public static IServiceCollection AddModelEngineJobs(this IServiceCollection services, IConfiguration configuration)
     {
         AddModelJobs(services, configuration);
-        AddFlowJobs(services, configuration);   // SCRUM-1304 (E1-B12): stream B's jobs, after stream A's
+        AddFlowJobs(services, configuration);   // stream B's jobs, after stream A's
         return services;
     }
 
     static partial void AddModel(IServiceCollection services);
     static partial void AddPlatform(IServiceCollection services);
     static partial void AddFlow(IServiceCollection services);
-    // SCRUM-1303 (C0, G7 amendment of the E2 specs): the seams of streams D (imports, EngineRegistrations.Imports.cs), E (components, EngineRegistrations.Components.cs)
+    // the seams of streams D (imports, EngineRegistrations.Imports.cs), E (components, EngineRegistrations.Components.cs)
     // and F (cut-over, EngineRegistrations.Cutover.cs); each stream implements its own partial in its own file
     static partial void AddImports(IServiceCollection services);
     static partial void AddComponents(IServiceCollection services);

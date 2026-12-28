@@ -7,6 +7,7 @@ namespace PEMS.Application.Interfaces;
 /// </summary>
 public interface IUserRoleAssignmentSynchronizer
 {
-    /// <summary>برای هر نقش فعلیِ Identity یک آینه‌ی فعال تضمین می‌شود و آینه‌های نقش‌های حذف‌شده غیرفعال (نه حذف) می‌شوند. تعداد تغییرها را برمی‌گرداند.</summary>
+    /// <summary>برای هر نقش فعلیِ Identity یک آینه‌ی فعال تضمین می‌شود و آینه‌های نقش‌های حذف‌شده غیرفعال (نه حذف) می‌شوند. تعداد تغییرها را
+    /// برمی‌گرداند.</summary>
     Task<int> SyncAsync(int userId, CancellationToken ct = default);
 }

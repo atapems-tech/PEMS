@@ -59,16 +59,16 @@
       { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },
       { "slug": "comment", "title": { "en": "Comment", "fa": "توضیح" } },
       { "slug": "previous-revision-no", "title": { "en": "Previous revision", "fa": "رویژن قبلی" } },
-      { "slug": "prepared-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "prepared-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       {
         "slug": "checked-by",
         "type": "lookup",
         "title": { "en": "Checked by", "fa": "بررسی‌کننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
-      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       {
         "slug": "reason",
         "choices": [
@@ -82,18 +82,18 @@
       },
       { "slug": "change-description", "title": { "en": "What changed", "fa": "شرح تغییر" } },
       { "slug": "vendor-comment", "title": { "en": "Vendor comment", "fa": "نظر فروشنده" } },
-      { "slug": "reviewer", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "reviewer", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       {
         "slug": "created-by-employee",
         "type": "lookup",
         "title": { "en": "Created by", "fa": "ایجادکننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "effective-date", "type": "datetime", "title": { "en": "Effective", "fa": "تاریخ اجرا" } },
       { "slug": "superseded-revision", "type": "lookup", "title": { "en": "Supersedes", "fa": "جایگزین" }, "target": "documents.revision" },
-      { "slug": "client-review-status", "title": { "en": "Client review", "fa": "بازبینی کارفرما" } },
+      { "slug": "client-review-status", "title": { "en": "Client review", "fa": "بازبینی کارفرما" }, "choices": "documents.item.client-status" },
       { "slug": "client-review-comment", "title": { "en": "Client review comment", "fa": "نظر کارفرما" } },
       { "slug": "client-review-date", "type": "datetime", "title": { "en": "Client review on", "fa": "تاریخ بازبینی کارفرما" } },
       {
@@ -163,9 +163,9 @@
             "sort": ["-revision-date", "-id"],
             "lookups": {
               "documentNo": "document.document-no",
-              "preparedBy": "prepared-by.{FirstName} {LastName}",
-              "checkedBy": "checked-by.{FirstName} {LastName}",
-              "approvedBy": "approved-by.{FirstName} {LastName}"
+              "preparedBy": "prepared-by.{first-name} {last-name}",
+              "checkedBy": "checked-by.{first-name} {last-name}",
+              "approvedBy": "approved-by.{first-name} {last-name}"
             },
             "as": {
               "documentId": "document",
@@ -221,28 +221,12 @@
               { "name": "client-review-comment", "hidden": true }
             ],
             "permission": "EngineeringDocuments.View",
-            "where": {
-              "document": "param:id",
-              "is-active": true,
-              "document.is-active": true,
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": {
-                    "$or": [
-                      { "document.discipline": "$userDisciplines" },
-                      { "document.discipline": null },
-                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
-                    ]
-                  }
-                }
-              ]
-            },
+            "where": { "document": "param:id", "is-active": true, "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
             "sort": ["-id"],
             "lookups": {
-              "createdBy": "created-by-employee.{FirstName} {LastName}",
-              "reviewerName": "reviewer.{FirstName} {LastName}",
-              "approvedBy": "approved-by.{FirstName} {LastName}",
+              "createdBy": "created-by-employee.{first-name} {last-name}",
+              "reviewerName": "reviewer.{first-name} {last-name}",
+              "approvedBy": "approved-by.{first-name} {last-name}",
               "supersedes": "superseded-revision.revision-no"
             },
             "computed": [

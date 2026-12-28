@@ -67,7 +67,6 @@
           "multiple": false,
           "name": "customerRef",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -93,7 +92,6 @@
           "multiple": false,
           "name": "orderRef",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -119,7 +117,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -181,7 +178,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -225,7 +221,6 @@
           "multiple": false,
           "name": "customerRef",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -251,7 +246,6 @@
           "multiple": false,
           "name": "orderRef",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -277,7 +271,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -339,7 +332,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -379,7 +371,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -419,7 +410,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -467,6 +457,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "request",
                   "label": {
                     "en": "Download a request file",
@@ -478,6 +469,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "upload",
                   "label": {
                     "en": "Upload a licence",

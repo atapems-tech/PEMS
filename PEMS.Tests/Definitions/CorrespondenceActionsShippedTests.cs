@@ -247,7 +247,9 @@ public sealed class CorrespondenceActionsShippedTests
     public void A_vendor_is_an_organisation_letters_can_name()
     {
         var follows = Section("model", "correspondence.party", "storage")["follows"]!;
-        Assert.Equal(("Vendor", "vendor", "Vendor"), ((string?)follows["entity"], (string?)follows["field"], (string?)follows["values"]!["party-type"]));
+        Assert.Equal(("vendor", "Vendor"), ((string?)follows["field"], (string?)follows["values"]!["party-type"]));
+        var vendor = ShippedDefinitions.Payload("model", "correspondence.party")["fields"]!.AsArray().Single(f => (string?)f!["slug"] == "vendor")!;
+        Assert.Equal("core.vendor", (string?)vendor["target"]);   // the field says which rows are followed
     }
 
     [Fact]

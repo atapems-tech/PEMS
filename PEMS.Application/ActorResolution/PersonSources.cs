@@ -5,13 +5,14 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Application.ActorResolution;
 
-// SCRUM-1415: a model says that its rows name responsible persons (storage.persons), and the actor resolver reads every such model in the same way.
+// a model says that its rows name responsible persons (storage.persons), and the actor resolver reads every such model in the same way.
 //   "persons": { "kind": "RegionPosition", "key": "responsibility", "group": "region", "facts": ["RegionId"], "employee": "employee", "position": "position",
 //                "priority": "priority", "from": "valid-from", "to": "valid-to", "where": { "is-active": true }, "words": { ... } }
 //     kind: the kind of the responsibilities that take their persons here; a row belongs to the responsibility its key field names.
 //     group, facts: only the rows of the record's group count; the first fact whose group has a row decides.
 //   "persons": { "scope": "Crew", "group": "crew", "employee": "employee" }
-//     scope: a responsibility with this scope keeps only the persons of the chosen groups; without group the chosen rows count themselves, with the rows below them when the model is a tree.
+//     scope: a responsibility with this scope keeps only the persons of the chosen groups; without group the chosen rows count themselves, with the rows below
+//     them when the model is a tree.
 
 /// <summary>The persons input of a model: what its rows are a source of, the fields that carry it, and the words the resolution shows for it.</summary>
 public sealed record PersonSource(string Model, string? Kind, string? Scope, IReadOnlyDictionary<string, string> Fields)
@@ -39,7 +40,8 @@ public sealed record PersonSource(string Model, string? Kind, string? Scope, IRe
     public static PersonSource? Parse(string model, JsonObject root)
     {
         if (root[Property] is not JsonObject persons) return null;
-        var named = FieldInputs.Select(n => (Input: n, Field: Str(persons[n]))).Where(n => n.Field is not null).ToDictionary(n => n.Input, n => n.Field!, StringComparer.Ordinal);
+        var named = FieldInputs.Select(n => (Input: n, Field: Str(persons[n]))).Where(n => n.Field is not null)
+            .ToDictionary(n => n.Input, n => n.Field!, StringComparer.Ordinal);
         var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         return new PersonSource(model, Str(persons["kind"]), Str(persons["scope"]), named)
         {
@@ -58,7 +60,8 @@ public sealed record PersonRow(int Id, int? Employee, int? Position, int? Discip
     public bool ValidAt(DateTime time) => (From is null || From <= time) && (To is null || To >= time);
 }
 
-/// <summary>The sources of persons among the published models, and their rows. The caller is trusted: no right of a user is asked (<see cref="IRecordRows"/>).</summary>
+/// <summary>The sources of persons among the published models, and their rows. The caller is trusted: no right of a user is asked
+/// (<see cref="IRecordRows"/>).</summary>
 public sealed class PersonSources(IDefinitionStore store, IRecordRows rows)
 {
     private const int MaxRows = 5000;
@@ -70,7 +73,8 @@ public sealed class PersonSources(IDefinitionStore store, IRecordRows rows)
     {
         foreach (var model in (await store.ListPublishedAsync(SlugKinds.Model, "core", ct)).OrderBy(d => d.Key, StringComparer.Ordinal))
             // a cheap look first: a payload without the word names no source
-            if (model.PayloadJson.Contains("\"" + PersonSource.Property + "\"", StringComparison.Ordinal) && JsonNode.Parse(model.PayloadJson) is JsonObject root
+            if (model.PayloadJson.Contains("\"" + PersonSource.Property + "\"", StringComparison.Ordinal)
+                && JsonNode.Parse(model.PayloadJson) is JsonObject root
                 && PersonSource.Parse(model.Key, root) is { } source && fits(source)) return source;
         return null;
     }
@@ -92,7 +96,8 @@ public sealed class PersonSources(IDefinitionStore store, IRecordRows rows)
     {
         if (await FindAsync(s => s.Scope == scope, ct) is not { } source) return null;
         var ids = source.Grouped ? chosen : await WithBelowAsync(source, chosen, ct);
-        return Read(source, await rows.RowsByAsync(source.Model, source.Fields.Values.ToList(), source.Fields.GetValueOrDefault("group") ?? "id", ids, source.Where, ct));
+        return Read(source, await rows.RowsByAsync(source.Model, source.Fields.Values.ToList(), source.Fields.GetValueOrDefault("group")
+            ?? "id", ids, source.Where, ct));
     }
 
     private async Task<IReadOnlyCollection<int>> WithBelowAsync(PersonSource source, IReadOnlyCollection<int> chosen, CancellationToken ct)

@@ -1,25 +1,29 @@
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1054 (E2): the label of a row, one formatter for choices and lookups. A label is a property name (<c>"Name"</c>, as before) or a
-/// template with <c>{Property}</c> placeholders (<c>"{Code} - {Name}"</c>, <c>"{FirstName} {LastName}"</c>). An empty placeholder drops itself and the literal text that joins it to its
-/// neighbour, so <c>"{Code} - {Name}"</c> without a code reads <c>"Name"</c>; the text before the first and after the last placeholder stays only when that placeholder is shown. A label reads only the
-/// properties it names (<see cref="Fields"/>), and every one of them must be readable.
+/// the label of a row, one formatter for choices and lookups. A label is a property name (<c>"Name"</c>, as before) or a
+/// template with <c>{Property}</c> placeholders (<c>"{Code} - {Name}"</c>, <c>"{FirstName} {LastName}"</c>). An empty placeholder drops itself and the literal
+/// text that joins it to its neighbour, so <c>"{Code} - {Name}"</c> without a code reads <c>"Name"</c>; the text before the first and after the last
+/// placeholder stays only when that placeholder is shown. A label reads only the properties it names (<see cref="Fields"/>), and every one of them must be
+/// readable.
 /// </summary>
 public static class EntityLabel
 {
-    private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)\}",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>True when <paramref name="label"/> is a template (it holds a brace) rather than one property name.</summary>
     public static bool IsTemplate(string? label) => label is not null && (label.Contains('{') || label.Contains('}'));
 
     /// <summary>The properties a label reads: the placeholders of a template, or the property itself. Empty for a template with no placeholder.</summary>
     public static IReadOnlyList<string> Fields(string? label)
-        => label is null ? [] : IsTemplate(label) ? Placeholder.Matches(label).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList() : [label];
+        => label is null ? [] : IsTemplate(label) ? Placeholder.Matches(label).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList()
+            : [label];
 
     /// <summary>True for a property name, or a template with at least one placeholder and no stray brace.</summary>
     public static bool IsWellFormed(string? label)
-        => !string.IsNullOrWhiteSpace(label) && (!IsTemplate(label) || (Placeholder.IsMatch(label) && !Placeholder.Replace(label, "").Any(c => c is '{' or '}')));
+        => !string.IsNullOrWhiteSpace(label)
+            && (!IsTemplate(label) || (Placeholder.IsMatch(label) && !Placeholder.Replace(label, "").Any(c => c is '{' or '}')));
 
     /// <summary>Whether a label is well formed and reads only properties <paramref name="may"/> allows.</summary>
     public static bool Reads(string? label, Func<string, bool> may) => IsWellFormed(label) && Fields(label).All(may);
@@ -35,12 +39,14 @@ public static class EntityLabel
         for (var i = 0; i < matches.Count; i++)
         {
             if (string.IsNullOrWhiteSpace(values[i])) continue;   // dropped with the text that joins it to the part before it
-            if (body.Length > 0) body.Append(label, matches[i - 1].Index + matches[i - 1].Length, matches[i].Index - matches[i - 1].Index - matches[i - 1].Length);
+            if (body.Length > 0)
+                body.Append(label, matches[i - 1].Index + matches[i - 1].Length, matches[i].Index - matches[i - 1].Index - matches[i - 1].Length);
             body.Append(values[i]);
         }
         if (body.Length == 0) return "";
         // the text before the first placeholder and after the last one belongs to that placeholder: it stays only when it is shown
         var last = matches[^1];
-        return (string.IsNullOrWhiteSpace(values[0]) ? "" : label[..matches[0].Index]) + body + (string.IsNullOrWhiteSpace(values[^1]) ? "" : label[(last.Index + last.Length)..]);
+        return (string.IsNullOrWhiteSpace(values[0]) ? "" : label[..matches[0].Index]) + body
+            + (string.IsNullOrWhiteSpace(values[^1]) ? "" : label[(last.Index + last.Length)..]);
     }
 }

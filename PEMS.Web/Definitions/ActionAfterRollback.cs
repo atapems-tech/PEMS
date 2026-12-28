@@ -4,8 +4,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): work of a refused action that must outlive its rollback: the log row that says who was refused. Inside a transaction the row would be undone with everything else, so it
-// is held on the context and written after the rollback, in a scope of its own; it is dropped when the action is committed or throws.
+// work of a refused action that must outlive its rollback: the log row that says who was refused. Inside a transaction the row would be undone with everything
+// else, so it is held on the context and written after the rollback, in a scope of its own; it is dropped when the action is committed or throws.
 //   ActionAfterRollback.Hold(db, async () => { ... });
 // A piece of work that throws never changes the answer of the action.
 public static class ActionAfterRollback

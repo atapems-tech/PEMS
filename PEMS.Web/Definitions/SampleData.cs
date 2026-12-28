@@ -8,7 +8,8 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1269: the values a preview shows in place of stored ones, made from the type of a field or column alone: nothing is read, so a field that has no column yet shows like any other. Pure.</summary>
+/// <summary>The values a preview shows in place of stored ones, made from the type of a field or column alone: nothing is read, so a field that has no column
+/// yet shows like any other. Pure.</summary>
 public static class SampleData
 {
     public const int Rows = 3;
@@ -45,10 +46,11 @@ public static class SampleData
             return (object)values;
         }).ToList();
 
-    private static readonly TranslatableText Word = Msg("Sample", "نمونه");
+    private static TranslatableText Word => EngineText("sample.sample");
 }
 
-/// <summary>SCRUM-1269: a source of rows as the preview answers it: sample rows of the model its parameters name, whatever is asked; the real provider is never called.</summary>
+/// <summary>A source of rows as the preview answers it: sample rows of the model its parameters name, whatever is asked; the real provider is never
+/// called.</summary>
 internal sealed class SampleRowsProvider(string key, IDefinitionStore store) : DefinitionHandler(key), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -61,7 +63,7 @@ internal sealed class SampleRowsProvider(string key, IDefinitionStore store) : D
     }
 }
 
-/// <summary>SCRUM-1269: a source of choices as the preview answers it: a few sample choices; the real provider is never called.</summary>
+/// <summary>A source of choices as the preview answers it: a few sample choices; the real provider is never called.</summary>
 internal sealed class SampleOptionsProvider(string key) : DefinitionHandler(key), IDataSourceProvider
 {
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
@@ -73,12 +75,12 @@ internal sealed class SampleOptionsProvider(string key) : DefinitionHandler(key)
 }
 
 /// <summary>
-/// SCRUM-1269: the components of a preview. A preview runs no script, so a list, which reads its rows with one, is drawn as a table of its shown columns with sample rows, and the fields of a
-/// record that has no value get a sample one. Every other component is drawn as it is.
+/// the components of a preview. A preview runs no script, so a list, which reads its rows with one, is drawn as a table of its shown columns with sample rows,
+/// and the fields of a record that has no value get a sample one. Every other component is drawn as it is.
 /// </summary>
 public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPemsComponentRenderer
 {
-    private static readonly TranslatableText Caption = Msg("Sample rows", "ردیف‌های نمونه");
+    private static TranslatableText Caption => EngineText("sample.sampleRows");
 
     public Task<string> RenderAsync(string key, IDictionary<string, object?> parameters, CultureInfo? culture = null)
     {
@@ -88,7 +90,8 @@ public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPem
         return inner.RenderAsync(key, drawn, culture);
     }
 
-    public Task<string> RenderAsync<TComponent>(IDictionary<string, object?> parameters, CultureInfo? culture = null) where TComponent : Microsoft.AspNetCore.Components.IComponent
+    public Task<string> RenderAsync<TComponent>(IDictionary<string, object?> parameters,
+        CultureInfo? culture = null) where TComponent : Microsoft.AspNetCore.Components.IComponent
         => inner.RenderAsync<TComponent>(parameters, culture);
 
     private static Dictionary<string, object?> Table(DataGridOptions grid, CultureInfo culture)
@@ -100,11 +103,13 @@ public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPem
             Columns = shown.Select(c => new ColumnDescriptor
             {
                 Key = c.Key, Header = c.Header, Width = c.Width,
-                Alignment = (c.Align ?? (c.Type == "number" ? "end" : "start")) switch { "end" => ColumnAlignment.End, "center" => ColumnAlignment.Center, _ => ColumnAlignment.Start },
+                Alignment = (c.Align ?? (c.Type == "number" ? "end" : "start")) switch { "end" => ColumnAlignment.End, "center" => ColumnAlignment.Center,
+                    _ => ColumnAlignment.Start },
                 Kind = c.Type switch { "date" => ValueKind.Date, "datetime" => ValueKind.DateTime, _ => ValueKind.Auto },
             }).ToList(),
         };
-        var rows = Enumerable.Range(1, SampleData.Rows).Select(row => (IReadOnlyDictionary<string, object?>)shown.ToDictionary(c => c.Key, c => (object?)Cell(c, row, culture))).ToList();
+        var rows = Enumerable.Range(1, SampleData.Rows)
+            .Select(row => (IReadOnlyDictionary<string, object?>)shown.ToDictionary(c => c.Key, c => (object?)Cell(c, row, culture))).ToList();
         return new Dictionary<string, object?> { ["View"] = view, ["Rows"] = rows };
     }
 
@@ -118,7 +123,8 @@ public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPem
     public static RecordViewOptions Filled(RecordViewOptions record, CultureInfo culture)
     {
         var values = new Dictionary<string, string?>(record.Values ?? new Dictionary<string, string?>(), StringComparer.Ordinal);
-        foreach (var field in record.Fields.Where(f => string.IsNullOrEmpty(values.GetValueOrDefault(f.Key)))) values[field.Key] = SampleData.Text(field.Type, 1, culture);
+        foreach (var field in record.Fields.Where(f => string.IsNullOrEmpty(values.GetValueOrDefault(f.Key))))
+            values[field.Key] = SampleData.Text(field.Type, 1, culture);
         return record with { Values = values };
     }
 }

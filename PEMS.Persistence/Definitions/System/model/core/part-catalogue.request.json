@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "part-catalogue", "slug": "request", "titleField": "request-number" },
+    "shared": { "request": { "name": "id", "kind": "number", "label": { "en": "Request", "fa": "درخواست" }, "required": true, "hidden": true } },
     "menu": {
       "in": "proc.sub.warehouse",
       "order": 80,
@@ -129,17 +130,17 @@
         "slug": "requester",
         "type": "lookup",
         "title": { "fa": "درخواست‌کننده", "en": "Requester" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "required": true
       },
       {
         "slug": "unit-of-measure",
         "type": "lookup",
         "title": { "fa": "واحد سنجش", "en": "Unit of measure" },
-        "target": "entity:MaterialUOM",
-        "targetLabel": "Code",
-        "mustExist": { "where": { "IsActive": true }, "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." } }
+        "target": "warehouse.unit",
+        "targetLabel": "code",
+        "mustExist": { "where": { "is-active": true }, "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." } }
       },
       { "slug": "manufacturer", "type": "lookup", "target": "part-catalogue.manufacturer", "requireActive": true },
       {
@@ -243,59 +244,61 @@
       { "slug": "attributes", "title": { "fa": "ویژگی‌ها", "en": "Attributes" }, "multiline": true }
     ],
     "rules": {
+      "let": { "open": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled'" },
       "validation": [
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['minimum-stock'] != null and values['minimum-stock'] < 0)",
+          "when": "let.open and (values['minimum-stock'] != null and values['minimum-stock'] < 0)",
           "field": "minimum-stock",
           "message": { "fa": "حداقل موجودی: مقدار نمی‌تواند منفی باشد.", "en": "Minimum Stock: Value cannot be negative." }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['max-consumption-rate'] != null and values['max-consumption-rate'] < 0)",
+          "when": "let.open and (values['max-consumption-rate'] != null and values['max-consumption-rate'] < 0)",
           "field": "max-consumption-rate",
           "message": { "fa": "حداکثر نرخ مصرف: مقدار نمی‌تواند منفی باشد.", "en": "Max Consumption Rate: Value cannot be negative." }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['first-purchase-quantity'] != null and values['first-purchase-quantity'] < 0)",
+          "when": "let.open and (values['first-purchase-quantity'] != null and values['first-purchase-quantity'] < 0)",
           "field": "first-purchase-quantity",
           "message": { "fa": "مقدار خرید اولیه: مقدار نمی‌تواند منفی باشد.", "en": "First Purchase Quantity: Value cannot be negative." }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['issued-qty'] != null and values['issued-qty'] < 0)",
+          "when": "let.open and (values['issued-qty'] != null and values['issued-qty'] < 0)",
           "field": "issued-qty",
           "message": { "fa": "مقدار تحویل‌شده: مقدار نمی‌تواند منفی باشد.", "en": "Issued Quantity: Value cannot be negative." }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['part-price'] != null and values['part-price'] < 0)",
+          "when": "let.open and (values['part-price'] != null and values['part-price'] < 0)",
           "field": "part-price",
           "message": { "fa": "قیمت قطعه: مقدار نمی‌تواند منفی باشد.", "en": "Part Price: Value cannot be negative." }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['part-price'] != null and values['part-price'] > 0 and values.currency == null)",
+          "when": "let.open and (values['part-price'] != null and values['part-price'] > 0 and values.currency == null)",
           "field": "currency",
           "message": { "fa": "ارز: برای قیمت یک ارز انتخاب کنید.", "en": "Currency: Select a currency for the price." }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['asset-type'] == 'LowValueAsset' and values['part-price'] != null and values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR' and values['part-price'] > settings['low-value-up-to'])",
+          "when": "let.open and values['asset-type'] == 'LowValueAsset' and let.in-rial and values['part-price'] != null and values['part-price'] > settings['low-value-up-to']",
           "field": "asset-type",
           "message": {
             "fa": "نوع دارایی: دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است. ({settings.low-value-up-to})",
             "en": "Asset Type: Low Value Asset applies only below the configured price threshold. ({settings.low-value-up-to})"
           },
           "lookups": { "currency": "currency" },
-          "settings": "part-catalogue.limits"
+          "settings": "part-catalogue.limits",
+          "let": { "in-rial": "values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR'" }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and isEmpty(values['new-manufacturer-name']))",
+          "when": "let.open and (values['is-new-manufacturer'] == true and isEmpty(values['new-manufacturer-name']))",
           "field": "new-manufacturer-name",
           "message": { "fa": "نام سازنده جدید: نام سازنده جدید را وارد کنید.", "en": "New Manufacturer Name: Enter the new manufacturer name." }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and not matches(values['new-manufacturer-name'], '[A-Za-z0-9][A-Za-z0-9 .,&()/+_\\'\\\\-]*'))",
+          "when": "let.open and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and not matches(values['new-manufacturer-name'], '[A-Za-z0-9][A-Za-z0-9 .,&()/+_\\'\\\\-]*'))",
           "field": "new-manufacturer-name",
           "message": { "fa": "نام سازنده جدید: نام سازنده جدید باید با حروف بزرگ لاتین باشد.", "en": "New Manufacturer Name: New manufacturer name must be Latin uppercase." }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and counts.known > 0)",
+          "when": "let.open and (values['is-new-manufacturer'] == true and not isEmpty(values['new-manufacturer-name']) and counts.known > 0)",
           "field": "new-manufacturer-name",
           "message": {
             "fa": "نام سازنده جدید: این سازنده قبلاً وجود دارد: {new-manufacturer-name}",
@@ -306,7 +309,7 @@
           }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] != true and values.manufacturer != null and lookups.manufacturer['is-wrong'] == true)",
+          "when": "let.open and (values['is-new-manufacturer'] != true and values.manufacturer != null and lookups.manufacturer['is-wrong'] == true)",
           "field": "manufacturer",
           "message": {
             "fa": "سازنده: این سازنده با برچسب (wrong) علامت‌گذاری شده و قابل استفاده نیست.",
@@ -315,7 +318,7 @@
           "lookups": { "manufacturer": "manufacturer" }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values.section != null and values['commodity-group-1'] != null and counts.mapped > 0 and counts.allowed == 0)",
+          "when": "let.open and (values.section != null and values['commodity-group-1'] != null and counts.mapped > 0 and counts.allowed == 0)",
           "field": "commodity-group-1",
           "message": {
             "fa": "گروه کالایی ۱: این گروه کالایی ۱ برای بخش انتخاب‌شده مجاز نیست.",
@@ -327,7 +330,7 @@
           }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['commodity-group-1'] != null and values['commodity-group-2'] != null and counts.mapped > 0 and counts.allowed == 0)",
+          "when": "let.open and (values['commodity-group-1'] != null and values['commodity-group-2'] != null and counts.mapped > 0 and counts.allowed == 0)",
           "field": "commodity-group-2",
           "message": {
             "fa": "گروه کالایی ۲: این گروه کالایی ۲ برای گروه ۱ انتخاب‌شده مجاز نیست.",
@@ -339,7 +342,7 @@
           }
         },
         {
-          "when": "row['current-step-key'] == 'PartCataloguer' and values['current-step-key'] == 'PartCataloguer' and values['assigned-part-number'] != null and values['request-type'] == 'Add' and row['assigned-part-number'] != values['assigned-part-number'] and counts.used > 0",
+          "when": "let.cataloguing and values['assigned-part-number'] != null and values['request-type'] == 'Add' and row['assigned-part-number'] != values['assigned-part-number'] and counts.used > 0",
           "field": "assigned-part-number",
           "counts": {
             "used": {
@@ -348,12 +351,14 @@
               "where": { "is-active": true, "status": { "notIn": ["Cancelled"] } }
             }
           },
-          "message": { "fa": "این شماره قطعه قبلاً استفاده شده است.", "en": "This part number is already used." }
+          "message": { "fa": "این شماره قطعه قبلاً استفاده شده است.", "en": "This part number is already used." },
+          "let": { "cataloguing": "row['current-step-key'] == 'PartCataloguer' and values['current-step-key'] == 'PartCataloguer'" }
         },
         {
-          "when": "row['current-step-key'] == 'PartCataloguer' and isEmpty(values['assigned-part-number']) and (values.status == 'Completed' or (values.status == 'InApproval' and values['current-step-key'] != 'PartCataloguer'))",
+          "when": "row['current-step-key'] == 'PartCataloguer' and isEmpty(values['assigned-part-number']) and (values.status == 'Completed' or let.approved)",
           "field": "assigned-part-number",
-          "message": { "fa": "شماره قطعه الزامی است.", "en": "Part number is required." }
+          "message": { "fa": "شماره قطعه الزامی است.", "en": "Part number is required." },
+          "let": { "approved": "values.status == 'InApproval' and values['current-step-key'] != 'PartCataloguer'" }
         }
       ]
     },
@@ -541,7 +546,7 @@
             "sectionCode": "section.code",
             "technicalClassCode": "technical-class.code",
             "technicalClassDescription": "technical-class.description",
-            "requesterName": "requester.{FirstName} {LastName}"
+            "requesterName": "requester.{first-name} {last-name}"
           },
           "as": {
             "requestNumber": "request-number",
@@ -707,8 +712,9 @@
               "as": "v",
               "handler": "values.compute",
               "compute": {
-                "manufacturerId": "if((lower(text(coalesce(values.isNewManufacturer, ''))) == 'true' or lower(text(coalesce(values.isNewManufacturer, ''))) == 'on'), '', coalesce(values.manufacturerId, ''))",
-                "newName": "if((lower(text(coalesce(values.isNewManufacturer, ''))) == 'true' or lower(text(coalesce(values.isNewManufacturer, ''))) == 'on'), upper(collapse(coalesce(values.newManufacturerName, ''))), '')",
+                "let": { "new-maker": "lower(text(coalesce(values.isNewManufacturer, ''))) in ['true', 'on']" },
+                "manufacturerId": "if(let.new-maker, '', coalesce(values.manufacturerId, ''))",
+                "newName": "if(let.new-maker, upper(collapse(coalesce(values.newManufacturerName, ''))), '')",
                 "number": "if(lower(coalesce(values.local, '')) == 'true', 'NO_PART_NR', trim(coalesce(values.manufacturerPartNumber, '')))",
                 "minimum": "if(upper(trim(coalesce(values.method, ''))) == 'A', '0', coalesce(values.minimumStock, ''))",
                 "maximum": "if(upper(trim(coalesce(values.method, ''))) == 'A', '0', coalesce(values.maxConsumptionRate, ''))",
@@ -781,9 +787,14 @@
               "as": "w",
               "handler": "values.compute",
               "compute": {
+                "let": {
+                  "other-name": "values.type == 'Change' and not isEmpty(trim(coalesce(values.oldName, ''))) and upper(alphanumeric(values.oldName)) != upper(alphanumeric(coalesce(values.makerName, values.newName, '')))",
+                  "other-code": "values.type == 'Change' and not isEmpty(trim(coalesce(values.oldCode, ''))) and upper(alphanumeric(values.oldCode)) != upper(alphanumeric(coalesce(values.number, '')))",
+                  "text": "upper(coalesce(values.fft, ''))"
+                },
                 "base": "collapse(coalesce(values.fft, ''))",
-                "vendor": "if(values.type == 'Change' and not isEmpty(trim(coalesce(values.oldName, ''))) and upper(alphanumeric(values.oldName)) != upper(alphanumeric(coalesce(values.makerName, values.newName, ''))) and not contains(upper(coalesce(values.fft, '')), 'VENDOR NAME:'), ' VENDOR NAME: ' + trim(values.oldName), '')",
-                "code": "if(values.type == 'Change' and not isEmpty(trim(coalesce(values.oldCode, ''))) and upper(alphanumeric(values.oldCode)) != upper(alphanumeric(coalesce(values.number, ''))) and not contains(upper(coalesce(values.fft, '')), 'VENDOR CODE:'), ' VENDOR CODE: ' + trim(values.oldCode), '')"
+                "vendor": "if(let.other-name and not contains(let.text, 'VENDOR NAME:'), ' VENDOR NAME: ' + trim(values.oldName), '')",
+                "code": "if(let.other-code and not contains(let.text, 'VENDOR CODE:'), ' VENDOR CODE: ' + trim(values.oldCode), '')"
               },
               "values": {
                 "fft": "step:now.free-format-text",
@@ -909,7 +920,7 @@
                   "OldManufacturerPartNumber": "old-manufacturer-part-number"
                 },
                 "texts": { "Description": "free-format-text" },
-                "lookups": [{ "name": "manufacturerName", "field": "manufacturer", "label": "name" }, { "name": "unitCode", "field": "unit-of-measure", "label": "Code" }],
+                "lookups": [{ "name": "manufacturerName", "field": "manufacturer", "label": "name" }, { "name": "unitCode", "field": "unit-of-measure", "label": "code" }],
                 "order": "completed-date",
                 "descending": true,
                 "columns": {
@@ -930,7 +941,7 @@
                 "code": "material-code",
                 "codes": { "PartNumber": "material-code", "ManufacturerPartNumber": "manufacturer-part-number" },
                 "texts": { "Description": "description", "LongDescription": "long-description" },
-                "lookups": [{ "name": "unitCode", "field": "uom", "label": "Code" }],
+                "lookups": [{ "name": "unitCode", "field": "uom", "label": "code" }],
                 "order": "material-code",
                 "columns": {
                   "partNumber": "material-code",
@@ -1177,7 +1188,7 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Request", "fa": "درخواست" }, "required": true, "hidden": true },
+          { "use": "request" },
           { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true },
           { "field": "request-type", "label": { "en": "Type", "fa": "نوع" }, "kind": "text", "hidden": true, "optionsFrom": null },
           { "field": "urgent", "kind": "switch" },
@@ -1506,7 +1517,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Request", "fa": "درخواست" }, "required": true, "hidden": true },
+          { "use": "request" },
           {
             "field": "existing-part-number",
             "required": true,
@@ -1597,10 +1608,7 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Request", "fa": "درخواست" }, "required": true, "hidden": true },
-          { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true }
-        ]
+        "fields": [{ "use": "request" }, { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true }]
       },
       "pc-request-retry-routing": {
         "columns": 1,
@@ -1929,14 +1937,14 @@
             ],
             "where": { "id": "param:id", "is-active": true },
             "lookups": {
-              "requesterName": "requester.{FirstName} {LastName}",
+              "requesterName": "requester.{first-name} {last-name}",
               "sectionCode": "section.code",
               "technicalClass": "technical-class.{code} - {description}",
               "classDefinition": "technical-class.long-description",
               "commodityGroup1": "commodity-group-1.{description}-{code}",
               "commodityGroup2": "commodity-group-2.{description}-{code}",
               "productFamily": "product-family.{description}-{code}",
-              "unit": "unit-of-measure.Code",
+              "unit": "unit-of-measure.code",
               "manufacturerName": "manufacturer.name",
               "supplierName": "supplier.name",
               "currencyCode": "currency.code",
@@ -2000,7 +2008,7 @@
             "fields": ["step-order", "step-key", "status", "skip-reason", "decided-date", { "name": "assigned-employee", "hidden": true }],
             "where": { "request": "param:id" },
             "sort": ["step-order"],
-            "lookups": { "assignedTo": "assigned-employee.{FirstName} {LastName}" },
+            "lookups": { "assignedTo": "assigned-employee.{first-name} {last-name}" },
             "as": { "order": "step-order", "stepKey": "step-key", "skipReason": "skip-reason", "decidedDate": "decided-date" }
           }
         }

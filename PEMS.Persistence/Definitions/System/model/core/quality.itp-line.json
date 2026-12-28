@@ -30,7 +30,7 @@
       { "slug": "itp", "type": "lookup", "title": { "fa": "ITP", "en": "ITP" }, "target": "quality.itp", "required": true },
       { "slug": "sequence-no", "type": "number", "title": { "fa": "ردیف", "en": "Sequence" }, "default": { "next": { "scope": ["itp"] } } },
       { "slug": "activity", "maxLength": 500, "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "entity:QCDiscipline", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "quality.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       {
         "slug": "inspection-category",
         "type": "choice",
@@ -53,8 +53,8 @@
         "slug": "notified-by",
         "type": "lookup",
         "title": { "fa": "اعلان‌کننده", "en": "Notified by" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model"
       }
     ],
@@ -108,7 +108,7 @@
           "where": { "itp": "param:id" },
           "sort": ["sequence-no"],
           "lookups": [
-            { "name": "disciplineName", "field": "discipline", "label": "Name" },
+            { "name": "disciplineName", "field": "discipline", "label": "name" },
             { "name": "categoryName", "field": "inspection-category" },
             { "name": "statusName", "field": "status" }
           ],
@@ -138,15 +138,9 @@
                 "id": "field:lineItemId",
                 "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" },
                 "values": { "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "when": "steps.line.status == 'pending'",
-                "id": "field:lineItemId",
-                "values": { "transition": "literal:notify" }
               }
-            ]
+            ],
+            "step": { "take": "notify", "id": "lineItemId", "when": "steps.line.status == 'pending'" }
           }
         }
       }

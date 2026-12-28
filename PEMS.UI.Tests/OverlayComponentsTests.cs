@@ -43,18 +43,6 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
         Has("role=\"status\"", info); HasNot("pems-alert__trace", info); HasNot("data-pems-dismiss", info);
     }
 
-    // ---- modal, drawer, confirm
-    [Fact]
-    public async Task Modal_is_a_labelled_native_dialog_with_a_close_button_in_each_language()
-    {
-        var o = new ModalOptions { Skin = ComponentSkin.Pems, Id = "m1", Title = T("جزئیات", "Details"), CloseLabel = T("بستن", "Close"), Body = T("متن", "Body text"), Size = OverlaySize.Large };
-        var en = await Render("modal", o, "en");
-        Has("<dialog id=\"m1\"", en); Has("pems-modal--large", en); Has("aria-labelledby=\"m1-title\"", en); Has("id=\"m1-title\"", en);
-        Has("data-pems-close", en); Has("aria-label=\"Close\"", en); Has(">Body text<", en);
-        var fa = await Render("modal", o, "fa");
-        Has("aria-label=\"بستن\"", fa); Has(">جزئیات<", fa); HasNot("Details", fa);
-    }
-
     [Fact]
     public async Task Drawer_sits_on_the_requested_side_and_is_a_dialog_too()
     {
@@ -62,23 +50,6 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
         var html = await Render("drawer", o, "en");
         Has("<dialog id=\"d1\"", html); Has("pems-drawer--start", html); Has("aria-labelledby=\"d1-title\"", html);
         Has("pems-drawer--end", await Render("drawer", o with { Side = DrawerSide.End }, "en"));
-    }
-
-    [Fact]
-    public async Task Confirm_dialog_with_a_reason_requires_it_and_posts_the_row_key_and_token()
-    {
-        var o = new ConfirmDialogOptions
-        {
-            Skin = ComponentSkin.Pems,
-            Id = "c1", Action = "/orders/cancel", Title = T("لغو", "Cancel order"), Message = T("مطمئن هستید؟", "Are you sure?"), ConfirmLabel = T("بله", "Yes"), CancelLabel = T("خیر", "No"),
-            ReasonLabel = T("دلیل", "Reason"), RequestToken = "tok123"
-        };
-        var en = await Render("confirm-dialog", o, "en");
-        Has("action=\"/orders/cancel\"", en); Has("method=\"post\"", en); Has("name=\"__RequestVerificationToken\" value=\"tok123\"", en);
-        Has("name=\"key\" data-pems-row-key-target", en); Has("required=\"required\"", en); Has("name=\"reason\"", en);
-        Has("pems-btn--danger", en); Has(">Yes</button>", en); Has(">No</button>", en); Has("aria-describedby=\"c1-message\"", en);
-        var without = await Render("confirm-dialog", o with { ReasonLabel = null, RequestToken = null }, "en");
-        HasNot("<textarea", without); HasNot("__RequestVerificationToken", without);
     }
 
     [Fact]
@@ -171,24 +142,20 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Default_skin_modal_drawer_and_confirm_are_bootstrap_markup()
+    public async Task The_default_drawer_is_bootstrap_markup()
     {
-        var modal = await Render("modal", new ModalOptions { Id = "m", Title = T("جزئیات", "Details"), CloseLabel = T("بستن", "Close"), Size = OverlaySize.Large }, "en");
-        Has("class=\"modal fade\"", modal); Has("class=\"modal-dialog modal-lg\"", modal); Has("data-bs-dismiss=\"modal\"", modal); HasNot("<dialog", modal);
         var drawer = await Render("drawer", new DrawerOptions { Id = "d", Title = T("فیلتر", "Filters"), CloseLabel = T("بستن", "Close"), Side = DrawerSide.Start }, "en");
         Has("class=\"offcanvas offcanvas-start\"", drawer); Has("data-bs-dismiss=\"offcanvas\"", drawer); HasNot("<dialog", drawer);
-        var confirm = await Render("confirm-dialog", new ConfirmDialogOptions { Id = "c", Action = "/x", Title = T("؟", "Sure?"), Message = T("پیام", "Message"), ConfirmLabel = T("بله", "Yes"), CancelLabel = T("خیر", "No") }, "en");
-        Has("class=\"modal fade\"", confirm); Has("class=\"btn btn-danger\"", confirm); Has("data-bs-dismiss=\"modal\"", confirm); Has("data-pems-row-key-target", confirm); HasNot("<dialog", confirm);
     }
 
 
     [Fact]
     public void The_overlay_script_and_stylesheet_are_offline_and_idempotent()
     {
-        var js = File.ReadAllText(Find("PEMS.UI/wwwroot/pems-overlay.js"));
+        var js = File.ReadAllText(Find("PEMS.UI/wwwroot/pems-dialog.js"));
         Assert.DoesNotContain("http", js); Assert.DoesNotContain("onclick", js); Assert.DoesNotContain("alert(", js);
         Assert.Contains("dataset.pemsInit", js);
-        var css = File.ReadAllText(Find("PEMS.UI/wwwroot/pems-ui.css"));
+        var css = StyleSheets.Text("pems-ui.css");
         Assert.DoesNotContain("z-index: 9", css);
     }
 

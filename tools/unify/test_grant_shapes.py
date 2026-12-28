@@ -3,7 +3,8 @@ import unittest
 
 import grant_shapes as gs
 
-SHORT = [{"roles": ["Shop.Keeper"], "permissions": ["shop.order.read", "shop.order.write"]}, {"permission": "shop.order.delete", "roles": ["Shop.Manager"], "keepActive": True}]
+SHORT = [{"roles": ["Shop.Keeper"], "permissions": ["shop.order.read", "shop.order.write"]},
+    {"permission": "shop.order.delete", "roles": ["Shop.Manager"], "keepActive": True}]
 WHOLE = [{"permission": "shop.order.delete", "roles": ["Shop.Manager"], "keepActive": True}, {"permission": "shop.order.read", "roles": ["Shop.Keeper"]},
          {"permission": "shop.order.write", "roles": ["Shop.Keeper"]}]
 

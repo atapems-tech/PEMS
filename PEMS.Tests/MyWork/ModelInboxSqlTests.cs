@@ -118,18 +118,21 @@ public sealed class ModelInboxSqlTests
     private static async Task<int> CreateAsync(PEMSDbContext db, World w, RecordType type, string title, Person by, bool start = true)
     {
         var flow = (await ModelFlows.ForAsync(w.Services, type, default))!;
-        await using var tx = await db.Database.BeginTransactionAsync();
         var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["title"] = title };
         ModelFlows.SetInitial(flow, type, row);
-        row["id"] = (await db.Database.SqlQueryRaw<int>("INSERT INTO " + RecordSql.Quoted(type.Key) + " ([title], [stage], [created-by]) OUTPUT INSERTED.[id] AS [Value] VALUES ({0}, {1}, {2});",
-            title, row["stage"]!, by.Name).ToListAsync()).Single();
-        if (start) Assert.Null(await ModelFlows.StartedAsync(w.Services, db, flow, type, row, new ActionInvocation(new Dictionary<string, string?>(), "en", ["Desk.Requester"], by.Name), default));
-        await tx.CommitAsync();
+        await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync();
+            row["id"] = (await db.Database.SqlQueryRaw<int>("INSERT INTO " + RecordSql.Quoted(type.Key) + " ([title], [stage], [created-by]) OUTPUT INSERTED.[id] AS [Value] VALUES ({0}, {1}, {2});",
+                title, row["stage"]!, by.Name).ToListAsync()).Single();
+            if (start) Assert.Null(await ModelFlows.StartedAsync(w.Services, db, flow, type, row, new ActionInvocation(new Dictionary<string, string?>(), "en", ["Desk.Requester"], by.Name), default));
+            await tx.CommitAsync();
+        });
         return (int)row["id"]!;
     }
 
     private static Task<IReadOnlyList<PEMS.Application.DTOs.MyApprovalItemDto>> InboxAsync(World w, Person who, params string[] roles)
-        => new ModelInboxSource(w.Services, new FakeCurrentUserContext { UserId = who.User, EmployeeId = who.Employee, Roles = roles }).PendingAsync(who.Employee, roles, default);
+        => new ModelInboxSource(w.Services, new FakeCurrentUserService { UserId = who.User, EmployeeId = who.Employee, Roles = roles }).PendingAsync(who.Employee, roles, default);
 
     [Fact]
     public async Task The_line_manager_sees_the_taxi_request_and_the_requester_does_not()

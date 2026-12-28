@@ -3,20 +3,24 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1384: a rows-pipeline reads its base source page by page, so it works over a source of any size. The first stages that take each row by itself run on every page; what stays in memory is
-// what they leave: a row a where drops is never held, a group after them is folded page by page, a limit after them ends the read. maxRows is the most rows held, and more is refused, never cut.
+// a rows-pipeline reads its base source page by page, so it works over a source of any size. The first stages that take each row by itself run on every page;
+// what stays in memory is what they leave: a row a where drops is never held, a group after them is folded page by page, a limit after them ends the read.
+// maxRows is the most rows held, and more is refused, never cut.
 public static class RowsPipelineBatches
 {
     private static readonly HashSet<string> Each = new(StringComparer.Ordinal) { "where", "compute", "select", "texts", "split", "unpivot", "join" };
     private static readonly HashSet<string> Kept = new(StringComparer.Ordinal) { "compute", "select", "texts" };
 
     // how the measures of two pages are put together; the others (avg, median, a distinct count, a slope) need every row
-    private static readonly Dictionary<string, string> Merges = new(StringComparer.Ordinal) { ["count"] = "sum", ["sum"] = "sum", ["min"] = "min", ["max"] = "max", ["first"] = "first", ["last"] = "last" };
+    private static readonly Dictionary<string, string> Merges = new(StringComparer.Ordinal) { ["count"] = "sum", ["sum"] = "sum", ["min"] = "min",
+        ["max"] = "max", ["first"] = "first", ["last"] = "last" };
 
-    private static (string Name, JsonNode? Value) Of(JsonNode? stage) => stage is JsonObject { Count: 1 } one ? (one.First().Key, one.First().Value) : ("", null);
+    private static (string Name, JsonNode? Value) Of(JsonNode? stage) => stage is JsonObject { Count: 1 } one ? (one.First().Key, one.First().Value)
+        : ("", null);
 
     /// <summary>Whether the stages give one row for each row of the source, in its order, so a page of the pipeline is the same page of its source.</summary>
-    public static bool RowForRow(JsonArray stages) => stages.All(s => Of(s) is var (name, value) && (Kept.Contains(name) || name == "join" && value?["many"]?.GetValue<bool>() != true));
+    public static bool RowForRow(JsonArray stages)
+        => stages.All(s => Of(s) is var (name, value) && (Kept.Contains(name) || name == "join" && value?["many"]?.GetValue<bool>() != true));
 
     /// <summary>The group stage that puts the groups of two pages together; null when a measure needs every row of its group.</summary>
     public static JsonObject? Merge(JsonObject group)
@@ -31,10 +35,11 @@ public static class RowsPipelineBatches
     }
 
     /// <summary>
-    /// The rows after <paramref name="stages"/>. <paramref name="page"/> gives the rows of page 1, 2, ... of the source and whether more follow; <paramref name="run"/> runs stages over rows
-    /// (<see cref="RowsPipelineEach.RunAsync"/>).
+    /// The rows after <paramref name="stages"/>. <paramref name="page"/> gives the rows of page 1, 2, ... of the source and whether more follow;
+    /// <paramref name="run"/> runs stages over rows (<see cref="RowsPipelineEach.RunAsync"/>).
     /// </summary>
-    public static async Task<List<Dictionary<string, object?>>> RunAsync(JsonArray stages, int maxRows, Func<int, Task<(List<Dictionary<string, object?>> Rows, bool More)>> page,
+    public static async Task<List<Dictionary<string, object?>>> RunAsync(JsonArray stages, int maxRows,
+        Func<int, Task<(List<Dictionary<string, object?>> Rows, bool More)>> page,
         Func<JsonArray, List<Dictionary<string, object?>>, Task<List<Dictionary<string, object?>>>> run)
     {
         static JsonArray Part(IEnumerable<JsonNode?> part) => new(part.Select(s => s?.DeepClone()).ToArray());

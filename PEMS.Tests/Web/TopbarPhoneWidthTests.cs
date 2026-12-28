@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Web;
 
@@ -9,17 +10,9 @@ namespace PEMS.Tests.Web;
 /// </summary>
 public class TopbarPhoneWidthTests
 {
-    private static string Read(params string[] parts)
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.slnx"))) dir = dir.Parent;
-        Assert.NotNull(dir);
-        return File.ReadAllText(Path.Combine([dir!.FullName, .. parts]));
-    }
-
     private static string PhoneBlock()
     {
-        var css = Read("PEMS.Web", "wwwroot", "css", "admin.css");
+        var css = StyleSheets.Text("admin.css");
         var start = css.IndexOf("@media (max-width: 575.98px) {", css.IndexOf("SCRUM-542", StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.True(start >= 0, "the SCRUM-542 phone-width block is missing from admin.css");
         var depth = 0;
@@ -49,5 +42,5 @@ public class TopbarPhoneWidthTests
 
     [Fact]
     public void TheActionGroup_IsTheFlexRowTheRuleTargets()
-        => Assert.Contains("<pems-flex align=\"center\" gap=\"3\">", Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+        => Assert.Contains("<pems-flex align=\"center\" gap=\"3\">", StyleSheets.Layout);
 }

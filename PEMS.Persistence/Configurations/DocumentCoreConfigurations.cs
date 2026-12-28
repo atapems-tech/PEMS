@@ -14,15 +14,8 @@ public sealed class DocumentConfiguration() : Mapping<Document>(builder =>
     // زیرکلاس‌ها (the document kinds) اعمال می‌شوند
     builder.Restrict(x => x.Project, x => x.Discipline);
 
-    builder.HasOne(x => x.FrozenByEmployee)
-        .WithMany()
-        .HasForeignKey(x => x.FrozenById)
-        .OnDelete(DeleteBehavior.Restrict);
-
-    builder.HasOne(x => x.UnfrozenByEmployee)
-        .WithMany()
-        .HasForeignKey(x => x.UnfrozenById)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.FrozenByEmployee, x => x.FrozenById);
+    builder.RestrictBy(x => x.UnfrozenByEmployee, x => x.UnfrozenById);
 
     builder.HasIndex(x => new { x.IsActive, x.DisciplineId, x.CreatedDate });
     builder.HasIndex(x => new { x.IsActive, x.ProjectId, x.CreatedDate });
@@ -81,20 +74,9 @@ public sealed class EngineeringDocumentConfiguration() : Mapping<EngineeringDocu
 
     builder.RowOf(x => x.Contract, x => x.EngineeringDocuments);
 
-    builder.HasOne(x => x.PreparedByEmployee)
-        .WithMany()
-        .HasForeignKey(x => x.PreparedById)
-        .OnDelete(DeleteBehavior.Restrict);
-
-    builder.HasOne(x => x.CheckedByEmployee)
-        .WithMany()
-        .HasForeignKey(x => x.CheckedById)
-        .OnDelete(DeleteBehavior.Restrict);
-
-    builder.HasOne(x => x.ApprovedByEmployee)
-        .WithMany()
-        .HasForeignKey(x => x.ApprovedById)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.PreparedByEmployee, x => x.PreparedById);
+    builder.RestrictBy(x => x.CheckedByEmployee, x => x.CheckedById);
+    builder.RestrictBy(x => x.ApprovedByEmployee, x => x.ApprovedById);
 });
 
 public sealed class ContractDocumentConfiguration() : Mapping<ContractDocument>(builder =>

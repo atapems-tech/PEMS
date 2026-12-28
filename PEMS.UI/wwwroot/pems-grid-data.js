@@ -1,0 +1,110 @@
+// The rows of a data grid (pems-grid.js): the query, one page at a time from cfg.url, and the requests and the browser storage the other parts use.
+(function () {
+    'use strict';
+
+    var Dom = window.PemsDom;
+    var Grid = window.PemsGridParts = window.PemsGridParts || {};
+
+    var CELL_OPS = { '>=': 'gte', '<=': 'lte', '>': 'gt', '<': 'lt', '!=': 'ne', '=': 'eq' };
+
+    /** Reads a key of the browser storage, or writes it when a value is given. */
+    function store(key, value) {
+        try {
+            if (value !== undefined) { window.localStorage.setItem(key, JSON.stringify(value)); return null; }
+            return JSON.parse(window.localStorage.getItem(key) || 'null');
+        } catch (e) { return null; }   // storage blocked: nothing is remembered
+    }
+
+    /** A form post to an action of the site; the answer is JSON. */
+    function postBody(url, body, options) {
+        return fetch(url, Object.assign({
+            method: 'POST', credentials: 'same-origin', body: body,
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': Dom.token() }
+        }, options));
+    }
+
+    function encoded(fields) {
+        return Object.keys(fields).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(fields[k]); }).join('&');
+    }
+
+    function postForm(url, fields) { return postBody(url, encoded(fields)); }
+
+    /** The query as address parameters: the sort, the search and the filters (">=5" in a number or date column is an operator); page 0 leaves the page out. */
+    function query(g, page) {
+        var p = new URLSearchParams(), state = g.state;
+        if (page) { p.set('page', String(page)); p.set('pageSize', String(g.cfg.pageSize)); }
+        if (state.sort.length) p.set('sort', state.sort.map(function (s) { return (s.desc ? '-' : '') + s.key; }).join(','));
+        if (state.search) p.set('q', state.search);
+        Object.keys(state.filters).forEach(function (k) {
+            var col = g.cols.filter(function (c) { return c.key === k; })[0], text = String(state.filters[k]).trim();
+            if (!text) return;
+            var m = /^(>=|<=|!=|>|<|=)\s*(.*)$/.exec(text);
+            p.set('f.' + k, m && col && col.type !== 'text' && col.type !== 'badge' ? CELL_OPS[m[1]] + ':' + m[2] : text);
+        });
+        return p;
+    }
+
+    function gridAddress(g, params) { return Dom.withQuery(g.cfg.url, params.toString()); }
+
+    function fetchPage(g, n) {
+        if (g.pages[n] || g.inflight[n]) return;
+        g.inflight[n] = true;
+        g.el.scroller.setAttribute('aria-busy', 'true');
+        var mine = g.generation;   // a late answer of an older query is ignored
+        Dom.getJson(gridAddress(g, query(g, n)), g.abort ? { signal: g.abort.signal } : null)
+            .then(function (data) {
+                if (mine !== g.generation) return;
+                g.pages[n] = data.items || [];
+                if (g.total === null || n === 1) g.total = data.total;
+                g.failed = false;
+                Grid.draw(g);
+            })
+            .catch(function (err) {
+                if ((err && err.name === 'AbortError') || mine !== g.generation) return;
+                g.failed = true;
+                g.el.status.textContent = g.T.error;
+            })
+            .then(function () {
+                if (mine !== g.generation) return;
+                delete g.inflight[n];
+                if (!Object.keys(g.inflight).length) g.el.scroller.setAttribute('aria-busy', 'false');
+            });
+    }
+
+    /** Forgets the rows and asks again from the first page. */
+    function reloadGrid(g, keepSelection) {
+        g.generation++;
+        Object.assign(g, { pages: {}, inflight: {}, total: null, failed: false, opened: {}, logicalPage: 1 });
+        if (g.abort) g.abort.abort();
+        g.abort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (!keepSelection) Grid.clearSelection(g);
+        g.el.scroller.scrollTop = 0;
+        Grid.layoutColumns(g);
+        if (g.el.head.childNodes.length) Grid.syncHeader(g); else Grid.buildHeader(g);
+        Grid.remember(g);
+        Grid.draw(g);
+        fetchPage(g, 1);
+    }
+
+    /** The row at an index; null while its page is on the way. */
+    function rowAt(g, i) {
+        var size = g.cfg.pageSize, n = Math.floor(i / size) + 1, page = g.pages[n];
+        if (!page) { fetchPage(g, n); return null; }
+        return page[i % size] || null;
+    }
+
+    function rowId(g, item) { return String(item[g.cfg.idField]); }
+
+    /** The ids of every row of the query, not only the loaded ones. */
+    function matchingIds(g) {
+        var p = query(g, 0);
+        p.set('page', '1');
+        p.set('pageSize', String(Math.min(Math.max(g.total || 0, g.cfg.pageSize || 50), 5000)));
+        return Dom.getJson(gridAddress(g, p)).then(function (d) { return (d.items || []).map(function (r) { return rowId(g, r); }); });
+    }
+
+    Object.assign(Grid, {
+        store: store, post: postBody, postForm: postForm, query: query, fetchPage: fetchPage, reload: reloadGrid, rowAt: rowAt, idOf: rowId, matchingIds:
+        matchingIds
+    });
+})();

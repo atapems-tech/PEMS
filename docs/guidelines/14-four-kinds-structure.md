@@ -1,7 +1,7 @@
 # 14. Four kinds, sectioned (module, model, flow, screen)
 
 Owner decision 2026-12-14 (SCRUM-1313). Every definition is one of four kinds: **module**, **model**, **flow**, **screen**. The step that made
-them was a mechanical move only: no payload, address, permission name or text changed. The converter is `tools/unify/convert.py`; this
+them was a mechanical move only: no payload, address, permission name or text changed. This
 chapter is its spec, and every later agent reads and writes definitions by it.
 
 ## 0. Only four kinds (owner 2026-12-18)
@@ -125,7 +125,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 
 | Section | Contains |
 |---|---|
-| `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move), `origin` |
+| `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move; a deny stored for the old record type or its choice lists still closes the model), `origin` |
 | `storage` | own table, or `adopt` (entity + column map); `changed` (what a changed type does with the values, chapter 15); `indexes`; `system` columns; `attachments` (the files of a record, section 12); `follows` (a row for every row of a platform table) |
 | `fields` | list: slug, title, type, component, required, unique, default, choices (`slug`, `title`, and `value` when an old table keeps another word), lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
@@ -204,6 +204,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
 - **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
+- **An action that takes a step of the flow** says it the same way: `"letter-issue": { "title": …, "step": "issue" }`. The step runs after its own `steps`; the posted field with the reason is named in `comment`. It does not stand beside a `handler`.
+- **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
   the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
 - **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
@@ -214,15 +216,20 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   - `{ "each": [ { "id": "ncrs", "title": {...} } ], "part": { ... } }` in a list is the part once per entry, with `{id}` and `{title}` of the entry;
   - `"let": { "due": "expression" }` names an expression, read as `let.due` in the object that says it and in all it holds. A later name may use an earlier one.
   - `shared_pieces.py --blocks 20` lists what stands in several places, `--share <file> <name> <pointer> <pointer>` writes it once and keeps what the container says.
+  - `{ "use": "module.name" }` is a piece of the section `shared` of that module, for every model, flow and screen (`ModulePieces.cs`). Inside such a piece another one is named with its module too. A change of the piece
+    reaches all of them at publish; a piece that is still used cannot be taken away. `shared_pieces.py --module <module> <name> <file>:<pointer> [...]` writes it. Use it for what means the same, not for what is equal by chance.
 - **What a model takes from another of its module** (`BorrowedModelParts.cs`, `tools/unify/borrowed_parts.py`): `"access": { "of": "shop.order" }` is the rows, rights, gates and conditions of that model, and what stands
   beside `of` comes before them; the grants, phases and fixed access stay with each model. `"choices": "shop.order.priority"` is the choices of that field. Use it only where a change of one must change the other.
   A model that is not there gives no access, and a change that breaks a model which takes the part is refused before it is published.
 - **Pick a value by a word**: `pick(row.kind, 'a', 'First', 'b', 'Second', 'Other')` in place of an `if` in an `if`; without a last value it is null.
+- **State of a due date**: `dueState(row.due, 30)` is `Unknown` (no date), `Overdue`, `DueSoon` (within these days) or `OK`.
+- **Same text**: `sameText(values.author, user.name)` compares without spaces at the ends and without case; an empty text is the same as none.
 - **A setting always has its value**: a required field with a default gives the default while no row is saved, and where a row was saved before the field came. `settings['shop.settings']['days']` stands in a flow too.
 - **A unique rule with `"whenChanged": true`** is asked in an update only when one of its fields changes, so an old pair of equal rows does not stop another change.
-- **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out.
+- **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out. The parts in `page.regions` of a screen and in `instances` of a component are written the same way (SCRUM-1474).
 - **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
 - **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.
+- **Nothing shown is lost** (SCRUM-1467, SCRUM-1465). Publish refuses a form field the user fills in and no step of the action reads, and a part in a region the layout does not have; what is lost today too, in the published version or where the form is served now, is not refused: the start tells it in its report, as it tells what nothing reads. `python tools/unify/lost_parts.py` and `convert.py --check` say the same for the shipped files.
 - `part_shapes.py` and `grant_shapes.py` in `tools/unify` write these forms (`--write <module>`), each only when it gives back the same definitions.
 - **A field without a `type` is a text; a decimal without `precision` and `scale` has 18 digits, 2 after the point** (SCRUM-1446, `StandardTexts.cs`). The designers show both and write them only where they differ.
 - **The column of the buttons of a row** among the `columns` of a part is `{ "actions": [...] }`: without a `key` it is neither sorted nor filtered. A block of `blocks` without a `type` is a link when it has an `href`, a heading when it has a `level`, else a text.
@@ -259,7 +266,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 A record workflow keeps its old shape inside the sections (stages with `key`, `name`, `nameFa`, `stageType`; transitions with `from`, `to`,
 `action`), so the record workflow engine reads it as before; its `legacy` block maps each stage key to the same slug. A model flow keeps
 R1's slug shape (`SlugWorkflowShape`). An old workflow that a model flow replaced (R1 kept it for the C2 cut-over until R17) has its own
-container; its default key is taken by the model flow, so its key is `<module>.<old key>` (listed in `tools/unify/exceptions.md`).
+container; its default key is taken by the model flow, so its key is `<module>.<old key>`.
 
 ## 4. Screen, `screen/<appKey>/<module>.<slug>.json` (old screen, and custom pages owned by no model)
 
@@ -380,34 +387,13 @@ the platform permission sets.
    posts to an action that redirects back to the form) the referrers already placed decide.
 4. Otherwise it belongs to the module that its key prefix, permission names (a permission set: its `module`) or `appKey` (`core`) name, in
    the module's shared sections. Reference data goes to the seed of its one target model, else of that module.
-5. Otherwise it goes on the exceptions list (`tools/unify/exceptions.md`), and an agent places it by hand in `tools/unify/placements.json`
-   (`"<old kind>/<old key>": { "container": "<kind>/<key>", "reason": "..." }`); the next run honours it.
+5. Otherwise it stands in the shared sections of the module its users belong to; a screen without a page (`core.shared-<area>`) or a module
+   without a head (`{ "module": { "slug": "<key>" } }`) may hold members no other container owns.
 
-**Areas of the module `core` (SCRUM-1316).** After rule 4, a form, data source or action that rule 4 put in the module `core` goes to the
-screen of its area instead, by its key prefix (the key itself, or the prefix followed by `-` or `.`), as `tools/unify/areas.json` lists them
-(`"screen/core.shared-<area>": { "title": { "en", "fa" }, "prefixes": [...] }`). An area screen has no head: its `screen` section is
-`{ "module": "core", "slug": "shared-<area>" }`, and it holds the members unchanged under their old keys. A key no area names stays in the
-module `core`, which keeps its `permissions`, `routes` and `seed`. Ten areas on 2026-12-14: letters, maintenance, part-catalogue, supply,
-engineering, quality, production, people, tasks, platform (the module `core` went from 769171 to 155986 bytes).
-
-**Area modules (SCRUM-1318, W0-2 of the fast waves).** An area may also be a module, `"module/<key>": { "title", "prefixes" }`, and the longest
-matching prefix wins (`vdr-import` before `vdr`; one prefix in two areas is refused). A module with a module file (`supply`) takes the members in
-its shared sections (`forms`, `sources`, `actions`) and keeps its head; any other is made without a head, `{ "module": { "slug": "<key>" } }`
-with the area's title (no module switch is added, so it is on and nothing new is served). A module area with no prefix is made empty, as the
-home of a later wave. On 2026-12-14 the members of eight area screens moved, unchanged and under their old keys, into the module containers of
-the fast waves: assets, maintenance, reliability, work, permits, moc, organization, production, correspondence, documents, vdr, imports, tasks,
-help, ai, workspace, part-catalogue, warehouse, barcode, quality, and supply. What no module takes stays in `core.shared-platform` and
-`core.shared-people`; the emptied area screens were deleted (a stored row of one that is left in a database gives its members after the
-modules, which the section index orders first).
-
-Placed by hand on 2026-12-14: the ten platform help articles (`help-*`, `procurement-help`) went to the screen `core.help` (the help
-centre, `/p/help`), because the module `core` would have been over the 1 MiB store limit.
-
-## 8. The converter
+## 8. The tools
 
 ```
 python tools/unify/convert.py --check                                    # the checks that hold forever, on the containers on disk
-python tools/unify/convert.py --source-ref $(cat tools/unify/source-ref.txt)   # the one-shot conversion (history), writes the containers
 python tools/unify/test_convert.py                                       # the self-test
 python tools/unify/slugs.py --left                                       # SCRUM-1420: the models whose fields are still written by `name`, per module
 python tools/unify/slugs.py --convert <model key> ...                    # gives them slugs, with the seeds of their rows
@@ -415,7 +401,7 @@ python tools/unify/slugs.py --convert <model key> ...                    # gives
 
 `slugs.py` turns a model that was a record type (fields by `name`) into the style of the other models: the fields get slugs, `legacy.columns` moves the columns of the table once, `access.permissions` and
 `list.page` keep rights and menu places, and the old record key goes on answering (`ConvertedKeys`). The columns of a list keep their names (`as`), so saved views and links work on. It proves that pages and
-forms stay as they were, refuses a property it does not know, and prints `STILL NAMED` for a reference in another file, which is changed by hand. Self-test: `test_slugs.py`.
+forms stay as they were, refuses a property it does not know, and prints `STILL NAMED` for a reference in another file, which is changed by hand. A record type without permissions stays open to every signed-in user (`everyone`), its `rowAccess` says to whom; the shared pieces of the file stay. Self-test: `test_slugs.py`.
 
 `--check` (SCRUM-1318, W0-3) reads the containers as they are and proves: each file is a container of the four kinds at its path, with only
 the sections of this chapter and member sections of old documents by old key; each head gives back its old document by `origin.props`; each
@@ -565,9 +551,11 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
   `GET /api/m/x/export` answer 404), no derived save or form mode (POST or PUT `/api/m/x` is refused), no button on the derived list and detail pages. Stored definitions are not touched
   (`ModelDerivedOff`). **`"transition"`** turns off the derived step action `m.x.transition` (and `POST /api/m/x/{id}/{transition}`) and the step buttons of the derived detail page, so the
   flow moves only through the model's own actions with their writes and checks (moc.change).
-- **A field's `"labelWith": "model"`**, on a lookup to a platform entity with `targetLabel`: that one label and the derived choices `m.x.f.options` are read with the model's read right
-  instead of the entity's (`ModelLabelWith`; `entity-options` takes `model` and `field` for it).
-- **Numbering `{field:x.id}`**: the id of the looked-up row (the lookup's own value), for a lookup to a model or an entity: `MOC-{field:project.id}-{seq:4}` counts per project.
+- **A lookup names a model**: `"target": "organization.employee"`, and `targetLabel` a field of it, a template (`"{first-name} {last-name}"`) or a field one lookup further (`{employee-id.job-title}`);
+  without `targetLabel` the title of the target. A definition never names a table or its columns; one of an earlier version is read as the model over that table (`OldTargets.cs`, `old-targets.json`).
+- **A field's `"labelWith": "model"`**, on a lookup with `targetLabel`: that one label and the derived choices `m.x.f.options` are read with the read right of the model that has the field, not of the
+  target (`ModelLabelWith`). A target with fixed access gives only the fields it lists in `access.fixed.labels`. A count takes `"labelAccess": "grid"` for the looked-up fields in its `text`.
+- **Numbering `{field:x.id}`**: the id of the looked-up row (the lookup's own value), for a lookup: `MOC-{field:project.id}-{seq:4}` counts per project.
 - **`search.project`** (a lookup or number field the search's project narrows by) and **`search.subLabel` as a list** of up to 5 fields (joined by ` — `, a choice or status by its title).
 - **A record-aggregate measure's `where`** (and any record `where`) takes the operator form of the entity grammar: `{ "status": { "notIn": ["closed", "rejected"] } }`.
 - **A record grid's `as`**: `{ "mocNumber": "moc-number", "mocId": "id" }` copies a field, `id` or a lookup name to a second column name; sort and filters may use the second name.

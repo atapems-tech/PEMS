@@ -1,0 +1,359 @@
+/* Sign-in pages, part 3: the card, its fields and buttons, phone widths. Loads right after the part before it. */
+
+/* Colours of this sheet, each named by its use. */
+:root {
+    --auth-login-card-line: rgba(56, 189, 248, .45);
+    --auth-login-card-bg: rgba(8, 25, 46, .74);
+    --auth-login-card-shadow: rgba(0, 6, 20, .65);
+    --auth-login-card-glow: rgba(14, 165, 233, .25);
+    --auth-login-card-edge: rgba(255, 255, 255, .15);
+    --auth-login-emblem-glow: rgba(14, 165, 233, .55);
+    --auth-login-subtitle: #9cb9d3;
+    --auth-login-input-bg: rgba(12, 34, 58, .72);
+    --auth-login-input-line: rgba(75, 142, 195, .5);
+    --auth-login-input-muted: #8da9c4;
+    --auth-login-input-line-focus: #38bdf8;
+    --auth-login-input-glow-focus: rgba(56, 189, 248, .4);
+    --auth-login-link: #38bdf8;
+    --auth-login-check-text: #c2dcf2;
+    --auth-login-check-line: rgba(56, 189, 248, .6);
+    --auth-login-check-bg: rgba(12, 34, 58, .8);
+    --auth-login-check-fill: #00b4d8;
+    --auth-login-link-hover: #7dd3fc;
+    --auth-login-link-glow: rgba(56, 189, 248, .6);
+    --auth-login-cta-start: #ff6b00;
+    --auth-login-cta-middle: #ff8c00;
+    --auth-login-cta-end: #ffa500;
+    --auth-login-cta-shadow: rgba(255, 107, 0, .45);
+    --auth-login-cta-shadow-hover: rgba(255, 107, 0, .65);
+    --auth-login-language-text: #a9c6e0;
+    --auth-login-language-bg: rgba(12, 34, 58, .7);
+    --auth-login-language-line: rgba(56, 189, 248, .35);
+    --auth-login-language-choice: #8bb2d4;
+    --auth-login-language-active-bg: #09c;
+    --auth-login-language-active-glow: rgba(0, 153, 204, .6);
+    --auth-login-notes-line: rgba(56, 189, 248, .2);
+    --auth-login-notes-divider: rgba(56, 189, 248, .25);
+    --auth-login-note-icon: #38bdf8;
+    --auth-login-note-icon-glow: rgba(56, 189, 248, .5);
+    --auth-login-note-title: #d8e8f7;
+    --auth-login-note-text: #8da9c4;
+    --auth-login-foot: #7094b5;
+    --auth-login-footer-text: #aac4dd;
+}
+/* --- Right Column: The Glassmorphic Login Card --- */
+.auth-card-login {
+    position: relative;
+    justify-self: end;
+    width: 100%;
+    max-width: 450px;
+    margin: 0;
+    border: 1px solid var(--auth-login-card-line);
+    border-radius: 28px;
+    padding: 34px 30px;
+    background: var(--auth-login-card-bg);
+    box-shadow:
+        0 24px 60px var(--auth-login-card-shadow),
+        0 0 40px var(--auth-login-card-glow),
+        inset 0 1px 0 var(--auth-login-card-edge);
+    color: var(--pems-text-bright);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+}
+
+/* What the wide card gives the library components on it (the page itself is a definition, SCRUM-1370) */
+.auth-card-login h2 {
+    font-size: 23px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--pems-text-bright) !important;
+    margin: 0 0 4px 0;
+    text-shadow: 0 2px 8px var(--auth-title-shadow);
+}
+
+.auth-card-login .pems-emblem {
+    filter: drop-shadow(0 0 25px var(--auth-login-emblem-glow));
+}
+
+.auth-card-login p.subtitle {
+    font-size: 13.5px;
+    text-align: center;
+    color: var(--auth-login-subtitle);
+    margin-bottom: 22px;
+}
+
+/* Form Inputs with Icons - SCRUM-1013: the library field (pems-field icon / reveal) in the login card's look */
+.auth-card-login .pems-field__control .pems-input {
+    width: 100%;
+    min-height: 48px;
+    background: var(--auth-login-input-bg) !important;
+    border: 1px solid var(--auth-login-input-line) !important;
+    border-radius: 12px !important;
+    color: var(--pems-text-bright) !important;
+    font-size: 14px;
+    padding-block: 10px;
+    padding-inline: 14px 44px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* the show/hide button sits beside the icon, so the text stops before both */
+.auth-card-login .pems-field__control--icon.pems-field__control--reveal .pems-input {
+    padding-inline-end: 68px;
+}
+
+.auth-card-login .pems-field__control .pems-input::placeholder {
+    color: var(--auth-login-input-muted) !important;
+    opacity: 0.9;
+}
+
+.auth-card-login .pems-field__control .pems-input:focus {
+    border-color: var(--auth-login-input-line-focus) !important;
+    box-shadow: 0 0 16px var(--auth-login-input-glow-focus) !important;
+    outline: none;
+}
+
+.auth-card-login .pems-field__icon {
+    inset-inline-end: 14px;
+    font-size: 19px;
+    color: var(--auth-login-input-muted);
+}
+
+.auth-card-login .pems-field__reveal {
+    inset-inline-end: 38px;
+    color: var(--auth-login-input-muted);
+    font-size: 18px;
+    padding: 4px;
+    transition: color 0.2s ease;
+}
+
+.auth-card-login .pems-field__reveal:hover {
+    color: var(--auth-login-link);
+}
+
+.auth-card-login .pems-field__error {
+    margin-top: 4px;
+    color: var(--bs-danger);
+    font-size: 0.875em;
+}
+
+/* A check box with a link at the end of its line */
+.auth-card-login .pems-field--linked {
+    margin-bottom: 1.5rem;
+    font-size: 13.5px;
+}
+
+.auth-card-login .pems-field__check {
+    gap: 8px;
+    color: var(--auth-login-check-text);
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.auth-card-login .pems-field__check input {
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    border: 1px solid var(--auth-login-check-line);
+    background: var(--auth-login-check-bg);
+    accent-color: var(--auth-login-check-fill);
+    cursor: pointer;
+}
+
+.auth-card-login .pems-field__link {
+    color: var(--auth-login-link);
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.auth-card-login .pems-field__link:hover {
+    color: var(--auth-login-link-hover);
+    text-shadow: 0 0 10px var(--auth-login-link-glow);
+}
+
+/* The main button (Orange Glow Gradient) */
+.auth-card-login .pems-form .btn-pems {
+    min-height: 48px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(90deg, var(--auth-login-cta-start) 0%, var(--auth-login-cta-middle) 50%, var(--auth-login-cta-end) 100%);
+    color: var(--pems-text-on-color) !important;
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px var(--auth-login-cta-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.auth-card-login .pems-form .btn-pems:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 12px 30px var(--auth-login-cta-shadow-hover);
+}
+
+.auth-card-login .pems-form .btn-pems:active {
+    transform: translateY(0);
+}
+
+/* its icon stands after the label and points to the end of the line in both directions */
+.auth-card-login .pems-btn__face {
+    display: inline-flex;
+    align-items: center;
+}
+
+.auth-card-login .pems-btn__face .bi {
+    order: 1;
+    margin: 0 !important;
+    margin-inline-start: 8px !important;
+    font-size: 18px;
+}
+
+html[dir="rtl"] .auth-card-login .pems-btn__face .bi {
+    transform: scaleX(-1);
+}
+
+.auth-card-login .pems-inline-progress {
+    font-size: inherit;
+    color: inherit;
+}
+
+.auth-card-login .pems-inline-progress .pems-dot {
+    background: currentColor;
+}
+
+.auth-card-login .pems-language-switch {
+    margin-top: 1.5rem;
+    padding-top: 8px;
+    color: var(--auth-login-language-text);
+}
+
+.auth-card-login .pems-language-switch__choices {
+    background: var(--auth-login-language-bg);
+    border-color: var(--auth-login-language-line);
+}
+
+.auth-card-login .pems-language-switch__choice {
+    color: var(--auth-login-language-choice);
+}
+
+.auth-card-login .pems-language-switch__choice:hover {
+    color: var(--pems-text-bright);
+}
+
+.auth-card-login .pems-language-switch__choice.active {
+    background: var(--auth-login-language-active-bg);
+    color: var(--pems-text-on-color);
+    box-shadow: 0 0 10px var(--auth-login-language-active-glow);
+}
+
+.auth-card-login .pems-icon-notes {
+    margin-top: 1.5rem;
+    border-color: var(--auth-login-notes-line);
+}
+
+.auth-card-login .pems-icon-notes__item + .pems-icon-notes__item::before {
+    background: var(--auth-login-notes-divider);
+}
+
+.auth-card-login .pems-icon-notes__icon {
+    color: var(--auth-login-note-icon);
+    filter: drop-shadow(0 0 6px var(--auth-login-note-icon-glow));
+}
+
+.auth-card-login .pems-icon-notes__title {
+    color: var(--auth-login-note-title);
+}
+
+.auth-card-login .pems-icon-notes__text {
+    color: var(--auth-login-note-text);
+}
+
+/* A quiet link at the foot of the card */
+.auth-card-login .auth-card-foot {
+    display: block;
+    margin-top: 1rem;
+    text-align: center;
+    color: var(--auth-login-foot);
+    font-size: 12px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.auth-card-login .auth-card-foot:hover {
+    color: var(--auth-login-link);
+    text-decoration: underline;
+}
+
+.auth-footer-login {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    color: var(--auth-login-footer-text);
+    text-align: center;
+}
+
+/* Text alignment & direction */
+html[dir="rtl"] .auth-wrapper-login .auth-brand-login,
+html[dir="rtl"] .auth-wrapper-login .auth-card-login,
+html[dir="rtl"] .auth-wrapper-login .auth-footer-login {
+    direction: rtl;
+    text-align: start;
+}
+
+html[dir="ltr"] .auth-wrapper-login .auth-brand-login,
+html[dir="ltr"] .auth-wrapper-login .auth-card-login,
+html[dir="ltr"] .auth-wrapper-login .auth-footer-login {
+    direction: ltr;
+    text-align: start;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .auth-wrapper-login {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+        width: min(560px, 100%);
+        padding: 16px;
+    }
+
+    .auth-features-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .auth-card-login {
+        justify-self: stretch;
+        max-width: none;
+    }
+
+    .auth-footer-login {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .auth-features-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .auth-hero-banner .auth-story-title {
+        font-size: 20px;
+    }
+
+    .auth-card-login {
+        border-radius: 20px;
+        padding: 24px 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-body-login *,
+    .auth-body-login *::before,
+    .auth-body-login *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}

@@ -48,67 +48,47 @@
           "main": [
             {
               "id": "by-activity",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "by-activity",
-                "title": { "fa": "فعالیت به تفکیک نوع", "en": "Activities by type" },
-                "url": "/d/services.sport-activity-plan.sport-by-activity",
-                "idField": "activity",
-                "columns": [
-                  { "key": "activity" },
-                  { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
-                  { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 100, "type": "number" },
-                  { "key": "cost", "width": 120, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/services.sport-activity-plan.sport-by-activity",
+              "title": { "fa": "فعالیت به تفکیک نوع", "en": "Activities by type" },
+              "idField": "activity",
+              "columns": [
+                { "key": "activity" },
+                { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
+                { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 100, "type": "number" },
+                { "key": "cost", "width": 120, "type": "number" }
+              ]
             }
           ],
           "middle": [
             {
               "id": "by-venue",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "by-venue",
-                "title": { "fa": "فعالیت به تفکیک مکان", "en": "Activities by venue" },
-                "url": "/d/services.sport-activity-plan.sport-by-venue",
-                "idField": "venue",
-                "columns": [
-                  { "key": "venue", "header": { "fa": "مکان", "en": "Venue" } },
-                  { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
-                  { "key": "cost", "width": 120, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/services.sport-activity-plan.sport-by-venue",
+              "title": { "fa": "فعالیت به تفکیک مکان", "en": "Activities by venue" },
+              "idField": "venue",
+              "columns": [
+                { "key": "venue", "header": { "fa": "مکان", "en": "Venue" } },
+                { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
+                { "key": "cost", "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "by-status",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "by-status",
-                "title": { "fa": "فعالیت به تفکیک وضعیت", "en": "Activities by status" },
-                "url": "/d/services.sport-activity-plan.sport-by-status",
-                "idField": "status",
-                "columns": [{ "key": "status", "width": 160 }, { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" }],
-                "density": "compact"
-              }
+              "table": "/d/services.sport-activity-plan.sport-by-status",
+              "title": { "fa": "فعالیت به تفکیک وضعیت", "en": "Activities by status" },
+              "idField": "status",
+              "columns": [{ "key": "status", "width": 160 }, { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" }]
             }
           ],
           "side": [
             {
               "id": "by-discipline",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "by-discipline",
-                "title": { "fa": "ثبت‌نام به تفکیک رشته", "en": "Registrations by discipline" },
-                "url": "/d/services.sport-registration.sport-registrations-by-discipline",
-                "idField": "discipline",
-                "columns": [
-                  { "key": "discipline", "header": { "fa": "رشته", "en": "Discipline" } },
-                  { "key": "registrations", "header": { "fa": "ثبت‌نام", "en": "Registrations" }, "width": 100, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/services.sport-registration.sport-registrations-by-discipline",
+              "title": { "fa": "ثبت‌نام به تفکیک رشته", "en": "Registrations by discipline" },
+              "idField": "discipline",
+              "columns": [
+                { "key": "discipline", "header": { "fa": "رشته", "en": "Discipline" } },
+                { "key": "registrations", "header": { "fa": "ثبت‌نام", "en": "Registrations" }, "width": 100, "type": "number" }
+              ]
             }
           ]
         }

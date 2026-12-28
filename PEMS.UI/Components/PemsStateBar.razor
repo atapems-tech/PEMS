@@ -50,7 +50,8 @@
                 @foreach (var tab in Options.Tabs)
                 {
                     <li class="nav-item">
-                        <a class="@(tab == Open ? "nav-link active" : "nav-link")" href="@tab.Url" aria-current="@(tab == Open ? "page" : null)"><PemsIcon Options="@(new IconOptions { Name = tab.Icon ?? "bi-dot", Css = "me-1", Attributes = Hidden })" />@Locale.Text(tab.Label)</a>
+                        <a class="@(tab == Open ? "nav-link active" : "nav-link")" href="@tab.Url" aria-current="@(tab == Open ? "page" : null)"><PemsIcon
+                            Options="@(new IconOptions { Name = tab.Icon ?? "bi-dot", Css = "me-1", Attributes = Hidden })" />@Locale.Text(tab.Label)</a>
                     </li>
                 }
             </ul>

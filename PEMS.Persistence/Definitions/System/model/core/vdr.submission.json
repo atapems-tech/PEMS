@@ -49,8 +49,8 @@
         "slug": "client-transmittal",
         "type": "lookup",
         "title": { "fa": "ترانسمیتال کارفرما (پیوند)", "en": "Client transmittal" },
-        "target": "entity:Transmittal",
-        "targetLabel": "TransmittalNo"
+        "target": "documents.transmittal",
+        "targetLabel": "transmittal-no"
       },
       { "slug": "vendor-issued-date", "type": "datetime", "title": { "fa": "تاریخ صدور فروشنده", "en": "Vendor issued" } },
       {
@@ -86,24 +86,24 @@
         "slug": "main-file",
         "type": "lookup",
         "title": { "fa": "فایل اصلی", "en": "Main file" },
-        "target": "entity:DocumentAttachment",
-        "targetLabel": "FileName",
+        "target": "correspondence.letter-attachment",
+        "targetLabel": "file-name",
         "labelWith": "model"
       },
       {
         "slug": "comment-sheet-file",
         "type": "lookup",
         "title": { "fa": "فایل برگه نظر", "en": "Comment sheet file" },
-        "target": "entity:DocumentAttachment",
-        "targetLabel": "FileName",
+        "target": "correspondence.letter-attachment",
+        "targetLabel": "file-name",
         "labelWith": "model"
       },
       {
         "slug": "reply-sheet-file",
         "type": "lookup",
         "title": { "fa": "فایل برگه پاسخ", "en": "Reply sheet file" },
-        "target": "entity:DocumentAttachment",
-        "targetLabel": "FileName",
+        "target": "correspondence.letter-attachment",
+        "targetLabel": "file-name",
         "labelWith": "model"
       },
       {
@@ -216,7 +216,8 @@
             { "name": "returnDue", "expression": "addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])" },
             {
               "name": "dueKind",
-              "expression": "row['comment-date'] == null and row.contractorDue != null ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null ? (now() > row.returnDue ? 'returnLate' : 'return') : null)"
+              "let": { "commentDue": "row['comment-date'] == null and row.contractorDue != null", "returnDue": "row['reply-sheet-date'] == null and row.returnDue != null" },
+              "expression": "let.commentDue ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : let.returnDue ? (now() > row.returnDue ? 'returnLate' : 'return') : null"
             },
             { "name": "overdueWord", "expression": "'x'", "texts": { "x": { "fa": "(تاخیر)", "en": "(overdue)" } } },
             {
@@ -231,7 +232,11 @@
             },
             {
               "name": "due",
-              "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left(row.dueKind == 'contractor' or row.dueKind == 'contractorLate' ? row.contractorDue : row.returnDue, 10) + (row.dueKind == 'contractorLate' or row.dueKind == 'returnLate' ? ' ' + row.overdueWord : '')"
+              "let": {
+                "ofContractor": "row.dueKind == 'contractor' or row.dueKind == 'contractorLate'",
+                "late": "row.dueKind == 'contractorLate' or row.dueKind == 'returnLate'"
+              },
+              "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left(let.ofContractor ? row.contractorDue : row.returnDue, 10) + (let.late ? ' ' + row.overdueWord : '')"
             },
             { "name": "ftp", "expression": "row['ftp-uploaded-date'] == null ? null : left(row['ftp-uploaded-date'], 10)" },
             { "name": "resubmission", "expression": "row['review-category'] == 'CO' or row['review-category'] == 'RE'" },
@@ -263,7 +268,8 @@
             "url": "/Files/Preview/{raw.value}",
             "icon": "bi-eye",
             "showWhen": "row.canPreview == true",
-            "label": { "en": "Preview", "fa": "پیش‌نمایش" }
+            "label": { "en": "Preview", "fa": "پیش‌نمایش" },
+            "inDialog": true
           },
           { "key": "download", "url": "/Files/Download/{raw.value}", "icon": "bi-download", "label": { "en": "Download", "fa": "دانلود" } }
         ],
@@ -278,7 +284,7 @@
           "fields": ["revision-no", "main-file", "comment-sheet-file", "reply-sheet-file"],
           "where": { "vdr-item": "param:id" },
           "sort": ["-revision-no"],
-          "lookups": { "mainName": "main-file.FileName", "commentName": "comment-sheet-file.FileName", "replyName": "reply-sheet-file.FileName" },
+          "lookups": { "mainName": "main-file.file-name", "commentName": "comment-sheet-file.file-name", "replyName": "reply-sheet-file.file-name" },
           "computed": [
             { "name": "kindMain", "expression": "'x'", "texts": { "x": { "fa": "فایل اصلی", "en": "Main file" } } },
             { "name": "kindComment", "expression": "'x'", "texts": { "x": { "fa": "برگه نظر", "en": "Comment sheet" } } },
@@ -551,7 +557,7 @@
               "id": "field:vdrItemId",
               "gate": "edit",
               "into": ["ftp-folder"],
-              "pattern": "{field:project.ProjectCode}/{field:vendor.Name}/{field:document-number}"
+              "pattern": "{field:project.project-code}/{field:vendor.name}/{field:document-number}"
             },
             { "as": "folder", "handler": "record.read", "recordType": "vdr.item", "id": "field:vdrItemId" },
             {
@@ -591,7 +597,7 @@
         "where": { "vdr-item": "param:id", "main-file": { "null": false } },
         "sort": ["-revision-no"],
         "limit": 1,
-        "lookups": { "mainName": "main-file.FileName" },
+        "lookups": { "mainName": "main-file.file-name" },
         "computed": [{ "name": "src", "expression": "'/Files/Preview/' + row['main-file']" }, { "name": "title", "expression": "row.mainName" }],
         "as": { "fileId": "main-file" }
       },

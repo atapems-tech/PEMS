@@ -40,8 +40,8 @@
         "slug": "document",
         "type": "lookup",
         "title": { "fa": "مدرک پیوندشده", "en": "Linked document" },
-        "target": "entity:Document",
-        "targetLabel": "DocumentNo",
+        "target": "documents.document",
+        "targetLabel": "document-no",
         "labelWith": "model"
       },
       { "slug": "title", "maxLength": 500 },
@@ -60,7 +60,12 @@
     },
     "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] } },
     "list": {
-      "mdb-documents": {
+      "mdb-documents": { "use": "documents-of-a-part", "with": { "part": "part-a" }, "args": { "url": null } },
+      "mdb-details-part-b": { "use": "documents-of-a-part", "with": { "part": "part-b" } },
+      "mdb-details-part-c": { "use": "documents-of-a-part", "with": { "part": "part-c" } }
+    },
+    "shared": {
+      "documents-of-a-part": {
         "title": { "fa": "مدارک کتاب اطلاعات سازنده", "en": "Manufacturer data book documents" },
         "table": "def:related-table",
         "columns": [
@@ -72,35 +77,7 @@
         ],
         "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger", "method": "post" }],
         "buttonsWidth": 120,
-        "args": { "id": "part-a", "title": null }
-      },
-      "mdb-details-part-b": {
-        "title": { "fa": "مدارک کتاب اطلاعات سازنده", "en": "Manufacturer data book documents" },
-        "table": "def:related-table",
-        "columns": [
-          { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-          { "key": "title", "width": 280 },
-          { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-          { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-          { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
-        ],
-        "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger", "method": "post" }],
-        "buttonsWidth": 120,
-        "args": { "url": "/d/mdb-documents", "id": "part-b", "title": null }
-      },
-      "mdb-details-part-c": {
-        "title": { "fa": "مدارک کتاب اطلاعات سازنده", "en": "Manufacturer data book documents" },
-        "table": "def:related-table",
-        "columns": [
-          { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-          { "key": "title", "width": 280 },
-          { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-          { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-          { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
-        ],
-        "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger", "method": "post" }],
-        "buttonsWidth": 120,
-        "args": { "url": "/d/mdb-documents", "id": "part-c", "title": null }
+        "args": { "url": "/d/mdb-documents", "id": "{part}", "title": null }
       }
     }
   }

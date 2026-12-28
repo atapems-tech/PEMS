@@ -143,12 +143,11 @@ public static class AccessControlSeeder
     private static async Task SeedRoleAssignmentsFromUserRolesAsync(PEMSDbContext db)
     {
         var userRoles = await db.UserRoles.Select(ur => new { ur.UserId, ur.RoleId }).ToListAsync();
+        var assigned = (await db.RoleAssignments.Where(a => a.ScopeType == "Global").Select(a => new { a.UserId, a.RoleId }).ToListAsync()).ToHashSet();
 
         foreach (var ur in userRoles)
         {
-            var exists = await db.RoleAssignments.AnyAsync(a =>
-                a.UserId == ur.UserId && a.RoleId == ur.RoleId && a.ScopeType == "Global");
-            if (exists) continue;
+            if (assigned.Contains(ur)) continue;
 
             db.RoleAssignments.Add(new RoleAssignment
             {

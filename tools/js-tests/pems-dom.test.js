@@ -1,0 +1,54 @@
+// The helpers every script shares (pems-dom.js): texts, addresses, values of a row, requests and the start-up of components.
+'use strict';
+const assert = require('assert');
+const page = require('./page.js');
+
+const asked = [];
+let answer = { ok: true, status: 200, json: () => Promise.resolve({ items: [1] }) };
+let observed = null;
+const present = [{ name: 'on the page' }];
+const context = page.run({
+    window: {}, Promise,
+    document: {
+        readyState: 'complete', documentElement: { lang: 'fa-IR' }, body: {},
+        querySelector: (s) => (s.indexOf('__RequestVerificationToken') > 0 ? { value: 'form-check' } : null),
+        querySelectorAll: () => present,
+    },
+    MutationObserver: function (run) { observed = run; this.observe = () => {}; },
+    fetch: (url, options) => { asked.push({ url, options }); return Promise.resolve(answer); },
+});
+const Dom = context.window.PemsDom;
+
+assert.strictEqual(Dom.fmt('{0} of {1}, {0}', 3, 7), '3 of 7, 3');
+assert.strictEqual(Dom.fmt(null, 3), '');
+assert.strictEqual(Dom.text(0), '0');
+assert.strictEqual(Dom.text(undefined), '');
+assert.strictEqual(Dom.normalize('  مدير\u200cيك  Test '), 'مدیریک test');
+assert.strictEqual(Dom.isFa(), true);
+
+assert.strictEqual(Dom.valueOf({ Title: 'a' }, 'title'), 'a');
+assert.strictEqual(Dom.valueOf({ Title: 'a', title: null }, 'title'), null);
+assert.strictEqual(Dom.valueOf(null, 'title'), '');
+
+assert.deepStrictEqual(['/p/x', '//host/x', '/\\host', 'https://host', '', null].map(Dom.isLocal), [true, false, false, false, false, false]);
+assert.strictEqual(Dom.withQuery('/d/x', 'q=1'), '/d/x?q=1');
+assert.strictEqual(Dom.withQuery('/d/x?a=2', 'q=1'), '/d/x?a=2&q=1');
+
+(async () => {
+    assert.deepStrictEqual((await Dom.getJson('/d/x', { cache: 'no-store' })).items, [1]);
+    assert.strictEqual(asked[0].options.cache, 'no-store');
+    await Dom.postJson('/a/x', { id: 5 });
+    assert.strictEqual(asked[1].options.headers.RequestVerificationToken, 'form-check');
+    assert.strictEqual(asked[1].options.body, '{"id":5}');
+    answer = { ok: false, status: 403 };
+    await assert.rejects(() => Dom.getJson('/d/x').catch((status) => { throw new Error(status); }), /403/);
+    await assert.rejects(() => Dom.postJson('/a/x', {}).catch((e) => { throw new Error(e.message); }), /403/);
+
+    // what is on the page starts at once, what is added later too, and nothing inside the skipped part
+    const started = [];
+    Dom.mount('[data-x]', (el) => started.push(el.name), '.made-by-library');
+    const added = (name, skipped) => ({ nodeType: 1, name, matches: () => true, closest: () => (skipped ? {} : null), querySelectorAll: () => [] });
+    observed([{ addedNodes: [added('dialog', false), added('inner', true), { nodeType: 3 }] }]);
+    assert.deepStrictEqual(started, ['on the page', 'dialog']);
+    console.log('pems-dom: ok');
+})().catch((e) => { console.error(e); process.exit(1); });

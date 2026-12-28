@@ -11,5 +11,6 @@ public interface IMyWorkService
     Task<MyApprovalsSummaryDto> GetSummaryAsync(int employeeId, IReadOnlyList<string> roles);
 
     /// <summary>فهرست صفحه‌بندی‌شده؛ مرتب: عقب‌افتاده‌ها، سپس ارجاع‌های شخصی (قبل از صف نقش)، سپس نزدیک‌ترین سررسید، سپس قدیمی‌ترین.</summary>
-    Task<MyApprovalsPageDto> GetApprovalsAsync(int employeeId, IReadOnlyList<string> roles, string? module, bool overdueOnly, bool personalOnly, int page, int pageSize);
+    Task<MyApprovalsPageDto> GetApprovalsAsync(int employeeId, IReadOnlyList<string> roles, string? module, bool overdueOnly, bool personalOnly, int page,
+        int pageSize);
 }

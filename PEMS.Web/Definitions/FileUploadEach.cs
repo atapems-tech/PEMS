@@ -6,13 +6,15 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1374 (batch B10): file.upload-each (a step): stores every file of a form field that takes more than one, and runs the same steps for each stored file:
+// file.upload-each (a step): stores every file of a form field that takes more than one, and runs the same steps for each stored file:
 //   { "as": "files", "handler": "file.upload-each", "parameters": {
 //       "field": "files", "profile": "attachment", "folder": "scans", "maxFileMb": 50, "maxFiles": 50, "required": true,
 //       "steps": [ { "as": "row", "handler": "record.create", "parameters": { ... }, "values": { "path": "field:key", "name": "field:fileName" } }, ... ] } }
-// Every file is checked and stored as file.upload does it. The steps are those of action.steps: they read the posted values and key, fileName, size, contentType, extension and hash of the
-// stored file (a posted value of these names is never used), and run in the transaction of the calling action, so one refused file refuses all of them. The step returns count.
-public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory scopes, IServiceProvider? services) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+// Every file is checked and stored as file.upload does it. The steps are those of action.steps: they read the posted values and key, fileName, size,
+// contentType, extension and hash of the stored file (a posted value of these names is never used), and run in the transaction of the calling action, so one
+// refused file refuses all of them. The step returns count.
+public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory scopes, IServiceProvider? services) : DefinitionHandler(HandlerKey),
+    IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "file.upload-each";
     public const int DefaultFiles = 50, MaxFiles = 200;
@@ -21,8 +23,10 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["count"];
 
-    private static JsonObject Upload(JsonObject? parameters) => new((parameters ?? []).Where(p => !Own.Contains(p.Key)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
-    private static JsonObject Steps(JsonObject? parameters) => new() { ["steps"] = parameters?["steps"]?.DeepClone(), ["transaction"] = false };   // the transaction is the caller's
+    private static JsonObject Upload(JsonObject? parameters)
+        => new((parameters ?? []).Where(p => !Own.Contains(p.Key)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
+    // the transaction is the caller's
+    private static JsonObject Steps(JsonObject? parameters) => new() { ["steps"] = parameters?["steps"]?.DeepClone(), ["transaction"] = false };
 
     /// <summary>The runner of the steps; null in a check that has no handlers to ask.</summary>
     private StepsAction? Runner => services is null ? null : new StepsAction(services, null!);
@@ -36,7 +40,8 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
         return errors;
     }
 
-    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => Runner is not { } runner || await runner.MayAsync(invocation with { Parameters = Steps(invocation.Parameters) }, ct);
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => Runner is not { } runner
+        || await runner.MayAsync(invocation with { Parameters = Steps(invocation.Parameters) }, ct);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -45,8 +50,10 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
         var field = Str(p?["field"]) ?? "";
         var files = invocation.Files?.Where(f => f.Field == field).ToList() ?? [];
         var most = WholeNumber(p?["maxFiles"]) ?? DefaultFiles;
-        if (files.Count > most) return ActionOutcome.Refused(field, Msg($"Choose at most {most} files at a time.", $"در هر بار حداکثر {most} فایل انتخاب کنید."));
-        if (files.Count == 0 && await _one.ExecuteAsync(invocation with { Parameters = Upload(p), Files = [] }, ct) is { Ok: false } none) return none;   // required
+        if (files.Count > most)
+            return ActionOutcome.Refused(field, EngineText("file.chooseAtMostFilesAt", most));
+        // required
+        if (files.Count == 0 && await _one.ExecuteAsync(invocation with { Parameters = Upload(p), Files = [] }, ct) is { Ok: false } none) return none;
         foreach (var file in files)
         {
             var stored = await _one.ExecuteAsync(invocation with { Parameters = Upload(p), Files = [file] }, ct);
@@ -56,6 +63,7 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
             var done = await runner.ExecuteAsync(invocation with { Parameters = Steps(p), Values = values, Files = null }, ct);
             if (!done.Ok) return done;
         }
-        return ActionOutcome.Done(returned: new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = files.Count.ToString(CultureInfo.InvariantCulture) });
+        return ActionOutcome.Done(returned: new Dictionary<string, string?>(StringComparer.Ordinal)
+            { ["count"] = files.Count.ToString(CultureInfo.InvariantCulture) });
     }
 }

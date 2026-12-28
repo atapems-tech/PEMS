@@ -72,19 +72,16 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/km-suggestion-score-grid${asked}",
-                "density": "compact",
-                "id": "km-suggestion-score",
-                "title": { "fa": "امتیاز معیارها", "en": "Criteria scores" },
-                "columns": [
-                  { "key": "criterionLabel", "header": { "en": "Criterion", "fa": "معیار" }, "width": 200 },
-                  { "key": "score", "header": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" }, "width": 120, "type": "number" },
-                  { "key": "comment", "width": 150 },
-                  { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-suggestion-score/{id}" }] }
-                ]
-              }
+              "table": "/d/km-suggestion-score-grid${asked}",
+              "inputId": "km-suggestion-score",
+              "title": { "fa": "امتیاز معیارها", "en": "Criteria scores" },
+              "columns": [
+                { "key": "criterionLabel", "header": { "en": "Criterion", "fa": "معیار" }, "width": 200 },
+                { "key": "score", "header": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" }, "width": 120, "type": "number" },
+                { "key": "comment", "width": 150 },
+                { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-suggestion-score/{id}" }] }
+              ],
+              "idField": null
             }
           ]
         }

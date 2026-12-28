@@ -25,8 +25,8 @@
         "slug": "owner-discipline",
         "type": "lookup",
         "title": { "en": "Owner discipline", "fa": "دیسیپلین مالک" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "required-skills", "title": { "en": "Required skills", "fa": "مهارت‌های لازم" } }

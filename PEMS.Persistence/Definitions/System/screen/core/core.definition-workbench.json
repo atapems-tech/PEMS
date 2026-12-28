@@ -51,6 +51,12 @@
               "component": "button",
               "settings": { "tone": "neutral" },
               "inputs": { "label": { "en": "Import package", "fa": "ورود بسته" }, "href": "/f/definition-import" }
+            },
+            {
+              "id": "texts",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Texts of the program", "fa": "متن‌های برنامه" }, "href": "/p/definition-texts" }
             }
           ]
         },

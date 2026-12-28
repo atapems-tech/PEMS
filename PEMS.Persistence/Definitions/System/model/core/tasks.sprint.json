@@ -29,6 +29,14 @@
       { "slug": "status", "type": "status", "title": { "fa": "حالت", "en": "State" } },
       { "slug": "completed-date", "type": "datetime", "title": { "fa": "زمان تکمیل", "en": "Completed at" } }
     ],
+    "rules": {
+      "validation": [
+        {
+          "when": "values['start-date'] != null and values['end-date'] != null and values['start-date'] > values['end-date']",
+          "message": { "en": "Start date must not be after the end/due date.", "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
       "derived": "read",
@@ -36,15 +44,7 @@
       "gates": {
         "create": {
           "permission": "Task.Edit",
-          "values": {
-            "exists": {
-              "model": "tasks.member",
-              "match": { "work-space": "work-space" },
-              "employee": "employee",
-              "where": { "role": "Lead", "is-active": true },
-              "activeEmployee": true
-            }
-          },
+          "values": { "use": "tasks.lead-of-the-space" },
           "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         },
         "lead": { "permission": "Task.Edit", "any": ["lead"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
@@ -67,17 +67,7 @@
           "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         }
       },
-      "conditions": {
-        "lead": {
-          "exists": {
-            "model": "tasks.member",
-            "match": { "work-space": "work-space" },
-            "employee": "employee",
-            "where": { "role": "Lead", "is-active": true },
-            "activeEmployee": true
-          }
-        }
-      }
+      "conditions": { "lead": { "use": "tasks.lead-of-the-space" } }
     },
     "list": {
       "task-backlog-sprints": {
@@ -139,15 +129,7 @@
           "redirectBack": true,
           "handler": "record.create",
           "gate": "create",
-          "map": { "workSpaceId": "work-space", "name": "name", "goal": "goal", "startDate": "start-date", "endDate": "end-date" },
-          "deny": [
-            { "when": "isEmpty(values.name) or len(trim(values.name)) > 150", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-            { "when": "len(values.goal) > 1000", "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." } },
-            {
-              "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
-              "message": { "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد.", "en": "Start date must not be after the end/due date." }
-            }
-          ]
+          "map": { "workSpaceId": "work-space", "name": "name", "goal": "goal", "startDate": "start-date", "endDate": "end-date" }
         },
         "fields": [
           { "field": "work-space", "kind": "number", "label": { "fa": "شناسه فضا", "en": "Space id" }, "optionsFrom": null },
@@ -173,21 +155,7 @@
               "handler": "record.update",
               "id": "field:sprintId",
               "writes": ["name", "goal", "start-date", "end-date"],
-              "parameters": {
-                "gate": "manage",
-                "deny": [
-                  { "when": "row.status == 'closed'", "message": { "fa": "اسپرینت بسته شده است.", "en": "The sprint is closed." } },
-                  {
-                    "when": "isEmpty(values.name) or len(trim(values.name)) > 150",
-                    "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." }
-                  },
-                  { "when": "len(values.goal) > 1000", "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." } },
-                  {
-                    "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
-                    "message": { "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد.", "en": "Start date must not be after the end/due date." }
-                  }
-                ]
-              }
+              "parameters": { "gate": "manage", "deny": [{ "when": "row.status == 'closed'", "message": { "fa": "اسپرینت بسته شده است.", "en": "The sprint is closed." } }] }
             }
           ]
         },

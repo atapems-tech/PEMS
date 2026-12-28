@@ -59,6 +59,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "passport",
                   "label": {
                     "en": "Passport",
@@ -70,6 +71,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -85,6 +87,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -288,6 +291,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "passport",
                   "label": {
                     "en": "Passport",
@@ -299,6 +303,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -314,6 +319,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",

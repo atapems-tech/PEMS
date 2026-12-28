@@ -691,3 +691,71 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ET4 | Improvement | The same status had two Persian words: one in the list, one in its flow (for example a closed receipt, a contract under review) | The word of the list stands everywhere. The part catalogue list takes the words of its report for "In approval" and "Organization resolution required"; the tender report takes those of the contract list; the relationship explorer shows "Under review" for "UnderReview" | The same lists, the steps and the history of a record |
 | ET5 | Improvement | The choices of some fields were English codes in the forms and filters, also for a Persian reader: strategy (type, consequence, task, interval, source, trigger), plan (trigger, meter), alarm, calibration, asset status, risk level, cause and effect, findings of a discipline, attachments of a part request | A Persian reader sees Persian words; a strategy shows the same words as its page in both languages; the stored values are the same | Maintenance strategies and plans, assets, instruments, work orders, part catalogue |
 | ET6 | Improvement | The page Supply dashboard opened empty | It shows its eight figures and two tables (SCRUM-1465) | Procurement, Dashboard |
+| ET7 | Improvement | The history of a work order used other words than its page: "واگذارشده" for assigned, "معلق" (OnHold) for on hold | The history shows the words of the page: "تخصیص‌یافته" and "متوقف" (On hold); the names stand once, on the field of the status | Work order, status history |
+| ET8 | Improvement | The factors that shorten or lengthen the interval of a plan by criticality (A 0.5, C 1.5) were fixed | They are two fields of the maintenance settings, with the same values until someone changes them | Settings, maintenance; new maintenance plan |
+| ET9 | Improvement | "Closed within 14 days (%)" of the NCR indicators had the 14 days fixed | The days are a field of the new quality settings (14 until someone changes it); the column is called "Closed on time (%)" | Settings, quality; quality indicators |
+| ET10 | Improvement | The findings of the organization check, the reasons in class coverage and in CMMS readiness, and where an offered activity comes from were English sentences also for a Persian reader | Both languages; the English sentences are the same | Organization issues; class coverage; CMMS readiness; equipment passport |
+| ET11 | Improvement | The balance note of a production run was only Persian; the state of a certificate, the type of a demand source and the headings of the classification breakdown were only English | Both languages | Production run; employee details; replenishment details; classification dashboard |
+| ET12 | Improvement | The status filter of the work order lists offered 5 statuses, the maintenance calendar 6 and the CMMS report code words such as InProgress in both languages | Every filter offers all statuses of a work order, with the words of its page in both languages | Work orders; My work orders; Maintenance calendar; CMMS report |
+| ET13 | Improvement | The priority filter of the CMMS report offered "Normal", which no work order gets, and not Medium | Low, Medium, High and Critical, as on the work order | CMMS report |
+| ET14 | Improvement | The words "Downtime" and "Root Cause" in the failure analysis were English for a Persian reader | Both languages | Work order details, failure analysis |
+| ET15 | Improvement | The type filter of the stock ledger could not find transfers in, transfers out and acceptances | Ten types, these three included; "Reservation release" in place of "ReservationRelease" | Stock ledger |
+| ET16 | Improvement | The target type of a barcode, the kind, scope type and selection of a responsibility, the classification of a production output and the decision on a procurement package were typed; the form named or accepted only certain words | They are chosen from a list of the same words | Generate a barcode; Part catalogue administration, responsibility; Record an output; Approve a procurement package |
+| ET17 | Improvement | The refusals of a contract review and of a contract revision that is already decided showed the stored word | They show its title in the language of the reader | Contract details, reviews and revisions |
+| ET18 | Improvement | The part "Crew" of a work order had its English name in Persian too, in the page and in a refusal | In Persian it is "گروه کاری" | Work order details; a refusal to change the crew |
+| ET19 | Improvement | Eleven read-only pages of master data and the list "Organization readiness" opened only by typing their address | They are gone. The lists and edit forms of the same data show every field; the readiness figures stay on "Organization issues" | Departments, maintenance groups, material categories, qualifications, skills, spare parts, storage locations, units, warehouses, purchase order limits, contract approval rules; Organization issues |
+| ET20 | Improvement | The history of a part catalogue request showed the new status as a code word ("InApproval") in both languages | It shows the name of the status in the language of the reader; a word that is no status is shown as it is | Part catalogue request, history |
+
+## Shorter definitions, group tasks (SCRUM-1468)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NT1 | Improvement | "Archive" and "Restore" of tasks turned the state round: a task that was archived already came back when it was archived again, also from the bulk form of a list, where the choice "restore" was not read at all | The state asked for is set, one that is there already stays, and the bulk form does what its choice says | Page of a task, bulk forms of the task lists |
+| NT2 | Improvement | A name left empty or too long gave one general sentence above the form of a space, a sprint, a status or a type, the same for both cases | The sentence stands at the field and says which of the two it is. Lengths and rules are the same | Forms of spaces, sprints, statuses and types |
+| NT3 | Improvement | The rules "start before end" of a sprint, the category and the name of a status and the role of a member stood in each form | They stand once, in the model, so every way to save obeys them | Sprints, statuses, members |
+
+## Fields without an effect, and a number that follows its setting (SCRUM-1468)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NF1 | Improvement | The form of a routing rule asked for an "Order" that was never stored: a new rule gets the next number of its owner | The form does not ask for it. The numbers and the order of the list are the same | My cartable, routing rules, add or edit |
+| NF2 | Improvement | The form "Confirm and route" of an incoming file asked for a category and an MR number that were never used | The form does not ask for them. What the AI read, the category and the MR number, still stands on the page of the file | Intake queue, a file, Confirm and route |
+| NF3 | Improvement | The page of the AI insights said "at least 3 NCRs" also when the setting had another number | It says the number of the setting (in Persian too with the digits of the numbers in the table) | AI insights; AI settings, "Recurring NCR pattern from" |
+
+## Lookups that name a model (SCRUM-1463, 1464)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| LM1 | Improvement | A link to a cause of a failure mode showed no name when the cause was switched off | It shows the name | Causes of failure modes |
+| LM2 | Limitation | A list of all fields a table has could be shown through a lookup, also fields no model names | A lookup shows the fields of its model; stored definitions of a customer are read as before | Lookups changed in the database |
+| LM3 | Limitation | Inputs no definition used could be written: sheet name as a value of an import, import without a review, a portrait PDF list, a phase known by the start of a stage name | They are gone; the check of a definition names them | Definitions changed in the database |
+
+## Definitions of the basics, simple and easy to edit (SCRUM-1472)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| BS1 | Improvement | The choices of the project status, the type of a storage provider and the type of a help picture stood in their form | They stand on the field of the model and are edited there; the form offers the same choices, words and order | Projects, storage providers, help pictures |
+
+## Editor: what is fixed (SCRUM-1456)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| EB1 | Improvement | The editor did not say which parts of a definition cannot be changed | They stand in their place, grey, with a lock and the reason in Persian or English, and have no edit link | Designers of models, flows, pages and modules, general editor of definitions |
+| EB2 | Limitation | A change of such a part was saved in the draft and refused only at the check or the publish | It is refused when the draft is saved, with the same reason. A draft that has the fault already can still be saved with other changes | Every way to edit a definition, also JSON |
+| EB3 | Improvement | The fields every record has (number, active, created, updated and others) were not shown | They stand in a closed group "Basic fields", only to read | Model designer, Fields |
+| EB4 | Improvement | The type and the target of a field of a platform model could be chosen and were refused at the publish | They are shown and not changed; the texts and the size are changed as before | Field form of a platform model |
+| EB5 | Improvement | A field that takes its choices from another field looked empty, and adding a choice replaced the name with a list | The form shows the name with a link to the other field; the name stays when the field is saved | Field form, choices of a field |
+| EB6 | Improvement | A model that takes its access from another model did not say so in the designer | The access part has a link to that model | Model designer, Access |
+| EB7 | Improvement | The example in the box of a step was the English word "Approve" also for a Persian reader | It is "تایید" | Workflow designer, next status |
+| EB8 | Improvement | The description of twelve definition screens and sources repeated their title; that of the form "Grant a role" was English for a Persian reader | Each says what it shows, in both languages | Lists of definitions in the definition studio |
+
+## Pages of the platform (SCRUM-1473)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| PP1 | Limitation | The page "Performance Testing" described a test tool that is not installed | The page and its menu entry are gone, also in an installed database | Administration, System Monitoring |
+| PP2 | Limitation | An empty sample page for a privacy policy opened by its address | A new installation has no such page; an installed database keeps it, because somebody may have written a policy there | /p/privacy |
+| PP3 | Limitation | A page with the role assignments of one user opened by its address, the user was typed as a number | The page is gone; the same rows stand on the page of the user, tab Roles | User page |
+| PP4 | Improvement | The preview of the next numbers opened only by its address | The page Document numbering has a link to it | Administration, Document numbering |
+| PP5 | Improvement | The sign-in page said "Secure & Encrypted Connection (SSL)" also without one | The sentence stands there only on a secure connection | Sign-in page |
+| PP6 | Limitation | The menu entries "Contract Milestones" and "Claims" led to a page that said "Coming soon" | The two entries and the page are gone | Menu, Procurement & Supply Chain, Contracts |

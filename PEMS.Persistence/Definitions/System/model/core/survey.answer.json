@@ -27,6 +27,16 @@
         "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }]
       }
     },
+    "shared": {
+      "score-measures": [
+        { "name": "answers", "fn": "count" },
+        { "name": "avgRating", "fn": "avg", "field": "rating" },
+        { "name": "avgPct", "fn": "avg", "field": "pct" },
+        { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
+        { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
+        { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
+      ]
+    },
     "fields": [
       { "slug": "response", "type": "lookup", "required": true, "target": "survey.response" },
       { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "target": "survey.campaign" },
@@ -133,28 +143,14 @@
         "title": { "fa": "امتیاز یک پاسخ نظرسنجی", "en": "Score of a survey response" },
         "description": null,
         "permission": "survey.answer.read",
-        "measures": [
-          { "name": "answers", "fn": "count" },
-          { "name": "avgRating", "fn": "avg", "field": "rating" },
-          { "name": "avgPct", "fn": "avg", "field": "pct" },
-          { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
-          { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
-          { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
-        ],
+        "measures": [{ "use": "score-measures" }],
         "filterable": ["response"]
       },
       "survey.answer.results-by-campaign": {
         "title": { "fa": "نتایج نظرسنجی به تفکیک دوره (روند)", "en": "Survey results by campaign (trend)" },
         "description": null,
         "permission": "survey.answer.read",
-        "measures": [
-          { "name": "answers", "fn": "count" },
-          { "name": "avgRating", "fn": "avg", "field": "rating" },
-          { "name": "avgPct", "fn": "avg", "field": "pct" },
-          { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
-          { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
-          { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
-        ],
+        "measures": [{ "use": "score-measures" }],
         "groupBy": "campaign",
         "lookups": { "campaignName": "campaign.title" },
         "filterable": ["questionnaire"]
@@ -163,14 +159,7 @@
         "title": { "fa": "نتایج نظرسنجی به تفکیک گروه", "en": "Survey results by group" },
         "description": null,
         "permission": "survey.answer.read",
-        "measures": [
-          { "name": "answers", "fn": "count" },
-          { "name": "avgRating", "fn": "avg", "field": "rating" },
-          { "name": "avgPct", "fn": "avg", "field": "pct" },
-          { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
-          { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
-          { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
-        ],
+        "measures": [{ "use": "score-measures" }],
         "groupBy": ["group-name", "group-name-fa"],
         "filterable": ["campaign"]
       },
@@ -187,14 +176,7 @@
         "title": { "fa": "نتیجه‌ی کلی نظرسنجی", "en": "Survey results overall" },
         "description": null,
         "permission": "survey.answer.read",
-        "measures": [
-          { "name": "answers", "fn": "count" },
-          { "name": "avgRating", "fn": "avg", "field": "rating" },
-          { "name": "avgPct", "fn": "avg", "field": "pct" },
-          { "name": "sumWeighted", "fn": "sum", "field": "weighted-score" },
-          { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
-          { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
-        ],
+        "measures": [{ "use": "score-measures" }],
         "filterable": ["campaign"]
       }
     },

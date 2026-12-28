@@ -124,6 +124,7 @@ public static class StartDefinitions
         services.AddSingleton<IGridDataProvider, DefinitionDiffGridProvider>();
         services.AddSingleton<IGridDataProvider, DefinitionHealthGridProvider>();
         services.AddSingleton<IGridDataProvider, DefinitionTranslationsGridProvider>();
+        services.AddSingleton<IGridDataProvider, DefinitionTextsGridProvider>();
         services.AddSingleton<IGridDataProvider, SlugAvailableProvider>();
         services.AddSingleton<IGridDataProvider>(sp => new OperationCatalogGridProvider(sp.GetRequiredService<OperationCatalog>()));
     }

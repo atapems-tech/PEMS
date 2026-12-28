@@ -26,17 +26,31 @@
             }
           },
           {
-            "as": "given",
+            "as": "typed",
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "target": "matches(replace(trim(coalesce(values.target, '')), ',', ''), '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(replace(trim(coalesce(values.target, '')), ',', ''), '+', '') + (contains(replace(trim(coalesce(values.target, '')), ',', ''), '.') ? '0' : '') : replace(trim(coalesce(values.target, '')), ',', '')",
-                "warn": "matches(replace(trim(coalesce(values.warn, '')), ',', ''), '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(replace(trim(coalesce(values.warn, '')), ',', ''), '+', '') + (contains(replace(trim(coalesce(values.warn, '')), ',', ''), '.') ? '0' : '') : replace(trim(coalesce(values.warn, '')), ',', '')"
+                "target": "replace(trim(coalesce(values.target, '')), ',', '')",
+                "warn": "replace(trim(coalesce(values.warn, '')), ',', '')"
               }
             },
             "values": {
               "target": "field:target",
               "warn": "field:warn"
+            }
+          },
+          {
+            "as": "given",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "target": "matches(values.target, '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(values.target, '+', '') + (contains(values.target, '.') ? '0' : '') : values.target",
+                "warn": "matches(values.warn, '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(values.warn, '+', '') + (contains(values.warn, '.') ? '0' : '') : values.warn"
+              }
+            },
+            "values": {
+              "target": "step:typed.target",
+              "warn": "step:typed.warn"
             }
           },
           {
@@ -1368,7 +1382,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "name"
           }
@@ -3421,7 +3435,7 @@
           },
           {
             "compute": {
-              "statusKey": "if(isEmpty(row.number), 'NoData', if(isEmpty(row.goal), 'NoTarget', if(row.direction == 'Lower', if(row.number <= row.goal, 'Met', if(not isEmpty(row.warn) and row.number <= row.warn, 'Near', 'Missed')), if(row.number >= row.goal, 'Met', if(not isEmpty(row.warn) and row.number >= row.warn, 'Near', 'Missed')))))",
+              "statusKey": "if(isEmpty(row.number), 'NoData', if(isEmpty(row.goal), 'NoTarget', if(row.direction == 'Lower', (if(row.number <= row.goal, 'Met', if(not isEmpty(row.warn) and row.number <= row.warn, 'Near', 'Missed'))), (if(row.number >= row.goal, 'Met', if(not isEmpty(row.warn) and row.number >= row.warn, 'Near', 'Missed'))))))",
               "target": "if(isEmpty(row.goal), '', if(row.direction == 'Lower', '<= ', '>= ') + grouped(row.goal, row.decimals) + row.suffix)",
               "tone": "if(row.statusKey == 'Met', 'success', if(row.statusKey == 'Near', 'warning', if(row.statusKey == 'Missed', 'danger', '')))",
               "value": "if(isEmpty(row.number), '', grouped(row.number, row.decimals) + row.suffix)"
@@ -3688,7 +3702,6 @@
           "name": "key",
           "optionsFrom": "kpi-target-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3715,7 +3728,6 @@
           "multiple": false,
           "name": "target",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3741,7 +3753,6 @@
           "multiple": false,
           "name": "warn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3790,7 +3801,6 @@
           "name": "key",
           "optionsFrom": "kpi-target-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3817,7 +3827,6 @@
           "multiple": false,
           "name": "target",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3843,7 +3852,6 @@
           "multiple": false,
           "name": "warn",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,

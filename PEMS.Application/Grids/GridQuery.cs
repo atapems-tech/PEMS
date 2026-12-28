@@ -3,14 +3,16 @@ using System.Linq.Expressions;
 
 namespace PEMS.Application.Grids;
 
-// SCRUM-54 (#32): the server side of the data grid. One request shape (page, page size, sort, filters, search) and one safe way to apply it to any IQueryable:
-// only the fields a controller declares can be sorted or filtered, values are parsed by the field's type, and the order is always deterministic so a page never repeats a row.
+// the server side of the data grid. One request shape (page, page size, sort, filters, search) and one safe way to apply it to any IQueryable:
+// only the fields a controller declares can be sorted or filtered, values are parsed by the field's type, and the order is always deterministic so a page never
+// repeats a row.
 
 public sealed record GridSort(string Field, bool Descending);
 
-/// <summary>One column filter. <see cref="Op"/> is eq, ne, contains, startsWith, endsWith, gt, gte, lt, lte, in (a comma separated list), range (<c>from..to</c>: from inclusive, to exclusive; either side may be empty) or empty (blank value).
-/// SCRUM-1177 (B9): the url form <c>opt:</c> is an optional equality, read by <see cref="GridRequest.FromQuery"/> only: "eq" when a value is given, no filter at all when it is blank (a filter fed by
-/// an empty page parameter); a blank "eq", "ne" or "in" keeps its meaning (equals empty, not empty, none).</summary>
+/// <summary>One column filter. <see cref="Op"/> is eq, ne, contains, startsWith, endsWith, gt, gte, lt, lte, in (a comma separated list), range
+/// (<c>from..to</c>: from inclusive, to exclusive; either side may be empty) or empty (blank value). the url form <c>opt:</c> is an optional equality, read by
+/// <see cref="GridRequest.FromQuery"/> only: "eq" when a value is given, no filter at all when it is blank (a filter fed by an empty page parameter); a blank
+/// "eq", "ne" or "in" keeps its meaning (equals empty, not empty, none).</summary>
 public sealed record GridFilter(string Field, string Op, string Value);
 
 public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort> Sort, IReadOnlyList<GridFilter> Filters, string? Search)
@@ -18,13 +20,15 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
     public const int MaxPageSize = 500;
 
     /// <summary>
-    /// Reads <c>?page=2&amp;pageSize=50&amp;sort=name,-created&amp;q=pump&amp;f.name=contains:abc&amp;f.age=gte:18&amp;f.status=in:Open,Closed</c>. A filter without an operator is "eq" for numbers and dates and
+    /// Reads <c>?page=2&amp;pageSize=50&amp;sort=name,-created&amp;q=pump&amp;f.name=contains:abc&amp;f.age=gte:18&amp;f.status=in:Open,Closed</c>. A filter
+    /// without an operator is "eq" for numbers and dates and
     /// "contains" for text. Nothing here trusts the client: sizes are clamped and unknown fields are rejected later by <see cref="GridFields{T}"/>.
     /// </summary>
     public static GridRequest FromQuery(IEnumerable<KeyValuePair<string, string?>> query, int defaultPageSize = 50)
     {
         var map = query.GroupBy(p => p.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase);
-        int Int(string key, int fallback) => map.TryGetValue(key, out var v) && int.TryParse(v, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : fallback;
+        int Int(string key, int fallback) => map.TryGetValue(key, out var v) && int.TryParse(v, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n
+            : fallback;
         var size = Math.Clamp(Int("pageSize", defaultPageSize), 1, MaxPageSize);
         var page = Math.Max(Int("page", 1), 1);
         var sort = new List<GridSort>();
@@ -37,11 +41,12 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
             if (!key.StartsWith("f.", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(value)) continue;
             var field = key[2..];
             var colon = value.IndexOf(':');
-            if (colon > 0 && value[..colon] == "opt")   // SCRUM-1177 (B9): eq when given, nothing when blank
+            if (colon > 0 && value[..colon] == "opt")   // eq when given, nothing when blank
             {
                 if (!string.IsNullOrWhiteSpace(value[(colon + 1)..])) filters.Add(new GridFilter(field, "eq", value[(colon + 1)..].Trim()));
             }
-            else if (colon > 4 && value.StartsWith("opt-", StringComparison.Ordinal) && IsOperator(value[4..colon]))   // SCRUM-1133: any operator when given, nothing when blank ("f.count=opt-gt:{{params.least}}")
+            // any operator when given, nothing when blank ("f.count=opt-gt:{{params.least}}")
+            else if (colon > 4 && value.StartsWith("opt-", StringComparison.Ordinal) && IsOperator(value[4..colon]))
             {
                 if (!string.IsNullOrWhiteSpace(value[(colon + 1)..])) filters.Add(new GridFilter(field, value[4..colon], value[(colon + 1)..].Trim()));
             }
@@ -53,7 +58,8 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
         return new GridRequest(page, size, sort, filters, map.TryGetValue("q", out var q) && !string.IsNullOrWhiteSpace(q) ? q.Trim() : null);
     }
 
-    private static bool IsOperator(string word) => word is "eq" or "ne" or "contains" or "startsWith" or "endsWith" or "gt" or "gte" or "lt" or "lte" or "in" or "range";
+    private static bool IsOperator(string word)
+        => word is "eq" or "ne" or "contains" or "startsWith" or "endsWith" or "gt" or "gte" or "lt" or "lte" or "in" or "range";
 }
 
 public sealed class GridQueryException(string message) : Exception(message);
@@ -106,7 +112,8 @@ public static class GridQueryExtensions
             foreach (var sel in fields.SearchFields)
             {
                 var body = Bind(sel, param);
-                var test = Expression.AndAlso(Expression.NotEqual(body, Expression.Constant(null, typeof(string))), Expression.Call(Expression.Call(body, nameof(string.ToLower), null), nameof(string.Contains), null, needle));
+                var test = Expression.AndAlso(Expression.NotEqual(body, Expression.Constant(null, typeof(string))),
+                    Expression.Call(Expression.Call(body, nameof(string.ToLower), null), nameof(string.Contains), null, needle));
                 any = any is null ? test : Expression.OrElse(any, test);
             }
             if (any is not null) query = query.Where(Expression.Lambda<Func<T, bool>>(any, param));
@@ -128,7 +135,8 @@ public static class GridQueryExtensions
         return ordered ?? query;
     }
 
-    public static IQueryable<T> Paged<T>(this IQueryable<T> query, GridRequest request) => query.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize);
+    public static IQueryable<T> Paged<T>(this IQueryable<T> query, GridRequest request)
+        => query.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize);
 
     private static Expression<Func<T, bool>> Predicate<T>(LambdaExpression selector, Type type, GridFilter f)
     {
@@ -143,7 +151,7 @@ public static class GridQueryExtensions
         if (f.Op == "in")
         {
             var parts = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            if (parts.Length > MaxListed) throw new GridQueryException($"in takes at most {MaxListed} values.");   // SCRUM-1384: a longer list is refused, never cut
+            if (parts.Length > MaxListed) throw new GridQueryException($"in takes at most {MaxListed} values.");   // a longer list is refused, never cut
             var values = Array.CreateInstance(type, parts.Length);
             for (var i = 0; i < parts.Length; i++) values.SetValue(Parse(parts[i], under, f.Field), i);
             body = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [type], Expression.Constant(values), member);
@@ -177,13 +185,15 @@ public static class GridQueryExtensions
         {
             if (under == typeof(string) || under == typeof(bool)) throw new GridQueryException($"\"{f.Op}\" cannot be used on the column \"{f.Field}\".");
             var constant = Const(f.Value);
-            body = f.Op switch { "gt" => Expression.GreaterThan(member, constant), "gte" => Expression.GreaterThanOrEqual(member, constant), "lt" => Expression.LessThan(member, constant), _ => Expression.LessThanOrEqual(member, constant) };
+            body = f.Op switch { "gt" => Expression.GreaterThan(member, constant), "gte" => Expression.GreaterThanOrEqual(member, constant),
+                "lt" => Expression.LessThan(member, constant), _ => Expression.LessThanOrEqual(member, constant) };
         }
         else throw new GridQueryException($"\"{f.Op}\" is not a filter operator.");
         return Expression.Lambda<Func<T, bool>>(body, param);
     }
 
-    /// <summary>The selector's body with its own parameter replaced by <paramref name="param"/> (inlined, so a provider such as EF translates it as if it were written there).</summary>
+    /// <summary>The selector's body with its own parameter replaced by <paramref name="param"/> (inlined, so a provider such as EF translates it as if it were
+    /// written there).</summary>
     private static Expression Bind(LambdaExpression selector, ParameterExpression param) => new Replace(selector.Parameters[0], param).Visit(selector.Body);
 
     private sealed class Replace(ParameterExpression from, Expression to) : ExpressionVisitor
@@ -196,7 +206,9 @@ public static class GridQueryExtensions
         try
         {
             if (under == typeof(string)) return text;
-            if (under == typeof(bool)) return text.Equals("true", StringComparison.OrdinalIgnoreCase) || text == "1" ? true : text.Equals("false", StringComparison.OrdinalIgnoreCase) || text == "0" ? false : throw new FormatException();
+            if (under == typeof(bool))
+                return text.Equals("true", StringComparison.OrdinalIgnoreCase) || text == "1" ? true : text.Equals("false", StringComparison.OrdinalIgnoreCase)
+                    || text == "0" ? false : throw new FormatException();
             if (under == typeof(DateTime)) return DateTime.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal);
             if (under == typeof(DateOnly)) return DateOnly.ParseExact(text[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture);
             if (under.IsEnum) return Enum.Parse(under, text, ignoreCase: true);
@@ -210,7 +222,8 @@ public static class GridQueryExtensions
 
     private static IOrderedQueryable<T> OrderBy<T>(IQueryable<T> query, LambdaExpression selector, Type type, bool descending, bool then)
     {
-        var name = (then, descending) switch { (false, false) => nameof(Queryable.OrderBy), (false, true) => nameof(Queryable.OrderByDescending), (true, false) => nameof(Queryable.ThenBy), _ => nameof(Queryable.ThenByDescending) };
+        var name = (then, descending) switch { (false, false) => nameof(Queryable.OrderBy), (false, true) => nameof(Queryable.OrderByDescending),
+            (true, false) => nameof(Queryable.ThenBy), _ => nameof(Queryable.ThenByDescending) };
         var call = Expression.Call(typeof(Queryable), name, [typeof(T), type], query.Expression, Expression.Quote(selector));
         return (IOrderedQueryable<T>)query.Provider.CreateQuery<T>(call);
     }

@@ -4,21 +4,34 @@
       "key": "vendors-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "contactName": "contact-name",
+          "isActive": "is-active",
+          "riskLevel": "risk-level",
+          "riskScore": "risk-score",
+          "vendorCode": "vendor-code",
+          "vendorId": "id"
+        },
         "counts": [
           {
-            "entity": "Contract",
-            "foreignKey": "VendorId",
-            "name": "contracts"
+            "name": "contracts",
+            "on": "id",
+            "parent": "vendor",
+            "recordType": "supply.contract"
           },
           {
-            "foreignKey": "vendor",
-            "model": "vdr.item",
-            "name": "vdrItems"
+            "everyRow": true,
+            "name": "vdrItems",
+            "on": "id",
+            "parent": "vendor",
+            "recordType": "vdr.item"
           },
           {
-            "foreignKey": "vendor",
-            "model": "vdr.item",
+            "everyRow": true,
             "name": "overdueVdrItems",
+            "on": "id",
+            "parent": "vendor",
+            "recordType": "vdr.item",
             "where": {
               "notExists": {
                 "match": {
@@ -35,29 +48,29 @@
             }
           }
         ],
-        "entity": "Vendor",
         "fields": [
-          "Name",
-          "VendorCode",
-          "Country",
-          "ContactName",
-          "RiskLevel",
-          "RiskScore",
-          "IsActive"
+          "name",
+          "vendor-code",
+          "country",
+          "contact-name",
+          "risk-level",
+          "risk-score",
+          "is-active"
         ],
+        "recordType": "core.vendor",
         "search": [
-          "Name",
-          "VendorCode",
-          "Country",
-          "ContactName",
-          "RiskLevel"
+          "name",
+          "vendor-code",
+          "country",
+          "contact-name",
+          "risk-level"
         ],
         "sort": [
-          "Name"
+          "name"
         ]
       },
       "permission": "Vendors.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -89,6 +102,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -100,6 +114,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -115,6 +130,7 @@
                     "en": "Change the status of this vendor?",
                     "fa": "وضعیت این فروشنده تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -341,6 +357,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -352,6 +369,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -367,6 +385,7 @@
                     "en": "Change the status of this vendor?",
                     "fa": "وضعیت این فروشنده تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",

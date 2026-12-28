@@ -3,15 +3,18 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2f): the <c>settings</c> section of a module, read by the shell. A module's settings are named groups; the shell reads three:
-/// <c>linkTargets</c> (a flow beside a record to the address of its page, see <see cref="MapAsync"/>), <c>context</c> (the context drawer of the topbar: <c>contextUrl</c>, <c>articleUrl</c> with <c>{code}</c>, <c>indexUrl</c>, optional <c>icon</c>, <c>buttonIcon</c> and <c>texts</c>, a map of the drawer's and button's
-/// texts to <c>{ fa, en }</c>) and <c>topbarLinks</c> (a list of <c>{ url, icon, title: { fa, en } }</c>). Without a published module that holds the group the shell shows nothing of it. The modules
-/// are read through the definition store, so a switched-off module (<see cref="ModuleSwitch"/>) gives none. The first module by key that holds a <c>context</c> group wins; the <c>topbarLinks</c> of
-/// all modules follow each other, by module key.
+/// the <c>settings</c> section of a module, read by the shell. A module's settings are named groups; the shell reads three:
+/// <c>linkTargets</c> (a flow beside a record to the address of its page, see <see cref="MapAsync"/>), <c>context</c> (the context drawer of the topbar:
+/// <c>contextUrl</c>, <c>articleUrl</c> with <c>{code}</c>, <c>indexUrl</c>, optional <c>icon</c>, <c>buttonIcon</c> and <c>texts</c>, a map of the drawer's
+/// and button's texts to <c>{ fa, en }</c>) and <c>topbarLinks</c> (a list of <c>{ url, icon, title: { fa, en } }</c>). Without a published module that holds
+/// the group the shell shows nothing of it. The modules are read through the definition store, so a switched-off module (<see cref="ModuleSwitch"/>) gives
+/// none. The first module by key that holds a <c>context</c> group wins; the <c>topbarLinks</c> of all modules follow each other, by module key.
 /// </summary>
 public static class ModuleSettings
 {
-    public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers", NumberingTypes = "numberingTypes", PermissionMatrix = "permissionMatrix", DocumentTargets = "documentTargets", PaletteActions = "paletteActions";
+    public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers",
+        NumberingTypes = "numberingTypes", PermissionMatrix = "permissionMatrix", DocumentTargets = "documentTargets", PaletteActions = "paletteActions",
+        Texts = "texts";
 
     /// <summary>The group of the first module (by key) that has one as an object; null when none has.</summary>
     public static async Task<JsonObject?> ObjectAsync(IDefinitionStore store, string group, CancellationToken ct = default)
@@ -22,8 +25,8 @@ public static class ModuleSettings
     }
 
     /// <summary>
-    /// SCRUM-1250 (wave 2g): the <c>linkTargets</c> group, a map from the address of a flow beside a record to the address of its page (<c>{id}</c> is the record's id), of every module
-    /// merged in module key order; the first module that names a type wins. A task of the workflow engine opens its record through it.
+    /// the <c>linkTargets</c> group, a map from the address of a flow beside a record to the address of its page (<c>{id}</c> is the record's id), of every
+    /// module merged in module key order; the first module that names a type wins. A task of the workflow engine opens its record through it.
     /// </summary>
     public static async Task<IReadOnlyDictionary<string, string>> MapAsync(IDefinitionStore store, string group, CancellationToken ct = default)
     {
@@ -35,7 +38,8 @@ public static class ModuleSettings
     }
 
     /// <summary>
-    /// SCRUM-1250 (wave 2g): a group whose entries are objects (<c>codeMatchers</c>, <c>documentTargets</c>), the entries of every module merged in module key order; the first module that names an entry wins.
+    /// a group whose entries are objects (<c>codeMatchers</c>, <c>documentTargets</c>), the entries of every module merged in module key order; the first
+    /// module that names an entry wins.
     /// </summary>
     public static async Task<IReadOnlyDictionary<string, JsonNode>> NodesAsync(IDefinitionStore store, string group, CancellationToken ct = default)
     {

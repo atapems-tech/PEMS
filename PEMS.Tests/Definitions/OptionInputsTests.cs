@@ -100,6 +100,9 @@ public sealed class OptionInputsTests
         // a label field hidden from the reader is read empty and is no order
         Assert.Equal("SELECT DISTINCT TOP (2000) [name], NULL FROM [wq].[sprint] ORDER BY [name];",
             RecordOptionsProvider.OptionsSql(type, ["[name]", "NULL"], "", [], [], distinct: true));
+        // the value is also the label: the second one gets another name, so the order names one column
+        Assert.Equal("SELECT TOP (2000) [name], [name] AS [1] FROM [wq].[sprint] ORDER BY [name], [id];",
+            RecordOptionsProvider.OptionsSql(type, ["[name]", "[name]"], "", [], ["[name]"], distinct: false));
         // SCRUM-1385: a list of order fields, the next one deciding between equal values; a column stands once in the order, as the database asks
         Assert.Equal("SELECT TOP (2000) [code], [name] FROM [wq].[sprint] ORDER BY [start-date] DESC, [name], [code], [id];",
             RecordOptionsProvider.OptionsSql(type, ["[code]", "[name]"], "", [("[start-date]", true), ("[name]", false)], ["[code]", "[name]"], distinct: false));
@@ -138,21 +141,22 @@ public sealed class OptionInputsTests
         Assert.Contains(RecordSchemaApplier.Usage("data-source x", Parameters(""", "exclude": { "model": "wq.member", "match": { "sprint": "gone" } }"""), types), e => e.Contains("'gone' is not a field", StringComparison.Ordinal));
     }
 
-    /// <summary>SCRUM-1398: "{number} - {vendor.Name}": a label of the row a lookup points to; the source reads the lookup field, and the row it points to is asked for its label.</summary>
+    /// <summary>SCRUM-1398: "{number} - {vendor.name}": a label of the row a lookup points to; the source reads the lookup field, and the row it points to is asked for its label.</summary>
     [Fact]
     public void A_label_reads_a_label_of_the_row_a_lookup_points_to()
     {
         var order = ModelRecords.Parse("wq", "order", """
             { "fields": [ { "slug": "number", "type": "text", "maxLength": 20 }, { "slug": "sprint", "type": "lookup", "target": "wq.sprint" },
-                          { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" } ] }
+                          { "slug": "vendor", "type": "lookup", "target": "wq.vendor", "targetLabel": "name", "labelWith": "model" } ] }
             """);
-        var types = new Dictionary<string, RecordType> { ["wq.order"] = order, ["wq.sprint"] = Type() };
-        Assert.All(["number", "{number}", "{number} - {vendor.Name}", "{sprint.name}"], label => Assert.True(RecordOptionLabels.IsLabel(label), label));
-        Assert.All(["vendor.Name", "{}", "{number", "{a.b.c}", ""], label => Assert.False(RecordOptionLabels.IsLabel(label), label));
-        Assert.Equal(["number", "vendor"], RecordOptionLabels.Own("{number} - {vendor.Name}"));
-        Assert.Equal(["is-active", "number", "vendor"], RecordFieldGrants.SourceNames(order, new Dictionary<string, string?> { ["recordType"] = "wq.order", ["label"] = "{number} - {vendor.Name}" })!.Order(StringComparer.Ordinal));
-        Assert.Empty(RecordOptionLabels.Problems("s", "{number} - {vendor.Name} {sprint.name}", order, types));
-        Assert.Equal(3, RecordOptionLabels.Problems("s", "{vendor.TaxNo} {sprint.nope} {number.name}", order, types).Count());   // only the label the model gives, a field of the row, a lookup
+        var vendor = ModelRecords.Parse("wq", "vendor", """{ "fields": [ { "slug": "name", "type": "text", "maxLength": 20 } ] }""");
+        var types = new Dictionary<string, RecordType> { ["wq.order"] = order, ["wq.sprint"] = Type(), ["wq.vendor"] = vendor };
+        Assert.All(["number", "{number}", "{number} - {vendor.name}", "{sprint.name}"], label => Assert.True(RecordOptionLabels.IsLabel(label), label));
+        Assert.All(["vendor.name", "{}", "{number", "{a.b.c}", ""], label => Assert.False(RecordOptionLabels.IsLabel(label), label));
+        Assert.Equal(["number", "vendor"], RecordOptionLabels.Own("{number} - {vendor.name}"));
+        Assert.Equal(["is-active", "number", "vendor"], RecordFieldGrants.SourceNames(order, new Dictionary<string, string?> { ["recordType"] = "wq.order", ["label"] = "{number} - {vendor.name}" })!.Order(StringComparer.Ordinal));
+        Assert.Empty(RecordOptionLabels.Problems("s", "{number} - {vendor.name} {sprint.name}", order, types));
+        Assert.Equal(3, RecordOptionLabels.Problems("s", "{vendor.tax-no} {sprint.nope} {number.name}", order, types).Count());   // a field of the vendor, a field of the sprint, a lookup
     }
 
     [Fact]

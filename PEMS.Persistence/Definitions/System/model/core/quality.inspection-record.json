@@ -21,9 +21,9 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "itp-line", "type": "lookup", "title": { "fa": "ردیف ITP", "en": "ITP line item" }, "target": "quality.itp-line" },
-      { "slug": "discipline", "type": "lookup", "target": "entity:QCDiscipline", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "discipline", "type": "lookup", "target": "quality.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "inspection-type", "title": { "fa": "نوع بازرسی", "en": "Inspection type" }, "maxLength": 500, "required": true },
       { "slug": "inspection-date", "type": "datetime", "title": { "fa": "تاریخ بازرسی", "en": "Inspection date" } },
       { "slug": "inspector", "title": { "fa": "بازرس", "en": "Inspector" }, "maxLength": 200 },

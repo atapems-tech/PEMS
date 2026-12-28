@@ -50,7 +50,8 @@ public sealed class DesignerStudioPagesTests : IDisposable
     private async Task<string> DrawAsync(string page, Dictionary<string, string> asked, params (string Kind, string Payload)[] definitions)
     {
         var world = await DefinitionStudioTests.NewAsync(definitions);
-        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes)];
+        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes),
+            new OperationGridProvider(new OperationReader(world.Scopes, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)))];
         var renderer = new PageRenderer(_ui.GetRequiredService<IPemsComponentRenderer>(), _catalog, _files, new DataSourceExecutor(_files, new Allow(), providers), access: new Allow());
         var published = (await _files.GetPublishedAsync("page", page))!;
         var drawn = await renderer.RenderAsync(new(published, JsonNode.Parse(published.PayloadJson)!), new PipelineRequest("page", page, "core", "en", ["SystemAdmin"], "tester", asked), En);
@@ -76,6 +77,17 @@ public sealed class DesignerStudioPagesTests : IDisposable
         Assert.Contains("Not published yet", html);
         Assert.DoesNotContain("Everything the workflow is made of", html);                       // stands behind Advanced
         Assert.Contains("Everything the workflow is made of", await DrawAsync("designer-workflow", Asked("advanced"), ("model", Model), ("workflow", Life)));
+    }
+
+    [Fact]
+    public async Task The_model_page_has_the_basic_fields_closed_with_a_lock_and_the_model_its_access_comes_from()
+    {
+        var fields = await DrawAsync("designer-model", Asked(), ("model", Model));
+        Assert.Matches("<details class=\"pems-cards__group\">\\s*<summary class=\"pems-cards__heading\">Basic fields</summary>", fields);
+        Assert.Equal(Slug.SystemColumns.Count, Regex.Matches(fields, "bi bi-lock\"").Count);
+        Assert.DoesNotContain("Access of another model", await DrawAsync("designer-model", Asked("access"), ("model", Model)));
+        var borrowed = Model.Replace("{ \"fields\"", "{ \"accessOf\": \"shop.customer\", \"fields\"", StringComparison.Ordinal);
+        Assert.Matches("href=\"/p/designer-model\\?key=shop.customer&module=shop&part=access\"", await DrawAsync("designer-model", Asked("access"), ("model", borrowed)));
     }
 
     [Fact]

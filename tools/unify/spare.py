@@ -5,7 +5,8 @@
     python tools/unify/spare.py --check                 # answers 1 when a container still says something spare
     python tools/unify/spare.py --saved                 # with one of the two: the values each rule takes out
 
-`lean` is the one table of these defaults; each names the line of the engine that gives it. A property leaves a file only when the definitions the file gives are the same without it, both read
+`lean` is the one table of these defaults; each names the line of the engine that gives it. A property leaves a file only when the definitions the file gives
+are the same without it, both read
 lean: where a line of a model, a list or a form would then take another default, it stays. Standard library only.
 """
 from __future__ import annotations
@@ -21,6 +22,7 @@ import convert as cv
 import model_sections as ms
 import readable as rd
 import shorten
+import part_shapes
 import shared_pieces
 import step_shapes
 
@@ -32,9 +34,11 @@ DEFAULTS = {"data-grid": GRID, "button": {"tone": "primary"}, "action-button": {
 
 
 def templates() -> dict[str, dict]:
-    """The defaults the registered components declare for their parameters (Registered/component; ComponentDefinitions.Bind takes one for a parameter left out)."""
+    """The defaults the registered components declare for their parameters (Registered/component; ComponentDefinitions.Bind takes one for a parameter left
+    out)."""
     files = (cv.ROOT / "PEMS.Application/Definitions/Registered/component").glob("*.json")
-    return {f.stem: {n: p["default"] for n, p in json.loads(f.read_text(encoding="utf-8-sig"))["payload"]["parameters"].items() if "default" in p} for f in files}
+    return {f.stem: {n: p["default"] for n, p in json.loads(f.read_text(encoding="utf-8-sig"))["payload"]["parameters"].items() if "default" in p}
+        for f in files}
 
 
 TEMPLATES = templates()
@@ -44,14 +48,16 @@ def grid_texts() -> dict[str, dict]:
     """The texts of a grid that writes none (DataGridOptions.cs: GridTexts, each optional)."""
     text = (cv.ROOT / "PEMS.UI/Components/DataGridOptions.cs").read_text(encoding="utf-8-sig")
     text = text[text.index("record GridTexts"):text.index("GridTexts Default")]
-    return {name[0].lower() + name[1:]: {"en": en, "fa": fa} for name, en, fa in re.findall(r'TranslatableText (\w+) .*?Of\(\("en", "(.*?)"\), \("fa", "(.*?)"\)\);', text)}
+    return {name[0].lower() + name[1:]: {"en": en, "fa": fa}
+        for name, en, fa in re.findall(r'TranslatableText (\w+) .*?Of\(\("en", "(.*?)"\), \("fa", "(.*?)"\)\);', text)}
 
 
 GRID_TEXTS = grid_texts()
 
 
 def spare(doc: dict, short: bool = False):
-    """Every spare property of a container, or of a definition one gives: the rule, the object that holds it, and its name. In a file (`short`) also the lists, buttons and blocks that name no
+    """Every spare property of a container, or of a definition one gives: the rule, the object that holds it, and its name. In a file (`short`) also the
+    lists, buttons and blocks that name no
     component are looked at: `without_spare` tries what it finds there."""
     def equal(rule, holder, defaults):
         yield from ((f"{rule} {name}", holder, name) for name, value in defaults.items() if name in holder and ms.same(holder[name], value))
@@ -101,7 +107,8 @@ def spare(doc: dict, short: bool = False):
         first = {}
         for tab in (p["tab"] for p in parts if isinstance(p, dict) and isinstance(p.get("tab"), dict)):
             if isinstance(tab.get("key"), str) and first.setdefault(tab["key"], tab) is not tab:
-                yield from equal("later tab", tab, {k: v for k, v in first[tab["key"]].items() if k in ("label", "icon", "default", "hideWhenEmpty") or k == "showCount" and v})
+                yield from equal("later tab", tab,
+                    {k: v for k, v in first[tab["key"]].items() if k in ("label", "icon", "default", "hideWhenEmpty") or k == "showCount" and v})
 
     def walk(node):
         if isinstance(node, list):
@@ -144,12 +151,13 @@ def drop(doc: dict, chosen=None, short: bool = False) -> dict:
 
 def lean(served: dict) -> dict:
     """The served definitions (readable.given, arrangements.served) without what is spare in them."""
-    return {at: {k: v for k, v in drop({**doc, "kind": doc.get("kind") or "screen"}).items() if k in doc} if isinstance(doc, dict) and "payload" in doc else doc for at, doc in served.items()}
+    return {at: {k: v for k, v in drop({**doc, "kind": doc.get("kind") or "screen"}).items() if k in doc} if isinstance(doc, dict) and "payload" in doc
+        else doc for at, doc in served.items()}
 
 
 def meaning(doc: dict) -> str:
     """What a container gives, read lean."""
-    whole = rd.lengthened(step_shapes.whole(shared_pieces.whole(doc)))
+    whole = rd.lengthened(step_shapes.whole(part_shapes.whole(shared_pieces.whole(doc))))
     tables = {("component", d["key"]): d for d in cv.unpack(whole) if d["kind"] == "component"}   # the lists other containers show
     return ms.norm([sorted((list(at), d) for at, d in lean(served).items()) for served in (rd.given({"x": whole}), ar.served({"x": whole}), tables)])
 

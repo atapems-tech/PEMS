@@ -564,7 +564,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "name"
           }
         ],
@@ -778,16 +778,16 @@
       "key": "executive-equipment",
       "kind": "data-source",
       "parameters": {
-        "entity": "Equipment",
         "measures": [
           {
             "fn": "count",
             "name": "equipment"
           }
         ],
-        "openCounts": true
+        "openCounts": true,
+        "recordType": "assets.equipment"
       },
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -863,7 +863,6 @@
       "key": "executive-letters",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "measures": [
           {
             "fn": "count",
@@ -908,6 +907,7 @@
             }
           }
         ],
+        "permission": "Correspondence.View",
         "recordType": "correspondence.letter",
         "where": {
           "is-active": true,
@@ -1100,12 +1100,12 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "name"
           },
           {
             "field": "project",
-            "label": "ProjectCode",
+            "label": "project-code",
             "name": "code"
           }
         ],
@@ -1158,13 +1158,13 @@
       "key": "executive-referrals",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "measures": [
           {
             "fn": "count",
             "name": "overdueReferrals"
           }
         ],
+        "permission": "Correspondence.View",
         "recordType": "correspondence.letter-referral",
         "where": {
           "due-date": {

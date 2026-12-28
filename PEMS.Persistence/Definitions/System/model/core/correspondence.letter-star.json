@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "user", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "FullName", "labelWith": "model", "required": true }
+      { "slug": "user", "type": "lookup", "target": "core.user", "targetLabel": "full-name", "labelWith": "model", "required": true }
     ],
     "access": { "everyone": ["read", "create", "delete"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "user": "$userId" } }] } }
   }

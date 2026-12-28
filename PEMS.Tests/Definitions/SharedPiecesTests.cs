@@ -27,6 +27,18 @@ public class SharedPiecesTests
             """{ "shared": { "two": [ { "n": "/d/{key}-rows" }, { "n": "{count}" } ] }, "a": [ 0, { "use": "two", "with": { "key": "letter", "count": 7 } }, 9 ] }""");
 
     [Fact]
+    public void A_named_expression_uses_names_before_and_after_it_as_a_stored_definition_sorts_them()
+    {
+        Gives("""{ "a": { "v": "((1 + 2) * 2) > (1 + 2)" } }""",
+            """{ "a": { "let": { "b": "let.c * 2", "c": "1 + 2" }, "v": "let.b > let.c" } }""");
+        Gives("""{ "a": { "v": "(let.d)" } }""", """{ "a": { "let": { "d": "let.d" }, "v": "let.d" } }""");
+    }
+
+    [Fact]
+    public void The_pieces_of_a_container_are_not_told_as_unread()
+        => Assert.Empty(DefinitionSections.Unread("model", O("""{ "shared": { "code": [ { "slug": "code" } ] }, "model": { "slug": "x" }, "fields": [ { "use": "code" } ] }""")));
+
+    [Fact]
     public void Each_stands_once_per_entry()
         => Gives("""{ "a": [ { "id": "x", "title": { "en": "X", "fa": "ایکس" } }, { "id": "y", "title": null } ] }""",
             """{ "a": [ { "each": [ { "id": "x", "title": { "en": "X", "fa": "ایکس" } }, { "id": "y", "title": null } ], "part": { "id": "{id}", "title": "{title}" } } ] }""");
@@ -45,6 +57,41 @@ public class SharedPiecesTests
         var problems = new List<DefinitionFieldError>();
         SharedPieces.Whole(O(payload), problems);
         Assert.Equal(at, Assert.Single(problems).Pointer);
+    }
+
+    [Fact]
+    public void A_piece_of_a_module_stands_in_every_container_that_names_it()
+    {
+        var module = O("""{ "module": {}, "shared": { "side": [ { "href": "/p/{page}" } ], "deep": { "in": { "use": "pieces-of-test.side", "with": { "page": "b" } } } } }""");
+        var pieces = new ModulePieces();
+        pieces.Add("pieces-of-test", module);
+        var problems = new List<DefinitionFieldError>();
+        var whole = SharedPieces.Whole(O("""{ "a": [ { "use": "pieces-of-test.side", "with": { "page": "a" } } ], "b": { "use": "pieces-of-test.deep" } }"""), problems, pieces);
+        Assert.Empty(problems);
+        Assert.True(JsonNode.DeepEquals(O("""{ "a": [ { "href": "/p/a" } ], "b": { "in": [ { "href": "/p/b" } ] } }"""), whole), whole.ToJsonString());
+
+        SharedPieces.Whole(O("""{ "a": { "use": "pieces-of-test.other" } }"""), problems, pieces);
+        Assert.Equal("/a/use", Assert.Single(problems).Pointer);
+    }
+
+    [Fact]
+    public void A_stored_model_is_served_with_the_pieces_of_its_stored_module()
+    {
+        static StoredContainer Row(string kind, string key, string payload) => new(kind, key, "core", 1, payload, null);
+        string Served(string label) => DefinitionSectionIndex.Build([
+            Row("model", "pieces-of-row.x", """{ "model": {}, "sources": { "one": { "payload": { "kind": "grid", "columns": { "use": "pieces-of-row.columns" } } } } }"""),
+            Row("module", "pieces-of-row", $$"""{ "module": {}, "shared": { "columns": [ { "field": "{{label}}" } ] } }""")]).Find("data-source", "one")!.Definition.ContentHash;
+        Assert.NotEqual(Served("a"), Served("b"));   // another piece is another content, so what is remembered by content is read again
+    }
+
+    [Fact]
+    public void The_own_document_of_a_stored_model_has_its_pieces_filled_in()
+    {
+        var flat = O(DefinitionSections.FlatOf("model", "pieces.flat", """
+            { "model": { "module": "pieces", "slug": "flat" }, "shared": { "who": { "everyone": [ "read" ], "gates": { "create": { "permission": "Shop.Edit" } } } },
+              "fields": [ { "slug": "name", "type": "text" } ], "access": { "use": "who" } }
+            """)!);
+        Assert.Equal("Shop.Edit", (string?)flat["gates"]?["create"]?["permission"]);   // the check of a flow asks the model for its gates
     }
 
     [Fact]

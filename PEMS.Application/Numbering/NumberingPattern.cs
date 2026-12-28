@@ -12,7 +12,7 @@ public sealed record NumberingContext(string? ProjectCode = null, string? Discip
 }
 
 /// <summary>
-/// SCRUM-40: the pattern language of <see cref="NumberingScheme"/>. Pure functions (no database) so they can be unit tested:
+/// the pattern language of <see cref="NumberingScheme"/>. Pure functions (no database) so they can be unit tested:
 /// validation, the counter scope (which numbers share one counter) and formatting.
 /// Tokens: {YYYY} {YY} (year in the scheme's calendar), {PROJECT}, {DISC}, {SEQ} (the counter, padded).
 /// </summary>

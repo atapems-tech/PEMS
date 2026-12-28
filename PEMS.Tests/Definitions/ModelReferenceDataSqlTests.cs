@@ -36,11 +36,11 @@ public sealed class ModelReferenceDataSqlTests
 
     private const string Lists = """
         { "lists": [
-            { "key": "desk-category-seed", "list": "desk-category-seed", "recordType": "desk.category", "owner": "application",
+            { "key": "desk-category-seed", "list": "desk-category-seed", "recordType": "desk.category", "owner": "platform",
               "rows": [ { "key": "HW", "values": { "name": "Hardware" } }, { "key": "SW", "values": { "name": "Software" } } ] },
-            { "key": "desk-ticket-seed", "list": "desk-ticket-seed", "recordType": "desk.ticket", "keyField": "code", "owner": "application",
+            { "key": "desk-ticket-seed", "list": "desk-ticket-seed", "recordType": "desk.ticket", "keyField": "code", "owner": "platform",
               "rows": [ { "key": "T-1", "values": { "name": "Printer", "category": "HW" } } ] },
-            { "key": "desk-note-seed", "list": "desk-note-seed", "recordType": "desk.note", "keyField": "record-key", "owner": "application",
+            { "key": "desk-note-seed", "list": "desk-note-seed", "recordType": "desk.note", "keyField": "record-key", "owner": "platform",
               "rows": [ { "key": "N-1", "values": { "text": "Call back", "ticket": "T-1" } } ] } ] }
         """;
 

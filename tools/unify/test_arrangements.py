@@ -1,4 +1,5 @@
-"""SCRUM-1424: the screens a model gives (arrangements.py). PEMS.Tests/TestData/model-arrangements.json is read by ModelArrangementsTests.cs too, so both rules stay one."""
+"""SCRUM-1424: the screens a model gives (arrangements.py). PEMS.Tests/TestData/model-arrangements.json is read by ModelArrangementsTests.cs too, so both
+rules stay one."""
 import copy
 import json
 import unittest

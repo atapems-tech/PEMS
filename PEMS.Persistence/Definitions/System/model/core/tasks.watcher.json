@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
-      { "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "slug": "employee", "required": true }
+      { "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "slug": "employee", "required": true }
     ],
     "access": {
       "everyone": ["read", "create", "delete"],

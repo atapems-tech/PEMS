@@ -21,7 +21,8 @@ public static class DocumentLinks
     /// <summary>The page of the stored document with this id (null: no such document, or its type has no page).</summary>
     public static async Task<string?> TargetAsync(PEMS.Persistence.Context.PEMSDbContext db, int id, IReadOnlyDictionary<string, JsonNode>? targets,
         CancellationToken ct = default)
-        => Target(await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(db.Documents), d => d.DocumentId == id, ct), targets);
+        => Target(await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(
+            Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(db.Documents), d => d.DocumentId == id, ct), targets);
 
     public static string? Target(Document? document, IReadOnlyDictionary<string, JsonNode>? targets)
     {

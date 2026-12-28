@@ -24,8 +24,8 @@
       { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
       {
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "slug": "author-employee",
         "title": { "fa": "نویسنده (کارمند)", "en": "Author (employee)" }
@@ -79,10 +79,6 @@
               "parameters": {
                 "gate": "comment",
                 "defaults": { "author-employee": "$employee", "author-user": "$userId", "author-name": "$user", "is-deleted": false },
-                "deny": [
-                  { "when": "isEmpty(trim(values.body))", "message": { "fa": "متن نظر الزامی است.", "en": "Comment text is required." } },
-                  { "when": "len(values.body) > 4000", "message": { "fa": "نظر بیش از حد طولانی است (حداکثر ۴۰۰۰).", "en": "Comment is too long (max 4000)." } }
-                ],
                 "after": [
                   {
                     "kind": "notify",

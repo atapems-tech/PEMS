@@ -10,6 +10,34 @@
   },
   "payload": {
     "module": { "slug": "part-catalogue" },
+    "shared": {
+      "period": {
+        "period": "param:period?",
+        "from": "param:from?",
+        "to": "param:to?",
+        "sectionId": "param:sectionId?",
+        "requestType": "param:requestType?",
+        "status": "param:status?",
+        "employeeId": "param:employeeId?",
+        "equipmentId": "param:equipmentId?"
+      },
+      "access-while-editable": {
+        "everyone": ["read", "create", "delete"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
+        "gates": {
+          "edit": {
+            "permission": "PartCatalogue.Create",
+            "where": { "request.requester": "$userEmployee", "request.status": { "in": ["Draft", "Returned"] } },
+            "message": { "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.", "en": "The request cannot be edited in its current status." }
+          },
+          "create": {
+            "anyOf": [{ "on": "request", "gate": "edit" }],
+            "message": { "en": "The request cannot be edited in its current status.", "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست." }
+          }
+        }
+      }
+    },
     "contents": {
       "models": [
         "part-catalogue.approver",
@@ -127,84 +155,12 @@
         "fileName": "PartCatalogueReport-{{file.sheet}}-{{file.date}}",
         "sheetParam": "sheet",
         "datasets": {
-          "summary": {
-            "source": "pc-report-overview",
-            "args": {
-              "period": "param:period?",
-              "from": "param:from?",
-              "to": "param:to?",
-              "sectionId": "param:sectionId?",
-              "requestType": "param:requestType?",
-              "status": "param:status?",
-              "employeeId": "param:employeeId?",
-              "equipmentId": "param:equipmentId?"
-            }
-          },
-          "people": {
-            "source": "pc-report-people",
-            "args": {
-              "period": "param:period?",
-              "from": "param:from?",
-              "to": "param:to?",
-              "sectionId": "param:sectionId?",
-              "requestType": "param:requestType?",
-              "status": "param:status?",
-              "employeeId": "param:employeeId?",
-              "equipmentId": "param:equipmentId?"
-            }
-          },
-          "activity": {
-            "source": "pc-report-activity-rows",
-            "args": {
-              "period": "param:period?",
-              "from": "param:from?",
-              "to": "param:to?",
-              "sectionId": "param:sectionId?",
-              "requestType": "param:requestType?",
-              "status": "param:status?",
-              "employeeId": "param:employeeId?",
-              "equipmentId": "param:equipmentId?"
-            }
-          },
-          "equipment": {
-            "source": "pc-report-equipment",
-            "args": {
-              "period": "param:period?",
-              "from": "param:from?",
-              "to": "param:to?",
-              "sectionId": "param:sectionId?",
-              "requestType": "param:requestType?",
-              "status": "param:status?",
-              "employeeId": "param:employeeId?",
-              "equipmentId": "param:equipmentId?"
-            }
-          },
-          "parts": {
-            "source": "pc-report-part-rows",
-            "args": {
-              "period": "param:period?",
-              "from": "param:from?",
-              "to": "param:to?",
-              "sectionId": "param:sectionId?",
-              "requestType": "param:requestType?",
-              "status": "param:status?",
-              "employeeId": "param:employeeId?",
-              "equipmentId": "param:equipmentId?"
-            }
-          },
-          "stages": {
-            "source": "pc-report-stages",
-            "args": {
-              "period": "param:period?",
-              "from": "param:from?",
-              "to": "param:to?",
-              "sectionId": "param:sectionId?",
-              "requestType": "param:requestType?",
-              "status": "param:status?",
-              "employeeId": "param:employeeId?",
-              "equipmentId": "param:equipmentId?"
-            }
-          }
+          "summary": { "source": "pc-report-overview", "args": { "use": "period" } },
+          "people": { "source": "pc-report-people", "args": { "use": "period" } },
+          "activity": { "source": "pc-report-activity-rows", "args": { "use": "period" } },
+          "equipment": { "source": "pc-report-equipment", "args": { "use": "period" } },
+          "parts": { "source": "pc-report-part-rows", "args": { "use": "period" } },
+          "stages": { "source": "pc-report-stages", "args": { "use": "period" } }
         },
         "sheets": [
           {
@@ -537,12 +493,12 @@
         ],
         "where": { "id": "param:id", "is-active": true },
         "lookups": {
-          "originatorName": "requester.{FirstName} {LastName}",
-          "originatorTel": "requester.Phone",
+          "originatorName": "requester.{first-name} {last-name}",
+          "originatorTel": "requester.phone",
           "className": "technical-class.{description}({code})",
           "makerName": "manufacturer.name",
           "supplierName": "supplier.name",
-          "unit": "unit-of-measure.Code",
+          "unit": "unit-of-measure.code",
           "commodityGroup1": "commodity-group-1.code",
           "productFamily": "product-family.code",
           "stockGrade": "stock-grade.grade"
@@ -571,7 +527,8 @@
             "recordType": "part-catalogue.request-equipment",
             "parent": "request",
             "measure": "list",
-            "text": "{equipment.TagNumber}{equipment-text}",
+            "text": "{equipment.tag-number}{equipment-text}",
+            "labelAccess": "grid",
             "separator": ", "
           },
           {
@@ -612,7 +569,7 @@
         "fields": ["step-key", "action-date", { "name": "actor", "hidden": true }, { "name": "action", "hidden": true }],
         "where": { "request": "param:id", "action": { "in": ["Approve", "RegisterPartNumber", "AdminOverride"] } },
         "sort": ["-action-date", "-id"],
-        "lookups": { "name": "actor.{FirstName} {LastName}" },
+        "lookups": { "name": "actor.{first-name} {last-name}" },
         "as": { "stepKey": "step-key", "date": "action-date" }
       },
       "pc-request-print": {

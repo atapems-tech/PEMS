@@ -26,7 +26,8 @@ OF_SCREEN = {"purpose", "afterSave", "modes"}   # what the screen says beside it
 DOCUMENT = ("module", "slug", "origin")   # what a file says and the screen itself does not
 LIST = {"variant": "minimal", "fit": "viewport", "density": "compact"}
 TOGGLE = {"fa": "وضعیت تغییر کند؟", "en": "Change the status?"}
-FILLER = re.compile(r"^List of .+ \(page definition\)\.?$|\(one form, create and edit modes\)\.?$|^Details of an? ")   # a description that says nothing the title does not
+# a description that says nothing the title does not
+FILLER = re.compile(r"^List of .+ \(page definition\)\.?$|\(one form, create and edit modes\)\.?$|^Details of an? ")
 HEADERS = json.loads((cv.ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))["columns"]
 
 
@@ -239,7 +240,8 @@ def like(field: dict) -> dict:
 
 
 def settled(member: dict) -> dict:
-    """A screen as the engine sees it: a header the grid gives itself is written out, a kind is in one case, a description that says nothing the title does not is left out."""
+    """A screen as the engine sees it: a header the grid gives itself is written out, a kind is in one case, a description that says nothing the title does
+    not is left out."""
     member = json.loads(json.dumps(member))
     if ms.same(member.get("description"), member["title"]) or FILLER.search((member.get("description") or {}).get("en", "")):
         member.pop("description", None)
@@ -305,7 +307,8 @@ def served(containers: dict[str, dict]) -> dict[tuple[str, str], dict]:
             head = doc["payload"]["screen"]
             if cv.origin_of(doc).get("kind") != "screen":
                 continue
-            add("screen", doc["key"], {**{k: doc[k] for k in ("version", "title", "description") if k in doc}, "payload": {k: v for k, v in head.items() if k not in DOCUMENT}}, app)
+            add("screen", doc["key"],
+                {**{k: doc[k] for k in ("version", "title", "description") if k in doc}, "payload": {k: v for k, v in head.items() if k not in DOCUMENT}}, app)
             for key, member in (doc["payload"].get("actions") or {}).items():
                 add("actions", key, member, app)
         elif doc["kind"] == "model":

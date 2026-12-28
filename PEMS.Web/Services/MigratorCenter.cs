@@ -120,7 +120,8 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
     }
 
     /// <summary>What a package does before its definitions: nothing, its data, or the schema.</summary>
-    private async Task<(bool Ok, string Summary, string? Backup)> ApplyPlanAsync(PackageAction action, PackageManifest manifest, IReadOnlyDictionary<string, byte[]> files, string actor)
+    private async Task<(bool Ok, string Summary, string? Backup)> ApplyPlanAsync(PackageAction action, PackageManifest manifest,
+        IReadOnlyDictionary<string, byte[]> files, string actor)
     {
         switch (action)
         {

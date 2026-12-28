@@ -18,22 +18,22 @@
       }
     },
     "fields": [
-      { "slug": "permit-type", "required": true },
+      { "slug": "permit-type", "required": true, "choices": "permits.permit.permit-type" },
       { "slug": "action", "required": true },
       {
         "slug": "certification",
         "type": "lookup",
         "title": { "fa": "گواهینامه", "en": "Certification" },
-        "target": "entity:Certification",
-        "targetLabel": "Name",
+        "target": "maintenance.certification",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       {
         "slug": "qualification",
         "type": "lookup",
         "title": { "fa": "صلاحیت", "en": "Qualification" },
-        "target": "entity:Qualification",
-        "targetLabel": "Name",
+        "target": "maintenance.qualification",
+        "targetLabel": "name",
         "labelWith": "model"
       }
     ],

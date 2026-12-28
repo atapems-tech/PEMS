@@ -140,6 +140,29 @@
                       "null"
                     ]
                   },
+                  "group": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "opensRow": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "inDialog": {
+                    "type": "boolean"
+                  },
                   "values": {
                     "type": "object",
                     "additionalProperties": {
@@ -682,6 +705,76 @@
                 }
               }
             ]
+          },
+          "dayOverdue": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "daysOverdue": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "dueToday": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "dayLeft": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "daysLeft": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -1194,6 +1287,9 @@
           "null"
         ]
       },
+      "showToolbar": {
+        "type": "boolean"
+      },
       "attributes": {
         "type": [
           "object",
@@ -1378,6 +1474,7 @@
     "rowDetail",
     "rowToneField",
     "bulkPosition",
+    "showToolbar",
     "attributes"
   ]
 }

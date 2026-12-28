@@ -63,8 +63,8 @@
         "slug": "technician-employee",
         "type": "lookup",
         "title": { "fa": "تکنسین", "en": "Technician" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "certificate-no", "title": { "fa": "شماره گواهی", "en": "Certificate no" }, "maxLength": 200 },
@@ -107,7 +107,7 @@
           ],
           "where": { "instrument": "param:id" },
           "sort": ["-calibration-date"],
-          "lookups": { "technician": "technician-employee.{FirstName} {LastName}" },
+          "lookups": { "technician": "technician-employee.{first-name} {last-name}" },
           "as": {
             "calibrationDate": "calibration-date",
             "calibrationType": "calibration-type",

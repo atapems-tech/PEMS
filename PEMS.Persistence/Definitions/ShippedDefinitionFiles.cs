@@ -52,6 +52,16 @@ public static class ShippedDefinitionFiles
         return Held(folder).FirstOrDefault(d => d.Kind == kind && d.Key == key && d.AppKey == appKey);
     }
 
+    /// <summary>The pieces the modules of the folder share with their containers.</summary>
+    public static ModulePieces Pieces(string folder)
+    {
+        var pieces = new ModulePieces();
+        var modules = Path.Combine(folder, DefinitionSections.Module);
+        foreach (var file in Directory.Exists(modules) ? Directory.EnumerateFiles(modules, "*.json", SearchOption.AllDirectories) : [])
+            if (Read(file)?["payload"] is JsonObject payload) pieces.Add(Path.GetFileNameWithoutExtension(file), payload);
+        return pieces;
+    }
+
     /// <summary>The definitions the sectioned containers of the folder give, read again when a container file changes.</summary>
     public static IReadOnlyList<ShippedFileDefinition> Held(string folder)
     {
@@ -61,13 +71,14 @@ public static class ShippedDefinitionFiles
         var full = Path.GetFullPath(folder);
         if (Indexes.TryGetValue(full, out var index) && index.Stamp == stamp) return index.Items;
         var items = new List<ShippedFileDefinition>();
+        var pieces = Pieces(folder);
         foreach (var file in files)
         {
             if (Read(file) is not { } envelope || !IsSectioned(envelope)) continue;
             var kind = Str(envelope["kind"])!;
             var key = Str(envelope["key"]) ?? Path.GetFileNameWithoutExtension(file);
             var appKey = Str(envelope["appKey"]) ?? "core";
-            var container = DefinitionSections.Expand(kind, key, (JsonObject)envelope["payload"]!);
+            var container = DefinitionSections.Expand(kind, key, (JsonObject)envelope["payload"]!, pieces);
             foreach (var held in container.Definitions)
             {
                 var (title, description) = held.TextsIn(envelope["title"]?.ToJsonString(), envelope["description"]?.ToJsonString());

@@ -10,6 +10,16 @@
   },
   "payload": {
     "model": { "module": "documents", "slug": "technical-query", "titleField": "query-number" },
+    "shared": {
+      "query-texts": [
+        {
+          "name": "isOverdue",
+          "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
+        },
+        { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
+        { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
+      ]
+    },
     "menu": {
       "in": "sec.correspondence",
       "order": 40,
@@ -59,8 +69,8 @@
         "required": true,
         "choices": [{ "slug": "tq", "value": "TQ" }, { "slug": "tsr", "value": "TSR" }, { "slug": "rfi", "value": "RFI" }]
       },
-      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "subject", "required": true },
       { "slug": "related-equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment" },
       { "slug": "raised-date", "type": "datetime", "title": { "en": "Raised on", "fa": "تاریخ ثبت" }, "default": "$now" },
@@ -90,15 +100,15 @@
         ]
       },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
-      { "slug": "related-document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model" },
-      { "slug": "raised-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model", "default": "$employee" },
+      { "slug": "related-document", "type": "lookup", "target": "documents.document", "targetLabel": "document-no", "labelWith": "model" },
+      { "slug": "raised-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model", "default": "$employee" },
       { "slug": "response-text", "multiline": true },
       {
         "slug": "responded-by",
         "type": "lookup",
         "title": { "en": "Answered by", "fa": "پاسخ‌دهنده" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model"
       },
       { "slug": "responded-date", "type": "datetime", "title": { "en": "Answered on", "fa": "تاریخ پاسخ" } }
@@ -152,15 +162,8 @@
           "fields": ["id", "query-number", "query-type", "subject", "discipline", "priority", "required-response-date", "status", "raised-date"],
           "where": { "is-active": true, "query-type": "param:queryType?", "status": "param:status?", "project": "param:projectId?" },
           "sort": ["-raised-date", "-id"],
-          "lookups": { "disciplineName": "discipline.Name" },
-          "computed": [
-            {
-              "name": "isOverdue",
-              "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
-            },
-            { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-            { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-          ],
+          "lookups": { "disciplineName": "discipline.name" },
+          "computed": [{ "use": "query-texts" }],
           "as": {
             "technicalQueryId": "id",
             "queryNumber": "query-number",
@@ -466,19 +469,12 @@
               "response-text",
               "responded-date"
             ],
-            "computed": [
-              {
-                "name": "isOverdue",
-                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
-              },
-              { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-            ],
+            "computed": [{ "use": "query-texts" }],
             "where": { "id": "param:id" },
             "lookups": [
-              { "name": "projectName", "field": "project", "label": "ProjectName" },
-              { "name": "disciplineName", "field": "discipline", "label": "Name" },
-              { "name": "documentNo", "field": "related-document", "label": "DocumentNo" },
+              { "name": "projectName", "field": "project", "label": "project-name" },
+              { "name": "disciplineName", "field": "discipline", "label": "name" },
+              { "name": "documentNo", "field": "related-document", "label": "document-no" },
               { "name": "equipmentTag", "field": "related-equipment", "label": "tag-number", "labelAccess": "grid" }
             ],
             "as": {
@@ -514,7 +510,7 @@
       "fields": ["query-number", "subject", "description"],
       "weights": [1, 0.8, 0.5],
       "label": "query-number",
-      "subLabel": ["subject", "discipline.Name", "status"],
+      "subLabel": ["subject", "discipline.name", "status"],
       "url": "/p/technical-query-details?id={id}",
       "project": "project",
       "order": ["-raised-date"]
@@ -529,26 +525,11 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/tq-attachments${asked}",
-                "idField": "attachmentId",
-                "density": "compact",
-                "id": "attachments",
-                "title": { "en": "Attachments", "fa": "پیوست‌ها" },
-                "columns": [
-                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
-                  { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
-                  { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }]
-                  }
-                ]
-              }
+              "table": "/d/tq-attachments${asked}",
+              "inputId": "attachments",
+              "idField": "attachmentId",
+              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
+              "columns": [{ "use": "documents.file-columns" }]
             }
           ]
         }

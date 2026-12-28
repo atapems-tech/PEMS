@@ -159,91 +159,33 @@ public class FtpStorageProviderClient : IStorageProviderClient
 
     public async Task<StorageHealthResultDto> TestConnectionAsync(CancellationToken cancellationToken = default)
     {
-        var result = new StorageHealthResultDto();
         await using var client = CreateClient();
+        var probe = ResolveRemotePath(StorageConnectionTest.ProbePath());
 
-        try
+        return await new StorageConnectionTest
         {
-            await client.Connect(cancellationToken);
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = true });
-        }
-        catch (FtpAuthenticationException)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false,
-                Detail = T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong.") });
-            result.OverallStatus = StorageHealthStatuses.AuthenticationFailed;
-            result.Message = T("احراز هویت ناموفق بود.", "Authentication failed.");
-            return result;
-        }
-        catch (Exception)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false,
-                Detail = T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out.") });
-            result.OverallStatus = StorageHealthStatuses.Offline;
-            result.Message = T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed.");
-            return result;
-        }
-
-        try
-        {
-            var rootExists = await client.DirectoryExists(_rootPath, cancellationToken);
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "RootPath", Pass = rootExists, Detail = _rootPath });
-            if (!rootExists)
+            Protocol = "FTP",
+            RootPath = _rootPath,
+            Connect = () => client.Connect(cancellationToken),
+            IsSignInRefusal = ex => ex is FtpAuthenticationException,
+            RootExists = () => client.DirectoryExists(_rootPath, cancellationToken),
+            Write = async () =>
             {
-                result.OverallStatus = StorageHealthStatuses.PermissionDenied;
-                result.Message = T("مسیر ریشه‌ی پیکربندی‌شده روی سرور یافت نشد.", "The configured root path was not found on the server.");
-                await client.Disconnect(cancellationToken);
-                return result;
-            }
-        }
-        catch (Exception ex)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "RootPath", Pass = false, Detail = ex.Message });
-        }
-
-        var probeRelativePath = $"__pems_healthcheck__/{Guid.NewGuid()}.tmp";
-        var probeRemotePath = ResolveRemotePath(probeRelativePath);
-
-        try
-        {
-            await using (var ms = new MemoryStream(new byte[] { 1, 2, 3 }))
+                await using var content = StorageConnectionTest.ProbeContent();
+                return await client.UploadStream(content, probe, FtpRemoteExists.Overwrite, createRemoteDir: true, token: cancellationToken)
+                    == FtpStatus.Success;
+            },
+            Read = async () =>
             {
-                var status = await client.UploadStream(ms, probeRemotePath, FtpRemoteExists.Overwrite, createRemoteDir: true, token: cancellationToken);
-                result.Steps.Add(new StorageHealthStepResultDto { Step = "Write", Pass = status == FtpStatus.Success });
-            }
-        }
-        catch (Exception ex)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Write", Pass = false, Detail = ex.Message });
-        }
-
-        try
-        {
-            await using var readBuf = new MemoryStream();
-            var readOk = await client.DownloadStream(readBuf, probeRemotePath, token: cancellationToken);
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Read", Pass = readOk });
-        }
-        catch (Exception ex)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Read", Pass = false, Detail = ex.Message });
-        }
-
-        try
-        {
-            if (await client.FileExists(probeRemotePath, cancellationToken))
-                await client.DeleteFile(probeRemotePath, cancellationToken);
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Delete", Pass = true });
-        }
-        catch (Exception ex)
-        {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Delete", Pass = false, Detail = ex.Message });
-        }
-
-        await client.Disconnect(cancellationToken);
-
-        result.OverallStatus = result.Steps.All(x => x.Pass) ? StorageHealthStatuses.Online : StorageHealthStatuses.PermissionDenied;
-        return result;
+                await using var read = new MemoryStream();
+                return await client.DownloadStream(read, probe, token: cancellationToken);
+            },
+            Delete = async () =>
+            {
+                if (await client.FileExists(probe, cancellationToken)) await client.DeleteFile(probe, cancellationToken);
+                return true;
+            },
+            Disconnect = () => client.Disconnect(cancellationToken)
+        }.RunAsync();
     }
 }

@@ -7,6 +7,120 @@
   "description": { "fa": "مجوز کار با نوع، محل، دوره‌ی اعتبار و چرخه‌ی وضعیت خود.", "en": "A permit to work with its type, place, validity period and status cycle." },
   "payload": {
     "model": { "module": "permits", "slug": "permit", "titleField": "permit-number", "workflow": "permit" },
+    "shared": {
+      "columns-of-the-list": {
+        "permitId": "permitId",
+        "permitNumber": "permitNumber",
+        "permitType": "permitType",
+        "permitTypeText": "permitTypeText",
+        "title": "title",
+        "status": "status",
+        "statusText": "statusText",
+        "priority": "priority",
+        "priorityText": "priorityText",
+        "equipment": "equipment",
+        "workOrder": "workOrder",
+        "issuer": "issuer",
+        "receiver": "receiver",
+        "validFrom": "validFrom",
+        "validTo": "validTo",
+        "createdDate": "createdDate",
+        "currentStage": "currentStage",
+        "waitingSince": "waitingSince"
+      },
+      "active-permits": {
+        "title": { "fa": "مجوزهای فعال", "en": "Active permits" },
+        "description": { "fa": "تازه‌ترین مجوزها با فیلتر وضعیت", "en": "The newest permits, with the status filter" },
+        "permission": "Permit.View",
+        "fields": [
+          "id",
+          "permit-number",
+          "permit-type",
+          "title",
+          "priority",
+          "valid-from",
+          "valid-to",
+          "created-at",
+          { "name": "state", "hidden": true },
+          { "name": "equipment", "hidden": true },
+          { "name": "work-order", "hidden": true },
+          { "name": "issuer", "hidden": true },
+          { "name": "receiver", "hidden": true }
+        ],
+        "where": {
+          "is-active": true,
+          "state": {
+            "byParam": "status",
+            "map": {
+              "Draft": "draft",
+              "Submitted": "submitted",
+              "UnderReview": "under-review",
+              "Approved": "approved",
+              "Issued": "issued",
+              "Active": "active",
+              "Suspended": "suspended",
+              "Closed": "closed",
+              "Cancelled": "cancelled",
+              "Rejected": "rejected",
+              "Revoked": "revoked"
+            }
+          }
+        },
+        "lookups": [
+          { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+          { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "labelAccess": "grid" },
+          { "name": "issuerName", "field": "issuer", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+          { "name": "receiverName", "field": "receiver", "label": "{first-name} {last-name}", "labelAccess": "grid" }
+        ],
+        "computed": [
+          { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
+          { "name": "statusText", "expression": "row.state", "texts": "permits.permit.state" },
+          { "name": "permitTypeText", "expression": "row['permit-type']", "texts": "permits.permit.permit-type" },
+          { "name": "priorityText", "expression": "row.priority", "texts": "permits.permit.priority" }
+        ],
+        "as": {
+          "permitId": "id",
+          "permitNumber": "permit-number",
+          "permitType": "permit-type",
+          "status": "statusWord",
+          "equipment": "equipmentTag",
+          "workOrder": "workOrderNumber",
+          "issuer": "issuerName",
+          "receiver": "receiverName",
+          "validFrom": "valid-from",
+          "validTo": "valid-to",
+          "createdDate": "created-at"
+        },
+        "sort": ["-created-at", "-id"]
+      },
+      "ask-the-permit-rules": {
+        "as": "authority",
+        "handler": "rows.read",
+        "id": "field:id",
+        "source": "permit-authority-check",
+        "args": { "id": "param:id", "case": "param:case" },
+        "first": { "failed": "failed", "text": "text" },
+        "values": { "case": "literal:close" }
+      },
+      "permit-in-review": {
+        "as": "review",
+        "handler": "values.compute",
+        "parameters": {
+          "refuse": [
+            {
+              "when": "values.state != 'under-review'",
+              "message": { "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not in \"UnderReview\" (now: \"{status}\")." }
+            },
+            {
+              "when": "values.chain != 'Running'",
+              "message": { "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.", "en": "No running approval chain was found for this permit." }
+            }
+          ],
+          "values": { "ok": "true" }
+        },
+        "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
+      }
+    },
     "menu": { "in": "sec.cmms", "order": 220, "key": "cmms.permit", "title": { "en": "Permits", "fa": "مجوزهای کار" }, "icon": "bi-shield-check", "page": "permits" },
     "storage": {
       "adopt": {
@@ -72,26 +186,26 @@
       },
       { "slug": "title", "required": true },
       { "slug": "description", "multiline": true },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
       { "slug": "work-order", "type": "lookup", "target": "work.work-order" },
       {
         "slug": "requested-by",
         "type": "lookup",
         "title": { "fa": "درخواست‌دهنده", "en": "Requested by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "required": true,
         "default": "$employee"
       },
-      { "slug": "issuer", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "issuer", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       {
         "slug": "receiver",
         "type": "lookup",
         "title": { "fa": "گیرنده", "en": "Receiver" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
@@ -372,118 +486,14 @@
               "union": {
                 "source": "permit-waiting",
                 "args": { "pendingMyApproval": "param:pendingMyApproval", "status": "param:status?" },
-                "columns": {
-                  "permitId": "permitId",
-                  "permitNumber": "permitNumber",
-                  "permitType": "permitType",
-                  "permitTypeText": "permitTypeText",
-                  "title": "title",
-                  "status": "status",
-                  "statusText": "statusText",
-                  "priority": "priority",
-                  "priorityText": "priorityText",
-                  "equipment": "equipment",
-                  "workOrder": "workOrder",
-                  "issuer": "issuer",
-                  "receiver": "receiver",
-                  "validFrom": "validFrom",
-                  "validTo": "validTo",
-                  "createdDate": "createdDate",
-                  "currentStage": "currentStage",
-                  "waitingSince": "waitingSince"
-                }
+                "columns": { "use": "columns-of-the-list" }
               }
             },
-            {
-              "select": {
-                "permitId": "permitId",
-                "permitNumber": "permitNumber",
-                "permitType": "permitType",
-                "permitTypeText": "permitTypeText",
-                "title": "title",
-                "status": "status",
-                "statusText": "statusText",
-                "priority": "priority",
-                "priorityText": "priorityText",
-                "equipment": "equipment",
-                "workOrder": "workOrder",
-                "issuer": "issuer",
-                "receiver": "receiver",
-                "validFrom": "validFrom",
-                "validTo": "validTo",
-                "createdDate": "createdDate",
-                "currentStage": "currentStage",
-                "waitingSince": "waitingSince"
-              }
-            }
+            { "select": { "use": "columns-of-the-list" } }
           ]
         },
         "reads": {
-          "permit-rows": {
-            "title": { "fa": "مجوزهای فعال", "en": "Active permits" },
-            "description": { "fa": "تازه‌ترین مجوزها با فیلتر وضعیت", "en": "The newest permits, with the status filter" },
-            "permission": "Permit.View",
-            "fields": [
-              "id",
-              "permit-number",
-              "permit-type",
-              "title",
-              "priority",
-              "valid-from",
-              "valid-to",
-              "created-at",
-              { "name": "state", "hidden": true },
-              { "name": "equipment", "hidden": true },
-              { "name": "work-order", "hidden": true },
-              { "name": "issuer", "hidden": true },
-              { "name": "receiver", "hidden": true }
-            ],
-            "where": {
-              "is-active": true,
-              "state": {
-                "byParam": "status",
-                "map": {
-                  "Draft": "draft",
-                  "Submitted": "submitted",
-                  "UnderReview": "under-review",
-                  "Approved": "approved",
-                  "Issued": "issued",
-                  "Active": "active",
-                  "Suspended": "suspended",
-                  "Closed": "closed",
-                  "Cancelled": "cancelled",
-                  "Rejected": "rejected",
-                  "Revoked": "revoked"
-                }
-              }
-            },
-            "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-              { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "labelAccess": "grid" },
-              { "name": "issuerName", "field": "issuer", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-              { "name": "receiverName", "field": "receiver", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
-            ],
-            "computed": [
-              { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
-              { "name": "statusText", "expression": "row.state", "texts": "permits.permit.state" },
-              { "name": "permitTypeText", "expression": "row['permit-type']", "texts": "permits.permit.permit-type" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "permits.permit.priority" }
-            ],
-            "as": {
-              "permitId": "id",
-              "permitNumber": "permit-number",
-              "permitType": "permit-type",
-              "status": "statusWord",
-              "equipment": "equipmentTag",
-              "workOrder": "workOrderNumber",
-              "issuer": "issuerName",
-              "receiver": "receiverName",
-              "validFrom": "valid-from",
-              "validTo": "valid-to",
-              "createdDate": "created-at"
-            },
-            "sort": ["-created-at", "-id"]
-          },
+          "permit-rows": { "use": "active-permits" },
           "permit-waiting": {
             "title": { "fa": "مجوزهای منتظر تأیید من", "en": "Permits waiting for my approval" },
             "description": { "fa": "قدیمی‌ترین مرحله‌ی منتظر نخست", "en": "The oldest waiting step first" },
@@ -497,116 +507,19 @@
                   "source": "permit-waiting-rows",
                   "args": { "status": "param:status?" },
                   "match": { "id": "permitId" },
-                  "columns": {
-                    "permitId": "permitId",
-                    "permitNumber": "permitNumber",
-                    "permitType": "permitType",
-                    "permitTypeText": "permitTypeText",
-                    "title": "title",
-                    "status": "status",
-                    "statusText": "statusText",
-                    "priority": "priority",
-                    "priorityText": "priorityText",
-                    "equipment": "equipment",
-                    "workOrder": "workOrder",
-                    "issuer": "issuer",
-                    "receiver": "receiver",
-                    "validFrom": "validFrom",
-                    "validTo": "validTo",
-                    "createdDate": "createdDate"
-                  }
+                  "columns": { "use": "columns-of-the-list", "currentStage": null, "waitingSince": null }
                 }
               },
               { "where": "row.permitId != null" },
               { "sort": ["since", "id"] },
               { "limit": 500 },
-              {
-                "select": {
-                  "permitId": "permitId",
-                  "permitNumber": "permitNumber",
-                  "permitType": "permitType",
-                  "permitTypeText": "permitTypeText",
-                  "title": "title",
-                  "status": "status",
-                  "statusText": "statusText",
-                  "priority": "priority",
-                  "priorityText": "priorityText",
-                  "equipment": "equipment",
-                  "workOrder": "workOrder",
-                  "issuer": "issuer",
-                  "receiver": "receiver",
-                  "validFrom": "validFrom",
-                  "validTo": "validTo",
-                  "createdDate": "createdDate",
-                  "currentStage": "stage",
-                  "waitingSince": "since"
-                }
-              }
+              { "select": { "use": "columns-of-the-list", "currentStage": "stage", "waitingSince": "since" } }
             ]
           },
           "permit-waiting-rows": {
+            "use": "active-permits",
             "title": { "fa": "همه‌ی مجوزهای فعال", "en": "All active permits" },
             "description": { "fa": "مجوزها برای یافتن آن‌هایی که منتظر کاربرند", "en": "The permits the ones waiting for the user are found in" },
-            "permission": "Permit.View",
-            "fields": [
-              "id",
-              "permit-number",
-              "permit-type",
-              "title",
-              "priority",
-              "valid-from",
-              "valid-to",
-              "created-at",
-              { "name": "state", "hidden": true },
-              { "name": "equipment", "hidden": true },
-              { "name": "work-order", "hidden": true },
-              { "name": "issuer", "hidden": true },
-              { "name": "receiver", "hidden": true }
-            ],
-            "where": {
-              "is-active": true,
-              "state": {
-                "byParam": "status",
-                "map": {
-                  "Draft": "draft",
-                  "Submitted": "submitted",
-                  "UnderReview": "under-review",
-                  "Approved": "approved",
-                  "Issued": "issued",
-                  "Active": "active",
-                  "Suspended": "suspended",
-                  "Closed": "closed",
-                  "Cancelled": "cancelled",
-                  "Rejected": "rejected",
-                  "Revoked": "revoked"
-                }
-              }
-            },
-            "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-              { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "labelAccess": "grid" },
-              { "name": "issuerName", "field": "issuer", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-              { "name": "receiverName", "field": "receiver", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
-            ],
-            "computed": [
-              { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
-              { "name": "statusText", "expression": "row.state", "texts": "permits.permit.state" },
-              { "name": "permitTypeText", "expression": "row['permit-type']", "texts": "permits.permit.permit-type" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "permits.permit.priority" }
-            ],
-            "as": {
-              "permitId": "id",
-              "permitNumber": "permit-number",
-              "permitType": "permit-type",
-              "status": "statusWord",
-              "equipment": "equipmentTag",
-              "workOrder": "workOrderNumber",
-              "issuer": "issuerName",
-              "receiver": "receiverName",
-              "validFrom": "valid-from",
-              "validTo": "valid-to",
-              "createdDate": "created-at"
-            },
             "sort": ["id"]
           },
           "permit-tasks": {
@@ -703,7 +616,7 @@
               "fields": ["id", { "name": "first-name", "hidden": true }],
               "where": { "is-active": true },
               "sort": ["first-name", "id"],
-              "lookups": [{ "name": "label", "from": "id", "target": "entity:Employee", "label": "{FirstName} {LastName} ({PersonnelType})", "labelAccess": "grid" }],
+              "lookups": [{ "name": "label", "from": "id", "target": "organization.employee", "label": "{first-name} {last-name} ({personnel-type})", "labelAccess": "grid" }],
               "permission": "Permit.Create"
             }
           }
@@ -750,30 +663,8 @@
           "permission": "ExecutionGate.EmergencyOverride",
           "stepUp": { "resource": "ExecutionGate", "action": "EmergencyOverride" },
           "steps": [
-            {
-              "as": "authority",
-              "handler": "rows.read",
-              "id": "field:permitId",
-              "source": "permit-authority-check",
-              "args": { "id": "param:id", "case": "param:case" },
-              "first": { "failed": "failed", "text": "text" },
-              "values": { "case": "literal:override" }
-            },
-            {
-              "as": "allowed",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.failed)",
-                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-                  },
-                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            },
+            { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:override" } },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "given",
               "handler": "values.compute",
@@ -870,30 +761,8 @@
           "permission": "ExecutionGate.StartWork",
           "stepUp": { "resource": "ExecutionGate", "action": "StartWork" },
           "steps": [
-            {
-              "as": "authority",
-              "handler": "rows.read",
-              "id": "field:permitId",
-              "source": "permit-authority-check",
-              "args": { "id": "param:id", "case": "param:case" },
-              "first": { "failed": "failed", "text": "text" },
-              "values": { "case": "literal:start" }
-            },
-            {
-              "as": "allowed",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.failed)",
-                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-                  },
-                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            },
+            { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:start" } },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "permit",
               "handler": "record.read",
@@ -969,32 +838,7 @@
           "redirect": "/p/permit-details?id={id}",
           "permission": "Permit.Close",
           "stepUp": { "resource": "Permit", "action": "Close" },
-          "steps": [
-            {
-              "as": "authority",
-              "handler": "rows.read",
-              "id": "field:id",
-              "source": "permit-authority-check",
-              "args": { "id": "param:id", "case": "param:case" },
-              "first": { "failed": "failed", "text": "text" },
-              "values": { "case": "literal:close" }
-            },
-            {
-              "as": "allowed",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.failed)",
-                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-                  },
-                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            }
-          ]
+          "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }]
         },
         "columns": 1,
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }, { "name": "reason", "maxLength": 1000 }]
@@ -1020,30 +864,8 @@
               },
               "values": { "decision": "field:decision", "comment": "field:comment", "rejected": "step:words.rejected" }
             },
-            {
-              "as": "authority",
-              "handler": "rows.read",
-              "id": "field:id",
-              "source": "permit-authority-check",
-              "args": { "id": "param:id", "case": "param:case" },
-              "first": { "failed": "failed", "text": "text" },
-              "values": { "case": "step:decision.case" }
-            },
-            {
-              "as": "allowed",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.failed)",
-                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-                  },
-                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            },
+            { "use": "ask-the-permit-rules", "values": { "case": "step:decision.case" } },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "permit",
               "handler": "record.read",
@@ -1052,24 +874,7 @@
               "values": { "rowId": "field:id" }
             },
             { "as": "chain", "handler": "rows.read", "id": "field:id", "source": "permit-approval", "args": { "id": "param:id" }, "first": { "status": "status" } },
-            {
-              "as": "review",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.state != 'under-review'",
-                    "message": { "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not in \"UnderReview\" (now: \"{status}\")." }
-                  },
-                  {
-                    "when": "values.chain != 'Running'",
-                    "message": { "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.", "en": "No running approval chain was found for this permit." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
-            },
+            { "use": "permit-in-review" },
             {
               "as": "answer",
               "handler": "workflow.transition",
@@ -1121,24 +926,7 @@
               "values": { "rowId": "field:id" }
             },
             { "as": "chain", "handler": "rows.read", "id": "field:id", "source": "permit-approval", "args": { "id": "param:id" }, "first": { "status": "status" } },
-            {
-              "as": "review",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.state != 'under-review'",
-                    "message": { "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not in \"UnderReview\" (now: \"{status}\")." }
-                  },
-                  {
-                    "when": "values.chain != 'Running'",
-                    "message": { "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.", "en": "No running approval chain was found for this permit." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
-            },
+            { "use": "permit-in-review" },
             {
               "as": "answer",
               "handler": "workflow.transition",
@@ -1231,7 +1019,6 @@
             {
               "id": "actions",
               "grid": "/d/permit-head?f.id=eq:{{params.id|url}}",
-              "idField": "id",
               "columns": [
                 { "field": "statusText", "width": 120, "sortable": false, "filterable": false },
                 { "key": "nextStatusText", "header": { "en": "Next status", "fa": "وضعیت بعدی" }, "sortable": false, "filterable": false },
@@ -1312,7 +1099,6 @@
             {
               "id": "simops-conflicts",
               "grid": "/d/permit-simops-conflicts?f.id=eq:{{params.id|url}}",
-              "idField": "id",
               "columns": [
                 { "key": "otherPermit", "header": { "en": "Other permit", "fa": "مجوز دیگر" }, "width": 160, "sortable": false, "filterable": false },
                 { "key": "basisText", "header": { "en": "Basis", "fa": "مبنا" }, "width": 220, "sortable": false, "filterable": false },
@@ -1348,7 +1134,6 @@
             {
               "id": "simops-candidates",
               "grid": "/d/permit-simops-candidates?f.id=eq:{{params.id|url}}",
-              "idField": "id",
               "columns": [
                 { "key": "permitNumber", "header": { "en": "Permit", "fa": "مجوز" }, "width": 130, "sortable": false, "filterable": false },
                 { "key": "title", "width": 240, "sortable": false, "filterable": false },
@@ -1542,19 +1327,19 @@
             ],
             "where": { "id": "param:id" },
             "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
               { "name": "locationPath", "field": "functional-location", "label": "code", "labelAccess": "grid", "path": true },
               { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "labelAccess": "grid" },
-              { "name": "requestedByName", "field": "requested-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-              { "name": "issuerName", "field": "issuer", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
+              { "name": "requestedByName", "field": "requested-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+              { "name": "issuerName", "field": "issuer", "label": "{first-name} {last-name}", "labelAccess": "grid" },
               {
                 "name": "receiverName",
                 "field": "receiver",
-                "label": "{FirstName} {LastName}",
+                "label": "{first-name} {last-name}",
                 "labelAccess": "grid",
-                "columns": { "receiverType": "PersonnelType", "receiverVendorId": "VendorId" }
+                "columns": { "receiverType": "personnel-type", "receiverVendorId": "vendor" }
               },
-              { "name": "receiverVendor", "from": "receiverVendorId", "target": "entity:Vendor", "label": "Name", "labelAccess": "grid" }
+              { "name": "receiverVendor", "from": "receiverVendorId", "target": "core.vendor", "label": "name", "labelAccess": "grid" }
             ],
             "computed": [
               { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
@@ -1563,7 +1348,8 @@
               { "name": "priorityText", "expression": "row.priority", "texts": "permits.permit.priority" },
               {
                 "name": "receiverText",
-                "expression": "row.receiverName == null ? '' : row.receiverName + (isEmpty(row.receiverType) || row.receiverType == 'Internal' ? '' : ' (' + row.receiverType + (isEmpty(row.receiverVendor) ? '' : ', ' + row.receiverVendor) + ')')"
+                "let": { "external": "!(isEmpty(row.receiverType) || row.receiverType == 'Internal')", "vendor": "isEmpty(row.receiverVendor) ? '' : ', ' + row.receiverVendor" },
+                "expression": "row.receiverName == null ? '' : row.receiverName + (let.external ? ' (' + row.receiverType + let.vendor + ')' : '')"
               },
               { "name": "canEmergencyOverride", "expression": "row.state in ['issued', 'suspended'] && hasPermission('ExecutionGate.EmergencyOverride')" }
             ],
@@ -1609,7 +1395,7 @@
               ]
             },
             "sort": ["id"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" }],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
             "computed": [
               { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
               { "name": "statusText", "expression": "row.state", "texts": "permits.permit.state" },
@@ -1672,14 +1458,9 @@
                 "handler": "workflow.transition",
                 "when": "steps.permit.state == 'draft'",
                 "values": { "transition": "literal:submit", "reason": "field:reason" }
-              },
-              {
-                "as": "issue",
-                "handler": "workflow.transition",
-                "when": "steps.permit.state == 'approved'",
-                "values": { "transition": "literal:issue", "reason": "field:reason" }
               }
-            ]
+            ],
+            "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'", "values": { "reason": "field:reason" } }
           },
           "permit-submit-for-approval": {
             "title": { "en": "Submit permit for approval", "fa": "ارسال مجوز برای تایید" },
@@ -1733,8 +1514,8 @@
             "recordType": "permits.competency-requirement",
             "where": { "permit-type": "param:record.permit-type", "action": "param:case.action", "is-active": true },
             "lookups": [
-              { "name": "certificationName", "field": "certification", "label": "Name", "labelAccess": "grid" },
-              { "name": "qualificationName", "field": "qualification", "label": "Name", "labelAccess": "grid" }
+              { "name": "certificationName", "field": "certification", "label": "name", "labelAccess": "grid" },
+              { "name": "qualificationName", "field": "qualification", "label": "name", "labelAccess": "grid" }
             ]
           },
           {
@@ -1922,12 +1703,12 @@
         ],
         "where": { "permit": "param:id" },
         "sort": ["-decision-date", "-id"],
-        "lookups": [{ "name": "actorName", "field": "actor", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
+        "lookups": [{ "name": "actorName", "field": "actor", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
         "computed": [
           { "name": "reasonText", "expression": "coalesce(row['is-override'] == true ? row['override-reason'] : row.reasons, '')" },
           { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
           { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" },
-          { "name": "resultText", "expression": "row.result", "texts": { "Eligible": { "fa": "مجاز", "en": "Eligible" }, "Blocked": { "fa": "مسدود", "en": "Blocked" } } }
+          { "name": "resultText", "expression": "row.result", "texts": "permits.gate-decision.result" }
         ],
         "as": {
           "fromStatus": "from-status",
@@ -1950,7 +1731,7 @@
             "exists": { "model": "permits.permit", "match": { "equipment": "equipment" }, "where": { "id": "param:id", "is-active": true } },
             "notExists": { "model": "permits.permit", "match": { "work-order": "id" }, "where": { "is-active": true } }
           },
-          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" }],
+          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
           "as": { "workOrderNumber": "work-order-number", "equipment": "equipmentTag", "startDate": "start-date", "completionDate": "completion-date" },
           "permission": "Permit.View"
         }

@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 
 namespace PEMS.Tests.TestSupport;
@@ -19,8 +18,7 @@ public static class ShippedFlows
     /// <summary>The workflow document a shipped flow gives (its head), as the definition store serves it.</summary>
     public static PublishedDefinition Head(string flow)
     {
-        var file = Path.Combine(ShippedDefinitions.Folder, DefinitionSections.Flow, "core", flow + ".json");
-        var payload = JsonNode.Parse(File.ReadAllText(file))?["payload"] as JsonObject ?? throw new InvalidOperationException($"The flow {flow} has no payload.");
+        var payload = ShippedDefinitions.ContainerPayload(DefinitionSections.Flow, flow);
         var head = DefinitionSections.Head(DefinitionSections.Flow, flow, payload) ?? throw new InvalidOperationException($"The flow {flow} has no workflow head.");
         return new PublishedDefinition(head.Kind, head.Key, "core", 1, head.PayloadJson, "test");
     }

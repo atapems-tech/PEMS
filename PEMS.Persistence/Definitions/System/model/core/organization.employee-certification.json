@@ -17,13 +17,13 @@
       }
     },
     "fields": [
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
       {
         "slug": "certification",
         "type": "lookup",
         "title": { "fa": "گواهینامه", "en": "Certification" },
-        "target": "entity:Certification",
-        "targetLabel": "Name",
+        "target": "maintenance.certification",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true
       },
@@ -45,7 +45,7 @@
           { "key": "issuer", "width": 180 },
           { "key": "issueDate", "header": { "en": "Issued", "fa": "صدور" } },
           { "key": "expiryDate", "header": { "en": "Expires", "fa": "انقضا" } },
-          { "key": "expiry", "header": { "en": "Expiry status", "fa": "وضعیت انقضا" }, "width": 130 }
+          { "use": "organization.expiry-column" }
         ],
         "width": 120,
         "buttons": [{ "key": "remove", "url": "/a/employee-certification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
@@ -55,35 +55,15 @@
           "fields": ["certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
           "where": { "employee": "param:id", "is-active": true },
           "sort": ["-issue-date"],
-          "lookups": { "certificationName": "certification.Name" },
-          "computed": [
-            { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
-            { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
-            {
-              "name": "expiry",
-              "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), settings['organization.settings']['certificate-soon-days']) ? 'Due soon' : 'OK'))"
-            }
-          ],
+          "lookups": { "certificationName": "certification.name" },
+          "computed": { "use": "organization.expiry-values" },
           "as": { "certification": "certificationName", "certificateNumber": "certificate-number" }
         },
         "actions": {
           "employee-certification-remove": {
             "title": { "en": "Remove a certification", "fa": "حذف گواهینامه" },
             "success": { "fa": "گواهینامه حذف شد.", "en": "Certification removed." },
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.update",
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  }
-                ],
-                "map": { "isActive": "is-active" },
-                "values": { "isActive": "literal:false" }
-              }
-            ]
+            "steps": { "use": "organization.remove-from-employee" }
           }
         }
       }
@@ -103,14 +83,7 @@
               "as": "certification",
               "handler": "record.create",
               "writes": ["employee", "certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  }
-                ]
-              }
+              "parameters": { "use": "organization.engineering-managers-only" }
             }
           ]
         },

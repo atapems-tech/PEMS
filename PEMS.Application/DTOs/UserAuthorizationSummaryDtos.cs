@@ -16,8 +16,9 @@ public class EffectivePermissionDto
     public string? Detail { get; set; }
 }
 
-/// <summary>How far a user is exposed to a segregation-of-duties policy: the user's roles hold both sides of an active policy. It is not a conflict: a violation only shows at a real decision on
-/// one record, from the history in AuthorizationAuditLog (AccessControlService.DecideForUserAsync). The page never shows this as "clear" or "violation".</summary>
+/// <summary>How far a user is exposed to a segregation-of-duties policy: the user's roles hold both sides of an active policy. It is not a conflict: a
+/// violation only shows at a real decision on one record, from the history in AuthorizationAuditLog (AccessControlService.DecideForUserAsync). The page never
+/// shows this as "clear" or "violation".</summary>
 public class SoDExposureDto
 {
     public string PermissionAName { get; set; } = string.Empty;

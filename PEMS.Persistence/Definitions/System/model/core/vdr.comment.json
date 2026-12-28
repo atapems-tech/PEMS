@@ -100,8 +100,8 @@
         "slug": "attachment",
         "type": "lookup",
         "title": { "fa": "پیوست", "en": "Attachment" },
-        "target": "entity:DocumentAttachment",
-        "targetLabel": "FileName",
+        "target": "correspondence.letter-attachment",
+        "targetLabel": "file-name",
         "labelWith": "model"
       },
       { "slug": "response-text", "maxLength": 4000 },
@@ -115,8 +115,8 @@
         "slug": "reply-attachment",
         "type": "lookup",
         "title": { "fa": "پیوست پاسخ", "en": "Reply attachment" },
-        "target": "entity:DocumentAttachment",
-        "targetLabel": "FileName",
+        "target": "correspondence.letter-attachment",
+        "targetLabel": "file-name",
         "labelWith": "model"
       },
       { "slug": "closed-by", "title": { "fa": "بسته‌کننده", "en": "Closed by" }, "maxLength": 200 },
@@ -134,8 +134,8 @@
         "slug": "triggered-revision",
         "type": "lookup",
         "title": { "fa": "رویژن ایجادشده", "en": "Revision it triggered" },
-        "target": "entity:DocumentRevision",
-        "targetLabel": "RevisionNo",
+        "target": "documents.revision",
+        "targetLabel": "revision-no",
         "labelWith": "model"
       }
     ],
@@ -250,15 +250,7 @@
           "where": { "vdr-item": "param:id" },
           "sort": ["-created-at"],
           "lookups": { "revision": "submission.revision-no" },
-          "computed": [
-            { "name": "category", "expression": "row['comment-category']", "texts": "vdr.comment.comment-category" },
-            { "name": "severity", "expression": "row['comment-severity']", "texts": "vdr.comment.comment-severity" },
-            { "name": "status", "expression": "row['action-status']", "texts": "vdr.comment.action-status" },
-            { "name": "location", "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))" },
-            { "name": "canReply", "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null" },
-            { "name": "attachmentUrl", "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment" },
-            { "name": "replyAttachmentUrl", "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']" }
-          ],
+          "computed": [{ "use": "vdr.words-of-a-comment" }],
           "as": {
             "no": "comment-no",
             "comment": "comment-text",
@@ -329,24 +321,7 @@
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
             { "as": "up", "handler": "file.upload", "field": "attachment", "profile": "attachment", "folder": "vdr/comments", "maxFileMb": 25 },
-            {
-              "as": "att",
-              "handler": "record.create",
-              "when": "!isEmpty(steps.up.key)",
-              "parameters": {
-                "recordType": "vdr.file",
-                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                "defaults": { "ai-status": "NotApplicable" }
-              },
-              "values": {
-                "id": "literal:",
-                "fileName": "step:up.fileName",
-                "fileExtension": "step:up.extension",
-                "filePath": "step:up.key",
-                "fileSize": "step:up.size",
-                "mimeType": "step:up.contentType"
-              }
-            },
+            { "use": "vdr.file-of-a-comment", "with": { "step": "att", "upload": "up" } },
             {
               "as": "comment",
               "handler": "record.create",
@@ -402,24 +377,7 @@
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
             { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "vdr/replies", "maxFileMb": 25 },
-            {
-              "as": "ratt",
-              "handler": "record.create",
-              "when": "!isEmpty(steps.rup.key)",
-              "parameters": {
-                "recordType": "vdr.file",
-                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                "defaults": { "ai-status": "NotApplicable" }
-              },
-              "values": {
-                "id": "literal:",
-                "fileName": "step:rup.fileName",
-                "fileExtension": "step:rup.extension",
-                "filePath": "step:rup.key",
-                "fileSize": "step:rup.size",
-                "mimeType": "step:rup.contentType"
-              }
-            },
+            { "use": "vdr.file-of-a-comment", "with": { "step": "ratt", "upload": "rup" } },
             { "as": "c", "handler": "record.read", "id": "field:commentId" },
             { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"] },
             {

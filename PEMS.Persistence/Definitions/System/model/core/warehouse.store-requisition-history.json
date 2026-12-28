@@ -29,7 +29,7 @@
       },
       { "slug": "from-status", "title": { "fa": "از", "en": "From" }, "maxLength": 50 },
       { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
-      { "slug": "changed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "changed-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ تغییر", "en": "Changed" } },
       { "slug": "reason", "multiline": true },
       { "slug": "request-key", "title": { "fa": "کلید درخواست", "en": "Request key" }, "maxLength": 64 }
@@ -54,7 +54,7 @@
           "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
           "where": { "store-requisition": "param:id" },
           "sort": ["-changed-date"],
-          "lookups": [{ "name": "by", "field": "changed-by", "label": "{FirstName} {LastName}" }],
+          "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}" }],
           "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
         }
       }

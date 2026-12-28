@@ -10,6 +10,17 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "failure-mode", "titleField": "name" },
+    "shared": {
+      "columns": {
+        "code": "code",
+        "name": "name",
+        "nameFa": "name-fa",
+        "description": "description",
+        "equipmentClassId": "equipment-class",
+        "causeIds": "causes",
+        "isActive": "is-active"
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "FailureModes", "key": "FailureModeId" },
@@ -32,8 +43,8 @@
       {
         "slug": "equipment-class",
         "type": "lookup",
-        "target": "entity:EquipmentClass",
-        "targetLabel": "Name",
+        "target": "assets.equipment-class",
+        "targetLabel": "name",
         "labelWith": "model",
         "mustExist": { "message": { "en": "The equipment class was not found or is inactive.", "fa": "کلاس تجهیز یافت نشد یا غیرفعال است." } }
       },
@@ -123,13 +134,13 @@
           "permission": "MaintenanceMasterData.View",
           "fields": ["code", "name", "name-fa", "equipment-class", { "name": "causes", "hidden": true }],
           "asStored": true,
-          "search": ["code", "name", "name-fa", "equipment-class.Name"],
+          "search": ["code", "name", "name-fa", "equipment-class.name"],
           "searchParam": "q",
           "searchWords": true,
           "where": { "is-active": true, "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:classId?", "orEmpty": true } } },
           "sort": ["name"],
-          "lookups": { "equipmentClassName": "equipment-class.Name" },
-          "linkTexts": [{ "name": "causeNames", "field": "causes", "entity": "FailureCause", "label": "Name", "second": "NameFa", "active": "IsActive" }],
+          "lookups": { "equipmentClassName": "equipment-class.name" },
+          "linkTexts": [{ "name": "causeNames", "field": "causes", "model": "maintenance.failure-cause", "label": "name", "second": "name-fa", "active": "is-active" }],
           "as": { "failureModeId": "id", "nameFa": "name-fa" }
         },
         "reads": {
@@ -199,7 +210,7 @@
           "search": ["code", "name"],
           "sort": ["equipment-class", "display-order", "name"],
           "where": { "is-active": true },
-          "lookups": { "equipmentClass": "equipment-class.Name", "failureEffect": "effect.name", "failureConsequence": "consequence.name" },
+          "lookups": { "equipmentClass": "equipment-class.name", "failureEffect": "effect.name", "failureConsequence": "consequence.name" },
           "as": { "failureModeId": "id", "isActive": "is-active" }
         }
       }
@@ -216,15 +227,7 @@
             "redirectBack": false,
             "handler": "record.create",
             "gate": "create",
-            "map": {
-              "code": "code",
-              "name": "name",
-              "nameFa": "name-fa",
-              "description": "description",
-              "equipmentClassId": "equipment-class",
-              "causeIds": "causes",
-              "isActive": "is-active"
-            }
+            "map": { "use": "columns" }
           }
         },
         "edit": {
@@ -237,15 +240,7 @@
             "redirectBack": false,
             "handler": "record.update",
             "gate": "edit",
-            "map": {
-              "code": "code",
-              "name": "name",
-              "nameFa": "name-fa",
-              "description": "description",
-              "equipmentClassId": "equipment-class",
-              "causeIds": "causes",
-              "isActive": "is-active"
-            }
+            "map": { "use": "columns" }
           }
         },
         "reads": {

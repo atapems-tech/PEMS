@@ -12,6 +12,9 @@
             "handler": "record.read",
             "parameters": {
               "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "field:id"
             }
           },
           {
@@ -40,7 +43,7 @@
                     "en": "Invalid link type.",
                     "fa": "نوع پیوند نامعتبر است."
                   },
-                  "when": "values.linkType != 'Blocks' and values.linkType != 'RelatesTo' and values.linkType != 'Duplicates'"
+                  "when": "not (values.linkType in choices['tasks.link.link-type'])"
                 },
                 {
                   "message": {
@@ -97,15 +100,6 @@
             "as": "member",
             "handler": "record.save",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "Invalid role.",
-                    "fa": "نقش نامعتبر است."
-                  },
-                  "when": "values.role != 'Member' and values.role != 'Lead'"
-                }
-              ],
               "key": [
                 "work-space",
                 "employee"
@@ -129,7 +123,7 @@
           }
         ]
       },
-      "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+      "redirect": "/p/task-admin-space?id={workSpaceId}",
       "success": {
         "en": "The change was saved.",
         "fa": "تغییر ذخیره شد."
@@ -141,50 +135,15 @@
       "key": "tm-add-status",
       "kind": "action",
       "parameters": {
-        "deny": [
-          {
-            "message": {
-              "en": "Name is required (max 150).",
-              "fa": "نام الزامی است (حداکثر ۱۵۰)."
-            },
-            "when": "isEmpty(values.name)"
-          },
-          {
-            "message": {
-              "en": "A value is too long.",
-              "fa": "یکی از مقادیر بیش از حد طولانی است."
-            },
-            "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100"
-          },
-          {
-            "message": {
-              "en": "Invalid status category.",
-              "fa": "دسته‌ی وضعیت نامعتبر است."
-            },
-            "when": "values.category != 'ToDo' and values.category != 'InProgress' and values.category != 'Done'"
-          }
-        ],
         "map": {
           "category": "category",
           "name": "name",
           "nameFa": "name-fa",
           "workSpaceId": "work-space"
         },
-        "recordType": "tasks.status",
-        "unique": [
-          {
-            "fields": [
-              "work-space",
-              "name"
-            ],
-            "message": {
-              "en": "This name already exists in the space.",
-              "fa": "این نام در فضا وجود دارد."
-            }
-          }
-        ]
+        "recordType": "tasks.status"
       },
-      "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+      "redirect": "/p/task-admin-space?id={workSpaceId}",
       "success": {
         "en": "The change was saved.",
         "fa": "تغییر ذخیره شد."
@@ -197,20 +156,6 @@
       "kind": "action",
       "parameters": {
         "deny": [
-          {
-            "message": {
-              "en": "Name is required (max 150).",
-              "fa": "نام الزامی است (حداکثر ۱۵۰)."
-            },
-            "when": "isEmpty(values.name)"
-          },
-          {
-            "message": {
-              "en": "A value is too long.",
-              "fa": "یکی از مقادیر بیش از حد طولانی است."
-            },
-            "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100"
-          },
           {
             "message": {
               "en": "Icon must be a Bootstrap Icons class such as bi-bug.",
@@ -240,7 +185,7 @@
           }
         ]
       },
-      "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+      "redirect": "/p/task-admin-space?id={workSpaceId}",
       "success": {
         "en": "The change was saved.",
         "fa": "تغییر ذخیره شد."
@@ -257,10 +202,7 @@
             "handler": "record.bulk",
             "parameters": {
               "actions": {
-                "archive": "tm-archive",
-                "assign": "tm-assign",
-                "sprint": "tm-set-sprint",
-                "status": "tm-bulk-move"
+                "archive": "tm-archive"
               },
               "choose": "bulkAction",
               "ids": "ids",
@@ -268,19 +210,12 @@
                 "field": "item-key",
                 "recordType": "tasks.item"
               },
-              "max": 200,
               "pass": {
-                "assigneeEmployeeId": "value",
-                "sprintId": "value",
-                "to": "value"
+                "archived": "value"
               },
               "result": {
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
-              },
-              "unknown": {
-                "en": "Invalid action.",
-                "fa": "عملیات نامعتبر است."
               }
             },
             "values": {
@@ -308,10 +243,7 @@
             "handler": "record.bulk",
             "parameters": {
               "actions": {
-                "archive": "tm-archive",
-                "assign": "tm-assign",
-                "sprint": "tm-set-sprint",
-                "status": "tm-bulk-move"
+                "assign": "tm-assign"
               },
               "choose": "bulkAction",
               "ids": "ids",
@@ -319,19 +251,12 @@
                 "field": "item-key",
                 "recordType": "tasks.item"
               },
-              "max": 200,
               "pass": {
-                "assigneeEmployeeId": "value",
-                "sprintId": "value",
-                "to": "value"
+                "assigneeEmployeeId": "value"
               },
               "result": {
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
-              },
-              "unknown": {
-                "en": "Invalid action.",
-                "fa": "عملیات نامعتبر است."
               }
             },
             "values": {
@@ -359,10 +284,7 @@
             "handler": "record.bulk",
             "parameters": {
               "actions": {
-                "archive": "tm-archive",
-                "assign": "tm-assign",
-                "sprint": "tm-set-sprint",
-                "status": "tm-bulk-move"
+                "sprint": "tm-set-sprint"
               },
               "choose": "bulkAction",
               "ids": "ids",
@@ -370,19 +292,12 @@
                 "field": "item-key",
                 "recordType": "tasks.item"
               },
-              "max": 200,
               "pass": {
-                "assigneeEmployeeId": "value",
-                "sprintId": "value",
-                "to": "value"
+                "sprintId": "value"
               },
               "result": {
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
-              },
-              "unknown": {
-                "en": "Invalid action.",
-                "fa": "عملیات نامعتبر است."
               }
             },
             "values": {
@@ -410,9 +325,6 @@
             "handler": "record.bulk",
             "parameters": {
               "actions": {
-                "archive": "tm-archive",
-                "assign": "tm-assign",
-                "sprint": "tm-set-sprint",
                 "status": "tm-bulk-move"
               },
               "choose": "bulkAction",
@@ -421,19 +333,12 @@
                 "field": "item-key",
                 "recordType": "tasks.item"
               },
-              "max": 200,
               "pass": {
-                "assigneeEmployeeId": "value",
-                "sprintId": "value",
-                "to": "value"
+                "status": "value"
               },
               "result": {
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
-              },
-              "unknown": {
-                "en": "Invalid action.",
-                "fa": "عملیات نامعتبر است."
               }
             },
             "values": {
@@ -458,6 +363,16 @@
       "parameters": {
         "steps": [
           {
+            "as": "task",
+            "handler": "record.read",
+            "parameters": {
+              "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
             "handler": "record.toggle",
             "parameters": {
               "gate": "archive",
@@ -465,7 +380,8 @@
             },
             "values": {
               "id": "field:id"
-            }
+            },
+            "when": "steps.task['is-active'] == if(lower(coalesce(values.archived, '')) == 'false', 'false', 'true')"
           }
         ]
       },
@@ -490,7 +406,7 @@
                 {
                   "exceptActor": true,
                   "kind": "notify",
-                  "link": "/Task/Details/{id}",
+                  "link": "/p/task-details?id={id}",
                   "text": {
                     "en": "{title}",
                     "fa": "{title}"
@@ -564,10 +480,7 @@
             "handler": "record.bulk",
             "parameters": {
               "actions": {
-                "archive": "tm-archive",
-                "assign": "tm-assign",
-                "sprint": "tm-set-sprint",
-                "status": "tm-bulk-move"
+                "archive": "tm-archive"
               },
               "choose": "bulkAction",
               "ids": "ids",
@@ -575,19 +488,12 @@
                 "field": "item-key",
                 "recordType": "tasks.item"
               },
-              "max": 200,
               "pass": {
-                "assigneeEmployeeId": "value",
-                "sprintId": "value",
-                "to": "value"
+                "archived": "value"
               },
               "result": {
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
-              },
-              "unknown": {
-                "en": "Invalid action.",
-                "fa": "عملیات نامعتبر است."
               }
             },
             "values": {
@@ -615,10 +521,7 @@
             "handler": "record.bulk",
             "parameters": {
               "actions": {
-                "archive": "tm-archive",
-                "assign": "tm-assign",
-                "sprint": "tm-set-sprint",
-                "status": "tm-bulk-move"
+                "assign": "tm-assign"
               },
               "choose": "bulkAction",
               "ids": "ids",
@@ -626,19 +529,12 @@
                 "field": "item-key",
                 "recordType": "tasks.item"
               },
-              "max": 200,
               "pass": {
-                "assigneeEmployeeId": "value",
-                "sprintId": "value",
-                "to": "value"
+                "assigneeEmployeeId": "value"
               },
               "result": {
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
-              },
-              "unknown": {
-                "en": "Invalid action.",
-                "fa": "عملیات نامعتبر است."
               }
             },
             "values": {
@@ -669,7 +565,7 @@
             },
             "values": {
               "id": "field:id",
-              "to": "field:to"
+              "to": "field:status"
             }
           }
         ]
@@ -690,10 +586,7 @@
             "handler": "record.bulk",
             "parameters": {
               "actions": {
-                "archive": "tm-archive",
-                "assign": "tm-assign",
-                "sprint": "tm-set-sprint",
-                "status": "tm-bulk-move"
+                "sprint": "tm-set-sprint"
               },
               "choose": "bulkAction",
               "ids": "ids",
@@ -701,19 +594,12 @@
                 "field": "item-key",
                 "recordType": "tasks.item"
               },
-              "max": 200,
               "pass": {
-                "assigneeEmployeeId": "value",
-                "sprintId": "value",
-                "to": "value"
+                "sprintId": "value"
               },
               "result": {
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
-              },
-              "unknown": {
-                "en": "Invalid action.",
-                "fa": "عملیات نامعتبر است."
               }
             },
             "values": {
@@ -741,9 +627,6 @@
             "handler": "record.bulk",
             "parameters": {
               "actions": {
-                "archive": "tm-archive",
-                "assign": "tm-assign",
-                "sprint": "tm-set-sprint",
                 "status": "tm-bulk-move"
               },
               "choose": "bulkAction",
@@ -752,19 +635,12 @@
                 "field": "item-key",
                 "recordType": "tasks.item"
               },
-              "max": 200,
               "pass": {
-                "assigneeEmployeeId": "value",
-                "sprintId": "value",
-                "to": "value"
+                "status": "value"
               },
               "result": {
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}",
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}"
-              },
-              "unknown": {
-                "en": "Invalid action.",
-                "fa": "عملیات نامعتبر است."
               }
             },
             "values": {
@@ -793,6 +669,9 @@
             "handler": "record.read",
             "parameters": {
               "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "field:id"
             }
           },
           {
@@ -803,7 +682,7 @@
                 {
                   "exceptActor": true,
                   "kind": "notify",
-                  "link": "/Task/Details/{item}",
+                  "link": "/p/task-details?id={item}",
                   "text": {
                     "en": "{body}",
                     "fa": "{body}"
@@ -831,22 +710,6 @@
                 "author-user": "$userId",
                 "is-deleted": false
               },
-              "deny": [
-                {
-                  "message": {
-                    "en": "Comment text is required.",
-                    "fa": "متن نظر الزامی است."
-                  },
-                  "when": "isEmpty(trim(values.body))"
-                },
-                {
-                  "message": {
-                    "en": "Comment is too long (max 4000).",
-                    "fa": "نظر بیش از حد طولانی است (حداکثر ۴۰۰۰)."
-                  },
-                  "when": "len(values.body) > 4000"
-                }
-              ],
               "gate": "comment",
               "map": {
                 "body": "body",
@@ -932,7 +795,7 @@
                 {
                   "exceptActor": true,
                   "kind": "notify",
-                  "link": "/Task/Details/{id}",
+                  "link": "/p/task-details?id={id}",
                   "text": {
                     "en": "{title}",
                     "fa": "{title}"
@@ -954,15 +817,6 @@
                 "assigned-by-user": "$userId",
                 "reporter": "$employee"
               },
-              "deny": [
-                {
-                  "message": {
-                    "en": "Title is required.",
-                    "fa": "عنوان الزامی است."
-                  },
-                  "when": "isEmpty(trim(values.title))"
-                }
-              ],
               "gate": "create",
               "map": {
                 "assigneeEmployeeId": "assigned-to",
@@ -1042,7 +896,7 @@
           }
         ]
       },
-      "redirect": "/Task/Details/{item.id}",
+      "redirect": "/p/task-details?id={item.id}",
       "success": {
         "en": "The task was created.",
         "fa": "وظیفه ایجاد شد."
@@ -1055,20 +909,6 @@
       "kind": "action",
       "parameters": {
         "deny": [
-          {
-            "message": {
-              "en": "Name is required (max 150).",
-              "fa": "نام الزامی است (حداکثر ۱۵۰)."
-            },
-            "when": "isEmpty(values.name) or len(trim(values.name)) > 150"
-          },
-          {
-            "message": {
-              "en": "A value is too long.",
-              "fa": "یکی از مقادیر بیش از حد طولانی است."
-            },
-            "when": "len(values.nameFa) > 150 or len(values.description) > 1000"
-          },
           {
             "message": {
               "en": "Key must be 2–10 letters/digits starting with a letter.",
@@ -1223,29 +1063,6 @@
       "key": "tm-create-sprint",
       "kind": "action",
       "parameters": {
-        "deny": [
-          {
-            "message": {
-              "en": "Name is required (max 150).",
-              "fa": "نام الزامی است (حداکثر ۱۵۰)."
-            },
-            "when": "isEmpty(values.name) or len(trim(values.name)) > 150"
-          },
-          {
-            "message": {
-              "en": "A value is too long.",
-              "fa": "یکی از مقادیر بیش از حد طولانی است."
-            },
-            "when": "len(values.goal) > 1000"
-          },
-          {
-            "message": {
-              "en": "Start date must not be after the end/due date.",
-              "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد."
-            },
-            "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate"
-          }
-        ],
         "gate": "create",
         "map": {
           "endDate": "end-date",
@@ -1277,7 +1094,7 @@
                 {
                   "exceptActor": true,
                   "kind": "notify",
-                  "link": "/Task/Details/{id}",
+                  "link": "/p/task-details?id={id}",
                   "text": {
                     "en": "{title}",
                     "fa": "{title}"
@@ -1299,15 +1116,6 @@
                 "assigned-by-user": "$userId",
                 "reporter": "$employee"
               },
-              "deny": [
-                {
-                  "message": {
-                    "en": "Title is required.",
-                    "fa": "عنوان الزامی است."
-                  },
-                  "when": "isEmpty(trim(values.title))"
-                }
-              ],
               "gate": "create",
               "map": {
                 "assigneeEmployeeId": "assigned-to",
@@ -1433,29 +1241,6 @@
             "as": "status",
             "handler": "record.update",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "Name is required (max 150).",
-                    "fa": "نام الزامی است (حداکثر ۱۵۰)."
-                  },
-                  "when": "isEmpty(values.name)"
-                },
-                {
-                  "message": {
-                    "en": "A value is too long.",
-                    "fa": "یکی از مقادیر بیش از حد طولانی است."
-                  },
-                  "when": "len(trim(values.name)) > 100 or len(values.nameFa) > 100"
-                },
-                {
-                  "message": {
-                    "en": "Invalid status category.",
-                    "fa": "دسته‌ی وضعیت نامعتبر است."
-                  },
-                  "when": "values.category != 'ToDo' and values.category != 'InProgress' and values.category != 'Done'"
-                }
-              ],
               "map": {
                 "category": "category",
                 "isActive": "is-active",
@@ -1463,19 +1248,7 @@
                 "nameFa": "name-fa",
                 "sortOrder": "sort-order"
               },
-              "recordType": "tasks.status",
-              "unique": [
-                {
-                  "fields": [
-                    "work-space",
-                    "name"
-                  ],
-                  "message": {
-                    "en": "This name already exists in the space.",
-                    "fa": "این نام در فضا وجود دارد."
-                  }
-                }
-              ]
+              "recordType": "tasks.status"
             },
             "values": {
               "category": "field:category",
@@ -1488,7 +1261,7 @@
           }
         ]
       },
-      "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+      "redirect": "/p/task-admin-space?id={workSpaceId}",
       "success": {
         "en": "The change was saved.",
         "fa": "تغییر ذخیره شد."
@@ -1569,7 +1342,7 @@
           }
         ]
       },
-      "redirect": "/TaskManager/Index",
+      "redirect": "/p/task-manager",
       "success": {
         "en": "The change was saved.",
         "fa": "تغییر ذخیره شد."
@@ -1584,7 +1357,7 @@
         "field": "rank",
         "recordType": "tasks.item"
       },
-      "redirect": "/TaskManager/Index",
+      "redirect": "/p/task-manager",
       "success": {
         "en": "The task was moved down.",
         "fa": "وظیفه پایین‌تر رفت."
@@ -1599,7 +1372,7 @@
         "field": "rank",
         "recordType": "tasks.item"
       },
-      "redirect": "/TaskManager/Index",
+      "redirect": "/p/task-manager",
       "success": {
         "en": "The task was moved up.",
         "fa": "وظیفه بالاتر رفت."
@@ -1641,15 +1414,6 @@
             "as": "member",
             "handler": "record.update",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "Invalid role.",
-                    "fa": "نقش نامعتبر است."
-                  },
-                  "when": "values.role != 'Member' and values.role != 'Lead'"
-                }
-              ],
               "map": {
                 "isActive": "is-active",
                 "role": "role"
@@ -1664,7 +1428,7 @@
           }
         ]
       },
-      "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+      "redirect": "/p/task-admin-space?id={workSpaceId}",
       "success": {
         "en": "The change was saved.",
         "fa": "تغییر ذخیره شد."
@@ -1720,7 +1484,7 @@
           }
         ]
       },
-      "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+      "redirect": "/p/task-admin-space?id={workSpaceId}",
       "success": {
         "en": "The change was saved.",
         "fa": "تغییر ذخیره شد."
@@ -1794,15 +1558,6 @@
           {
             "handler": "record.update",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "Title is required.",
-                    "fa": "عنوان الزامی است."
-                  },
-                  "when": "isEmpty(trim(values.title))"
-                }
-              ],
               "gate": "edit",
               "map": {
                 "description": "description",
@@ -1839,22 +1594,6 @@
       "key": "tm-update-space",
       "kind": "action",
       "parameters": {
-        "deny": [
-          {
-            "message": {
-              "en": "Name is required (max 150).",
-              "fa": "نام الزامی است (حداکثر ۱۵۰)."
-            },
-            "when": "isEmpty(values.name) or len(trim(values.name)) > 150"
-          },
-          {
-            "message": {
-              "en": "A value is too long.",
-              "fa": "یکی از مقادیر بیش از حد طولانی است."
-            },
-            "when": "len(values.nameFa) > 150 or len(values.description) > 1000"
-          }
-        ],
         "map": {
           "description": "description",
           "isActive": "is-active",
@@ -1888,27 +1627,6 @@
                     "fa": "اسپرینت بسته شده است."
                   },
                   "when": "row.status == 'closed'"
-                },
-                {
-                  "message": {
-                    "en": "Name is required (max 150).",
-                    "fa": "نام الزامی است (حداکثر ۱۵۰)."
-                  },
-                  "when": "isEmpty(values.name) or len(trim(values.name)) > 150"
-                },
-                {
-                  "message": {
-                    "en": "A value is too long.",
-                    "fa": "یکی از مقادیر بیش از حد طولانی است."
-                  },
-                  "when": "len(values.goal) > 1000"
-                },
-                {
-                  "message": {
-                    "en": "Start date must not be after the end/due date.",
-                    "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد."
-                  },
-                  "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate"
                 }
               ],
               "gate": "manage",
@@ -1948,6 +1666,9 @@
             "handler": "record.read",
             "parameters": {
               "recordType": "tasks.item"
+            },
+            "values": {
+              "id": "field:id"
             }
           },
           {
@@ -1994,8 +1715,6 @@
       "key": "tm-all-assignee-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
         "field": "assigned-to",
         "first": [
           {
@@ -2020,16 +1739,16 @@
             "value": "unassigned"
           }
         ],
-        "label": "{FirstName} {LastName}",
+        "label": "{first-name} {last-name}",
         "model": "tasks.item",
-        "orderBy": [
-          "FirstName",
-          "LastName"
+        "order": [
+          "first-name",
+          "last-name"
         ],
-        "value": "EmployeeId"
+        "recordType": "organization.employee"
       },
       "permission": "Task.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2060,8 +1779,6 @@
       "key": "tm-assignee-key-options-opts",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
         "field": "assigned-to",
         "first": [
           {
@@ -2072,48 +1789,51 @@
             "value": ""
           }
         ],
-        "label": "{FirstName} {LastName}",
+        "label": "{first-name} {last-name}",
         "model": "tasks.item",
-        "only": {
-          "any": [
+        "order": [
+          "first-name",
+          "last-name"
+        ],
+        "recordType": "organization.employee",
+        "where": {
+          "$when": [
             {
-              "match": {
-                "employee": "EmployeeId"
-              },
-              "model": "tasks.member",
+              "given": true,
+              "param": "key",
               "where": {
-                "is-active": true,
-                "work-space": {
-                  "from": {
-                    "model": "tasks.work-space",
-                    "pick": "id",
-                    "where": {
-                      "key": "param:key"
+                "$or": [
+                  {
+                    "id": {
+                      "inRows": {
+                        "model": "tasks.member",
+                        "take": "employee",
+                        "where": {
+                          "is-active": true,
+                          "work-space.key": "param:key"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "department": {
+                      "inRows": {
+                        "model": "tasks.work-space",
+                        "take": "owner-department",
+                        "where": {
+                          "key": "param:key"
+                        }
+                      }
                     }
                   }
-                }
-              }
-            },
-            {
-              "match": {
-                "owner-department": "DepartmentId"
-              },
-              "model": "tasks.work-space",
-              "where": {
-                "key": "param:key"
+                ]
               }
             }
-          ],
-          "when": "key"
-        },
-        "orderBy": [
-          "FirstName",
-          "LastName"
-        ],
-        "value": "EmployeeId"
+          ]
+        }
       },
       "permission": "Task.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2121,8 +1841,6 @@
       "key": "tm-assignee-options-opts",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
         "field": "assigned-to",
         "first": [
           {
@@ -2133,40 +1851,51 @@
             "value": ""
           }
         ],
-        "label": "{FirstName} {LastName}",
+        "label": "{first-name} {last-name}",
         "model": "tasks.item",
-        "only": {
-          "any": [
+        "order": [
+          "first-name",
+          "last-name"
+        ],
+        "recordType": "organization.employee",
+        "where": {
+          "$when": [
             {
-              "match": {
-                "employee": "EmployeeId"
-              },
-              "model": "tasks.member",
+              "given": true,
+              "param": "id",
               "where": {
-                "is-active": true,
-                "work-space": "param:id"
-              }
-            },
-            {
-              "match": {
-                "owner-department": "DepartmentId"
-              },
-              "model": "tasks.work-space",
-              "where": {
-                "id": "param:id"
+                "$or": [
+                  {
+                    "id": {
+                      "inRows": {
+                        "model": "tasks.member",
+                        "take": "employee",
+                        "where": {
+                          "is-active": true,
+                          "work-space": "param:id"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "department": {
+                      "inRows": {
+                        "model": "tasks.work-space",
+                        "take": "owner-department",
+                        "where": {
+                          "id": "param:id"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
-          ],
-          "when": "id"
-        },
-        "orderBy": [
-          "FirstName",
-          "LastName"
-        ],
-        "value": "EmployeeId"
+          ]
+        }
       },
       "permission": "Task.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2174,8 +1903,6 @@
       "key": "tm-item-assignee-options-opts",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
         "field": "assigned-to",
         "first": [
           {
@@ -2187,46 +1914,59 @@
           }
         ],
         "keepCurrent": {
+          "field": "assigned-to",
           "id": "param:taskId",
+          "model": "tasks.item",
           "suffix": {
             "en": "not eligible",
             "fa": "غیرمجاز"
           }
         },
-        "label": "{FirstName} {LastName}",
+        "label": "{first-name} {last-name}",
         "model": "tasks.item",
-        "only": {
-          "any": [
+        "order": [
+          "first-name",
+          "last-name"
+        ],
+        "recordType": "organization.employee",
+        "where": {
+          "$when": [
             {
-              "match": {
-                "employee": "EmployeeId"
-              },
-              "model": "tasks.member",
+              "given": true,
+              "param": "id",
               "where": {
-                "is-active": true,
-                "work-space": "param:id"
-              }
-            },
-            {
-              "match": {
-                "owner-department": "DepartmentId"
-              },
-              "model": "tasks.work-space",
-              "where": {
-                "id": "param:id"
+                "$or": [
+                  {
+                    "id": {
+                      "inRows": {
+                        "model": "tasks.member",
+                        "take": "employee",
+                        "where": {
+                          "is-active": true,
+                          "work-space": "param:id"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "department": {
+                      "inRows": {
+                        "model": "tasks.work-space",
+                        "take": "owner-department",
+                        "where": {
+                          "id": "param:id"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
-          ],
-          "when": "id"
-        },
-        "orderBy": [
-          "FirstName",
-          "LastName"
-        ],
-        "value": "EmployeeId"
+          ]
+        }
       },
       "permission": "Task.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2374,7 +2114,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2398,31 +2137,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "linkType",
-          "options": [
-            {
-              "label": {
-                "en": "blocks",
-                "fa": "مانع است برای"
-              },
-              "value": "Blocks"
-            },
-            {
-              "label": {
-                "en": "relates to",
-                "fa": "مرتبط با"
-              },
-              "value": "RelatesTo"
-            },
-            {
-              "label": {
-                "en": "duplicates",
-                "fa": "تکرار"
-              },
-              "value": "Duplicates"
-            }
-          ],
+          "optionsFrom": "tasks.link.link-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2448,7 +2164,6 @@
           "multiple": false,
           "name": "target",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2490,7 +2205,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2514,31 +2228,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "linkType",
-          "options": [
-            {
-              "label": {
-                "en": "blocks",
-                "fa": "مانع است برای"
-              },
-              "value": "Blocks"
-            },
-            {
-              "label": {
-                "en": "relates to",
-                "fa": "مرتبط با"
-              },
-              "value": "RelatesTo"
-            },
-            {
-              "label": {
-                "en": "duplicates",
-                "fa": "تکرار"
-              },
-              "value": "Duplicates"
-            }
-          ],
+          "optionsFrom": "tasks.link.link-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2564,7 +2255,6 @@
           "multiple": false,
           "name": "target",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2611,11 +2301,9 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "active": "IsActive",
-              "entity": "Employee",
               "exclude": {
                 "match": {
-                  "employee": "EmployeeId"
+                  "employee": "id"
                 },
                 "model": "tasks.member",
                 "where": {
@@ -2623,15 +2311,14 @@
                 }
               },
               "field": "employee",
-              "label": "{FirstName} {LastName}",
+              "label": "{first-name} {last-name}",
               "model": "tasks.member",
-              "value": "EmployeeId"
+              "recordType": "organization.employee"
             },
             "permission": "tasks.work-space.write",
-            "provider": "entity-options"
+            "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2655,24 +2342,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "role",
-          "options": [
-            {
-              "label": {
-                "en": "Member",
-                "fa": "عضو"
-              },
-              "value": "Member"
-            },
-            {
-              "label": {
-                "en": "Lead",
-                "fa": "سرپرست"
-              },
-              "value": "Lead"
-            }
-          ],
+          "optionsFrom": "tasks.member.role.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2697,7 +2368,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2744,11 +2414,9 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "active": "IsActive",
-              "entity": "Employee",
               "exclude": {
                 "match": {
-                  "employee": "EmployeeId"
+                  "employee": "id"
                 },
                 "model": "tasks.member",
                 "where": {
@@ -2756,15 +2424,14 @@
                 }
               },
               "field": "employee",
-              "label": "{FirstName} {LastName}",
+              "label": "{first-name} {last-name}",
               "model": "tasks.member",
-              "value": "EmployeeId"
+              "recordType": "organization.employee"
             },
             "permission": "tasks.work-space.write",
-            "provider": "entity-options"
+            "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2788,24 +2455,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "role",
-          "options": [
-            {
-              "label": {
-                "en": "Member",
-                "fa": "عضو"
-              },
-              "value": "Member"
-            },
-            {
-              "label": {
-                "en": "Lead",
-                "fa": "سرپرست"
-              },
-              "value": "Lead"
-            }
-          ],
+          "optionsFrom": "tasks.member.role.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2830,7 +2481,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2872,31 +2522,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "category",
-          "options": [
-            {
-              "label": {
-                "en": "To do",
-                "fa": "برای انجام"
-              },
-              "value": "ToDo"
-            },
-            {
-              "label": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "value": "InProgress"
-            },
-            {
-              "label": {
-                "en": "Done",
-                "fa": "انجام‌شده"
-              },
-              "value": "Done"
-            }
-          ],
+          "optionsFrom": "tasks.status.category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2922,7 +2549,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2948,7 +2574,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2973,7 +2598,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3015,31 +2639,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "category",
-          "options": [
-            {
-              "label": {
-                "en": "To do",
-                "fa": "برای انجام"
-              },
-              "value": "ToDo"
-            },
-            {
-              "label": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "value": "InProgress"
-            },
-            {
-              "label": {
-                "en": "Done",
-                "fa": "انجام‌شده"
-              },
-              "value": "Done"
-            }
-          ],
+          "optionsFrom": "tasks.status.category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3065,7 +2666,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3091,7 +2691,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3116,7 +2715,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3161,7 +2759,6 @@
           "multiple": false,
           "name": "icon",
           "ordered": false,
-          "owner": "application",
           "pattern": "^bi-[a-z0-9-]+$",
           "readOnly": false,
           "reload": false,
@@ -3187,7 +2784,6 @@
           "multiple": false,
           "name": "isSubtask",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3213,7 +2809,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3239,7 +2834,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3264,7 +2858,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3309,7 +2902,6 @@
           "multiple": false,
           "name": "icon",
           "ordered": false,
-          "owner": "application",
           "pattern": "^bi-[a-z0-9-]+$",
           "readOnly": false,
           "reload": false,
@@ -3335,7 +2927,6 @@
           "multiple": false,
           "name": "isSubtask",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3361,7 +2952,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3387,7 +2977,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3412,7 +3001,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3454,7 +3042,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3480,7 +3067,6 @@
           "multiple": false,
           "name": "spaceKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3506,7 +3092,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3548,7 +3133,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3574,7 +3158,6 @@
           "multiple": false,
           "name": "spaceKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3600,7 +3183,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3642,7 +3224,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3668,7 +3249,6 @@
           "multiple": false,
           "name": "spaceKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3697,7 +3277,6 @@
           },
           "optionsFrom": "tm-assignee-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3739,7 +3318,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3765,7 +3343,6 @@
           "multiple": false,
           "name": "spaceKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3794,7 +3371,6 @@
           },
           "optionsFrom": "tm-assignee-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3836,7 +3412,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3862,7 +3437,6 @@
           "multiple": false,
           "name": "spaceKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3891,7 +3465,6 @@
           },
           "optionsFrom": "tm-sprint-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3933,7 +3506,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3959,7 +3531,6 @@
           "multiple": false,
           "name": "spaceKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3988,7 +3559,6 @@
           },
           "optionsFrom": "tm-sprint-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4030,7 +3600,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4056,7 +3625,6 @@
           "multiple": false,
           "name": "spaceKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4085,7 +3653,6 @@
           },
           "optionsFrom": "tm-status-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4127,7 +3694,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4153,7 +3719,6 @@
           "multiple": false,
           "name": "spaceKey",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4182,7 +3747,6 @@
           },
           "optionsFrom": "tm-status-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4223,7 +3787,6 @@
           "multiple": false,
           "name": "archived",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4248,7 +3811,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4289,7 +3851,6 @@
           "multiple": false,
           "name": "archived",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4314,7 +3875,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4362,7 +3922,6 @@
           },
           "optionsFrom": "tm-item-assignee-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4387,7 +3946,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4413,7 +3971,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4438,7 +3995,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4486,7 +4042,6 @@
           },
           "optionsFrom": "tm-item-assignee-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4511,7 +4066,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4537,7 +4091,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4562,7 +4115,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4604,7 +4156,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4630,7 +4181,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4656,7 +4206,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4698,7 +4247,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4724,7 +4272,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4750,7 +4297,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4792,7 +4338,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4818,7 +4363,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4847,7 +4391,6 @@
           },
           "optionsFrom": "tm-assignee-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4889,7 +4432,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4915,7 +4457,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4944,7 +4485,6 @@
           },
           "optionsFrom": "tm-assignee-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4986,7 +4526,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5012,7 +4551,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5041,7 +4579,6 @@
           },
           "optionsFrom": "tm-sprint-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5083,7 +4620,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5109,7 +4645,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5138,7 +4673,6 @@
           },
           "optionsFrom": "tm-sprint-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5180,7 +4714,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5206,7 +4739,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5235,7 +4767,6 @@
           },
           "optionsFrom": "tm-status-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5277,7 +4808,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5303,7 +4833,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5332,7 +4861,6 @@
           },
           "optionsFrom": "tm-status-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5374,7 +4902,6 @@
           "multiple": false,
           "name": "body",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5400,7 +4927,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5442,7 +4968,6 @@
           "multiple": false,
           "name": "body",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5468,7 +4993,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5510,7 +5034,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5562,7 +5085,6 @@
             "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5587,7 +5109,6 @@
           "multiple": false,
           "name": "sprintId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5629,7 +5150,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5681,7 +5201,6 @@
             "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5706,7 +5225,6 @@
           "multiple": false,
           "name": "sprintId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5759,7 +5277,6 @@
           },
           "optionsFrom": "tm-assignee-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5785,7 +5302,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5811,7 +5327,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5836,38 +5351,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "tasks.item.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5896,7 +5381,6 @@
           },
           "optionsFrom": "tm-sprint-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5921,7 +5405,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5948,7 +5431,6 @@
           "multiple": false,
           "name": "storyPoints",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5975,7 +5457,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6019,7 +5500,6 @@
             "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6044,7 +5524,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6097,7 +5576,6 @@
           },
           "optionsFrom": "tm-assignee-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6123,7 +5601,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6149,7 +5626,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6174,38 +5650,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "tasks.item.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6234,7 +5680,6 @@
           },
           "optionsFrom": "tm-sprint-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6259,7 +5704,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6286,7 +5730,6 @@
           "multiple": false,
           "name": "storyPoints",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6313,7 +5756,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6357,7 +5799,6 @@
             "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6382,7 +5823,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6428,7 +5868,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6455,7 +5894,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6485,7 +5923,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
           "readOnly": false,
           "reload": false,
@@ -6512,7 +5949,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6538,7 +5974,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6570,7 +6005,7 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "entity": "Department",
+              "activeOnly": false,
               "first": [
                 {
                   "label": {
@@ -6580,15 +6015,13 @@
                   "value": ""
                 }
               ],
-              "label": "Name",
-              "order": "Name",
-              "value": "DepartmentId"
+              "label": "name",
+              "recordType": "organization.department"
             },
             "permission": "tasks.work-space.write",
-            "provider": "entity-options"
+            "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6634,7 +6067,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6661,7 +6093,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6691,7 +6122,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
           "readOnly": false,
           "reload": false,
@@ -6718,7 +6148,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6744,7 +6173,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6776,7 +6204,7 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "entity": "Department",
+              "activeOnly": false,
               "first": [
                 {
                   "label": {
@@ -6786,15 +6214,13 @@
                   "value": ""
                 }
               ],
-              "label": "Name",
-              "order": "Name",
-              "value": "DepartmentId"
+              "label": "name",
+              "recordType": "organization.department"
             },
             "permission": "tasks.work-space.write",
-            "provider": "entity-options"
+            "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6839,7 +6265,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6865,7 +6290,6 @@
           "multiple": false,
           "name": "goal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6891,7 +6315,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6917,7 +6340,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6942,7 +6364,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6967,7 +6388,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7012,7 +6432,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7038,7 +6457,6 @@
           "multiple": false,
           "name": "goal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7064,7 +6482,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7090,7 +6507,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7115,7 +6531,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7140,7 +6555,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7184,7 +6598,6 @@
           "multiple": false,
           "name": "parentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7209,7 +6622,6 @@
           "multiple": false,
           "name": "sprintId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7235,7 +6647,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7261,7 +6672,6 @@
           "multiple": false,
           "name": "typeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7286,7 +6696,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7330,7 +6739,6 @@
           "multiple": false,
           "name": "parentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7355,7 +6763,6 @@
           "multiple": false,
           "name": "sprintId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7381,7 +6788,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7407,7 +6813,6 @@
           "multiple": false,
           "name": "typeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7432,7 +6837,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7473,7 +6877,6 @@
           "multiple": false,
           "name": "commentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7498,7 +6901,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7539,7 +6941,6 @@
           "multiple": false,
           "name": "commentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7564,7 +6965,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7609,31 +7009,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "category",
-          "options": [
-            {
-              "label": {
-                "en": "To do",
-                "fa": "برای انجام"
-              },
-              "value": "ToDo"
-            },
-            {
-              "label": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "value": "InProgress"
-            },
-            {
-              "label": {
-                "en": "Done",
-                "fa": "انجام‌شده"
-              },
-              "value": "Done"
-            }
-          ],
+          "optionsFrom": "tasks.status.category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7658,7 +7035,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7684,7 +7060,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7710,7 +7085,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7737,7 +7111,6 @@
           "multiple": false,
           "name": "sortOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7762,7 +7135,6 @@
           "multiple": false,
           "name": "statusId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7787,7 +7159,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7832,31 +7203,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "category",
-          "options": [
-            {
-              "label": {
-                "en": "To do",
-                "fa": "برای انجام"
-              },
-              "value": "ToDo"
-            },
-            {
-              "label": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "value": "InProgress"
-            },
-            {
-              "label": {
-                "en": "Done",
-                "fa": "انجام‌شده"
-              },
-              "value": "Done"
-            }
-          ],
+          "optionsFrom": "tasks.status.category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7881,7 +7229,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7907,7 +7254,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7933,7 +7279,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7960,7 +7305,6 @@
           "multiple": false,
           "name": "sortOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7985,7 +7329,6 @@
           "multiple": false,
           "name": "statusId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8010,7 +7353,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8051,7 +7393,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8076,7 +7417,6 @@
           "multiple": false,
           "name": "linkId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8117,7 +7457,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8142,7 +7481,6 @@
           "multiple": false,
           "name": "linkId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8185,7 +7523,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8210,7 +7547,6 @@
           "multiple": false,
           "name": "memberId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8234,24 +7570,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "role",
-          "options": [
-            {
-              "label": {
-                "en": "Member",
-                "fa": "عضو"
-              },
-              "value": "Member"
-            },
-            {
-              "label": {
-                "en": "Lead",
-                "fa": "سرپرست"
-              },
-              "value": "Lead"
-            }
-          ],
+          "optionsFrom": "tasks.member.role.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8276,7 +7596,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8319,7 +7638,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8344,7 +7662,6 @@
           "multiple": false,
           "name": "memberId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8368,24 +7685,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "role",
-          "options": [
-            {
-              "label": {
-                "en": "Member",
-                "fa": "عضو"
-              },
-              "value": "Member"
-            },
-            {
-              "label": {
-                "en": "Lead",
-                "fa": "سرپرست"
-              },
-              "value": "Lead"
-            }
-          ],
+          "optionsFrom": "tasks.member.role.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8410,7 +7711,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8452,7 +7752,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8477,7 +7776,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8506,7 +7804,6 @@
           },
           "optionsFrom": "tm-sprint-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8548,7 +7845,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8573,7 +7869,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8602,7 +7897,6 @@
           },
           "optionsFrom": "tm-sprint-key-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8644,7 +7938,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8669,7 +7962,6 @@
           "multiple": false,
           "name": "typeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8694,7 +7986,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8736,7 +8027,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8761,7 +8051,6 @@
           "multiple": false,
           "name": "typeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8786,7 +8075,6 @@
           "multiple": false,
           "name": "workSpaceId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8827,7 +8115,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8852,7 +8139,6 @@
           "multiple": false,
           "name": "sprintId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8893,7 +8179,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8918,7 +8203,6 @@
           "multiple": false,
           "name": "sprintId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8961,7 +8245,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8987,7 +8270,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9014,7 +8296,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9050,7 +8331,6 @@
             "provider": "transition-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9093,7 +8373,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9119,7 +8398,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9146,7 +8424,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9182,7 +8459,6 @@
             "provider": "transition-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9225,7 +8501,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9261,7 +8536,6 @@
             "provider": "transition-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9287,7 +8561,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9314,7 +8587,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9357,7 +8629,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9393,7 +8664,6 @@
             "provider": "transition-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9419,7 +8689,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9446,7 +8715,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9496,7 +8764,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9522,7 +8789,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9547,7 +8813,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9572,7 +8837,6 @@
           "multiple": false,
           "name": "parentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9596,38 +8860,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "tasks.item.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9653,7 +8887,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9678,7 +8911,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9705,7 +8937,6 @@
           "multiple": false,
           "name": "storyPoints",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9732,7 +8963,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9762,7 +8992,6 @@
           },
           "optionsFrom": "tm-item-type-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9812,7 +9041,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9838,7 +9066,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9863,7 +9090,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9888,7 +9114,6 @@
           "multiple": false,
           "name": "parentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9912,38 +9137,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Normal",
-                "fa": "عادی"
-              },
-              "value": "Normal"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Urgent",
-                "fa": "فوری"
-              },
-              "value": "Urgent"
-            }
-          ],
+          "optionsFrom": "tasks.item.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9969,7 +9164,6 @@
           "multiple": false,
           "name": "rowVersion",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9994,7 +9188,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10021,7 +9214,6 @@
           "multiple": false,
           "name": "storyPoints",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10048,7 +9240,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10078,7 +9269,6 @@
           },
           "optionsFrom": "tm-item-type-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10125,7 +9315,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10151,7 +9340,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10176,7 +9364,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10205,7 +9392,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -10231,7 +9417,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10257,7 +9442,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10289,7 +9473,7 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "entity": "Department",
+              "activeOnly": false,
               "first": [
                 {
                   "label": {
@@ -10299,15 +9483,13 @@
                   "value": ""
                 }
               ],
-              "label": "Name",
-              "order": "Name",
-              "value": "DepartmentId"
+              "label": "name",
+              "recordType": "organization.department"
             },
             "permission": "tasks.work-space.write",
-            "provider": "entity-options"
+            "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10354,7 +9536,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10380,7 +9561,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10405,7 +9585,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10434,7 +9613,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -10460,7 +9638,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10486,7 +9663,6 @@
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10518,7 +9694,7 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "entity": "Department",
+              "activeOnly": false,
               "first": [
                 {
                   "label": {
@@ -10528,15 +9704,13 @@
                   "value": ""
                 }
               ],
-              "label": "Name",
-              "order": "Name",
-              "value": "DepartmentId"
+              "label": "name",
+              "recordType": "organization.department"
             },
             "permission": "tasks.work-space.write",
-            "provider": "entity-options"
+            "provider": "record-options"
           },
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10581,7 +9755,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10607,7 +9780,6 @@
           "multiple": false,
           "name": "goal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10633,7 +9805,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10659,7 +9830,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10684,7 +9854,6 @@
           "multiple": false,
           "name": "sprintId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10709,7 +9878,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10754,7 +9922,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10780,7 +9947,6 @@
           "multiple": false,
           "name": "goal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10806,7 +9972,6 @@
           "multiple": false,
           "name": "key",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10832,7 +9997,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10857,7 +10021,6 @@
           "multiple": false,
           "name": "sprintId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10882,7 +10045,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -10923,7 +10085,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10948,7 +10109,6 @@
           "multiple": false,
           "name": "watch",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -10989,7 +10149,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -11014,7 +10173,6 @@
           "multiple": false,
           "name": "watch",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,

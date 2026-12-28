@@ -10,6 +10,27 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "inspection", "titleField": "inspection-type" },
+    "shared": {
+      "due-status": {
+        "let": {
+          "overdue": "diffDays(today(), row['next-inspection-date']) > 0",
+          "soon": "diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0"
+        },
+        "name": "dueStatus",
+        "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(let.overdue, \"Overdue\", if(let.soon, \"DueSoon\", \"OK\")))"
+      },
+      "names": {
+        "equipmentId": "equipment",
+        "inspectionType": "inspection-type",
+        "inspectionDate": "inspection-date",
+        "measurementValue": "measurement-value",
+        "measurementUnit": "measurement-unit",
+        "lowerLimit": "lower-limit",
+        "upperLimit": "upper-limit",
+        "nextInspectionDate": "next-inspection-date",
+        "inspectionRecordId": "id"
+      }
+    },
     "menu": { "in": "sec.cmms", "order": 200, "key": "cmms.inspection", "icon": "bi-clipboard-pulse" },
     "storage": {
       "adopt": {
@@ -37,19 +58,27 @@
       {
         "slug": "equipment",
         "type": "lookup",
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
+        "target": "assets.equipment",
+        "targetLabel": "tag-number",
         "labelWith": "model",
         "required": true,
-        "mustExist": { "where": { "IsActive": true }, "message": { "fa": "تجهیز انتخاب‌شده نامعتبره.", "en": "The selected equipment is invalid." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "fa": "تجهیز انتخاب‌شده نامعتبره.", "en": "The selected equipment is invalid." } }
       },
       { "slug": "inspection-type", "title": { "fa": "نوع بازرسی", "en": "Inspection type" }, "maxLength": 200, "required": true },
       { "slug": "inspection-date", "type": "datetime", "title": { "fa": "تاریخ بازرسی", "en": "Inspection date" }, "required": true },
       { "slug": "inspector", "title": { "fa": "بازرس", "en": "Inspector" }, "maxLength": 200 },
       {
         "slug": "result",
+        "choices": [
+          { "slug": "acceptable", "value": "Acceptable", "title": { "en": "Acceptable", "fa": "قابل قبول" } },
+          { "slug": "warning", "value": "Warning", "title": { "en": "Warning", "fa": "هشدار" } }
+        ],
+        "let": {
+          "below": "(not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']",
+          "above": "(not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']"
+        },
         "maxLength": 100,
-        "formula": "((not isEmpty(values['measurement-value'])) and (((not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']) or ((not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']))) ? 'Warning' : 'Acceptable'"
+        "formula": "((not isEmpty(values['measurement-value'])) and (let.below or let.above)) ? 'Warning' : 'Acceptable'"
       },
       { "slug": "condition", "title": { "fa": "وضعیت", "en": "Condition" }, "maxLength": 100 },
       { "scale": 4, "slug": "measurement-value", "type": "decimal", "title": { "fa": "مقدار اندازه‌گیری", "en": "Measurement value" } },
@@ -134,17 +163,7 @@
             "recommendation",
             "description"
           ],
-          "as": {
-            "equipmentId": "equipment",
-            "inspectionType": "inspection-type",
-            "inspectionDate": "inspection-date",
-            "measurementValue": "measurement-value",
-            "measurementUnit": "measurement-unit",
-            "lowerLimit": "lower-limit",
-            "upperLimit": "upper-limit",
-            "nextInspectionDate": "next-inspection-date",
-            "inspectionRecordId": "id"
-          },
+          "as": { "use": "names" },
           "orderBy": [
             { "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']", "desc": true },
             { "expression": "row['next-inspection-date'] < today()", "desc": true },
@@ -152,19 +171,20 @@
           ],
           "sort": ["-inspection-date"],
           "where": { "is-active": true },
-          "lookups": { "tagNumber": "equipment.TagNumber" },
+          "lookups": { "tagNumber": "equipment.tag-number" },
           "computed": [
             { "name": "isAlert", "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']" },
             { "name": "isOverdue", "expression": "row['next-inspection-date'] < today()" },
             { "name": "isDueSoon", "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])" },
             {
+              "let": {
+                "outside": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']",
+                "no-limits": "isEmpty(row['lower-limit']) and isEmpty(row['upper-limit'])"
+              },
               "name": "conditionStatus",
-              "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(isEmpty(row['lower-limit']) and isEmpty(row['upper-limit']), \"Unknown\", if(row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit'], \"Alert\", \"Normal\")))"
+              "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(let.no-limits, \"Unknown\", if(let.outside, \"Alert\", \"Normal\")))"
             },
-            {
-              "name": "dueStatus",
-              "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(diffDays(today(), row['next-inspection-date']) > 0, \"Overdue\", if(diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0, \"DueSoon\", \"OK\")))"
-            }
+            { "use": "due-status" }
           ]
         }
       },
@@ -212,19 +232,9 @@
         "buttonsWidth": 170,
         "args": { "id": "inspections", "idField": "inspectionRecordId" },
         "rows": {
-          "as": {
-            "equipmentId": "equipment",
-            "inspectionType": "inspection-type",
-            "inspectionDate": "inspection-date",
-            "measurementValue": "measurement-value",
-            "measurementUnit": "measurement-unit",
-            "lowerLimit": "lower-limit",
-            "upperLimit": "upper-limit",
-            "nextInspectionDate": "next-inspection-date",
-            "inspectionRecordId": "id"
-          },
+          "as": { "use": "names" },
           "sort": ["-inspection-date"],
-          "lookups": { "tagNumber": "equipment.TagNumber" },
+          "lookups": { "tagNumber": "equipment.tag-number" },
           "title": { "en": "equipment inspections", "fa": "بازرسی‌های تجهیز" },
           "fields": [
             "id",
@@ -243,13 +253,15 @@
           "where": { "equipment": "param:id", "is-active": true },
           "computed": [
             {
+              "let": {
+                "below": "(not isEmpty(row['lower-limit'])) and row['measurement-value'] < row['lower-limit']",
+                "above": "(not isEmpty(row['upper-limit'])) and row['measurement-value'] > row['upper-limit']",
+                "no-limits": "isEmpty(row['lower-limit']) and isEmpty(row['upper-limit'])"
+              },
               "name": "conditionStatus",
-              "expression": "(isEmpty(row['measurement-value']) or (isEmpty(row['lower-limit']) and isEmpty(row['upper-limit']))) ? 'Unknown' : (((not isEmpty(row['lower-limit'])) and row['measurement-value'] < row['lower-limit']) or ((not isEmpty(row['upper-limit'])) and row['measurement-value'] > row['upper-limit']) ? 'Alert' : 'Normal')"
+              "expression": "(isEmpty(row['measurement-value']) or let.no-limits) ? 'Unknown' : (let.below or let.above ? 'Alert' : 'Normal')"
             },
-            {
-              "name": "dueStatus",
-              "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : (diffDays(today(), row['next-inspection-date']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0 ? 'DueSoon' : 'OK'))"
-            }
+            { "use": "due-status", "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK'))" }
           ]
         }
       }

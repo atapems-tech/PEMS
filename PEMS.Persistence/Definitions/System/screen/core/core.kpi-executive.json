@@ -1429,9 +1429,13 @@
             },
             {
               "compute": {
+                "let": {
+                  "lowerIsBetter": "if(row.number <= row.goal, 'Met', if(not isEmpty(row.warn) and row.number <= row.warn, 'Near', 'Missed'))",
+                  "higherIsBetter": "if(row.number >= row.goal, 'Met', if(not isEmpty(row.warn) and row.number >= row.warn, 'Near', 'Missed'))"
+                },
                 "value": "if(isEmpty(row.number), '', grouped(row.number, row.decimals) + row.suffix)",
                 "target": "if(isEmpty(row.goal), '', if(row.direction == 'Lower', '<= ', '>= ') + grouped(row.goal, row.decimals) + row.suffix)",
-                "statusKey": "if(isEmpty(row.number), 'NoData', if(isEmpty(row.goal), 'NoTarget', if(row.direction == 'Lower', if(row.number <= row.goal, 'Met', if(not isEmpty(row.warn) and row.number <= row.warn, 'Near', 'Missed')), if(row.number >= row.goal, 'Met', if(not isEmpty(row.warn) and row.number >= row.warn, 'Near', 'Missed')))))",
+                "statusKey": "if(isEmpty(row.number), 'NoData', if(isEmpty(row.goal), 'NoTarget', if(row.direction == 'Lower', let.lowerIsBetter, let.higherIsBetter)))",
                 "tone": "if(row.statusKey == 'Met', 'success', if(row.statusKey == 'Near', 'warning', if(row.statusKey == 'Missed', 'danger', '')))"
               }
             },

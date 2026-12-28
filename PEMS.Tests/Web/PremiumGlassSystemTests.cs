@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Web;
 
@@ -49,7 +50,7 @@ public class PremiumGlassSystemTests
     [Fact]
     public void GlassCss_DefinesPersianGeometry_AndGlassPrimitives()
     {
-        var css = Web("wwwroot", "css", "pems-glass.css");
+        var css = StyleSheets.Text("pems-glass.css");
         Assert.Contains("--pems-pattern-fine", css);
         Assert.Contains("--pems-pattern-hero", css);
         Assert.Contains(".pems-glass {", css);
@@ -59,7 +60,7 @@ public class PremiumGlassSystemTests
     [Fact]
     public void GlassCss_TurquoiseSidebarActiveState_UsesThinEdge_NotSolidFill()
     {
-        var css = Web("wwwroot", "css", "pems-glass.css");
+        var css = StyleSheets.Text("pems-glass.css");
         // طبق بند ۳۱/۳۲ سند («فیروزه هرگز نباید غالب باشد»): وضعیت فعال باید لبه‌ی نازک +
         // درخشش محدود باشد - نه یک background: var(--pems-turquoise) تمام‌سطح.
         var activeRuleStart = css.IndexOf("[data-theme=\"turquoise\"] .pems-sidebar .nav-link.active {", StringComparison.Ordinal);
@@ -73,7 +74,7 @@ public class PremiumGlassSystemTests
     [Fact]
     public void GlassCss_TablesStayOpaque_NotGlass()
     {
-        var css = Web("wwwroot", "css", "pems-glass.css");
+        var css = StyleSheets.Text("pems-glass.css");
         // طبق بند ۸/۱۸ سند: جدول‌های متراکم عمداً Opaque می‌مانند، نه شیشه‌ای
         var tableRuleStart = css.IndexOf("[data-theme=\"turquoise\"] .table {", StringComparison.Ordinal);
         Assert.True(tableRuleStart >= 0);
@@ -86,7 +87,7 @@ public class PremiumGlassSystemTests
     [Fact]
     public void GlassCss_RespectsReducedMotion()
     {
-        var css = Web("wwwroot", "css", "pems-glass.css");
+        var css = StyleSheets.Text("pems-glass.css");
         Assert.Contains("prefers-reduced-motion: reduce", css);
         Assert.Contains("animation: none !important;", css);
     }
@@ -94,7 +95,7 @@ public class PremiumGlassSystemTests
     [Fact]
     public void GlassCss_HasVisibleFocusRing_ForKeyboardNavigation()
     {
-        var css = Web("wwwroot", "css", "pems-glass.css");
+        var css = StyleSheets.Text("pems-glass.css");
         Assert.Contains(":focus-visible", css);
         Assert.Contains("outline-offset: 2px", css);
     }
@@ -110,7 +111,7 @@ public class PremiumGlassSystemTests
     [Fact]
     public void AuthCss_TurquoiseLoginCard_UsesGlassTokens()
     {
-        var css = Web("wwwroot", "css", "auth.css");
+        var css = StyleSheets.Text("auth.css");
         var idx = css.IndexOf("[data-theme=\"turquoise\"] .auth-card {", StringComparison.Ordinal);
         Assert.True(idx >= 0);
         var end = css.IndexOf('}', idx);

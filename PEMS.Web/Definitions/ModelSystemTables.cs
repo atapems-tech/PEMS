@@ -4,13 +4,14 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1302 (SCRUM-1292 parity): a model the engine keeps ("system": true), such as the flow runtime's history, tasks, candidates and votes. Users only read it: it derives no save or delete
-// action and no create or edit form, its list and detail are read-only, and a record action that names it is refused. The engine itself (RecordWrites, the flow runtime) still writes it.
+// a model the engine keeps ("system": true), such as the flow runtime's history, tasks, candidates and votes. Users only read it: it derives no save or delete
+// action and no create or edit form, its list and detail are read-only, and a record action that names it is refused. The engine itself (RecordWrites, the flow
+// runtime) still writes it.
 public static class ModelSystemTables
 {
     public const string Property = "system";
 
-    private static readonly TranslatableText Refusal = Msg("These records are kept by the system; they can only be read.", "این رکوردها را سامانه نگه می‌دارد و فقط خواندنی هستند.");
+    private static TranslatableText Refusal => EngineText("model.theseRecordsKeptBySystem");
 
     /// <summary>Whether a model payload is kept by the engine.</summary>
     public static bool IsSystem(JsonObject? root) => On(root?[Property]);
@@ -18,9 +19,9 @@ public static class ModelSystemTables
     /// <summary>The definition check: <c>system</c> is true or false, and a system model has no split rights (it has no user writes).</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
-        var on = errors.ExpectFlag(root[Property], "/" + Property, Both("system is true or false.", "system مقدار true یا false است."));
+        var on = errors.ExpectFlag(root[Property], "/" + Property, EngineBoth("model.systemTrueOrFalse"));
         if (on && (root[ModelRights.Property] is not null || ModelSingletons.IsSingleton(root)))
-            errors.Overlap("/" + Property, Both("A system model has no user writes: no rights and no singleton.", "مدل سامانه‌ای نوشتن کاربر ندارد: نه rights و نه singleton."));
+            errors.Overlap("/" + Property, EngineBoth("model.systemModelNoUserWrites"));
     }
 
     /// <summary>The refusal of a record action (create, update, delete, toggle) on a system model; null for any other.</summary>

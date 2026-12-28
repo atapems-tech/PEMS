@@ -1,0 +1,347 @@
+/* PEMS.UI component styles, part 2: the variants minimal, strip, toolbar and icons. Loads right after the part before it. */
+/* ============================================================================
+   Typed Baseline (owner decision 2026-12-02, SCRUM-938): the SCRUM-846 Swiss-minimalist and industrial-minimalist restyle (PR 616, PR 623) is no longer the
+   default. Without a variant (or with the base variant "default", SCRUM-1024) every component keeps its baseline look (1cb3670a, the rules above);
+   a screen that wants the restyle asks for it:
+   - variant "minimal" on a region tab group (tab.variant), content-blocks, page-filters, record-view, file-preview and a single-row data grid (KPI strip);
+   - variant "strip" on content-blocks used as a navigation strip; variant "toolbar" on a single-row action grid; variant "icons" on the stepper;
+   - orientation "vertical" on the stepper (the former aside-only vertical stepper).
+   Logical properties only (RTL Persian and LTR English), three-theme token safe.
+   ============================================================================ */
+
+/* Kept fixes, every look: full-width details when the aside is empty (S-02), the bidi isolation of record values (S-07), copy-on-click (PR 623),
+   and the live counter badge of a tab that asks for it (F-03: tab.showCount true; the badge is opt-in, so it styles every look). */
+.vs-page .row:has(> aside.col-lg-4:empty) > main.col-lg-8 {
+    flex: 0 0 100%;
+    max-inline-size: 100%;
+    inline-size: 100%;
+}
+.vs-page .row > aside.col-lg-4:empty { display: none; }
+.pems-record-view dd { unicode-bidi: plaintext; }
+.pems-tabs__tab[data-count]::after {
+    content: attr(data-count);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: 0.4rem;
+    padding: 0 0.4rem;
+    min-inline-size: 1.25rem;
+    block-size: 1.15rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    border: 1px solid var(--pems-border);
+}
+.pems-tabs__tab[aria-selected="true"][data-count]::after {
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+    border-color: var(--bs-primary-border-subtle);
+}
+
+/* Tabs, variant minimal: SAP Fiori Horizon / IFS Cloud underline tab bar. */
+.pems-tabs[data-pems-variant="minimal"] { margin-block-start: 1rem; }
+.pems-tabs[data-pems-variant="minimal"] .pems-tabs__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-block-end: 1px solid var(--pems-border);
+    margin-block-end: 0.9rem;
+    padding-block-end: 0;
+}
+.pems-tabs[data-pems-variant="minimal"] .pems-tabs__tab {
+    position: relative;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+    background: transparent;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    border-start-start-radius: .5rem;
+    border-start-end-radius: .5rem;
+    margin-block-end: -1px;
+    cursor: pointer;
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.pems-tabs[data-pems-variant="minimal"] .pems-tabs__tab:hover {
+    color: var(--bs-emphasis-color);
+    background: color-mix(in srgb, var(--pems-primary) 5%, transparent);
+}
+.pems-tabs[data-pems-variant="minimal"] .pems-tabs__tab:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+    border-radius: 4px;
+}
+.pems-tabs[data-pems-variant="minimal"] .pems-tabs__tab[aria-selected="true"],
+.pems-tabs[data-pems-variant="minimal"] .pems-tabs__tab.is-active {
+    color: var(--bs-primary);
+    font-weight: 600;
+    border-block-end-color: var(--bs-primary);
+    background: color-mix(in srgb, var(--pems-primary) 6%, transparent);
+}
+.pems-tabs[data-pems-variant="minimal"] .pems-tabs__panel { padding-block-start: .25rem; }
+
+/* Content blocks, variant minimal or strip (and every content block inside a minimal tab group): segmented links and crisp section headers. */
+:is(.pems-content-blocks[data-pems-variant="minimal"], .pems-content-blocks[data-pems-variant="strip"],
+    .pems-tabs[data-pems-variant="minimal"] .pems-content-blocks) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-block-end: 0.75rem;
+}
+:is(.pems-content-blocks[data-pems-variant="minimal"], .pems-content-blocks[data-pems-variant="strip"],
+    .pems-tabs[data-pems-variant="minimal"] .pems-content-blocks) a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-block-size: 2.25rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-border);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+:is(.pems-content-blocks[data-pems-variant="minimal"], .pems-content-blocks[data-pems-variant="strip"],
+    .pems-tabs[data-pems-variant="minimal"] .pems-content-blocks) a:hover {
+    color: var(--bs-primary);
+    border-color: var(--bs-primary-border-subtle);
+    background: var(--bs-primary-bg-subtle);
+}
+:is(.pems-content-blocks[data-pems-variant="minimal"], .pems-content-blocks[data-pems-variant="strip"],
+    .pems-tabs[data-pems-variant="minimal"] .pems-content-blocks) a:focus-visible {
+    outline: 2px solid var(--pems-focus, var(--pems-primary));
+    outline-offset: 2px;
+}
+:is(.pems-content-blocks[data-pems-variant="minimal"], .pems-content-blocks[data-pems-variant="strip"],
+    .pems-tabs[data-pems-variant="minimal"] .pems-content-blocks) a:active {
+    transform: scale(0.97);
+}
+:is(.pems-content-blocks[data-pems-variant="minimal"], .pems-tabs[data-pems-variant="minimal"] .pems-content-blocks) :is(h2, h3, h4) {
+    inline-size: 100%;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--bs-emphasis-color);
+    margin: 0.5rem 0 0.25rem;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid var(--pems-border);
+}
+
+/* Page filters, variant minimal: compact SAP Fiori / IFS Cloud horizontal filter bar. */
+.pems-page-filters[data-pems-variant="minimal"] {
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-border);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    margin-block-end: 0.75rem;
+    box-shadow: 0 1px 2px var(--pems-shadow-rest);
+}
+.pems-page-filters[data-pems-variant="minimal"] label {
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+    margin-block-end: 0.2rem;
+    display: block;
+}
+.pems-page-filters[data-pems-variant="minimal"] :is(.form-control, .form-select) {
+    font-size: 0.82rem;
+    min-block-size: 2.05rem;
+    padding-block: 0.25rem;
+    border-radius: 6px;
+    background: var(--bs-tertiary-bg);
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pems-page-filters[data-pems-variant="minimal"] :is(.form-control, .form-select):hover {
+    border-color: var(--pems-border);
+}
+.pems-page-filters[data-pems-variant="minimal"] :is(.form-control, .form-select):focus {
+    background: var(--pems-surface);
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 3px var(--bs-primary-bg-subtle);
+}
+
+/* Record view, variant minimal: a surface card with a four-column metadata grid. */
+.pems-record-view[data-pems-variant="minimal"] {
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-block-end: 0.85rem;
+    box-shadow: 0 1px 2px var(--pems-shadow-rest);
+}
+.pems-record-view[data-pems-variant="minimal"] dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin: 0;
+}
+.pems-record-view[data-pems-variant="minimal"] dt {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--bs-secondary-color);
+    margin-block-end: 0.2rem;
+}
+.pems-record-view[data-pems-variant="minimal"] dd {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--bs-emphasis-color);
+    font-variant-numeric: tabular-nums;
+    margin-block-end: 0;
+}
+
+/* Single-row data grid, variant minimal (a KPI strip, AVEVA / IFS metric bar) or toolbar (a detail action bar). */
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) {
+    margin-block-end: 0.75rem;
+}
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__toolbar,
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__footer {
+    display: none;
+}
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__shell {
+    border-radius: 8px;
+    border: 1px solid var(--pems-border);
+    background: var(--pems-surface);
+    overflow: visible;
+    box-shadow: 0 1px 2px var(--pems-shadow-rest);
+}
+.pems-grid--single-row[data-pems-variant="minimal"] .pems-grid__hcell {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+    background: var(--bs-tertiary-bg);
+    padding-block: 0.4rem;
+    border-block-end: 1px solid var(--pems-border);
+}
+.pems-grid--single-row[data-pems-variant="minimal"] .pems-grid__cell:not(.pems-grid__cell--actions) {
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding-block: 0.55rem;
+}
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell--actions {
+    padding-block: 0.45rem;
+}
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell--actions .pems-grid__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell--actions .btn {
+    font-size: 0.8rem;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 0.25rem 0.65rem;
+}
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell--actions :is(a.btn-primary, a.btn-danger) {
+    color: var(--bs-white) !important;
+    text-decoration: none;
+}
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell a {
+    color: var(--bs-emphasis-color);
+    text-decoration: none;
+}
+.pems-grid--single-row:is([data-pems-variant="minimal"], [data-pems-variant="toolbar"]) .pems-grid__cell a:hover {
+    color: var(--bs-primary);
+}
+/* A toolbar action bar inside the aside never overflows the column. */
+aside .pems-grid--single-row[data-pems-variant="toolbar"] :is(.pems-grid__head, .pems-grid__row, .pems-grid__spacer, .pems-grid__rows) {
+    inline-size: 100% !important;
+    min-inline-size: 0 !important;
+}
+aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__head {
+    display: none;
+}
+aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.65rem;
+    block-size: auto !important;
+}
+aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell {
+    inline-size: auto !important;
+    min-inline-size: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty {
+    display: none;
+}
+
+/* Stepper, variant icons: the 44px circular horizontal workflow stepper with connector lines (S-03, S-04). */
+.pems-stepper[data-pems-variant="icons"] {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .5rem;
+    overflow-x: auto;
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-block-end: 0.9rem;
+    box-shadow: 0 1px 2px var(--pems-shadow-rest);
+}
+.pems-stepper[data-pems-variant="icons"] .pems-stepper__list {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    overflow-x: auto;
+}
+.pems-stepper[data-pems-variant="icons"] .pems-stepper__step {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    white-space: nowrap;
+    font-size: .82rem;
+}
+.pems-stepper[data-pems-variant="icons"] .pems-stepper__step:not(:last-child)::after {
+    content: "";
+    display: inline-block;
+    inline-size: 1.5rem;
+    block-size: 2px;
+    margin-inline-start: .4rem;
+    background: var(--pems-surface-border);
+}
+.pems-stepper[data-pems-variant="icons"] .pems-stepper__step--done:not(:last-child)::after {
+    background: var(--pems-chart-positive-text);
+}
+.pems-stepper[data-pems-variant="icons"] .pems-stepper__mark {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 999px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.pems-stepper[data-pems-variant="icons"] .pems-stepper__step--current .pems-stepper__mark {
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: var(--bs-white);
+    box-shadow: 0 0 0 4px var(--bs-primary-bg-subtle);
+}
+.pems-stepper[data-pems-variant="icons"] .pems-stepper__step--done .pems-stepper__mark {
+    background: var(--bs-success);
+    border-color: var(--bs-success);
+    color: var(--bs-white);
+}
+.pems-stepper[data-pems-variant="icons"] .pems-stepper__step--rejected .pems-stepper__mark {
+    background: var(--bs-danger);
+    border-color: var(--bs-danger);
+    color: var(--bs-white);
+}

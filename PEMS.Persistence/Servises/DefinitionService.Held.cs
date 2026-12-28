@@ -120,8 +120,11 @@ public sealed partial class DefinitionService
     private static string? Content(HeldDefinition held, DefinitionVersion version) => Located(held, version) is { } own ? Canonical(own.PayloadJson) : null;
 
     private static DefinitionFieldError HolderHasDraft(Definition container)
-        => Err("", "draft-exists", "Def_Err_DraftExists",
-            $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.", $"{container.Kind} {container.Key} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید.");
+    {
+        var message = $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.";
+        var messageFa = $"{container.Kind} {container.Key} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید.";
+        return Err("", "draft-exists", "Def_Err_DraftExists", message, messageFa);
+    }
 
     // ------------------------------------------------------------------ one owner per definition
 
@@ -308,4 +311,11 @@ public sealed partial class DefinitionService
             ? Told(u.Pointer, "unread-section", "Def_Err_UnreadSection", "workbench.unreadSection", u.Name, kind)
             : Told(u.Pointer, "unknown-property", "Def_Err_UnknownProperty", "workbench.unreadProperty", u.Name, u.Pointer.Split('/')[1], kind)).ToList();
     }
+
+    /// <summary>What a container shows and the program would lose (<see cref="LostParts"/>), as far as the published version did not. In a change set the
+    /// action of another container may be new too, so nothing is said of a form that uses it.</summary>
+    private async Task<IReadOnlyList<DefinitionFieldError>> LostErrorsAsync(Definition def, string payloadJson, bool inSet, CancellationToken ct)
+        => ContainerOf(def.Kind, payloadJson) is not { } payload ? []
+            : await LostParts.FindAsync(def.Kind, def.Key, payload, def.PublishedVersion is { } now ? ContainerOf(def.Kind, now.PayloadJson) : null,
+                async (kind, key) => inSet && kind == "action" ? null : (await _store.GetPublishedAsync(kind, key, def.AppKey, ct))?.PayloadJson);
 }

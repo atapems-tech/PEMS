@@ -35,11 +35,11 @@ public class FormOpenTargetsTests
         => Assert.Equal("", await FormOpenTargets.DialogFormsAsync(new Broken()));
 
     [Fact]
-    public void The_grid_script_opens_the_dialog_only_for_dialog_forms_or_a_link_that_asks_for_it()
+    public void The_dialog_script_opens_the_dialog_only_for_dialog_forms_or_a_link_that_asks_for_it()
     {
-        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-grid.js"));
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-dialog.js"));
         Assert.Contains("data-pems-dialog-forms", js);
-        Assert.Contains("if (a && a.getAttribute('data-pems-modal') !== '1' && !opensInDialog(a.getAttribute('href'))) a = null;", js);
+        Assert.Contains("if (a.getAttribute('data-pems-modal') !== '1' && !opensInDialog(href)) return false;", js);
         var layout = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
         Assert.Contains("data-pems-dialog-forms=\"@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))\"", layout);
     }

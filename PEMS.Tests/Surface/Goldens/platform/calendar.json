@@ -4,76 +4,84 @@
       "key": "calendar-my-work",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "assignedEmployeeId": "assigned-employee",
+          "assignedTeamId": "assigned-team",
+          "equipment": "equipmentText",
+          "equipmentId": "equipment",
+          "plannedFinish": "planned-finish",
+          "plannedStart": "planned-start",
+          "workOrderId": "id",
+          "workOrderNumber": "work-order-number",
+          "workOrderType": "work-order-type"
+        },
         "computed": [
           {
-            "expression": "inConflict ? '!' : ''",
+            "expression": "row.inConflict ? '!' : ''",
             "name": "conflict"
           }
         ],
-        "entity": "WorkOrder",
         "fields": [
-          "WorkOrderNumber",
-          "EquipmentId",
-          "WorkOrderType",
-          "Status",
-          "PlannedStart",
-          "PlannedFinish",
-          "AssignedTeamId",
-          "AssignedEmployeeId"
+          "work-order-number",
+          "equipment",
+          "work-order-type",
+          "status",
+          "planned-start",
+          "planned-finish",
+          "assigned-team",
+          "assigned-employee"
         ],
         "lookups": [
           {
-            "entity": "Equipment",
-            "foreignKey": "EquipmentId",
-            "label": "TagNumber",
+            "field": "equipment",
+            "label": "tag-number",
             "labelAccess": "grid",
-            "name": "equipment"
+            "name": "equipmentText"
           },
           {
-            "entity": "Equipment",
-            "foreignKey": "EquipmentId",
-            "label": "Description",
+            "field": "equipment",
+            "label": "description",
             "labelAccess": "grid",
             "name": "description"
           },
           {
-            "entity": "Team",
-            "foreignKey": "AssignedTeamId",
-            "label": "Name",
+            "field": "assigned-team",
+            "label": "name",
             "labelAccess": "grid",
             "name": "team"
           }
         ],
         "overlaps": [
           {
-            "by": "AssignedEmployeeId",
-            "end": "PlannedFinish",
+            "by": "assigned-employee",
+            "end": "planned-finish",
             "except": {
-              "Status": [
+              "status": [
                 "Cancelled",
                 "Rejected"
               ]
             },
             "name": "inConflict",
             "over": "all",
-            "start": "PlannedStart"
+            "start": "planned-start"
           }
         ],
+        "recordType": "work.work-order",
         "sort": [
-          "PlannedStart"
+          "planned-start"
         ],
         "where": {
-          "AssignedEmployeeId": "$user.employeeId",
-          "IsActive": true,
-          "PlannedFinish": {
+          "assigned-employee": "$userEmployee",
+          "is-active": true,
+          "planned-finish": {
             "afterDayStart": "param:date?"
           },
-          "PlannedStart": {
+          "planned-start": {
             "beforeDayEnd": "param:date?"
           }
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -130,6 +138,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -137,7 +146,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/WorkOrder/Details/{id}",
+                  "url": "/p/work-order-details?id={id}",
                   "values": {}
                 }
               ],
@@ -354,6 +363,97 @@
   "group": "platform/calendar",
   "menus": {},
   "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "DisciplineEngineer": {
       "may": {
         "/d/calendar-my-work": true,
@@ -369,6 +469,13 @@
           }
         }
       }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
     },
     "EngineeringManager": {
       "may": {
@@ -401,6 +508,139 @@
           }
         }
       }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
     },
     "MNT.DisciplineHead": {
       "may": {
@@ -514,6 +754,20 @@
         }
       }
     },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
     "OPS.IssueAuthority": {
       "may": {
         "/d/calendar-my-work": true,
@@ -529,6 +783,237 @@
           }
         }
       }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
     },
     "SystemAdmin": {
       "may": {
@@ -561,6 +1046,20 @@
           }
         }
       }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/calendar-my-work": true
+      },
+      "menu": {},
+      "shows": {}
     }
   },
   "workflows": {}

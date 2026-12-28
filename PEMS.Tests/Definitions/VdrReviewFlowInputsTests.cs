@@ -44,5 +44,6 @@ public sealed class VdrReviewFlowInputsTests
         var (top, order) = ModelFlows.FirstOrder(type, effect);
         Assert.Equal("TOP (1) ", top);
         Assert.Contains("DESC", order, StringComparison.Ordinal);
+        Assert.Equal(RecordSql.Sys(type, "id") + " DESC", RecordUpdateWhereAction.OrderOf(type, (JsonObject)JsonNode.Parse("""{ "order": "id", "desc": true }""")!).Order);   // the id stands once: SQL Server refuses it twice
     }
 }

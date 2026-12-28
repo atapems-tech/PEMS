@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""SCRUM-1446: the short way to write a table, a grid, a record or the filters among the parts of a page, the same rules as PEMS.Application/Definitions/PartShapes.cs.
+"""SCRUM-1446: the short way to write a table, a grid, a record or the filters among the parts of a page, the same rules as
+PEMS.Application/Definitions/PartShapes.cs.
 
     python tools/unify/part_shapes.py --write [module ...]    # writes the parts of the containers short (of every module when none is named)
     python tools/unify/part_shapes.py --check [module ...]    # answers 1 when a part could be shorter
 
-- the part names in `table`, `grid` or `record` the address it shows, in place of its component; the settings, inputs and bindings such a part always has are the default;
+- the part names in `table`, `grid` or `record` the address it shows, in place of its component; the settings, inputs and bindings such a part always has are
+the default;
 - what else the component is given (columns, fields, title) stands on the part itself, and its id is `inputId`, or the id of the part;
-- the fields of the filters stand in `filters`; a field shows the value of the page of its own name, and names in `source` the address its choices are read from;
+- the fields of the filters stand in `filters`; a field shows the value of the page of its own name, and names in `source` the address its choices are read
+from;
 - the buttons of the rows stand in `buttons`, as in a list; one that names no method posts to an action (/a/) and opens anything else.
 
 Each part is kept short only when it gives back the same part. Standard library only.
@@ -16,8 +19,8 @@ from __future__ import annotations
 import sys
 
 import filtered_parts
-import model_sections as ms
-from model_sections import size
+import section_words as ms
+from section_words import size
 
 SHOWN = "$"   # stands for the address the part names
 KINDS = {
@@ -32,12 +35,14 @@ BUTTONS, WIDTH, WIDE = "buttons", "buttonsWidth", 260   # as in a list
 INPUT_ID = "inputId"   # the id the component is given when it is not the id of the part
 ACTIONS = {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}
 HELD = ("settings", "inputs", "bindings")
-OWN = ms.PART | {*KINDS, FILTERS, "list", "blocks", "tiles", ms.FILTERED, "source", BUTTONS, WIDTH, INPUT_ID}   # what a part says itself; the rest is what its component is given
+# what a part says itself; the rest is what its component is given
+OWN = ms.PART | {*KINDS, FILTERS, "list", "blocks", "tiles", ms.FILTERED, "source", BUTTONS, WIDTH, INPUT_ID}
 
 
 def whole_part(part):
     """The part with everything written out."""
-    kind = next((k for k in (*KINDS, FILTERS) if isinstance(part.get(k), list if k == FILTERS else str)), None) if isinstance(part, dict) and "component" not in part else None
+    kind = (next((k for k in (*KINDS, FILTERS) if isinstance(part.get(k), list if k == FILTERS else str)), None) if isinstance(part, dict)
+        and "component" not in part else None)
     if kind is None or not all(isinstance(part.get(h) or {}, dict) for h in HELD):
         return part   # the list of the entry, the texts and the tiles are read by model_sections.py; the check of the page says what is wrong
     given = {"id": part.get(INPUT_ID, part.get("id")), **(part.get("inputs") or {}), **{k: v for k, v in part.items() if k not in OWN}}
@@ -66,7 +71,8 @@ def default_of(kind: str, held: str, shown) -> dict:
 
 def whole_filter(written):
     """A field of the filters without its choices, with the value of the page of its name."""
-    return ms.over({"value": "{{params.%s}}" % written.get("name")}, {k: v for k, v in written.items() if k not in CHOICE}) if isinstance(written, dict) else written
+    return (ms.over({"value": "{{params.%s}}" % written.get("name")}, {k: v for k, v in written.items() if k not in CHOICE}) if isinstance(written, dict)
+        else written)
 
 
 def button(written):
@@ -80,6 +86,25 @@ def whole_regions(regions):
     return change_parts(filtered_parts.whole_regions(regions), whole_part)
 
 
+def whole(doc: dict) -> dict:
+    """The container with the parts of its components and of the page of its screen written out."""
+    return in_sections(doc, whole_part, whole_regions)
+
+
+def in_sections(doc: dict, part, regions) -> dict:
+    def made(holder):
+        if not isinstance(holder, dict):
+            return holder
+        change = {"regions": regions, "instances": lambda parts: [part(p) for p in parts] if isinstance(parts, list) else parts}
+        return {k: change[k](v) if k in change else v for k, v in holder.items()}
+    payload = dict(doc["payload"])
+    if isinstance(screen := payload.get("screen"), dict) and "page" in screen:
+        payload["screen"] = {**screen, "page": made(screen["page"])}
+    if isinstance(components := payload.get("components"), dict):
+        payload["components"] = {k: {**c, "payload": made(c["payload"])} if isinstance(c, dict) and "payload" in c else c for k, c in components.items()}
+    return {**doc, "payload": payload}
+
+
 def change_parts(regions, change):
     return {name: [change(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions
 
@@ -87,6 +112,8 @@ def change_parts(regions, change):
 # ------------------------------------------------------------------------------------------------------------------------------ writing short
 def short_part(part):
     """The shortest way to write a part."""
+    if isinstance(part, dict) and ms.FILTERED in part:   # the filters it follows are read before the part is written out
+        return short_part({k: v for k, v in part.items() if k != ms.FILTERED}) | {ms.FILTERED: part[ms.FILTERED]}
     full = whole_part(part)
     kind = next((k for k in (*KINDS, FILTERS) if isinstance(full, dict) and component(k) == full.get("component")), None)
     new = short_as(full, kind) if kind and all(isinstance(full.get(h) or {}, dict) for h in HELD) else None
@@ -107,7 +134,8 @@ def short_as(full: dict, kind: str) -> dict | None:
     if (own := inputs.pop("id", None)) != full.get("id"):
         out[INPUT_ID] = own
     columns, buttons = inputs.get("columns"), {}
-    if isinstance(columns, list) and columns and isinstance(last := columns[-1], dict) and {**last, **ACTIONS} == last and last.keys() - ACTIONS.keys() == {"width", "actions"} and isinstance(last["actions"], list):
+    if isinstance(columns, list) and columns and isinstance(last := columns[-1], dict) and {**last,
+            **ACTIONS} == last and last.keys() - ACTIONS.keys() == {"width", "actions"} and isinstance(last["actions"], list):
         inputs["columns"] = columns[:-1]
         buttons = {BUTTONS: [short_button(b) for b in last["actions"]]} | ({WIDTH: last["width"]} if last["width"] != WIDE else {})
     for h in HELD:
@@ -122,7 +150,8 @@ def short_filters(fields, choices) -> list | None:
     if not isinstance(fields, list) or not all(isinstance(x, dict) for x in [*fields, *choices]):
         return None
     of = {c.get("field"): {k: v for k, v in c.items() if k != "field" and CHOICES.get(k) != v} for c in choices}
-    return [{k: v for k, v in f.items() if (k, v) != ("value", "{{params.%s}}" % f.get("name"))} | ({} if "value" in f else {"value": None}) | of.get(f.get("name"), {}) for f in fields]
+    return [{k: v for k, v in f.items() if (k, v) != ("value", "{{params.%s}}" % f.get("name"))} | ({} if "value" in f else {"value": None})
+        | of.get(f.get("name"), {}) for f in fields]
 
 
 def short_button(written):
@@ -136,7 +165,7 @@ def short(doc: dict) -> dict:
         if isinstance(node, list):
             return [go(x) for x in node]
         return {k: change_parts(v, short_part) if k == "parts" else go(v) for k, v in node.items()} if isinstance(node, dict) else node
-    return {**doc, "payload": go(doc["payload"])}
+    return in_sections({**doc, "payload": go(doc["payload"])}, short_part, lambda regions: change_parts(regions, short_part))
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ public sealed class EntityFlowCutoverTests
     private const string Isolation = """
         { "entity": "IsolationPoint",
           "values": { "Requested": "requested", "Isolated": "isolated", "Verified": "verified", "Deisolated": "deisolated", "Cancelled": "cancelled" },
-          "histories": [ { "table": "IsolationStatusHistories", "key": "IsolationPointId", "from": "FromStatus", "to": "ToStatus", "by": "ChangedById", "at": "ChangedDate", "comment": "Reason" } ] }
+          "histories": [ { "table": "ShiftHandoverStatusHistories", "key": "ShiftHandoverId", "from": "FromStatus", "to": "ToStatus", "by": "ChangedById", "at": "ChangedDate", "comment": "Reason" } ] }
         """;
 
     private static readonly string[] MocStatuses = ["pending-risk-assessment", "pending-approval", "pending-senior-approval", "approved", "implementing", "pending-closure", "closed", "rejected"];
@@ -33,7 +33,7 @@ public sealed class EntityFlowCutoverTests
 
     private static IReadOnlyDictionary<string, object?> Row(int id, string? from, string to, int by, DateTime at, string? reason) => new Dictionary<string, object?>
     {
-        ["IsolationPointId"] = id, ["FromStatus"] = from, ["ToStatus"] = to, ["ChangedById"] = by, ["ChangedDate"] = at, ["Reason"] = reason,
+        ["ShiftHandoverId"] = id, ["FromStatus"] = from, ["ToStatus"] = to, ["ChangedById"] = by, ["ChangedDate"] = at, ["Reason"] = reason,
     };
 
     private static string? User(object? id) => id is 7 ? "desk.agent" : null;
@@ -231,18 +231,16 @@ public sealed class EntityFlowCutoverTests
         using var db = new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=cutover.invalid;Database=none;Trusted_Connection=True;TrustServerCertificate=True").Options);
         var (sql, problem) = EntityFlowCutover.HistorySelect(db.Model, Parse(Isolation).Histories[0]);
         Assert.Null(problem);
-        Assert.Equal("SELECT [IsolationPointId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason] FROM [dbo].[IsolationStatusHistories]", sql);
+        Assert.Equal("SELECT [ShiftHandoverId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason] FROM [dbo].[ShiftHandoverStatusHistories]", sql);
 
-        // the 9 *StatusHistory tables of the spec (G13) share these columns
-        foreach (var (table, key) in new[] { ("IrnReceiptStatusHistories", "IrnReceiptId"), ("WorkRequestStatusHistories", "WorkRequestId"), ("PermitStatusHistories", "PermitId"),
-                     ("WorkOrderStatusHistories", "WorkOrderId"), ("StoreRequisitionStatusHistories", "StoreRequisitionId"), ("GasTestStatusHistories", "GasTestId"),
-                     ("SimopsConflictStatusHistories", "SimopsConflictId"), ("ShiftHandoverStatusHistories", "ShiftHandoverId") })
+        // the *StatusHistory tables the EF model still has share these columns
+        foreach (var (table, key) in new[] { ("WorkRequestStatusHistories", "WorkRequestId"), ("WorkOrderStatusHistories", "WorkOrderId") })
             Assert.Null(EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap(table, key, "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason")).Problem);
 
         var noTable = EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap("Nope; DROP TABLE x", "Id", null, "ToStatus", null, "ChangedDate", null));
         Assert.Null(noTable.Sql);
         Assert.Contains("is not a table", noTable.Problem);
-        var noColumn = EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap("IsolationStatusHistories", "IsolationPointId", null, "NewStatus", null, "ChangedDate", null));
+        var noColumn = EntityFlowCutover.HistorySelect(db.Model, new EntityHistoryMap("ShiftHandoverStatusHistories", "ShiftHandoverId", null, "NewStatus", null, "ChangedDate", null));
         Assert.Null(noColumn.Sql);
         Assert.Contains("'NewStatus'", noColumn.Problem);
     }

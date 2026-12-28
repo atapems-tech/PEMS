@@ -15,12 +15,12 @@
         "lookups": [
           {
             "field": "certification",
-            "label": "Name",
+            "label": "name",
             "name": "certification_label"
           },
           {
             "field": "qualification",
-            "label": "Name",
+            "label": "name",
             "name": "qualification_label"
           }
         ],
@@ -194,7 +194,7 @@
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
@@ -204,7 +204,7 @@
           },
           {
             "field": "tester",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "tester_label"
           },
           {
@@ -248,7 +248,7 @@
           },
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "changed-by_label"
           }
         ],
@@ -357,7 +357,7 @@
           },
           {
             "field": "actor",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "actor_label"
           }
         ],
@@ -410,7 +410,7 @@
           },
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "changed-by_label"
           }
         ],
@@ -473,12 +473,12 @@
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
             "field": "asset",
-            "label": "AssetNumber",
+            "label": "asset-number",
             "name": "asset_label"
           },
           {
@@ -492,17 +492,17 @@
           },
           {
             "field": "isolated-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "isolated-by_label"
           },
           {
             "field": "verified-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "verified-by_label"
           },
           {
             "field": "deisolated-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "deisolated-by_label"
           }
         ],
@@ -573,7 +573,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
@@ -588,17 +588,17 @@
           },
           {
             "field": "requested-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "requested-by_label"
           },
           {
             "field": "issuer",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "issuer_label"
           },
           {
             "field": "receiver",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "receiver_label"
           },
           {
@@ -646,7 +646,7 @@
           },
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "changed-by_label"
           }
         ],
@@ -735,22 +735,22 @@
           },
           {
             "field": "raised-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "raised-by_label"
           },
           {
             "field": "assessed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assessed-by_label"
           },
           {
             "field": "resolved-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "resolved-by_label"
           },
           {
             "field": "accepted-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "accepted-by_label"
           }
         ],
@@ -812,7 +812,7 @@
           },
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "changed-by_label"
           }
         ],
@@ -1031,78 +1031,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Draft",
-                    "fa": "پیش‌نویس"
-                  },
-                  "value": "Draft"
-                },
-                {
-                  "label": {
-                    "en": "Submitted",
-                    "fa": "ارسال‌شده"
-                  },
-                  "value": "Submitted"
-                },
-                {
-                  "label": {
-                    "en": "UnderReview",
-                    "fa": "در بررسی"
-                  },
-                  "value": "UnderReview"
-                },
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تأییدشده"
-                  },
-                  "value": "Approved"
-                },
-                {
-                  "label": {
-                    "en": "Issued",
-                    "fa": "صادرشده"
-                  },
-                  "value": "Issued"
-                },
-                {
-                  "label": {
-                    "en": "Active",
-                    "fa": "فعال"
-                  },
-                  "value": "Active"
-                },
-                {
-                  "label": {
-                    "en": "Suspended",
-                    "fa": "معلق"
-                  },
-                  "value": "Suspended"
-                },
-                {
-                  "label": {
-                    "en": "Closed",
-                    "fa": "بسته"
-                  },
-                  "value": "Closed"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "Rejected"
-                },
-                {
-                  "label": {
-                    "en": "Cancelled",
-                    "fa": "لغوشده"
-                  },
-                  "value": "Cancelled"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -1120,12 +1048,12 @@
         "permits": {
           "columnOrder": [
             "permitNumber",
-            "permitType",
+            "permitTypeText",
             "title",
-            "status",
+            "statusText",
             "currentStage",
             "waitingSince",
-            "priority",
+            "priorityText",
             "equipment",
             "workOrder",
             "issuer",
@@ -1138,6 +1066,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1232,7 +1161,7 @@
               "type": "text",
               "width": 140
             },
-            "permitType": {
+            "permitTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -1242,14 +1171,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "permitType",
+              "key": "permitTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 130
             },
-            "priority": {
+            "priorityText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -1259,7 +1188,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "priority",
+              "key": "priorityText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1283,7 +1212,7 @@
               "type": "text",
               "width": 150
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -1293,10 +1222,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "toneField": "status",
               "tones": {
                 "Active": "success",
                 "Approved": "info",
@@ -1307,7 +1237,8 @@
                 "Rejected": "danger",
                 "Revoked": "danger",
                 "Submitted": "info",
-                "Suspended": "warning"
+                "Suspended": "warning",
+                "UnderReview": "warning"
               },
               "type": "badge",
               "width": 110
@@ -1405,6 +1336,9 @@
         }
       },
       "permission": "Permit.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "route": "permits",
       "title": {
         "en": "Permits to Work",
@@ -1431,6 +1365,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1629,6 +1564,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1803,6 +1739,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2029,6 +1966,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2260,6 +2198,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2490,6 +2429,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2880,6 +2820,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3030,6 +2971,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3328,6 +3270,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3577,6 +3520,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4171,6 +4115,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4469,6 +4414,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4925,6 +4871,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5374,6 +5321,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5608,6 +5556,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6131,6 +6080,9 @@
   },
   "appliers": {},
   "definitions": {
+    "menu": [
+      "permits.permit-model-menu"
+    ],
     "model": [
       "permits.competency-requirement",
       "permits.execution-requirement",
@@ -6161,10 +6113,10 @@
       "permits-simops-rule"
     ],
     "workflow": [
-      "permits-permit-approval",
       "permits.gas-test",
       "permits.isolation-point",
       "permits.permit",
+      "permits.permit-approval",
       "permits.simops-conflict"
     ]
   },
@@ -6175,21 +6127,24 @@
           "hse-review": {
             "actors": {
               "roles": [
-                "SystemAdmin,QAManager"
+                "QAManager",
+                "SystemAdmin"
               ]
             }
           },
           "maintenance-approval": {
             "actors": {
               "roles": [
-                "SystemAdmin,MaintenanceEngineer"
+                "MaintenanceEngineer",
+                "SystemAdmin"
               ]
             }
           },
           "operations-approval": {
             "actors": {
               "roles": [
-                "SystemAdmin,EngineeringManager"
+                "EngineeringManager",
+                "SystemAdmin"
               ]
             }
           }
@@ -6203,42 +6158,48 @@
           "hse-review > (rejected)": {
             "from": "hse-review",
             "roles": [
-              "SystemAdmin,QAManager"
+              "QAManager",
+              "SystemAdmin"
             ],
             "to": "(rejected)"
           },
           "hse-review > maintenance-approval": {
             "from": "hse-review",
             "roles": [
-              "SystemAdmin,QAManager"
+              "QAManager",
+              "SystemAdmin"
             ],
             "to": "maintenance-approval"
           },
           "maintenance-approval > (rejected)": {
             "from": "maintenance-approval",
             "roles": [
-              "SystemAdmin,MaintenanceEngineer"
+              "MaintenanceEngineer",
+              "SystemAdmin"
             ],
             "to": "(rejected)"
           },
           "maintenance-approval > operations-approval": {
             "from": "maintenance-approval",
             "roles": [
-              "SystemAdmin,MaintenanceEngineer"
+              "MaintenanceEngineer",
+              "SystemAdmin"
             ],
             "to": "operations-approval"
           },
           "operations-approval > (completed)": {
             "from": "operations-approval",
             "roles": [
-              "SystemAdmin,EngineeringManager"
+              "EngineeringManager",
+              "SystemAdmin"
             ],
             "to": "(completed)"
           },
           "operations-approval > (rejected)": {
             "from": "operations-approval",
             "roles": [
-              "SystemAdmin,EngineeringManager"
+              "EngineeringManager",
+              "SystemAdmin"
             ],
             "to": "(rejected)"
           }
@@ -6559,7 +6520,19 @@
         "fields": {
           "action": {},
           "certification": {},
-          "permit-type": {},
+          "permit-type": {
+            "choices": [
+              "cold-work",
+              "confined-space",
+              "electrical",
+              "excavation",
+              "hot-work",
+              "line-breaking",
+              "other",
+              "radiography",
+              "working-at-height"
+            ]
+          },
           "qualification": {}
         },
         "read": {},
@@ -6577,7 +6550,19 @@
       },
       "permits.execution-requirement": {
         "fields": {
-          "permit-type": {},
+          "permit-type": {
+            "choices": [
+              "cold-work",
+              "confined-space",
+              "electrical",
+              "excavation",
+              "hot-work",
+              "line-breaking",
+              "other",
+              "radiography",
+              "working-at-height"
+            ]
+          },
           "require-gas-test": {},
           "require-isolation": {}
         },
@@ -6599,7 +6584,19 @@
           "max-value": {},
           "min-value": {},
           "parameter": {},
-          "permit-type": {},
+          "permit-type": {
+            "choices": [
+              "cold-work",
+              "confined-space",
+              "electrical",
+              "excavation",
+              "hot-work",
+              "line-breaking",
+              "other",
+              "radiography",
+              "working-at-height"
+            ]
+          },
           "unit": {}
         },
         "read": {},
@@ -6619,7 +6616,13 @@
         "fields": {
           "gas-test": {},
           "parameter": {},
-          "result": {},
+          "result": {
+            "choices": [
+              "fail",
+              "pass",
+              "unknown"
+            ]
+          },
           "unit": {},
           "value": {}
         },
@@ -6685,7 +6688,19 @@
       },
       "permits.gas-validity": {
         "fields": {
-          "permit-type": {},
+          "permit-type": {
+            "choices": [
+              "cold-work",
+              "confined-space",
+              "electrical",
+              "excavation",
+              "hot-work",
+              "line-breaking",
+              "other",
+              "radiography",
+              "working-at-height"
+            ]
+          },
           "validity-minutes": {}
         },
         "read": {},
@@ -6712,7 +6727,12 @@
           "override-reason": {},
           "permit": {},
           "reasons": {},
-          "result": {},
+          "result": {
+            "choices": [
+              "blocked",
+              "eligible"
+            ]
+          },
           "to-status": {}
         },
         "read": {},
@@ -6753,7 +6773,21 @@
           "asset": {},
           "deisolated-by": {},
           "deisolated-date": {},
-          "energy-type": {},
+          "energy-type": {
+            "choices": [
+              "chemical",
+              "electrical",
+              "gravity",
+              "hydraulic",
+              "mechanical",
+              "pneumatic",
+              "pressure",
+              "process-energy",
+              "steam",
+              "stored-energy",
+              "thermal"
+            ]
+          },
           "equipment": {},
           "functional-location": {},
           "isolated-by": {},
@@ -6791,9 +6825,27 @@
           "permit-number": {
             "numbering": "PTW-{yyyy}-{counter:Permit:{yyyy}:4}"
           },
-          "permit-type": {},
+          "permit-type": {
+            "choices": [
+              "cold-work",
+              "confined-space",
+              "electrical",
+              "excavation",
+              "hot-work",
+              "line-breaking",
+              "other",
+              "radiography",
+              "working-at-height"
+            ]
+          },
           "priority": {
-            "default": "Medium"
+            "choices": [
+              "high",
+              "low",
+              "medium",
+              "urgent"
+            ],
+            "default": "medium"
           },
           "receiver": {},
           "requested-by": {
@@ -6846,7 +6898,14 @@
           "accepted-date": {},
           "assessed-by": {},
           "assessed-date": {},
-          "basis": {},
+          "basis": {
+            "choices": [
+              "manually-raised",
+              "same-equipment",
+              "same-equipment-same-functional-location",
+              "same-functional-location"
+            ]
+          },
           "permit-a": {},
           "permit-b": {},
           "raised-by": {
@@ -6855,7 +6914,14 @@
           "resolution-notes": {},
           "resolved-by": {},
           "resolved-date": {},
-          "severity": {},
+          "severity": {
+            "choices": [
+              "high",
+              "low",
+              "medium",
+              "unknown"
+            ]
+          },
           "state": {}
         },
         "read": {},
@@ -6891,9 +6957,40 @@
       },
       "permits.simops-rule": {
         "fields": {
-          "permit-type-a": {},
-          "permit-type-b": {},
-          "severity": {}
+          "permit-type-a": {
+            "choices": [
+              "cold-work",
+              "confined-space",
+              "electrical",
+              "excavation",
+              "hot-work",
+              "line-breaking",
+              "other",
+              "radiography",
+              "working-at-height"
+            ]
+          },
+          "permit-type-b": {
+            "choices": [
+              "cold-work",
+              "confined-space",
+              "electrical",
+              "excavation",
+              "hot-work",
+              "line-breaking",
+              "other",
+              "radiography",
+              "working-at-height"
+            ]
+          },
+          "severity": {
+            "choices": [
+              "high",
+              "low",
+              "medium",
+              "unknown"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -32054,53 +32151,6 @@
     }
   },
   "workflows": {
-    "permits-permit-approval": {
-      "context": "PermitApproval",
-      "kind": "platform",
-      "module": "Permit",
-      "name": "تایید Permit to Work",
-      "statuses": {
-        "hse-review": {
-          "approval": "AllApprovalsRequired",
-          "order": 1,
-          "role": "SystemAdmin,QAManager",
-          "title": {
-            "en": "HSEReview",
-            "fa": "بازبینی HSE"
-          },
-          "type": "Sequential"
-        },
-        "maintenance-approval": {
-          "approval": "AllApprovalsRequired",
-          "order": 2,
-          "role": "SystemAdmin,MaintenanceEngineer",
-          "title": {
-            "en": "MaintenanceApproval",
-            "fa": "تأیید نگهداری"
-          },
-          "type": "Sequential"
-        },
-        "operations-approval": {
-          "approval": "AllApprovalsRequired",
-          "order": 3,
-          "role": "SystemAdmin,EngineeringManager",
-          "title": {
-            "en": "OperationsApproval",
-            "fa": "تأیید عملیات"
-          },
-          "type": "Sequential"
-        }
-      },
-      "transitions": {
-        "(start) > hse-review : Start": {},
-        "hse-review > (end) : Reject": {},
-        "hse-review > maintenance-approval : Approve": {},
-        "maintenance-approval > (end) : Reject": {},
-        "maintenance-approval > operations-approval : Approve": {},
-        "operations-approval > (end) : Approve": {},
-        "operations-approval > (end) : Reject": {}
-      }
-    },
     "permits.gas-test": {
       "kind": "model",
       "model": "permits.gas-test",
@@ -32558,6 +32608,143 @@
             "fa": "تعلیق"
           },
           "to": "suspended"
+        }
+      }
+    },
+    "permits.permit-approval": {
+      "kind": "model",
+      "model": "permits.permit-approval",
+      "statuses": {
+        "completed": {
+          "final": true,
+          "title": {
+            "en": "Completed",
+            "fa": "تکمیل‌شده"
+          }
+        },
+        "hse-review": {
+          "initial": true,
+          "title": {
+            "en": "HSEReview",
+            "fa": "بازبینی HSE"
+          }
+        },
+        "maintenance-approval": {
+          "title": {
+            "en": "MaintenanceApproval",
+            "fa": "تأیید نگهداری"
+          }
+        },
+        "operations-approval": {
+          "title": {
+            "en": "OperationsApproval",
+            "fa": "تأیید عملیات"
+          }
+        },
+        "rejected": {
+          "final": true,
+          "title": {
+            "en": "Rejected",
+            "fa": "ردشده"
+          }
+        }
+      },
+      "transitions": {
+        "approve-hse-review": {
+          "effects": [],
+          "from": [
+            "hse-review"
+          ],
+          "permission": "permits.permit-approval.approve-hse-review",
+          "roles": [
+            "QAManager",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "Approve",
+            "fa": "تأیید"
+          },
+          "to": "maintenance-approval"
+        },
+        "approve-maintenance-approval": {
+          "effects": [],
+          "from": [
+            "maintenance-approval"
+          ],
+          "permission": "permits.permit-approval.approve-maintenance-approval",
+          "roles": [
+            "MaintenanceEngineer",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "Approve",
+            "fa": "تأیید"
+          },
+          "to": "operations-approval"
+        },
+        "approve-operations-approval": {
+          "effects": [],
+          "from": [
+            "operations-approval"
+          ],
+          "permission": "permits.permit-approval.approve-operations-approval",
+          "roles": [
+            "EngineeringManager",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "Approve",
+            "fa": "تأیید"
+          },
+          "to": "completed"
+        },
+        "reject-hse-review": {
+          "effects": [],
+          "from": [
+            "hse-review"
+          ],
+          "permission": "permits.permit-approval.reject-hse-review",
+          "roles": [
+            "QAManager",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "Reject",
+            "fa": "رد"
+          },
+          "to": "rejected"
+        },
+        "reject-maintenance-approval": {
+          "effects": [],
+          "from": [
+            "maintenance-approval"
+          ],
+          "permission": "permits.permit-approval.reject-maintenance-approval",
+          "roles": [
+            "MaintenanceEngineer",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "Reject",
+            "fa": "رد"
+          },
+          "to": "rejected"
+        },
+        "reject-operations-approval": {
+          "effects": [],
+          "from": [
+            "operations-approval"
+          ],
+          "permission": "permits.permit-approval.reject-operations-approval",
+          "roles": [
+            "EngineeringManager",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "Reject",
+            "fa": "رد"
+          },
+          "to": "rejected"
         }
       }
     },

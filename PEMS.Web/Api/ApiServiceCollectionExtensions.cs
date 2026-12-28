@@ -51,7 +51,8 @@ public static class ApiServiceCollectionExtensions
                     Type = Microsoft.OpenApi.SecuritySchemeType.ApiKey,
                     In = Microsoft.OpenApi.ParameterLocation.Cookie,
                     Name = "Authentication:Cookie:Name",
-                    Description = "The sign-in cookie issued by /Account/Login; its name is the setting Authentication:Cookie:Name. Unsafe verbs also need the X-CSRF-TOKEN header.",
+                    Description = "The sign-in cookie issued by /Account/Login; its name is the setting Authentication:Cookie:Name. "
+                        + "Unsafe verbs also need the X-CSRF-TOKEN header.",
                 };
                 doc.Security = new List<Microsoft.OpenApi.OpenApiSecurityRequirement>
                 {

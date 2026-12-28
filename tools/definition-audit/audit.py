@@ -16,7 +16,7 @@ WEB = ROOT / "PEMS.Web"
 DEFS = ROOT / "PEMS.Persistence" / "Definitions" / "System"
 # controllers that stay code by decision (generic hosts, auth, infra); everything else must be converted or classified (SCRUM-628)
 HOSTS = {"FormHost", "PageHost", "DataHost", "Culture", "Theme", "NavigationBadge", "Files", "WebAuthn", "RecoveryCodes", "BreakGlass",
-         "AccountRecovery", "Account", "ComingSoon", "SearchApi"}
+         "AccountRecovery", "Account", "SearchApi"}
 ACTION = re.compile(r'((?:[ \t]*\[[^\]\n]*\][ \t]*\n)*)[ \t]*public\s+(?:async\s+)?(?:Task<)?(\w+(?:<[^>\n]*>)?)>?\s+(\w+)\s*\(([^)]*)\)\s*\n?\s*\{')
 
 

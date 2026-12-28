@@ -7,19 +7,24 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): the values a NEW record of a staged import takes at the commit from the rows it points to (profile property fill of record.import.stage). A line of a file names a
-// master row by its text (a lookup); what the record must also keep of that master row at the moment it is written (a flag worked out from its limits, the profile it follows and the version
-// of it, the grade of a value on a scale of ranges) is read here, in the commit's transaction, just before the record is written. All of it is data of the profile; no module, model, table,
-// status or field name is known here.
+// the values a NEW record of a staged import takes at the commit from the rows it points to (profile property fill of record.import.stage). A line of a file
+// names a master row by its text (a lookup); what the record must also keep of that master row at the moment it is written (a flag worked out from its limits,
+// the profile it follows and the version of it, the grade of a value on a scale of ranges) is read here, in the commit's transaction, just before the record is
+// written. All of it is data of the profile; no module, model, table, status or field name is known here.
 //   fill: { read: [ { as, entity, id } | { as, entity, where, band } ], set: { field: expression } }
-//     read   one row of a catalog entity under the name `as`, in order (a later read may use an earlier one): by its key (`id`, an expression), or the first row (lowest key) that holds the
-//            `where` values (a Readable property to an expression; a value that is not a text is a literal). No row, an empty key or an empty where value: the name is an empty object.
-//            Only the Readable properties of the entity catalog are read (the rights decision of the staged import: the profile's permission stands for the entity's own).
-//     band   of the where rows, the one whose range holds `value` (an expression): `low` and `high` name the properties of the bounds (an empty bound is open), `lowInclusive` and
-//            `highInclusive` the yes/no properties that say whether the bound itself is inside (default yes). With `by` and `order`, the row whose `by` text comes first in `order` wins and a
-//            row of another text is left out (the worst grade of overlapping ranges); without them the lowest key.
-//     set    a field of the record to an expression (ADR-0015) over `values` (the record about to be written, slugs by index: values['reading-date']) and the read names; in order, a later
-//            one sees the earlier results. The result is converted as the field's own text would be; one that does not fit refuses the line (it stays pending with the reason).
+//     read one row of a catalog entity under the name `as`, in order (a later read may use an earlier one): by its key (`id`, an expression), or the first row
+//     (lowest key) that holds the
+//            `where` values (a Readable property to an expression; a value that is not a text is a literal). No row, an empty key or an empty where value: the
+//            name is an empty object. Only the Readable properties of the entity catalog are read (the rights decision of the staged import: the profile's
+//            permission stands for the entity's own).
+//     band of the where rows, the one whose range holds `value` (an expression): `low` and `high` name the properties of the bounds (an empty bound is open),
+//     `lowInclusive` and
+//            `highInclusive` the yes/no properties that say whether the bound itself is inside (default yes). With `by` and `order`, the row whose `by` text
+//            comes first in `order` wins and a row of another text is left out (the worst grade of overlapping ranges); without them the lowest key.
+//     set a field of the record to an expression (ADR-0015) over `values` (the record about to be written, slugs by index: values['reading-date']) and the read
+//     names; in order, a later
+//            one sees the earlier results. The result is converted as the field's own text would be; one that does not fit refuses the line (it stays pending
+//            with the reason).
 public static class StagedImportFill
 {
     public const string Property = "fill";
@@ -40,8 +45,9 @@ public static class StagedImportFill
     };
 
     /// <summary>
-    /// The row a read stands for among <paramref name="rows"/> (in key order). Without <paramref name="band"/>: the first. With it: the rows whose range holds <paramref name="value"/>, and of
-    /// them the one whose <c>by</c> text comes first in <c>order</c> (else the first); null when no row holds the value or the value is no number.
+    /// The row a read stands for among <paramref name="rows"/> (in key order). Without <paramref name="band"/>: the first. With it: the rows whose range holds
+    /// <paramref name="value"/>, and of them the one whose <c>by</c> text comes first in <c>order</c> (else the first); null when no row holds the value or the
+    /// value is no number.
     /// </summary>
     public static IReadOnlyDictionary<string, object?>? Pick(JsonObject? band, IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, object? value)
     {
@@ -66,10 +72,12 @@ public static class StagedImportFill
     }
 
     /// <summary>The roots an expression of the fill reads: <c>values</c> (the record, dates as ISO text) and each row read so far under its name.</summary>
-    public static Dictionary<string, object?> Roots(IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> read)
+    public static Dictionary<string, object?> Roots(IReadOnlyDictionary<string, object?> row,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> read)
     {
         static Dictionary<string, object?> Shown(IReadOnlyDictionary<string, object?> source)
-            => source.ToDictionary(x => x.Key, x => x.Value switch { DateTime d => d.ToString("s", CultureInfo.InvariantCulture), DBNull => null, _ => x.Value }, StringComparer.Ordinal);
+            => source.ToDictionary(x => x.Key,
+                x => x.Value switch { DateTime d => d.ToString("s", CultureInfo.InvariantCulture), DBNull => null, _ => x.Value }, StringComparer.Ordinal);
         var roots = new Dictionary<string, object?>(StringComparer.Ordinal) { [ValuesRoot] = Shown(row) };
         foreach (var (name, found) in read) roots[name] = Shown(found);
         return roots;
@@ -80,17 +88,18 @@ public static class StagedImportFill
         => ExpressionCompiler.Compile(source, roots.Keys).Evaluate(new ExpressionContext(roots, now));
 
     /// <summary>
-    /// The <c>set</c> of the fill worked out into <paramref name="row"/> from the rows read (<paramref name="read"/>, by name): each field in order, a later one sees the earlier results.
-    /// Null when done, else why the line cannot be written (an expression that fails, a result that does not fit its field).
+    /// The <c>set</c> of the fill worked out into <paramref name="row"/> from the rows read (<paramref name="read"/>, by name): each field in order, a later
+    /// one sees the earlier results. Null when done, else why the line cannot be written (an expression that fails, a result that does not fit its field).
     /// </summary>
-    public static TranslatableText? Set(RecordType target, JsonObject spec, Dictionary<string, object?> row, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> read, string? userName, DateTime now)
+    public static TranslatableText? Set(RecordType target, JsonObject spec, Dictionary<string, object?> row,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> read, string? userName, DateTime now)
     {
         foreach (var (name, node) in spec["set"] as JsonObject ?? [])
         {
             if (RecordFields.Of(target, name) is not { } field || Str(node) is not { } source) continue;
             object? result;
             try { result = Evaluate(source, Roots(row, read), now); }
-            catch (ExpressionException ex) { return Msg($"The value of '{name}' could not be worked out: {ex.Message}", $"مقدار «{name}» به دست نیامد: {ex.Message}"); }
+            catch (ExpressionException ex) { return EngineText("stagedImport.valueCouldNotWorkedOut", name, ex.Message); }
             var text = result switch
             {
                 null => null,
@@ -100,13 +109,15 @@ public static class StagedImportFill
                 _ => null,
             };
             var value = RecordValues.Convert(field, text, userName);
-            if (value is EntityJson.NotConvertible) return Msg($"The value worked out for '{name}' does not fit the field.", $"مقدار به‌دست‌آمده برای «{name}» با فیلد جور نیست.");
+            if (value is EntityJson.NotConvertible)
+                return EngineText("stagedImport.valueWorkedOutDoesNot", name);
             row[field.Name] = value;
         }
         return null;
     }
 
-    /// <summary>The runner of one commit: it reads the rows of the profile's <c>read</c> list for a record and works out its <c>set</c>; a row read once is kept for the lines after it.</summary>
+    /// <summary>The runner of one commit: it reads the rows of the profile's <c>read</c> list for a record and works out its <c>set</c>; a row read once is
+    /// kept for the lines after it.</summary>
     internal sealed class Run(JsonObject spec, StagedImportEntities entities)
     {
         private static readonly IReadOnlyDictionary<string, object?> None = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -145,7 +156,7 @@ public static class StagedImportFill
                     if (!cache.TryGetValue(key, out var rows))
                     {
                         if (await entities.ReadAsync(entity, id, where, ct) is not { } found)
-                            return Msg($"The rows of '{entity}' cannot be read for the import.", $"ردیف‌های «{entity}» برای ایمپورت خوانده نمی‌شوند.");
+                            return EngineText("stagedImport.rowsCannotReadImport", entity);
                         cache[key] = rows = found;
                     }
                     var band = step["band"] as JsonObject;
@@ -154,14 +165,15 @@ public static class StagedImportFill
                 }
                 catch (Exception ex) when (ex is ExpressionException or FormatException or InvalidCastException or OverflowException)
                 {
-                    return Msg($"The row '{name}' could not be read: {ex.Message}", $"ردیف «{name}» خوانده نشد: {ex.Message}");
+                    return EngineText("stagedImport.rowCouldNotRead", name, ex.Message);
                 }
             }
             return Set(target, spec, row, read, userName, now);
         }
     }
 
-    /// <summary>The check of the words of a band (the value itself is checked by the caller: an expression here, a step value in a read step). True when it is right.</summary>
+    /// <summary>The check of the words of a band (the value itself is checked by the caller: an expression here, a step value in a read step). True when it is
+    /// right.</summary>
     internal static bool CheckBand(JsonObject? band, string at, List<DefinitionFieldError> errors)
     {
         if (band is not null && !CatalogInputs.Of("import.profile.fill.band").Unknown(band).Any() && Str(band["value"]) is { Length: > 0 }
@@ -205,14 +217,18 @@ public static class StagedImportFill
 
     private static void CheckParentCode(JsonObject lookup, string at, List<DefinitionFieldError> errors)
     {
-        if (lookup["parentCode"] is not JsonObject parent || CatalogInputs.Of("import.profile.parentCode").Unknown(parent).Any() || string.IsNullOrWhiteSpace(Str(parent["entity"]))
+        if (lookup["parentCode"] is not JsonObject parent || CatalogInputs.Of("import.profile.parentCode").Unknown(parent).Any()
+            || string.IsNullOrWhiteSpace(Str(parent["entity"]))
             || Str(parent["code"]) is not { } code || !PropertyName.IsMatch(code) || Str(parent["source"]) is not { } source)
         {
-            errors.WrongType(at + "/parentCode", "parentCode is { entity, code, source }: the entity of the parent row, its code property and the column of the profile that holds the parent's text.");
+            errors.WrongType(at + "/parentCode",
+                "parentCode is { entity, code, source }: the entity of the parent row, its code property and the column of the profile that holds the parent's "
+                + "text.");
             return;
         }
         RecordFields.CheckNames([source], at + "/parentCode/source", errors);
-        if (string.IsNullOrWhiteSpace(Str(lookup["parent"]))) errors.Required(at + "/parent", "A lookup with parentCode names the property that holds the parent's key (parent).");
+        if (string.IsNullOrWhiteSpace(Str(lookup["parent"])))
+            errors.Required(at + "/parent", "A lookup with parentCode names the property that holds the parent's key (parent).");
     }
 
     /// <summary>One read; its name joins <paramref name="names"/>, the ones the expressions after it may use.</summary>
@@ -224,7 +240,8 @@ public static class StagedImportFill
             return;
         }
         var name = Str(step["as"]);
-        if (name is null || !ReadName.IsMatch(name) || names.Contains(name)) errors.InvalidName(at + "/as", "as is a new name that starts with a small letter and has letters and digits only.");
+        if (name is null || !ReadName.IsMatch(name) || names.Contains(name))
+            errors.InvalidName(at + "/as", "as is a new name that starts with a small letter and has letters and digits only.");
         if (string.IsNullOrWhiteSpace(Str(step["entity"]))) errors.Required(at + "/entity", "A read names the catalog entity it reads.");
         if ((step["id"] is null) == (step["where"] is null)) errors.WrongType(at, "A read names the row by id or by where, one of the two.");
         if (step["id"] is { } id) CheckExpression(Str(id), at + "/id", names, errors);
@@ -233,7 +250,8 @@ public static class StagedImportFill
         {
             if (!PropertyName.IsMatch(property)) errors.WrongType($"{at}/where/{property}", "A where key is a property of the entity.");
             if (Str(value) is { } source) CheckExpression(source, $"{at}/where/{property}", names, errors);
-            else if (value is not JsonValue) errors.WrongType($"{at}/where/{property}", "A where value is an expression (a text) or a literal (true, false, a number).");
+            else if (value is not JsonValue)
+                errors.WrongType($"{at}/where/{property}", "A where value is an expression (a text) or a literal (true, false, a number).");
         }
         if (step["band"] is { } band)
         {

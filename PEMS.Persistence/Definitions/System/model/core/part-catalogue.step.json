@@ -24,8 +24,25 @@
       { "slug": "step-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "required": true },
       { "slug": "name-en", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "required": true },
       { "slug": "name-fa", "maxLength": 100 },
-      { "slug": "kind", "maxLength": 20 },
-      { "slug": "approver-source", "title": { "fa": "منبع تأییدکننده", "en": "Approver source" }, "maxLength": 20 },
+      {
+        "slug": "kind",
+        "maxLength": 20,
+        "choices": [
+          { "slug": "approval", "value": "Approval", "title": { "fa": "تأیید", "en": "Approval" } },
+          { "slug": "review", "value": "Review", "title": { "fa": "بررسی", "en": "Review" } },
+          { "slug": "registration", "value": "Registration", "title": { "fa": "ثبت", "en": "Registration" } }
+        ]
+      },
+      {
+        "slug": "approver-source",
+        "title": { "fa": "منبع تأییدکننده", "en": "Approver source" },
+        "maxLength": 20,
+        "choices": [
+          { "slug": "direct-manager", "value": "DirectManager", "title": { "fa": "مدیر مستقیم", "en": "Direct manager" } },
+          { "slug": "superior-manager", "value": "SuperiorManager", "title": { "fa": "مدیر بالاتر", "en": "Superior manager" } },
+          { "slug": "assigned-pool", "value": "AssignedPool", "title": { "fa": "سمت‌های منتسب", "en": "Assigned positions" } }
+        ]
+      },
       { "slug": "condition-key", "title": { "fa": "شرط", "en": "Condition" }, "maxLength": 40 },
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
     ],

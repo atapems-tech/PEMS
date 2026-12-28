@@ -48,24 +48,12 @@
       { "slug": "free-text-reason", "title": { "en": "Reason (not catalogued)", "fa": "دلیل (خارج از کاتالوگ)" }, "maxLength": 500 },
       { "slug": "tender", "type": "number" },
       { "slug": "bid", "type": "number", "title": { "en": "Bid", "fa": "پیشنهاد" } },
-      { "slug": "warehouse-id", "type": "lookup", "title": { "en": "Delivery warehouse", "fa": "انبار تحویل" }, "target": "entity:Warehouse", "targetLabel": "Code" },
+      { "slug": "warehouse-id", "type": "lookup", "title": { "en": "Delivery warehouse", "fa": "انبار تحویل" }, "target": "warehouse.warehouse", "targetLabel": "code" },
       { "slug": "inspection-plan", "type": "number", "title": { "en": "Inspection test plan", "fa": "طرح بازرسی" } },
       { "slug": "inspection-released-at", "type": "datetime", "title": { "en": "Inspection released", "fa": "زمان آزادسازی بازرسی" } },
       { "slug": "inspection-released-by", "title": { "en": "Inspection released by", "fa": "آزادکننده‌ی بازرسی" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit", "delete", "steps"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "permission": "PurchaseOrder.View" },
-          { "permission": "PurchaseOrder.Create" },
-          { "permission": "PurchaseOrder.Edit" },
-          { "permission": "PurchaseOrder.Approve" }
-        ]
-      }
-    },
+    "access": { "everyone": ["read", "create", "edit", "delete", "steps"], "derived": "read", "rowAccess": { "use": "supply.order-row-access" } },
     "list": {
       "purchase-order-lines": {
         "title": { "en": "Lines", "fa": "اقلام" },

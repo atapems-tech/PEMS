@@ -1,10 +1,11 @@
-// SCRUM-1419: the scripts behind the graphical definition editor: which links a side panel takes and what it does after a save, where a dropped card goes, the zoom and the join address of a step diagram,
-// and the select column of item rows. Node 18+, no packages.
+// The scripts behind the graphical definition editor: which links a side panel takes and what it does after a save, where a dropped card goes,
+// the zoom and the join address of a step diagram, and the select column of item rows.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
+const page = require('./page.js');
 
 const folder = path.join(__dirname, '..', '..', 'PEMS.UI', 'wwwroot');
 const panel = require(path.join(folder, 'pems-side-panel.js'));
@@ -45,14 +46,14 @@ assert.strictEqual(steps.joinUrl('/f/step?ref=r&from={from}&to={to}', 'in-review
 
 // a select column reads its source once, with the values of the form in it, and keeps a value nobody offers
 const source = fs.readFileSync(path.join(folder, 'pems-item-rows.js'), 'utf8').replace(/\r\n/g, '\n');
-const helper = source.match(/ {8}var offered = \{\};[\s\S]*?\n {8}function choices\([\s\S]*?\n {8}\}\n/);
-assert.ok(helper, 'optionsOf and choices are in pems-item-rows.js');
+const helper = source.match(/^ {4}function optionsOf\([\s\S]*?\n {4}\}\n|^ {4}function choices\([\s\S]*?\n {4}\}\n/gm);
+assert.strictEqual(helper && helper.length, 2, 'optionsOf and choices are in pems-item-rows.js');
 
 const asked = [];
 function Option(text, value) { this.text = text; this.value = value; }
 const context = {
+    window: {},
     Option,
-    area: { form: { elements: { ref: { value: 'core:workflow:a.b' } } } },
     isLocal: (url) => url.startsWith('/d/'),
     text: (v) => (v === null || v === undefined ? '' : String(v)),
     valueOf: (item, name) => item[name],
@@ -60,16 +61,17 @@ const context = {
     slot: () => { const select = { options: [] }; select.add = (o) => select.options.push(o); return select; },
     fetch: (url) => { asked.push(url); return Promise.resolve({ ok: true, json: () => ({ items: [{ value: 'amount', label: 'Amount' }] }) }); },
 };
-vm.createContext(context);
-vm.runInContext(helper[0], context);
-const input = { parentNode: { replaceChild: () => {} } };
+page.run(context);
+context.Dom = context.window.PemsDom;
+vm.runInContext(helper.join('\n'), context);
+const rows = { area: { form: { elements: { ref: { value: 'core:workflow:a.b' } } } }, offered: {} };
 const shown = (select) => select.options.map((o) => [o.value, o.text]);
 
 (async function () {
     const column = { key: 'field', kind: 'select', source: '/d/fields?f.ref=eq:{ref}', valueField: 'value', labelField: 'label' };
-    const first = context.choices(input, column, 'amount');
-    const second = context.choices(input, column, 'gone');
-    const fixed = context.choices(input, { key: 'operator', kind: 'select', options: [{ value: 'is', label: 'is' }] }, '');
+    const first = context.choices(rows, column, 'amount');
+    const second = context.choices(rows, column, 'gone');
+    const fixed = context.choices(rows, { key: 'operator', kind: 'select', options: [{ value: 'is', label: 'is' }] }, '');
     await new Promise((done) => setTimeout(done, 10));
     assert.deepStrictEqual(asked, ['/d/fields?f.ref=eq:core%3Aworkflow%3Aa.b']);
     assert.deepStrictEqual(shown(first), [['', ''], ['amount', 'Amount']]);

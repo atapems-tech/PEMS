@@ -152,28 +152,34 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             context, options, title, request);
     }
 
-    private async Task<IActionResult> Show(string key, Loaded loaded, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, TranslatableText> errors, IReadOnlyList<TranslatableText> formErrors, bool stepUp = false)
+    private async Task<IActionResult> Show(string key, Loaded loaded, IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, TranslatableText> errors, IReadOnlyList<TranslatableText> formErrors, bool stepUp = false)
     {
         var conditions = FormEngine.Evaluate(loaded.Form!, values, loaded.Context);
         // SCRUM-845: links get the current values
         var shown = FormEngine.WithLinks(FormEngine.Effective(loaded.Form!, conditions, loaded.Options), values, loaded.Context);
         var tokens = antiforgery.GetAndStoreTokens(HttpContext);
         var hidden = conditions.Where(c => !c.Value.Visible).Select(c => c.Key).ToList();
-        var rules = JsonSerializer.Serialize(new
-        {
-            user = new { name = loaded.Context.UserName, roles = loaded.Context.Roles },
-            request = new { culture = loaded.Context.Culture, key },
-            fields = shown.Fields.Select(f => new { name = f.Name, kind = f.Kind.ToString().ToLowerInvariant(), visible = f.Visible,
-                requiredWhen = f.RequiredWhen, readOnlyWhen = f.ReadOnlyWhen, required = loaded.Form!.Fields.First(x => x.Name == f.Name).Required,
-                readOnly = loaded.Form.Fields.First(x => x.Name == f.Name).ReadOnly })
-        }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
         var state = new FormState { Values = values, Errors = errors, Hidden = hidden, FormErrors = formErrors };
         var html = await renderer.RenderAsync("form", new Dictionary<string, object?> { ["Definition"] = shown, ["State"] = state,
             ["RequestToken"] = tokens.RequestToken, ["RequestTokenName"] = tokens.FormFieldName
-            ?? "__RequestVerificationToken", ["RulesJson"] = rules }, CultureInfo.CurrentUICulture);
+            ?? "__RequestVerificationToken", ["RulesJson"] = RulesOf(key, loaded, shown) }, CultureInfo.CurrentUICulture);
         ViewData["Title"] = loaded.Title ?? key;
-        if (stepUp) html += "<div id=\"pems-stepup-marker\" hidden></div><script src=\"/js/webauthn.js\"></script><script src=\"/js/pems-form-stepup.js\"></script>";
+        if (stepUp) html += "<div id=\"pems-stepup-marker\" hidden></div>"
+            + "<script src=\"/js/webauthn.js\"></script><script src=\"/js/pems-form-stepup.js\"></script>";
         return View("~/Views/PageHost/Index.cshtml", new RenderedPage(html, loaded.Title, []));
     }
+
+    private static readonly JsonSerializerOptions RulesJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
+
+    /// <summary>What the script of the form needs to repeat the conditions in the browser.</summary>
+    private static string RulesOf(string key, Loaded loaded, FormDefinition shown) => JsonSerializer.Serialize(new
+    {
+        user = new { name = loaded.Context.UserName, roles = loaded.Context.Roles },
+        request = new { culture = loaded.Context.Culture, key },
+        fields = shown.Fields.Select(f => new { name = f.Name, kind = f.Kind.ToString().ToLowerInvariant(), visible = f.Visible,
+            requiredWhen = f.RequiredWhen, readOnlyWhen = f.ReadOnlyWhen, required = loaded.Form!.Fields.First(x => x.Name == f.Name).Required,
+            readOnly = loaded.Form.Fields.First(x => x.Name == f.Name).ReadOnly })
+    }, RulesJson);
 }

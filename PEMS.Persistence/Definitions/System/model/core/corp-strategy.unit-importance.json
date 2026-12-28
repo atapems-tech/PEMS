@@ -16,20 +16,10 @@
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
       { "slug": "unit-code", "maxLength": 30 },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "organization.department", "targetLabel": "name" },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "min": 1, "max": 5, "required": true }
     ],
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-      "rowAccess": {
-        "default": "all",
-        "rules": [
-          { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
-          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
-        ]
-      },
-      "derived": "read"
-    },
+    "access": { "use": "corp-strategy.access-of-a-unit" },
     "list": {
       "corp-strategy-unit-importance": {
         "description": { "fa": "فهرست اهمیت هدف از دید واحد (تعریف صفحه)", "en": "Objective importance by unit list (page definition)" },
@@ -42,7 +32,7 @@
           "description": { "fa": "خواندن جدول اهمیت هدف از دید واحد", "en": "Reads the objective importance by unit table" },
           "search": ["unit-code"],
           "sort": ["objective"],
-          "lookups": { "objectiveName": "objective.title", "unitName": "unit.Name" },
+          "lookups": { "objectiveName": "objective.title", "unitName": "unit.name" },
           "as": { "objectiveId": "objective", "unitCode": "unit-code", "unitId": "unit", "isActive": "is-active" }
         }
       },

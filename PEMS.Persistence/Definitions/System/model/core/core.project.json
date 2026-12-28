@@ -21,7 +21,17 @@
       { "slug": "project-code", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
       { "slug": "project-name", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
       { "slug": "client-name", "title": { "en": "Client", "fa": "کارفرما" }, "multiline": true },
-      { "slug": "status", "multiline": true, "default": "Planning" },
+      {
+        "slug": "status",
+        "multiline": true,
+        "default": "Planning",
+        "choices": [
+          { "slug": "planning", "value": "Planning", "title": { "en": "Planning", "fa": "برنامه‌ریزی" } },
+          { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
+          { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" } },
+          { "slug": "cancelled", "value": "Cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } }
+        ]
+      },
       { "slug": "end-date", "type": "datetime" },
       { "slug": "job-number", "title": { "en": "Job number (e.g. 3863)", "fa": "شماره‌ی کار" }, "multiline": true },
       { "slug": "location", "title": { "en": "Location", "fa": "محل" }, "multiline": true },
@@ -128,24 +138,13 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "project-code", "kind": "text", "label": { "en": "Project code", "fa": "کد پروژه" }, "maxLength": 50, "span": null },
-          { "field": "project-name", "kind": "text", "label": { "en": "Project name", "fa": "نام پروژه" }, "maxLength": 200, "span": null },
+          { "field": "project-code", "label": { "en": "Project code", "fa": "کد پروژه" }, "kind": "text", "maxLength": 50, "span": null },
+          { "field": "project-name", "label": { "en": "Project name", "fa": "نام پروژه" }, "kind": "text", "maxLength": 200, "span": null },
           { "field": "client-name", "kind": "text", "maxLength": 200, "span": null },
           { "field": "location", "kind": "text", "maxLength": 200, "span": null },
           { "field": "start-date", "kind": "date" },
           { "field": "end-date", "kind": "date" },
-          {
-            "field": "status",
-            "kind": "select",
-            "options": [
-              { "value": "Planning", "label": { "en": "Planning", "fa": "برنامه‌ریزی" } },
-              { "value": "Active", "label": { "en": "Active", "fa": "فعال" } },
-              { "value": "Completed", "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
-              { "value": "Cancelled", "label": { "en": "Cancelled", "fa": "لغوشده" } }
-            ],
-            "required": true,
-            "span": null
-          },
+          { "field": "status", "required": true },
           {
             "name": "plantCode",
             "label": { "en": "Plant Code", "fa": "کد پلنت" },

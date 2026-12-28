@@ -4,55 +4,62 @@
       "key": "inventory-ledger",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "employeeId": "employee",
+          "inventoryTransactionId": "id",
+          "materialItemId": "material-item",
+          "referenceId": "reference-id",
+          "referenceType": "reference-type",
+          "transactionDate": "transaction-date",
+          "transactionType": "transaction-type",
+          "warehouse": "warehouseText",
+          "warehouseId": "warehouse"
+        },
         "computed": [
           {
-            "expression": "coalesce(ReferenceType, '-') + if(ReferenceId == null, '', ' ' + text(ReferenceId))",
+            "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))",
             "name": "reference"
           },
           {
-            "expression": "coalesce(Reason, '-')",
+            "expression": "coalesce(row.reason, '-')",
             "name": "reasonShown"
           }
         ],
-        "entity": "InventoryTransaction",
         "fields": [
-          "TransactionDate",
-          "MaterialItemId",
-          "TransactionType",
-          "WarehouseId",
-          "Quantity",
-          "ReferenceType",
-          "ReferenceId",
-          "EmployeeId",
-          "Reason",
-          "InventoryTransactionId"
+          "transaction-date",
+          "material-item",
+          "transaction-type",
+          "warehouse",
+          "quantity",
+          "reference-type",
+          "reference-id",
+          "employee",
+          "reason"
         ],
         "lookups": [
           {
-            "entity": "MaterialItem",
-            "foreignKey": "MaterialItemId",
-            "label": "{MaterialCode} - {Description}",
+            "field": "material-item",
+            "label": "{material-code} - {description}",
             "name": "material"
           },
           {
-            "entity": "Warehouse",
-            "foreignKey": "WarehouseId",
-            "label": "Code",
-            "name": "warehouse"
+            "field": "warehouse",
+            "label": "code",
+            "name": "warehouseText"
           },
           {
-            "entity": "Employee",
-            "foreignKey": "EmployeeId",
-            "label": "{FirstName} {LastName}",
+            "field": "employee",
+            "label": "{first-name} {last-name}",
             "name": "by"
           }
         ],
+        "recordType": "warehouse.movement",
         "sort": [
-          "-TransactionDate",
-          "-InventoryTransactionId"
+          "-transaction-date",
+          "-id"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -60,38 +67,46 @@
       "key": "inventory-low-stock",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "materialStockId": "id",
+          "onHandQuantity": "on-hand-quantity",
+          "reorderPoint": "reorder-point",
+          "reservedQuantity": "reserved-quantity",
+          "warehouse": "warehouseText",
+          "warehouseId": "warehouse"
+        },
         "computed": [
           {
-            "expression": "OnHandQuantity - ReservedQuantity",
-            "name": "available",
-            "sortable": true
+            "expression": "row['on-hand-quantity'] - row['reserved-quantity']",
+            "name": "available"
           }
         ],
-        "entity": "MaterialStock",
         "fields": [
-          "WarehouseId",
-          "OnHandQuantity",
-          "ReservedQuantity",
-          "ReorderPoint"
+          "warehouse",
+          "on-hand-quantity",
+          "reserved-quantity",
+          "reorder-point"
         ],
         "limit": 10,
         "lookups": [
           {
-            "entity": "Warehouse",
-            "foreignKey": "WarehouseId",
-            "label": "Code",
-            "name": "warehouse"
+            "field": "warehouse",
+            "label": "code",
+            "name": "warehouseText"
           }
         ],
-        "sort": [
-          "available"
+        "orderBy": [
+          {
+            "expression": "row['on-hand-quantity'] - row['reserved-quantity']"
+          }
         ],
+        "recordType": "warehouse.stock",
         "where": {
-          "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint",
-          "IsActive": true
+          "$expr": "row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']",
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -99,42 +114,50 @@
       "key": "inventory-recent-transactions",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "inventoryTransactionId": "id",
+          "materialItemId": "material-item",
+          "referenceId": "reference-id",
+          "referenceType": "reference-type",
+          "transactionDate": "transaction-date",
+          "transactionType": "transaction-type",
+          "warehouse": "warehouseText",
+          "warehouseId": "warehouse"
+        },
         "computed": [
           {
-            "expression": "coalesce(ReferenceType, '-') + if(ReferenceId == null, '', ' ' + text(ReferenceId))",
+            "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))",
             "name": "reference"
           }
         ],
-        "entity": "InventoryTransaction",
         "fields": [
-          "TransactionDate",
-          "MaterialItemId",
-          "TransactionType",
-          "WarehouseId",
-          "Quantity",
-          "ReferenceType",
-          "ReferenceId"
+          "transaction-date",
+          "material-item",
+          "transaction-type",
+          "warehouse",
+          "quantity",
+          "reference-type",
+          "reference-id"
         ],
         "limit": 50,
         "lookups": [
           {
-            "entity": "MaterialItem",
-            "foreignKey": "MaterialItemId",
-            "label": "{MaterialCode} - {Description}",
+            "field": "material-item",
+            "label": "{material-code} - {description}",
             "name": "material"
           },
           {
-            "entity": "Warehouse",
-            "foreignKey": "WarehouseId",
-            "label": "Code",
-            "name": "warehouse"
+            "field": "warehouse",
+            "label": "code",
+            "name": "warehouseText"
           }
         ],
+        "recordType": "warehouse.movement",
         "sort": [
-          "-TransactionDate"
+          "-transaction-date"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -246,19 +269,19 @@
       "key": "inventory-summary-warehouses",
       "kind": "data-source",
       "parameters": {
-        "entity": "Warehouse",
         "measures": [
           {
             "fn": "count",
             "name": "warehouses"
           }
         ],
+        "recordType": "warehouse.warehouse",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
       "permission": "MaterialItem.View",
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -266,18 +289,21 @@
       "key": "inventory-warehouses-filter",
       "kind": "data-source",
       "parameters": {
-        "entity": "Warehouse",
+        "as": {
+          "warehouseId": "id"
+        },
         "fields": [
-          "Code"
+          "code"
         ],
+        "recordType": "warehouse.warehouse",
         "sort": [
-          "Code"
+          "code"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -296,8 +322,10 @@
         "go",
         "h-low",
         "low-stock",
+        "low-stock.table",
         "h-recent",
-        "recent"
+        "recent",
+        "recent.table"
       ],
       "parts": {
         "go": {
@@ -316,6 +344,9 @@
           "component": "content-blocks"
         },
         "low-stock": {
+          "component": "def:inventory-low-stock"
+        },
+        "low-stock.table": {
           "columnOrder": [
             "warehouse",
             "onHandQuantity",
@@ -398,6 +429,9 @@
           }
         },
         "recent": {
+          "component": "def:inventory-recent-transactions"
+        },
+        "recent.table": {
           "columnOrder": [
             "transactionDate",
             "material",
@@ -628,57 +662,6 @@
                 "fa": "نوع"
               },
               "name": "transactionType",
-              "options": [
-                {
-                  "label": {
-                    "en": "Receipt",
-                    "fa": "رسید"
-                  },
-                  "value": "Receipt"
-                },
-                {
-                  "label": {
-                    "en": "Issue",
-                    "fa": "خروج"
-                  },
-                  "value": "Issue"
-                },
-                {
-                  "label": {
-                    "en": "Return",
-                    "fa": "برگشت"
-                  },
-                  "value": "Return"
-                },
-                {
-                  "label": {
-                    "en": "Transfer",
-                    "fa": "انتقال"
-                  },
-                  "value": "Transfer"
-                },
-                {
-                  "label": {
-                    "en": "Adjustment",
-                    "fa": "اصلاح"
-                  },
-                  "value": "Adjustment"
-                },
-                {
-                  "label": {
-                    "en": "Reservation",
-                    "fa": "رزرو"
-                  },
-                  "value": "Reservation"
-                },
-                {
-                  "label": {
-                    "en": "ReservationRelease",
-                    "fa": "آزادسازی رزرو"
-                  },
-                  "value": "ReservationRelease"
-                }
-              ],
               "value": "{{params.transactionType}}"
             },
             "warehouseId": {
@@ -868,13 +851,19 @@
       "partOrder": [
         "new-categories",
         "g-categories",
+        "g-categories.table",
         "new-uoms",
         "g-uoms",
+        "g-uoms.table",
         "new-warehouses",
-        "g-warehouses"
+        "g-warehouses",
+        "g-warehouses.table"
       ],
       "parts": {
         "g-categories": {
+          "component": "def:material-categories-grid"
+        },
+        "g-categories.table": {
           "columnOrder": [
             "code",
             "name",
@@ -887,6 +876,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -902,6 +892,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -1020,6 +1011,9 @@
           }
         },
         "g-uoms": {
+          "component": "def:uoms-grid"
+        },
+        "g-uoms.table": {
           "columnOrder": [
             "code",
             "name",
@@ -1032,6 +1026,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1047,6 +1042,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -1165,6 +1161,9 @@
           }
         },
         "g-warehouses": {
+          "component": "def:warehouses-grid"
+        },
+        "g-warehouses.table": {
           "columnOrder": [
             "code",
             "name",
@@ -1176,6 +1175,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1191,6 +1191,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -1342,6 +1343,10 @@
   },
   "appliers": {},
   "definitions": {
+    "component": [
+      "inventory-low-stock",
+      "inventory-recent-transactions"
+    ],
     "data-source": [
       "inventory-ledger",
       "inventory-low-stock",
@@ -1405,6 +1410,9 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1412,6 +1420,9 @@
     },
     "Admin": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1419,6 +1430,9 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1426,6 +1440,9 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1433,6 +1450,9 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1440,6 +1460,9 @@
     },
     "ContractManager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1447,6 +1470,9 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1454,6 +1480,9 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1461,6 +1490,9 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1468,6 +1500,9 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1475,6 +1510,9 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1482,6 +1520,9 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1489,6 +1530,9 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1496,6 +1540,9 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1503,6 +1550,9 @@
     },
     "DocumentController": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1534,7 +1584,9 @@
           "h-low": true,
           "h-recent": true,
           "low-stock": true,
+          "low-stock.table": true,
           "recent": true,
+          "recent.table": true,
           "t-critical": true,
           "t-materials": true,
           "t-out": true,
@@ -1548,15 +1600,18 @@
           "ledger": true
         },
         "/p/inventory-master-data": {
-          "g-categories": {
+          "g-categories": true,
+          "g-categories.table": {
             "edit": true,
             "toggle": true
           },
-          "g-uoms": {
+          "g-uoms": true,
+          "g-uoms.table": {
             "edit": true,
             "toggle": true
           },
-          "g-warehouses": {
+          "g-warehouses": true,
+          "g-warehouses.table": {
             "edit": true,
             "toggle": true
           },
@@ -1592,7 +1647,9 @@
           "h-low": true,
           "h-recent": true,
           "low-stock": true,
+          "low-stock.table": true,
           "recent": true,
+          "recent.table": true,
           "t-critical": true,
           "t-materials": true,
           "t-out": true,
@@ -1606,15 +1663,18 @@
           "ledger": true
         },
         "/p/inventory-master-data": {
-          "g-categories": {
+          "g-categories": true,
+          "g-categories.table": {
             "edit": true,
             "toggle": true
           },
-          "g-uoms": {
+          "g-uoms": true,
+          "g-uoms.table": {
             "edit": true,
             "toggle": true
           },
-          "g-warehouses": {
+          "g-warehouses": true,
+          "g-warehouses.table": {
             "edit": true,
             "toggle": true
           },
@@ -1626,6 +1686,9 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1633,6 +1696,9 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1640,6 +1706,9 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1647,6 +1716,9 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1654,6 +1726,9 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1661,6 +1736,9 @@
     },
     "Finance": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1668,6 +1746,9 @@
     },
     "HSE": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1675,6 +1756,9 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1682,6 +1766,9 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1689,6 +1776,9 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1696,6 +1786,9 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1703,6 +1796,9 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1710,6 +1806,9 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1717,6 +1816,9 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1724,6 +1826,9 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1731,6 +1836,9 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1738,6 +1846,9 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1745,6 +1856,9 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1752,6 +1866,9 @@
     },
     "Legal": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1759,6 +1876,9 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1766,6 +1886,9 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1773,6 +1896,9 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1780,6 +1906,9 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1787,6 +1916,9 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1794,6 +1926,9 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1825,7 +1960,9 @@
           "h-low": true,
           "h-recent": true,
           "low-stock": true,
+          "low-stock.table": true,
           "recent": true,
+          "recent.table": true,
           "t-critical": true,
           "t-materials": true,
           "t-out": true,
@@ -1839,15 +1976,18 @@
           "ledger": true
         },
         "/p/inventory-master-data": {
-          "g-categories": {
+          "g-categories": true,
+          "g-categories.table": {
             "edit": true,
             "toggle": true
           },
-          "g-uoms": {
+          "g-uoms": true,
+          "g-uoms.table": {
             "edit": true,
             "toggle": true
           },
-          "g-warehouses": {
+          "g-warehouses": true,
+          "g-warehouses.table": {
             "edit": true,
             "toggle": true
           },
@@ -1859,6 +1999,9 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1866,6 +2009,9 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1873,6 +2019,9 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1880,6 +2029,9 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1887,6 +2039,9 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1894,6 +2049,9 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1901,6 +2059,9 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1908,6 +2069,9 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1915,6 +2079,9 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1922,6 +2089,9 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1929,6 +2099,9 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1936,6 +2109,9 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1943,6 +2119,9 @@
     },
     "QAManager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1950,6 +2129,9 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1957,6 +2139,9 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1964,6 +2149,9 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1971,6 +2159,9 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1978,6 +2169,9 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1985,6 +2179,9 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1992,6 +2189,9 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -1999,6 +2199,9 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2006,6 +2209,9 @@
     },
     "Services.Security": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2013,6 +2219,9 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2020,6 +2229,9 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2027,6 +2239,9 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2034,6 +2249,9 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2041,6 +2259,9 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2048,6 +2269,9 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2055,6 +2279,9 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2062,6 +2289,9 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2069,6 +2299,9 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2076,6 +2309,9 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2083,6 +2319,9 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2090,6 +2329,9 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2097,6 +2339,9 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2104,6 +2349,9 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/inventory-ledger": true,
+        "/d/inventory-low-stock": true,
+        "/d/inventory-recent-transactions": true,
         "/d/inventory-warehouses-filter": true
       },
       "menu": {},
@@ -2135,7 +2383,9 @@
           "h-low": true,
           "h-recent": true,
           "low-stock": true,
+          "low-stock.table": true,
           "recent": true,
+          "recent.table": true,
           "t-critical": true,
           "t-materials": true,
           "t-out": true,
@@ -2149,15 +2399,18 @@
           "ledger": true
         },
         "/p/inventory-master-data": {
-          "g-categories": {
+          "g-categories": true,
+          "g-categories.table": {
             "edit": true,
             "toggle": true
           },
-          "g-uoms": {
+          "g-uoms": true,
+          "g-uoms.table": {
             "edit": true,
             "toggle": true
           },
-          "g-warehouses": {
+          "g-warehouses": true,
+          "g-warehouses.table": {
             "edit": true,
             "toggle": true
           },
@@ -2193,7 +2446,9 @@
           "h-low": true,
           "h-recent": true,
           "low-stock": true,
+          "low-stock.table": true,
           "recent": true,
+          "recent.table": true,
           "t-critical": true,
           "t-materials": true,
           "t-out": true,
@@ -2207,15 +2462,18 @@
           "ledger": true
         },
         "/p/inventory-master-data": {
-          "g-categories": {
+          "g-categories": true,
+          "g-categories.table": {
             "edit": true,
             "toggle": true
           },
-          "g-uoms": {
+          "g-uoms": true,
+          "g-uoms.table": {
             "edit": true,
             "toggle": true
           },
-          "g-warehouses": {
+          "g-warehouses": true,
+          "g-warehouses.table": {
             "edit": true,
             "toggle": true
           },
@@ -2251,7 +2509,9 @@
           "h-low": true,
           "h-recent": true,
           "low-stock": true,
+          "low-stock.table": true,
           "recent": true,
+          "recent.table": true,
           "t-critical": true,
           "t-materials": true,
           "t-out": true,
@@ -2265,15 +2525,18 @@
           "ledger": true
         },
         "/p/inventory-master-data": {
-          "g-categories": {
+          "g-categories": true,
+          "g-categories.table": {
             "edit": true,
             "toggle": true
           },
-          "g-uoms": {
+          "g-uoms": true,
+          "g-uoms.table": {
             "edit": true,
             "toggle": true
           },
-          "g-warehouses": {
+          "g-warehouses": true,
+          "g-warehouses.table": {
             "edit": true,
             "toggle": true
           },
@@ -2309,7 +2572,9 @@
           "h-low": true,
           "h-recent": true,
           "low-stock": true,
+          "low-stock.table": true,
           "recent": true,
+          "recent.table": true,
           "t-critical": true,
           "t-materials": true,
           "t-out": true,
@@ -2323,15 +2588,18 @@
           "ledger": true
         },
         "/p/inventory-master-data": {
-          "g-categories": {
+          "g-categories": true,
+          "g-categories.table": {
             "edit": true,
             "toggle": true
           },
-          "g-uoms": {
+          "g-uoms": true,
+          "g-uoms.table": {
             "edit": true,
             "toggle": true
           },
-          "g-warehouses": {
+          "g-warehouses": true,
+          "g-warehouses.table": {
             "edit": true,
             "toggle": true
           },

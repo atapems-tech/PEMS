@@ -213,7 +213,7 @@ public sealed class ModelFlowInputsTests
 
     private const string Requested = """
         { "fields": [
-            { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "default": "$employee", "title": { "en": "Requested by", "fa": "درخواست‌کننده" } },
+            { "slug": "requested-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "default": "$employee", "title": { "en": "Requested by", "fa": "درخواست‌کننده" } },
             { "slug": "owner", "type": "number", "title": { "en": "Owner", "fa": "مالک" } },
             { "slug": "note", "type": "text", "maxLength": 50, "title": { "en": "Note", "fa": "یادداشت" } } ] }
         """;

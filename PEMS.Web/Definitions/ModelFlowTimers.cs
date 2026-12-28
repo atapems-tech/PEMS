@@ -7,11 +7,14 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1304 (E1-B12 of SCRUM-1250): the timers of the model flows. A record is in a status since the earliest <c>entered-at</c> of its open <c>[admin].[workflow-task]</c> rows for it
-/// (as B3 reads it); a timer is due <c>afterHours</c> later and again every <c>repeatHours</c>. A due timer notifies its roles once per window (de-duplicated by the notification's related
-/// type, as the record reminders are) or takes its transition as the system. A record that left the status has no open task there, so its timers stop.
-/// <para>SCRUM-1080: a timer with a <c>where</c> does not look at a status: <c>{ "where": { "letter-date": { "lt": "param:cutoff" } }, "age": { "setting": "Letters:ArchiveAfterYears", "unit": "years" },
-/// "transition": "archive" }</c> takes the transition, as the system, on the rows of the where. <c>param:cutoff</c> is now minus the age; a setting that is missing or below 1 turns the timer off.</para>
+/// the timers of the model flows. A record is in a status since the earliest <c>entered-at</c> of its open <c>[admin].[workflow-task]</c> rows for it
+/// (as B3 reads it); a timer is due <c>afterHours</c> later and again every <c>repeatHours</c>. A due timer notifies its roles once per window (de-duplicated
+/// by the notification's related type, as the record reminders are) or takes its transition as the system. A record that left the status has no open task
+/// there, so its timers stop.
+/// <para>A timer with a <c>where</c> does not look at a status: <c>{ "where": { "letter-date": { "lt": "param:cutoff" } }, "age": { "setting":
+/// "Letters:ArchiveAfterYears", "unit": "years" },
+/// "transition": "archive" }</c> takes the transition, as the system, on the rows of the where. <c>param:cutoff</c> is now minus the age; a setting that is
+/// missing or below 1 turns the timer off.</para>
 /// </summary>
 public static class ModelFlowTimers
 {
@@ -25,8 +28,9 @@ public static class ModelFlowTimers
         """;
 
     /// <summary>
-    /// The window of <paramref name="timer"/> at <paramref name="now"/> for a record in its status since <paramref name="entered"/>: null when it is not due (or the record is not in the status),
-    /// 0 from <c>afterHours</c> on, and 1, 2, ... for each <c>repeatHours</c> after that (a timer without repeat stays in window 0).
+    /// The window of <paramref name="timer"/> at <paramref name="now"/> for a record in its status since <paramref name="entered"/>: null when it is not due
+    /// (or the record is not in the status), 0 from <c>afterHours</c> on, and 1, 2, ... for each <c>repeatHours</c> after that (a timer without repeat stays in
+    /// window 0).
     /// </summary>
     public static int? Window(FlowTimer timer, DateTime? entered, DateTime now)
     {
@@ -50,20 +54,25 @@ public static class ModelFlowTimers
             for (var i = 0; i < flow.Timers.Count; i++)
             {
                 var timer = flow.Timers[i];
-                try { acted += timer.Where is null ? await StatusAsync(services, type, timer, i, utcNow, culture, ct) : await RowsAsync(services, type, timer, Clock.Now, ct); }
-                catch (Exception ex) when (!ct.IsCancellationRequested) { ScheduledRuns.Logger(services)?.LogWarning(ex, "The rows of timer {Timer} of {Model} could not be read.", i, type.Key); }   // its table is not made yet
+                try { acted += timer.Where is null ? await StatusAsync(services, type, timer, i, utcNow, culture, ct)
+                    : await RowsAsync(services, type, timer, Clock.Now, ct); }
+                // its table is not made yet
+                catch (Exception ex) when (!ct.IsCancellationRequested) { ScheduledRuns.Logger(services)?.LogWarning(ex,
+                    "The rows of timer {Timer} of {Model} could not be read.", i, type.Key); }
             }
         }
         return acted;
     }
 
     /// <summary>A timer of a status: every record that is in it for long enough takes the step, or its roles are told once per window.</summary>
-    private static async Task<int> StatusAsync(IServiceProvider services, RecordType type, FlowTimer timer, int index, DateTime utcNow, CultureInfo culture, CancellationToken ct)
+    private static async Task<int> StatusAsync(IServiceProvider services, RecordType type, FlowTimer timer, int index, DateTime utcNow, CultureInfo culture,
+        CancellationToken ct)
     {
         var db = services.GetRequiredService<PEMSDbContext>();
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         var due = new Dictionary<int, string>();   // in the order of the records; with the related type of the window
-        foreach (var row in await RecordDb.RowsAsync(db, DueInStatusSelect, [module, model, timer.Status, utcNow.AddHours(-timer.AfterHours)], ["record", "entered-at"], ct))
+        foreach (var row in await RecordDb.RowsAsync(db, DueInStatusSelect, [module, model, timer.Status, utcNow.AddHours(-timer.AfterHours)],
+            ["record", "entered-at"], ct))
             if (ModelFlowActors.Employee(row["record"]) is { } id && row["entered-at"] is DateTime entered && Window(timer, entered, utcNow) is { } window)
                 due[id] = RelatedType(type, index, entered, window);
         if (timer.Transition is { } step) return await StepAsync(services, type, due.Keys, step, ct);
@@ -79,11 +88,13 @@ public static class ModelFlowTimers
         foreach (var some in due.Keys.Chunk(ScheduledRuns.Batch))
         {
             var ids = some.ToList();
-            var told = (await db.Notifications.AsNoTracking().Where(n => n.RelatedId != null && ids.Contains(n.RelatedId.Value) && n.RelatedType!.StartsWith(prefix))
+            var told = (await db.Notifications.AsNoTracking()
+                .Where(n => n.RelatedId != null && ids.Contains(n.RelatedId.Value) && n.RelatedType!.StartsWith(prefix))
                 .Select(n => new { n.RelatedId, n.RelatedType }).Distinct().ToListAsync(ct)).Select(n => (n.RelatedId!.Value, n.RelatedType)).ToHashSet();
             sent += await ScheduledRuns.EachAsync(services, prefix, ids.Where(id => !told.Contains((id, due[id]))), async id =>
             {
-                var message = text ?? (fa ? $"رکورد {id} از {type.Key} بیش از {timer.AfterHours} ساعت در مرحله‌ی «{timer.Status}» مانده است." : $"{type.Key} record {id} has been in '{timer.Status}' for more than {timer.AfterHours} hours.");
+                var message = text ?? EngineText("model.recordBeenMoreThanHours", type.Key, id, timer.Status, timer.AfterHours)
+                    .Resolve(culture)!;
                 await notifications.CreateManyAsync(users, title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}", due[id], id);
                 return users.Count;
             }, ct);
@@ -93,14 +104,15 @@ public static class ModelFlowTimers
 
     /// <summary>Takes the step on each record as the system; the number of steps taken (a record the step does not leave is passed by).</summary>
     private static Task<int> StepAsync(IServiceProvider services, RecordType type, IEnumerable<int> records, string step, CancellationToken ct)
-        => ScheduledRuns.EachAsync(services, $"flow-timer:{type.Key}:{step}", records, async id => (await ModelFlows.TakeAsSystemAsync(services, type, id, step, ct)).Ok ? 1 : 0, ct);
+        => ScheduledRuns.EachAsync(services, $"flow-timer:{type.Key}:{step}", records,
+            async id => (await ModelFlows.TakeAsSystemAsync(services, type, id, step, ct)).Ok ? 1 : 0, ct);
 
-    /// <summary>SCRUM-1080: now minus the age the timer's setting names; null when the setting is missing or below 1.</summary>
+    /// <summary>Now minus the age the timer's setting names; null when the setting is missing or below 1.</summary>
     public static DateTime? Cutoff(FlowTimer timer, string? setting, DateTime now)
         => !int.TryParse(setting, NumberStyles.None, CultureInfo.InvariantCulture, out var age) || age is < 1 or > 10000 ? null
             : timer.AgeUnit switch { "years" => now.AddYears(-Math.Min(age, 1000)), "months" => now.AddMonths(-age), _ => now.AddDays(-age) };
 
-    /// <summary>SCRUM-1080: a timer of its own <c>where</c> takes its step on every row the where keeps.</summary>
+    /// <summary>A timer of its own <c>where</c> takes its step on every row the where keeps.</summary>
     private static async Task<int> RowsAsync(IServiceProvider services, RecordType type, FlowTimer timer, DateTime now, CancellationToken ct)
     {
         if (Cutoff(timer, timer.AgeSetting is { } key ? services.GetService<IConfiguration>()?[key] : null, now) is not { } cutoff) return 0;
@@ -109,12 +121,14 @@ public static class ModelFlowTimers
         filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
         await filter.WhereAsync(services, timer.Where, name => name == "cutoff" ? cutoff.ToString("s", CultureInfo.InvariantCulture) : null, null, ct);
         var id = RecordSql.Sys(type, "id");
-        var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), $"SELECT {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};", parameters, ["id"], ct);
+        var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
+            $"SELECT {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};", parameters, ["id"], ct);
         return await StepAsync(services, type, rows.Select(r => RecordLookups.Id(r["id"])).OfType<int>(), timer.Transition!, ct);
     }
 }
 
-/// <summary>appsettings <c>"ModelFlowTimers": { "Enabled": true, "EveryMinutes": 60, "Culture": "fa" }</c>: on by default (a flow without timers does nothing).</summary>
+/// <summary>Appsettings <c>"ModelFlowTimers": { "Enabled": true, "EveryMinutes": 60, "Culture": "fa" }</c>: on by default (a flow without timers does
+/// nothing).</summary>
 public sealed class ModelFlowTimerOptions
 {
     public bool Enabled { get; set; } = true;
@@ -122,8 +136,10 @@ public sealed class ModelFlowTimerOptions
     public string Culture { get; set; } = "fa";
 }
 
-/// <summary>SCRUM-1304 (E1-B12): the run of the flow timers, every <see cref="ModelFlowTimerOptions.EveryMinutes"/> (never at start-up); the logic is in <see cref="ModelFlowTimers"/>.</summary>
-public sealed class ModelFlowTimerBackgroundService(IServiceScopeFactory scopes, IOptions<ModelFlowTimerOptions> options, ILogger<ModelFlowTimerBackgroundService> logger) : BackgroundService
+/// <summary>The run of the flow timers, every <see cref="ModelFlowTimerOptions.EveryMinutes"/> (never at start-up); the logic is in
+/// <see cref="ModelFlowTimers"/>.</summary>
+public sealed class ModelFlowTimerBackgroundService(IServiceScopeFactory scopes, IOptions<ModelFlowTimerOptions> options,
+    ILogger<ModelFlowTimerBackgroundService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

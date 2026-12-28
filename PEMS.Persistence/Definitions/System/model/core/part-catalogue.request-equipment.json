@@ -25,8 +25,8 @@
       {
         "slug": "equipment",
         "type": "lookup",
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
+        "target": "assets.equipment",
+        "targetLabel": "tag-number",
         "mustExist": { "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." } }
       },
       { "slug": "equipment-text", "title": { "fa": "متن تجهیز", "en": "Equipment text" }, "maxLength": 300, "normalize": ["trim", "emptyNull"] },
@@ -53,22 +53,7 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
-      "gates": {
-        "edit": {
-          "permission": "PartCatalogue.Create",
-          "where": { "request.requester": "$userEmployee", "request.status": { "in": ["Draft", "Returned"] } },
-          "message": { "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.", "en": "The request cannot be edited in its current status." }
-        },
-        "create": {
-          "anyOf": [{ "on": "request", "gate": "edit" }],
-          "message": { "en": "The request cannot be edited in its current status.", "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست." }
-        }
-      }
-    },
+    "access": { "use": "part-catalogue.access-while-editable" },
     "list": {
       "pc-request-equipment": {
         "title": { "en": "Part Catalogue request: Equipment", "fa": "درخواست کاتالوگ قطعه: Equipment" },
@@ -93,7 +78,7 @@
           "fields": ["installed-quantity", { "name": "equipment", "hidden": true }, { "name": "equipment-text", "hidden": true }],
           "where": { "request": "param:id" },
           "sort": ["id"],
-          "lookups": { "tag": "equipment.{TagNumber} - {Name}" },
+          "lookups": { "tag": "equipment.{tag-number} - {name}" },
           "computed": [{ "name": "text", "expression": "if(row.equipment != null, row.tag, row['equipment-text'])" }, { "name": "canRemove", "gate": "edit" }],
           "as": { "installedQuantity": "installed-quantity" }
         },

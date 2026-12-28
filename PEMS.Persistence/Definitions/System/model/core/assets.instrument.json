@@ -10,6 +10,16 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "instrument", "titleField": "instrument-type" },
+    "shared": {
+      "calibration-status": {
+        "let": {
+          "overdue": "diffDays(today(), row['next-calibration-due']) > 0",
+          "soon": "diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0"
+        },
+        "name": "calibrationStatus",
+        "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK'))"
+      }
+    },
     "menu": {
       "in": "sec.cmms",
       "order": 20,
@@ -65,7 +75,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       { "slug": "instrument-type", "title": { "fa": "نوع ابزار", "en": "Instrument type" }, "required": true },
       { "slug": "unit" },
       { "slug": "signal-type", "title": { "fa": "نوع سیگنال", "en": "Signal type" } },
@@ -186,14 +196,9 @@
           "title": { "en": "Instrument list", "fa": "ابزار List" },
           "fields": ["id", "equipment", "instrument-type", "loop-number", "system", "last-calibration-date", "next-calibration-due"],
           "where": { "is-active": true },
-          "sort": ["equipment.TagNumber"],
-          "lookups": { "equipmentTag": "equipment.TagNumber", "manufacturer": "equipment.Manufacturer", "model": "equipment.Model" },
-          "computed": [
-            {
-              "name": "calibrationStatus",
-              "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
-            }
-          ],
+          "sort": ["equipment.tag-number"],
+          "lookups": { "equipmentTag": "equipment.tag-number", "manufacturer": "equipment.manufacturer", "model": "equipment.model" },
+          "computed": [{ "use": "calibration-status" }],
           "as": {
             "instrumentType": "instrument-type",
             "loopNumber": "loop-number",
@@ -272,12 +277,7 @@
           "where": { "equipment": "param:id" },
           "sort": ["id"],
           "limit": 1,
-          "computed": [
-            {
-              "name": "calibrationStatus",
-              "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
-            }
-          ],
+          "computed": [{ "use": "calibration-status" }],
           "allRows": true,
           "as": {
             "instrumentId": "id",
@@ -653,11 +653,11 @@
             ],
             "where": { "id": "param:id" },
             "lookups": {
-              "equipmentTag": "equipment.TagNumber",
-              "equipmentName": "equipment.Name",
-              "manufacturer": "equipment.Manufacturer",
-              "model": "equipment.Model",
-              "description": "equipment.Description"
+              "equipmentTag": "equipment.tag-number",
+              "equipmentName": "equipment.name",
+              "manufacturer": "equipment.manufacturer",
+              "model": "equipment.model",
+              "description": "equipment.description"
             },
             "counts": [
               {
@@ -692,10 +692,7 @@
               }
             ],
             "computed": [
-              {
-                "name": "calibrationStatus",
-                "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))"
-              },
+              { "use": "calibration-status" },
               {
                 "name": "range",
                 "expression": "(isEmpty(row['range-min']) and isEmpty(row['range-max'])) ? '' : (text(row['range-min']) + ' - ' + text(row['range-max']))"
@@ -754,8 +751,12 @@
             "handler": "values.compute",
             "refuse": [{ "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }],
             "compute": {
+              "let": {
+                "action": "isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)",
+                "signal": "isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')"
+              },
               "title": "'I&C Alarm/Trip - ' + values.alarmTag + ' - Equipment #' + values.equipment",
-              "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + (isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)) + (isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')) + '.'",
+              "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + let.action + let.signal + '.'",
               "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'"
             },
             "values": {

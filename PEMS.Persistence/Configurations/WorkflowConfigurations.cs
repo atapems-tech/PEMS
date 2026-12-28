@@ -79,10 +79,7 @@ public sealed class WorkflowInstanceConfiguration() : Mapping<WorkflowInstance>(
         .IsUnique()
         .HasFilter("[EntityKey] IS NOT NULL AND [WorkflowBindingId] IS NOT NULL AND [Status] = N'Running'");
 
-    builder.HasOne(x => x.Version)
-        .WithMany()
-        .HasForeignKey(x => x.WorkflowVersionId)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.Version, x => x.WorkflowVersionId);
 
     builder.Restrict(x => x.CurrentStage);
 
@@ -108,10 +105,7 @@ public sealed class WorkflowInstanceStageConfiguration() : Mapping<WorkflowInsta
         .HasForeignKey(x => x.WorkflowInstanceStageId)
         .OnDelete(DeleteBehavior.Cascade);
 
-    builder.HasOne(x => x.Stage)
-        .WithMany()
-        .HasForeignKey(x => x.WorkflowStageId)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.Stage, x => x.WorkflowStageId);
 
     // مهم‌ترین ایندکس برای «کارهای در انتظار من» و جلوگیری از Race Condition در بازبینی موازی
     builder.HasIndex(x => new { x.AssignedToEmployeeId, x.Status });

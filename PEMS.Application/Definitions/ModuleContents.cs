@@ -3,8 +3,9 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1417: which module a definition belongs to. A module lists its models, flows and screens in its <c>contents</c> section, wherever their keys start (the module of the letters lists the
-/// screen <c>core.letters</c>); a container no module lists belongs to the module its key starts with. What a container holds belongs to the module of the container.
+/// which module a definition belongs to. A module lists its models, flows and screens in its <c>contents</c> section, wherever their keys start (the module of
+/// the letters lists the screen <c>core.letters</c>); a container no module lists belongs to the module its key starts with. What a container holds belongs to
+/// the module of the container.
 /// </summary>
 public sealed class ModuleContents
 {

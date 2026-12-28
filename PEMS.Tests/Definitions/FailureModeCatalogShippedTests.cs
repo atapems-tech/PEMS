@@ -40,7 +40,7 @@ public sealed class FailureModeCatalogShippedTests
         Assert.Equal("PUMP_SEAL_LEAK", FieldNormalize.Apply(type.Field("code")!.Normalize, "  pump seal leak "));
         Assert.Null(FieldNormalize.Apply(type.Field("name-fa")!.Normalize, "   "));
         Assert.Equal("lookup", type.Field("equipment-class")!.Type);
-        Assert.Equal("entity:EquipmentClass", type.Field("equipment-class")!.Target);
+        Assert.Equal("assets.equipment-class", type.Field("equipment-class")!.Target);
 
         var links = (JsonObject)payload["adopt"]!["columns"]!["causes"]!;
         Assert.Equal("FailureModeCause", links["links"]!.GetValue<string>());
@@ -103,18 +103,19 @@ public sealed class FailureModeCatalogShippedTests
     {
         var values = new Dictionary<int, Dictionary<string, object?>>
         {
-            [1] = new() { ["Name"] = "Wear", ["NameFa"] = "سایش", ["IsActive"] = true },
-            [2] = new() { ["Name"] = "Corrosion", ["NameFa"] = null, ["IsActive"] = true },
-            [3] = new() { ["Name"] = "Old cause", ["NameFa"] = null, ["IsActive"] = false },
+            [1] = new() { ["name"] = "Wear", ["name-fa"] = "سایش", ["is-active"] = true },
+            [2] = new() { ["name"] = "Corrosion", ["name-fa"] = null, ["is-active"] = true },
+            [3] = new() { ["name"] = "Old cause", ["name-fa"] = null, ["is-active"] = false },
         };
-        Assert.Equal("Corrosion, Wear / سایش", RecordLinkTexts.Compose([1, 2, 3, 8], values, "Name", "NameFa", "IsActive", ", "));
-        Assert.Equal("", RecordLinkTexts.Compose([], values, "Name", "NameFa", "IsActive", ", "));
+        Assert.Equal("Corrosion, Wear / سایش", RecordLinkTexts.Compose([1, 2, 3, 8], values, "name", "name-fa", "is-active", ", "));
+        Assert.Equal("", RecordLinkTexts.Compose([], values, "name", "name-fa", "is-active", ", "));
 
         var errors = new List<DefinitionFieldError>();
-        RecordLinkTexts.Check(JsonNode.Parse("""{ "linkTexts": [ { "name": "code", "field": "nope", "entity": "x y", "label": "Name", "other": 1 } ] }""") as JsonObject, ["code", "causes"], errors);
+        RecordLinkTexts.Check(JsonNode.Parse("""{ "linkTexts": [ { "name": "code", "field": "nope", "model": "x y", "label": "Name", "other": 1 } ] }""") as JsonObject, ["code", "causes"], errors);
         Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/name");
         Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/field");
-        Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/entity");
+        Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/model");
+        Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/label");   // a field of the model, not a column
         Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/other");
     }
 

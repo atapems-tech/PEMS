@@ -6,6 +6,19 @@
   "title": { "fa": "ارجاع نامه", "en": "Letter referral" },
   "payload": {
     "model": { "module": "correspondence", "slug": "letter-referral" },
+    "shared": {
+      "referral-counts": [
+        { "name": "openReferrals", "fn": "count", "where": { "status": { "ne": "Completed" } } },
+        { "name": "overdueReferrals", "fn": "count", "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } },
+        { "name": "completedReferrals", "fn": "count", "where": { "status": "Completed" } },
+        {
+          "name": "avgReferral",
+          "fn": "avg",
+          "days": { "from": "created-at", "to": "completed-date" },
+          "where": { "status": "Completed", "completed-date": { "null": false } }
+        }
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "LetterReferral",
@@ -18,8 +31,8 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
-      { "slug": "department", "type": "lookup", "target": "entity:Department", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      { "slug": "department", "type": "lookup", "target": "organization.department", "targetLabel": "name", "labelWith": "model" },
       { "slug": "instructions", "title": { "fa": "دستورالعمل", "en": "Instructions" } },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due" } },
       {
@@ -77,7 +90,7 @@
         ],
         "where": { "letter": "param:id" },
         "sort": ["-created-at"],
-        "lookups": { "employeeName": "employee.{FirstName} {LastName}", "departmentName": "department.Name" },
+        "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.name" },
         "computed": [
           { "name": "to", "expression": "if(not isEmpty(row.employeeName), row.employeeName, coalesce(row.departmentName, ''))" },
           { "name": "overdue", "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < now()" },
@@ -93,7 +106,7 @@
         "fields": ["id", "letter", "employee", "department", "instructions", "status", "is-read", "referred-by", "response-note", "created-at", "read-date", "completed-date"],
         "where": { "letter": "param:id" },
         "sort": ["id"],
-        "lookups": { "employeeName": "employee.{FirstName} {LastName}", "departmentName": "department.{Name}" },
+        "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.{name}" },
         "computed": [
           { "name": "person", "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, '-'))" },
           { "name": "targetIs", "relation": "employee" }
@@ -121,32 +134,12 @@
         "title": { "fa": "ارجاع‌های من در بازه", "en": "My referrals of the period" },
         "permission": "Correspondence.View",
         "where": { "created-at": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }, "employee": "$userEmployee" },
-        "measures": [
-          { "name": "openReferrals", "fn": "count", "where": { "status": { "ne": "Completed" } } },
-          { "name": "overdueReferrals", "fn": "count", "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } },
-          { "name": "completedReferrals", "fn": "count", "where": { "status": "Completed" } },
-          {
-            "name": "avgReferral",
-            "fn": "avg",
-            "days": { "from": "created-at", "to": "completed-date" },
-            "where": { "status": "Completed", "completed-date": { "null": false } }
-          }
-        ]
+        "measures": [{ "use": "referral-counts" }]
       },
       "letter-report-people-referrals": {
         "title": { "fa": "ارجاع‌های هر کارمند در بازه", "en": "Referrals of each employee in the period" },
         "permission": "Correspondence.View",
-        "measures": [
-          { "name": "openReferrals", "fn": "count", "where": { "status": { "ne": "Completed" } } },
-          { "name": "overdueReferrals", "fn": "count", "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } },
-          { "name": "completedReferrals", "fn": "count", "where": { "status": "Completed" } },
-          {
-            "name": "avgReferral",
-            "fn": "avg",
-            "days": { "from": "created-at", "to": "completed-date" },
-            "where": { "status": "Completed", "completed-date": { "null": false } }
-          }
-        ],
+        "measures": [{ "use": "referral-counts" }],
         "where": { "created-at": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }, "letter.is-active": true },
         "groupBy": "employee"
       },
@@ -181,59 +174,56 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/letter-referrals${asked}",
-                "density": "compact",
-                "id": "referrals",
-                "columns": [
-                  { "key": "to", "width": 200, "showAvatar": true, "header": { "en": "To", "fa": "به" } },
-                  { "key": "instructions", "width": 260, "header": { "en": "Instructions", "fa": "دستورالعمل" } },
-                  { "key": "due", "width": 125, "type": "due-date", "overdueField": "overdue" },
-                  {
-                    "key": "statusText",
-                    "header": { "en": "Status", "fa": "وضعیت" },
-                    "type": "badge",
-                    "toneField": "status",
-                    "tones": { "Pending": "warning", "Completed": "success" },
-                    "width": 115
-                  },
-                  { "key": "referredBy", "width": 160, "header": { "en": "Referred by", "fa": "ارجاع‌دهنده" } },
-                  { "key": "referred", "width": 110, "type": "date", "header": { "en": "Referred", "fa": "تاریخ ارجاع" } },
-                  { "key": "responseNote", "width": 220, "header": { "en": "Response note", "fa": "یادداشت پاسخ" } },
-                  {
-                    "key": "isRead",
-                    "width": 95,
-                    "type": "badge",
-                    "header": { "en": "Read", "fa": "خوانده‌شده" },
-                    "tones": { "true": "success", "false": "neutral" },
-                    "labels": { "true": { "en": "Read", "fa": "خوانده‌شده" }, "false": { "en": "Unread", "fa": "خوانده‌نشده" } }
-                  },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "complete",
-                        "url": "/f/letter-complete-referral?letterId={{params.id}}&referralId={id}",
-                        "showWhen": "row.canComplete == true",
-                        "label": { "en": "Complete", "fa": "تکمیل" }
-                      },
-                      {
-                        "key": "mark-read",
-                        "url": "/a/letter-mark-referral-read",
-                        "showWhen": "row.isRead == false",
-                        "values": { "letterId": "{raw.letterId}", "referralId": "{id}" },
-                        "icon": "bi-check2-all",
-                        "label": { "en": "Mark read", "fa": "علامت خوانده‌شده" },
-                        "method": "post"
-                      }
-                    ]
-                  }
-                ]
-              }
+              "table": "/d/letter-referrals${asked}",
+              "inputId": "referrals",
+              "columns": [
+                { "key": "to", "width": 200, "showAvatar": true, "header": { "en": "To", "fa": "به" } },
+                { "key": "instructions", "width": 260, "header": { "en": "Instructions", "fa": "دستورالعمل" } },
+                { "key": "due", "width": 125, "type": "due-date", "overdueField": "overdue" },
+                {
+                  "key": "statusText",
+                  "header": { "en": "Status", "fa": "وضعیت" },
+                  "type": "badge",
+                  "toneField": "status",
+                  "tones": { "Pending": "warning", "Completed": "success" },
+                  "width": 115
+                },
+                { "key": "referredBy", "width": 160, "header": { "en": "Referred by", "fa": "ارجاع‌دهنده" } },
+                { "key": "referred", "width": 110, "type": "date", "header": { "en": "Referred", "fa": "تاریخ ارجاع" } },
+                { "key": "responseNote", "width": 220, "header": { "en": "Response note", "fa": "یادداشت پاسخ" } },
+                {
+                  "key": "isRead",
+                  "width": 95,
+                  "type": "badge",
+                  "header": { "en": "Read", "fa": "خوانده‌شده" },
+                  "tones": { "true": "success", "false": "neutral" },
+                  "labels": { "true": { "en": "Read", "fa": "خوانده‌شده" }, "false": { "en": "Unread", "fa": "خوانده‌نشده" } }
+                },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "complete",
+                      "url": "/f/letter-complete-referral?letterId={{params.id}}&referralId={id}",
+                      "showWhen": "row.canComplete == true",
+                      "label": { "en": "Complete", "fa": "تکمیل" }
+                    },
+                    {
+                      "key": "mark-read",
+                      "url": "/a/letter-mark-referral-read",
+                      "showWhen": "row.isRead == false",
+                      "values": { "letterId": "{raw.letterId}", "referralId": "{id}" },
+                      "icon": "bi-check2-all",
+                      "label": { "en": "Mark read", "fa": "علامت خوانده‌شده" },
+                      "method": "post"
+                    }
+                  ]
+                }
+              ],
+              "idField": null
             }
           ]
         }

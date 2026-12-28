@@ -3,10 +3,11 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2c): one value of a child row inside a read of its parent, as a sub-select. A read names these picks once, by an alias, and an aggregate measure may read an alias like a date field
-// of its own row:  "with": { "firstIssued": { "model": "m.child", "match": { "parent-lookup": "id" }, "pick": "min", "order": "revision-no", "field": "issued-date" } }
-// `match` ties a field of the child to a field of the row (as an exists), `pick` is the child row that comes first (`min`) or last (`max`) by `order`, `field` is the value it gives (null for no child).
-// The child is read as an exists reads its member: its own rows, not under the child's row access.
+// one value of a child row inside a read of its parent, as a sub-select. A read names these picks once, by an alias, and an aggregate measure may read an alias
+// like a date field of its own row: "with": { "firstIssued": { "model": "m.child", "match": { "parent-lookup": "id" }, "pick": "min", "order": "revision-no",
+// "field": "issued-date" } } `match` ties a field of the child to a field of the row (as an exists), `pick` is the child row that comes first (`min`) or last
+// (`max`) by `order`, `field` is the value it gives (null for no child). The child is read as an exists reads its member: its own rows, not under the child's
+// row access.
 public static class RecordChildPick
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("pick");
@@ -21,12 +22,14 @@ public static class RecordChildPick
     public static IEnumerable<string> Check(JsonNode? with)
     {
         if (with is null) yield break;
-        if (with is not JsonObject picks || picks.Count > 6) { yield return "with is an object of up to 6 aliases, each a pick of one child value."; yield break; }
+        if (with is not JsonObject picks || picks.Count > 6)
+            { yield return "with is an object of up to 6 aliases, each a pick of one child value."; yield break; }
         foreach (var (alias, node) in picks)
         {
             if (!RecordSql.IsName(alias)) yield return $"The alias '{alias}' is not a name.";
             if (Properties.Fit(node) is not { } pick) { yield return $"The pick '{alias}' has the properties model, match, pick, order and field."; continue; }
-            if (!IsModelName(pick["model"]) || pick["match"] is not JsonObject { Count: 1 } match || match.Any(m => !Slug.IsValid(m.Key) || !RecordSql.IsName(Str(m.Value)))
+            if (!IsModelName(pick["model"]) || pick["match"] is not JsonObject { Count: 1 } match
+                || match.Any(m => !Slug.IsValid(m.Key) || !RecordSql.IsName(Str(m.Value)))
                 || Str(pick["pick"]) is not ("min" or "max") || !Slug.IsValid(Str(pick["order"])) || !Slug.IsValid(Str(pick["field"])))
                 yield return $"The pick '{alias}' names a model, one match (child field to own field), pick min or max, an order field and a value field.";
         }
@@ -48,6 +51,7 @@ public static class RecordChildPick
         if (Column(Str(pick["order"])) is not { } orderColumn || Column(Str(pick["field"])) is not { } valueColumn) return null;
         var ownColumn = RecordSql.Column(type, ownName);
         var outer = (ownColumn.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." : "") + ownColumn;
-        return $"(SELECT TOP (1) w_c.{valueColumn} FROM {RecordSql.Quoted(modelKey)} w_c WHERE w_c.{childColumn} = {outer} ORDER BY w_c.{orderColumn} {(Str(pick["pick"]) == "max" ? "DESC" : "ASC")})";
+        return $"(SELECT TOP (1) w_c.{valueColumn} FROM {RecordSql.Quoted(modelKey)} w_c WHERE w_c.{childColumn} = {outer} ORDER BY w_c.{orderColumn} "
+            + $"{(Str(pick["pick"]) == "max" ? "DESC" : "ASC")})";
     }
 }

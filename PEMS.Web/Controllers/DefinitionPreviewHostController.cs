@@ -26,7 +26,8 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
 
     /// <summary>SCRUM-1269: what the browser may do with a preview: show it. No script runs, no form is sent and nothing is fetched.</summary>
     public const string Policy =
-        "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
+        "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+            + "form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
 
     private static readonly TranslatableText NoScreen = TranslatableText.Of(("en", "There is no screen to show here: no page, form or flow."),
         ("fa", "صفحه، فرم یا گردش‌کاری برای نمایش نیست."));
@@ -127,8 +128,11 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
     /// <summary>The style sheets of the product a page needs to look as it will; <c>{dir}</c> is the right-to-left mark.</summary>
     private static readonly IReadOnlyList<string> Sheets =
     [
-        "/lib/bootstrap/dist/css/bootstrap{dir}.min.css", "/lib/bootstrap-icons/bootstrap-icons.min.css", "/_content/PEMS.UI/tokens.css",
-            "/_content/PEMS.UI/pems-ui.css", "/css/site.css", "/css/admin.css",
+        "/lib/bootstrap/dist/css/bootstrap{dir}.min.css", "/lib/bootstrap-icons/bootstrap-icons.min.css",
+        "/_content/PEMS.UI/tokens.css", "/_content/PEMS.UI/palette-tokens.css",
+        "/_content/PEMS.UI/pems-ui.css", "/_content/PEMS.UI/pems-ui-minimal.css",
+        "/_content/PEMS.UI/pems-ui-detail.css", "/_content/PEMS.UI/pems-ui-floating.css",
+        "/css/site.css", "/css/site-sidebar.css", "/css/site-content.css", "/css/admin.css", "/css/admin-cards.css",
         "/css/pems-workspace.css", "/css/pems-themes.css", "/_content/PEMS.UI/pems-select.css",
     ];
 
@@ -140,7 +144,8 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         string Link(string label, PreviewOptions next, bool on)
         {
             var join = baseUrl.Contains((char)63) ? "&amp;" : "?";
-            return $"<a class=\"btn btn-sm {(on ? "btn-primary" : "btn-outline-secondary")}\" href=\"{E(baseUrl)}{join}culture={next.Culture}&amp;dir={next.Dir}&amp;theme={next.Theme}\">{E(label)}</a>";
+            return $"<a class=\"btn btn-sm {(on ? "btn-primary" : "btn-outline-secondary")}\" "
+                + $"href=\"{E(baseUrl)}{join}culture={next.Culture}&amp;dir={next.Dir}&amp;theme={next.Theme}\">{E(label)}</a>";
         }
         var html = new StringBuilder();
         html.Append("<!doctype html><html lang=\"").Append(o.Culture).Append("\" dir=\"").Append(o.Dir).Append("\" data-theme=\"").Append(o.Theme)
@@ -156,7 +161,8 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         html.Append(Link("light", o with { Theme = "light" }, o.Theme == "light")).Append(Link("dark", o with { Theme = "dark" }, o.Theme == "dark"));
         html.Append("</div>");
         string Tab(PreviewLink s)
-            => $"<li class=\"nav-item\"><a class=\"nav-link{(s.On ? " active" : "")}\" href=\"{E(s.Href)}&amp;culture={o.Culture}&amp;dir={o.Dir}&amp;theme={o.Theme}\">{E(s.Text)}</a></li>";
+            => $"<li class=\"nav-item\"><a class=\"nav-link{(s.On ? " active" : "")}\" "
+                + $"href=\"{E(s.Href)}&amp;culture={o.Culture}&amp;dir={o.Dir}&amp;theme={o.Theme}\">{E(s.Text)}</a></li>";
         if (screens is { Count: > 1 }) html.Append("<ul class=\"nav nav-tabs mb-3\">").AppendJoin("", screens.Select(Tab)).Append("</ul>");
         foreach (var problem in page.Problems) html.Append("<div class=\"alert alert-warning py-1\">").Append(E(problem)).Append("</div>");
         html.Append("<main>").Append(page.Html).Append("</main></body></html>");

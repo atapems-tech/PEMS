@@ -3,12 +3,15 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1086: the parts of the staged import for a file that only sets fields of records that already exist (existing mode "confirm": an assignment sheet). All of it is data of the import
-// profile (the parameters of record.import.stage); no module, model, table or field name is known here.
-//   existing: "confirm"                          a compared field (conflictOn, else the written ones) that is EMPTY on the record is filled like an update; one that holds another value needs the
-//                                                reviewer's replace. A required field of the target that the file does not write is not asked for: the record has it. The commit looks at the
-//                                                live record again, so a value set since the stage is not overwritten without the replace either.
-//   lookups.<field>.agree: { rowField: other }   a cell of the row that must say the same as a field (model) or property (entity) of the row the lookup found; an empty cell or an empty value of
+// the parts of the staged import for a file that only sets fields of records that already exist (existing mode "confirm": an assignment sheet). All of it is
+// data of the import profile (the parameters of record.import.stage); no module, model, table or field name is known here.
+//   existing: "confirm" a compared field (conflictOn, else the written ones) that is EMPTY on the record is filled like an update; one that holds another value
+//   needs the
+//                                                reviewer's replace. A required field of the target that the file does not write is not asked for: the record
+//                                                has it. The commit looks at the live record again, so a value set since the stage is not overwritten without
+//                                                the replace either.
+//   lookups.<field>.agree: { rowField: other } a cell of the row that must say the same as a field (model) or property (entity) of the row the lookup found; an
+//   empty cell or an empty value of
 //                                                the found row is not compared. A difference makes the row invalid.
 public static class StagedImportConfirm
 {
@@ -16,7 +19,8 @@ public static class StagedImportConfirm
     public static bool Fills(IEnumerable<string> changed, IReadOnlyDictionary<string, object?> record)
         => changed.All(f => StagedImportClassifier.Blank(record.GetValueOrDefault(f)));
 
-    /// <summary>At the commit: a confirm-mode change that the live record no longer allows without the reviewer's replace (it got another value since the stage).</summary>
+    /// <summary>At the commit: a confirm-mode change that the live record no longer allows without the reviewer's replace (it got another value since the
+    /// stage).</summary>
     public static bool Overtaken(JsonObject parameters, bool replace, IReadOnlyDictionary<string, object?> changes, IReadOnlyDictionary<string, object?> live)
         => !replace && Mode(parameters) == StagedImportClassifier.Modes.Confirm && !Fills(changes.Keys, live);
 
@@ -32,7 +36,8 @@ public static class StagedImportConfirm
         => names.Count == 0 ? null : names.ToDictionary(n => n, n => EntityJson.Show(row.GetValueOrDefault(n)), StringComparer.Ordinal);
 
     /// <summary>The cells of the row that say something else than the row the lookup <paramref name="field"/> found.</summary>
-    public static IEnumerable<StagedImportClassifier.Message> Disagreements(string field, IReadOnlyDictionary<string, string> agree, StagedImportClassifier.LookupCandidate found,
+    public static IEnumerable<StagedImportClassifier.Message> Disagreements(string field, IReadOnlyDictionary<string, string> agree,
+        StagedImportClassifier.LookupCandidate found,
         IReadOnlyDictionary<string, string?> cells)
     {
         foreach (var (cell, other) in agree)
@@ -40,9 +45,8 @@ public static class StagedImportConfirm
             var given = cells.GetValueOrDefault(cell);
             var held = found.Compared?.GetValueOrDefault(other);
             if (string.IsNullOrWhiteSpace(given) || string.IsNullOrWhiteSpace(held) || StagedImportClassifier.SameText(given, held)) continue;
-            yield return new(field, "disagrees", StagedImportClassifier.Levels.Error, TranslatableText.Of(
-                ("en", $"{cell}: the file says '{given.Trim()}', but {field} '{found.Code ?? found.Name}' has '{held.Trim()}'."),
-                ("fa", $"{cell}: فایل «{given.Trim()}» دارد، ولی {field} «{found.Code ?? found.Name}» مقدار «{held.Trim()}» دارد.")));
+            yield return new(field, "disagrees", StagedImportClassifier.Levels.Error,
+                EngineText("stagedImport.fileSaysBut", cell, given.Trim(), field, found.Code ?? found.Name, held.Trim()));
         }
     }
 
