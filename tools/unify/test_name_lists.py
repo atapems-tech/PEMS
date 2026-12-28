@@ -35,6 +35,21 @@ class NameLists(unittest.TestCase):
         self.assertEqual(whole, ms.source(M, {"stages": short})["parameters"]["stages"])
         self.assertEqual(short, nl.short_source(M, {"stages": whole})["stages"])
 
+    def test_a_stage_written_short_is_written_out(self):
+        read = {"recordType": "shop.item", "as": {"itemCode": "code"}, "computed": [{"name": "text", "expression": "row.code"}]}
+        for short, whole in (
+            ({"select": ["id", "code", {"name": "title"}]}, {"select": {"id": "id", "code": "code", "name": "title"}}),
+            ({"group": {"by": ["area"], "first": ["code"], "measures": {"all": {"calc": "count"}}}},
+             {"group": {"by": ["area"], "measures": {"all": {"calc": "count"}, "code": {"calc": "first", "of": "code"}}}}),
+            ({"join": {"read": read, "match": {"item": "key"}, "columns": ["itemCode", "text", {"itemPlace": "place"}]}},
+             {"join": {"read": {**read, "fields": ["id", "code", "place", "key"]}, "match": {"item": "key"},
+                "columns": {"itemCode": "itemCode", "text": "text", "itemPlace": "place"}}})):
+            with self.subTest(short=short):
+                self.assertEqual([whole], ms.source(M, {"stages": [short]})["parameters"]["stages"])
+                self.assertEqual([short], nl.short_source(M, {"stages": [whole]})["stages"])
+        said = {"union": {"read": {"recordType": "shop.item", "fields": ["id", "code", "more"]}, "columns": {"k": "code"}}}
+        self.assertEqual([said], ms.source(M, {"stages": [said]})["parameters"]["stages"])
+
     def test_a_write_fills_the_fields_its_list_names(self):
         names, whole = ["issueDate", "number", {"from": "supplier"}], {"issueDate": "issue-date", "number": "number", "from": "supplier"}
         self.assertEqual(whole, ms.action(M, {"handler": "record.create", "map": names})["parameters"]["map"])

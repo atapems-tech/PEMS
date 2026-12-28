@@ -27,7 +27,7 @@ import model_sections as ms
 import name_lists
 import set_shapes
 from model_sections import size
-from section_sources import name_list
+from stage_shapes import name_list
 
 STEP = {"as", "handler", "when", "writes", "parameters", "values", "afterRefusal"}   # what a step says itself, whatever its handler reads
 ID, COMPUTE, POSTED, READ, FIRST = "id", "compute", "field:id", "record.read", "first"
