@@ -1,22 +1,79 @@
 {
-  "kind": "screen",
-  "key": "core.database-update",
+  "kind": "model",
+  "key": "core.database-update-run",
   "appKey": "core",
   "version": 1,
-  "title": { "en": "Database update", "fa": "به‌روزرسانی پایگاه داده" },
-  "description": { "en": "Database update runs (page definition)", "fa": "اجراهای به‌روزرسانی پایگاه داده (تعریف صفحه)" },
+  "title": { "en": "Database update run", "fa": "اجرای به‌روزرسانی پایگاه داده" },
+  "description": {
+    "en": "One run of the database update, on the table DatabaseUpdateRuns; the program writes it.",
+    "fa": "یک اجرای به‌روزرسانی پایگاه داده، روی جدول DatabaseUpdateRuns؛ برنامه آن را می‌نویسد."
+  },
   "payload": {
-    "screen": { "module": "core", "slug": "database-update" },
+    "model": { "module": "core", "slug": "database-update-run", "titleField": "started-at" },
     "menu": {
       "in": "admin.sub.monitoring",
       "order": 25,
       "key": "admin.dbupdate",
       "title": { "en": "Database Update", "fa": "به‌روزرسانی پایگاه داده" },
       "icon": "bi-database-up",
-      "permission": "Definitions.View"
+      "permission": "Definitions.View",
+      "page": "database-update"
     },
-    "pages": {
+    "storage": {
+      "adopt": {
+        "table": { "name": "DatabaseUpdateRuns", "key": "DatabaseUpdateRunId" },
+        "write": false,
+        "columns": { "started-at": "StartedAtUtc", "completed-at": "CompletedAtUtc" },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "started-at", "title": { "en": "Started (UTC)", "fa": "شروع (UTC)" }, "type": "datetime" },
+      { "slug": "completed-at", "title": { "en": "Completed (UTC)", "fa": "پایان (UTC)" }, "type": "datetime" },
+      { "slug": "trigger", "title": { "en": "Trigger", "fa": "آغازگر" }, "maxLength": 20 },
+      { "slug": "mode", "title": { "en": "Mode", "fa": "حالت" }, "maxLength": 20 },
+      { "slug": "from-migration", "title": { "en": "From", "fa": "از" }, "maxLength": 150 },
+      { "slug": "to-migration", "title": { "en": "To", "fa": "تا" }, "maxLength": 150 },
+      { "slug": "migrations-applied", "title": { "en": "Applied", "fa": "اعمال‌شده" }, "type": "number" },
+      { "slug": "succeeded", "title": { "en": "Succeeded", "fa": "موفق" }, "type": "bool" },
+      { "slug": "performed-by", "title": { "en": "By", "fa": "توسط" }, "maxLength": 256 },
+      { "slug": "error", "title": { "en": "Error", "fa": "خطا" }, "maxLength": 2000 }
+    ],
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } },
+    "sources": {
+      "database-update-runs": {
+        "title": { "en": "Database update runs", "fa": "اجراهای به‌روزرسانی پایگاه داده" },
+        "description": { "en": "Recent database update runs", "fa": "اجراهای اخیر به‌روزرسانی پایگاه داده" },
+        "provider": "operation",
+        "model": "DatabaseUpdate",
+        "action": "Status",
+        "path": "RecentRuns"
+      },
+      "database-update-status": { "title": { "en": "Database update status", "fa": "وضعیت به‌روزرسانی پایگاه داده" }, "provider": "operation", "model": "DatabaseUpdate", "action": "Status" }
+    },
+    "list": {
       "database-update": {
+        "title": { "en": "Database update", "fa": "به‌روزرسانی پایگاه داده" },
+        "description": { "en": "Database update runs (page definition)", "fa": "اجراهای به‌روزرسانی پایگاه داده (تعریف صفحه)" },
+        "columns": [
+          { "key": "startedAtUtc", "header": { "en": "Started (UTC)", "fa": "شروع (UTC)" }, "width": 170, "type": "datetime" },
+          { "key": "trigger", "header": { "en": "Trigger", "fa": "آغازگر" }, "width": 100 },
+          { "key": "mode", "header": { "en": "Mode", "fa": "حالت" }, "width": 100 },
+          { "key": "fromMigration", "header": { "en": "From", "fa": "از" }, "width": 260 },
+          { "key": "toMigration", "header": { "en": "To", "fa": "تا" }, "width": 260 },
+          { "key": "migrationsApplied", "header": { "en": "Applied", "fa": "اعمال‌شده" }, "width": 100, "type": "number" },
+          { "key": "succeeded", "header": { "en": "Succeeded", "fa": "موفق" }, "width": 100, "type": "bool" },
+          { "key": "performedBy", "header": { "en": "By", "fa": "توسط" } },
+          { "key": "error", "header": { "en": "Error", "fa": "خطا" }, "width": 300 }
+        ],
+        "args": {
+          "id": "database-update",
+          "url": "/d/database-update-runs",
+          "idField": "startedAtUtc",
+          "newUrl": "/f/database-update-apply",
+          "newLabel": { "en": "Apply pending updates", "fa": "اعمال به‌روزرسانی‌های در انتظار" },
+          "viewsKey": null
+        },
         "parts": {
           "content": [
             {
@@ -91,34 +148,13 @@
                 "icon": "bi-arrow-repeat"
               }
             },
-            {
-              "id": "list",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "database-update",
-                "url": "/d/database-update-runs",
-                "idField": "startedAtUtc",
-                "columns": [
-                  { "key": "startedAtUtc", "header": { "en": "Started (UTC)", "fa": "شروع (UTC)" }, "width": 170, "type": "datetime" },
-                  { "key": "trigger", "header": { "en": "Trigger", "fa": "آغازگر" }, "width": 100 },
-                  { "key": "mode", "header": { "en": "Mode", "fa": "حالت" }, "width": 100 },
-                  { "key": "fromMigration", "header": { "en": "From", "fa": "از" }, "width": 260 },
-                  { "key": "toMigration", "header": { "en": "To", "fa": "تا" }, "width": 260 },
-                  { "key": "migrationsApplied", "header": { "en": "Applied", "fa": "اعمال‌شده" }, "width": 100, "type": "number" },
-                  { "key": "succeeded", "header": { "en": "Succeeded", "fa": "موفق" }, "width": 100, "type": "bool" },
-                  { "key": "performedBy", "header": { "en": "By", "fa": "توسط" } },
-                  { "key": "error", "header": { "en": "Error", "fa": "خطا" }, "width": 300 }
-                ],
-                "newUrl": "/f/database-update-apply",
-                "newLabel": { "en": "Apply pending updates", "fa": "اعمال به‌روزرسانی‌های در انتظار" }
-              }
-            }
+            { "id": "list", "list": "def:entity-list" }
           ]
         },
         "layout": "list-page"
       }
     },
-    "forms": {
+    "form": {
       "database-update-apply": {
         "columns": 1,
         "title": { "en": "Apply database update", "fa": "اعمال به‌روزرسانی پایگاه داده" },
@@ -145,17 +181,6 @@
           }
         ]
       }
-    },
-    "sources": {
-      "database-update-runs": {
-        "title": { "en": "Database update runs", "fa": "اجراهای به‌روزرسانی پایگاه داده" },
-        "description": { "en": "Recent database update runs", "fa": "اجراهای اخیر به‌روزرسانی پایگاه داده" },
-        "provider": "operation",
-        "model": "DatabaseUpdate",
-        "action": "Status",
-        "path": "RecentRuns"
-      },
-      "database-update-status": { "title": { "en": "Database update status", "fa": "وضعیت به‌روزرسانی پایگاه داده" }, "provider": "operation", "model": "DatabaseUpdate", "action": "Status" }
     },
     "actions": {
       "database-update-reinstall": {

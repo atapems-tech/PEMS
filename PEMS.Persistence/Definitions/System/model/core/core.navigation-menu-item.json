@@ -1,0 +1,276 @@
+{
+  "kind": "model",
+  "key": "core.navigation-menu-item",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "Menu item", "fa": "آیتم منو" },
+  "description": {
+    "en": "One item of the menu, on the table NavigationMenuItems; written through operations, which keep the tree whole.",
+    "fa": "یک آیتم منو، روی جدول NavigationMenuItems؛ ذخیره از راه عملیات‌هایی که درخت را سالم نگه می‌دارند."
+  },
+  "payload": {
+    "model": { "module": "core", "slug": "navigation-menu-item", "titleField": "key" },
+    "menu": {
+      "in": "admin.sub.access",
+      "order": 35,
+      "key": "admin.navmenu",
+      "title": { "en": "Navigation Menu", "fa": "منوی ناوبری" },
+      "icon": "bi-menu-button-wide",
+      "page": "navigation-menu"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "NavigationMenuItems", "key": "NavigationMenuItemId" },
+        "write": false,
+        "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "key", "maxLength": 100, "required": true },
+      { "slug": "parent-key", "title": { "en": "Parent", "fa": "والد" }, "maxLength": 100 },
+      { "slug": "kind", "maxLength": 20, "required": true },
+      { "slug": "title-en", "maxLength": 200 },
+      { "slug": "title-fa", "maxLength": 200 },
+      { "slug": "icon", "maxLength": 60 },
+      { "slug": "area", "title": { "en": "Area (blank = none)", "fa": "ناحیه (خالی = ندارد)" }, "maxLength": 100 },
+      { "slug": "controller", "title": { "en": "Controller", "fa": "کنترلر" }, "maxLength": 100 },
+      { "slug": "action", "title": { "en": "Action", "fa": "کنش" }, "maxLength": 100 },
+      { "slug": "visibility-rule", "title": { "en": "Visibility rule", "fa": "قاعده‌ی نمایش" }, "maxLength": 400 },
+      { "slug": "badge-key", "title": { "en": "Counter badge", "fa": "شمارنده" }, "maxLength": 60 }
+    ],
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } },
+    "sources": {
+      "navigation-menu-badges": {
+        "title": { "en": "Menu badges", "fa": "شمارنده‌های منو" },
+        "kind": "provider",
+        "provider": "operation-options",
+        "model": "NavigationMenu",
+        "action": "BadgeOptions",
+        "value": "value",
+        "label": "label"
+      },
+      "navigation-menu-parents": {
+        "title": { "en": "Menu parents", "fa": "والدهای منو" },
+        "kind": "provider",
+        "provider": "operation-options",
+        "model": "NavigationMenu",
+        "action": "ParentOptions",
+        "value": "value",
+        "label": "label",
+        "args": { "culture": "context:culture" }
+      },
+      "navigation-menu-permissions": {
+        "title": { "en": "Menu permissions", "fa": "مجوزهای منو" },
+        "kind": "provider",
+        "provider": "operation-options",
+        "model": "NavigationMenu",
+        "action": "PermissionOptions",
+        "value": "value",
+        "label": "label"
+      },
+      "navigation-menu-rows": {
+        "title": { "en": "Menu items", "fa": "آیتم‌های منو" },
+        "description": { "en": "The menu tree", "fa": "درخت منو" },
+        "provider": "operation",
+        "model": "NavigationMenu",
+        "action": "Rows",
+        "args": { "culture": "context:culture" }
+      }
+    },
+    "list": {
+      "navigation-menu": {
+        "title": { "en": "Menu", "fa": "منو" },
+        "description": { "en": "The menu tree and its editor (page definition)", "fa": "درخت منو و ویرایشگر آن (تعریف صفحه)" },
+        "columns": [
+          { "key": "title", "width": 320, "sortable": false, "filterable": false },
+          { "field": "kind", "width": 120, "sortable": false, "filterable": false },
+          { "key": "route", "header": { "en": "Route", "fa": "مسیر" }, "width": 260, "sortable": false, "filterable": false },
+          { "key": "visibilityRule", "header": { "en": "Visibility rule", "fa": "قاعده‌ی نمایش" }, "width": 220, "sortable": false, "filterable": false },
+          { "key": "badge", "header": { "en": "Badge", "fa": "شمارنده" }, "width": 160, "sortable": false, "filterable": false },
+          { "key": "isActive", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+          { "key": "isSystem", "header": { "en": "System", "fa": "سیستمی" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+          { "key": "noPermissionSignal", "header": { "en": "No permission", "fa": "بدون مجوز" }, "width": 130, "sortable": false, "filterable": false, "type": "bool" }
+        ],
+        "buttons": [
+          { "key": "edit", "url": "/f/navigation-menu-edit/{id}" },
+          { "key": "up", "url": "/a/navigation-menu-up", "method": "post", "showWhen": "row.isFirst == false" },
+          { "key": "down", "url": "/a/navigation-menu-down", "method": "post", "showWhen": "row.isLast == false" },
+          {
+            "key": "child",
+            "label": { "en": "Add a link here", "fa": "افزودن پیوند در اینجا" },
+            "url": "/f/navigation-menu-create?parentKey={id}",
+            "showWhen": "row.kind != 'Link'"
+          },
+          {
+            "key": "delete",
+            "url": "/a/navigation-menu-delete",
+            "method": "post",
+            "tone": "danger",
+            "confirm": { "en": "Delete this link?", "fa": "این پیوند حذف شود؟" },
+            "showWhen": "row.isSystem == false"
+          }
+        ],
+        "buttonsWidth": 420,
+        "args": {
+          "id": "navigation-menu",
+          "url": "/d/navigation-menu-rows",
+          "idField": "key",
+          "newUrl": "/f/navigation-menu-create",
+          "newLabel": { "en": "Add a custom link", "fa": "افزودن پیوند سفارشی" },
+          "viewsKey": null
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "rule-note",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "nav-rule-note",
+                "blocks": [
+                  {
+                    "type": "alert",
+                    "tone": "info",
+                    "text": {
+                      "en": "The visibility rule of built-in items comes from the code and matches the permission the target page enforces. Hiding an item does not remove access to the page.",
+                      "fa": "قاعده‌ی نمایش آیتم‌های سیستمی از کد می‌آید و همان مجوزی است که صفحه‌ی مقصد اعمال می‌کند. پنهان کردن یک آیتم، دسترسی به صفحه را حذف نمی‌کند."
+                    }
+                  }
+                ]
+              }
+            },
+            { "id": "list", "list": "def:entity-list", "tab": { "key": "items", "label": { "en": "Items", "fa": "آیتم‌ها" }, "icon": "bi-list-ul" } },
+            {
+              "id": "tree",
+              "component": "data-view",
+              "settings": { "view": "tree", "pageSize": 500, "height": 560 },
+              "inputs": {
+                "id": "navigation-menu-tree",
+                "url": "/d/navigation-menu-rows",
+                "itemUrl": "/f/navigation-menu-edit/{id}",
+                "fields": { "id": "key", "parent": "parentKey", "title": "title", "subtitle": "route", "badge": "kind" },
+                "texts": {
+                  "loading": { "en": "Loading the menu...", "fa": "در حال بارگذاری منو..." },
+                  "empty": { "en": "No menu items.", "fa": "آیتمی در منو نیست." },
+                  "error": { "en": "Could not load the menu.", "fa": "بارگذاری منو با خطا مواجه شد." },
+                  "more": { "en": "Load more", "fa": "بارگذاری بیشتر" },
+                  "today": { "en": "Today", "fa": "امروز" },
+                  "previous": { "en": "Previous", "fa": "قبلی" },
+                  "next": { "en": "Next", "fa": "بعدی" },
+                  "jalali": { "en": "Jalali", "fa": "شمسی" },
+                  "gregorian": { "en": "Gregorian", "fa": "میلادی" },
+                  "uncategorized": { "en": "Uncategorized", "fa": "دسته‌بندی نشده" },
+                  "moreItems": { "en": "and {0} more", "fa": "و {0} مورد دیگر" },
+                  "collapse": { "en": "Collapse", "fa": "بستن" },
+                  "expand": { "en": "Expand", "fa": "باز کردن" }
+                }
+              },
+              "tab": { "key": "tree", "label": { "en": "Tree", "fa": "درخت" }, "icon": "bi-diagram-3" }
+            }
+          ]
+        },
+        "layout": "list-page"
+      }
+    },
+    "form": {
+      "navigation-menu-create": {
+        "title": { "en": "Add a custom link", "fa": "افزودن پیوند سفارشی" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "warnOnLeave": true,
+        "description": { "en": "Add a link to an existing internal page", "fa": "افزودن پیوند به یک صفحه‌ی داخلی موجود" },
+        "save": {
+          "redirect": "/p/navigation-menu",
+          "handler": "operation.invoke",
+          "model": "NavigationMenu",
+          "action": "AddLink",
+          "args": {
+            "input": {
+              "ParentKey": "field:parentKey",
+              "TitleEn": "field:titleEn",
+              "TitleFa": "field:titleFa",
+              "Icon": "field:icon",
+              "Area": "field:area",
+              "Controller": "field:controller",
+              "Action": "field:action",
+              "RequiredPermission": "field:requiredPermission"
+            }
+          }
+        },
+        "fields": [
+          { "field": "parent-key", "kind": "select", "required": true, "optionsFrom": "navigation-menu-parents" },
+          { "field": "title-en", "required": true },
+          { "field": "title-fa", "required": true },
+          "icon",
+          "area",
+          { "field": "controller", "required": true },
+          { "field": "action", "required": true },
+          {
+            "name": "requiredPermission",
+            "kind": "select",
+            "label": { "en": "Required permission (blank = none)", "fa": "مجوز لازم (خالی = بدون شرط)" },
+            "optionsFrom": "navigation-menu-permissions"
+          }
+        ]
+      },
+      "navigation-menu-edit": {
+        "title": { "en": "Edit a menu item", "fa": "ویرایش آیتم منو" },
+        "warnOnLeave": true,
+        "description": { "en": "Edit the admin-owned fields of a menu item", "fa": "ویرایش فیلدهای قابل ویرایش یک آیتم منو" },
+        "save": {
+          "title": { "en": "Save a menu item", "fa": "ذخیره‌ی آیتم منو" },
+          "redirect": "/p/navigation-menu",
+          "handler": "operation.invoke",
+          "model": "NavigationMenu",
+          "action": "Save",
+          "args": {
+            "input": {
+              "Key": "field:id",
+              "ParentKey": "field:parentKey",
+              "TitleEn": "field:titleEn",
+              "TitleFa": "field:titleFa",
+              "Icon": "field:icon",
+              "BadgeKey": "field:badgeKey",
+              "IsActive": "field:isActive",
+              "RowVersion": "field:rowVersion"
+            }
+          },
+          "load": { "operation": { "model": "NavigationMenu", "action": "ItemOf", "args": { "key": "param:id" } } }
+        },
+        "fields": [
+          { "field": "title-en" },
+          { "field": "title-fa" },
+          { "field": "parent-key", "kind": "select", "optionsFrom": "navigation-menu-parents" },
+          "icon",
+          { "field": "badge-key", "kind": "select", "optionsFrom": "navigation-menu-badges" },
+          { "name": "isActive", "kind": "switch" },
+          { "name": "rowVersion", "label": { "en": "Version (read only)", "fa": "نسخه (فقط خواندنی)" }, "readOnly": true, "kind": null }
+        ]
+      }
+    },
+    "actions": {
+      "navigation-menu-delete": {
+        "title": { "en": "Delete a custom link", "fa": "حذف پیوند سفارشی" },
+        "redirect": "/p/navigation-menu",
+        "handler": "operation.invoke",
+        "model": "NavigationMenu",
+        "action": "Delete",
+        "args": { "key": "field:id" }
+      },
+      "navigation-menu-down": {
+        "title": { "en": "Move down", "fa": "پایین" },
+        "redirect": "/p/navigation-menu",
+        "handler": "operation.invoke",
+        "model": "NavigationMenu",
+        "action": "Move",
+        "args": { "key": "field:id", "up": "literal:false" }
+      },
+      "navigation-menu-up": {
+        "title": { "en": "Move up", "fa": "بالا" },
+        "redirect": "/p/navigation-menu",
+        "handler": "operation.invoke",
+        "model": "NavigationMenu",
+        "action": "Move",
+        "args": { "key": "field:id", "up": "literal:true" }
+      }
+    }
+  }
+}

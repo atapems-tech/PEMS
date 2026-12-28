@@ -48,11 +48,7 @@
       { "slug": "reason", "maxLength": 500 },
       { "slug": "granted-by", "title": { "en": "Created by", "fa": "ایجادکننده" }, "maxLength": 200 }
     ],
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"], "owns": ["Definitions", "DefinitionVersions", "DefinitionReferences", "DefinitionStamps"] },
-      "derived": "none"
-    },
+    "access": { "everyone": ["read", "create", "delete"], "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] }, "derived": "none" },
     "sources": {
       "definition-sod-grid": {
         "title": { "en": "Who may design and publish", "fa": "چه کسی طراحی و منتشر می‌کند" },
