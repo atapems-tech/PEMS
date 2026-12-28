@@ -31,7 +31,7 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     }
 
     /// <summary>The payload as the definition check reads it: a setting is a number there, a named list of texts holds one.</summary>
-    public static JsonObject Checked(JsonObject payload) => (JsonObject)WithTexts(Filled(payload, (_, _) => 1), _ => Map([("value", "text", null)]));
+    public static JsonObject Checked(JsonObject payload) => (JsonObject)WithTexts(Filled(payload, (_, _) => 1), _ => One);
 
     public static bool Asks(string? json) => json is not null && Setting().IsMatch(json);
 
