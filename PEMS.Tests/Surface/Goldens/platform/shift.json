@@ -72,14 +72,14 @@
                 }
               ],
               "map": {
-                "at": "acknowledged-date",
+                "acknowledgedDate": "acknowledged-date",
                 "status": "status"
               },
               "permission": "ShiftHandover.Acknowledge",
               "recordType": "work.shift-handover"
             },
             "values": {
-              "at": "step:at.time",
+              "acknowledgedDate": "step:at.time",
               "employeeId": "context:employeeId",
               "id": "field:id",
               "status": "literal:Acknowledged"
@@ -103,7 +103,10 @@
               "by": "context:employeeId",
               "from": "step:before.status",
               "handoverId": "field:id",
-              "reason": "literal:تایید دریافت توسط کارمند ورودی",
+              "reason": {
+                "en": "Receipt confirmed by the incoming employee",
+                "fa": "تایید دریافت توسط کارمند ورودی"
+              },
               "to": "step:upd.status"
             }
           }
@@ -188,14 +191,14 @@
                 }
               ],
               "map": {
-                "at": "completed-date",
+                "completedDate": "completed-date",
                 "status": "status"
               },
               "permission": "ShiftHandover.Complete",
               "recordType": "work.shift-handover"
             },
             "values": {
-              "at": "step:at.time",
+              "completedDate": "step:at.time",
               "employeeId": "context:employeeId",
               "id": "field:id",
               "status": "literal:Completed"
@@ -219,7 +222,10 @@
               "by": "context:employeeId",
               "from": "step:before.status",
               "handoverId": "field:id",
-              "reason": "literal:بستن نهایی توسط کارمند خروجی",
+              "reason": {
+                "en": "Closed by the outgoing employee",
+                "fa": "بستن نهایی توسط کارمند خروجی"
+              },
               "to": "step:upd.status"
             }
           }
@@ -279,7 +285,10 @@
             "values": {
               "by": "field:outgoingEmployeeId",
               "handoverId": "step:h.id",
-              "reason": "literal:ایجاد اولیه",
+              "reason": {
+                "en": "Created",
+                "fa": "ایجاد اولیه"
+              },
               "to": "literal:Draft"
             }
           }
@@ -364,16 +373,16 @@
                 }
               ],
               "map": {
-                "at": "prepared-date",
+                "preparedDate": "prepared-date",
                 "status": "status"
               },
               "permission": "ShiftHandover.Prepare",
               "recordType": "work.shift-handover"
             },
             "values": {
-              "at": "step:at.time",
               "employeeId": "context:employeeId",
               "id": "field:id",
+              "preparedDate": "step:at.time",
               "status": "literal:Prepared"
             }
           },
@@ -614,7 +623,10 @@
               "by": "context:employeeId",
               "from": "step:before.status",
               "handoverId": "field:id",
-              "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات",
+              "reason": {
+                "en": "Prepared, with the state of the operation at that moment",
+                "fa": "آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات"
+              },
               "to": "step:upd.status"
             }
           }

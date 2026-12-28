@@ -1097,11 +1097,11 @@
         },
         "computed": [
           {
-            "expression": "left(text(row['start-date']), 10)",
+            "expression": "dateOf(row['start-date'])",
             "name": "started"
           },
           {
-            "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)",
+            "expression": "dateOf(row['end-date'])",
             "name": "ended"
           }
         ],
@@ -1454,7 +1454,7 @@
       "parameters": {
         "computed": [
           {
-            "expression": "left(text(row['joined-date']), 10)",
+            "expression": "dateOf(row['joined-date'])",
             "name": "joined"
           }
         ],
@@ -1551,7 +1551,7 @@
             "name": "status"
           },
           {
-            "expression": "row.heldFrom == null ? '' : left(text(row.heldFrom), 10)",
+            "expression": "dateOf(row.heldFrom)",
             "name": "since"
           }
         ],
@@ -5262,9 +5262,10 @@
           "component": "pems-org-chart",
           "links": {
             "backUrl": "/p/teams",
-            "detailsUrl": "/p/team-details",
-            "disciplinesUrl": "/x/team-chart-disciplines",
-            "treeUrl": "/x/team-organization-tree"
+            "tree.filter.url": "/x/team-chart-disciplines",
+            "tree.levels.position.itemUrl": "/p/team-details?teamId={teamId}",
+            "tree.levels.team.itemUrl": "/p/team-details?teamId={teamId}",
+            "tree.url": "/x/team-organization-tree"
           }
         }
       },

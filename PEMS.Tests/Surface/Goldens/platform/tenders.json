@@ -105,7 +105,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 90
             },
             "issueDate": {
@@ -298,7 +298,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 90
             },
             "issueDate": {

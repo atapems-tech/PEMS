@@ -90,7 +90,7 @@
                     "en": "The expiry date is before the effective date.",
                     "fa": "تاریخ انقضا پیش از تاریخ اعتبار است."
                   },
-                  "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and left(text(values.expiryDate), 10) < left(text(values.effectiveDate), 10)"
+                  "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and dateOf(values.expiryDate) < dateOf(values.effectiveDate)"
                 }
               ],
               "gate": "record",
@@ -641,7 +641,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Category",
             "fa": "دسته"
@@ -650,6 +650,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "category",
+          "optionsFrom": "supply.vendor.qualification-category.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -660,7 +661,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "effectiveDate": {
           "autoFocus": false,
@@ -836,7 +838,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Category",
             "fa": "دسته"
@@ -845,6 +847,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "category",
+          "optionsFrom": "supply.vendor.qualification-category.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -855,7 +858,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "effectiveDate": {
           "autoFocus": false,

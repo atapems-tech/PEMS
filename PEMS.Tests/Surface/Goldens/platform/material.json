@@ -284,7 +284,7 @@
                 "employee": "user.employee",
                 "material-item": "posted.materialItemId",
                 "quantity": "number(posted.quantity)",
-                "reason": "isEmpty(posted.reason) ? 'انتقال به انبار ' + posted.toWarehouseId : posted.reason",
+                "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', text(posted.toWarehouseId)) : posted.reason",
                 "reference-type": "'Manual'",
                 "storage-location": "posted.fromStorageLocationId",
                 "transaction-date": "now()",
@@ -301,7 +301,13 @@
                 "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)"
               }
             ],
-            "stamp": "last-updated"
+            "stamp": "last-updated",
+            "texts": {
+              "why": {
+                "en": "Transfer to warehouse {{warehouse}}",
+                "fa": "انتقال به انبار {{warehouse}}"
+              }
+            }
           },
           {
             "add": {
@@ -320,7 +326,7 @@
                 "employee": "user.employee",
                 "material-item": "posted.materialItemId",
                 "quantity": "number(posted.quantity)",
-                "reason": "isEmpty(posted.reason) ? 'انتقال از انبار ' + posted.fromWarehouseId : posted.reason",
+                "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', text(posted.fromWarehouseId)) : posted.reason",
                 "reference-type": "'Manual'",
                 "storage-location": "posted.toStorageLocationId",
                 "transaction-date": "now()",
@@ -328,7 +334,13 @@
                 "warehouse": "posted.toWarehouseId"
               }
             },
-            "stamp": "last-updated"
+            "stamp": "last-updated",
+            "texts": {
+              "why": {
+                "en": "Transfer from warehouse {{warehouse}}",
+                "fa": "انتقال از انبار {{warehouse}}"
+              }
+            }
           }
         ],
         "refuse": [
@@ -1410,7 +1422,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Material type",
             "fa": "نوع ماده"
@@ -1419,6 +1431,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "materialType",
+          "optionsFrom": "warehouse.material-item.material-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1429,7 +1442,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "model": {
           "autoFocus": false,
@@ -1840,7 +1854,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Material type",
             "fa": "نوع ماده"
@@ -1849,6 +1863,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "materialType",
+          "optionsFrom": "warehouse.material-item.material-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1859,7 +1874,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "model": {
           "autoFocus": false,

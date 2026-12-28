@@ -599,7 +599,7 @@
                       "employee": "user.employee",
                       "material-item": "posted.material",
                       "quantity": "number(posted.quantity)",
-                      "reason": "'مصرف در WorkOrder #' + posted.workOrderId",
+                      "reason": "fillTokens(step.texts.why, 'order', text(posted.workOrderId))",
                       "reference-id": "posted.workOrderId",
                       "reference-type": "'WorkOrder'",
                       "storage-location": "posted.location",
@@ -618,7 +618,13 @@
                       "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)"
                     }
                   ],
-                  "stamp": "last-updated"
+                  "stamp": "last-updated",
+                  "texts": {
+                    "why": {
+                      "en": "Used in WorkOrder #{{order}}",
+                      "fa": "مصرف در WorkOrder #{{order}}"
+                    }
+                  }
                 }
               ]
             },
@@ -2681,8 +2687,14 @@
                   "when": "coalesce(number(values.returnQuantity), 0) <= 0"
                 }
               ],
+              "texts": {
+                "back": {
+                  "en": "Returned from WorkOrder #{{order}}",
+                  "fa": "برگشت از WorkOrder #{{order}}"
+                }
+              },
               "values": {
-                "why": "isEmpty(values.reason) ? 'برگشت از WorkOrder #' + values.workOrderId : values.reason"
+                "why": "isEmpty(values.reason) ? fillTokens(step.texts.back, 'order', text(values.workOrderId)) : values.reason"
               }
             }
           },
@@ -6584,6 +6596,41 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/work.order-skill.minimum-level.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Basic",
+            "fa": "مقدماتی"
+          },
+          "value": "Basic"
+        },
+        {
+          "label": {
+            "en": "Intermediate",
+            "fa": "متوسط"
+          },
+          "value": "Intermediate"
+        },
+        {
+          "label": {
+            "en": "Advanced",
+            "fa": "پیشرفته"
+          },
+          "value": "Advanced"
+        },
+        {
+          "label": {
+            "en": "Expert",
+            "fa": "خبره"
+          },
+          "value": "Expert"
+        }
+      ],
+      "key": "work.order-skill.minimum-level.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
     "/d/work.order-skill.options": {
       "key": "work.order-skill.options",
       "kind": "data-source",
@@ -8272,9 +8319,10 @@
             "fa": "حداقل سطح (اختیاری)"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "minimumProficiencyLevel",
-          "optionsFrom": "organization.employee-skill.proficiency-level.options",
+          "optionsFrom": "work.order-skill.minimum-level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8392,9 +8440,10 @@
             "fa": "حداقل سطح (اختیاری)"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "minimumProficiencyLevel",
-          "optionsFrom": "organization.employee-skill.proficiency-level.options",
+          "optionsFrom": "work.order-skill.minimum-level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -29592,7 +29641,14 @@
       "work.job-plan-skill": {
         "fields": {
           "job-plan": {},
-          "minimum-level": {},
+          "minimum-level": {
+            "choices": [
+              "advanced",
+              "basic",
+              "expert",
+              "intermediate"
+            ]
+          },
           "planned-hours": {},
           "skill": {}
         },
@@ -29717,7 +29773,14 @@
       },
       "work.order-skill": {
         "fields": {
-          "minimum-level": {},
+          "minimum-level": {
+            "choices": [
+              "advanced",
+              "basic",
+              "expert",
+              "intermediate"
+            ]
+          },
           "planned-hours": {},
           "skill": {},
           "work-order": {}
@@ -29806,11 +29869,29 @@
       },
       "work.plan-strategy": {
         "fields": {
-          "consequence-category": {},
+          "consequence-category": {
+            "choices": [
+              "environmental",
+              "hidden",
+              "non-operational",
+              "operational",
+              "safety"
+            ]
+          },
           "is-hidden-failure": {},
           "owner-discipline": {},
           "required-skills": {},
-          "strategy-type": {}
+          "strategy-type": {
+            "choices": [
+              "cbm",
+              "corrective",
+              "failure-finding",
+              "predictive",
+              "preventive",
+              "redesign",
+              "run-to-failure"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -30536,9 +30617,31 @@
           "changed-date": {
             "default": "$now"
           },
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "approved",
+              "cancelled",
+              "converted",
+              "draft",
+              "planned",
+              "rejected",
+              "submitted",
+              "under-review"
+            ]
+          },
           "reason": {},
-          "to-status": {},
+          "to-status": {
+            "choices": [
+              "approved",
+              "cancelled",
+              "converted",
+              "draft",
+              "planned",
+              "rejected",
+              "submitted",
+              "under-review"
+            ]
+          },
           "work-request": {}
         },
         "read": {},
@@ -30629,6 +30732,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -31146,6 +31250,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -31663,6 +31768,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -32180,6 +32286,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -32697,6 +32804,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -33214,6 +33322,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -33731,6 +33840,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -34248,6 +34358,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -34765,6 +34876,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -35282,6 +35394,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -35799,6 +35912,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -36316,6 +36430,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -36833,6 +36948,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -37381,6 +37497,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -38046,6 +38163,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -38603,6 +38721,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -39308,6 +39427,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -39973,6 +40093,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -40490,6 +40611,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -41007,6 +41129,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -41524,6 +41647,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -42041,6 +42165,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -42558,6 +42683,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -43075,6 +43201,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -43592,6 +43719,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -44109,6 +44237,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -44626,6 +44755,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -45143,6 +45273,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -45660,6 +45791,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -46177,6 +46309,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -46694,6 +46827,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -47211,6 +47345,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -47728,6 +47863,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -48245,6 +48381,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -48762,6 +48899,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -49279,6 +49417,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -49839,6 +49978,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -50534,6 +50674,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -51216,6 +51357,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -51898,6 +52040,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -52580,6 +52723,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -53274,6 +53418,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -53982,6 +54127,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -54648,6 +54794,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -55165,6 +55312,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -55707,6 +55855,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -56363,6 +56512,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -56880,6 +57030,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -57397,6 +57548,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -57914,6 +58066,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -58431,6 +58584,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -58948,6 +59102,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -59465,6 +59620,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -59982,6 +60138,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -60499,6 +60656,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -61016,6 +61174,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -61533,6 +61692,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -62050,6 +62210,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -62567,6 +62728,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -63084,6 +63246,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -63601,6 +63764,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -64118,6 +64282,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -64635,6 +64800,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -65152,6 +65318,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -65669,6 +65836,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -66186,6 +66354,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -66703,6 +66872,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -67220,6 +67390,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -67737,6 +67908,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -68254,6 +68426,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -68771,6 +68944,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -69288,6 +69462,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -69805,6 +69980,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -70322,6 +70498,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -70839,6 +71016,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -71356,6 +71534,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -71873,6 +72052,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -72390,6 +72570,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -72907,6 +73088,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -73486,6 +73668,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -74216,6 +74399,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -74881,6 +75065,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,
@@ -75398,6 +75583,7 @@
         "/d/work.order-failure": true,
         "/d/work.order-failure.options": true,
         "/d/work.order-skill": true,
+        "/d/work.order-skill.minimum-level.options": true,
         "/d/work.order-skill.options": true,
         "/d/work.order-task": true,
         "/d/work.order-task.options": true,

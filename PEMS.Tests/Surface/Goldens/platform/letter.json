@@ -202,28 +202,20 @@
             "when": "isEmpty(values.tagId) and not isEmpty(values.newTagName) and steps.named.found != 'true'"
           },
           {
-            "as": "a",
-            "handler": "record.save",
+            "as": "tag",
+            "handler": "values.compute",
             "parameters": {
-              "key": [
-                "letter",
-                "tag"
-              ],
-              "map": {
-                "letterId": "letter",
-                "tagId": "tag"
-              },
-              "onExisting": "keep",
-              "recordType": "correspondence.letter-tag"
+              "values": {
+                "tagId": "given(values.chosen, values.known, values.made)"
+              }
             },
             "values": {
-              "letterId": "field:letterId",
-              "tagId": "step:chosen.id"
-            },
-            "when": "steps.chosen.found == 'true'"
+              "chosen": "step:chosen.id",
+              "known": "step:known.id",
+              "made": "step:made.id"
+            }
           },
           {
-            "as": "b",
             "handler": "record.save",
             "parameters": {
               "key": [
@@ -239,30 +231,9 @@
             },
             "values": {
               "letterId": "field:letterId",
-              "tagId": "step:known.id"
+              "tagId": "step:tag.tagId"
             },
-            "when": "steps.known.found == 'true'"
-          },
-          {
-            "as": "c",
-            "handler": "record.save",
-            "parameters": {
-              "key": [
-                "letter",
-                "tag"
-              ],
-              "map": {
-                "letterId": "letter",
-                "tagId": "tag"
-              },
-              "onExisting": "keep",
-              "recordType": "correspondence.letter-tag"
-            },
-            "values": {
-              "letterId": "field:letterId",
-              "tagId": "step:made.id"
-            },
-            "when": "not isEmpty(steps.made.id)"
+            "when": "not isEmpty(steps.tag.tagId)"
           }
         ]
       },
@@ -813,7 +784,7 @@
                 "receiver": "if(values.letterType == 'Outgoing', trim(coalesce(values.externalReceiver, '')), left(values.toNames, 200))",
                 "receiverEmployeeId": "if(values.letterType == 'Outgoing', '', values.toFirst)",
                 "referenceNumber": "trim(coalesce(values.referenceNumber, ''))",
-                "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
+                "responseDueDate": "if(values.responseRequired == 'true', dateOf(values.responseDueDate), '')",
                 "responseRequired": "values.responseRequired == 'true'",
                 "senderDepartmentId": "given(values.senderDepartmentId, values.oldDepartment, user.department)",
                 "senderName": "coalesce(user.employeeName, '')",
@@ -4206,7 +4177,7 @@
             "compute": {
               "approvalRequired": "if(if(row.mode == 'edit', row.sApproval == true, row.letterType == 'Outgoing'), 'true', 'false')",
               "approverUserIds": "if(row.mode == 'edit', row.sApprovers, '')",
-              "body": "if(row.template, if(isEmpty(row.mode), (fillTokensHtml(row.tBody, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', (coalesce(row.senderTitle, '')), 'SenderDepartment', (coalesce(row.senderDepartment, '')))), (fillTokensHtml((fillTokensHtml(row.tBody, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', (coalesce(row.senderTitle, '')), 'SenderDepartment', (coalesce(row.senderDepartment, '')))), 'ParentNumber', row.sNumber, 'ParentSubject', row.sSubject, 'ParentDate', left(row.sDate, 10), 'Counterparty', (coalesce(row.sSender, '')), 'ParentProject', (coalesce(row.sProject, ''))))), pick(row.mode, 'edit', row.sBody, 'referral', ((fillTokensHtml('<p></p><blockquote><p><strong>{{Number}}</strong> &middot; {{Date}}', 'Number', row.sNumber, 'Date', left(row.sDate, 10))) + (if(isEmpty(row.from), '', fillTokensHtml(' &middot; {{From}}', 'From', row.from))) + '</p>' + coalesce(row.sBody, '') + '</blockquote>'), ''))",
+              "body": "if(row.template, if(isEmpty(row.mode), (fillTokensHtml(row.tBody, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', (coalesce(row.senderTitle, '')), 'SenderDepartment', (coalesce(row.senderDepartment, '')))), (fillTokensHtml((fillTokensHtml(row.tBody, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', (coalesce(row.senderTitle, '')), 'SenderDepartment', (coalesce(row.senderDepartment, '')))), 'ParentNumber', row.sNumber, 'ParentSubject', row.sSubject, 'ParentDate', dateOf(row.sDate), 'Counterparty', (coalesce(row.sSender, '')), 'ParentProject', (coalesce(row.sProject, ''))))), pick(row.mode, 'edit', row.sBody, 'referral', ((fillTokensHtml('<p></p><blockquote><p><strong>{{Number}}</strong> &middot; {{Date}}', 'Number', row.sNumber, 'Date', dateOf(row.sDate))) + (if(isEmpty(row.from), '', fillTokensHtml(' &middot; {{From}}', 'From', row.from))) + '</p>' + coalesce(row.sBody, '') + '</blockquote>'), ''))",
               "category": "pick(row.mode, 'edit', row.sCategory, 'referral', 'Instruction', 'reply', if(row.sCategory in choices['correspondence.letter.category'], row.sCategory, ''), '')",
               "ccEmployeeIds": "if(row.mode == 'edit', row.sCc, '')",
               "confidentialityLevel": "if(row.template, row.tConfidentiality, row.sConfidentiality in choices['correspondence.letter.confidentiality'], row.sConfidentiality, 'Internal')",
@@ -4228,7 +4199,7 @@
               "responseRequired": "if(row.mode == 'edit' and row.sResponse == true, 'true', 'false')",
               "senderDepartmentId": "if(row.mode == 'edit', row.sSenderDepartment, row.myDepartment)",
               "status": "if(row.mode == 'edit', row.sStatus, '')",
-              "subject": "if(row.template, if(isEmpty(row.mode), (fillTokens(row.tSubject, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', (coalesce(row.senderTitle, '')), 'SenderDepartment', (coalesce(row.senderDepartment, '')))), (fillTokens((fillTokens(row.tSubject, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', (coalesce(row.senderTitle, '')), 'SenderDepartment', (coalesce(row.senderDepartment, '')))), 'ParentNumber', row.sNumber, 'ParentSubject', row.sSubject, 'ParentDate', left(row.sDate, 10), 'Counterparty', (coalesce(row.sSender, '')), 'ParentProject', (coalesce(row.sProject, ''))))), pick(row.mode, 'edit', row.sSubject, 'referral', row.sSubject, 'reply', (trim(left(if(startsWith(lower(trim(row.sSubject)), 're:'), trim(row.sSubject), 'Re: ' + trim(row.sSubject)), settings['correspondence.settings']['subject-length-max']))), ''))",
+              "subject": "if(row.template, if(isEmpty(row.mode), (fillTokens(row.tSubject, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', (coalesce(row.senderTitle, '')), 'SenderDepartment', (coalesce(row.senderDepartment, '')))), (fillTokens((fillTokens(row.tSubject, 'Date', today(), 'UserName', row.senderName, 'LetterType', row.letterType, 'SenderName', row.senderName, 'SenderTitle', (coalesce(row.senderTitle, '')), 'SenderDepartment', (coalesce(row.senderDepartment, '')))), 'ParentNumber', row.sNumber, 'ParentSubject', row.sSubject, 'ParentDate', dateOf(row.sDate), 'Counterparty', (coalesce(row.sSender, '')), 'ParentProject', (coalesce(row.sProject, ''))))), pick(row.mode, 'edit', row.sSubject, 'referral', row.sSubject, 'reply', (trim(left(if(startsWith(lower(trim(row.sSubject)), 're:'), trim(row.sSubject), 'Re: ' + trim(row.sSubject)), settings['correspondence.settings']['subject-length-max']))), ''))",
               "template": "not row.mode == 'edit' and not isEmpty(row.tId) and (isEmpty(row.tType) or row.tType == row.letterType)",
               "toEmployeeIds": "pick(row.mode, 'edit', row.sTo, 'reply', if(row.letterType != 'Internal', '', (if(isEmpty(row.replyFrom) or text(row.replyFrom) == text(row.me), row.others, isEmpty(row.sSenderEmployee) or lower(text(row.sSenderActive)) == 'true', text(row.replyFrom), ''))), '')"
             }
@@ -4885,7 +4856,7 @@
           },
           {
             "compute": {
-              "html": "fillTokensHtml(('<p><strong>{{Subject}}</strong> — <span>{{Number}}</span> · <span>{{From}}</span> · <span>{{Date}}</span></p>'), 'Subject', row.subject, 'Number', row['letter-number'], 'From', row.sender, 'Date', left(row['letter-date'], 10)) + coalesce(row.body, '')"
+              "html": "fillTokensHtml(('<p><strong>{{Subject}}</strong> — <span>{{Number}}</span> · <span>{{From}}</span> · <span>{{Date}}</span></p>'), 'Subject', row.subject, 'Number', row['letter-number'], 'From', row.sender, 'Date', dateOf(row['letter-date'])) + coalesce(row.body, '')"
             }
           },
           {
@@ -5613,28 +5584,28 @@
             "fn": "count",
             "name": "to7",
             "where": {
-              "$expr": "row['letter-date'] >= addDays(today(), -7)"
+              "$expr": "row['letter-date'] >= (addDays(today(), -7))"
             }
           },
           {
             "fn": "count",
             "name": "to30",
             "where": {
-              "$expr": "row['letter-date'] < addDays(today(), -7) and row['letter-date'] >= addDays(today(), -30)"
+              "$expr": "row['letter-date'] < (addDays(today(), -7)) and row['letter-date'] >= (addDays(today(), -30))"
             }
           },
           {
             "fn": "count",
             "name": "to90",
             "where": {
-              "$expr": "row['letter-date'] < addDays(today(), -30) and row['letter-date'] >= addDays(today(), -90)"
+              "$expr": "row['letter-date'] < (addDays(today(), -30)) and row['letter-date'] >= (addDays(today(), -90))"
             }
           },
           {
             "fn": "count",
             "name": "older",
             "where": {
-              "$expr": "row['letter-date'] < addDays(today(), -90)"
+              "$expr": "row['letter-date'] < (addDays(today(), -90))"
             }
           }
         ],
@@ -5681,7 +5652,7 @@
             "fn": "count",
             "name": "received30",
             "where": {
-              "$expr": "row['letter-date'] >= addDays(today(), -30)",
+              "$expr": "row['letter-date'] >= (addDays(today(), -30))",
               "letter-type": "Incoming"
             }
           },
@@ -5689,7 +5660,7 @@
             "fn": "count",
             "name": "issued30",
             "where": {
-              "$expr": "row['issued-date'] >= addDays(today(), -30)",
+              "$expr": "row['issued-date'] >= (addDays(today(), -30))",
               "status": "Issued"
             }
           },
@@ -8164,7 +8135,7 @@
             "name": "from"
           },
           {
-            "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', left(row['signed-date'], 10)))",
+            "expression": "if(isEmpty(row['signed-by']), null, row['signed-by'] + ' ' + if(isEmpty(row['signed-date']), '', dateOf(row['signed-date'])))",
             "name": "signed"
           },
           {
@@ -8261,7 +8232,7 @@
             }
           },
           {
-            "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), row.readWord, left(row['read-date'], 10)), '')",
+            "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), row.readWord, dateOf(row['read-date'])), '')",
             "name": "read"
           },
           {
@@ -11928,7 +11899,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Status",
             "fa": "وضعیت"
@@ -11936,6 +11907,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "correspondence.letter.status.options",
           "ordered": false,
           "readOnly": true,
           "reload": false,
@@ -13194,7 +13166,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Status",
             "fa": "وضعیت"
@@ -13202,6 +13174,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "correspondence.letter.status.options",
           "ordered": false,
           "readOnly": true,
           "reload": false,

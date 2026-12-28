@@ -916,15 +916,15 @@
         },
         "computed": [
           {
-            "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)",
+            "expression": "dateOf(row['issue-date'])",
             "name": "issueDate"
           },
           {
-            "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)",
+            "expression": "dateOf(row['expiry-date'])",
             "name": "expiryDate"
           },
           {
-            "expression": "row['expiry-date'] == null ? 'Unknown' : ((left(text(row['expiry-date']), 10)) < today() ? 'Overdue' : ((left(text(row['expiry-date']), 10)) <= (addDays(today(), settings['organization.settings']['certificate-soon-days'])) ? 'Due soon' : 'OK'))",
+            "expression": "row['expiry-date'] == null ? 'Unknown' : ((dateOf(row['expiry-date'])) < today() ? 'Overdue' : ((dateOf(row['expiry-date'])) <= (addDays(today(), settings['organization.settings']['certificate-soon-days'])) ? 'Due soon' : 'OK'))",
             "name": "expiry"
           }
         ],
@@ -986,11 +986,11 @@
         },
         "computed": [
           {
-            "expression": "row['effective-from'] == null ? '' : left(text(row['effective-from']), 10)",
+            "expression": "dateOf(row['effective-from'])",
             "name": "effectiveFrom"
           },
           {
-            "expression": "row['effective-to'] == null ? '' : left(text(row['effective-to']), 10)",
+            "expression": "dateOf(row['effective-to'])",
             "name": "effectiveTo"
           }
         ],
@@ -1225,7 +1225,7 @@
             "name": "status"
           },
           {
-            "expression": "row['hire-date'] == null ? '' : left(text(row['hire-date']), 10)",
+            "expression": "dateOf(row['hire-date'])",
             "name": "hireDate"
           },
           {
@@ -1316,15 +1316,15 @@
         },
         "computed": [
           {
-            "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)",
+            "expression": "dateOf(row['issue-date'])",
             "name": "issueDate"
           },
           {
-            "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)",
+            "expression": "dateOf(row['expiry-date'])",
             "name": "expiryDate"
           },
           {
-            "expression": "row['expiry-date'] == null ? 'Unknown' : ((left(text(row['expiry-date']), 10)) < today() ? 'Overdue' : ((left(text(row['expiry-date']), 10)) <= (addDays(today(), settings['organization.settings']['certificate-soon-days'])) ? 'Due soon' : 'OK'))",
+            "expression": "row['expiry-date'] == null ? 'Unknown' : ((dateOf(row['expiry-date'])) < today() ? 'Overdue' : ((dateOf(row['expiry-date'])) <= (addDays(today(), settings['organization.settings']['certificate-soon-days'])) ? 'Due soon' : 'OK'))",
             "name": "expiry"
           }
         ],
@@ -1364,7 +1364,7 @@
         },
         "computed": [
           {
-            "expression": "row['certified-date'] == null ? '' : left(text(row['certified-date']), 10)",
+            "expression": "dateOf(row['certified-date'])",
             "name": "certifiedDate"
           }
         ],
@@ -1420,11 +1420,11 @@
         },
         "computed": [
           {
-            "expression": "row['joined-date'] == null ? '' : left(text(row['joined-date']), 10)",
+            "expression": "dateOf(row['joined-date'])",
             "name": "joinedDate"
           },
           {
-            "expression": "row['left-date'] == null ? '' : left(text(row['left-date']), 10)",
+            "expression": "dateOf(row['left-date'])",
             "name": "leftDate"
           },
           {

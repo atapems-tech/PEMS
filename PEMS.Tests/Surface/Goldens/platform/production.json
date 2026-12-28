@@ -382,7 +382,10 @@
               "recordType": "production.event"
             },
             "values": {
-              "details": "text:سفارش {new.order-number} ایجاد شد.",
+              "details": {
+                "en": "Order {new.order-number} was created.",
+                "fa": "سفارش {new.order-number} ایجاد شد."
+              },
               "employeeId": "context:employeeId",
               "eventType": "literal:OrderPlanned",
               "id": "literal:",
@@ -912,7 +915,7 @@
                       "material-item": "record.material",
                       "production-batch": "record['source-batch']",
                       "quantity": "delta['on-hand-quantity']",
-                      "reason": "'مصرف تولید - اجرای ' + coalesce(posted.runNumber, '')",
+                      "reason": "fillTokens(step.texts.why, 'run', coalesce(posted.runNumber, ''))",
                       "reference-id": "record.id",
                       "reference-type": "'ProductionInput'",
                       "storage-location": "posted.storageLocationId",
@@ -961,7 +964,13 @@
                   },
                   "when": "isEmpty(posted.warehouseId)"
                 }
-              ]
+              ],
+              "texts": {
+                "why": {
+                  "en": "Production use - run {{run}}",
+                  "fa": "مصرف تولید - اجرای {{run}}"
+                }
+              }
             },
             "values": {
               "id": "field:productionInputId",
@@ -1059,7 +1068,7 @@
                       "material-item": "record.material",
                       "production-batch": "record.batch",
                       "quantity": "delta['on-hand-quantity']",
-                      "reason": "'دریافت تولید - بچ ' + coalesce(posted.batchNumber, '')",
+                      "reason": "fillTokens(step.texts.why, 'batch', coalesce(posted.batchNumber, ''))",
                       "reference-id": "record.id",
                       "reference-type": "'ProductionOutput'",
                       "storage-location": "posted.storageLocationId",
@@ -1095,7 +1104,13 @@
                   },
                   "when": "isEmpty(posted.warehouseId)"
                 }
-              ]
+              ],
+              "texts": {
+                "why": {
+                  "en": "Production receipt - batch {{batch}}",
+                  "fa": "دریافت تولید - بچ {{batch}}"
+                }
+              }
             },
             "values": {
               "batchNumber": "step:batch.batch-number",
@@ -1179,7 +1194,10 @@
               "recordType": "production.event"
             },
             "values": {
-              "details": "text:{quantity} از متریال #{materialItemId}",
+              "details": {
+                "en": "{quantity} of material #{materialItemId}",
+                "fa": "{quantity} از متریال #{materialItemId}"
+              },
               "employeeId": "context:employeeId",
               "eventType": "literal:InputConsumed",
               "id": "literal:",
@@ -1373,7 +1391,10 @@
               "recordType": "production.event"
             },
             "values": {
-              "details": "text:{quantity} به بچ {given.batch-number}{made.batch-number}",
+              "details": {
+                "en": "{quantity} to batch {given.batch-number}{made.batch-number}",
+                "fa": "{quantity} به بچ {given.batch-number}{made.batch-number}"
+              },
               "employeeId": "context:employeeId",
               "eventType": "literal:OutputRecorded",
               "id": "literal:",
@@ -3639,7 +3660,7 @@
               "uom": "uom"
             },
             "model": "production.order",
-            "when": "(isEmpty(sets.window.first.fromDay) or isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.fromDay) and (isEmpty(sets.window.first.toDay) or isEmpty(row.start) or left(row.start, 10) <= sets.window.first.toDay)",
+            "when": "(isEmpty(sets.window.first.fromDay) or isEmpty(row.finish) or dateOf(row.finish) >= sets.window.first.fromDay) and (isEmpty(sets.window.first.toDay) or isEmpty(row.start) or dateOf(row.start) <= sets.window.first.toDay)",
             "where": {
               "status": {
                 "in": [
@@ -3662,7 +3683,7 @@
               "plannedQuantity": "row.quantity",
               "plannedStartDate": "row.start",
               "productionOrderId": "row.id",
-              "scheduleHealth": "isEmpty(row.start) ? 'Unscheduled' : not isEmpty(row.finish) and left(row.finish, 10) < today() ? 'Delayed' : row.state == 'on-hold' ? 'AtRisk' : 'OnTrack'",
+              "scheduleHealth": "isEmpty(row.start) ? 'Unscheduled' : not isEmpty(row.finish) and dateOf(row.finish) < today() ? 'Delayed' : row.state == 'on-hold' ? 'AtRisk' : 'OnTrack'",
               "status": "row.state == 'draft' ? 'Draft' : row.state == 'planned' ? 'Planned' : row.state == 'released' ? 'Released' : row.state == 'in-progress' ? 'InProgress' : 'OnHold'",
               "uomCode": "coalesce(unit.code, '')",
               "workCenterCode": "coalesce(place.code, '')"
@@ -3766,9 +3787,9 @@
         "sets": {
           "booked": {
             "add": {
-              "firstDay": "max(left(row.start, 10), sets.window.first.startDay)",
+              "firstDay": "max(dateOf(row.start), sets.window.first.startDay)",
               "hours": "(diffDays(row.lastDay, row.firstDay) + 1) * sets.window.first.hours",
-              "lastDay": "max(row.firstDay, min(left(coalesce(row.finish, row.start), 10), sets.window.first.endDay))"
+              "lastDay": "max(row.firstDay, min(dateOf(coalesce(row.finish, row.start)), sets.window.first.endDay))"
             },
             "fields": {
               "center": "work-center",
@@ -3796,7 +3817,7 @@
               }
             },
             "model": "production.order",
-            "when": "isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.startDay",
+            "when": "isEmpty(row.finish) or dateOf(row.finish) >= sets.window.first.startDay",
             "where": {
               "planned-start": {
                 "lt": "expr:addDays(sets.window.first.endDay, 1)"
@@ -11425,14 +11446,20 @@
           ],
           "fields": {
             "from": {
-              "kind": "text",
-              "label": "From (YYYY-MM-DD)",
+              "kind": "date",
+              "label": {
+                "en": "From",
+                "fa": "از تاریخ"
+              },
               "name": "from",
               "value": "{{params.from}}"
             },
             "to": {
-              "kind": "text",
-              "label": "To (YYYY-MM-DD)",
+              "kind": "date",
+              "label": {
+                "en": "To",
+                "fa": "تا تاریخ"
+              },
               "name": "to",
               "value": "{{params.to}}"
             }
@@ -14968,14 +14995,20 @@
           ],
           "fields": {
             "from": {
-              "kind": "text",
-              "label": "From (YYYY-MM-DD)",
+              "kind": "date",
+              "label": {
+                "en": "From",
+                "fa": "از تاریخ"
+              },
               "name": "from",
               "value": "{{params.from}}"
             },
             "to": {
-              "kind": "text",
-              "label": "To (YYYY-MM-DD)",
+              "kind": "date",
+              "label": {
+                "en": "To",
+                "fa": "تا تاریخ"
+              },
               "name": "to",
               "value": "{{params.to}}"
             }
@@ -20678,7 +20711,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "diffHours(values['target-date'], left(values['target-date'], 10)) != 0"
+            "when": "diffHours(values['target-date'], dateOf(values['target-date'])) != 0"
           },
           {
             "counts": [],

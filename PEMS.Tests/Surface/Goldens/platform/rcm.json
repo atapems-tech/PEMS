@@ -309,7 +309,7 @@
               "values": {
                 "comment": "'From approved RCM Decision #' + text(values.id)",
                 "hidden": "values.consequence == 'Hidden'",
-                "note": "trim('Applied by ' + text(values.actor) + ' from RCM Decision #' + text(values.id) + ' (approved by ' + text(values.by) + ' on ' + left(text(values.at), 10) + '). ' + text(values.why))",
+                "note": "trim('Applied by ' + text(values.actor) + ' from RCM Decision #' + text(values.id) + ' (approved by ' + text(values.by) + ' on ' + dateOf(values.at) + '). ' + text(values.why))",
                 "type": "given(values.type, values.other)"
               }
             },
@@ -431,41 +431,28 @@
           },
           {
             "as": "g",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "equipment": "equipment",
-                "strategy": "strategy"
-              },
-              "optional": true,
-              "permission": "RCMFMEA.Approve",
-              "recordType": "maintenance.strategy-assignment",
-              "where": {
-                "is-active": true
-              }
-            },
-            "values": {
-              "equipment": "field:equipmentId",
-              "strategy": "step:sid.id"
-            }
-          },
-          {
-            "as": "ng",
-            "handler": "record.create",
+            "handler": "record.save",
             "parameters": {
               "gate": "fromDecision",
+              "key": [
+                "strategy",
+                "equipment"
+              ],
+              "keyWhere": {
+                "is-active": true
+              },
               "map": {
                 "equipment": "equipment",
                 "strategy": "strategy"
               },
+              "onExisting": "keep",
               "recordType": "maintenance.strategy-assignment"
             },
             "values": {
               "equipment": "field:equipmentId",
               "id": "literal:",
               "strategy": "step:sid.id"
-            },
-            "when": "steps.g.found != 'true'"
+            }
           },
           {
             "as": "t",
@@ -488,15 +475,12 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "id": "given(values.old, values.new)",
                 "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'"
               }
             },
             "values": {
               "id": "field:rcmDecisionId",
-              "name": "step:t.name",
-              "new": "step:ng.id",
-              "old": "step:g.id"
+              "name": "step:t.name"
             }
           },
           {
@@ -522,7 +506,7 @@
               }
             },
             "values": {
-              "assignment": "step:gid.id",
+              "assignment": "step:g.id",
               "equipment": "field:equipmentId",
               "strategy": "step:sid.id"
             },
@@ -537,7 +521,7 @@
               }
             },
             "values": {
-              "new": "step:gid.id",
+              "new": "step:g.id",
               "now": "step:p.strategy-assignment"
             }
           },
@@ -587,7 +571,7 @@
               "recordType": "work.pm-plan"
             },
             "values": {
-              "assignment": "step:gid.id",
+              "assignment": "step:g.id",
               "equipment": "field:equipmentId",
               "id": "literal:",
               "interval": "step:t.interval-days",

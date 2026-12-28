@@ -7828,7 +7828,23 @@
           "signed-by": {},
           "signed-date": {},
           "state": {},
-          "status": {},
+          "status": {
+            "choices": [
+              "acknowledged",
+              "approved",
+              "archived",
+              "closed",
+              "draft",
+              "issued",
+              "pending-approval",
+              "referred",
+              "registered",
+              "rejected",
+              "returned",
+              "sent",
+              "under-review"
+            ]
+          },
           "subject": {},
           "to": {}
         },
@@ -8091,22 +8107,6 @@
             ],
             "palette": true,
             "pick": false,
-            "texts": {
-              "letter-type": {
-                "Incoming": {
-                  "en": "Incoming",
-                  "fa": "وارده"
-                },
-                "Internal": {
-                  "en": "Internal",
-                  "fa": "داخلی"
-                },
-                "Outgoing": {
-                  "en": "Outgoing",
-                  "fa": "صادره"
-                }
-              }
-            },
             "type": "Letter",
             "urls": [
               "/p/letter-details?id={id}"
@@ -8251,7 +8251,15 @@
       },
       "correspondence.letter-attachment": {
         "fields": {
-          "ai-status": {},
+          "ai-status": {
+            "choices": [
+              "completed",
+              "failed",
+              "not-applicable",
+              "pending",
+              "processing"
+            ]
+          },
           "file-extension": {},
           "file-name": {},
           "file-path": {},

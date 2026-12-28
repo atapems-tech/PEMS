@@ -1056,7 +1056,7 @@
             "compute": {
               "isLinear": "row.symbology != 'QR'",
               "isQr": "row.symbology == 'QR'",
-              "metaLine": "'Generated ' + left(text(row.createdDate), 10)",
+              "metaLine": "'Generated ' + dateOf(row.createdDate)",
               "subtitleLine": "row.targetType",
               "titleLine": "isEmpty(row.label) ? row.targetType + ' #' + text(row.targetId) : row.label"
             }

@@ -635,7 +635,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Maintenance class",
             "fa": "کلاس نگهداری"
@@ -644,6 +644,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "maintenanceClass",
+          "optionsFrom": "assets.asset.maintenance-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -654,7 +655,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "status": {
           "autoFocus": false,
@@ -830,7 +832,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Maintenance class",
             "fa": "کلاس نگهداری"
@@ -839,6 +841,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "maintenanceClass",
+          "optionsFrom": "assets.asset.maintenance-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -849,7 +852,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "status": {
           "autoFocus": false,

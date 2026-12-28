@@ -400,7 +400,7 @@
               "filterable": true,
               "header": {
                 "en": "SQL",
-                "fa": "SQL"
+                "fa": "دستور SQL"
               },
               "hidden": false,
               "hideZero": false,

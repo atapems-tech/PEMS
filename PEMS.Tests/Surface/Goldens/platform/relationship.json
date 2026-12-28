@@ -1291,8 +1291,8 @@
                 ],
                 "fields": [
                   "id",
-                  "title",
-                  "status"
+                  "status",
+                  "title"
                 ],
                 "recordType": "tasks.meeting",
                 "sort": [
@@ -1332,8 +1332,8 @@
                 ],
                 "fields": [
                   "id",
-                  "title",
-                  "status"
+                  "status",
+                  "title"
                 ],
                 "recordType": "tasks.meeting",
                 "sort": [
@@ -2179,8 +2179,8 @@
                 ],
                 "fields": [
                   "id",
-                  "tag-number",
-                  "name"
+                  "name",
+                  "tag-number"
                 ],
                 "recordType": "assets.equipment",
                 "sort": [
@@ -2301,8 +2301,8 @@
                 ],
                 "fields": [
                   "id",
-                  "tag-number",
-                  "name"
+                  "name",
+                  "tag-number"
                 ],
                 "recordType": "assets.equipment",
                 "sort": [
@@ -2383,8 +2383,8 @@
                 ],
                 "fields": [
                   "id",
-                  "tag-number",
-                  "name"
+                  "name",
+                  "tag-number"
                 ],
                 "recordType": "assets.equipment",
                 "sort": [
@@ -2781,13 +2781,13 @@
                 "asStored": true,
                 "fields": [
                   "id",
-                  "document-no",
-                  "title",
-                  "status",
-                  "vendor",
                   "contract",
+                  "document-no",
+                  "equipment",
                   "related-mr",
-                  "equipment"
+                  "status",
+                  "title",
+                  "vendor"
                 ],
                 "recordType": "documents.item",
                 "sort": [
@@ -2819,12 +2819,12 @@
                 "asStored": true,
                 "fields": [
                   "id",
-                  "document-number",
                   "document-description",
-                  "workflow-status",
-                  "vendor",
+                  "document-number",
+                  "equipment",
                   "po",
-                  "equipment"
+                  "vendor",
+                  "workflow-status"
                 ],
                 "recordType": "vdr.item",
                 "sort": [
@@ -2856,12 +2856,12 @@
                 "asStored": true,
                 "fields": [
                   "id",
-                  "tag-number",
-                  "name",
                   "area",
                   "is-active",
+                  "name",
                   "project",
-                  "related-mr"
+                  "related-mr",
+                  "tag-number"
                 ],
                 "recordType": "assets.equipment",
                 "sort": [
@@ -2907,9 +2907,9 @@
                 "asStored": true,
                 "fields": [
                   "id",
+                  "is-active",
                   "package-number",
-                  "title",
-                  "is-active"
+                  "title"
                 ],
                 "recordType": "supply.procurement-package",
                 "sort": [
@@ -3161,8 +3161,8 @@
                 ],
                 "fields": [
                   "id",
-                  "mr-number",
-                  "equipment-tag"
+                  "equipment-tag",
+                  "mr-number"
                 ],
                 "recordType": "supply.material-requisition"
               }

@@ -239,6 +239,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "inspectionType",
+          "optionsFrom": "assets.inspection.inspection-type.options",
           "ordered": false,
           "placeholder": {
             "en": "Vibration, Thickness, Visual...",
@@ -542,6 +543,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "inspectionType",
+          "optionsFrom": "assets.inspection.inspection-type.options",
           "ordered": false,
           "placeholder": {
             "en": "Vibration, Thickness, Visual...",

@@ -191,7 +191,13 @@
         "cases": [
           {
             "count": "attribution",
-            "note": "row.label + ': RequiresWarehouseAttribution (work-order demand ' + text(row.gross) + ' has no warehouse; it is not assigned to one by inference)'",
+            "note": "fillTokens(step.texts.noPlace, 'item', row.label, 'gross', text(row.gross))",
+            "texts": {
+              "noPlace": {
+                "en": "{{item}}: RequiresWarehouseAttribution (work-order demand {{gross}} has no warehouse; it is not assigned to one by inference)",
+                "fa": "{{item}}: RequiresWarehouseAttribution (تقاضای دستورکار به مقدار {{gross}} انبار ندارد؛ انبار حدس زده نمی‌شود)"
+              }
+            },
             "when": "isEmpty(row.warehouse)"
           },
           {
@@ -199,11 +205,17 @@
               {
                 "link": "replenishment",
                 "model": "warehouse.replenishment-history",
+                "texts": {
+                  "why": {
+                    "en": "no longer definitive: {{reason}}",
+                    "fa": "دیگر قطعی نیست: {{reason}}"
+                  }
+                },
                 "values": {
                   "action": "'NotDefinitive'",
                   "from-status": "current.state == 'dismissed' ? 'Dismissed' : 'Open'",
                   "input-fingerprint": "saved['input-fingerprint']",
-                  "note": "'no longer definitive: ' + row.blockingText",
+                  "note": "fillTokens(step.texts.why, 'reason', row.blockingText)",
                   "occurred-at": "now()",
                   "revision": "saved.revision",
                   "run": "run.id",
@@ -398,11 +410,21 @@
               {
                 "link": "replenishment",
                 "model": "warehouse.replenishment-history",
+                "texts": {
+                  "more": {
+                    "en": "shortage increased from {{before}} (at dismissal) to {{now}}",
+                    "fa": "کمبود از {{before}} (هنگام رد) به {{now}} رسید"
+                  },
+                  "newSource": {
+                    "en": "a demand source that did not exist at dismissal now contributes",
+                    "fa": "منبع تقاضایی که هنگام رد نبود اکنون سهم دارد"
+                  }
+                },
                 "values": {
                   "action": "'AutoReopened'",
                   "from-status": "'Dismissed'",
                   "input-fingerprint": "saved['input-fingerprint']",
-                  "note": "row.shortage > (coalesce(current['dismissed-shortage'], 0)) ? 'shortage increased from ' + text((coalesce(current['dismissed-shortage'], 0))) + ' (at dismissal) to ' + text(row.shortage) : 'a demand source that did not exist at dismissal now contributes'",
+                  "note": "row.shortage > (coalesce(current['dismissed-shortage'], 0)) ? fillTokens(step.texts.more, 'before', text((coalesce(current['dismissed-shortage'], 0))), 'now', text(row.shortage)) : step.texts.newSource",
                   "occurred-at": "now()",
                   "revision": "saved.revision",
                   "run": "run.id",

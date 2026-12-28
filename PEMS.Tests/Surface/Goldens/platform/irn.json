@@ -2210,24 +2210,10 @@
             "fa": "تصمیم"
           },
           "labelHidden": false,
+          "maxLength": 20,
           "multiple": false,
           "name": "action",
-          "options": [
-            {
-              "label": {
-                "en": "Replace",
-                "fa": "جایگزینی"
-              },
-              "value": "Replace"
-            },
-            {
-              "label": {
-                "en": "Close short",
-                "fa": "بستن با کسری"
-              },
-              "value": "CloseShort"
-            }
-          ],
+          "optionsFrom": "warehouse.irn-line.rejection-action.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2315,24 +2301,10 @@
             "fa": "تصمیم"
           },
           "labelHidden": false,
+          "maxLength": 20,
           "multiple": false,
           "name": "action",
-          "options": [
-            {
-              "label": {
-                "en": "Replace",
-                "fa": "جایگزینی"
-              },
-              "value": "Replace"
-            },
-            {
-              "label": {
-                "en": "Close short",
-                "fa": "بستن با کسری"
-              },
-              "value": "CloseShort"
-            }
-          ],
+          "optionsFrom": "warehouse.irn-line.rejection-action.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,

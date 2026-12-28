@@ -1110,6 +1110,41 @@
               "en": "Interval factor for criticality C",
               "fa": "ضریب بازه برای بحرانیت C"
             }
+          },
+          {
+            "field": "preventive-type",
+            "header": {
+              "en": "Maintenance type code of a preventive strategy",
+              "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+            }
+          },
+          {
+            "field": "predictive-type",
+            "header": {
+              "en": "Maintenance type code of a predictive strategy",
+              "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+            }
+          },
+          {
+            "field": "cbm-type",
+            "header": {
+              "en": "Maintenance type code of a condition-based strategy",
+              "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+            }
+          },
+          {
+            "field": "corrective-type",
+            "header": {
+              "en": "Maintenance type code of a corrective strategy",
+              "fa": "کد نوع نگهداری راهبرد اصلاحی"
+            }
+          },
+          {
+            "field": "run-to-failure-type",
+            "header": {
+              "en": "Maintenance type code of a run-to-failure strategy",
+              "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+            }
           }
         ],
         "dataSource": "maintenance.settings",
@@ -1128,12 +1163,17 @@
       "kind": "action",
       "parameters": {
         "map": {
+          "cbm-type": "cbm-type",
           "class-a-factor": "class-a-factor",
           "class-c-factor": "class-c-factor",
+          "corrective-type": "corrective-type",
           "daily-days": "daily-days",
           "monthly-days": "monthly-days",
+          "predictive-type": "predictive-type",
+          "preventive-type": "preventive-type",
           "quarterly-days": "quarterly-days",
           "ready-from-plans": "ready-from-plans",
+          "run-to-failure-type": "run-to-failure-type",
           "semi-annual-days": "semi-annual-days",
           "weekly-days": "weekly-days",
           "yearly-days": "yearly-days"
@@ -2206,12 +2246,23 @@
           "ready-from-plans",
           "class-a-factor",
           "class-c-factor",
+          "preventive-type",
+          "predictive-type",
+          "cbm-type",
+          "corrective-type",
+          "run-to-failure-type",
           "is-active",
           "created-at"
         ],
         "lookups": [],
         "recordType": "maintenance.settings",
-        "search": [],
+        "search": [
+          "preventive-type",
+          "predictive-type",
+          "cbm-type",
+          "corrective-type",
+          "run-to-failure-type"
+        ],
         "sort": [
           "-created-at"
         ]
@@ -4014,9 +4065,40 @@
         "yearly-days",
         "ready-from-plans",
         "class-a-factor",
-        "class-c-factor"
+        "class-c-factor",
+        "preventive-type",
+        "predictive-type",
+        "cbm-type",
+        "corrective-type",
+        "run-to-failure-type"
       ],
       "fields": {
+        "cbm-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "CBM",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a condition-based strategy",
+            "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "cbm-type",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "class-a-factor": {
           "autoFocus": false,
           "columnToggles": false,
@@ -4073,6 +4155,32 @@
           "slugFrozen": false,
           "step": "0.01"
         },
+        "corrective-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "CM",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a corrective strategy",
+            "fa": "کد نوع نگهداری راهبرد اصلاحی"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "corrective-type",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "daily-days": {
           "autoFocus": false,
           "columnToggles": false,
@@ -4127,6 +4235,58 @@
           "secret": false,
           "slugFrozen": false
         },
+        "predictive-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "PDM",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a predictive strategy",
+            "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "predictive-type",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "preventive-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "PM",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a preventive strategy",
+            "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "preventive-type",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "quarterly-days": {
           "autoFocus": false,
           "columnToggles": false,
@@ -4168,6 +4328,32 @@
           "min": 1,
           "multiple": false,
           "name": "ready-from-plans",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "run-to-failure-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "RTF",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a run-to-failure strategy",
+            "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "run-to-failure-type",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4282,9 +4468,40 @@
         "yearly-days",
         "ready-from-plans",
         "class-a-factor",
-        "class-c-factor"
+        "class-c-factor",
+        "preventive-type",
+        "predictive-type",
+        "cbm-type",
+        "corrective-type",
+        "run-to-failure-type"
       ],
       "fields": {
+        "cbm-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "CBM",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a condition-based strategy",
+            "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "cbm-type",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "class-a-factor": {
           "autoFocus": false,
           "columnToggles": false,
@@ -4341,6 +4558,32 @@
           "slugFrozen": false,
           "step": "0.01"
         },
+        "corrective-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "CM",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a corrective strategy",
+            "fa": "کد نوع نگهداری راهبرد اصلاحی"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "corrective-type",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "daily-days": {
           "autoFocus": false,
           "columnToggles": false,
@@ -4395,6 +4638,58 @@
           "secret": false,
           "slugFrozen": false
         },
+        "predictive-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "PDM",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a predictive strategy",
+            "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "predictive-type",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "preventive-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "PM",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a preventive strategy",
+            "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "preventive-type",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "quarterly-days": {
           "autoFocus": false,
           "columnToggles": false,
@@ -4436,6 +4731,32 @@
           "min": 1,
           "multiple": false,
           "name": "ready-from-plans",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "run-to-failure-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "RTF",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Maintenance type code of a run-to-failure strategy",
+            "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "run-to-failure-type",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9509,6 +9830,11 @@
             "ready-from-plans",
             "class-a-factor",
             "class-c-factor",
+            "preventive-type",
+            "predictive-type",
+            "cbm-type",
+            "corrective-type",
+            "run-to-failure-type",
             "_actions"
           ],
           "columns": {
@@ -9573,6 +9899,23 @@
               "type": "actions",
               "width": 140
             },
+            "cbm-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Maintenance type code of a condition-based strategy",
+                "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "cbm-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
             "class-a-factor": {
               "actions": [],
               "filterable": true,
@@ -9605,6 +9948,23 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
+              "width": 140
+            },
+            "corrective-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Maintenance type code of a corrective strategy",
+                "fa": "کد نوع نگهداری راهبرد اصلاحی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "corrective-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
               "width": 140
             },
             "daily-days": {
@@ -9641,6 +10001,40 @@
               "type": "number",
               "width": 140
             },
+            "predictive-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Maintenance type code of a predictive strategy",
+                "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "predictive-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "preventive-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Maintenance type code of a preventive strategy",
+                "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "preventive-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
             "quarterly-days": {
               "actions": [],
               "filterable": true,
@@ -9673,6 +10067,23 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
+              "width": 140
+            },
+            "run-to-failure-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Maintenance type code of a run-to-failure strategy",
+                "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "run-to-failure-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
               "width": 140
             },
             "semi-annual-days": {
@@ -9794,9 +10205,22 @@
             "yearly-days",
             "ready-from-plans",
             "class-a-factor",
-            "class-c-factor"
+            "class-c-factor",
+            "preventive-type",
+            "predictive-type",
+            "cbm-type",
+            "corrective-type",
+            "run-to-failure-type"
           ],
           "fields": {
+            "cbm-type": {
+              "key": "cbm-type",
+              "label": {
+                "en": "Maintenance type code of a condition-based strategy",
+                "fa": "کد نوع نگهداری راهبرد مبتنی بر وضعیت"
+              },
+              "type": "text"
+            },
             "class-a-factor": {
               "key": "class-a-factor",
               "label": {
@@ -9812,6 +10236,14 @@
                 "fa": "ضریب بازه برای بحرانیت C"
               },
               "type": "number"
+            },
+            "corrective-type": {
+              "key": "corrective-type",
+              "label": {
+                "en": "Maintenance type code of a corrective strategy",
+                "fa": "کد نوع نگهداری راهبرد اصلاحی"
+              },
+              "type": "text"
             },
             "daily-days": {
               "key": "daily-days",
@@ -9829,6 +10261,22 @@
               },
               "type": "number"
             },
+            "predictive-type": {
+              "key": "predictive-type",
+              "label": {
+                "en": "Maintenance type code of a predictive strategy",
+                "fa": "کد نوع نگهداری راهبرد پیش‌بینانه"
+              },
+              "type": "text"
+            },
+            "preventive-type": {
+              "key": "preventive-type",
+              "label": {
+                "en": "Maintenance type code of a preventive strategy",
+                "fa": "کد نوع نگهداری راهبرد پیشگیرانه"
+              },
+              "type": "text"
+            },
             "quarterly-days": {
               "key": "quarterly-days",
               "label": {
@@ -9844,6 +10292,14 @@
                 "fa": "داده آماده است از چند برنامه‌ی تعیین‌شده"
               },
               "type": "number"
+            },
+            "run-to-failure-type": {
+              "key": "run-to-failure-type",
+              "label": {
+                "en": "Maintenance type code of a run-to-failure strategy",
+                "fa": "کد نوع نگهداری راهبرد اجرا تا خرابی"
+              },
+              "type": "text"
             },
             "semi-annual-days": {
               "key": "semi-annual-days",
@@ -12413,7 +12869,13 @@
             "default": false
           },
           "priority": {
-            "default": "Medium"
+            "choices": [
+              "critical",
+              "high",
+              "low",
+              "medium"
+            ],
+            "default": "medium"
           }
         },
         "read": {},
@@ -12748,11 +13210,17 @@
       "maintenance.settings": {
         "afterSave": "detail",
         "fields": {
+          "cbm-type": {
+            "default": "CBM"
+          },
           "class-a-factor": {
             "default": 0.5
           },
           "class-c-factor": {
             "default": 1.5
+          },
+          "corrective-type": {
+            "default": "CM"
           },
           "daily-days": {
             "default": 1
@@ -12760,11 +13228,20 @@
           "monthly-days": {
             "default": 30
           },
+          "predictive-type": {
+            "default": "PDM"
+          },
+          "preventive-type": {
+            "default": "PM"
+          },
           "quarterly-days": {
             "default": 91
           },
           "ready-from-plans": {
             "default": 5
+          },
+          "run-to-failure-type": {
+            "default": "RTF"
           },
           "semi-annual-days": {
             "default": 182
@@ -13152,7 +13629,7 @@
             "missing": false,
             "set": "content",
             "show": {},
-            "when": "not isEmpty(values['start-date']) and diffDays(values['start-date'], today()) < 0 and left(coalesce(values['start-date'], ''), 10) != left(coalesce(row['start-date'], ''), 10) and counts.held == 0"
+            "when": "not isEmpty(values['start-date']) and diffDays(values['start-date'], today()) < 0 and coalesce(dateOf(values['start-date']), '') != coalesce(dateOf(row['start-date']), '') and counts.held == 0"
           },
           {
             "counts": [],

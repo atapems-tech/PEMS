@@ -19,9 +19,11 @@
             "blocks[8].cards[1].links[0].href": "/p/definition-kinds",
             "blocks[8].cards[2].links[0].href": "/p/definition-editor?ref=core:menu:sidebar-menu&pointer=/items",
             "blocks[8].cards[3].links[0].href": "/p/component-catalog",
-            "blocks[8].cards[4].links[0].href": "/f/definition-import",
-            "blocks[8].cards[5].links[0].href": "/p/migrator-history",
-            "blocks[8].cards[5].links[1].href": "/f/migrator-run"
+            "blocks[8].cards[4].links[0].href": "/p/definition-texts",
+            "blocks[8].cards[5].links[0].href": "/f/definition-import",
+            "blocks[8].cards[6].links[0].href": "/p/migrator-history",
+            "blocks[8].cards[6].links[1].href": "/f/migrator-run",
+            "blocks[8].cards[7].links[0].href": "/p/definition-grants"
           }
         }
       },

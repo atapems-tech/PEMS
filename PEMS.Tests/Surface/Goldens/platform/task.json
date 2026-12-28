@@ -476,7 +476,8 @@
       "parameters": {
         "read": {
           "fields": [
-            "name"
+            "name",
+            "sort-order"
           ],
           "recordType": "tasks.status",
           "sort": [
@@ -503,7 +504,8 @@
               "many": true,
               "read": {
                 "fields": [
-                  "name"
+                  "name",
+                  "sort-order"
                 ],
                 "recordType": "tasks.status",
                 "sort": [
@@ -992,7 +994,7 @@
             "texts": "tasks.sprint.status"
           },
           {
-            "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(left(text(row['end-date']), 10), ''))",
+            "expression": "trim(coalesce(dateOf(row['start-date']), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(dateOf(row['end-date']), ''))",
             "name": "period"
           },
           {
@@ -1111,7 +1113,7 @@
             }
           },
           {
-            "expression": "if(row['due-date'] == null, '', ' - ' + left(text(row['due-date']), 10) + if(row.late == true, ' (' + row.lateWord + ')', ''))",
+            "expression": "if(row['due-date'] == null, '', ' - ' + dateOf(row['due-date']) + if(row.late == true, ' (' + row.lateWord + ')', ''))",
             "name": "cardDue"
           },
           {
@@ -1266,7 +1268,7 @@
             "name": "canCreate"
           },
           {
-            "expression": "' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '')",
+            "expression": "' - ' + coalesce(dateOf(row.sprintStart), '') + ' - ' + coalesce(dateOf(row.sprintEnd), '')",
             "name": "sprintDates"
           },
           {

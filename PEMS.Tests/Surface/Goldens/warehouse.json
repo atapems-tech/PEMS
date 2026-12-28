@@ -27,11 +27,17 @@
                     }
                   ],
                   "set": {
-                    "purpose": "'Warehouse intake of work order ' + row.number",
+                    "purpose": "fillTokens(step.texts.purpose, 'order', text(row.number))",
                     "requested-by": "user.employee",
                     "requested-date": "now()",
                     "warehouse": "sets.site.first.id",
                     "work-order": "row.id"
+                  },
+                  "texts": {
+                    "purpose": {
+                      "en": "Warehouse intake of work order {{order}}",
+                      "fa": "تأمین اقلام دستورکار {{order}}"
+                    }
                   },
                   "write": "create"
                 }
@@ -76,7 +82,7 @@
                 }
               ],
               "returns": {
-                "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'",
+                "comment": "fillTokens(step.texts.sourced, 'number', saved['requisition-number'])",
                 "finished": "coalesce(sets.left.first.quantity, 0) <= 0"
               },
               "rows": "orders",
@@ -314,6 +320,12 @@
                   },
                   "model": "warehouse.unit"
                 }
+              },
+              "texts": {
+                "sourced": {
+                  "en": "All stock lines sourced ({{number}})",
+                  "fa": "همه‌ی اقلام انباری تأمین شد ({{number}})"
+                }
               }
             }
           },
@@ -369,11 +381,17 @@
                     }
                   ],
                   "set": {
-                    "purpose": "'Warehouse intake of work order ' + row.number",
+                    "purpose": "fillTokens(step.texts.purpose, 'order', text(row.number))",
                     "requested-by": "user.employee",
                     "requested-date": "now()",
                     "warehouse": "sets.site.first.id",
                     "work-order": "row.id"
+                  },
+                  "texts": {
+                    "purpose": {
+                      "en": "Warehouse intake of work order {{order}}",
+                      "fa": "تأمین اقلام دستورکار {{order}}"
+                    }
                   },
                   "write": "create"
                 }
@@ -439,7 +457,7 @@
                 }
               ],
               "returns": {
-                "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'",
+                "comment": "fillTokens(step.texts.sourced, 'number', saved['requisition-number'])",
                 "finished": "coalesce(sets.left.first.quantity, 0) <= 0"
               },
               "rows": "orders",
@@ -676,6 +694,12 @@
                     "name": "name"
                   },
                   "model": "warehouse.unit"
+                }
+              },
+              "texts": {
+                "sourced": {
+                  "en": "All stock lines sourced ({{number}})",
+                  "fa": "همه‌ی اقلام انباری تأمین شد ({{number}})"
                 }
               }
             },
@@ -1643,6 +1667,16 @@
             "name": "uom_label"
           },
           {
+            "field": "work-order",
+            "label": "work-order-number",
+            "name": "work-order_label"
+          },
+          {
+            "field": "store-requisition-line",
+            "label": "material-item",
+            "name": "store-requisition-line_label"
+          },
+          {
             "field": "employee",
             "label": "last-name",
             "name": "employee_label"
@@ -1852,6 +1886,11 @@
             "field": "replenishment",
             "label": "input-fingerprint",
             "name": "replenishment_label"
+          },
+          {
+            "field": "run",
+            "label": "request-key",
+            "name": "run_label"
           },
           {
             "field": "actor",
@@ -5118,8 +5157,8 @@
             "uom_label",
             "reference-type",
             "reference-id",
-            "work-order",
-            "store-requisition-line",
+            "work-order_label",
+            "store-requisition-line_label",
             "material-reservation",
             "employee_label",
             "transaction-date",
@@ -5311,9 +5350,9 @@
               "type": "text",
               "width": 140
             },
-            "store-requisition-line": {
+            "store-requisition-line_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Store requisition line",
                 "fa": "ردیف درخواست انبار"
@@ -5321,11 +5360,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "store-requisition-line",
+              "key": "store-requisition-line_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "transaction-date": {
@@ -5396,9 +5435,9 @@
               "type": "text",
               "width": 140
             },
-            "work-order": {
+            "work-order_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Work order",
                 "fa": "دستور کار"
@@ -5406,11 +5445,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "work-order",
+              "key": "work-order_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             }
           },
@@ -5456,8 +5495,8 @@
             "uom_label",
             "reference-type",
             "reference-id",
-            "work-order",
-            "store-requisition-line",
+            "work-order_label",
+            "store-requisition-line_label",
             "material-reservation",
             "employee_label",
             "transaction-date",
@@ -5537,13 +5576,13 @@
               },
               "type": "text"
             },
-            "store-requisition-line": {
-              "key": "store-requisition-line",
+            "store-requisition-line_label": {
+              "key": "store-requisition-line_label",
               "label": {
                 "en": "Store requisition line",
                 "fa": "ردیف درخواست انبار"
               },
-              "type": "number"
+              "type": "text"
             },
             "transaction-date": {
               "key": "transaction-date",
@@ -5577,13 +5616,13 @@
               },
               "type": "text"
             },
-            "work-order": {
-              "key": "work-order",
+            "work-order_label": {
+              "key": "work-order_label",
               "label": {
                 "en": "Work order",
                 "fa": "دستور کار"
               },
-              "type": "number"
+              "type": "text"
             }
           }
         }
@@ -6547,7 +6586,7 @@
             "usable-quantity",
             "unreserved-demand",
             "input-fingerprint",
-            "run",
+            "run_label",
             "actor_label",
             "note",
             "occurred-at",
@@ -6720,9 +6759,9 @@
               "type": "number",
               "width": 140
             },
-            "run": {
+            "run_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Run",
                 "fa": "اجرا"
@@ -6730,11 +6769,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "run",
+              "key": "run_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "shortage-quantity": {
@@ -6849,7 +6888,7 @@
             "usable-quantity",
             "unreserved-demand",
             "input-fingerprint",
-            "run",
+            "run_label",
             "actor_label",
             "note",
             "occurred-at"
@@ -6919,13 +6958,13 @@
               },
               "type": "number"
             },
-            "run": {
-              "key": "run",
+            "run_label": {
+              "key": "run_label",
               "label": {
                 "en": "Run",
                 "fa": "اجرا"
               },
-              "type": "number"
+              "type": "text"
             },
             "shortage-quantity": {
               "key": "shortage-quantity",
@@ -10889,10 +10928,26 @@
         "fields": {
           "changed-by": {},
           "changed-date": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "cancelled",
+              "closed",
+              "draft",
+              "pending-approval",
+              "submitted"
+            ]
+          },
           "irn": {},
           "reason": {},
-          "to-status": {}
+          "to-status": {
+            "choices": [
+              "cancelled",
+              "closed",
+              "draft",
+              "pending-approval",
+              "submitted"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -10921,7 +10976,12 @@
           "order-line": {},
           "received-quantity": {},
           "rejected-quantity": {},
-          "rejection-action": {},
+          "rejection-action": {
+            "choices": [
+              "close-short",
+              "replace"
+            ]
+          },
           "rejection-decided-at": {},
           "rejection-decided-by": {},
           "storage-location": {},
@@ -11215,7 +11275,15 @@
         "fields": {
           "action": {},
           "actor": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "closed",
+              "converted",
+              "dismissed",
+              "open",
+              "superseded"
+            ]
+          },
           "input-fingerprint": {},
           "note": {},
           "occurred-at": {},
@@ -11223,7 +11291,15 @@
           "revision": {},
           "run": {},
           "shortage-quantity": {},
-          "to-status": {},
+          "to-status": {
+            "choices": [
+              "closed",
+              "converted",
+              "dismissed",
+              "open",
+              "superseded"
+            ]
+          },
           "unreserved-demand": {},
           "usable-quantity": {}
         },
@@ -11492,11 +11568,35 @@
         "fields": {
           "changed-by": {},
           "changed-date": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "approved",
+              "cancelled",
+              "closed",
+              "draft",
+              "issued",
+              "partially-issued",
+              "rejected",
+              "reserved",
+              "submitted"
+            ]
+          },
           "reason": {},
           "request-key": {},
           "store-requisition": {},
-          "to-status": {}
+          "to-status": {
+            "choices": [
+              "approved",
+              "cancelled",
+              "closed",
+              "draft",
+              "issued",
+              "partially-issued",
+              "rejected",
+              "reserved",
+              "submitted"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [

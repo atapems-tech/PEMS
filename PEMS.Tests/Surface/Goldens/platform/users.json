@@ -73,16 +73,60 @@
       }
     },
     "/a/users-export": {
-      "handler": "operation.invoke",
+      "handler": "file.export",
       "handlerGate": true,
       "key": "users-export",
       "kind": "action",
       "parameters": {
-        "action": "Export",
-        "args": {
-          "onlyActive": "field:onlyActive"
-        },
-        "model": "Users"
+        "columns": [
+          {
+            "field": "userName",
+            "header": {
+              "en": "UserName",
+              "fa": "نام کاربری"
+            }
+          },
+          {
+            "field": "fullName",
+            "header": {
+              "en": "FullName",
+              "fa": "نام کامل"
+            }
+          },
+          {
+            "field": "email",
+            "header": {
+              "en": "Email",
+              "fa": "ایمیل"
+            }
+          },
+          {
+            "field": "roles",
+            "header": {
+              "en": "Roles",
+              "fa": "نقش‌ها"
+            }
+          },
+          {
+            "field": "isActive",
+            "header": {
+              "en": "IsActive",
+              "fa": "فعال"
+            }
+          },
+          {
+            "field": "lastLoginDate",
+            "format": "yyyy-MM-dd HH:mm:ss",
+            "header": {
+              "en": "LastLoginDate",
+              "fa": "آخرین ورود"
+            }
+          }
+        ],
+        "dataSource": "users-grid",
+        "dateSeparator": "_",
+        "fileName": "Users",
+        "format": "xlsx"
       }
     },
     "/a/users-reset-admin": {
@@ -138,10 +182,79 @@
       "key": "users-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "Rows",
-        "model": "Users"
+        "as": {
+          "email": "email",
+          "fullName": "full-name",
+          "isActive": "is-active",
+          "lastLoginDate": "last-login-date",
+          "userName": "user-name"
+        },
+        "computed": [
+          {
+            "expression": "row.locks > 0",
+            "name": "lockedOut"
+          },
+          {
+            "expression": "row.adminRoles > 0",
+            "name": "isAdmin"
+          }
+        ],
+        "counts": [
+          {
+            "measure": "list",
+            "name": "roles",
+            "parent": "user",
+            "recordType": "core.user-role",
+            "text": "{role.name}"
+          },
+          {
+            "name": "adminRoles",
+            "parent": "user",
+            "recordType": "core.user-role",
+            "where": {
+              "role.name": "SystemAdmin"
+            }
+          },
+          {
+            "name": "locks",
+            "on": "id",
+            "parent": "id",
+            "recordType": "core.user",
+            "where": {
+              "lockout-end": {
+                "gt": "$utcnow"
+              }
+            }
+          }
+        ],
+        "fields": [
+          "user-name",
+          "full-name",
+          "employee-id",
+          "email",
+          "last-login-date",
+          "lockout-end",
+          "is-active"
+        ],
+        "recordType": "core.user",
+        "search": [
+          "user-name",
+          "full-name",
+          "email"
+        ],
+        "sort": [
+          "user-name"
+        ],
+        "where": {
+          "is-active": {
+            "in": [
+              "param:onlyActive?",
+              true
+            ]
+          }
+        }
       },
-      "provider": "operation",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -2012,7 +2125,8 @@
               "label": {
                 "en": "Full name",
                 "fa": "نام کامل"
-              }
+              },
+              "wide": false
             },
             "isActive": {
               "key": "isActive",

@@ -1,5 +1,101 @@
 {
   "addresses": {
+    "/a/assets.classification-rule.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "assets.classification-rule.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "assets.classification-rule"
+      },
+      "permission": "assets.classification-rule.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/assets.classification-rule.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "assets.classification-rule.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "tier",
+            "header": {
+              "en": "What must fit",
+              "fa": "چه چیزی باید جور باشد"
+            }
+          },
+          {
+            "field": "equipment-type",
+            "header": {
+              "en": "Equipment type",
+              "fa": "نوع تجهیز"
+            }
+          },
+          {
+            "field": "name-text",
+            "header": {
+              "en": "Name",
+              "fa": "نام"
+            }
+          },
+          {
+            "field": "class-code",
+            "header": {
+              "en": "Class code",
+              "fa": "کد کلاس"
+            }
+          },
+          {
+            "field": "reason",
+            "header": {
+              "en": "Reason",
+              "fa": "دلیل"
+            }
+          },
+          {
+            "field": "display-order",
+            "header": {
+              "en": "Order",
+              "fa": "ترتیب"
+            }
+          }
+        ],
+        "dataSource": "assets.classification-rule",
+        "fileName": "assets-classification-rule",
+        "format": "xlsx",
+        "title": {
+          "en": "Equipment classification rule",
+          "fa": "قاعده‌ی طبقه‌بندی تجهیز"
+        }
+      },
+      "permission": "assets.classification-rule.read"
+    },
+    "/a/assets.classification-rule.save": {
+      "handler": "record.save",
+      "key": "assets.classification-rule.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "class-code": "class-code",
+          "display-order": "display-order",
+          "equipment-type": "equipment-type",
+          "name-text": "name-text",
+          "reason": "reason",
+          "tier": "tier"
+        },
+        "recordType": "assets.classification-rule"
+      },
+      "permission": "assets.classification-rule.write",
+      "redirect": "/assets/classification-rule/{id}",
+      "success": {
+        "en": "Equipment classification rule saved.",
+        "fa": "قاعده‌ی طبقه‌بندی تجهیز ذخیره شد."
+      }
+    },
     "/a/assets.settings.delete": {
       "handler": "record.delete",
       "handlerGate": true,
@@ -127,6 +223,22 @@
     "/assets/cause-effect/{id}/edit": {
       "kind": "slug",
       "target": "/f/assets.cause-effect/{id}"
+    },
+    "/assets/classification-rule": {
+      "kind": "slug",
+      "target": "/p/assets.classification-rule"
+    },
+    "/assets/classification-rule/new": {
+      "kind": "slug",
+      "target": "/f/assets.classification-rule"
+    },
+    "/assets/classification-rule/{id}": {
+      "kind": "slug",
+      "target": "/p/assets.classification-rule._detail?id={id}"
+    },
+    "/assets/classification-rule/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/assets.classification-rule/{id}"
     },
     "/assets/classification-suggestion": {
       "kind": "slug",
@@ -352,6 +464,79 @@
       "kind": "slug",
       "target": "/f/assets.static-equipment/{id}"
     },
+    "/d/assets.classification-rule": {
+      "key": "assets.classification-rule",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "tier",
+          "equipment-type",
+          "name-text",
+          "class-code",
+          "reason",
+          "display-order",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "assets.classification-rule",
+        "search": [
+          "tier",
+          "equipment-type",
+          "name-text",
+          "class-code",
+          "reason"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "assets.classification-rule.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/assets.classification-rule.class-code.options": {
+      "key": "assets.classification-rule.class-code.options",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "distinct": true,
+        "label": "class-code",
+        "maxRows": 200,
+        "recordType": "assets.classification-rule",
+        "value": "class-code"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/assets.classification-rule.equipment-type.options": {
+      "key": "assets.classification-rule.equipment-type.options",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "distinct": true,
+        "label": "equipment-type",
+        "maxRows": 200,
+        "recordType": "assets.classification-rule",
+        "value": "equipment-type"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/assets.classification-rule.options": {
+      "key": "assets.classification-rule.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "equipment-type",
+        "recordType": "assets.classification-rule"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/assets.equipment-class": {
       "key": "assets.equipment-class",
       "kind": "data-source",
@@ -540,6 +725,410 @@
     "/f/assets.cause-effect/{id}": {
       "found": false,
       "kind": "form"
+    },
+    "/f/assets.classification-rule": {
+      "fieldOrder": [
+        "tier",
+        "equipment-type",
+        "name-text",
+        "class-code",
+        "reason",
+        "display-order"
+      ],
+      "fields": {
+        "class-code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Class code",
+            "fa": "کد کلاس"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "class-code",
+          "optionsFrom": "assets.classification-rule.class-code.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "display-order": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "display-order",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "equipment-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment type",
+            "fa": "نوع تجهیز"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "equipment-type",
+          "optionsFrom": "assets.classification-rule.equipment-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name-text": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name-text",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "tier": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "What must fit",
+            "fa": "چه چیزی باید جور باشد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "tier",
+          "options": [
+            {
+              "label": {
+                "en": "The type",
+                "fa": "نوع"
+              },
+              "value": "type"
+            },
+            {
+              "label": {
+                "en": "The type and the name",
+                "fa": "نوع و نام"
+              },
+              "value": "type-and-name"
+            },
+            {
+              "label": {
+                "en": "The type and the start of the name",
+                "fa": "نوع و آغاز نام"
+              },
+              "value": "name-start"
+            },
+            {
+              "label": {
+                "en": "The type and the name, only as a suggestion",
+                "fa": "نوع و نام، فقط به‌صورت پیشنهاد"
+              },
+              "value": "review"
+            }
+          ],
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "assets.classification-rule",
+      "kind": "form",
+      "mode": "create",
+      "permission": "assets.classification-rule.write",
+      "submits": "/a/assets.classification-rule.save",
+      "title": {
+        "en": "New Equipment classification rule",
+        "fa": "ثبت قاعده‌ی طبقه‌بندی تجهیز"
+      }
+    },
+    "/f/assets.classification-rule/{id}": {
+      "fieldOrder": [
+        "tier",
+        "equipment-type",
+        "name-text",
+        "class-code",
+        "reason",
+        "display-order"
+      ],
+      "fields": {
+        "class-code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Class code",
+            "fa": "کد کلاس"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "multiple": false,
+          "name": "class-code",
+          "optionsFrom": "assets.classification-rule.class-code.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "display-order": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "display-order",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "equipment-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment type",
+            "fa": "نوع تجهیز"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "equipment-type",
+          "optionsFrom": "assets.classification-rule.equipment-type.options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name-text": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name-text",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "tier": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "What must fit",
+            "fa": "چه چیزی باید جور باشد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "tier",
+          "options": [
+            {
+              "label": {
+                "en": "The type",
+                "fa": "نوع"
+              },
+              "value": "type"
+            },
+            {
+              "label": {
+                "en": "The type and the name",
+                "fa": "نوع و نام"
+              },
+              "value": "type-and-name"
+            },
+            {
+              "label": {
+                "en": "The type and the start of the name",
+                "fa": "نوع و آغاز نام"
+              },
+              "value": "name-start"
+            },
+            {
+              "label": {
+                "en": "The type and the name, only as a suggestion",
+                "fa": "نوع و نام، فقط به‌صورت پیشنهاد"
+              },
+              "value": "review"
+            }
+          ],
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "assets.classification-rule",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "assets.classification-rule.write",
+      "submits": "/a/assets.classification-rule.save",
+      "title": {
+        "en": "Edit Equipment classification rule",
+        "fa": "ویرایش قاعده‌ی طبقه‌بندی تجهیز"
+      }
     },
     "/f/assets.classification-suggestion": {
       "found": false,
@@ -1075,6 +1664,318 @@
     "/p/assets.cause-effect._detail": {
       "found": false,
       "kind": "page"
+    },
+    "/p/assets.classification-rule": {
+      "key": "assets.classification-rule",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "tier",
+            "equipment-type",
+            "name-text",
+            "class-code",
+            "reason",
+            "display-order",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "assets.classification-rule.read",
+                  "tone": "secondary",
+                  "url": "/assets/classification-rule/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "assets.classification-rule.write",
+                  "tone": "secondary",
+                  "url": "/assets/classification-rule/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Equipment classification rule row?",
+                    "fa": "این ردیف «قاعده‌ی طبقه‌بندی تجهیز» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "assets.classification-rule.delete",
+                  "tone": "danger",
+                  "url": "/a/assets.classification-rule.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "class-code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Class code",
+                "fa": "کد کلاس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "class-code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "display-order": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "display-order",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "equipment-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment type",
+                "fa": "نوع تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "name-text": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name-text",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "tier": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "What must fit",
+                "fa": "چه چیزی باید جور باشد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tier",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/assets/classification-rule/export",
+            "url": "/d/assets.classification-rule"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/assets/classification-rule/new"
+          },
+          "permission": "assets.classification-rule.write"
+        }
+      },
+      "permission": "assets.classification-rule.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Equipment classification rule",
+        "fa": "قاعده‌ی طبقه‌بندی تجهیز"
+      }
+    },
+    "/p/assets.classification-rule._detail": {
+      "key": "assets.classification-rule._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/assets/classification-rule"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/assets/classification-rule/{{params.id|url}}/edit"
+          },
+          "permission": "assets.classification-rule.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "tier",
+            "equipment-type",
+            "name-text",
+            "class-code",
+            "reason",
+            "display-order"
+          ],
+          "fields": {
+            "class-code": {
+              "key": "class-code",
+              "label": {
+                "en": "Class code",
+                "fa": "کد کلاس"
+              },
+              "type": "text"
+            },
+            "display-order": {
+              "key": "display-order",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "type": "number"
+            },
+            "equipment-type": {
+              "key": "equipment-type",
+              "label": {
+                "en": "Equipment type",
+                "fa": "نوع تجهیز"
+              },
+              "type": "text"
+            },
+            "name-text": {
+              "key": "name-text",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "type": "text"
+            },
+            "reason": {
+              "key": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "type": "text"
+            },
+            "tier": {
+              "key": "tier",
+              "label": {
+                "en": "What must fit",
+                "fa": "چه چیزی باید جور باشد"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "assets.classification-rule.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Equipment classification rule",
+        "fa": "قاعده‌ی طبقه‌بندی تجهیز"
+      }
     },
     "/p/assets.classification-suggestion": {
       "found": false,
@@ -1845,9 +2746,25 @@
       "found": false,
       "kind": "page"
     },
+    "DELETE /api/assets/classification-rule/{id}": {
+      "kind": "api",
+      "runs": "/a/assets.classification-rule.delete"
+    },
     "DELETE /api/assets/settings/{id}": {
       "kind": "api",
       "runs": "/a/assets.settings.delete"
+    },
+    "GET /api/assets/classification-rule": {
+      "kind": "api",
+      "runs": "/d/assets.classification-rule"
+    },
+    "GET /api/assets/classification-rule/export": {
+      "kind": "api",
+      "runs": "/a/assets.classification-rule.export"
+    },
+    "GET /api/assets/classification-rule/{id}": {
+      "kind": "api",
+      "runs": "/d/assets.classification-rule"
     },
     "GET /api/assets/equipment-class": {
       "kind": "api",
@@ -1877,9 +2794,17 @@
       "kind": "api",
       "runs": "/d/assets.settings"
     },
+    "POST /api/assets/classification-rule": {
+      "kind": "api",
+      "runs": "/a/assets.classification-rule.save"
+    },
     "POST /api/assets/settings": {
       "kind": "api",
       "runs": "/a/assets.settings.save"
+    },
+    "PUT /api/assets/classification-rule/{id}": {
+      "kind": "api",
+      "runs": "/a/assets.classification-rule.save"
     },
     "PUT /api/assets/settings/{id}": {
       "kind": "api",
@@ -1890,6 +2815,7 @@
   "definitions": {
     "menu": [
       "assets.asset-model-menu",
+      "assets.classification-rule-model-menu",
       "assets.equipment-criticality-model-menu",
       "assets.equipment-model-menu",
       "assets.functional-location-model-menu",
@@ -1902,6 +2828,7 @@
       "assets.asset",
       "assets.calibration",
       "assets.cause-effect",
+      "assets.classification-rule",
       "assets.classification-suggestion",
       "assets.control-loop",
       "assets.equipment",
@@ -1926,6 +2853,9 @@
     "permission-set": [
       "assets-defaults",
       "assets-entities"
+    ],
+    "reference-data": [
+      "assets-classification-rules"
     ]
   },
   "facts": {
@@ -2062,6 +2992,75 @@
         "read": {},
         "write": {
           "delete": "assets.cause-effect.delete"
+        }
+      },
+      "assets.classification-rule": {
+        "afterSave": "detail",
+        "fields": {
+          "class-code": {},
+          "display-order": {
+            "default": 0
+          },
+          "equipment-type": {},
+          "name-text": {},
+          "reason": {},
+          "tier": {
+            "choices": [
+              "name-start",
+              "review",
+              "type",
+              "type-and-name"
+            ]
+          }
+        },
+        "read": {
+          "permission": "assets.classification-rule.read"
+        },
+        "rules": [
+          {
+            "counts": [],
+            "field": "name-text",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This kind of rule needs the name.",
+              "fa": "این گونه قاعده به نام هم نیاز دارد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values.tier != 'type' and isEmpty(values['name-text'])"
+          },
+          {
+            "counts": [],
+            "field": "name-text",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "A rule for the type alone has no name.",
+              "fa": "قاعده‌ی «نوع» نام ندارد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values.tier == 'type' and not isEmpty(values['name-text'])"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "tier",
+              "equipment-type",
+              "name-text"
+            ],
+            "message": {
+              "en": "There is already a rule for this text.",
+              "fa": "برای این متن از قبل قاعده‌ای هست."
+            }
+          }
+        ],
+        "write": {
+          "create": "assets.classification-rule.write",
+          "delete": "assets.classification-rule.delete",
+          "edit": "assets.classification-rule.write"
         }
       },
       "assets.classification-suggestion": {
@@ -2677,6 +3676,18 @@
   },
   "group": "assets",
   "menus": {
+    "assets.classification-rule": {
+      "kind": "Link",
+      "order": 15,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Equipment classification rule",
+        "fa": "قاعده‌ی طبقه‌بندی تجهیز"
+      },
+      "titleKey": "Equipment classification rule",
+      "url": "/assets/classification-rule"
+    },
     "assets.settings": {
       "kind": "Link",
       "order": 10,
@@ -6740,9 +7751,16 @@
     },
     "SystemAdmin": {
       "may": {
+        "/a/assets.classification-rule.delete": true,
+        "/a/assets.classification-rule.export": true,
+        "/a/assets.classification-rule.save": true,
         "/a/assets.settings.delete": true,
         "/a/assets.settings.export": true,
         "/a/assets.settings.save": true,
+        "/assets/classification-rule": true,
+        "/assets/classification-rule/new": true,
+        "/assets/classification-rule/{id}": true,
+        "/assets/classification-rule/{id}/edit": true,
         "/assets/equipment-class": true,
         "/assets/equipment-class/{id}": true,
         "/assets/equipment-criticality": true,
@@ -6751,6 +7769,10 @@
         "/assets/settings/new": true,
         "/assets/settings/{id}": true,
         "/assets/settings/{id}/edit": true,
+        "/d/assets.classification-rule": true,
+        "/d/assets.classification-rule.class-code.options": true,
+        "/d/assets.classification-rule.equipment-type.options": true,
+        "/d/assets.classification-rule.options": true,
         "/d/assets.equipment-class": true,
         "/d/assets.equipment-class.options": true,
         "/d/assets.equipment-class.tree-nodes": true,
@@ -6758,16 +7780,24 @@
         "/d/assets.equipment-criticality.options": true,
         "/d/assets.settings": true,
         "/d/assets.settings.options": true,
+        "/f/assets.classification-rule": true,
+        "/f/assets.classification-rule/{id}": true,
         "/f/assets.settings": true,
         "/f/assets.settings/{id}": true,
         "/p/assets": true,
+        "/p/assets.classification-rule": true,
+        "/p/assets.classification-rule._detail": true,
         "/p/assets.equipment-class": true,
         "/p/assets.equipment-class._detail": true,
         "/p/assets.equipment-criticality": true,
         "/p/assets.equipment-criticality._detail": true,
         "/p/assets.settings": true,
         "/p/assets.settings._detail": true,
+        "DELETE /api/assets/classification-rule/{id}": true,
         "DELETE /api/assets/settings/{id}": true,
+        "GET /api/assets/classification-rule": true,
+        "GET /api/assets/classification-rule/export": true,
+        "GET /api/assets/classification-rule/{id}": true,
         "GET /api/assets/equipment-class": true,
         "GET /api/assets/equipment-class/{id}": true,
         "GET /api/assets/equipment-criticality": true,
@@ -6775,10 +7805,13 @@
         "GET /api/assets/settings": true,
         "GET /api/assets/settings/export": true,
         "GET /api/assets/settings/{id}": true,
+        "POST /api/assets/classification-rule": true,
         "POST /api/assets/settings": true,
+        "PUT /api/assets/classification-rule/{id}": true,
         "PUT /api/assets/settings/{id}": true
       },
       "menu": {
+        "assets.classification-rule": true,
         "assets.settings": true,
         "cmms.asset": true
       },
@@ -6790,6 +7823,19 @@
             "toggle": true
           },
           "new": true
+        },
+        "/p/assets.classification-rule": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/assets.classification-rule._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
         },
         "/p/assets.equipment-class": {
           "grid": {

@@ -1,0 +1,161 @@
+{
+  "key": "tabs",
+  "component": "PEMS.UI.Components.PemsTabs",
+  "category": "navigation",
+  "icon": "bi-segmented-nav",
+  "nameKey": "component.tabs",
+  "optionsParameter": "Options",
+  "manifestVersion": 1,
+  "options": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hideWhenEmpty": {
+              "type": "boolean"
+            },
+            "showCount": {
+              "type": "boolean"
+            },
+            "panelAttributes": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "key",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "open": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "variant": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "css": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "listCss": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "panelsCss": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "attributes": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      }
+    },
+    "required": [
+      "id",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "parameters": [
+    {
+      "name": "childContent",
+      "type": "RenderFragment`1",
+      "kind": "slot",
+      "required": false
+    },
+    {
+      "name": "options",
+      "type": "TabsOptions",
+      "kind": "option",
+      "required": true
+    }
+  ],
+  "sample": {
+    "id": "t",
+    "items": [
+      {
+        "key": "a",
+        "label": {
+          "en": "Overview",
+          "fa": "نمای کلی"
+        }
+      },
+      {
+        "key": "b",
+        "label": {
+          "en": "Files",
+          "fa": "فایل‌ها"
+        }
+      }
+    ]
+  },
+  "settings": [
+    "variant",
+    "css",
+    "size"
+  ],
+  "inputs": [
+    "id",
+    "items",
+    "open",
+    "listCss",
+    "panelsCss",
+    "attributes"
+  ]
+}

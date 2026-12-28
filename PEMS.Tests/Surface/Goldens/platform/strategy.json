@@ -195,9 +195,15 @@
               "values": {
                 "action": "'Assigned'",
                 "assignment": "row.id",
-                "comment": "coalesce(row.tag, '') + ' (moved from v' + values.before + ')'",
+                "comment": "fillTokens(step.texts.moved, 'tag', coalesce(row.tag, ''), 'version', text(values.before))",
                 "strategy": "values.id",
                 "version-number": "values.version"
+              }
+            },
+            "texts": {
+              "moved": {
+                "en": "{{tag}} (moved from v{{version}})",
+                "fa": "{{tag}} (منتقل‌شده از نسخه‌ی {{version}})"
               }
             },
             "values": {
@@ -783,7 +789,7 @@
                 "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
                 "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
                 "title": "if(isEmpty(values.title), '', trim(values.title))",
-                "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', 'PM', 'Predictive', 'PDM', 'CBM', 'CBM', 'Corrective', 'CM', 'RunToFailure', 'RTF', '')"
+                "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', (settings['maintenance.settings']['preventive-type']), 'Predictive', (settings['maintenance.settings']['predictive-type']), 'CBM', (settings['maintenance.settings']['cbm-type']), 'Corrective', (settings['maintenance.settings']['corrective-type']), 'RunToFailure', (settings['maintenance.settings']['run-to-failure-type']), '')"
               }
             }
           },
@@ -2223,7 +2229,7 @@
                 "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
                 "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
                 "title": "if(isEmpty(values.title), '', trim(values.title))",
-                "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', 'PM', 'Predictive', 'PDM', 'CBM', 'CBM', 'Corrective', 'CM', 'RunToFailure', 'RTF', '')"
+                "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', (settings['maintenance.settings']['preventive-type']), 'Predictive', (settings['maintenance.settings']['predictive-type']), 'CBM', (settings['maintenance.settings']['cbm-type']), 'Corrective', (settings['maintenance.settings']['corrective-type']), 'RunToFailure', (settings['maintenance.settings']['run-to-failure-type']), '')"
               }
             },
             "values": {
@@ -3918,11 +3924,11 @@
         "asStored": true,
         "computed": [
           {
-            "expression": "isEmpty(row['review-date']) ? null : left(text(row['review-date']), 10)",
+            "expression": "dateOf(row['review-date'])",
             "name": "reviewDate"
           },
           {
-            "expression": "isEmpty(row['start-date']) ? null : left(text(row['start-date']), 10)",
+            "expression": "dateOf(row['start-date'])",
             "name": "startDate"
           },
           {
@@ -4058,7 +4064,7 @@
             "name": "thresholds"
           },
           {
-            "expression": "isEmpty(row['approved-by']) ? null : trim(row['approved-by'] + ' ' + coalesce(left(text(row['approved-at']), 10), ''))",
+            "expression": "isEmpty(row['approved-by']) ? null : trim(row['approved-by'] + ' ' + coalesce(dateOf(row['approved-at']), ''))",
             "name": "approved"
           },
           {
@@ -6397,6 +6403,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6488,6 +6495,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6813,6 +6821,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6904,6 +6913,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,

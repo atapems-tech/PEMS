@@ -2707,7 +2707,7 @@
             "compute": {
               "hasConflict": "row.conflict != null",
               "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', row.sameEquipment, 'Same Equipment', 'Same Functional Location')",
-              "timeWindow": "if((row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null), 'Unknown', row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap')"
+              "timeWindow": "if((row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null), 'unknown', row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'overlap', 'none')"
             }
           },
           {
@@ -2719,15 +2719,15 @@
               "timeWindowText": {
                 "of": "timeWindow",
                 "texts": {
-                  "No overlap": {
+                  "none": {
                     "en": "No overlap",
                     "fa": "بدون هم‌پوشانی"
                   },
-                  "Overlap confirmed": {
+                  "overlap": {
                     "en": "Overlap confirmed",
                     "fa": "هم‌پوشانی دارد"
                   },
-                  "Unknown": {
+                  "unknown": {
                     "en": "Unknown",
                     "fa": "نامعلوم"
                   }

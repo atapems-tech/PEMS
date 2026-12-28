@@ -5744,6 +5744,41 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/erm.report-line.entry-status.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Submitted",
+            "fa": "ارسال‌شده"
+          },
+          "value": "submitted"
+        },
+        {
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "value": "active"
+        },
+        {
+          "label": {
+            "en": "Completed",
+            "fa": "تکمیل‌شده"
+          },
+          "value": "completed"
+        },
+        {
+          "label": {
+            "en": "Rejected",
+            "fa": "ردشده"
+          },
+          "value": "rejected"
+        }
+      ],
+      "key": "erm.report-line.entry-status.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
     "/d/erm.report-line.options": {
       "key": "erm.report-line.options",
       "kind": "data-source",
@@ -10720,7 +10755,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -10746,7 +10781,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -10865,7 +10900,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -10891,7 +10926,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -16244,7 +16279,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Register status",
             "fa": "وضعیت در ثبت"
@@ -16253,6 +16288,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "entry-status",
+          "optionsFrom": "erm.report-line.entry-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -16517,7 +16553,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Register status",
             "fa": "وضعیت در ثبت"
@@ -16526,6 +16562,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "entry-status",
+          "optionsFrom": "erm.report-line.entry-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -47333,7 +47370,7 @@
               "low",
               "medium"
             ],
-            "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW')",
+            "formula": "if(values.rpn >= settings['high-from'], 'HIGH', values.rpn >= settings['medium-from'], 'MEDIUM', 'LOW')",
             "formulaSettings": "erm.criteria"
           },
           "probability": {},
@@ -47820,7 +47857,7 @@
               "low",
               "medium"
             ],
-            "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW')",
+            "formula": "if(values.rpn >= settings['high-from'], 'HIGH', values.rpn >= settings['medium-from'], 'MEDIUM', 'LOW')",
             "formulaSettings": "erm.criteria"
           },
           "objective": {},
@@ -48606,7 +48643,14 @@
           "code": {},
           "description": {},
           "description-fa": {},
-          "entry-status": {},
+          "entry-status": {
+            "choices": [
+              "active",
+              "completed",
+              "rejected",
+              "submitted"
+            ]
+          },
           "entry-type": {
             "choices": [
               "opportunity",
@@ -49074,6 +49118,7 @@
     "(nothing)": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -49441,6 +49486,7 @@
     "Admin": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -49808,6 +49854,7 @@
     "Avl.Manager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -50175,6 +50222,7 @@
     "Avl.Specialist": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -50542,6 +50590,7 @@
     "Avl.Viewer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -50909,6 +50958,7 @@
     "ContractManager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -51276,6 +51326,7 @@
     "CorpStrategy.Committee": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -51643,6 +51694,7 @@
     "CorpStrategy.Council": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -52010,6 +52062,7 @@
     "CorpStrategy.Office": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -52377,6 +52430,7 @@
     "CorpStrategy.UnitManager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -52744,6 +52798,7 @@
     "CorpStrategy.UnitRep": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -53111,6 +53166,7 @@
     "CorpStrategy.Viewer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -53478,6 +53534,7 @@
     "Definitions.Editor": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -53845,6 +53902,7 @@
     "DisciplineEngineer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -54212,6 +54270,7 @@
     "DocumentController": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -54579,6 +54638,7 @@
     "EngineeringManager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -54946,6 +55006,7 @@
     "EngineeringSupervisor": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -55441,6 +55502,7 @@
         "/d/erm.rbs.options": true,
         "/d/erm.report": true,
         "/d/erm.report-line": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/d/erm.report-line.options": true,
         "/d/erm.report-validity": true,
         "/d/erm.report-validity.options": true,
@@ -56625,6 +56687,7 @@
         "/d/erm.rbs.options": true,
         "/d/erm.report": true,
         "/d/erm.report-line": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/d/erm.report-line.options": true,
         "/d/erm.report-validity": true,
         "/d/erm.report-validity.options": true,
@@ -57860,6 +57923,7 @@
         "/d/erm.rbs.options": true,
         "/d/erm.report": true,
         "/d/erm.report-line": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/d/erm.report-line.options": true,
         "/d/erm.report-validity": true,
         "/d/erm.report-validity.options": true,
@@ -59141,6 +59205,7 @@
         "/d/erm.rbs.options": true,
         "/d/erm.report": true,
         "/d/erm.report-line": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/d/erm.report-line.options": true,
         "/d/erm.report-validity": true,
         "/d/erm.report-validity.options": true,
@@ -60605,6 +60670,7 @@
         "/d/erm.rbs.options": true,
         "/d/erm.report": true,
         "/d/erm.report-line": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/d/erm.report-line.options": true,
         "/d/erm.report-validity": true,
         "/d/erm.report-validity.options": true,
@@ -61665,6 +61731,7 @@
     "Finance": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -62032,6 +62099,7 @@
     "HSE": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -62399,6 +62467,7 @@
     "Indicators.BankKeeper": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -62766,6 +62835,7 @@
     "Indicators.Owner": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -63133,6 +63203,7 @@
     "Knowledge.Committee": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -63500,6 +63571,7 @@
     "Knowledge.Contributor": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -63867,6 +63939,7 @@
     "Knowledge.ExpertReviewer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -64234,6 +64307,7 @@
     "Knowledge.Hr": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -64601,6 +64675,7 @@
     "Knowledge.ProcessOwner": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -64968,6 +65043,7 @@
     "Knowledge.Specialist": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -65335,6 +65411,7 @@
     "Knowledge.SuggestionCommittee": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -65702,6 +65779,7 @@
     "Knowledge.SuggestionSecretary": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -66069,6 +66147,7 @@
     "Knowledge.UnitManager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -66436,6 +66515,7 @@
     "Legal": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -66803,6 +66883,7 @@
     "MNT.DisciplineHead": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -67170,6 +67251,7 @@
     "MNT.Expert": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -67537,6 +67619,7 @@
     "MNT.Manager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -67904,6 +67987,7 @@
     "MNT.PlanningExpert": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -68271,6 +68355,7 @@
     "MNT.PlanningHead": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -68638,6 +68723,7 @@
     "MNT.SeniorExpert": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -69005,6 +69091,7 @@
     "MaintenanceEngineer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -69372,6 +69459,7 @@
     "Maturity.Assessor": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -69739,6 +69827,7 @@
     "Maturity.ProcessOwner": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -70106,6 +70195,7 @@
     "OPS.IssueAuthority": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -70473,6 +70563,7 @@
     "PRC.Buyer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -70840,6 +70931,7 @@
     "PRC.Manager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -71207,6 +71299,7 @@
     "Productivity.Assessor": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -71574,6 +71667,7 @@
     "Productivity.Committee": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -71941,6 +72035,7 @@
     "Productivity.FinanceReviewer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -72308,6 +72403,7 @@
     "Productivity.ProcessOwner": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -72675,6 +72771,7 @@
     "Productivity.ProjectLeader": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -73042,6 +73139,7 @@
     "Productivity.Specialist": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -73409,6 +73507,7 @@
     "Productivity.UnitManager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -73776,6 +73875,7 @@
     "QAManager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -74143,6 +74243,7 @@
     "Services.AccommodationOfficer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -74510,6 +74611,7 @@
     "Services.Analyst": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -74877,6 +74979,7 @@
     "Services.CateringSupervisor": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -75244,6 +75347,7 @@
     "Services.GeneralServicesOfficer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -75611,6 +75715,7 @@
     "Services.GroundsOfficer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -75978,6 +76083,7 @@
     "Services.Manager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -76345,6 +76451,7 @@
     "Services.NutritionOfficer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -76712,6 +76819,7 @@
     "Services.Requester": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -77079,6 +77187,7 @@
     "Services.Security": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -77446,6 +77555,7 @@
     "Services.SportOfficer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -77813,6 +77923,7 @@
     "Services.TravelOfficer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -78180,6 +78291,7 @@
     "Services.VehicleOfficer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -78547,6 +78659,7 @@
     "Supply.Buyer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -78914,6 +79027,7 @@
     "Supply.Committee": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -79281,6 +79395,7 @@
     "Supply.Evaluator": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -79648,6 +79763,7 @@
     "Supply.Expeditor": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -80015,6 +80131,7 @@
     "Supply.FinanceGuarantee": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -80382,6 +80499,7 @@
     "Supply.Manager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -80749,6 +80867,7 @@
     "Supply.Planner": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -81116,6 +81235,7 @@
     "Supply.ProcessOwner": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -81483,6 +81603,7 @@
     "Survey.Analyst": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -81850,6 +81971,7 @@
     "Survey.Manager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -82217,6 +82339,7 @@
     "Survey.Respondent": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -82808,6 +82931,7 @@
         "/d/erm.rbs.options": true,
         "/d/erm.report": true,
         "/d/erm.report-line": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/d/erm.report-line.options": true,
         "/d/erm.report-validity": true,
         "/d/erm.report-validity.options": true,
@@ -84138,6 +84262,7 @@
     "Viewer": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -84505,6 +84630,7 @@
     "WH.Manager": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,
@@ -84872,6 +84998,7 @@
     "WH.Storekeeper": {
       "may": {
         "/d/erm-user-options": true,
+        "/d/erm.report-line.entry-status.options": true,
         "/f/erm-action": true,
         "/f/erm-action/{id}": true,
         "/f/erm-appetite": true,

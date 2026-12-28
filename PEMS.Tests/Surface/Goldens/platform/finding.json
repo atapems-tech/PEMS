@@ -141,10 +141,20 @@
                   "when": "isEmpty(values.employeeId)"
                 }
               ],
+              "texts": {
+                "reportedText": {
+                  "en": "Finding ({{condition}}) on {{date}}: {{description}}",
+                  "fa": "یافته ({{condition}}) در تاریخ {{date}}: {{description}}"
+                },
+                "titleText": {
+                  "en": "Finding - {{condition}} - Equipment #{{equipment}}",
+                  "fa": "یافته - {{condition}} - تجهیز شماره {{equipment}}"
+                }
+              },
               "values": {
-                "reported": "'یافته (' + coalesce(values.condition, '') + ') در تاریخ ' + left(values.observedAt, 10) + ': ' + coalesce(values.description, '')",
+                "reported": "fillTokens(values.reportedText, 'condition', coalesce(values.condition, ''), 'date', dateOf(values.observedAt), 'description', coalesce(values.description, ''))",
                 "source": "'Finding#' + coalesce(values.id, '')",
-                "title": "'Finding - ' + coalesce(values.condition, '') + ' - Equipment #' + coalesce(values.equipment, '')"
+                "title": "fillTokens(values.titleText, 'condition', coalesce(values.condition, ''), 'equipment', coalesce(values.equipment, ''))"
               }
             },
             "values": {

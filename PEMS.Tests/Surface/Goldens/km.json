@@ -30967,7 +30967,9 @@
       },
       "km.settings": {
         "fields": {
-          "horizon-years": {},
+          "horizon-years": {
+            "default": 3
+          },
           "saving-points1": {},
           "saving-points2": {},
           "saving-points3": {},
@@ -31038,7 +31040,7 @@
             "formula": "(coalesce(values['cost-before'], 0) - coalesce(values['cost-after'], 0)) * coalesce(values['yearly-quantity'], 0) + coalesce(values['other-saving'], 0)"
           },
           "horizon-saving": {
-            "formula": "values['adjusted-saving'] * coalesce(settings['horizon-years'], 3) - coalesce(values.investment, 0)",
+            "formula": "values['adjusted-saving'] * settings['horizon-years'] - coalesce(values.investment, 0)",
             "formulaSettings": "km.settings"
           },
           "hr-answer": {},

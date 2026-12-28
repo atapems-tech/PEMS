@@ -1117,6 +1117,102 @@
         "fa": "وضعیت تغییر کرد."
       }
     },
+    "/a/supply.contract-reviewers.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "supply.contract-reviewers.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "supply.contract-reviewers"
+      },
+      "permission": "supply.contract-reviewers.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/supply.contract-reviewers.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "supply.contract-reviewers.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "engineering",
+            "header": {
+              "en": "Engineering",
+              "fa": "مهندسی"
+            }
+          },
+          {
+            "field": "technical-inspection",
+            "header": {
+              "en": "Technical inspection",
+              "fa": "بازرسی فنی"
+            }
+          },
+          {
+            "field": "legal",
+            "header": {
+              "en": "Legal",
+              "fa": "حقوقی"
+            }
+          },
+          {
+            "field": "finance",
+            "header": {
+              "en": "Finance",
+              "fa": "مالی"
+            }
+          },
+          {
+            "field": "procurement",
+            "header": {
+              "en": "Procurement",
+              "fa": "تدارکات"
+            }
+          },
+          {
+            "field": "hse",
+            "header": {
+              "en": "HSE",
+              "fa": "HSE"
+            }
+          }
+        ],
+        "dataSource": "supply.contract-reviewers",
+        "fileName": "supply-contract-reviewers",
+        "format": "xlsx",
+        "title": {
+          "en": "Contract review roles",
+          "fa": "نقش‌های بازبینی قرارداد"
+        }
+      },
+      "permission": "supply.contract-reviewers.read"
+    },
+    "/a/supply.contract-reviewers.save": {
+      "handler": "record.save",
+      "key": "supply.contract-reviewers.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "engineering": "engineering",
+          "finance": "finance",
+          "hse": "hse",
+          "legal": "legal",
+          "procurement": "procurement",
+          "technical-inspection": "technical-inspection"
+        },
+        "recordType": "supply.contract-reviewers"
+      },
+      "permission": "supply.contract-reviewers.write",
+      "redirect": "/supply/contract-reviewers/{id}",
+      "success": {
+        "en": "Contract review roles saved.",
+        "fa": "نقش‌های بازبینی قرارداد ذخیره شد."
+      }
+    },
     "/a/supply.procurement-settings.delete": {
       "handler": "record.delete",
       "handlerGate": true,
@@ -1501,6 +1597,12 @@
         ],
         "lookups": [
           {
+            "field": "winner-vendor-id",
+            "label": "name",
+            "name": "winnerVendorIdName",
+            "orId": true
+          },
+          {
             "field": "route",
             "label": "code",
             "name": "routeIdName"
@@ -1545,6 +1647,14 @@
           "until-date",
           "status",
           "is-active"
+        ],
+        "lookups": [
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendorIdName",
+            "orId": true
+          }
         ],
         "recordType": "supply.blocked-supplier",
         "search": [
@@ -1843,6 +1953,12 @@
         ],
         "lookups": [
           {
+            "field": "purchase-order-id",
+            "label": "po-number",
+            "name": "purchaseOrderIdName",
+            "orId": true
+          },
+          {
             "field": "overall-status",
             "label": "title",
             "name": "overallStatusIdName"
@@ -1895,6 +2011,18 @@
           "is-active"
         ],
         "lookups": [
+          {
+            "field": "purchase-order-id",
+            "label": "po-number",
+            "name": "purchaseOrderIdName",
+            "orId": true
+          },
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendorIdName",
+            "orId": true
+          },
           {
             "field": "type",
             "label": "title",
@@ -1949,6 +2077,12 @@
           "is-active"
         ],
         "lookups": [
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendorIdName",
+            "orId": true
+          },
           {
             "field": "minutes",
             "label": "code",
@@ -2597,6 +2731,11 @@
             "name": "list-version_label"
           },
           {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendor-id_label"
+          },
+          {
             "field": "match-status",
             "name": "match-status_label"
           }
@@ -2722,6 +2861,11 @@
             "field": "decision",
             "label": "title",
             "name": "decision_label"
+          },
+          {
+            "field": "winner-vendor-id",
+            "label": "name",
+            "name": "winner-vendor-id_label"
           },
           {
             "field": "status",
@@ -2959,6 +3103,11 @@
           "created-at"
         ],
         "lookups": [
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendor-id_label"
+          },
           {
             "field": "status",
             "name": "status_label"
@@ -3307,6 +3456,49 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/supply.contract-reviewers": {
+      "key": "supply.contract-reviewers",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "engineering",
+          "technical-inspection",
+          "legal",
+          "finance",
+          "procurement",
+          "hse",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "supply.contract-reviewers",
+        "search": [
+          "engineering",
+          "technical-inspection",
+          "legal",
+          "finance",
+          "procurement",
+          "hse"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "supply.contract-reviewers.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/supply.contract-reviewers.options": {
+      "key": "supply.contract-reviewers.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "supply.contract-reviewers"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/supply.contract-revision": {
       "key": "supply.contract-revision",
       "kind": "data-source",
@@ -3477,6 +3669,11 @@
             "name": "requisition_label"
           },
           {
+            "field": "project",
+            "label": "project-name",
+            "name": "project_label"
+          },
+          {
             "field": "material-item",
             "label": "material-code",
             "name": "material-item_label"
@@ -3605,6 +3802,11 @@
         ],
         "lookups": [
           {
+            "field": "purchase-order-id",
+            "label": "po-number",
+            "name": "purchase-order-id_label"
+          },
+          {
             "field": "overall-status",
             "label": "title",
             "name": "overall-status_label"
@@ -3666,6 +3868,16 @@
             "field": "type",
             "label": "title",
             "name": "type_label"
+          },
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendor-id_label"
+          },
+          {
+            "field": "purchase-order-id",
+            "label": "po-number",
+            "name": "purchase-order-id_label"
           },
           {
             "field": "route",
@@ -3849,6 +4061,11 @@
             "name": "requisition_label"
           },
           {
+            "field": "material-item",
+            "label": "material-code",
+            "name": "material-item_label"
+          },
+          {
             "field": "demand",
             "label": "description",
             "name": "demand_label"
@@ -3957,6 +4174,11 @@
             "field": "minutes",
             "label": "code",
             "name": "minutes_label"
+          },
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendor-id_label"
           },
           {
             "field": "guarantee",
@@ -4203,9 +4425,24 @@
             "name": "requisition-item_label"
           },
           {
+            "field": "material-item",
+            "label": "material-code",
+            "name": "material-item_label"
+          },
+          {
             "field": "commodity-group-id",
             "label": "description",
             "name": "commodity-group-id_label"
+          },
+          {
+            "field": "tender",
+            "label": "tender-number",
+            "name": "tender_label"
+          },
+          {
+            "field": "bid",
+            "label": "bid-number",
+            "name": "bid_label"
           },
           {
             "field": "warehouse-id",
@@ -4311,6 +4548,11 @@
             "field": "package",
             "label": "package-number",
             "name": "package_label"
+          },
+          {
+            "field": "tender",
+            "label": "tender-number",
+            "name": "tender_label"
           },
           {
             "field": "type",
@@ -4792,7 +5034,13 @@
           "is-active",
           "created-at"
         ],
-        "lookups": [],
+        "lookups": [
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendor-id_label"
+          }
+        ],
         "recordType": "supply.supplier-audit",
         "search": [
           "code",
@@ -4846,6 +5094,16 @@
           "created-at"
         ],
         "lookups": [
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendor-id_label"
+          },
+          {
+            "field": "purchase-order-id",
+            "label": "po-number",
+            "name": "purchase-order-id_label"
+          },
           {
             "field": "kind",
             "label": "title",
@@ -4910,6 +5168,11 @@
           "created-at"
         ],
         "lookups": [
+          {
+            "field": "vendor-id",
+            "label": "name",
+            "name": "vendor-id_label"
+          },
           {
             "field": "level",
             "label": "title",
@@ -4988,6 +5251,11 @@
             "field": "awarded-by",
             "label": "{first-name} {last-name}",
             "name": "awarded-by_label"
+          },
+          {
+            "field": "contract",
+            "label": "contract-no",
+            "name": "contract_label"
           }
         ],
         "recordType": "supply.tender",
@@ -13386,6 +13654,360 @@
       "found": false,
       "kind": "form"
     },
+    "/f/supply.contract-reviewers": {
+      "fieldOrder": [
+        "engineering",
+        "technical-inspection",
+        "legal",
+        "finance",
+        "procurement",
+        "hse"
+      ],
+      "fields": {
+        "engineering": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "EngineeringManager",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Engineering",
+            "fa": "مهندسی"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "engineering",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "finance": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Finance",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Finance",
+            "fa": "مالی"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "finance",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "hse": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "HSE",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "HSE",
+            "fa": "HSE"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "hse",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "legal": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Legal",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Legal",
+            "fa": "حقوقی"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "legal",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "procurement": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "ContractManager",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Procurement",
+            "fa": "تدارکات"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "procurement",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "technical-inspection": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "QAManager",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Technical inspection",
+            "fa": "بازرسی فنی"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "technical-inspection",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "supply.contract-reviewers",
+      "kind": "form",
+      "mode": "create",
+      "permission": "supply.contract-reviewers.write",
+      "submits": "/a/supply.contract-reviewers.save",
+      "title": {
+        "en": "New Contract review roles",
+        "fa": "ثبت نقش‌های بازبینی قرارداد"
+      }
+    },
+    "/f/supply.contract-reviewers/{id}": {
+      "fieldOrder": [
+        "engineering",
+        "technical-inspection",
+        "legal",
+        "finance",
+        "procurement",
+        "hse"
+      ],
+      "fields": {
+        "engineering": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "EngineeringManager",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Engineering",
+            "fa": "مهندسی"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "engineering",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "finance": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Finance",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Finance",
+            "fa": "مالی"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "finance",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "hse": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "HSE",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "HSE",
+            "fa": "HSE"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "hse",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "legal": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Legal",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Legal",
+            "fa": "حقوقی"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "legal",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "procurement": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "ContractManager",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Procurement",
+            "fa": "تدارکات"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "procurement",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "technical-inspection": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "QAManager",
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Technical inspection",
+            "fa": "بازرسی فنی"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "technical-inspection",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "supply.contract-reviewers",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "supply.contract-reviewers.write",
+      "submits": "/a/supply.contract-reviewers.save",
+      "title": {
+        "en": "Edit Contract review roles",
+        "fa": "ویرایش نقش‌های بازبینی قرارداد"
+      }
+    },
     "/f/supply.contract-revision": {
       "found": false,
       "kind": "form"
@@ -15489,7 +16111,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             }
           },
@@ -15532,7 +16154,7 @@
             "minutesIdName",
             "committeeDate",
             "decisionIdName",
-            "winnerVendorId",
+            "winnerVendorIdName",
             "awardAmount",
             "letterDate",
             "status",
@@ -15739,7 +16361,7 @@
               "type": "text",
               "width": 200
             },
-            "winnerVendorId": {
+            "winnerVendorIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -15749,11 +16371,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "winnerVendorId",
+              "key": "winnerVendorIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             }
           },
@@ -15792,7 +16414,7 @@
         "grid": {
           "columnOrder": [
             "code",
-            "vendorId",
+            "vendorIdName",
             "fromDate",
             "untilDate",
             "status",
@@ -15931,7 +16553,7 @@
               "type": "date",
               "width": 160
             },
-            "vendorId": {
+            "vendorIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -15941,11 +16563,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendorId",
+              "key": "vendorIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             }
           },
@@ -17187,7 +17809,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             },
             "qualityScore": {
@@ -17289,7 +17911,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             }
           },
@@ -17328,7 +17950,7 @@
         "grid": {
           "columnOrder": [
             "code",
-            "purchaseOrderId",
+            "purchaseOrderIdName",
             "reportDate",
             "overallStatusIdName",
             "beforeOrderPct",
@@ -17595,7 +18217,7 @@
               "type": "text",
               "width": 200
             },
-            "purchaseOrderId": {
+            "purchaseOrderIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -17605,11 +18227,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "purchaseOrderId",
+              "key": "purchaseOrderIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             },
             "reportDate": {
@@ -17683,8 +18305,8 @@
           "columnOrder": [
             "code",
             "typeIdName",
-            "vendorId",
-            "purchaseOrderId",
+            "vendorIdName",
+            "purchaseOrderIdName",
             "routeIdName",
             "issuer",
             "guaranteeNumber",
@@ -17861,7 +18483,7 @@
               "type": "text",
               "width": 200
             },
-            "purchaseOrderId": {
+            "purchaseOrderIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -17871,11 +18493,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "purchaseOrderId",
+              "key": "purchaseOrderIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             },
             "routeIdName": {
@@ -17929,7 +18551,7 @@
               "type": "text",
               "width": 200
             },
-            "vendorId": {
+            "vendorIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -17939,11 +18561,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendorId",
+              "key": "vendorIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             }
           },
@@ -17982,7 +18604,7 @@
         "grid": {
           "columnOrder": [
             "minutesIdName",
-            "vendorId",
+            "vendorIdName",
             "receivedDate",
             "sealIntact",
             "offerAmount",
@@ -18157,7 +18779,7 @@
               "type": "bool",
               "width": 160
             },
-            "vendorId": {
+            "vendorIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -18167,11 +18789,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendorId",
+              "key": "vendorIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             }
           },
@@ -18252,7 +18874,7 @@
         },
         "offers.table": {
           "columnOrder": [
-            "vendorId",
+            "vendorIdName",
             "receivedDate",
             "sealIntact",
             "offerAmount",
@@ -18345,7 +18967,7 @@
               "type": "bool",
               "width": 160
             },
-            "vendorId": {
+            "vendorIdName": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -18355,11 +18977,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendorId",
+              "key": "vendorIdName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             }
           },
@@ -20272,7 +20894,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 160
             }
           },
@@ -20832,7 +21454,7 @@
             "source-page",
             "source-row",
             "identity-key",
-            "vendor-id",
+            "vendor-id_label",
             "match-status_label",
             "_actions"
           ],
@@ -21089,9 +21711,9 @@
               "type": "number",
               "width": 140
             },
-            "vendor-id": {
+            "vendor-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Linked Vendor ID",
                 "fa": "شناسه فروشنده در سیستم"
@@ -21099,11 +21721,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor-id",
+              "key": "vendor-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             }
           },
@@ -21154,7 +21776,7 @@
             "source-page",
             "source-row",
             "identity-key",
-            "vendor-id",
+            "vendor-id_label",
             "match-status_label",
             "notes"
           ],
@@ -21272,13 +21894,13 @@
               },
               "type": "number"
             },
-            "vendor-id": {
-              "key": "vendor-id",
+            "vendor-id_label": {
+              "key": "vendor-id_label",
               "label": {
                 "en": "Linked Vendor ID",
                 "fa": "شناسه فروشنده در سیستم"
               },
-              "type": "number"
+              "type": "text"
             }
           }
         }
@@ -21683,7 +22305,7 @@
             "minutes_label",
             "committee-date",
             "decision_label",
-            "winner-vendor-id",
+            "winner-vendor-id_label",
             "award-amount",
             "letter-date",
             "signed-letter",
@@ -21875,9 +22497,9 @@
               "type": "text",
               "width": 140
             },
-            "winner-vendor-id": {
+            "winner-vendor-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Winner",
                 "fa": "برنده"
@@ -21885,11 +22507,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "winner-vendor-id",
+              "key": "winner-vendor-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             }
           },
@@ -21936,7 +22558,7 @@
             "minutes_label",
             "committee-date",
             "decision_label",
-            "winner-vendor-id",
+            "winner-vendor-id_label",
             "award-amount",
             "reasons",
             "letter-date",
@@ -22025,13 +22647,13 @@
               },
               "type": "text"
             },
-            "winner-vendor-id": {
-              "key": "winner-vendor-id",
+            "winner-vendor-id_label": {
+              "key": "winner-vendor-id_label",
               "label": {
                 "en": "Winner",
                 "fa": "برنده"
               },
-              "type": "number"
+              "type": "text"
             }
           }
         },
@@ -23103,7 +23725,7 @@
         "grid": {
           "columnOrder": [
             "code",
-            "vendor-id",
+            "vendor-id_label",
             "from-date",
             "until-date",
             "evidence",
@@ -23227,9 +23849,9 @@
               "type": "date",
               "width": 140
             },
-            "vendor-id": {
+            "vendor-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
@@ -23237,11 +23859,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor-id",
+              "key": "vendor-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             }
           },
@@ -23284,7 +23906,7 @@
           "component": "record-view",
           "fieldOrder": [
             "code",
-            "vendor-id",
+            "vendor-id_label",
             "reason",
             "from-date",
             "until-date",
@@ -23341,13 +23963,13 @@
               },
               "type": "date"
             },
-            "vendor-id": {
-              "key": "vendor-id",
+            "vendor-id_label": {
+              "key": "vendor-id_label",
               "label": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
               },
-              "type": "number"
+              "type": "text"
             }
           }
         },
@@ -25132,6 +25754,318 @@
         "fa": "بازبینی رشته‌ای قرارداد"
       }
     },
+    "/p/supply.contract-reviewers": {
+      "key": "supply.contract-reviewers",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "engineering",
+            "technical-inspection",
+            "legal",
+            "finance",
+            "procurement",
+            "hse",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "supply.contract-reviewers.read",
+                  "tone": "secondary",
+                  "url": "/supply/contract-reviewers/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "supply.contract-reviewers.write",
+                  "tone": "secondary",
+                  "url": "/supply/contract-reviewers/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Contract review roles row?",
+                    "fa": "این ردیف «نقش‌های بازبینی قرارداد» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "supply.contract-reviewers.delete",
+                  "tone": "danger",
+                  "url": "/a/supply.contract-reviewers.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "engineering": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Engineering",
+                "fa": "مهندسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "engineering",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "finance": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Finance",
+                "fa": "مالی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "finance",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "hse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "HSE",
+                "fa": "HSE"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "hse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "legal": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Legal",
+                "fa": "حقوقی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "legal",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "procurement": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Procurement",
+                "fa": "تدارکات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "procurement",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "technical-inspection": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Technical inspection",
+                "fa": "بازرسی فنی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "technical-inspection",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/supply/contract-reviewers/export",
+            "url": "/d/supply.contract-reviewers"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/supply/contract-reviewers/new"
+          },
+          "permission": "supply.contract-reviewers.write"
+        }
+      },
+      "permission": "supply.contract-reviewers.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Contract review roles",
+        "fa": "نقش‌های بازبینی قرارداد"
+      }
+    },
+    "/p/supply.contract-reviewers._detail": {
+      "key": "supply.contract-reviewers._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/supply/contract-reviewers"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/supply/contract-reviewers/{{params.id|url}}/edit"
+          },
+          "permission": "supply.contract-reviewers.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "engineering",
+            "technical-inspection",
+            "legal",
+            "finance",
+            "procurement",
+            "hse"
+          ],
+          "fields": {
+            "engineering": {
+              "key": "engineering",
+              "label": {
+                "en": "Engineering",
+                "fa": "مهندسی"
+              },
+              "type": "text"
+            },
+            "finance": {
+              "key": "finance",
+              "label": {
+                "en": "Finance",
+                "fa": "مالی"
+              },
+              "type": "text"
+            },
+            "hse": {
+              "key": "hse",
+              "label": {
+                "en": "HSE",
+                "fa": "HSE"
+              },
+              "type": "text"
+            },
+            "legal": {
+              "key": "legal",
+              "label": {
+                "en": "Legal",
+                "fa": "حقوقی"
+              },
+              "type": "text"
+            },
+            "procurement": {
+              "key": "procurement",
+              "label": {
+                "en": "Procurement",
+                "fa": "تدارکات"
+              },
+              "type": "text"
+            },
+            "technical-inspection": {
+              "key": "technical-inspection",
+              "label": {
+                "en": "Technical inspection",
+                "fa": "بازرسی فنی"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "supply.contract-reviewers.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Contract review roles",
+        "fa": "نقش‌های بازبینی قرارداد"
+      }
+    },
     "/p/supply.contract-revision": {
       "key": "supply.contract-revision",
       "kind": "page",
@@ -26134,7 +27068,7 @@
             "requisition_label",
             "description",
             "quantity",
-            "project",
+            "project_label",
             "status",
             "raised-at",
             "raised-by-employee",
@@ -26282,9 +27216,9 @@
               "type": "text",
               "width": 140
             },
-            "project": {
+            "project_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Project",
                 "fa": "پروژه"
@@ -26292,11 +27226,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "project",
+              "key": "project_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "quantity": {
@@ -26882,7 +27816,7 @@
             "requisition_label",
             "description",
             "quantity",
-            "project",
+            "project_label",
             "status",
             "raised-at",
             "raised-by-employee",
@@ -26945,13 +27879,13 @@
               },
               "type": "text"
             },
-            "project": {
-              "key": "project",
+            "project_label": {
+              "key": "project_label",
               "label": {
                 "en": "Project",
                 "fa": "پروژه"
               },
-              "type": "number"
+              "type": "text"
             },
             "quantity": {
               "key": "quantity",
@@ -27072,7 +28006,7 @@
         "grid": {
           "columnOrder": [
             "code",
-            "purchase-order-id",
+            "purchase-order-id_label",
             "report-date",
             "overall-status_label",
             "before-order-pct",
@@ -27306,9 +28240,9 @@
               "type": "text",
               "width": 140
             },
-            "purchase-order-id": {
+            "purchase-order-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Purchase order",
                 "fa": "سفارش خرید"
@@ -27316,11 +28250,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "purchase-order-id",
+              "key": "purchase-order-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "report-date": {
@@ -27394,7 +28328,7 @@
           "component": "record-view",
           "fieldOrder": [
             "code",
-            "purchase-order-id",
+            "purchase-order-id_label",
             "report-date",
             "overall-status_label",
             "before-order-pct",
@@ -27507,13 +28441,13 @@
               },
               "type": "text"
             },
-            "purchase-order-id": {
-              "key": "purchase-order-id",
+            "purchase-order-id_label": {
+              "key": "purchase-order-id_label",
               "label": {
                 "en": "Purchase order",
                 "fa": "سفارش خرید"
               },
-              "type": "number"
+              "type": "text"
             },
             "report-date": {
               "key": "report-date",
@@ -27556,8 +28490,8 @@
           "columnOrder": [
             "code",
             "type_label",
-            "vendor-id",
-            "purchase-order-id",
+            "vendor-id_label",
+            "purchase-order-id_label",
             "route_label",
             "issuer",
             "guarantee-number",
@@ -27719,9 +28653,9 @@
               "type": "text",
               "width": 140
             },
-            "purchase-order-id": {
+            "purchase-order-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Purchase order",
                 "fa": "سفارش خرید"
@@ -27729,11 +28663,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "purchase-order-id",
+              "key": "purchase-order-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "route_label": {
@@ -27787,9 +28721,9 @@
               "type": "text",
               "width": 140
             },
-            "vendor-id": {
+            "vendor-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
@@ -27797,11 +28731,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor-id",
+              "key": "vendor-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             }
           },
@@ -27842,8 +28776,8 @@
           "fieldOrder": [
             "code",
             "type_label",
-            "vendor-id",
-            "purchase-order-id",
+            "vendor-id_label",
+            "purchase-order-id_label",
             "route_label",
             "issuer",
             "guarantee-number",
@@ -27920,13 +28854,13 @@
               "type": "text",
               "wide": true
             },
-            "purchase-order-id": {
-              "key": "purchase-order-id",
+            "purchase-order-id_label": {
+              "key": "purchase-order-id_label",
               "label": {
                 "en": "Purchase order",
                 "fa": "سفارش خرید"
               },
-              "type": "number"
+              "type": "text"
             },
             "route_label": {
               "key": "route_label",
@@ -27952,13 +28886,13 @@
               },
               "type": "text"
             },
-            "vendor-id": {
-              "key": "vendor-id",
+            "vendor-id_label": {
+              "key": "vendor-id_label",
               "label": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
               },
-              "type": "number"
+              "type": "text"
             }
           }
         }
@@ -28579,7 +29513,7 @@
             "requisition_label",
             "description",
             "part-number",
-            "material-item",
+            "material-item_label",
             "catalogue-request",
             "demand_label",
             "quantity",
@@ -28669,9 +29603,9 @@
               "type": "text",
               "width": 140
             },
-            "material-item": {
+            "material-item_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Stock item",
                 "fa": "قلم انبار"
@@ -28679,11 +29613,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "material-item",
+              "key": "material-item_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "part-number": {
@@ -28809,7 +29743,7 @@
             "requisition_label",
             "description",
             "part-number",
-            "material-item",
+            "material-item_label",
             "catalogue-request",
             "demand_label",
             "quantity",
@@ -28841,13 +29775,13 @@
               },
               "type": "text"
             },
-            "material-item": {
-              "key": "material-item",
+            "material-item_label": {
+              "key": "material-item_label",
               "label": {
                 "en": "Stock item",
                 "fa": "قلم انبار"
               },
-              "type": "number"
+              "type": "text"
             },
             "part-number": {
               "key": "part-number",
@@ -29328,7 +30262,7 @@
         "grid": {
           "columnOrder": [
             "minutes_label",
-            "vendor-id",
+            "vendor-id_label",
             "received-date",
             "seal-intact",
             "offer-amount",
@@ -29470,9 +30404,9 @@
               "type": "bool",
               "width": 140
             },
-            "vendor-id": {
+            "vendor-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Bidder",
                 "fa": "پیشنهاددهنده"
@@ -29480,11 +30414,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor-id",
+              "key": "vendor-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             }
           },
@@ -29524,7 +30458,7 @@
           "component": "record-view",
           "fieldOrder": [
             "minutes_label",
-            "vendor-id",
+            "vendor-id_label",
             "received-date",
             "seal-intact",
             "offer-amount",
@@ -29580,13 +30514,13 @@
               },
               "type": "bool"
             },
-            "vendor-id": {
-              "key": "vendor-id",
+            "vendor-id_label": {
+              "key": "vendor-id_label",
               "label": {
                 "en": "Bidder",
                 "fa": "پیشنهاددهنده"
               },
-              "type": "number"
+              "type": "text"
             }
           }
         }
@@ -30615,7 +31549,7 @@
             "order_label",
             "line-no",
             "requisition-item_label",
-            "material-item",
+            "material-item_label",
             "catalogue-request",
             "description",
             "part-number",
@@ -30626,8 +31560,8 @@
             "is-stock-line",
             "commodity-group-id_label",
             "free-text-reason",
-            "tender",
-            "bid",
+            "tender_label",
+            "bid_label",
             "warehouse-id_label",
             "inspection-plan",
             "inspection-released-at",
@@ -30665,9 +31599,9 @@
               "type": "actions",
               "width": 140
             },
-            "bid": {
+            "bid_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Bid",
                 "fa": "پیشنهاد"
@@ -30675,11 +31609,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "bid",
+              "key": "bid_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "catalogue-request": {
@@ -30835,9 +31769,9 @@
               "type": "number",
               "width": 140
             },
-            "material-item": {
+            "material-item_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Material",
                 "fa": "کالا"
@@ -30845,11 +31779,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "material-item",
+              "key": "material-item_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "order_label": {
@@ -30937,9 +31871,9 @@
               "type": "text",
               "width": 140
             },
-            "tender": {
+            "tender_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Tender",
                 "fa": "مناقصه"
@@ -30947,11 +31881,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "tender",
+              "key": "tender_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "unit": {
@@ -31043,7 +31977,7 @@
             "order_label",
             "line-no",
             "requisition-item_label",
-            "material-item",
+            "material-item_label",
             "catalogue-request",
             "description",
             "part-number",
@@ -31054,21 +31988,21 @@
             "is-stock-line",
             "commodity-group-id_label",
             "free-text-reason",
-            "tender",
-            "bid",
+            "tender_label",
+            "bid_label",
             "warehouse-id_label",
             "inspection-plan",
             "inspection-released-at",
             "inspection-released-by"
           ],
           "fields": {
-            "bid": {
-              "key": "bid",
+            "bid_label": {
+              "key": "bid_label",
               "label": {
                 "en": "Bid",
                 "fa": "پیشنهاد"
               },
-              "type": "number"
+              "type": "text"
             },
             "catalogue-request": {
               "key": "catalogue-request",
@@ -31142,13 +32076,13 @@
               },
               "type": "number"
             },
-            "material-item": {
-              "key": "material-item",
+            "material-item_label": {
+              "key": "material-item_label",
               "label": {
                 "en": "Material",
                 "fa": "کالا"
               },
-              "type": "number"
+              "type": "text"
             },
             "order_label": {
               "key": "order_label",
@@ -31190,13 +32124,13 @@
               },
               "type": "text"
             },
-            "tender": {
-              "key": "tender",
+            "tender_label": {
+              "key": "tender_label",
               "label": {
                 "en": "Tender",
                 "fa": "مناقصه"
               },
-              "type": "number"
+              "type": "text"
             },
             "unit": {
               "key": "unit",
@@ -31455,7 +32389,7 @@
         "grid": {
           "columnOrder": [
             "package_label",
-            "tender",
+            "tender_label",
             "type_label",
             "subject",
             "vendor_label",
@@ -31634,9 +32568,9 @@
               "type": "text",
               "width": 140
             },
-            "tender": {
+            "tender_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Tender",
                 "fa": "مناقصه"
@@ -31644,11 +32578,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "tender",
+              "key": "tender_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "type_label": {
@@ -31904,7 +32838,7 @@
           "component": "record-view",
           "fieldOrder": [
             "package_label",
-            "tender",
+            "tender_label",
             "type_label",
             "subject",
             "body",
@@ -32000,13 +32934,13 @@
               },
               "type": "text"
             },
-            "tender": {
-              "key": "tender",
+            "tender_label": {
+              "key": "tender_label",
               "label": {
                 "en": "Tender",
                 "fa": "مناقصه"
               },
-              "type": "number"
+              "type": "text"
             },
             "type_label": {
               "key": "type_label",
@@ -34545,7 +35479,7 @@
         "grid": {
           "columnOrder": [
             "code",
-            "vendor-id",
+            "vendor-id_label",
             "audit-date",
             "lead-auditor",
             "result-score",
@@ -34651,9 +35585,9 @@
               "type": "number",
               "width": 140
             },
-            "vendor-id": {
+            "vendor-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
@@ -34661,11 +35595,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor-id",
+              "key": "vendor-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             }
           },
@@ -34705,7 +35639,7 @@
           "component": "record-view",
           "fieldOrder": [
             "code",
-            "vendor-id",
+            "vendor-id_label",
             "audit-date",
             "lead-auditor",
             "scope",
@@ -34763,13 +35697,13 @@
               "type": "text",
               "wide": true
             },
-            "vendor-id": {
-              "key": "vendor-id",
+            "vendor-id_label": {
+              "key": "vendor-id_label",
               "label": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
               },
-              "type": "number"
+              "type": "text"
             }
           }
         }
@@ -34795,8 +35729,8 @@
         "grid": {
           "columnOrder": [
             "code",
-            "vendor-id",
-            "purchase-order-id",
+            "vendor-id_label",
+            "purchase-order-id_label",
             "kind_label",
             "evaluation-date",
             "evaluator",
@@ -34997,9 +35931,9 @@
               "type": "text",
               "width": 140
             },
-            "purchase-order-id": {
+            "purchase-order-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Purchase order",
                 "fa": "سفارش خرید"
@@ -35007,11 +35941,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "purchase-order-id",
+              "key": "purchase-order-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "quality-score": {
@@ -35099,9 +36033,9 @@
               "type": "number",
               "width": 140
             },
-            "vendor-id": {
+            "vendor-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
@@ -35109,11 +36043,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor-id",
+              "key": "vendor-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             }
           },
@@ -35156,8 +36090,8 @@
           "component": "record-view",
           "fieldOrder": [
             "code",
-            "vendor-id",
-            "purchase-order-id",
+            "vendor-id_label",
+            "purchase-order-id_label",
             "kind_label",
             "evaluation-date",
             "evaluator",
@@ -35256,13 +36190,13 @@
               },
               "type": "text"
             },
-            "purchase-order-id": {
-              "key": "purchase-order-id",
+            "purchase-order-id_label": {
+              "key": "purchase-order-id_label",
               "label": {
                 "en": "Purchase order",
                 "fa": "سفارش خرید"
               },
-              "type": "number"
+              "type": "text"
             },
             "quality-score": {
               "key": "quality-score",
@@ -35313,13 +36247,13 @@
               },
               "type": "number"
             },
-            "vendor-id": {
-              "key": "vendor-id",
+            "vendor-id_label": {
+              "key": "vendor-id_label",
               "label": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
               },
-              "type": "number"
+              "type": "text"
             }
           }
         },
@@ -35362,7 +36296,7 @@
       "parts": {
         "grid": {
           "columnOrder": [
-            "vendor-id",
+            "vendor-id_label",
             "level_label",
             "effective-from",
             "reason_label",
@@ -35487,9 +36421,9 @@
               "type": "text",
               "width": 140
             },
-            "vendor-id": {
+            "vendor-id_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
@@ -35497,11 +36431,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "vendor-id",
+              "key": "vendor-id_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             }
           },
@@ -35540,7 +36474,7 @@
         "record": {
           "component": "record-view",
           "fieldOrder": [
-            "vendor-id",
+            "vendor-id_label",
             "level_label",
             "effective-from",
             "reason_label",
@@ -35598,13 +36532,13 @@
               },
               "type": "text"
             },
-            "vendor-id": {
-              "key": "vendor-id",
+            "vendor-id_label": {
+              "key": "vendor-id_label",
               "label": {
                 "en": "Supplier",
                 "fa": "تأمین‌کننده"
               },
-              "type": "number"
+              "type": "text"
             }
           }
         }
@@ -35639,7 +36573,7 @@
             "awarded-bid_label",
             "awarded-date",
             "awarded-by_label",
-            "contract",
+            "contract_label",
             "_actions"
           ],
           "columns": {
@@ -35724,9 +36658,9 @@
               "type": "datetime",
               "width": 140
             },
-            "contract": {
+            "contract_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Contract",
                 "fa": "قرارداد"
@@ -35734,11 +36668,11 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "contract",
+              "key": "contract_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
-              "type": "number",
+              "sortable": false,
+              "type": "text",
               "width": 140
             },
             "issue-date": {
@@ -36508,7 +37442,7 @@
             "awarded-bid_label",
             "awarded-date",
             "awarded-by_label",
-            "contract"
+            "contract_label"
           ],
           "fields": {
             "awarded-bid_label": {
@@ -36544,13 +37478,13 @@
               "type": "text",
               "wide": true
             },
-            "contract": {
-              "key": "contract",
+            "contract_label": {
+              "key": "contract_label",
               "label": {
                 "en": "Contract",
                 "fa": "قرارداد"
               },
-              "type": "number"
+              "type": "text"
             },
             "contractual-requirements": {
               "key": "contractual-requirements",
@@ -37892,6 +38826,22 @@
       "kind": "slug",
       "target": "/f/supply.contract-review/{id}"
     },
+    "/supply/contract-reviewers": {
+      "kind": "slug",
+      "target": "/p/supply.contract-reviewers"
+    },
+    "/supply/contract-reviewers/new": {
+      "kind": "slug",
+      "target": "/f/supply.contract-reviewers"
+    },
+    "/supply/contract-reviewers/{id}": {
+      "kind": "slug",
+      "target": "/p/supply.contract-reviewers._detail?id={id}"
+    },
+    "/supply/contract-reviewers/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/supply.contract-reviewers/{id}"
+    },
     "/supply/contract-revision": {
       "kind": "slug",
       "target": "/p/supply.contract-revision"
@@ -38448,6 +39398,10 @@
       "kind": "slug",
       "target": "/f/supply.vendor/{id}"
     },
+    "DELETE /api/supply/contract-reviewers/{id}": {
+      "kind": "api",
+      "runs": "/a/supply.contract-reviewers.delete"
+    },
     "DELETE /api/supply/procurement-settings/{id}": {
       "kind": "api",
       "runs": "/a/supply.procurement-settings.delete"
@@ -38575,6 +39529,18 @@
     "GET /api/supply/contract-review/{id}": {
       "kind": "api",
       "runs": "/d/supply.contract-review"
+    },
+    "GET /api/supply/contract-reviewers": {
+      "kind": "api",
+      "runs": "/d/supply.contract-reviewers"
+    },
+    "GET /api/supply/contract-reviewers/export": {
+      "kind": "api",
+      "runs": "/a/supply.contract-reviewers.export"
+    },
+    "GET /api/supply/contract-reviewers/{id}": {
+      "kind": "api",
+      "runs": "/d/supply.contract-reviewers"
     },
     "GET /api/supply/contract-revision": {
       "kind": "api",
@@ -38864,6 +39830,10 @@
       "kind": "api",
       "runs": "/d/supply.vendor"
     },
+    "POST /api/supply/contract-reviewers": {
+      "kind": "api",
+      "runs": "/a/supply.contract-reviewers.save"
+    },
     "POST /api/supply/procurement-settings": {
       "kind": "api",
       "runs": "/a/supply.procurement-settings.save"
@@ -38875,6 +39845,10 @@
     "POST /api/supply/vendor-risk-settings": {
       "kind": "api",
       "runs": "/a/supply.vendor-risk-settings.save"
+    },
+    "PUT /api/supply/contract-reviewers/{id}": {
+      "kind": "api",
+      "runs": "/a/supply.contract-reviewers.save"
     },
     "PUT /api/supply/procurement-settings/{id}": {
       "kind": "api",
@@ -38966,6 +39940,7 @@
       "supply.code-model-menu",
       "supply.contract-approval-rule-model-menu",
       "supply.contract-model-menu",
+      "supply.contract-reviewers-model-menu",
       "supply.dashboard-screen-menu",
       "supply.deal-level-model-menu",
       "supply.demand-line-model-menu",
@@ -39007,6 +39982,7 @@
       "supply.contract-document",
       "supply.contract-ntp",
       "supply.contract-review",
+      "supply.contract-reviewers",
       "supply.contract-revision",
       "supply.deal-level",
       "supply.demand",
@@ -40398,7 +41374,13 @@
       "supply.contract-approval-rule": {
         "fields": {
           "approver-role": {},
-          "criticality-class": {},
+          "criticality-class": {
+            "choices": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
           "description": {},
           "max-value": {},
           "min-value": {},
@@ -40597,7 +41579,16 @@
             ],
             "default": "pending"
           },
-          "discipline": {},
+          "discipline": {
+            "choices": [
+              "engineering",
+              "finance",
+              "hse",
+              "legal",
+              "procurement",
+              "technical-inspection"
+            ]
+          },
           "is-required": {
             "default": true
           },
@@ -40625,6 +41616,270 @@
         ],
         "write": {
           "delete": "supply.contract-review.delete"
+        }
+      },
+      "supply.contract-reviewers": {
+        "afterSave": "detail",
+        "fields": {
+          "engineering": {
+            "default": "EngineeringManager"
+          },
+          "finance": {
+            "default": "Finance"
+          },
+          "hse": {
+            "default": "HSE"
+          },
+          "legal": {
+            "default": "Legal"
+          },
+          "procurement": {
+            "default": "ContractManager"
+          },
+          "technical-inspection": {
+            "default": "QAManager"
+          }
+        },
+        "read": {
+          "permission": "supply.contract-reviewers.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "match": {
+                  "name": "engineering"
+                },
+                "name": "role",
+                "recordType": "core.role"
+              }
+            ],
+            "field": "engineering",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This role is not known in the system.",
+              "fa": "این نقش در سیستم شناخته‌شده نیست."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.role == 0"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "name": "technical-inspection"
+                },
+                "name": "role",
+                "recordType": "core.role"
+              }
+            ],
+            "field": "technical-inspection",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This role is not known in the system.",
+              "fa": "این نقش در سیستم شناخته‌شده نیست."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.role == 0"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "name": "legal"
+                },
+                "name": "role",
+                "recordType": "core.role"
+              }
+            ],
+            "field": "legal",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This role is not known in the system.",
+              "fa": "این نقش در سیستم شناخته‌شده نیست."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.role == 0"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "name": "finance"
+                },
+                "name": "role",
+                "recordType": "core.role"
+              }
+            ],
+            "field": "finance",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This role is not known in the system.",
+              "fa": "این نقش در سیستم شناخته‌شده نیست."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.role == 0"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "name": "procurement"
+                },
+                "name": "role",
+                "recordType": "core.role"
+              }
+            ],
+            "field": "procurement",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This role is not known in the system.",
+              "fa": "این نقش در سیستم شناخته‌شده نیست."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.role == 0"
+          },
+          {
+            "counts": [
+              {
+                "match": {
+                  "name": "hse"
+                },
+                "name": "role",
+                "recordType": "core.role"
+              }
+            ],
+            "field": "hse",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "This role is not known in the system.",
+              "fa": "این نقش در سیستم شناخته‌شده نیست."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.role == 0"
+          },
+          {
+            "counts": [],
+            "field": "technical-inspection",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Another discipline already has this role. Each discipline needs a role of its own.",
+              "fa": "این نقش از قبل برای رشته‌ی دیگری است. هر رشته نقش جداگانه می‌خواهد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['technical-inspection'] in [values.engineering]"
+          },
+          {
+            "counts": [],
+            "field": "legal",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Another discipline already has this role. Each discipline needs a role of its own.",
+              "fa": "این نقش از قبل برای رشته‌ی دیگری است. هر رشته نقش جداگانه می‌خواهد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['legal'] in [values.engineering, values['technical-inspection']]"
+          },
+          {
+            "counts": [],
+            "field": "finance",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Another discipline already has this role. Each discipline needs a role of its own.",
+              "fa": "این نقش از قبل برای رشته‌ی دیگری است. هر رشته نقش جداگانه می‌خواهد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['finance'] in [values.engineering, values['technical-inspection'], values.legal]"
+          },
+          {
+            "counts": [],
+            "field": "procurement",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Another discipline already has this role. Each discipline needs a role of its own.",
+              "fa": "این نقش از قبل برای رشته‌ی دیگری است. هر رشته نقش جداگانه می‌خواهد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['procurement'] in [values.engineering, values['technical-inspection'], values.legal, values.finance]"
+          },
+          {
+            "counts": [],
+            "field": "hse",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Another discipline already has this role. Each discipline needs a role of its own.",
+              "fa": "این نقش از قبل برای رشته‌ی دیگری است. هر رشته نقش جداگانه می‌خواهد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['hse'] in [values.engineering, values['technical-inspection'], values.legal, values.finance, values.procurement]"
+          },
+          {
+            "counts": [
+              {
+                "name": "running",
+                "recordType": "supply.contract",
+                "where": {
+                  "state": "under-review"
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "A contract is in review now. Change the roles when no contract is in review.",
+              "fa": "اکنون قراردادی در حال بازبینی است. وقتی هیچ قراردادی در بازبینی نیست نقش‌ها را تغییر دهید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.running > 0"
+          },
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "supply.contract-reviewers",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "supply.contract-reviewers.write",
+          "delete": "supply.contract-reviewers.delete",
+          "edit": "supply.contract-reviewers.write"
         }
       },
       "supply.contract-revision": {
@@ -42851,6 +44106,18 @@
       },
       "titleKey": "Supplier levels",
       "url": "/p/supply-supplier-levels"
+    },
+    "supply.contract-reviewers": {
+      "kind": "Link",
+      "order": 65,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Contract review roles",
+        "fa": "نقش‌های بازبینی قرارداد"
+      },
+      "titleKey": "Contract review roles",
+      "url": "/supply/contract-reviewers"
     },
     "supply.settings": {
       "kind": "Link",
@@ -87697,6 +88964,9 @@
         "/a/supply-supplier-level-create": true,
         "/a/supply-supplier-level-edit": true,
         "/a/supply-supplier-level-toggle": true,
+        "/a/supply.contract-reviewers.delete": true,
+        "/a/supply.contract-reviewers.export": true,
+        "/a/supply.contract-reviewers.save": true,
         "/a/supply.procurement-settings.delete": true,
         "/a/supply.procurement-settings.export": true,
         "/a/supply.procurement-settings.save": true,
@@ -87771,6 +89041,8 @@
         "/d/supply.contract-ntp.options": true,
         "/d/supply.contract-review": true,
         "/d/supply.contract-review.options": true,
+        "/d/supply.contract-reviewers": true,
+        "/d/supply.contract-reviewers.options": true,
         "/d/supply.contract-revision": true,
         "/d/supply.contract-revision.options": true,
         "/d/supply.contract.options": true,
@@ -87882,6 +89154,8 @@
         "/f/supply-supplier-evaluation/{id}": true,
         "/f/supply-supplier-level": true,
         "/f/supply-supplier-level/{id}": true,
+        "/f/supply.contract-reviewers": true,
+        "/f/supply.contract-reviewers/{id}": true,
         "/f/supply.procurement-settings": true,
         "/f/supply.procurement-settings/{id}": true,
         "/f/supply.settings": true,
@@ -87939,6 +89213,8 @@
         "/p/supply.contract-ntp._detail": true,
         "/p/supply.contract-review": true,
         "/p/supply.contract-review._detail": true,
+        "/p/supply.contract-reviewers": true,
+        "/p/supply.contract-reviewers._detail": true,
         "/p/supply.contract-revision": true,
         "/p/supply.contract-revision._detail": true,
         "/p/supply.contract._detail": true,
@@ -88037,6 +89313,10 @@
         "/supply/contract-ntp/{id}": true,
         "/supply/contract-review": true,
         "/supply/contract-review/{id}": true,
+        "/supply/contract-reviewers": true,
+        "/supply/contract-reviewers/new": true,
+        "/supply/contract-reviewers/{id}": true,
+        "/supply/contract-reviewers/{id}/edit": true,
         "/supply/contract-revision": true,
         "/supply/contract-revision/{id}": true,
         "/supply/contract/{id}": true,
@@ -88112,6 +89392,7 @@
         "/supply/vendor-risk-settings/{id}": true,
         "/supply/vendor-risk-settings/{id}/edit": true,
         "/supply/vendor/{id}": true,
+        "DELETE /api/supply/contract-reviewers/{id}": true,
         "DELETE /api/supply/procurement-settings/{id}": true,
         "DELETE /api/supply/settings/{id}": true,
         "DELETE /api/supply/vendor-risk-settings/{id}": true,
@@ -88144,6 +89425,9 @@
         "GET /api/supply/contract-ntp/{id}": true,
         "GET /api/supply/contract-review": true,
         "GET /api/supply/contract-review/{id}": true,
+        "GET /api/supply/contract-reviewers": true,
+        "GET /api/supply/contract-reviewers/export": true,
+        "GET /api/supply/contract-reviewers/{id}": true,
         "GET /api/supply/contract-revision": true,
         "GET /api/supply/contract-revision/{id}": true,
         "GET /api/supply/contract/{id}": true,
@@ -88216,14 +89500,17 @@
         "GET /api/supply/vendor-risk-settings/export": true,
         "GET /api/supply/vendor-risk-settings/{id}": true,
         "GET /api/supply/vendor/{id}": true,
+        "POST /api/supply/contract-reviewers": true,
         "POST /api/supply/procurement-settings": true,
         "POST /api/supply/settings": true,
         "POST /api/supply/vendor-risk-settings": true,
+        "PUT /api/supply/contract-reviewers/{id}": true,
         "PUT /api/supply/procurement-settings/{id}": true,
         "PUT /api/supply/settings/{id}": true,
         "PUT /api/supply/vendor-risk-settings/{id}": true
       },
       "menu": {
+        "supply.contract-reviewers": true,
         "supply.settings": true,
         "supply.vendor-risk-settings": true
       },
@@ -88546,6 +89833,19 @@
         },
         "/p/supply.contract-review._detail": {
           "back": true,
+          "record": true
+        },
+        "/p/supply.contract-reviewers": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/supply.contract-reviewers._detail": {
+          "back": true,
+          "edit-at": true,
           "record": true
         },
         "/p/supply.contract-revision": {

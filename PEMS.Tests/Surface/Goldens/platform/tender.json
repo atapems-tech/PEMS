@@ -1414,8 +1414,8 @@
               "values": {
                 "all": "isEmpty(values.vendorIds) ? 'true' : ''",
                 "company": "site.name",
-                "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? (text(jalaliYear(values.due)) + '/' + padLeft(text(jalaliMonth(values.due)), 2, '0') + '/' + padLeft(text(jalaliDay(values.due)), 2, '0')) : left(values.due, 10))",
-                "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? (text(jalaliYear(values.issue)) + '/' + padLeft(text(jalaliMonth(values.issue)), 2, '0') + '/' + padLeft(text(jalaliDay(values.issue)), 2, '0')) : left(values.issue, 10))",
+                "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? (text(jalaliYear(values.due)) + '/' + padLeft(text(jalaliMonth(values.due)), 2, '0') + '/' + padLeft(text(jalaliDay(values.due)), 2, '0')) : dateOf(values.due))",
+                "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? (text(jalaliYear(values.issue)) + '/' + padLeft(text(jalaliMonth(values.issue)), 2, '0') + '/' + padLeft(text(jalaliDay(values.issue)), 2, '0')) : dateOf(values.issue))",
                 "one": "isEmpty(values.vendorIds) ? '' : 'true'",
                 "requirements": "(isEmpty(values.technical) ? '' : '\\n\\n' + trim(values.technical)) + (isEmpty(values.commercial) ? '' : '\\n\\n' + trim(values.commercial)) + (isEmpty(values.inspection) ? '' : '\\n\\n' + trim(values.inspection)) + (isEmpty(values.contractual) ? '' : '\\n\\n' + trim(values.contractual))",
                 "stamp": "now()"

@@ -19864,9 +19864,23 @@
             "default": "draft"
           },
           "source-id": {},
-          "source-type": {},
+          "source-type": {
+            "choices": [
+              "document",
+              "equipment",
+              "mr",
+              "vdr"
+            ]
+          },
           "target-id": {},
-          "target-type": {}
+          "target-type": {
+            "choices": [
+              "document",
+              "equipment",
+              "mr",
+              "vdr"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -20073,8 +20087,19 @@
           "algorithm": {},
           "description": {},
           "target-name": {},
-          "training-data-status": {},
-          "validation-status": {}
+          "training-data-status": {
+            "choices": [
+              "insufficient-data",
+              "not-ready",
+              "ready"
+            ]
+          },
+          "validation-status": {
+            "choices": [
+              "not-validated",
+              "validated"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
