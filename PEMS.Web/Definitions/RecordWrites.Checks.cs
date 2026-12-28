@@ -174,7 +174,9 @@ public static partial class RecordWrites
         var taken = new List<(string? Field, TranslatableText Text)>();   // every one of them
         foreach (var (fields, rule) in rules)
         {
-            if (before is not null && On(rule?["whenChanged"]) && fields.All(f => Same(row, before, f))) continue;   // the row had these values already
+            if (On(rule?["own"]) && !Fits(rule!, row)) continue;   // a row the rule does not look at may repeat one it does
+            // the row had these values already
+            if (before is not null && On(rule?["whenChanged"]) && fields.All(f => Same(row, before, f)) && (!On(rule!["own"]) || Fits(rule, before))) continue;
             var values = fields.Select(f => row.GetValueOrDefault(f)).ToList();
             var ignoreEmpty = rule is null || On(rule["ignoreEmpty"]);
             if (ignoreEmpty && values.Any(v => v is null or "")) continue;
@@ -186,6 +188,11 @@ public static partial class RecordWrites
         }
         return ActionOutcome.RefusedAll(taken);
     }
+
+    // whether the row holds the where of the rule itself; a new row is active before it says so
+    private static bool Fits(JsonObject rule, IReadOnlyDictionary<string, object?> row)
+        => RecordRanks.Matches((JsonObject)rule["where"]!, row.ContainsKey("is-active") ? row
+            : new Dictionary<string, object?>(row, StringComparer.Ordinal) { ["is-active"] = true });
 
     /// <summary>Whether another row holds the values of a unique rule: in the lists of a list rule, else in one of the rule's
     /// <see cref="UniqueOrders"/>.</summary>
