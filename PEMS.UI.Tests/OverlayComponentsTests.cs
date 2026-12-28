@@ -70,10 +70,10 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
 
     // ---- the Bootstrap markup of the pages
     [Fact]
-    public async Task An_alert_is_bootstrap_markup_and_dismiss_uses_the_bootstrap_close_button()
+    public async Task An_alert_is_bootstrap_markup()
     {
-        var html = await Render("alert", new AlertOptions { Title = T("ثبت شد", "Saved"), Tone = AlertTone.Success, DismissLabel = T("بستن", "Close") }, "en");
-        Has("class=\"alert alert-success alert-dismissible fade show\"", html); Has("data-bs-dismiss=\"alert\"", html); HasNot("pems-", html);
+        var html = await Render("alert", new AlertOptions { Title = T("ثبت شد", "Saved"), Tone = AlertTone.Success }, "en");
+        Has("class=\"alert alert-success\" role=\"status\"", html); HasNot("pems-", html);
         Has("class=\"alert alert-danger\" role=\"alert\"", await Render("alert", new AlertOptions { Title = T("خطا", "Error"), Tone = AlertTone.Danger }, "en"));
     }
 

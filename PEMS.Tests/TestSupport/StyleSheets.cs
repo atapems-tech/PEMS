@@ -13,7 +13,7 @@ public static class StyleSheets
 
     /// <summary>The frame of a page in its own window: the document with the parts the shell puts into it.</summary>
     public static string Layout => Regex.Replace(LayoutText("_Layout"), @"@await RenderSectionAsync\(""(?<name>\w+)"", required: false\)",
-        m => Regex.Match(LayoutText("_Shell"), $@"^@section {m.Groups["name"].Value} \{{\n(?<body>.*?)^\}}", RegexOptions.Multiline | RegexOptions.Singleline)
+        m => Regex.Match(LayoutText("_Shell"), $@"^@section {m.Groups[1].Value} \{{\n(?<body>.*?)^\}}", RegexOptions.Multiline | RegexOptions.Singleline)
             is { Success: true } part ? part.Groups["body"].Value : m.Value);
 
     /// <summary>Every sheet of the program's pages, in the order its layout loads them.</summary>
