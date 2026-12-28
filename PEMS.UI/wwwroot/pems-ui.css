@@ -171,9 +171,20 @@
 .pems-chat__btn:disabled { opacity: .55; cursor: default; }
 .pems-chat__status { font-size: .8125rem; color: var(--pems-text-muted); }
 .pems-chat__status.is-error { color: var(--pems-danger, var(--pems-text)); }
-.lp-page { min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem); display: flex; flex-direction: column; }
+.pems-file-preview--empty:empty { display: none !important; }
+.vs-page, .lp-page { min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem); display: flex; flex-direction: column; }
 .lp-page > .lp-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
 .lp-page > .lp-panel > .btn { align-self: flex-start; margin-block-end: .5rem; }
+.vs-page > a.btn, .vs-page > button.btn { align-self: flex-start; margin-block-end: .65rem; }
+.vs-page > .row:has(> .col-lg-4:empty):not(:has(> .col-lg-4:not(:empty))) { display: none; }
+.vs-page > .row { flex: 1 1 auto; min-block-size: 0; }
+.vs-page > .row > main { display: flex; flex-direction: column; min-block-size: 0; }
+.vs-page .pems-tabs { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
+.vs-page .pems-tabs__panel:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; padding-block: .5rem 0; }
+.vs-page main > .kpi-card { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
+:is(section, main, div):has(> .kpi-card + .kpi-card) { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .75rem; align-items: start; }
+:is(section, main, div):has(> .kpi-card + .kpi-card) > .kpi-card { margin: 0; min-inline-size: 0; height: auto !important; block-size: auto !important; }
+:is(section, main, div):has(> .kpi-card + .kpi-card) > :not(.kpi-card) { grid-column: 1 / -1; min-inline-size: 0; }
 /* suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
 select.form-select { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; }
 .pems-field--linked { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }

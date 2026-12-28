@@ -155,9 +155,10 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 /* Auto-height for small sub-tables (<= 8 rows) */
 .pems-grid--auto-height { block-size: auto; }
 .pems-grid--auto-height .pems-grid__scroller { block-size: auto !important; max-block-size: none; overflow-y: visible; }
+.vs-page .pems-tabs__panel > .pems-grid:last-child,
 .lp-page > .lp-panel > .pems-grid:last-child { flex: 1 1 auto; min-block-size: 14rem; }
-.lp-page > .lp-panel > .pems-grid.pems-grid--auto-height:last-child .pems-grid__scroller { flex: 1 1 auto; block-size: auto !important;
-    min-block-size: 12rem; }
+.vs-page .pems-tabs__panel > .pems-grid:last-child .pems-grid__scroller,
+.lp-page > .lp-panel > .pems-grid:last-child .pems-grid__scroller { flex: 1 1 0; block-size: 0 !important; max-block-size: none !important; min-block-size: 12rem; }
 .pems-grid__pane-title { font-weight: 600; font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     margin-inline-end: auto; }
 @media (max-width: 720px) {

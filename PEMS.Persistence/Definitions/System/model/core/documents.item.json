@@ -1469,17 +1469,19 @@
         "title": { "en": "Documents waiting for issue", "fa": "مدارک منتظر صدور" },
         "table": "def:related-table",
         "columns": [
-          { "key": "documentNo", "width": 160, "href": "/p/eng-doc-details?id={id}", "header": { "en": "Document No", "fa": "شماره مدرک" } },
-          { "key": "title", "width": 320 },
-          { "key": "modifiedDate", "width": 130, "type": "date", "header": { "en": "Modified", "fa": "ویرایش‌شده" } }
+          { "key": "documentNo", "width": 240, "href": "/p/eng-doc-details?id={id}", "header": { "en": "Document No", "fa": "شماره مدرک" } },
+          { "key": "title", "width": 460 },
+          { "key": "modifiedDate", "width": 150, "type": "date", "header": { "en": "Modified", "fa": "ویرایش‌شده" } }
         ],
         "args": { "idField": "documentId", "id": "pending", "title": null },
         "rows": {
-          "fields": ["documentNo", "title", "updated-at"],
+          "fields": ["documentNo", "title", "updated-at", "created-at"],
+          "as": { "documentId": "id" },
+          "computed": [
+            { "name": "modifiedDate", "expression": "if(row['updated-at'] != null, row['updated-at'], row['created-at'])" }
+          ],
           "sort": ["-updated-at"],
-          "where": { "is-active": true, "status": "Approved" },
-          "limit": 10,
-          "as": { "modifiedDate": "updated-at", "documentId": "id" }
+          "where": { "is-active": true, "status": "Approved" }
         }
       },
       "dw-documents": {

@@ -9,35 +9,74 @@
     "menu": { "in": "sec.correspondence", "order": 30, "key": "corr.dcc", "title": { "en": "DCC", "fa": "DCC" }, "icon": "bi-building-gear" },
     "pages": {
       "dcc": {
+        "layout": "dashboard-page",
+        "permission": "DCC.View",
         "parts": {
-          "content": [
+          "header": [
             {
-              "id": "actions",
-              "blocks": [
-                { "href": "/f/dcc-register-incoming", "text": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" } },
-                { "href": "/p/relationship-explorer", "text": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" } }
-              ]
+              "id": "btn-register",
+              "component": "button",
+              "settings": { "tone": "primary" },
+              "inputs": {
+                "label": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" },
+                "icon": "bi-envelope-plus",
+                "href": "/f/dcc-register-incoming"
+              }
+            }
+          ],
+          "kpis": [
+            {
+              "id": "kpi-pending-issue",
+              "component": "kpi-tile",
+              "settings": { "variant": "minimal", "tone": "primary" },
+              "inputs": {
+                "label": { "en": "Documents ready to issue (Approved)", "fa": "مدارک آماده‌ی صدور (تأییدشده)" },
+                "icon": "bi-send-check",
+                "href": "/p/eng-docs?status=Approved"
+              },
+              "bindings": { "record": { "source": "/d/dcc-counts", "idField": "rowKey", "id": "1", "map": { "value": "pendingIssue" } } }
             },
             {
-              "id": "dcc-counts",
-              "grid": "/d/dcc-counts",
-              "settings": { "pageSize": 1, "height": 90 },
-              "idField": "rowKey",
-              "columns": [
-                { "key": "pendingIssue", "width": 200, "type": "number", "header": { "en": "Pending issue", "fa": "در انتظار صدور" } },
-                { "key": "unlinkedIncoming", "width": 200, "type": "number", "header": { "en": "Unlinked incoming", "fa": "وارده‌های بدون پیوند" } }
-              ]
+              "id": "kpi-unlinked",
+              "component": "kpi-tile",
+              "settings": { "variant": "minimal", "tone": "warning" },
+              "inputs": {
+                "label": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" },
+                "icon": "bi-envelope-exclamation",
+                "href": "/p/letters?folder=Inbox"
+              },
+              "bindings": { "record": { "source": "/d/dcc-counts", "idField": "rowKey", "id": "1", "map": { "value": "unlinkedIncoming" } } }
             },
-            { "id": "h-pending", "blocks": [{ "level": 6, "text": { "en": "Documents waiting for issue", "fa": "مدارک منتظر صدور" } }] },
-            { "id": "pending", "component": "def:dcc-pending-issue" },
-            { "id": "h-unlinked", "blocks": [{ "level": 6, "text": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" } }] },
-            { "id": "unlinked", "component": "def:dcc-unlinked" },
-            { "id": "h-recent", "blocks": [{ "level": 6, "text": { "en": "Latest incoming letters", "fa": "آخرین مکاتبات وارده" } }] },
-            { "id": "recent", "component": "def:dcc-recent" }
+            {
+              "id": "kpi-relationships",
+              "component": "kpi-tile",
+              "settings": { "variant": "minimal", "tone": "info" },
+              "inputs": {
+                "label": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" },
+                "value": "↗",
+                "icon": "bi-diagram-3",
+                "href": "/p/relationship-explorer"
+              }
+            }
+          ],
+          "footer": [
+            {
+              "id": "pending",
+              "tab": { "key": "pending", "label": { "en": "Documents waiting for issue", "fa": "مدارک منتظر صدور" }, "icon": "bi-send-check", "variant": "minimal", "default": true, "showCount": true },
+              "component": "def:dcc-pending-issue"
+            },
+            {
+              "id": "unlinked",
+              "tab": { "key": "unlinked", "label": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" }, "icon": "bi-envelope-exclamation", "showCount": true },
+              "component": "def:dcc-unlinked"
+            },
+            {
+              "id": "recent",
+              "tab": { "key": "recent", "label": { "en": "Latest incoming letters", "fa": "آخرین مکاتبات وارده" }, "icon": "bi-clock-history", "showCount": true },
+              "component": "def:dcc-recent"
+            }
           ]
-        },
-        "layout": "list-page",
-        "permission": "DCC.View"
+        }
       }
     },
     "sources": {
