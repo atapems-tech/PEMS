@@ -34,6 +34,24 @@ public sealed class MovedMembersTests
     }
 
     [Fact]
+    public async Task A_changed_place_in_the_menu_moves_along_with_the_page_it_opens()
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        static JsonObject Place(int order) => new() { ["in"] = "admin", ["order"] = order };
+        await EditAsync(world, "screen", "desk.board", p => p["menu"] = Place(77));
+        var screen = HeldMemberWorld.Screen();   // the same page in a screen of another key
+        screen["screen"]!["slug"] = "wall";
+        screen["menu"] = Place(1);
+        var package = HeldMemberWorld.Package().Select(p => p.Kind == "screen" ? p with { Key = "desk.wall", PayloadJson = screen.ToJsonString() } : p).ToList();
+        Assert.True((await world.New().Definitions.ShipAsync(package, "system")).Ok);
+
+        var moved = await world.New().Definitions.CarryMovedAsync(package, "system");
+        Assert.Equal(["screen desk.board: menu desk.board-screen-menu (now in screen desk.wall)"], moved.Carried);
+        Assert.Empty(moved.Left);
+        Assert.Contains("77", (await world.New().Store.GetPublishedAsync("menu", "desk.wall-screen-menu"))!.PayloadJson);
+    }
+
+    [Fact]
     public async Task A_changed_form_moves_along_and_what_was_changed_in_the_new_container_too_is_named()
     {
         var world = await HeldMemberWorld.ShippedAsync();
