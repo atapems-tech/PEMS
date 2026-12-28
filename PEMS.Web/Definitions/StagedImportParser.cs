@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Definitions;
 
@@ -46,7 +45,7 @@ public static class StagedImportParser
             }
             field.Append(c);
         }
-        if (strict && inQuotes) throw new FormatException(T("در CSV گیومه‌ای باز مانده است.", "The CSV has a quote that is never closed."));
+        if (strict && inQuotes) throw new FormatException(Say("package.csvQuoteNeverClosed"));
         if (field.Length > 0 || current.Count > 0)
         {
             current.Add(field.ToString());
