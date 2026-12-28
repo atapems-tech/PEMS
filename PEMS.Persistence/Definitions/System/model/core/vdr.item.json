@@ -38,7 +38,15 @@
         },
         "columns": 2
       },
-      "first-issue-late": { "name": "overdue", "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()" }
+      "first-issue-late": { "name": "overdue", "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()" },
+      "code-of-the-project": {
+        "handler": "record.update",
+        "when": "not isEmpty(values.{code}) and not isEmpty(steps.item.project)",
+        "recordType": "core.project",
+        "id": "step:item.project",
+        "permission": "VDR.Edit",
+        "writes": ["{column}"]
+      }
     },
     "menu": {
       "in": "sec.eng",
@@ -918,22 +926,8 @@
               "permission": "VDR.Edit",
               "writes": ["vendor-code"]
             },
-            {
-              "handler": "record.update",
-              "when": "not isEmpty(values.plantCode) and not isEmpty(steps.item.project)",
-              "recordType": "core.project",
-              "id": "step:item.project",
-              "permission": "VDR.Edit",
-              "writes": ["plant-code"]
-            },
-            {
-              "handler": "record.update",
-              "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)",
-              "recordType": "core.project",
-              "id": "step:item.project",
-              "permission": "VDR.Edit",
-              "writes": ["unit-code"]
-            },
+            { "use": "code-of-the-project", "with": { "code": "plantCode", "column": "plant-code" } },
+            { "use": "code-of-the-project", "with": { "code": "unitCode", "column": "unit-code" } },
             { "handler": "record.update", "when": "not isEmpty(values.materialCode)", "gate": "edit", "writes": ["material-code"] },
             {
               "as": "number",
@@ -972,22 +966,8 @@
           "redirect": "/p/numbering-vdr",
           "steps": [
             { "as": "item", "handler": "record.read" },
-            {
-              "handler": "record.update",
-              "when": "not isEmpty(values.jobNumber) and not isEmpty(steps.item.project)",
-              "recordType": "core.project",
-              "id": "step:item.project",
-              "permission": "VDR.Edit",
-              "writes": ["job-number"]
-            },
-            {
-              "handler": "record.update",
-              "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)",
-              "recordType": "core.project",
-              "id": "step:item.project",
-              "permission": "VDR.Edit",
-              "writes": ["unit-code"]
-            },
+            { "use": "code-of-the-project", "with": { "code": "jobNumber", "column": "job-number" } },
+            { "use": "code-of-the-project", "with": { "code": "unitCode", "column": "unit-code" } },
             { "handler": "record.update", "when": "not isEmpty(values.typologyCode)", "gate": "edit", "writes": ["typology-code"] },
             {
               "as": "number",

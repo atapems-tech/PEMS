@@ -166,16 +166,7 @@
       "equipment-tqs": {
         "title": { "en": "Technical queries", "fa": "پرسش‌های فنی" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
-          { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
-          { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
-          { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
-          { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-          { "key": "isConfirmed", "type": "bool" },
-          { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-          "priority"
-        ],
+        "columns": [{ "use": "ai.columns-of-a-relationship" }],
         "width": 100,
         "args": { "idField": "nodeId", "id": "tqs" },
         "rows": {
