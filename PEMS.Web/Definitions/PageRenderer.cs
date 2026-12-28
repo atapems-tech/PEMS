@@ -172,17 +172,17 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         foreach (var name in regions.Select(r => r.Key).Where(n => !known.Contains(n)))
             problems.Add($"The page fills the region \"{name}\", which the layout \"{layoutKey}\" does not have.");
 
-        var render = new PageRender(request, page.Source.AppKey, culture, BuildContext(page, request), problems, ct);
+        var render = new PageRender(request, page.Source.AppKey, culture, BuildContext(page, request), problems, ct) { Parts = new PageParts(renderer, culture) };
         var html = new StringBuilder();
         await WriteNodeAsync(layoutRoot, regions, render, html);
-        return new RenderedPage(html.ToString(), TitleOf(page.Source.TitleJson, culture), problems);
+        return new RenderedPage(await render.Parts.FillAsync(html.ToString()), TitleOf(page.Source.TitleJson, culture), problems);
     }
 
     private async Task WriteInstanceAsync(JsonObject instance, PageRender render, StringBuilder html, int depth)
     {
         if (instance["card"] is not JsonObject card) { await WritePartAsync(instance, render, html, depth); return; }
         var inner = new StringBuilder();
-        await WritePartAsync(instance, render, inner, depth);
+        await WritePartAsync(instance, render.In("card:" + Str(instance["id"])), inner, depth);
         if (inner.Length > 0) html.Append(await CardAsync(card, inner.ToString(), render.Culture));
     }
 

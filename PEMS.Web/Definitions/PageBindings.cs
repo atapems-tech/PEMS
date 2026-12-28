@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
+using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
@@ -14,6 +15,14 @@ internal sealed record PageRender(PipelineRequest Request, string AppKey, Cultur
     CancellationToken Ct)
 {
     public string Id { get; init; } = "?";
+
+    /// <summary>The parts written so far; what belongs into a list is put there when the page is whole.</summary>
+    public required PageParts Parts { get; init; }
+
+    /// <summary>The containers around the part, each ended by a slash, the innermost one last.</summary>
+    public string At { get; init; } = "";
+
+    public PageRender In(string container) => this with { At = At + container + "/" };
 
     /// <summary>Records what is wrong with the part; a problem hides the part, it never breaks the page.</summary>
     public void Problem(string text) => Problems.Add($"Instance \"{Id}\": {text}");
