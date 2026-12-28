@@ -120,7 +120,7 @@ def with_lines(m: Model, regions):
 def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
     """The form and the actions its `save` lines hold: one form, or the two modes `create` and `edit`. `title` is the heading of the form, `name` the title of
     the definition when it differs."""
-    chosen, e = form_steps.record_of(e), form_steps.whole_form(e, m)
+    carried, e = form_steps.carried(e, m), form_steps.whole_form(e, m)
     out = over({"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
     saves = []
 
@@ -135,11 +135,12 @@ def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
             for mode in MODES if mode in e}
     else:
         out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key, {})
-    lines = e.get("fields", []) if chosen else e["fields"]
+    lines = e.get("fields", []) if carried else e["fields"]
     out["fields"] = [m.form_line(f, e.get("requiredText")) for f in lines]
     asked = [Asked(d["name"], m.field_of(f), bool(d.get("readOnly"))) for f, d in zip(lines, out["fields"]) if m.field_of(f)]
-    if chosen and all(f["name"] != chosen for f in out["fields"]):
-        out["fields"].insert(0, {**RECORD_LINE, "name": chosen})
+    left = [(name, slug) for name, slug in carried if all(f["name"] != name for f in out["fields"])]
+    asked += [Asked(name, slug, False) for name, slug in left if slug]
+    out["fields"][:0] = [{**RECORD_LINE, "name": name} for name, _ in left]
     title = e.get("name") or form_title(out)
     return [("forms", key, member({**e, "title": title}, out, title)),
         *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows")), asked_in(asked, d)), title)) for k, a, d in saves), *attached(m, key, e, title)]

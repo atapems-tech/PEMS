@@ -88,6 +88,18 @@ class ShortForms(unittest.TestCase):
         self.assertTrue(lines.form_line("id")["hidden"])
         self.assertNotIn("hidden", lines.form_line({"name": "id"}))
 
+    def test_a_form_carries_the_records_it_names_and_the_one_of_its_step(self):
+        for form, carried in (({"record": "id"}, ["id"]), ({"record": ["id", "lineId"]}, ["id", "lineId"]),
+                ({"record": "lineId", "step": "close"}, ["lineId", "id"]), ({"record": "id", "step": "close"}, ["id"]), ({}, [])):
+            with self.subTest(form=form):
+                self.assertEqual([(name, None) for name in carried], fs.carried(form, ORDER))
+        self.assertEqual([("dueDate", "due-date")], fs.carried({"record": "due-date"}, ORDER))
+        self.assertEqual({"id": "field:id", "transition": "literal:close", "lineId": "field:lineId"},
+            fs.whole_form({"record": "lineId", "step": "close"}, ORDER)["save"]["steps"][0]["values"])
+        shown = ms.form(ORDER, "x", {"title": {"en": "X"}, "record": "id", "save": {"handler": "record.update"}, "fields": ["due-date"]})[0][2]["payload"]
+        self.assertEqual([("id", True), ("due-date", None)], [(f["name"], f.get("hidden")) for f in shown["fields"]])
+        self.assertNotIn("record", shown)
+
     def test_a_line_with_choices_of_its_own_leaves_out_the_list_of_its_field(self):
         lines = ms.Model(OWN, {"payload": {"fields": [{"slug": "item", "type": "lookup", "target": "shop.item"}]}})
         for said, listed in (({"searchSource": "items"}, False), ({"options": [{"value": "a"}]}, False),
