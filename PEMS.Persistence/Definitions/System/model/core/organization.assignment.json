@@ -101,6 +101,13 @@
           "where": { "is-active": true },
           "whenChanged": true,
           "message": { "en": "The position already has a holder; end that assignment first.", "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید." }
+        },
+        {
+          "fields": ["employee"],
+          "where": { "is-active": true, "is-primary": true },
+          "own": true,
+          "whenChanged": true,
+          "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
         }
       ]
     },
@@ -130,11 +137,6 @@
             { "as": "post", "handler": "record.read", "recordType": "organization.position" },
             { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
             {
-              "as": "m",
-              "handler": "record.measure",
-              "measures": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }]
-            },
-            {
               "as": "kind",
               "handler": "values.compute",
               "compute": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" }
@@ -146,20 +148,10 @@
               "deny": [
                 { "when": "values.postActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
                 { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
-                { "use": "ends-before-start" },
-                {
-                  "when": "values.primary == 'true' and number(values.primaries) > 0",
-                  "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
-                }
+                { "use": "ends-before-start" }
               ],
               "map": ["positionId", "employeeId", "startDate", "endDate", "notes", { "primary": "is-primary", "type": "assignment-type" }],
-              "values": {
-                "step:kind": ["primary", "type"],
-                "positionId": "field:id",
-                "postActive": "step:post.is-active",
-                "personActive": "step:person.is-active",
-                "primaries": "step:m.primaries"
-              }
+              "values": { "step:kind": ["primary", "type"], "positionId": "field:id", "postActive": "step:post.is-active", "personActive": "step:person.is-active" }
             }
           ]
         },
@@ -187,24 +179,12 @@
               "compute": { "primary": "values.isPrimary == 'true'", "type": "values.isPrimary == 'true' ? 'Primary' : 'Secondary'" }
             },
             {
-              "as": "m",
-              "handler": "record.measure",
-              "measures": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }],
-              "values": { "employeeId": "step:current.employee" }
-            },
-            {
               "as": "assignment",
               "handler": "record.update",
               "id": "step:current.id",
-              "deny": [
-                { "use": "ends-before-start" },
-                {
-                  "when": "values.primary == 'true' and values.wasPrimary != 'true' and number(values.primaries) > 0",
-                  "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
-                }
-              ],
+              "deny": [{ "use": "ends-before-start" }],
               "map": ["startDate", "endDate", { "primary": "is-primary", "type": "assignment-type" }],
-              "values": { "step:kind": ["primary", "type"], "wasPrimary": "step:current.is-primary", "primaries": "step:m.primaries" }
+              "values": { "step:kind": ["primary", "type"] }
             }
           ]
         },
