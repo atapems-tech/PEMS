@@ -85,7 +85,8 @@ public static class SystemDefinitionSeeder
         var unshipped = await shipper.ArchiveUnshippedAsync(containers, ct, keptUnshipped);
         if (unshipped > 0) log?.LogInformation("Containers no longer shipped archived, their parts moved to other containers: {Count}.", unshipped);
         foreach (var key in keptUnshipped)
-            log?.LogInformation("Container no longer shipped, kept published (customized, an open draft, still used, or nothing of it moved): {Definition}.", key);
+            log?.LogInformation(
+                "Container no longer shipped, kept published (customized, an open draft, still used, or nothing of it moved): {Definition}.", key);
         // The screens a shipped screen says it replaces (head "replaces") are archived, so the old address falls to the route table instead of running a
         // screen whose parts are gone
         var replacedCustomized = new List<string>();

@@ -790,7 +790,7 @@
       "prefix": { "description": { "en": "The logical folder the files are read from.", "fa": "پوشه منطقی که فایل‌ها از آن خوانده می‌شوند." } },
       "maxMb": { "type": "integer", "minimum": 1, "maximum": 500, "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } },
       "authorizeBy": { "$ref": "#/inputs/action:file.download.authorizeBy", "description": { "en": "The data source that must list the file for the user: dataSource, filter.", "fa": "منبع داده‌ای که باید فایل را برای کاربر فهرست کند: dataSource، filter." } },
-      "inline": { "description": { "en": "Show the file in the browser instead of downloading it.", "fa": "نمایش فایل در مرورگر به‌جای دریافت آن." } }
+      "inline": { "type": "boolean", "description": { "en": "Show the file in the browser instead of downloading it.", "fa": "نمایش فایل در مرورگر به‌جای دریافت آن." } }
     } },
     "action:file.ftp": { "type": "object", "description": { "en": "The parameters of the action handler file.ftp.", "fa": "پارامترهای هندلر کنش file.ftp." }, "properties": {
       "field": { "type": "string", "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
@@ -3007,6 +3007,7 @@
       "asStored": { "type": "boolean", "description": { "en": "The fields as they are stored, without the Persian twin.", "fa": "فیلدها همان‌گونه که ذخیره شده‌اند، بدون جفت فارسی." } },
       "allRows": { "type": "boolean", "description": { "en": "Reads every row, also the ones row access hides.", "fa": "همه ردیف‌ها را می‌خواند، حتی آن‌هایی که دسترسی ردیفی پنهان می‌کند." } },
       "phase": { "$ref": "#/inputs/entity.phase", "description": { "en": "Columns from the phase access of the row, or of the record it belongs to.", "fa": "ستون‌هایی از دسترسی مرحله‌ای ردیف یا رکوردی که به آن تعلق دارد." } },
+      "nodes": { "type": "object", "description": { "en": "The rows one level of a tree at a time: parent (the lookup) and label.", "fa": "ردیف‌ها، هر بار یک سطح از درخت: parent (فیلد والد) و label." } },
       "tree": { "type": "object", "description": { "en": "The parent lookup that makes the rows a tree.", "fa": "جست‌وجوی والد که ردیف‌ها را درخت می‌کند." } },
       "versionAs": { "type": "string", "description": { "en": "The new column that carries the row version.", "fa": "ستون جدیدی که نسخه ردیف را حمل می‌کند." } },
       "labels": { "type": "array", "description": { "en": "Label columns added for lookups.", "fa": "ستون‌های برچسب که برای جست‌وجوها افزوده می‌شوند." } },

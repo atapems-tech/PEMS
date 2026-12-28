@@ -53,7 +53,7 @@ public sealed class ModuleContentsShippedTests
     public void A_screen_belongs_to_the_module_that_lists_it_not_to_the_one_its_key_starts_with()
     {
         var moved = Package.All.Where(h => h.ContainerKind != DefinitionSections.Module && h.Definition.Module != h.ContainerKey.Split('.')[0]).ToList();
-        Assert.Contains(moved, h => h.Definition is { Kind: "page", Key: "letter-settings", Module: "correspondence" });
+        Assert.Contains(moved, h => h is { ContainerKey: "core.definition-studio", Definition: { Kind: "page", Module: "definition-studio" } });
         Assert.Contains(moved, h => h.ContainerKind == DefinitionSections.Model);
     }
 }

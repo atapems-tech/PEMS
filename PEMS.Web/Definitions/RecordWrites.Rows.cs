@@ -72,8 +72,9 @@ public static partial class RecordWrites
             // only the columns the table has
             if (ModelAdoptions.HasSystem(type, "is-active") && !row.ContainsKey("is-active"))
                 Set(RecordSql.Column(type, "is-active"), "1");
-            // local time, as the entity's own services
-            if (ModelAdoptions.HasSystem(type, "created-at")) Set(RecordSql.Column(type, "created-at"), ModelAdoptions.Now(type));
+            // local time, as the entity's own services; a table that keeps one time only keeps that of the last change
+            if (new[] { "created-at", "updated-at" }.FirstOrDefault(s => ModelAdoptions.HasSystem(type, s)) is { } stamp)
+                Set(RecordSql.Column(type, stamp), ModelAdoptions.Now(type));
         }
         return (columns, values);
     }

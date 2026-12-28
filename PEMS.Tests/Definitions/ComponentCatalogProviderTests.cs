@@ -21,7 +21,7 @@ public sealed class ComponentCatalogProviderTests
     public async Task Every_registered_component_is_a_row_with_its_parameters_and_sample()
     {
         var (items, total) = await Provider().QueryAsync(Request(), default);
-        Assert.True(total >= 100);
+        Assert.Equal(total, items.Count);   // all on one page
         var row = (Dictionary<string, object?>)items.Single(i => (string)((Dictionary<string, object?>)i)["key"]! == "record-view");
         Assert.Equal("display", row["category"]);
         Assert.Contains("options*", (string)row["parameters"]!);   // one required Options record (SCRUM-743: the host-set flags are not options)

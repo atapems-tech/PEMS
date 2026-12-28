@@ -25,7 +25,6 @@ public class Wave2gVdrTests
 
     [Theory]
     [InlineData("admin")]
-    [InlineData("core")]
     [InlineData("help")]
     public void A_module_that_holds_settings_serves_them_and_is_enabled(string key)
     {

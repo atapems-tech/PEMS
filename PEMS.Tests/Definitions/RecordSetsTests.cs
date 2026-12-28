@@ -163,7 +163,7 @@ public sealed class RecordSetsTests
             JsonArray a => a.SelectMany(Of),
             _ => [],
         };
-        var shipped = new[] { "data-source", "action" }.SelectMany(kind => PEMS.Tests.TestSupport.ShippedDefinitions.All(kind)).SelectMany(d => Of(d.Envelope["payload"]).Select(s => (d.Key, Sets: s))).ToList();
+        var shipped = new[] { "data-source", "action" }.SelectMany(kind => PEMS.Tests.TestSupport.ShippedDefinitions.All(kind)).SelectMany(d => Of(ParameterSettings.Checked((JsonObject)d.Envelope["payload"]!)).Select(s => (d.Key, Sets: s))).ToList();
         Assert.True(shipped.Count >= 10, $"{shipped.Count} shipped sets were found.");
         Assert.All(shipped, s =>
         {
