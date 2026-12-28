@@ -110,6 +110,7 @@ public static partial class RecordLookups
             errors.WrongType(at + "/target",
                 "target is a model (module.model), with from: what the value of from is the id of; "
                 + "with field only next to path: the model of the tree.");
+        errors.Expect(l["orId"], IsYesNo, at + "/orId", "orId is true or false.");
         if (l["labelAccess"] is { } access && Str(access) != GridAccess)
             errors.WrongType(at + "/labelAccess",
                 "labelAccess is \"grid\": the label and the columns are read under the permission of the source.");
@@ -196,7 +197,19 @@ public static partial class RecordLookups
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         if (rows.Count == 0 || JsonNode.Parse(lookupsJson ?? "[]") is not JsonArray lookups) return;
-        foreach (var l in lookups.OfType<JsonObject>()) await ApplyOneAsync(services, db, type, l, rows, roles, userName, culture, ct);
+        foreach (var l in lookups.OfType<JsonObject>())
+        {
+            await ApplyOneAsync(services, db, type, l, rows, roles, userName, culture, ct);
+            if (On(l["orId"]) && l[RecordLookupVia.Property] is null) IdWhereEmpty(rows, Str(l["name"])!, SourceOf(type, l)!.Name);
+        }
+    }
+
+    /// <summary><c>"orId": true</c>: a row whose label is empty, or not for this reader, shows the number its field holds. Pure.</summary>
+    public static void IdWhereEmpty(IReadOnlyList<Dictionary<string, object?>> rows, string column, string field)
+    {
+        foreach (var row in rows)
+            if (string.IsNullOrWhiteSpace(EntityJson.Show(row.GetValueOrDefault(column))) && Id(row.GetValueOrDefault(field)) is { } id)
+                row[column] = id.ToString(CultureInfo.InvariantCulture);
     }
 
     private static async Task ApplyOneAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject l,
