@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using PEMS.Domain.Entities;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
@@ -81,6 +82,17 @@ public abstract class ConversionStep(string name)
             (version.Status, version.RetiredAtUtc) = (DefinitionStatus.Retired, DateTime.UtcNow);
         def.PublishedVersionId = null;
         def.Revision++;
+    }
+
+    /// <summary>The version holds this payload; false when it did already.</summary>
+    protected static bool Write(DefinitionVersion version, string payload)
+    {
+        var text = DefinitionService.Canonical(payload);
+        if (text == version.PayloadJson) return false;
+        version.PayloadJson = text;
+        version.ContentHash = DefinitionService.Hash(text);
+        version.Revision++;
+        return true;
     }
 
     /// <summary>Runs a statement and keeps the one that undoes it, both with the same parameters.</summary>

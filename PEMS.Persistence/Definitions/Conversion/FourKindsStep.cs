@@ -109,7 +109,7 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
             }
             payload = sectioned;
         }
-        Write(version, StoredWords.Read(def.Kind, payload, names, new Lines(told, where)));
+        Write(version, StoredWords.Read(def.Kind, payload, names, new Lines(told, where)).ToJsonString());
     }
 
     private static string? Fill(JsonObject flat, JsonObject with)
@@ -124,15 +124,6 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         => payload[kind] is JsonObject || payload["rules"] is not JsonArray
             && payload.All(p => DefinitionSections.Sections[kind].Contains(p.Key) || p.Key is "routes" or "help")
             && !(kind == DefinitionSections.Module && payload.Count == 1 && payload.ContainsKey("settings"));
-
-    private static void Write(DefinitionVersion version, JsonObject payload)
-    {
-        var text = DefinitionService.Canonical(payload.ToJsonString());
-        if (text == version.PayloadJson) return;
-        version.PayloadJson = text;
-        version.ContentHash = DefinitionService.Hash(text);
-        version.Revision++;
-    }
 
     private static readonly IReadOnlyList<string> OfModule = ["permission-set", "reference-data", "layout"];
 

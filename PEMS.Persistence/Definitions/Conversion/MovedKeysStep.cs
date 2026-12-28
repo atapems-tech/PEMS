@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
-using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
@@ -117,11 +116,7 @@ public sealed class MovedKeysStep : ConversionStep
         // a module lists its models: the moved ones are listed by their new one
         if (def.Kind == DefinitionSections.Module && (payload["contents"] as JsonObject)?["models"] is JsonArray listed)
             foreach (var gone in listed.Where(m => Str(m) is { } key && _keys.ContainsKey(key)).ToList()) listed.Remove(gone);
-        var text = DefinitionService.Canonical(Read(payload.ToJsonString()));
-        if (text == version.PayloadJson) return;
-        version.PayloadJson = text;
-        version.ContentHash = DefinitionService.Hash(text);
-        version.Revision++;
+        Write(version, Read(payload.ToJsonString()));
     }
 
     /// <summary>The own table of a model moves with its rows, ids and indexes; the view over two old tables is made again by the start.</summary>

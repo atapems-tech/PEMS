@@ -1,0 +1,28 @@
+{
+  "accounts-and-rights": [
+    { "with": { "provider": "operation", "model": "Users", "action": "Rows" }, "shipped": true },
+    { "with": { "handler": "operation.invoke", "model": "Users", "action": "Export" }, "shipped": true },
+    { "with": { "handler": "^entity\\.(create|delete)$", "entity": "ApplicationRole" }, "shipped": true },
+    { "with": { "handler": "^entity\\.(create|delete)$", "parameters": { "entity": "ApplicationRole" } }, "shipped": true },
+    { "with": { "entities": { "*": { "key": "*" } } }, "word": "entities", "shipped": true }
+  ],
+  "chart-of-any-tree": [
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.discipline", "now": ["inputs.texts.filter"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.allDisciplines", "now": ["inputs.texts.filterAll"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.searchDiscipline", "now": ["inputs.texts.filterSearch"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.positions" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.noDiscipline" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.members" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.group" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.team" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.shift" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.occupied" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.vacantPosition" },
+    { "with": { "component": "pems-org-chart", "inputs": { "treeUrl": "*" } }, "shipped": { "component": "pems-org-chart" } },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.treeUrl", "now": ["inputs.tree.url"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.disciplinesUrl", "now": ["inputs.tree.filter.url"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.detailsUrl", "as": "*?teamId={teamId}",
+      "now": ["inputs.tree.levels.team.itemUrl", "inputs.tree.levels.position.itemUrl"] },
+    { "with": { "component": "^(nav|tab|tab-pane|tab-content)$" } }
+  ]
+}

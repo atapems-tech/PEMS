@@ -358,7 +358,7 @@ screen has a page); each module menu is well formed (no property the engine does
 - **Parts are answered from the containers.** `DefinitionSectionIndex` is built from the published container rows by the section loader (`DefinitionSections.Expand`). The database store answers
   every (kind word, key) from it, and from nothing else (`DefinitionStore.SectionsAsync`). The index is rebuilt when the stamp of one of the four kinds moves (a publish).
 - **Definitions of an earlier version are converted once (SCRUM-1496).** Before the package ships, `FourKindsStep` and `MovedKeysStep` (`PEMS.Persistence/Definitions/Conversion`) put what stood in a
-  row of an old kind into its container, change old words (`StoredWords`, `OldWords`) and move keys (`moved-keys.json`). They run once per database, keep a copy of all they change in
+  row of an old kind into its container, change old words (`StoredWords`, `OldWords`, `moved-words.json`) and move keys (`moved-keys.json`). They run once per database, keep a copy of all they change in
   `[dbo].[ConversionUndo]`, delete no customer data, and are taken back with `tools/definitions/conversion-undo.sql`. After them no live code reads an old kind, an old word or an old key.
 - **Containers the product no longer ships are archived (SCRUM-1318).** A container row an earlier version shipped and the package no
   longer has is archived (`DefinitionService.ArchiveUnshippedAsync`), only when it is the product's (`Origin` System), not customized, and serves nothing any more: other
