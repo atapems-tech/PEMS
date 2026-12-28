@@ -77,7 +77,7 @@ public sealed class MovedKeysStep : ConversionStep
         var modules = _keys.Values.Select(k => Address(k).Module).Distinct(StringComparer.Ordinal).ToList();
         foreach (var module in await Db.Definitions.AsNoTracking().Where(d => d.Kind == DefinitionSections.Module && modules.Contains(d.Key)
             && d.PublishedVersion != null).Select(d => new { d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct))
-            if (ServedDefinitions.Parse(module.PayloadJson)?["module"]?["enabled"] is JsonValue on && on.TryGetValue<bool>(out var enabled) && !enabled)
+            if (Off(ServedDefinitions.Parse(module.PayloadJson)?["module"]?["enabled"]))
                 Log?.LogWarning("Conversion {Step}: the module {Module} is switched off, so {Keys} are not shown until it is switched on.", Name, module.Key,
                     string.Join(", ", _keys.Values.Where(k => Address(k).Module == module.Key)));
     }

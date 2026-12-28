@@ -132,8 +132,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
         catch (JsonException ex) { Bad("", "Not valid JSON: " + ex.Message); return []; }
         if (root is null) { Bad("", "The file must be one JSON object."); return []; }
 
-        string? Str(string name) => root[name] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
-        var kind = Str("kind"); var key = Str("key"); var appKey = Str("appKey") ?? "core";
+        var kind = Str(root["kind"]); var key = Str(root["key"]); var appKey = Str(root["appKey"]) ?? "core";
         if (string.IsNullOrWhiteSpace(kind)) { Bad("/kind", "kind is required."); return []; }
         if (string.IsNullOrWhiteSpace(key)) { Bad("/key", "key is required."); return []; }
         var parts = rel.Split('/');

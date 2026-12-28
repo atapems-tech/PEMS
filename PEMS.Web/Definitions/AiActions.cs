@@ -37,8 +37,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
             || !prompt.Contains("{question}", StringComparison.Ordinal))
             errors.Required("/prompt", $"prompt is the wording of the question to the AI engine (at most {MaxPrompt} characters), with {{context}} and "
                 + $"{{question}} (and {{language}}).");
-        if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1))
-            errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
+        AiTemperature.Check(parameters, errors);
         foreach (var name in new[] { "empty", "noAnswer", "failure" })
             if (parameters[name] is { } text) DataSourceDefinitionPart.CheckLabel(text, "/" + name, errors);
         CheckContext(parameters["context"], errors);
@@ -140,7 +139,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         if (hasContext && await RowAsync(services, type, match, context["where"], invocation, ct) is { } row)
             content = ContextText(Str(context["text"]) ?? "", row);
         var result = await named.RunAsync(new AiPartInput(Prompt(wording, content, question, invocation.Culture),
-            p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2, WholeNumber(p["maxTokens"]) ?? 300), ct);
+            AiTemperature.Of(p), WholeNumber(p["maxTokens"]) ?? 300), ct);
 
         TranslatableText Label(string name, TranslatableText text) => answer[name]?.Deserialize<TranslatableText>(PemsJson.Options) ?? text;
         var answerText = EngineText("assistant.answer");

@@ -171,7 +171,9 @@ public static class FeedRows
     {
         var trimmed = (text ?? "").TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
         if (trimmed.StartsWith('[')) return JsonNode.Parse(trimmed) as JsonArray ?? throw new JsonException("not an array");
-        var table = Csv(trimmed);
+        var firstLine = trimmed.Split('\n', 2)[0];
+        var separator = new[] { ',', ';', '\t' }.OrderByDescending(c => firstLine.Count(x => x == c)).First();   // the one of the header line
+        var table = StagedImportParser.ParseCsvRows(new StringReader(trimmed), int.MaxValue, separator, strict: true);
         if (table.Count < 2) throw new FormatException(
             T("CSV باید سطر عنوان و دست‌کم یک ردیف داشته باشد.", "The CSV needs a header line and at least one row."));
         var header = table[0].Select(h => h.Trim()).ToList();
@@ -198,38 +200,5 @@ public static class FeedRows
         foreach (var candidate in new[] { "Code", "Name" })
             if (rows.OfType<JsonObject>().All(r => r.ContainsKey(candidate))) return candidate;
         return rows.OfType<JsonObject>().First().First().Key;
-    }
-
-    /// <summary>RFC 4180 style: the separator is the one of the header line (comma, semicolon or tab), quotes protect a separator or a line break, a
-    /// doubled quote is a quote.</summary>
-    public static List<List<string>> Csv(string text)
-    {
-        var firstLine = text.Split('\n', 2)[0];
-        var separator = new[] { ',', ';', '\t' }.OrderByDescending(c => firstLine.Count(x => x == c)).First();
-        var rows = new List<List<string>>();
-        var row = new List<string>();
-        var cell = new StringBuilder();
-        var quoted = false;
-        for (var i = 0; i < text.Length; i++)
-        {
-            var ch = text[i];
-            if (quoted)
-            {
-                if (ch == '"' && i + 1 < text.Length && text[i + 1] == '"') { cell.Append('"'); i++; }
-                else if (ch == '"') quoted = false;
-                else cell.Append(ch);
-            }
-            else if (ch == '"') quoted = true;
-            else if (ch == separator) { row.Add(cell.ToString()); cell.Clear(); }
-            else if (ch == '\n' || ch == '\r')
-            {
-                if (ch == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
-                row.Add(cell.ToString()); cell.Clear(); rows.Add(row); row = [];
-            }
-            else cell.Append(ch);
-        }
-        if (quoted) throw new FormatException(T("در CSV گیومه‌ای باز مانده است.", "The CSV has a quote that is never closed."));
-        if (cell.Length > 0 || row.Count > 0) { row.Add(cell.ToString()); rows.Add(row); }
-        return rows;
     }
 }
