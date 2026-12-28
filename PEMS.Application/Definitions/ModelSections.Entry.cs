@@ -229,14 +229,15 @@ public static partial class ModelSections
                 form["modes"] = modes;
             }
             else if (Save(entry.Where(p => p.Key == "actionKey"), key, entry["save"])["actionKey"] is { } action) form["actionKey"] = action.DeepClone();
-            var record = FormSteps.RecordOf(said);
-            if ((entry["fields"] ?? (record is null ? null : new JsonArray())) is not JsonArray lines)
+            var carried = FormSteps.Carried(said, fields);
+            if ((entry["fields"] ?? (carried.Count == 0 ? null : new JsonArray())) is not JsonArray lines)
                 throw new FormatException("The fields of a form are a list of names or objects with 'name' or 'field'.");
             var shown = lines.Select(l => fields.FormLine(l, entry["requiredText"] as JsonObject)).ToList();
             foreach (var (line, given) in lines.Zip(shown))
                 if (Word(given["name"]) is { } name && fields.FieldOf(line) is { } slug) _asked.Add(new(name, slug, On(given["readOnly"])));
-            if (record is not null && shown.All(line => Word(line["name"]) != record)) shown.Insert(0, Lines.RecordLine(record));
-            form["fields"] = new JsonArray(shown.ToArray<JsonNode?>());
+            var left = carried.Where(record => shown.All(line => Word(line["name"]) != record.Name)).ToList();
+            _asked.AddRange(left.Where(record => record.Field is not null).Select(record => new AskedField(record.Name, record.Field!, false)));
+            form["fields"] = new JsonArray([.. left.Select(record => Lines.RecordLine(record.Name)), .. shown]);
             return form;
         }
 
