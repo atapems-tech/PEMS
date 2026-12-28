@@ -222,24 +222,24 @@
           "currency",
           { "field": "technical-submission-reference" },
           { "field": "commercial-submission-reference" }
-        ],
-        "reads": {
-          "tender-invited-vendor-options": {
-            "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
-            "description": { "en": "Invited vendors of the tender", "fa": "فروشندگان دعوت‌شده‌ی مناقصه" },
-            "version": 2,
-            "permission": "Tender.View",
-            "kind": "provider",
-            "provider": "record-options",
-            "parameters": {
-              "recordType": "supply.tender-invited-vendor",
-              "value": "vendor",
-              "label": "{vendor.name}",
-              "activeOnly": false,
-              "where": { "tender": "param:tenderId", "is-active": true },
-              "permission": "Tender.View"
-            }
-          }
+        ]
+      }
+    },
+    "sources": {
+      "tender-invited-vendor-options": {
+        "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
+        "description": { "en": "Invited vendors of the tender", "fa": "فروشندگان دعوت‌شده‌ی مناقصه" },
+        "version": 2,
+        "permission": "Tender.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "parameters": {
+          "recordType": "supply.tender-invited-vendor",
+          "value": "vendor",
+          "label": "{vendor.name}",
+          "activeOnly": false,
+          "where": { "tender": "param:tenderId", "is-active": true },
+          "permission": "Tender.View"
         }
       }
     }

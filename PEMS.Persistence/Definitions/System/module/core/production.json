@@ -125,7 +125,13 @@
       "place-in-stock": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
       "run-and-place": [
         { "name": "warehouseId", "kind": "select", "required": true, "optionsFrom": "production-warehouses" },
-        { "name": "storageLocationId", "kind": "number", "label": { "en": "Storage location id", "fa": "شناسه‌ی محل نگهداری" } }
+        {
+          "name": "storageLocationId",
+          "kind": "select",
+          "label": { "en": "Storage location", "fa": "محل نگهداری" },
+          "optionsFrom": "production-storage-locations",
+          "searched": true
+        }
       ],
       "recorded-by": {
         "slug": "employee",
@@ -318,6 +324,14 @@
         "provider": "record-options",
         "recordType": "warehouse.warehouse",
         "label": "{code} {name}",
+        "order": "code"
+      },
+      "production-storage-locations": {
+        "title": { "en": "Storage locations", "fa": "محل‌های نگهداری" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.storage-location",
+        "label": "{warehouse.code} - {code} {name}",
         "order": "code"
       }
     }

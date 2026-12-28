@@ -230,7 +230,7 @@
             {
               "id": "go",
               "blocks": [
-                { "href": "/f/barcode-bulk-generate", "text": { "en": "Generate barcodes for chosen equipment ids", "fa": "ساخت بارکد برای شناسه‌های تجهیز انتخابی" } },
+                { "href": "/f/barcode-bulk-generate", "text": { "en": "Generate barcodes for chosen equipment", "fa": "ساخت بارکد برای تجهیزات انتخابی" } },
                 { "href": "/p/barcodes", "text": { "en": "Back", "fa": "بازگشت" } }
               ]
             },
@@ -595,16 +595,23 @@
         "fields": [
           {
             "name": "ids",
-            "label": { "en": "Equipment ids, separated by commas", "fa": "شناسه‌ی تجهیزات، با ویرگول" },
+            "kind": "multiSelect",
+            "label": { "en": "Equipment", "fa": "تجهیزات" },
+            "optionsFrom": "barcode-equipment-choices",
+            "searched": true,
             "required": true,
-            "helpText": {
-              "en": "Comma separated equipment ids; ticked rows of the bulk page fill it.",
-              "fa": "شناسه‌های تجهیز با ویرگول؛ ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند."
-            }
+            "helpText": { "en": "Ticked rows of the bulk page fill it.", "fa": "ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند." }
           },
           { "name": "symbology", "required": null }
         ],
         "reads": {
+          "barcode-equipment-choices": {
+            "title": { "en": "Equipment for barcodes", "fa": "تجهیزات برای بارکد" },
+            "permission": "Barcode.Approve",
+            "kind": "provider",
+            "provider": "record-options",
+            "parameters": { "recordType": "assets.equipment", "label": "{tag-number} - {name}", "order": "tag-number", "activeOnly": false, "permission": "Barcode.Approve" }
+          },
           "barcode-equipment-chosen": {
             "title": { "en": "Equipment chosen for barcodes", "fa": "تجهیزات انتخاب‌شده برای بارکد" },
             "permission": "Barcode.Approve",

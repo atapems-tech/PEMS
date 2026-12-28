@@ -67,8 +67,8 @@
         "save": { "permission": "PartCatalogue.Admin", "success": { "en": "Saved.", "fa": "ذخیره شد." }, "redirect": "/p/pc-admin", "handler": "record.create" },
         "columns": 1,
         "fields": [
-          { "field": "parent-group", "kind": "number", "label": { "en": "Group 1 id", "fa": "شناسه‌ی گروه ۱" } },
-          { "field": "child-group", "kind": "number", "label": { "en": "Group 2 id", "fa": "شناسه‌ی گروه ۲" } }
+          { "field": "parent-group", "label": { "en": "Group 1", "fa": "گروه ۱" }, "optionsFrom": "pc-admin-group-choices", "searched": true },
+          { "field": "child-group", "label": { "en": "Group 2", "fa": "گروه ۲" }, "optionsFrom": "pc-admin-group-choices", "searched": true }
         ]
       },
       "pc-admin-remove-group-child": {

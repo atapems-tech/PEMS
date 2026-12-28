@@ -391,6 +391,16 @@
           ]
         },
         "reads": {
+          "work-request-assets": {
+            "title": { "en": "Assets", "fa": "دارایی‌ها" },
+            "permission": "WorkRequest.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "assets.asset",
+            "label": "asset-number",
+            "order": "asset-number",
+            "activeOnly": false
+          },
           "work-request-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "permission": "WorkRequest.Create",
@@ -427,8 +437,8 @@
           "title",
           { "field": "priority", "required": true, "optionsFrom": "work.work-request.requested-priority.options", "maxLength": null },
           { "field": "description", "kind": "text", "span": null },
-          { "field": "equipment", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" } },
-          { "field": "asset", "kind": "number", "label": { "en": "Asset id", "fa": "شناسه‌ی دارایی" } },
+          { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },
+          { "field": "asset", "optionsFrom": "work-request-assets", "searched": true },
           { "field": "functional-location", "optionsFrom": "work-request-locations", "searched": true },
           { "field": "reported-condition", "kind": "text", "span": null },
           { "field": "suggested-discipline", "optionsFrom": "work-request-disciplines" },
@@ -610,8 +620,9 @@
           },
           {
             "field": "equipment",
-            "label": { "en": "Equipment id (needed when the request has no equipment)", "fa": "شناسه‌ی تجهیز (اگر درخواست تجهیز ندارد)" },
-            "kind": "number"
+            "label": { "en": "Equipment (needed when the request has none)", "fa": "تجهیز (اگر درخواست تجهیز ندارد)" },
+            "optionsFrom": "equipment-options",
+            "searched": true
           }
         ]
       },

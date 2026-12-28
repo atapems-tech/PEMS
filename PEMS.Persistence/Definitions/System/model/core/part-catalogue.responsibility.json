@@ -126,14 +126,14 @@
           { "key": "scopeValue", "width": 130 },
           "managerLevel",
           { "key": "strategy", "header": { "en": "Strategy", "fa": "روش انتخاب" } },
-          { "key": "positions", "width": 240 },
+          { "key": "positionNames", "header": { "en": "Positions", "fa": "پست‌ها" }, "width": 240 },
           { "key": "isActive", "width": 90 }
         ],
         "width": 110,
         "buttons": [
           {
             "key": "edit",
-            "url": "/f/pc-admin-save-responsibility?id={id}&kind={raw.kind}&requiredAction={raw.requiredAction}&roleName={raw.role}&scopeType={raw.scopeType}&scopeValue={raw.scopeValue}&selectionStrategy={raw.strategy}&isActive={raw.isActive}"
+            "url": "/f/pc-admin-save-responsibility?id={id}&kind={raw.kind}&requiredAction={raw.requiredAction}&roleName={raw.role}&scopeType={raw.scopeType}&scopeValue={raw.scopeValue}&selectionStrategy={raw.strategy}&isActive={raw.isActive}&positionIds={raw.positions}"
           },
           {
             "key": "cr",
@@ -157,12 +157,13 @@
             "scopeValue",
             "managerLevel",
             "selection-strategy",
-            "isActive"
+            "isActive",
+            { "name": "positions", "hidden": true }
           ],
           "sort": ["responsibility-key"],
           "counts": [
             {
-              "name": "positions",
+              "name": "positionNames",
               "recordType": "part-catalogue.responsibility-position",
               "parent": "responsibility",
               "measure": "list",
@@ -215,8 +216,10 @@
           { "name": "isActive", "kind": "checkbox" },
           {
             "name": "positionIds",
-            "label": { "en": "Position ids (comma separated, first = highest priority)", "fa": "شناسه‌ی پست‌ها (با کاما؛ اولی بالاترین اولویت)" },
-            "maxLength": 200
+            "kind": "multiSelect",
+            "label": { "en": "Positions (first = highest priority)", "fa": "پست‌ها (اولی بالاترین اولویت)" },
+            "optionsFrom": "pc-admin-position-choices",
+            "ordered": true
           }
         ],
         "reads": {

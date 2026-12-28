@@ -962,15 +962,6 @@
             "value": "id",
             "label": "code"
           },
-          "pc-form-sections-opts": {
-            "title": { "en": "Sections", "fa": "بخش‌ها" },
-            "kind": "provider",
-            "provider": "record-options",
-            "recordType": "part-catalogue.section",
-            "value": "id",
-            "label": "code",
-            "order": "sort-order"
-          },
           "pc-form-stock-grades-opts": {
             "title": { "en": "Stock grades", "fa": "درجه‌های موجودی" },
             "kind": "provider",

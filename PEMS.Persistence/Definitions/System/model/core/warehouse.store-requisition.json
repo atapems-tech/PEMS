@@ -427,7 +427,19 @@
           "permission": "StoreRequisition.Create",
           "success": { "fa": "درخواست کالا ایجاد شد.", "en": "The store requisition was created." },
           "redirect": "/p/store-requisitions",
-          "handler": "record.create"
+          "steps": [
+            {
+              "as": "order",
+              "handler": "record.read",
+              "when": "not isEmpty(values.workOrderNumber)",
+              "recordType": "work.work-order",
+              "permission": "StoreRequisition.Create",
+              "match": { "work-order-number": "number" },
+              "missing": { "fa": "دستور کاری با این شماره پیدا نشد.", "en": "There is no work order with this number." },
+              "values": { "number": "field:workOrderNumber" }
+            },
+            { "handler": "record.create", "map": ["*", { "order": "work-order" }], "values": { "order": "step:order.id" } }
+          ]
         },
         "reads": {
           "store-requisition-warehouses": {
@@ -441,7 +453,7 @@
         },
         "fields": [
           { "field": "warehouse", "optionsFrom": "store-requisition-warehouses" },
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id (optional)", "fa": "شناسه‌ی دستور کار (اختیاری)" } },
+          { "name": "workOrderNumber", "label": { "en": "Work order number (optional)", "fa": "شماره‌ی دستور کار (اختیاری)" }, "maxLength": 50 },
           { "field": "purpose", "span": 2 }
         ]
       },

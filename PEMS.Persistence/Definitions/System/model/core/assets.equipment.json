@@ -573,7 +573,7 @@
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
         "record": "id",
         "fields": [
-          { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
+          { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows to reject", "fa": "ردیف‌های ردشونده" }, "optionsFrom": "staged-import-row-choices", "searched": true },
           { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60 }
         ]
       },

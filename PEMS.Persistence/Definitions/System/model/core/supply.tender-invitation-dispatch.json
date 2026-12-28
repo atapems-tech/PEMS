@@ -317,8 +317,9 @@
         "fields": [
           {
             "name": "vendorIds",
-            "kind": "number",
-            "label": { "en": "Vendor id (blank = every vendor not yet invited)", "fa": "شناسه‌ی فروشنده (خالی = همه‌ی دعوت‌نشده‌ها)" }
+            "kind": "select",
+            "label": { "en": "Vendor (blank = every vendor not yet invited)", "fa": "فروشنده (خالی = همه‌ی دعوت‌نشده‌ها)" },
+            "optionsFrom": "tender-invited-vendor-options"
           }
         ]
       }

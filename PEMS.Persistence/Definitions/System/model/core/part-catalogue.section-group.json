@@ -55,7 +55,7 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": { "permission": "PartCatalogue.Admin", "success": { "en": "Saved.", "fa": "ذخیره شد." }, "redirect": "/p/pc-admin", "handler": "record.create" },
         "columns": 1,
-        "fields": [{ "field": "section", "kind": "number" }, { "field": "commodity-group", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "kind": "number" }]
+        "fields": [{ "field": "section", "optionsFrom": "pc-form-sections-opts" }, { "field": "commodity-group", "optionsFrom": "pc-admin-group-choices", "searched": true }]
       },
       "pc-admin-remove-section-group": {
         "title": { "en": "Remove a commodity group from a section", "fa": "حذف گروه کالا از بخش" },

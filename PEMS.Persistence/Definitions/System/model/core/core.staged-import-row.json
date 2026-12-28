@@ -334,6 +334,14 @@
           { "name": "changedRows", "fn": "count", "where": { "group-key": "changed" } },
           { "name": "sameRows", "fn": "count", "where": { "group-key": "same" } }
         ]
+      },
+      "staged-import-row-choices": {
+        "title": { "fa": "ردیف‌های یک دسته‌ی ایمپورت", "en": "Rows of an import batch" },
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "{sheet-name} {source-row-number}: {preview-title}",
+        "order": ["sheet-name", "row-number"],
+        "where": { "batch": "param:id" }
       }
     },
     "actions": {
