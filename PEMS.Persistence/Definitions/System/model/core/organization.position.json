@@ -307,9 +307,7 @@
                   "jalali": { "en": "Jalali", "fa": "شمسی" },
                   "gregorian": { "en": "Gregorian", "fa": "میلادی" },
                   "uncategorized": { "en": "Uncategorized", "fa": "دسته‌بندی نشده" },
-                  "moreItems": { "en": "and {0} more", "fa": "و {0} مورد دیگر" },
-                  "collapse": { "en": "Collapse", "fa": "بستن" },
-                  "expand": { "en": "Expand", "fa": "باز کردن" }
+                  "moreItems": { "en": "and {0} more", "fa": "و {0} مورد دیگر" }
                 }
               },
               "tab": { "key": "tree", "label": { "en": "Tree", "fa": "درخت" }, "icon": "bi-diagram-3" }

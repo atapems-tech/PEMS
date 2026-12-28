@@ -696,17 +696,7 @@
               "id": "filters",
               "filters": [
                 { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text" },
-                {
-                  "name": "status",
-                  "kind": "select",
-                  "options": [
-                    { "value": "Open", "label": { "en": "Open", "fa": "باز" } },
-                    { "value": "Dismissed", "label": { "en": "Dismissed", "fa": "ردشده" } },
-                    { "value": "Closed", "label": { "en": "Closed", "fa": "بسته" } },
-                    { "value": "Converted", "label": { "en": "Converted", "fa": "تبدیل‌شده" } }
-                  ],
-                  "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }
-                },
+                { "name": "status", "kind": "select", "source": "/d/warehouse.replenishment.state.options", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } },
                 {
                   "name": "definitiveOnly",
                   "label": { "en": "Definitive only", "fa": "فقط قطعی" },
@@ -773,7 +763,7 @@
             "sets": {
               "rows": {
                 "let": {
-                  "status": "isEmpty(posted.status) or row.status == posted.status",
+                  "status": "isEmpty(posted.status) or row.state == lower(posted.status)",
                   "definitive": "isEmpty(posted.definitiveOnly) or posted.definitiveOnly != 'true' or row.definitive",
                   "words": "isEmpty(posted.q) or contains(lower(row.material), lower(trim(posted.q))) or contains(lower(row.warehouse), lower(trim(posted.q)))"
                 },
