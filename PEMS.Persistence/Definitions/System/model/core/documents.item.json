@@ -84,11 +84,6 @@
           }
         }
       ],
-      "step-title": {
-        "name": "title",
-        "expression": "if(row.transition != null, row.transition, if(row.legacy == true or row.action != null, row.action, 'created'))",
-        "texts": { "use": "documents.step-words" }
-      },
       "step-fields": [
         "id",
         "comment",
@@ -105,16 +100,6 @@
       ],
       "this-document": { "id": "param:id", "is-active": true, "$when": [{ "use": "own-disciplines" }] },
       "ai-stage": { "name": "stage", "expression": "row['ai-stage']", "texts": { "use": "ai-stage-texts" } },
-      "document-link": {
-        "source-type": "'Document'",
-        "source-id": "number(values.made)",
-        "target-type": "row.type",
-        "target-id": "row.target",
-        "relationship-type": "'References'",
-        "confidence": "row.confidence",
-        "ai-proposed": "true",
-        "review-status": "'Draft'"
-      },
       "own-active-documents": { "is-active": true, "$when": [{ "use": "own-disciplines" }] },
       "own-disciplines": {
         "without": "EngineeringDocuments.ViewAllDisciplines",
@@ -185,7 +170,22 @@
       },
       "asked": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
       "of-the-period": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
-      "document-id": { "name": "documentId", "kind": "number", "required": true, "hidden": true }
+      "document-id": { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+      "a-step": [
+        { "name": "when", "expression": "localTime(row['created-at'])" },
+        {
+          "name": "title",
+          "expression": "if(row.transition != null, row.transition, if(row.legacy == true or row.action != null, row.action, 'created'))",
+          "texts": { "use": "documents.step-words" }
+        },
+        { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
+        { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
+        { "name": "by", "expression": "if(isEmpty(trim(row.employeeName)), row['created-by'], row.employeeName)" },
+        {
+          "name": "tone",
+          "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', if(row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info'))"
+        }
+      ]
     },
     "menu": {
       "links": [
@@ -896,17 +896,7 @@
                 { "name": "employeeName", "from": "employee", "target": "organization.employee", "label": "{first-name} {last-name}", "labelAccess": "grid" },
                 { "name": "documentNo", "from": "record", "target": "documents.item", "label": "document-no", "labelAccess": "grid" }
               ],
-              "computed": [
-                { "name": "when", "expression": "localTime(row['created-at'])" },
-                { "use": "step-title" },
-                { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
-                { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
-                { "name": "by", "expression": "if(isEmpty(trim(row.employeeName)), row['created-by'], row.employeeName)" },
-                {
-                  "name": "tone",
-                  "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', if(row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info'))"
-                }
-              ]
+              "computed": [{ "use": "a-step" }]
             }
           }
         }
@@ -3044,7 +3034,16 @@
                 "source": "{source}",
                 "args": { "id": "param:id", "project": "param:project" },
                 "maxRows": 2000,
-                "compute": { "use": "document-link" },
+                "compute": {
+                  "source-type": "'Document'",
+                  "source-id": "number(values.made)",
+                  "target-type": "row.type",
+                  "target-id": "row.target",
+                  "relationship-type": "'References'",
+                  "confidence": "row.confidence",
+                  "ai-proposed": "true",
+                  "review-status": "'Draft'"
+                },
                 "where": "not (row.type == 'Document' and text(row.target) == text(values.made))",
                 "values": { "project": "step:c.project", "made": "step:m.made" }
               }
@@ -3626,15 +3625,7 @@
               "sort": ["-created-at", "-id"],
               "lookups": [{ "name": "employeeName", "from": "employee", "target": "organization.employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
               "computed": [
-                { "name": "when", "expression": "localTime(row['created-at'])" },
-                { "use": "step-title" },
-                { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
-                { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
-                { "name": "by", "expression": "if(isEmpty(trim(row.employeeName)), row['created-by'], row.employeeName)" },
-                {
-                  "name": "tone",
-                  "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', if(row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info'))"
-                },
+                { "use": "a-step" },
                 {
                   "name": "decision",
                   "let": {

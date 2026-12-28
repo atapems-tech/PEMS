@@ -142,10 +142,7 @@
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
-            {
-              "name": "responseOverdue",
-              "expression": "row['response-required'] == true and row['response-due-date'] != null and row['response-received-date'] == null and row['response-due-date'] < now()"
-            }
+            { "name": "responseOverdue", "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()" }
           ],
           "as": { "no": "transmittal-no", "from": "from-party", "to": "to-party", "date": "transmittal-date" }
         }
@@ -216,10 +213,7 @@
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
-            {
-              "name": "responseOverdue",
-              "expression": "row['response-required'] == true and row['response-due-date'] != null and row['response-received-date'] == null and row['response-due-date'] < now()"
-            },
+            { "name": "responseOverdue", "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()" },
             {
               "name": "cancelled",
               "expression": "if(row.state == 'cancelled', left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], ''), null)"

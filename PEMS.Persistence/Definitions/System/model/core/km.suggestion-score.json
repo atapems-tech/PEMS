@@ -22,7 +22,7 @@
     "rules": {
       "validation": [
         {
-          "when": "values.score != null and lookups.criterion['max-score'] != null and values.score > lookups.criterion['max-score']",
+          "when": "values.score > lookups.criterion['max-score']",
           "field": "score",
           "lookups": { "criterion": "criterion" },
           "message": { "fa": "امتیاز از سقف امتیاز این معیار بیشتر است.", "en": "The score is higher than the maximum score of this criterion." }

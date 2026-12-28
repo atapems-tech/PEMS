@@ -11,29 +11,35 @@
   "payload": {
     "model": { "module": "vdr", "slug": "item", "titleField": "document-number", "workflow": "item" },
     "shared": {
-      "item-is-open": [
-        {
-          "when": "row['is-active'] == false",
-          "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-        },
-        {
-          "when": "row['on-hold'] == true",
-          "message": {
-            "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-            "en": "This VDR item {row.document-number} is on hold - release the hold first."
-          }
-        }
-      ],
       "first-issue-overdue": {
         "name": "overdue",
         "fn": "count",
         "where": {
-          "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row['planned-first-issue-date'] < now()",
+          "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
           "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
         }
       },
       "item-id": { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
-      "step-of-the-item": { "step": { "id": "vdrItemId", "deny": [{ "use": "item-is-open" }] }, "columns": 2 }
+      "step-of-the-item": {
+        "step": {
+          "id": "vdrItemId",
+          "deny": [
+            {
+              "when": "row['is-active'] == false",
+              "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
+            },
+            {
+              "when": "row['on-hold'] == true",
+              "message": {
+                "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                "en": "This VDR item {row.document-number} is on hold - release the hold first."
+              }
+            }
+          ]
+        },
+        "columns": 2
+      },
+      "first-issue-late": { "name": "overdue", "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()" }
     },
     "menu": {
       "in": "sec.eng",
@@ -337,10 +343,7 @@
           "computed": [
             { "name": "disciplineText", "expression": "coalesce(row.disciplineName, row['discipline-code'])" },
             { "name": "status", "expression": "row['workflow-status']", "texts": "vdr.item.workflow-status" },
-            {
-              "name": "overdue",
-              "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()"
-            },
+            { "use": "first-issue-late" },
             { "name": "overdueText", "expression": "if(row.overdue, 'x', null)", "texts": { "x": { "fa": "بله", "en": "Yes" } } }
           ],
           "as": { "description": "document-description", "type": "document-type-code" }
@@ -542,7 +545,7 @@
                 "name": "OverdueCount",
                 "fn": "count",
                 "where": {
-                  "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row['planned-first-issue-date'] < now()",
+                  "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
                   "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
                 }
               }
@@ -634,8 +637,8 @@
               "where": {
                 "exists": {
                   "let": {
-                    "commentLate": "row['vendor-issued-date'] != null and row['comment-date'] == null and now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])",
-                    "returnLate": "row['comment-date'] != null and row['reply-sheet-date'] == null and now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])"
+                    "commentLate": "row['comment-date'] == null and now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])",
+                    "returnLate": "row['reply-sheet-date'] == null and now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])"
                   },
                   "model": "vdr.submission",
                   "match": { "vdr-item": "id" },
@@ -796,10 +799,7 @@
           "computed": [
             { "name": "disciplineText", "expression": "coalesce(row['discipline-code'], '')" },
             { "name": "statusText", "expression": "row['workflow-status']", "texts": "vdr.item.workflow-status" },
-            {
-              "name": "overdue",
-              "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()"
-            },
+            { "use": "first-issue-late" },
             { "name": "revision", "expression": "coalesce(row.latestRevision, 0)" },
             { "name": "nextRevision", "expression": "coalesce(row.latestRevision, -1) + 1" },
             { "name": "canEdit", "gate": "edit" },
@@ -898,12 +898,7 @@
             "sort": ["id"],
             "lookups": { "vendorName": "vendor.name" },
             "counts": [{ "name": "submissionCount", "recordType": "vdr.submission", "parent": "vdr-item", "everyRow": true }],
-            "computed": [
-              {
-                "name": "isOverdue",
-                "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()"
-              }
-            ],
+            "computed": [{ "use": "first-issue-late", "name": "isOverdue" }],
             "permission": "Equipment.View|VDR.View",
             "as": { "vdrItemId": "id" }
           }

@@ -404,7 +404,6 @@
         "senderName": "sender",
         "senderTitle": "sender-title"
       },
-      "number-and-subject": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
       "letter-not-found": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." },
       "nothing-to-change": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
       "put-away": {
@@ -2775,7 +2774,7 @@
                     "about": "letter",
                     "exceptActor": true,
                     "title": { "fa": "نامه‌ای در انتظار تأیید شماست", "en": "Letter awaiting your approval" },
-                    "text": { "use": "number-and-subject" },
+                    "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
                     "link": "/p/letter-details?id={id}"
                   }
                 ]
@@ -5424,8 +5423,8 @@
                 "compute": {
                   "id": "1",
                   "judged": "row.answeredOnTime + row.answeredLate + row.openOverdue",
-                  "avgReferralDays": "if(row.avgReferral == null, '-', if(contains(text(round(row.avgReferral, 1)), '.'), text(round(row.avgReferral, 1)), text(round(row.avgReferral, 1)) + '.0'))",
-                  "avgResponseDays": "if(row.avgResponse == null, '-', if(contains(text(round(row.avgResponse, 1)), '.'), text(round(row.avgResponse, 1)), text(round(row.avgResponse, 1)) + '.0'))",
+                  "avgReferralDays": "coalesce(grouped(row.avgReferral, 1), '-')",
+                  "avgResponseDays": "coalesce(grouped(row.avgResponse, 1), '-')",
                   "onTimePercent": "if(row.responseRequired == 0, '-', if(row.judged == 0, '100', text(round(row.answeredOnTime * 100 / row.judged))))"
                 }
               },
@@ -5523,7 +5522,7 @@
                   "openReferrals": "coalesce(row.openReferrals, 0)",
                   "overdueReferrals": "coalesce(row.overdueReferrals, 0)",
                   "completedReferrals": "coalesce(row.completedReferrals, 0)",
-                  "avgReferralDays": "if(row.avgReferral == null, '-', if(contains(text(round(row.avgReferral, 1)), '.'), text(round(row.avgReferral, 1)), text(round(row.avgReferral, 1)) + '.0'))",
+                  "avgReferralDays": "coalesce(grouped(row.avgReferral, 1), '-')",
                   "name": "padLeft('', row.depth - 1, '-') + if(row.depth > 1, ' ', '') + row.name"
                 }
               },

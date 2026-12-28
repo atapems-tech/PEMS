@@ -32,7 +32,7 @@
     "rules": {
       "validation": [
         {
-          "when": "values['start-date'] != null and values['end-date'] != null and values['start-date'] > values['end-date']",
+          "when": "values['start-date'] > values['end-date']",
           "message": { "en": "Start date must not be after the end/due date.", "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد." }
         }
       ]

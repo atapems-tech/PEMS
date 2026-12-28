@@ -765,7 +765,7 @@
             "computed": [
               { "name": "cardTitle", "expression": "if(isEmpty(row['item-key']), row.title, row['item-key'] + ' ' + row.title)" },
               { "name": "who", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-              { "name": "late", "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'" },
+              { "name": "late", "expression": "row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'" },
               { "name": "lateWord", "expression": "if(row.late == true, '@overdue', '')", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
               {
                 "name": "cardDue",
@@ -844,10 +844,7 @@
           { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
           { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
           { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-          {
-            "name": "overdue",
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
-          },
+          { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
           { "name": "archived", "expression": "row['is-active'] != true" },
           { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },
           { "name": "sprintIdValue", "expression": "coalesce(row.sprint, 0)" },

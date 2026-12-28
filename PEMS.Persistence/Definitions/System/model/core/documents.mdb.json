@@ -106,15 +106,7 @@
           "sort": ["-created-at"],
           "lookups": { "equipment": "equipment-id.tag-number", "vendor": "vendor-id.name", "po": "po-id.po-number", "project": "project-id.project-name" },
           "computed": [
-            { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
-            {
-              "name": "indexDue",
-              "expression": "if(row['planned-final-issue-date'] != null, addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']), null)"
-            },
-            {
-              "name": "indexOverdue",
-              "expression": "row['planned-final-issue-date'] != null and row['index-submitted-date'] == null and addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
-            },
+            { "use": "state-and-index" },
             { "name": "hardCopy", "expression": "if(row['hard-copy-shipped-date'] != null, 'x', null)", "texts": { "x": { "fa": "ارسال‌شده", "en": "Shipped" } } },
             { "name": "softCopy", "expression": "if(row['soft-copy-delivered-date'] != null, 'x', null)", "texts": { "x": { "fa": "تحویل‌شده", "en": "Delivered" } } }
           ],
@@ -197,15 +189,7 @@
           "where": { "id": "param:id" },
           "lookups": { "equipment": "equipment-id.tag-number", "vendor": "vendor-id.name", "po": "po-id.po-number", "project": "project-id.project-name" },
           "computed": [
-            { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
-            {
-              "name": "indexDue",
-              "expression": "if(row['planned-final-issue-date'] != null, addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']), null)"
-            },
-            {
-              "name": "indexOverdue",
-              "expression": "row['planned-final-issue-date'] != null and row['index-submitted-date'] == null and addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
-            },
+            { "use": "state-and-index" },
             { "name": "canIndex", "expression": "row['index-submitted-date'] == null" },
             { "name": "canFinal", "expression": "row.state != 'final-issued' and row.state != 'delivered'" },
             { "name": "canHardCopy", "expression": "row['hard-copy-shipped-date'] == null" },
@@ -483,6 +467,13 @@
         "redirect": "/p/mdb",
         "steps": [{ "as": "gone", "handler": "record.delete", "recordType": "documents.mdb-document" }]
       }
+    },
+    "shared": {
+      "state-and-index": [
+        { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
+        { "name": "indexDue", "expression": "addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days'])" },
+        { "name": "indexOverdue", "expression": "row['index-submitted-date'] == null and row.indexDue < now()" }
+      ]
     }
   }
 }

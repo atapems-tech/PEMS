@@ -113,10 +113,7 @@
           { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
           { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
           { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
-          {
-            "name": "overdue",
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
-          },
+          { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
           { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
           { "name": "relatedText", "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))" },
           { "name": "canTransition", "gate": "transition" },
@@ -143,10 +140,7 @@
         { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
         { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
         { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-        {
-          "name": "overdue",
-          "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
-        },
+        { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
         { "name": "archived", "expression": "row['is-active'] != true" }
       ],
       "space-tasks-keys": {
@@ -304,7 +298,7 @@
           "message": { "fa": "وظیفه‌ی والد نامعتبر است.", "en": "Invalid parent task." }
         },
         {
-          "when": "values['start-date'] != null and values['due-date'] != null and values['start-date'] > values['due-date']",
+          "when": "values['start-date'] > values['due-date']",
           "field": "start-date",
           "message": { "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد.", "en": "Start date must not be after the end/due date." }
         },
@@ -737,10 +731,7 @@
               "name": "statusCategory",
               "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', if(row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo')))"
             },
-            {
-              "name": "overdue",
-              "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
-            },
+            { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
             { "name": "archived", "expression": "row['is-active'] != true" },
             { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
             { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },

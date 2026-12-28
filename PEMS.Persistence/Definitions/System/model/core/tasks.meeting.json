@@ -270,7 +270,7 @@
           "sort": ["-created-at"],
           "lookups": { "assigneeName": "assigned-to.{first-name} {last-name}" },
           "computed": [
-            { "name": "overdue", "expression": "row['due-date'] != null and row['due-date'] < today() and row.status != 'completed' and row.status != 'cancelled'" },
+            { "name": "overdue", "expression": "row['due-date'] < today() and row.status != 'completed' and row.status != 'cancelled'" },
             { "name": "statusText", "expression": "row.status", "texts": "tasks.item.status" },
             { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" }
           ],

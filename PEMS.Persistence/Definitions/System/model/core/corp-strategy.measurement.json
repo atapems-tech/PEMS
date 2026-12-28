@@ -89,7 +89,7 @@
         "type": "bool",
         "title": { "fa": "پیشنهاد اقدام اصلاحی", "en": "Corrective action proposed" },
         "settings": "corp-strategy.settings",
-        "formula": "values.achievement != null and values.achievement < settings['near-threshold']"
+        "formula": "values.achievement < settings['near-threshold']"
       },
       { "slug": "recorded-by", "type": "user", "title": { "fa": "ثبت‌کننده", "en": "Recorded by" } }
     ],

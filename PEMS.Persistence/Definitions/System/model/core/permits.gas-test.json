@@ -115,7 +115,7 @@
                 "OK": { "fa": "معتبر", "en": "OK" }
               }
             },
-            { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] and row['valid-until'] != null and row['valid-until'] < now()" },
+            { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] and row['valid-until'] < now()" },
             { "name": "canInvalidate", "expression": "row.state != 'invalidated'" }
           ],
           "as": { "tester": "testerName", "instrument": "instrument-tag", "status": "statusWord" }
