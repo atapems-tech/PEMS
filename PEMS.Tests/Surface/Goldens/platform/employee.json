@@ -1497,7 +1497,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "core.vendor"
+        "recordType": "supply.vendor"
       },
       "provider": "record-options",
       "providerGate": true,

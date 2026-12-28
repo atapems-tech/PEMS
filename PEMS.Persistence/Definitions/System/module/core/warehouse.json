@@ -411,7 +411,7 @@
         "permission": "IRN.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "label": "name"
       }
     },

@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.po-line",
+  "key": "supply.po-line",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Purchase order line", "fa": "ردیف سفارش خرید" },
@@ -9,7 +9,7 @@
     "fa": "ردیف سفارش خرید روی جدول PurchaseOrderLines: قلم MR مبدأ، مقدار، قیمت، انباری یا مصرف مستقیم، انبار تحویل."
   },
   "payload": {
-    "model": { "module": "core", "slug": "po-line", "titleField": "description" },
+    "model": { "module": "supply", "slug": "po-line", "titleField": "description" },
     "storage": {
       "adopt": {
         "entity": "PurchaseOrderLine",
@@ -32,7 +32,7 @@
       }
     },
     "fields": [
-      { "slug": "order", "type": "lookup", "title": { "en": "Purchase order", "fa": "سفارش خرید" }, "target": "core.purchase-order", "required": true },
+      { "slug": "order", "type": "lookup", "title": { "en": "Purchase order", "fa": "سفارش خرید" }, "target": "supply.purchase-order", "required": true },
       { "slug": "line-no", "type": "number", "title": { "en": "Line", "fa": "ردیف" }, "default": { "next": { "scope": ["order"] } } },
       { "slug": "requisition-item", "type": "lookup", "title": { "en": "MR item", "fa": "قلم MR" }, "target": "supply.mr-item" },
       { "slug": "material-item", "type": "number", "title": { "en": "Material", "fa": "کالا" } },
@@ -127,7 +127,7 @@
           {
             "as": "po",
             "handler": "record.read",
-            "recordType": "core.purchase-order",
+            "recordType": "supply.purchase-order",
             "match": { "id": "orderId" },
             "missing": { "en": "Not found.", "fa": "پیدا نشد." },
             "permission": "IRN.Approve",

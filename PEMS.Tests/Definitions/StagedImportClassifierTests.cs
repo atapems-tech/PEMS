@@ -314,7 +314,7 @@ public sealed class StagedImportClassifierTests
     {
         JsonObject Payload(string kind, string key) =>
             PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!.AsObject();
-        var avl = ModelRecords.Parse("core", "avl-entry", Payload("model", "core.avl-entry").ToJsonString());
+        var avl = ModelRecords.Parse("supply", "avl-entry", Payload("model", "supply.avl-entry").ToJsonString());
         var p = Payload("action", "avl-import-stage")["parameters"]!.AsObject();
         var identity = EntityJsonNames(p["identityKey"]);
         var existingKey = StagedImportParser.BuildIdentityKey(new Dictionary<string, object?> { ["list-version"] = 5, ["discipline"] = "Electrical", ["equipment-group-code"] = "EL-02", ["company-name"] = "Siemens", ["origin"] = "Germany" }, identity);

@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.vendor",
+  "key": "supply.vendor",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "فروشنده", "en": "Vendor" },
@@ -9,7 +9,7 @@
     "en": "The vendors on the table Vendors: master data, risk and the latest qualification; a qualification change writes one history row."
   },
   "payload": {
-    "model": { "module": "core", "slug": "vendor", "titleField": "name" },
+    "model": { "module": "supply", "slug": "vendor", "titleField": "name" },
     "shared": {
       "counts": [
         { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
@@ -81,7 +81,7 @@
         "title": { "fa": "وضعیت صلاحیت", "en": "Qualification status" },
         "maxLength": 50,
         "default": "NotQualified",
-        "choices": "core.vendor-qualification.new-status"
+        "choices": "supply.vendor-qualification.new-status"
       },
       {
         "slug": "qualification-category",
@@ -245,9 +245,9 @@
               "compute": {
                 "let": {
                   "items": "max(number(values.items), 1)",
-                  "late": "settings['core.vendor-risk-settings']['overdue-weight'] * number(values.overdue) / let.items",
-                  "again": "settings['core.vendor-risk-settings']['resubmitted-weight'] * number(values.resub) / max(number(values.reviewed), 1)",
-                  "open": "settings['core.vendor-risk-settings']['open-weight'] * (1 - number(values.closed) / let.items)"
+                  "late": "settings['supply.vendor-risk-settings']['overdue-weight'] * number(values.overdue) / let.items",
+                  "again": "settings['supply.vendor-risk-settings']['resubmitted-weight'] * number(values.resub) / max(number(values.reviewed), 1)",
+                  "open": "settings['supply.vendor-risk-settings']['open-weight'] * (1 - number(values.closed) / let.items)"
                 },
                 "value": "if(number(values.items) == 0, null, round(min(1, max(0, let.late + let.again + let.open)), 4))"
               },
@@ -257,7 +257,7 @@
               "as": "level",
               "handler": "values.compute",
               "compute": {
-                "let": { "medium": "settings['core.vendor-risk-settings']['medium-from']", "high": "settings['core.vendor-risk-settings']['high-from']" },
+                "let": { "medium": "settings['supply.vendor-risk-settings']['medium-from']", "high": "settings['supply.vendor-risk-settings']['high-from']" },
                 "value": "if(isEmpty(values.score), 'Unknown', if(number(values.score) < let.medium, 'Low', if(number(values.score) < let.high, 'Medium', 'High')))"
               },
               "values": { "score": "step:score.value" }
@@ -285,7 +285,7 @@
             {
               "as": "history",
               "handler": "record.create",
-              "recordType": "core.vendor-qualification",
+              "recordType": "supply.vendor-qualification",
               "writes": ["new-status", "category", "effective-date", "expiry-date", "evidence-reference", "reason"],
               "gate": "record",
               "deny": [
@@ -318,7 +318,7 @@
             "kind": "select",
             "label": { "en": "New status", "fa": "وضعیت جدید" },
             "required": true,
-            "optionsFrom": "core.vendor-qualification.new-status.options"
+            "optionsFrom": "supply.vendor-qualification.new-status.options"
           },
           { "name": "category", "maxLength": 100 },
           { "field": "qualification-effective-date", "name": "effectiveDate" },

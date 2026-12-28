@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.procurement-communication",
+  "key": "supply.procurement-communication",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "شفاف‌سازی و مکاتبه‌ی تدارکات", "en": "Procurement clarification" },
@@ -9,7 +9,7 @@
     "en": "The inquiries, clarifications and responses of a procurement package (and of its tender), on the table ProcurementCommunications; the latest response stays on the row."
   },
   "payload": {
-    "model": { "module": "core", "slug": "procurement-communication", "titleField": "subject" },
+    "model": { "module": "supply", "slug": "procurement-communication", "titleField": "subject" },
     "shared": { "communication": { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true } },
     "storage": {
       "adopt": {
@@ -23,7 +23,7 @@
       "attachments": { "fields": ["attachment"] }
     },
     "fields": [
-      { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "core.procurement-package", "required": true },
+      { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "supply.procurement-package", "required": true },
       { "slug": "tender", "type": "number" },
       {
         "slug": "type",
@@ -38,7 +38,7 @@
       },
       { "slug": "subject", "required": true, "maxLength": 300 },
       { "slug": "body", "required": true, "multiline": true },
-      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "raised-by-name", "default": "$user" },
       { "slug": "raised-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Raised" }, "default": "$now" },
       { "slug": "attachment", "type": "number", "title": { "fa": "پیوست", "en": "Attachment" } },
@@ -141,7 +141,7 @@
             "counts": [
               {
                 "name": "responses",
-                "recordType": "core.procurement-communication-response",
+                "recordType": "supply.procurement-communication-response",
                 "parent": "communication",
                 "measure": "list",
                 "text": "{response-date} {responded-by-name}: {response-text}",

@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.procurement-approval",
+  "key": "supply.procurement-approval",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تصمیم تأیید بسته", "en": "Package approval decision" },
@@ -9,7 +9,7 @@
     "en": "The approval decisions of a procurement package, on the table ProcurementApprovals; rows are only added."
   },
   "payload": {
-    "model": { "module": "core", "slug": "procurement-approval", "titleField": "decision" },
+    "model": { "module": "supply", "slug": "procurement-approval", "titleField": "decision" },
     "storage": {
       "adopt": {
         "entity": "ProcurementApproval",
@@ -21,7 +21,7 @@
       }
     },
     "fields": [
-      { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "core.procurement-package", "required": true },
+      { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "supply.procurement-package", "required": true },
       { "slug": "approver-name", "title": { "fa": "تأییدکننده", "en": "Approver" }, "default": "$user" },
       {
         "slug": "decision",

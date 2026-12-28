@@ -10938,7 +10938,7 @@
                   "vendor-id": "vendor"
                 },
                 "name": "po",
-                "recordType": "core.purchase-order"
+                "recordType": "supply.purchase-order"
               }
             ],
             "field": "purchase-order",

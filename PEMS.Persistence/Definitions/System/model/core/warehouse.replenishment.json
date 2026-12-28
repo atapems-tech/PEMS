@@ -1009,7 +1009,7 @@
               },
               "orders": { "entity": "PurchaseOrder", "fields": { "id": "PoId", "status": "Status", "active": "IsActive" }, "where": { "Status": { "in": ["Issued", "Closed"] } } },
               "orderLines": {
-                "model": "core.po-line",
+                "model": "supply.po-line",
                 "fields": [
                   "id",
                   "order",

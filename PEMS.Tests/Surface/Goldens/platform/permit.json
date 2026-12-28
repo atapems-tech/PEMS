@@ -2107,7 +2107,7 @@
             "label": "name",
             "labelAccess": "grid",
             "name": "receiverVendor",
-            "target": "core.vendor"
+            "target": "supply.vendor"
           }
         ],
         "recordType": "permits.permit",

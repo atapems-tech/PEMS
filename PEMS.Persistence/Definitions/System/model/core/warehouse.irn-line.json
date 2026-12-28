@@ -407,7 +407,7 @@
             {
               "as": "po",
               "handler": "record.read",
-              "recordType": "core.purchase-order",
+              "recordType": "supply.purchase-order",
               "match": { "id": "orderId" },
               "missing": { "en": "Not found.", "fa": "پیدا نشد." },
               "permission": "IRN.Create",

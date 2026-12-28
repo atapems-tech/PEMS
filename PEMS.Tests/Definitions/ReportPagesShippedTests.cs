@@ -85,7 +85,7 @@ public sealed class ReportPagesShippedTests
         foreach (var key in new[] { "requisitions", "quotations", "tenders", "bids", "contracts", "orders", "ntps" })
         {
             var where = Parameters("report-procurement-" + key)["where"]!.ToJsonString();
-            Assert.Contains("core.procurement-package", where);
+            Assert.Contains("supply.procurement-package", where);
             foreach (var asked in new[] { "param:projectId?", "param:disciplineId?", "param:fromDate?", "param:toDate?" }) Assert.Contains(asked, where);
         }
     }

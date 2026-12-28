@@ -60,8 +60,8 @@ public sealed partial class EditableModelsShippedTests
 
     [Theory]
     [InlineData("assets.alarm", "alarm-type", "High|Low|HighHigh|LowLow")]
-    [InlineData("core.avl-version", "status", "Active|Draft|Superseded")]
-    [InlineData("core.vendor-qualification", "new-status", "NotQualified|Pending|Qualified|Suspended|Expired")]
+    [InlineData("supply.avl-version", "status", "Active|Draft|Superseded")]
+    [InlineData("supply.vendor-qualification", "new-status", "NotQualified|Pending|Qualified|Suspended|Expired")]
     [InlineData("production.product", "category", "FinishedGood|Intermediate|ByProduct")]
     [InlineData("work.pm-plan", "trigger-type", "Calendar|Meter|Both")]
     [InlineData("barcode.identity", "symbology", "Code128|QR")]

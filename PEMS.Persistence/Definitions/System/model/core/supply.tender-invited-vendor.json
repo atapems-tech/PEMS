@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.tender-invited-vendor",
+  "key": "supply.tender-invited-vendor",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "فروشنده‌ی دعوت‌شده", "en": "Invited vendor" },
@@ -9,7 +9,7 @@
     "en": "The vendors invited to a tender, on the table TenderInvitedVendors; the vendor's qualification at the time of the invitation stays on the row."
   },
   "payload": {
-    "model": { "module": "core", "slug": "tender-invited-vendor", "titleField": "invited-date" },
+    "model": { "module": "supply", "slug": "tender-invited-vendor", "titleField": "invited-date" },
     "storage": {
       "adopt": {
         "entity": "TenderInvitedVendor",
@@ -20,8 +20,8 @@
       }
     },
     "fields": [
-      { "slug": "tender", "type": "lookup", "target": "core.tender", "required": true },
-      { "slug": "vendor", "type": "lookup", "required": true, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "tender", "type": "lookup", "target": "supply.tender", "required": true },
+      { "slug": "vendor", "type": "lookup", "required": true, "target": "supply.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "invited-date", "type": "datetime", "title": { "fa": "تاریخ دعوت", "en": "Invited" }, "default": "$now" },
       { "slug": "qualification-confirmed", "type": "bool", "title": { "fa": "صلاحیت تأییدشده", "en": "Qualification confirmed" }, "default": false }
     ],
@@ -64,10 +64,10 @@
               "as": "m",
               "handler": "record.measure",
               "measures": [
-                { "name": "vendor", "recordType": "core.vendor", "where": { "id": "param:vendorKey" } },
+                { "name": "vendor", "recordType": "supply.vendor", "where": { "id": "param:vendorKey" } },
                 {
                   "name": "qualified",
-                  "recordType": "core.vendor",
+                  "recordType": "supply.vendor",
                   "where": {
                     "id": "param:vendorKey",
                     "qualification-status": "Qualified",

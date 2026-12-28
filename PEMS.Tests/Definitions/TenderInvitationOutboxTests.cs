@@ -16,13 +16,13 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class TenderInvitationOutboxTests
 {
-    private const string Action = "tender-send-invitations", Model = "core.tender-invitation-dispatch";
+    private const string Action = "tender-send-invitations", Model = "supply.tender-invitation-dispatch";
 
     private static JsonArray Steps() => ShippedDefinitions.Payload("action", Action)["parameters"]!["steps"]!.AsArray();
     private static JsonObject Step(string name) => Steps().Single(s => s!["as"]?.GetValue<string>() == name)!.AsObject();
     /// <summary>The model file as it is shipped (its sections: storage, fields, access, actions, sources).</summary>
     private static JsonNode Container() => ShippedDefinitions.Members("model", Model);
-    private static RecordType Outbox() => ModelRecords.Parse("core", "tender-invitation-dispatch", ShippedDefinitions.Payload("model", Model).ToJsonString());
+    private static RecordType Outbox() => ModelRecords.Parse("supply", "tender-invitation-dispatch", ShippedDefinitions.Payload("model", Model).ToJsonString());
 
     private sealed class Sender(bool enabled) : IEmailSender
     {
@@ -174,9 +174,9 @@ public sealed class TenderInvitationOutboxTests
     public void Send_all_leaves_out_the_vendors_already_in_the_log_and_a_resend_names_one_vendor()
     {
         var source = Step("rows")["parameters"]!["source"]!;
-        Assert.Equal("core.vendor", source["recordType"]!.GetValue<string>());
+        Assert.Equal("supply.vendor", source["recordType"]!.GetValue<string>());
         var invited = source["where"]!["exists"]!;
-        Assert.Equal(("core.tender-invited-vendor", "id", "param:tenderId", true),
+        Assert.Equal(("supply.tender-invited-vendor", "id", "param:tenderId", true),
             (invited["model"]!.GetValue<string>(), invited["match"]!["vendor"]!.GetValue<string>(), invited["where"]!["tender"]!.GetValue<string>(), invited["where"]!["is-active"]!.GetValue<bool>()));
         var when = source["where"]!["$when"]!.AsArray();
         Assert.Equal("param:vendorIds", when.Single(w => w!["param"]!.GetValue<string>() == "one")!["where"]!["id"]!.GetValue<string>());
@@ -284,10 +284,10 @@ public sealed class TenderInvitationOutboxTests
         var notes = Steps().Where(s => s!["handler"]!.GetValue<string>() == "record.note").Select(s => s!.AsObject()).ToList();
         Assert.Equal(new[] { "SendInvitations", "ResendInvitations" }, notes.Select(n => n["parameters"]!["action"]!.GetValue<string>()).ToArray());
         Assert.Equal(new[] { "isEmpty(values.vendorIds)", "!isEmpty(values.vendorIds)" }, notes.Select(n => n["when"]!.GetValue<string>()).ToArray());
-        Assert.All(notes, n => Assert.Equal(("core.tender", "field:tenderId"), (n["parameters"]!["recordType"]!.GetValue<string>(), n["values"]!["id"]!.GetValue<string>())));
+        Assert.All(notes, n => Assert.Equal(("supply.tender", "field:tenderId"), (n["parameters"]!["recordType"]!.GetValue<string>(), n["values"]!["id"]!.GetValue<string>())));
         var step = new RecordNoteStep(null!);
         Assert.All(notes, n => Assert.Empty(step.ValidateParameters(n["parameters"]!.AsObject())));
-        Assert.Contains(step.ValidateParameters(new JsonObject { ["recordType"] = "core.tender", ["text"] = "x" }), e => e.Pointer == "/action");
+        Assert.Contains(step.ValidateParameters(new JsonObject { ["recordType"] = "supply.tender", ["text"] = "x" }), e => e.Pointer == "/action");
         Assert.Equal("Queued: 2\nSkipped (no email): 1", RecordAuditNote.Text(notes[0]["parameters"]!["text"]!.GetValue<string>(), new Dictionary<string, string?> { ["queued"] = "2", ["skipped"] = "1" }, 1000));
     }
 

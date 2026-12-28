@@ -1,15 +1,15 @@
 {
   "kind": "model",
-  "key": "core.purchase-order",
+  "key": "supply.purchase-order",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Purchase order", "fa": "سفارش خرید" },
   "description": {
-    "en": "The purchase order on the PurchaseOrders table: its number from the numbering scheme, its lists and its actions (create, lines from an MR, submit with routing by the PO authority rules, approve, return, issue); the status moves are the flow core.purchase-order.",
-    "fa": "سفارش خرید روی جدول PurchaseOrders: شماره از الگوی شماره‌گذاری، فهرست‌ها و کنش‌ها (ایجاد، ردیف از MR، ارسال با مسیردهی بر پایه‌ی قواعد اختیار، تأیید، برگشت، صدور)؛ تغییر وضعیت با گردش core.purchase-order است."
+    "en": "The purchase order on the PurchaseOrders table: its number from the numbering scheme, its lists and its actions (create, lines from an MR, submit with routing by the PO authority rules, approve, return, issue); the status moves are the flow supply.purchase-order.",
+    "fa": "سفارش خرید روی جدول PurchaseOrders: شماره از الگوی شماره‌گذاری، فهرست‌ها و کنش‌ها (ایجاد، ردیف از MR، ارسال با مسیردهی بر پایه‌ی قواعد اختیار، تأیید، برگشت، صدور)؛ تغییر وضعیت با گردش supply.purchase-order است."
   },
   "payload": {
-    "model": { "module": "core", "slug": "purchase-order", "titleField": "po-number", "workflow": "purchase-order" },
+    "model": { "module": "supply", "slug": "purchase-order", "titleField": "po-number", "workflow": "purchase-order" },
     "shared": {
       "order": { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
       "ask-approver": {
@@ -36,7 +36,7 @@
       "read-line": {
         "as": "line",
         "handler": "record.read",
-        "recordType": "core.po-line",
+        "recordType": "supply.po-line",
         "match": { "id": "lineKey" },
         "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
         "values": { "lineKey": "field:lineId" }
@@ -66,7 +66,7 @@
         "as": "award",
         "handler": "record.read",
         "when": "!isEmpty(steps.mr.package)",
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "match": { "package": "packageId" },
         "where": { "is-active": true, "awarded-bid": { "null": false } },
         "order": "id",
@@ -79,14 +79,14 @@
         "as": "lines",
         "handler": "record.createFrom",
         "parameters": {
-          "recordType": "core.po-line",
+          "recordType": "supply.po-line",
           "parent": "order",
           "limit": 500,
           "source": {
             "recordType": "supply.mr-item",
             "match": { "requisition": "mrId" },
             "order": "id",
-            "where": { "notExists": { "model": "core.po-line", "match": { "requisition-item": "id" } } },
+            "where": { "notExists": { "model": "supply.po-line", "match": { "requisition-item": "id" } } },
             "lookups": [{ "name": "demandWarehouse", "field": "demand", "label": "warehouse-id", "permission": "PurchaseOrder.{right}" }],
             "permission": "PurchaseOrder.{right}"
           },
@@ -116,7 +116,7 @@
       "authority-rule": {
         "as": "rule",
         "handler": "record.read",
-        "recordType": "core.po-authority-rule",
+        "recordType": "supply.po-authority-rule",
         "match": { "currency": "currency" },
         "optional": true,
         "order": "level",
@@ -179,7 +179,7 @@
         "slug": "vendor-id",
         "type": "lookup",
         "title": { "en": "Vendor", "fa": "تأمین‌کننده" },
-        "target": "core.vendor",
+        "target": "supply.vendor",
         "targetLabel": "name",
         "labelWith": "model",
         "required": true
@@ -192,7 +192,7 @@
       { "slug": "requisition-id", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition" },
       { "slug": "submitted-at", "type": "datetime", "title": { "en": "Submitted", "fa": "زمان ارسال" } },
       { "slug": "submitted-by", "title": { "en": "Submitted by", "fa": "ارسال‌کننده" } },
-      { "slug": "authority-rule", "type": "lookup", "title": { "en": "Authority level", "fa": "سطح اختیار" }, "target": "core.po-authority-rule" },
+      { "slug": "authority-rule", "type": "lookup", "title": { "en": "Authority level", "fa": "سطح اختیار" }, "target": "supply.po-authority-rule" },
       { "slug": "approver-role", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" } },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved", "fa": "زمان تأیید" } },
       { "slug": "approved-by" },
@@ -273,7 +273,7 @@
           "search": ["po-number", "description"],
           "counts": [{ "name": "vdrItems", "recordType": "vdr.item", "parent": "po", "on": "id", "everyRow": true }],
           "lookups": { "project": "project-id.project-name", "vendor": "vendor-id.name", "contract": "contract-id.contract-no" },
-          "computed": [{ "name": "status", "expression": "row.state", "texts": "core.purchase-order.state" }],
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.purchase-order.state" }],
           "as": { "poId": "id" }
         }
       }
@@ -347,7 +347,7 @@
             {
               "as": "vendor",
               "handler": "record.read",
-              "recordType": "core.vendor",
+              "recordType": "supply.vendor",
               "match": { "id": "vendorId" },
               "where": { "is-active": true },
               "missing": { "en": "Choose an active vendor.", "fa": "یک فروشنده‌ی فعال انتخاب کنید." },
@@ -549,7 +549,7 @@
               "as": "cur",
               "handler": "record.read",
               "when": "!isEmpty(steps.po['authority-rule'])",
-              "recordType": "core.po-authority-rule",
+              "recordType": "supply.po-authority-rule",
               "match": { "id": "ruleId" },
               "optional": true,
               "permission": "PurchaseOrder.View",
@@ -614,7 +614,7 @@
               "as": "cur",
               "handler": "record.read",
               "when": "!isEmpty(steps.po['authority-rule'])",
-              "recordType": "core.po-authority-rule",
+              "recordType": "supply.po-authority-rule",
               "match": { "id": "ruleId" },
               "optional": true,
               "permission": "PurchaseOrder.Edit",
@@ -674,7 +674,7 @@
           "redirect": "/p/purchase-order-details?id={id}",
           "steps": [
             { "use": "read-order" },
-            { "as": "n", "handler": "record.measure", "measures": [{ "name": "lines", "recordType": "core.po-line", "where": { "order": "param:id" } }] },
+            { "as": "n", "handler": "record.measure", "measures": [{ "name": "lines", "recordType": "supply.po-line", "where": { "order": "param:id" } }] },
             {
               "as": "c",
               "handler": "values.compute",
@@ -689,7 +689,7 @@
             {
               "as": "link",
               "handler": "record.update-where",
-              "recordType": "core.po-line",
+              "recordType": "supply.po-line",
               "where": { "order": "param:id", "is-stock-line": true, "material-item": { "null": true }, "catalogue-request": { "null": false } },
               "find": {
                 "source": "po-stock-material",
@@ -709,7 +709,7 @@
             {
               "as": "sum",
               "handler": "record.measure",
-              "measures": [{ "name": "total", "recordType": "core.po-line", "where": { "order": "param:id" }, "measure": "sum", "expr": "row.quantity * row['unit-price']" }]
+              "measures": [{ "name": "total", "recordType": "supply.po-line", "where": { "order": "param:id" }, "measure": "sum", "expr": "row.quantity * row['unit-price']" }]
             },
             { "use": "authority-rule", "values": { "total": "step:sum.total" } },
             {
@@ -901,8 +901,8 @@
             ],
             "where": { "id": "param:id" },
             "counts": [
-              { "name": "lineCount", "recordType": "core.po-line", "parent": "order", "everyRow": true },
-              { "name": "total", "recordType": "core.po-line", "parent": "order", "measure": "sum", "expr": "row.quantity * row['unit-price']", "everyRow": true }
+              { "name": "lineCount", "recordType": "supply.po-line", "parent": "order", "everyRow": true },
+              { "name": "total", "recordType": "supply.po-line", "parent": "order", "measure": "sum", "expr": "row.quantity * row['unit-price']", "everyRow": true }
             ],
             "lookups": [
               { "name": "project", "field": "project-id", "label": "project-name" },
@@ -918,7 +918,7 @@
               }
             ],
             "computed": [
-              { "name": "status", "expression": "row.state", "texts": "core.purchase-order.state" },
+              { "name": "status", "expression": "row.state", "texts": "supply.purchase-order.state" },
               { "name": "responsibleNotSet", "expression": "row.state == 'submitted' && isEmpty(row['approver-role'])" },
               {
                 "name": "routeInvalid",
@@ -942,7 +942,7 @@
           "purchase-order-lines": {
             "title": { "en": "Purchase order lines", "fa": "ردیف‌های سفارش خرید" },
             "permission": "PurchaseOrder.View",
-            "recordType": "core.po-line",
+            "recordType": "supply.po-line",
             "fields": [
               "id",
               "lineNo",
@@ -1010,7 +1010,7 @@
           {
             "as": "save",
             "handler": "record.update",
-            "recordType": "core.po-line",
+            "recordType": "supply.po-line",
             "id": "field:lineId",
             "map": ["quantity", "unitPrice", "requiredDate", "isStockLine", "commodityGroupId", { "reason": "free-text-reason" }],
             "values": { "reason": "step:c.reason" }
@@ -1019,7 +1019,7 @@
             "as": "place",
             "handler": "record.update",
             "when": "!isEmpty(values.warehouseId)",
-            "recordType": "core.po-line",
+            "recordType": "supply.po-line",
             "id": "field:lineId",
             "map": ["warehouseId"]
           }
@@ -1039,7 +1039,7 @@
             "parameters": { "refuse": [{ "use": "draft-only" }], "values": { "ok": "'true'" } },
             "values": { "state": "step:po.state" }
           },
-          { "as": "gone", "handler": "record.delete", "recordType": "core.po-line", "id": "field:lineId" }
+          { "as": "gone", "handler": "record.delete", "recordType": "supply.po-line", "id": "field:lineId" }
         ]
       }
     }

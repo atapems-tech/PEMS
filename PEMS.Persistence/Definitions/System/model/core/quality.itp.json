@@ -58,7 +58,7 @@
         "slug": "package",
         "type": "lookup",
         "title": { "en": "Procurement package", "fa": "پکیج" },
-        "target": "core.procurement-package",
+        "target": "supply.procurement-package",
         "targetLabel": "package-number",
         "labelWith": "model"
       },
@@ -153,7 +153,7 @@
             "title": { "fa": "بسته‌های خرید", "en": "Procurement packages" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.procurement-package",
+            "recordType": "supply.procurement-package",
             "permission": "Inspection.View",
             "label": "package-number",
             "model": "quality.itp",

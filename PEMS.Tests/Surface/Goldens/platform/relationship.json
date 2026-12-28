@@ -395,7 +395,7 @@
           "bid-status",
           "vendor"
         ],
-        "recordType": "core.bid",
+        "recordType": "supply.bid",
         "sort": [
           "id"
         ],
@@ -1130,7 +1130,7 @@
           {
             "expression": "row.state",
             "name": "statusText",
-            "texts": "core.purchase-order.state"
+            "texts": "supply.purchase-order.state"
           }
         ],
         "fields": [
@@ -1139,7 +1139,7 @@
           "contract-id",
           "state"
         ],
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "sort": [
           "id"
         ],
@@ -1210,7 +1210,7 @@
           "name",
           "risk-level"
         ],
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "sort": [
           "id"
         ],
@@ -1489,7 +1489,7 @@
           "tender-number",
           "tender-status"
         ],
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "sort": [
           "id"
         ],
@@ -1498,7 +1498,7 @@
             "match": {
               "tender": "id"
             },
-            "model": "core.tender-invited-vendor",
+            "model": "supply.tender-invited-vendor",
             "where": {
               "vendor": "param:vendor"
             }
@@ -2078,7 +2078,7 @@
           {
             "expression": "row.state",
             "name": "statusText",
-            "texts": "core.purchase-order.state"
+            "texts": "supply.purchase-order.state"
           }
         ],
         "fields": [
@@ -2087,7 +2087,7 @@
           "contract-id",
           "state"
         ],
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "sort": [
           "id"
         ],
@@ -2112,7 +2112,7 @@
         "fields": [
           "po-number"
         ],
-        "recordType": "core.purchase-order"
+        "recordType": "supply.purchase-order"
       },
       "provider": "record",
       "providerGate": true,
@@ -2129,7 +2129,7 @@
           "title",
           "is-active"
         ],
-        "recordType": "core.procurement-package",
+        "recordType": "supply.procurement-package",
         "sort": [
           "id"
         ],
@@ -3101,7 +3101,7 @@
           "package",
           "contract"
         ],
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "sort": [
           "id"
         ],
@@ -3263,7 +3263,7 @@
           "name"
         ],
         "limit": 1,
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "search": [
           "name"
         ],
@@ -3480,7 +3480,7 @@
           "name",
           "risk-level"
         ],
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "sort": [
           "id"
         ],

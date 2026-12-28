@@ -82,7 +82,7 @@
       },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
-      { "slug": "vendor", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Vendor" }, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Vendor" }, "target": "supply.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "manufacturer", "multiline": true },
       { "slug": "manufacturer-part-number", "title": { "fa": "شماره‌ی قطعه‌ی سازنده", "en": "Manufacturer part number" }, "multiline": true },
       { "slug": "specification", "title": { "fa": "مشخصات", "en": "Specification" }, "multiline": true },
@@ -308,7 +308,7 @@
             "permission": "MaterialItem.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.vendor",
+            "recordType": "supply.vendor",
             "label": "name",
             "activeOnly": false
           }

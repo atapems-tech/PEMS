@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.avl-entry",
+  "key": "supply.avl-entry",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ردیف فهرست تأمین‌کنندگان مجاز (AVL)", "en": "Approved Vendor List (AVL) entry" },
@@ -9,7 +9,7 @@
     "en": "One approved manufacturer or supplier entry linked to an AVL version with discipline, equipment group, origin and source page/row."
   },
   "payload": {
-    "model": { "module": "core", "slug": "avl-entry", "titleField": "company-name", "legacy": { "recordType": "avl-entry" } },
+    "model": { "module": "supply", "slug": "avl-entry", "titleField": "company-name", "legacy": { "recordType": "avl-entry" } },
     "shared": { "batch": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }] },
     "menu": {
       "in": "proc.sub.avl",
@@ -19,7 +19,7 @@
       "icon": "bi-patch-check"
     },
     "fields": [
-      { "slug": "list-version", "type": "lookup", "title": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "target": "core.avl-version", "required": true },
+      { "slug": "list-version", "type": "lookup", "title": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "target": "supply.avl-version", "required": true },
       {
         "slug": "discipline",
         "choices": [
@@ -122,9 +122,9 @@
               "id": "filters",
               "filters": [
                 { "name": "listVersionId", "kind": "select", "source": "/d/avl-versions-grid", "valueField": "id", "labelField": "edition" },
-                { "name": "discipline", "kind": "select", "source": "/d/core.avl-entry.discipline.options" },
-                { "name": "approvalStatus", "kind": "select", "source": "/d/core.avl-entry.approval-status.options" },
-                { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "source": "/d/core.avl-entry.match-status.options" }
+                { "name": "discipline", "kind": "select", "source": "/d/supply.avl-entry.discipline.options" },
+                { "name": "approvalStatus", "kind": "select", "source": "/d/supply.avl-entry.approval-status.options" },
+                { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "source": "/d/supply.avl-entry.match-status.options" }
               ],
               "inputId": "avl-filters",
               "settings": { "variant": "minimal" },

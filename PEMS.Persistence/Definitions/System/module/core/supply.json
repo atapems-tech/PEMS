@@ -23,7 +23,7 @@
       "read-tender": {
         "as": "tender",
         "handler": "record.read",
-        "recordType": "core.tender",
+        "recordType": "supply.tender",
         "match": { "id": "tenderKey" },
         "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
         "values": { "tenderKey": "field:tenderId" }
@@ -38,7 +38,7 @@
       },
       "package-in-period": {
         "inRows": {
-          "model": "core.procurement-package",
+          "model": "supply.procurement-package",
           "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
         }
       },
@@ -74,7 +74,7 @@
       "question-answered": {
         "as": "answered",
         "handler": "record.update",
-        "recordType": "core.procurement-communication",
+        "recordType": "supply.procurement-communication",
         "id": "field:communicationId",
         "map": ["responseText", "responseDate", "actionStatus", { "respondedBy": "responded-by-name" }],
         "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
@@ -112,25 +112,11 @@
     },
     "contents": {
       "models": [
-        "core.avl-entry",
-        "core.avl-version",
-        "core.bid",
-        "core.bid-evaluation",
-        "core.bid-negotiation",
-        "core.po-authority-rule",
-        "core.po-line",
-        "core.procurement-approval",
-        "core.procurement-communication",
-        "core.procurement-communication-response",
-        "core.procurement-package",
-        "core.procurement-settings",
-        "core.purchase-order",
-        "core.tender",
-        "core.tender-invitation-dispatch",
-        "core.tender-invited-vendor",
-        "core.vendor",
-        "core.vendor-qualification",
-        "core.vendor-risk-settings",
+        "supply.avl-entry",
+        "supply.avl-version",
+        "supply.bid",
+        "supply.bid-evaluation",
+        "supply.bid-negotiation",
         "supply.catalogue-part",
         "supply.contract",
         "supply.contract-approval-rule",
@@ -142,14 +128,28 @@
         "supply.material-part",
         "supply.material-requisition",
         "supply.mr-item",
-        "supply.mr-quotation"
+        "supply.mr-quotation",
+        "supply.po-authority-rule",
+        "supply.po-line",
+        "supply.procurement-approval",
+        "supply.procurement-communication",
+        "supply.procurement-communication-response",
+        "supply.procurement-package",
+        "supply.procurement-settings",
+        "supply.purchase-order",
+        "supply.tender",
+        "supply.tender-invitation-dispatch",
+        "supply.tender-invited-vendor",
+        "supply.vendor",
+        "supply.vendor-qualification",
+        "supply.vendor-risk-settings"
       ],
       "flows": [
-        "core.purchase-order",
         "supply.contract",
         "supply.contract-finalization",
         "supply.material-requisition",
         "supply.pre-procurement",
+        "supply.purchase-order",
         "supply.purchase-order-approval"
       ],
       "screens": ["supply.report"]
@@ -171,7 +171,7 @@
         "derived": "read"
       },
       "tender-parts": {
-        "models": ["core.bid-evaluation", "core.tender-invitation-dispatch", "core.tender-invited-vendor"],
+        "models": ["supply.bid-evaluation", "supply.tender-invitation-dispatch", "supply.tender-invited-vendor"],
         "everyone": ["read", "create", "edit", "steps"],
         "derived": "read",
         "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
@@ -547,7 +547,7 @@
         "permission": "PurchaseOrder.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "core.vendor",
+        "recordType": "supply.vendor",
         "label": "name"
       }
     },

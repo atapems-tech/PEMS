@@ -448,7 +448,7 @@
                 "fa": "پیدا نشد."
               },
               "permission": "IRN.Create",
-              "recordType": "core.purchase-order"
+              "recordType": "supply.purchase-order"
             },
             "values": {
               "orderId": "step:irn.purchase-order"
@@ -1259,7 +1259,7 @@
             "name": "inspectedTenders",
             "on": "tender",
             "parent": "id",
-            "recordType": "core.tender",
+            "recordType": "supply.tender",
             "where": {
               "package.requires-inspection": true
             }
@@ -1333,7 +1333,7 @@
       "parameters": {
         "label": "{po-number} - {vendor-id.name}",
         "order": "-id",
-        "recordType": "core.purchase-order",
+        "recordType": "supply.purchase-order",
         "where": {
           "state": "issued"
         }
@@ -1364,7 +1364,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "core.vendor"
+        "recordType": "supply.vendor"
       },
       "permission": "IRN.Create",
       "provider": "record-options",

@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.avl-version",
+  "key": "supply.avl-version",
   "appKey": "core",
   "version": 1,
   "title": { "fa": "نسخه‌ی AVL صنعت نفت و گاز", "en": "Oil & Gas AVL version" },
@@ -9,7 +9,7 @@
     "en": "Official Approved Vendor List editions (e.g. NIPC, NIOC, MOP) with immutable source PDF evidence and audit checksum."
   },
   "payload": {
-    "model": { "module": "core", "slug": "avl-version", "titleField": "edition", "legacy": { "recordType": "avl-version" } },
+    "model": { "module": "supply", "slug": "avl-version", "titleField": "edition", "legacy": { "recordType": "avl-version" } },
     "menu": {
       "in": "proc.sub.avl",
       "order": 20,
@@ -41,7 +41,7 @@
         "slug": "entry-count",
         "type": "number",
         "title": { "fa": "تعداد ردیف‌های مجاز", "en": "Approved entries" },
-        "rollup": { "recordType": "core.avl-entry", "parent": "list-version", "measure": "count" }
+        "rollup": { "recordType": "supply.avl-entry", "parent": "list-version", "measure": "count" }
       },
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],

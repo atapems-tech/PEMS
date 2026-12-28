@@ -1,6 +1,6 @@
 {
   "kind": "model",
-  "key": "core.po-authority-rule",
+  "key": "supply.po-authority-rule",
   "appKey": "core",
   "version": 1,
   "title": { "en": "PO authority level", "fa": "سطح اختیار سفارش خرید" },
@@ -9,7 +9,7 @@
     "fa": "جدول اختیار سفارش خرید روی جدول PurchaseOrderAuthorityRules: کدام نقش سفارش یک ارز را بر پایه‌ی مبلغ تأیید می‌کند. فهرست، فرم، قاعده‌ها و کنش‌ها؛ فقط مدیر سامانه آن را می‌خواند و می‌نویسد."
   },
   "payload": {
-    "model": { "module": "core", "slug": "po-authority-rule", "titleField": "approver-role" },
+    "model": { "module": "supply", "slug": "po-authority-rule", "titleField": "approver-role" },
     "shared": {
       "columns": {
         "level": "level",
@@ -73,7 +73,7 @@
           "field": "min-amount",
           "counts": {
             "clash": {
-              "recordType": "core.po-authority-rule",
+              "recordType": "supply.po-authority-rule",
               "match": { "currency": "currency" },
               "where": { "is-active": true, "min-amount": { "lte": "param:max-amount?" }, "$or": [{ "max-amount": { "gte": "param:min-amount" } }, { "max-amount": null }] }
             }
@@ -149,7 +149,7 @@
           "po-authority-approver-role-options": {
             "title": { "en": "Approver role options", "fa": "گزینه‌های نقش تأییدکننده" },
             "description": { "en": "Choices for approver role", "fa": "گزینه‌ها برای نقش تأییدکننده" },
-            "permission": "core.po-authority-rule.write",
+            "permission": "supply.po-authority-rule.write",
             "kind": "provider",
             "provider": "role-options",
             "parameters": { "permission": "PurchaseOrder.Approve" }

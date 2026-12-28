@@ -22,7 +22,7 @@
           "source-row": "source-row",
           "vendor-id": "vendor-id"
         },
-        "recordType": "core.avl-entry"
+        "recordType": "supply.avl-entry"
       },
       "redirect": "/p/avl",
       "success": {
@@ -51,7 +51,7 @@
           "source-row": "source-row",
           "vendor-id": "vendor-id"
         },
-        "recordType": "core.avl-entry"
+        "recordType": "supply.avl-entry"
       },
       "redirect": "/p/avl",
       "success": {
@@ -73,7 +73,7 @@
           "company-name",
           "origin"
         ],
-        "recordType": "core.avl-entry",
+        "recordType": "supply.avl-entry",
         "redirect": "/p/avl-import-review?batchId={id}"
       }
     },
@@ -84,7 +84,7 @@
       "kind": "action",
       "parameters": {
         "batchField": "id",
-        "recordType": "core.avl-entry",
+        "recordType": "supply.avl-entry",
         "redirect": "/p/avl-imports"
       }
     },
@@ -182,7 +182,7 @@
         },
         "previewSubtitle": "{discipline} | {equipment-group-code} | {origin}",
         "previewTitle": "{company-name} — {equipment-group-name}",
-        "recordType": "core.avl-entry",
+        "recordType": "supply.avl-entry",
         "redirect": "/p/avl-import-review?batchId={id}",
         "required": [
           "list-version",
@@ -209,7 +209,7 @@
           "source-url": "source-url",
           "status": "status"
         },
-        "recordType": "core.avl-version"
+        "recordType": "supply.avl-version"
       },
       "redirect": "/p/avl-versions",
       "success": {
@@ -233,7 +233,7 @@
           "source-url": "source-url",
           "status": "status"
         },
-        "recordType": "core.avl-version"
+        "recordType": "supply.avl-version"
       },
       "redirect": "/p/avl-versions",
       "success": {
@@ -282,7 +282,7 @@
             "name": "listVersionIdName"
           }
         ],
-        "recordType": "core.avl-entry",
+        "recordType": "supply.avl-entry",
         "search": [
           "company-name",
           "equipment-group-name",
@@ -414,7 +414,7 @@
           "entry-count",
           "is-active"
         ],
-        "recordType": "core.avl-version",
+        "recordType": "supply.avl-version",
         "search": [
           "code",
           "authority",
@@ -459,7 +459,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "approval-status",
-          "optionsFrom": "core.avl-entry.approval-status.options",
+          "optionsFrom": "supply.avl-entry.approval-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -534,7 +534,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "discipline",
-          "optionsFrom": "core.avl-entry.discipline.options",
+          "optionsFrom": "supply.avl-entry.discipline.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -633,7 +633,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "list-version",
-          "optionsFrom": "core.avl-version.options",
+          "optionsFrom": "supply.avl-version.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -658,7 +658,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "match-status",
-          "optionsFrom": "core.avl-entry.match-status.options",
+          "optionsFrom": "supply.avl-entry.match-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -832,7 +832,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "approval-status",
-          "optionsFrom": "core.avl-entry.approval-status.options",
+          "optionsFrom": "supply.avl-entry.approval-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -907,7 +907,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "discipline",
-          "optionsFrom": "core.avl-entry.discipline.options",
+          "optionsFrom": "supply.avl-entry.discipline.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1006,7 +1006,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "match-status",
-          "optionsFrom": "core.avl-entry.match-status.options",
+          "optionsFrom": "supply.avl-entry.match-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1351,7 +1351,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "list-version",
-          "optionsFrom": "core.avl-version.options",
+          "optionsFrom": "supply.avl-version.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1444,7 +1444,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "list-version",
-          "optionsFrom": "core.avl-version.options",
+          "optionsFrom": "supply.avl-version.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1718,7 +1718,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
-          "optionsFrom": "core.avl-version.status.options",
+          "optionsFrom": "supply.avl-version.status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1940,7 +1940,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
-          "optionsFrom": "core.avl-version.status.options",
+          "optionsFrom": "supply.avl-version.status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,

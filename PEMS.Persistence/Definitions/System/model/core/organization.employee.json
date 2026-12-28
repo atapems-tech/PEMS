@@ -128,7 +128,7 @@
       {
         "slug": "vendor",
         "type": "lookup",
-        "target": "core.vendor",
+        "target": "supply.vendor",
         "targetLabel": "name",
         "labelWith": "model",
         "mustExist": { "message": { "en": "The vendor was not found.", "fa": "فروشنده یافت نشد." } },
@@ -420,7 +420,7 @@
           }
         },
         "reads": {
-          "employee-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "kind": "provider", "provider": "record-options", "recordType": "core.vendor", "label": "name" }
+          "employee-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "kind": "provider", "provider": "record-options", "recordType": "supply.vendor", "label": "name" }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [

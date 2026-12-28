@@ -719,7 +719,7 @@
       "parameters": {
         "activeOnly": false,
         "label": "name",
-        "recordType": "core.vendor"
+        "recordType": "supply.vendor"
       },
       "permission": "MaterialItem.View",
       "provider": "record-options",
