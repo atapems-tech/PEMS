@@ -58,7 +58,6 @@
     },
     "detail": {
       "productivity.readiness.detail": {
-        "title": { "fa": "ارزیابی آمادگی", "en": "Readiness assessment" },
         "parts": {
           "content": [
             {

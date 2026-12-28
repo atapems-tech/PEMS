@@ -55,7 +55,6 @@
     },
     "detail": {
       "productivity.benchmark.detail": {
-        "title": { "fa": "هم‌طرازی", "en": "Benchmarking" },
         "parts": {
           "content": [
             {

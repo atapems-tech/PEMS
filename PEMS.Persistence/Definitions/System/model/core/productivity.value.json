@@ -38,7 +38,6 @@
     },
     "detail": {
       "productivity.value.detail": {
-        "title": { "fa": "ارزش سازمانی", "en": "Organizational value" },
         "parts": {
           "content": [
             {

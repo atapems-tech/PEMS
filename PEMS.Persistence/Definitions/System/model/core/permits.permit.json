@@ -1038,36 +1038,36 @@
               },
               { "texts": { "nextStatusText": { "of": "nextStatus", "texts": "permits.permit.state" } } },
               {
-                "select": {
-                  "id": "id",
-                  "permitNumber": "permitNumber",
-                  "title": "title",
-                  "permitType": "permitType",
-                  "permitTypeText": "permitTypeText",
-                  "status": "status",
-                  "statusText": "statusText",
-                  "priority": "priority",
-                  "priorityText": "priorityText",
-                  "description": "description",
-                  "equipment": "equipment",
-                  "location": "location",
-                  "workOrder": "workOrder",
-                  "requestedBy": "requestedBy",
-                  "issuer": "issuer",
-                  "receiver": "receiver",
-                  "validFrom": "validFrom",
-                  "validTo": "validTo",
-                  "closedDate": "closedDate",
-                  "cancellationReason": "cancellationReason",
-                  "revocationReason": "revocationReason",
-                  "nextStatus": "nextStatus",
-                  "nextStatusText": "nextStatusText",
-                  "canSubmitForApproval": "canSubmitForApproval",
-                  "canRespond": "canRespond",
-                  "gateEligible": "gateEligible",
-                  "canEmergencyOverride": "canEmergencyOverride",
-                  "notices": "notices"
-                }
+                "select": [
+                  "id",
+                  "permitNumber",
+                  "title",
+                  "permitType",
+                  "permitTypeText",
+                  "status",
+                  "statusText",
+                  "priority",
+                  "priorityText",
+                  "description",
+                  "equipment",
+                  "location",
+                  "workOrder",
+                  "requestedBy",
+                  "issuer",
+                  "receiver",
+                  "validFrom",
+                  "validTo",
+                  "closedDate",
+                  "cancellationReason",
+                  "revocationReason",
+                  "nextStatus",
+                  "nextStatusText",
+                  "canSubmitForApproval",
+                  "canRespond",
+                  "gateEligible",
+                  "canEmergencyOverride",
+                  "notices"
+                ]
               }
             ]
           },
@@ -1115,22 +1115,22 @@
                 }
               },
               {
-                "select": {
-                  "id": "id",
-                  "permitId": "permitId",
-                  "permitNumber": "permitNumber",
-                  "title": "title",
-                  "permitType": "permitType",
-                  "permitTypeText": "permitTypeText",
-                  "status": "status",
-                  "statusText": "statusText",
-                  "equipment": "equipmentTag",
-                  "matchBasis": "matchBasis",
-                  "matchBasisText": "matchBasisText",
-                  "timeWindow": "timeWindow",
-                  "timeWindowText": "timeWindowText",
-                  "hasConflict": "hasConflict"
-                }
+                "select": [
+                  "id",
+                  "permitId",
+                  "permitNumber",
+                  "title",
+                  "permitType",
+                  "permitTypeText",
+                  "status",
+                  "statusText",
+                  "matchBasis",
+                  "matchBasisText",
+                  "timeWindow",
+                  "timeWindowText",
+                  "hasConflict",
+                  { "equipment": "equipmentTag" }
+                ]
               }
             ]
           },
@@ -1527,22 +1527,7 @@
           {
             "compute": { "otherPermitId": "if(row.permitA == row.permitId, row.permitB, row.permitA)", "otherPermit": "if(row.permitA == row.permitId, row.numberB, row.numberA)" }
           },
-          {
-            "select": {
-              "id": "id",
-              "permitId": "permitId",
-              "otherPermit": "otherPermit",
-              "otherPermitId": "otherPermitId",
-              "basis": "basis",
-              "basisText": "basisText",
-              "severity": "severity",
-              "severityText": "severityText",
-              "status": "status",
-              "statusText": "statusText",
-              "raisedBy": "raisedBy",
-              "notes": "notes"
-            }
-          }
+          { "select": ["id", "permitId", "otherPermit", "otherPermitId", "basis", "basisText", "severity", "severityText", "status", "statusText", "raisedBy", "notes"] }
         ]
       }
     }

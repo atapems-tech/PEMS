@@ -23,7 +23,6 @@
     "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "requester": "$user" } }] } },
     "list": {
       "services.day-labour-request.list": {
-        "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
         "new": { "fa": "درخواست نیروی روزمزد جدید", "en": "New day-labour request" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
         "width": 110,

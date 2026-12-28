@@ -365,10 +365,10 @@
         "stages": [
           { "join": { "source": "rcm-strategies-own", "match": { "strategyId": "id" }, "columns": { "code": "code", "known": "id" } } },
           { "where": "not isEmpty(row.known)" },
-          { "select": { "strategyId": "strategyId", "equipmentId": "equipmentId", "code": "code" } },
+          { "select": ["strategyId", "equipmentId", "code"] },
           { "union": { "source": "rcm-strategies-own", "columns": ["equipmentId", "code", { "strategyId": "id" }] } },
           { "where": "not isEmpty(row.equipmentId)" },
-          { "group": { "by": ["strategyId", "equipmentId"], "measures": { "code": { "calc": "first", "of": "code" } } } }
+          { "group": { "by": ["strategyId", "equipmentId"], "first": ["code"] } }
         ]
       }
     }

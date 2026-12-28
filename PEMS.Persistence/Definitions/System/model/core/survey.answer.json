@@ -75,7 +75,6 @@
     },
     "list": {
       "survey.answer.list": {
-        "title": { "fa": "پاسخ پرسش‌ها", "en": "Survey answers" },
         "buttons": ["edit"],
         "sort": "item-order",
         "columns": [

@@ -252,7 +252,7 @@
                   "result": "if(number(param.value) != null and (row.min == null or number(param.value) >= row.min) and (row.max == null or number(param.value) <= row.max), 'Pass', 'Fail')"
                 }
               },
-              { "select": { "id": "id", "result": "result" } }
+              { "select": ["id", "result"] }
             ]
           },
           "gas-limit-of": {

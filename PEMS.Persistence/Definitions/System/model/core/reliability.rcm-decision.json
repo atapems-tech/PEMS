@@ -300,7 +300,7 @@
               "compute": {
                 "type": "given(values.type, values.other)",
                 "hidden": "values.consequence == 'Hidden'",
-                "note": "trim('Applied by ' + text(values.actor) + ' from RCM Decision #' + text(values.id) + ' (approved by ' + text(values.by) + ' on ' + left(text(values.at), 10) + '). ' + text(values.why))",
+                "note": "trim('Applied by ' + text(values.actor) + ' from RCM Decision #' + text(values.id) + ' (approved by ' + text(values.by) + ' on ' + dateOf(values.at) + '). ' + text(values.why))",
                 "comment": "'From approved RCM Decision #' + text(values.id)"
               },
               "values": {

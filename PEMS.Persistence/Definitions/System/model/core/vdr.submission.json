@@ -254,9 +254,9 @@
                 "ofContractor": "row.dueKind == 'contractor' or row.dueKind == 'contractorLate'",
                 "late": "row.dueKind == 'contractorLate' or row.dueKind == 'returnLate'"
               },
-              "expression": "if(row.dueKind == null, null, row.dueLabel + ' ' + left(if(let.ofContractor, row.contractorDue, row.returnDue), 10) + if(let.late, ' ' + row.overdueWord, ''))"
+              "expression": "if(row.dueKind == null, null, row.dueLabel + ' ' + dateOf(if(let.ofContractor, row.contractorDue, row.returnDue)) + if(let.late, ' ' + row.overdueWord, ''))"
             },
-            { "name": "ftp", "expression": "if(row['ftp-uploaded-date'] == null, null, left(row['ftp-uploaded-date'], 10))" },
+            { "name": "ftp", "expression": "if(row['ftp-uploaded-date'] == null, null, dateOf(row['ftp-uploaded-date']))" },
             { "name": "resubmission", "expression": "row['review-category'] == 'CO' or row['review-category'] == 'RE'" },
             { "name": "canCommentSheet", "expression": "row['comment-sheet-file'] == null" },
             { "name": "canReplySheet", "expression": "row['reply-sheet-file'] == null" }

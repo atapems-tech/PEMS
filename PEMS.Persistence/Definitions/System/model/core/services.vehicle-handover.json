@@ -25,7 +25,6 @@
     ],
     "list": {
       "services.vehicle-handover.list": {
-        "title": { "fa": "تحویل خودرو", "en": "Vehicle handover" },
         "new": { "fa": "تحویل جدید", "en": "New handover" },
         "buttons": ["edit"],
         "buttonsWidth": 160,

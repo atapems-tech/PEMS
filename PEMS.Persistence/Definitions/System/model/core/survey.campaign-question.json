@@ -20,7 +20,6 @@
     ],
     "list": {
       "survey.campaign-question.list": {
-        "title": { "fa": "پرسش‌های دوره", "en": "Campaign questions" },
         "buttons": [],
         "sort": "item-order",
         "columns": ["campaign", "questionnaire", "item-order", "group-name", "group-name-fa", "text", "text-fa", "kind", "scale-max", "weight"]

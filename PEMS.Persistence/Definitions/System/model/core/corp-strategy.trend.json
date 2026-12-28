@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "trend", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.trend.list": { "title": { "fa": "روند", "en": "Trend" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.trend.list": { "use": "corp-strategy.list-of-values" } }
   }
 }

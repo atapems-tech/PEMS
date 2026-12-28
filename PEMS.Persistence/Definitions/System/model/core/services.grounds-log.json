@@ -37,7 +37,6 @@
     ],
     "list": {
       "services.grounds-log.list": {
-        "title": { "fa": "گزارش روزانه‌ی فضای سبز", "en": "Grounds daily log" },
         "new": { "fa": "گزارش فضای سبز جدید", "en": "New grounds log" },
         "buttons": ["edit"],
         "width": 130,

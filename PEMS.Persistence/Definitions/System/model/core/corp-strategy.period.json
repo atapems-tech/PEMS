@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "period", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.period.list": { "title": { "fa": "دوره", "en": "Period" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.period.list": { "use": "corp-strategy.list-of-values" } }
   }
 }

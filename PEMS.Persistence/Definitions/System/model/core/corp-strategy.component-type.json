@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "component-type", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.component-type.list": { "title": { "fa": "نوع جزء اقدام", "en": "Action component type" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.component-type.list": { "use": "corp-strategy.list-of-values" } }
   }
 }

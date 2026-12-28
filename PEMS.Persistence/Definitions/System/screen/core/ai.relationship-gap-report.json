@@ -36,19 +36,7 @@
           "stages": [
             { "where": "not row.complete" },
             { "sort": ["area", "tagNumber"] },
-            {
-              "select": {
-                "equipmentId": "equipmentId",
-                "tagNumber": "tagNumber",
-                "name": "name",
-                "area": "area",
-                "disciplineName": "disciplineName",
-                "hasDocuments": "hasDocuments",
-                "hasVdrItems": "hasVdrItems",
-                "hasMR": "hasMR",
-                "hasWorkOrders": "hasWorkOrders"
-              }
-            }
+            { "select": ["equipmentId", "tagNumber", "name", "area", "disciplineName", "hasDocuments", "hasVdrItems", "hasMR", "hasWorkOrders"] }
           ],
           "permission": "Relationship.View"
         }

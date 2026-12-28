@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "swot-type", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.swot-type.list": { "title": { "fa": "نوع عامل SWOT", "en": "SWOT factor type" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.swot-type.list": { "use": "corp-strategy.list-of-values" } }
   }
 }

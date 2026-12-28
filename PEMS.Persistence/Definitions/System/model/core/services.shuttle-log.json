@@ -27,7 +27,6 @@
     ],
     "list": {
       "services.shuttle-log.list": {
-        "title": { "fa": "گزارش سرویس", "en": "Shuttle log" },
         "new": { "fa": "گزارش سرویس جدید", "en": "New shuttle log" },
         "buttons": ["edit"],
         "buttonsWidth": 160,

@@ -319,7 +319,7 @@
           "computed": [
             { "name": "role", "gate": "lead", "texts": { "true": { "fa": "سرپرست", "en": "Lead" } } },
             { "name": "canCreate", "gate": "createIn" },
-            { "name": "sprintDates", "expression": "' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '')" },
+            { "name": "sprintDates", "expression": "' - ' + coalesce(dateOf(row.sprintStart), '') + ' - ' + coalesce(dateOf(row.sprintEnd), '')" },
             {
               "name": "sprintLine",
               "expression": "if(row.sprintName == null, '@none', row.sprintName + row.sprintDates + if(isEmpty(row.sprintGoal), '', ' - ' + row.sprintGoal))",
@@ -789,7 +789,7 @@
               { "name": "lateWord", "expression": "if(row.late == true, '@overdue', '')", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
               {
                 "name": "cardDue",
-                "expression": "if(row['due-date'] == null, '', ' - ' + left(text(row['due-date']), 10) + if(row.late == true, ' (' + row.lateWord + ')', ''))"
+                "expression": "if(row['due-date'] == null, '', ' - ' + dateOf(row['due-date']) + if(row.late == true, ' (' + row.lateWord + ')', ''))"
               },
               { "name": "cardSubtitle", "expression": "row.who + if(row['story-points'] != null, ' - ' + text(row['story-points']), '') + row.cardDue" },
               { "name": "badgeText", "expression": "row.priority", "texts": "tasks.item.priority" },

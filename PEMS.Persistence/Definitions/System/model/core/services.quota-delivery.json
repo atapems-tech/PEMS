@@ -20,7 +20,6 @@
     ],
     "list": {
       "services.quota-delivery.list": {
-        "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
         "new": { "fa": "تحویل سهمیه‌ی جدید", "en": "New quota delivery" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
         "columns": [

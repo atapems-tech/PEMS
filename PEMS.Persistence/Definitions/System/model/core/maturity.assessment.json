@@ -103,7 +103,6 @@
     },
     "detail": {
       "maturity.assessment.detail": {
-        "title": { "en": "Maturity assessment", "fa": "ارزیابی بلوغ" },
         "parts": {
           "content": [
             {

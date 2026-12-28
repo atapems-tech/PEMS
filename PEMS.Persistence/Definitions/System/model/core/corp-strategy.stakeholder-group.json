@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "stakeholder-group", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.stakeholder-group.list": { "title": { "fa": "گروه ذی‌نفع", "en": "Stakeholder group" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.stakeholder-group.list": { "use": "corp-strategy.list-of-values" } }
   }
 }

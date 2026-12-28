@@ -8,6 +8,6 @@
     "model": { "module": "erm", "slug": "kri-state", "titleField": "title" },
     "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": { "erm.kri-state.list": { "title": { "fa": "وضعیت شاخص", "en": "KRI states" }, "use": "erm.list-of-values" } }
+    "list": { "erm.kri-state.list": { "use": "erm.list-of-values" } }
   }
 }

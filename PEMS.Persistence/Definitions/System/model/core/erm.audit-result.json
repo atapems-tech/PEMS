@@ -8,6 +8,6 @@
     "model": { "module": "erm", "slug": "audit-result", "titleField": "title" },
     "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": { "erm.audit-result.list": { "title": { "fa": "طبقه‌ی نتیجه‌ی ممیزی", "en": "Audit result classes" }, "use": "erm.list-of-values" } }
+    "list": { "erm.audit-result.list": { "use": "erm.list-of-values" } }
   }
 }

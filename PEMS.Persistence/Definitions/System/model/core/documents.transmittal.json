@@ -202,7 +202,7 @@
             { "name": "responseOverdue", "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()" },
             {
               "name": "cancelled",
-              "expression": "if(row.state == 'cancelled', left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], ''), null)"
+              "expression": "if(row.state == 'cancelled', dateOf(row['cancelled-date']) + ' - ' + coalesce(row['cancelled-reason'], ''), null)"
             },
             { "name": "canSend", "gate": "send" },
             { "name": "canCancel", "gate": "cancel" },

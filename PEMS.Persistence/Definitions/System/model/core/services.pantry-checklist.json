@@ -16,7 +16,6 @@
     ],
     "list": {
       "services.pantry-checklist.list": {
-        "title": { "fa": "چک‌لیست آبدارخانه", "en": "Pantry checklist" },
         "new": { "fa": "چک‌لیست آبدارخانه‌ی جدید", "en": "New pantry checklist" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
         "columns": [

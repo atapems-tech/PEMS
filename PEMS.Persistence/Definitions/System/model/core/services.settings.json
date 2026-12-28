@@ -20,7 +20,6 @@
     ],
     "list": {
       "services.settings.list": {
-        "title": { "fa": "تنظیمات خدمات", "en": "Services settings" },
         "new": { "fa": "ردیف تنظیمات جدید", "en": "New settings row" },
         "buttons": ["edit"],
         "columns": [

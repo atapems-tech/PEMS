@@ -8,6 +8,6 @@
     "model": { "module": "erm", "slug": "period", "titleField": "title", "options": { "use": "erm.by-code" } },
     "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": { "erm.period.list": { "title": { "fa": "دوره", "en": "Periods" }, "use": "erm.list-of-values" } }
+    "list": { "erm.period.list": { "use": "erm.list-of-values" } }
   }
 }

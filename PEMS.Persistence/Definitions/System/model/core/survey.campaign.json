@@ -33,7 +33,6 @@
     },
     "list": {
       "survey.campaign.list": {
-        "title": { "fa": "دوره‌های نظرسنجی", "en": "Survey campaigns" },
         "new": { "fa": "دوره‌ی نظرسنجی جدید", "en": "New survey campaign" },
         "columns": ["title", "questionnaire", "period", "open-date", "close-date", "audience"],
         "buttons": ["new", "open", "edit"],

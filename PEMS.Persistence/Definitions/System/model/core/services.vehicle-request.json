@@ -44,7 +44,6 @@
     ],
     "list": {
       "services.vehicle-request.list": {
-        "title": { "fa": "درخواست خودرو", "en": "Vehicle request" },
         "buttons": [{ "key": "allocate", "label": { "fa": "تخصیص خودرو", "en": "Allocate a vehicle" } }],
         "buttonsWidth": 160,
         "width": 130,

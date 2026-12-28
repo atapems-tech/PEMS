@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "governance-body", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.governance-body.list": { "title": { "fa": "نهاد حاکمیتی", "en": "Governance body" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.governance-body.list": { "use": "corp-strategy.list-of-values" } }
   }
 }
