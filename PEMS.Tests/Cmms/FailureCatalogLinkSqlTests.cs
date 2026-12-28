@@ -29,20 +29,20 @@ public class FailureCatalogLinkSqlTests
     public async Task Free_text_is_linked_only_on_a_unique_catalog_match_and_the_original_text_is_never_rewritten()
     {
         await using var db = await DisposableSqlDatabase.CreateAsync();
-        await using (var ctx = db.NewContext())
+        await using (var ctx = db.NewTables())
         {
             var project = new PEMS.Domain.Entities.Project { ProjectCode = "P", ProjectName = "P" };
             var discipline = new PEMS.Domain.Entities.Discipline { Name = "Test discipline", Code = "TD", IsActive = true };
             ctx.AddRange(project, discipline);
             await ctx.SaveChangesAsync();
-            var equipment = new PEMS.Domain.Entities.Equipment { TagNumber = "E1", Name = "Pump", DisciplineId = discipline.DisciplineId, ProjectId = project.ProjectId, IsActive = true };
-            ctx.Equipments.Add(equipment);
-            ctx.FailureModes.AddRange(new PEMS.Domain.Entities.FailureMode { Code = "LEAK", Name = "Leakage", IsActive = true },
-                new PEMS.Domain.Entities.FailureMode { Code = "DUP1", Name = "Twin", IsActive = true }, new PEMS.Domain.Entities.FailureMode { Code = "DUP2", Name = "twin", IsActive = true });
-            ctx.FailureCauses.Add(new PEMS.Domain.Entities.FailureCause { Code = "WEAR", Name = "Wear", IsActive = true });
+            var equipment = new Equipment { TagNumber = "E1", Name = "Pump", DisciplineId = discipline.DisciplineId, ProjectId = project.ProjectId, IsActive = true };
+            ctx.Set<Equipment>().Add(equipment);
+            ctx.Set<FailureMode>().AddRange(new FailureMode { Code = "LEAK", Name = "Leakage", IsActive = true },
+                new FailureMode { Code = "DUP1", Name = "Twin", IsActive = true }, new FailureMode { Code = "DUP2", Name = "twin", IsActive = true });
+            ctx.Set<FailureCause>().Add(new FailureCause { Code = "WEAR", Name = "Wear", IsActive = true });
             await ctx.SaveChangesAsync();
             foreach (var (n, m, c) in new[] { ("WO-1", "  leak ", "wear"), ("WO-2", "Leakage", null), ("WO-3", "Vibration?", "Gremlins"), ("WO-4", "TWIN", null) })
-                ctx.WorkOrders.Add(new PEMS.Domain.Entities.WorkOrder { EquipmentId = equipment.EquipmentId, WorkOrderNumber = n, WorkOrderType = "Corrective", Priority = "Medium", Status = "Closed", IsActive = true, FailureModeCode = m, FailureCauseCode = c });
+                ctx.Set<WorkOrder>().Add(new WorkOrder { EquipmentId = equipment.EquipmentId, WorkOrderNumber = n, WorkOrderType = "Corrective", Priority = "Medium", Status = "Closed", IsActive = true, FailureModeCode = m, FailureCauseCode = c });
             await ctx.SaveChangesAsync();
         }
 

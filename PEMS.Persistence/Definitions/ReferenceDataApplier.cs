@@ -1,14 +1,13 @@
-using System.Collections;
 using System.Globalization;
-using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using Row = System.Collections.Generic.Dictionary<string, object?>;
 
 namespace PEMS.Persistence.Definitions;
 
-// The applier of shipped reference data. It writes the rows of a reference-data definition into the lookup table of its list, by the rule of
+// The applier of shipped reference data. It writes the rows of a reference-data definition into the table its list names, by the rule of
 // ReferenceDataSync.Plan: the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never written (a
 // difference is reported); a row the product stopped shipping is retired (inactive), never deleted. What the product wrote is remembered per row in
 // ReferenceDataRowStates (stable key and the fingerprint of the values), so "edited" is a fact and not a guess. A lookup row that already exists with exactly
@@ -27,47 +26,54 @@ public sealed record ReferenceDataApplyResult(int Inserted, int Updated, int Ado
 
 public sealed class ReferenceDataApplier(PEMSDbContext db)
 {
-    private const BindingFlags Flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase;
-
-    public async Task<ReferenceDataApplyResult> ApplyAsync<T>(string payloadJson, ReferenceListBinding<T> binding, CancellationToken ct = default) where T
-        : class, new()
+    /// <summary>Applies the rows of <paramref name="list"/> to <paramref name="target"/>, all of them or none.</summary>
+    public async Task<ReferenceDataApplyResult> ApplyAsync(string list, string payloadJson, ReferenceTable target, CancellationToken ct = default)
     {
         var errors = new ReferenceDataPart().Validate(payloadJson, new DefinitionLimits());
-        if (errors.Count > 0) throw new InvalidOperationException($"The reference data list '{binding.ListKey}' is not valid: "
+        if (errors.Count > 0) throw new InvalidOperationException($"The reference data list '{list}' is not valid: "
             + string.Join("; ", errors.Select(e => $"{e.Pointer} {e.Message}")));
 
         var rows = ReferenceDataPart.Rows(payloadJson);
         var names = rows.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToList();
-        var table = ListTable<T>.Of(binding, names);
-        var (shippedRaw, unresolved, skipped) = await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct);
-        if (binding.AddOnly)
-        {
-            var added = await AddMissingAsync(shippedRaw, table, ct);
-            // a row may name another row of the same list, so its codes are read again once every row is there
-            var filled = binding.FillEmpty.Count == 0 ? 0
-                : await FillEmptyAsync((await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct)).Rows, table, ct);
-            return new ReferenceDataApplyResult(added, filled, 0, 0, []) { Unresolved = unresolved, AddOnly = true };
-        }
+        var table = new ListTable(list, target, await OpenAsync(target.Entity, ct), names);
+        return await AdminDb.TogetherAsync(db, () => target.AddOnly ? OfferAsync(rows, table, ct) : KeepAsync(rows, table, ct), ct);
+    }
 
+    private async Task<TableRows> OpenAsync(string entity, CancellationToken ct)
+        => await db.TableAsync(entity, ct) ?? throw new InvalidOperationException($"'{entity}' is not a table of the database.");
+
+    /// <summary>A list that only adds: the rows the table does not have, then the empty values of the ones it has.</summary>
+    private async Task<ReferenceDataApplyResult> OfferAsync(IReadOnlyList<ShippedRow> rows, ListTable table, CancellationToken ct)
+    {
+        var (shipped, unresolved, _) = await ResolveAsync(rows, table, ct);
+        var added = await AddMissingAsync(shipped, table, ct);
+        // a row may name another row of the same list, so its codes are read again once every row is there
+        var filled = table.Target.FillEmpty.Count == 0 ? 0 : await FillEmptyAsync((await ResolveAsync(rows, table, ct)).Rows, table, ct);
+        return new ReferenceDataApplyResult(added, filled, 0, 0, []) { Unresolved = unresolved, AddOnly = true };
+    }
+
+    /// <summary>A list whose rows stay the product's while nobody edits them.</summary>
+    private async Task<ReferenceDataApplyResult> KeepAsync(IReadOnlyList<ShippedRow> rows, ListTable table, CancellationToken ct)
+    {
+        var (shippedRaw, unresolved, skipped) = await ResolveAsync(rows, table, ct);
         // the shipped values in the form the table stores them, so a comparison never fails on "1" against "1.0"
         var shipped = shippedRaw.Select(r => new ShippedRow(r.Key, r.Owner,
-            names.ToDictionary(n => n, n => Canonical(r.Values.GetValueOrDefault(n), table.Props[n].PropertyType), StringComparer.Ordinal))).ToList();
-        var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == binding.ListKey).ToListAsync(ct))
+            table.Names.ToDictionary(n => n, n => Format(table.Rows.Column(n).Fit(r.Values.GetValueOrDefault(n))), StringComparer.Ordinal))).ToList();
+        var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == table.List).ToListAsync(ct))
             .ToDictionary(s => s.RowKey, StringComparer.Ordinal);
 
-        var entities = await EntitiesByRowAsync(shipped, table, ct);
+        var stored = await StoredByRowAsync(shipped, table, ct);
         // A row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
-        if (!table.HasKey) shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
+        if (!table.HasKey) shipped = shipped.Where(r => stored.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
 
-        var plan = ReferenceDataSync.Plan(shipped, Stored(entities, names, table, states)).Where(s => !skipped.Contains(s.Key));
-        var result = CarryOut(plan, shipped.ToDictionary(r => r.Key, StringComparer.Ordinal), entities, table, states);
+        var plan = ReferenceDataSync.Plan(shipped, Planned(stored, table, states)).Where(s => !skipped.Contains(s.Key));
+        var result = await CarryOutAsync(plan, shipped.ToDictionary(r => r.Key, StringComparer.Ordinal), stored, table, states, ct);
         if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
         return result with { Unresolved = unresolved };
     }
 
-    private ReferenceDataApplyResult CarryOut<T>(IEnumerable<RowPlan> plan, Dictionary<string, ShippedRow> shipped, Dictionary<string, T> entities,
-        ListTable<T> table,
-        Dictionary<string, ReferenceDataRowState> states) where T : class, new()
+    private async Task<ReferenceDataApplyResult> CarryOutAsync(IEnumerable<RowPlan> plan, Dictionary<string, ShippedRow> shipped,
+        Dictionary<string, Row> stored, ListTable table, Dictionary<string, ReferenceDataRowState> states, CancellationToken ct)
     {
         int inserted = 0, updated = 0, adopted = 0, retired = 0, unchanged = 0;
         var upstream = new List<string>();
@@ -76,29 +82,27 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
             switch (step.Action)
             {
                 case RowAction.Insert:
-                    var entity = table.New(shipped[step.Key]);
-                    table.Binding.OnCreate?.Invoke(entity);
-                    db.Set<T>().Add(entity);
-                    Remember(db, states, table.Binding.ListKey, shipped[step.Key]);
+                    await table.InsertAsync(table.New(shipped[step.Key]), ct);
+                    Remember(db, states, table.List, shipped[step.Key]);
                     inserted++;
                     break;
                 case RowAction.Update:
-                    Write(entities[step.Key], shipped[step.Key], table.Props);
-                    Remember(db, states, table.Binding.ListKey, shipped[step.Key]);
+                    await table.Rows.UpdateAsync(table.Rows.KeyOf(stored[step.Key]), table.Values(shipped[step.Key]), ct);
+                    Remember(db, states, table.List, shipped[step.Key]);
                     updated++;
                     break;
                 case RowAction.Unchanged when states.ContainsKey(step.Key):
                     unchanged++;
                     break;
                 case RowAction.Unchanged:
-                    Remember(db, states, table.Binding.ListKey, shipped[step.Key]);
+                    Remember(db, states, table.List, shipped[step.Key]);
                     adopted++;
                     break;
                 case RowAction.UpstreamChanged:
                     upstream.Add($"{step.Key}: {string.Join(", ", step.ChangedFields)}");
                     break;
                 case RowAction.Retire:
-                    table.Active?.SetValue(entities[step.Key], false);
+                    if (table.CanRetire) await table.Rows.UpdateAsync(table.Rows.KeyOf(stored[step.Key]), new Row { [ListTable.Active] = false }, ct);
                     retired++;
                     break;
             }
@@ -107,48 +111,41 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     }
 
     /// <summary>The rows of the table as the plan compares them: each value as text, with the owner and the hash the last run kept.</summary>
-    private static List<StoredRow> Stored<T>(Dictionary<string, T> entities, List<string> names, ListTable<T> table,
-        Dictionary<string, ReferenceDataRowState> states) where T : class, new()
-    {
-        return entities.Select(kv =>
+    private static List<StoredRow> Planned(Dictionary<string, Row> stored, ListTable table, Dictionary<string, ReferenceDataRowState> states)
+        => stored.Select(kv =>
         {
             states.TryGetValue(kv.Key, out var state);
-            var values = names.ToDictionary(n => n, n => Format(table.Props[n].GetValue(kv.Value)), StringComparer.Ordinal);
-            var active = table.Active is null || table.Active.GetValue(kv.Value) is not bool b || b;
-            return new StoredRow(kv.Key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
+            var values = table.Names.ToDictionary(n => n, n => Format(kv.Value[n]), StringComparer.Ordinal);
+            return new StoredRow(kv.Key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash,
+                kv.Value.GetValueOrDefault(ListTable.Active) is not false, state is not null);
         }).ToList();
-    }
 
     /// <summary>The rows of the table by the key of their shipped row; of two rows with one key the first one found wins. A row that is not shipped keeps
     /// its own key, a row matched by its values is left out.</summary>
-    private async Task<Dictionary<string, T>> EntitiesByRowAsync<T>(List<ShippedRow> shipped, ListTable<T> table, CancellationToken ct) where T : class, new()
+    private static async Task<Dictionary<string, Row>> StoredByRowAsync(List<ShippedRow> shipped, ListTable table, CancellationToken ct)
     {
         var keys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var r in shipped) keys.TryAdd(table.Identity(r), r.Key);
-        var entities = new Dictionary<string, T>(StringComparer.Ordinal);
-        foreach (var e in await db.Set<T>().ToListAsync(ct))
+        var stored = new Dictionary<string, Row>(StringComparer.Ordinal);
+        foreach (var row in await table.Rows.ReadAsync(ct))
         {
-            var own = table.Identity(e);
-            if (keys.TryGetValue(own, out var row)) entities.TryAdd(row, e);
-            else if (table.HasKey && own.Length > 0) entities.TryAdd(own, e);
+            var own = table.Identity(row);
+            if (keys.TryGetValue(own, out var key)) stored.TryAdd(key, row);
+            else if (table.HasKey && own.Length > 0) stored.TryAdd(own, row);
         }
-        return entities;
+        return stored;
     }
 
     /// <summary>A value that names another table's row by its code becomes that row's key; a row naming a code that is not there is skipped and reported,
     /// never written with a null key.</summary>
     private async Task<(IReadOnlyList<ShippedRow> Rows, List<string> Unresolved, HashSet<string> Skipped)> ResolveAsync(
-        IReadOnlyList<ShippedRow> rows, List<string> names, string list, IReadOnlyList<ReferenceLookup> lookups, CancellationToken ct)
+        IReadOnlyList<ShippedRow> rows, ListTable table, CancellationToken ct)
     {
         var unresolved = new List<string>();
         var skipped = new HashSet<string>(StringComparer.Ordinal);
         var codes = new Dictionary<string, (bool Optional, Dictionary<string, string> Keys)>(StringComparer.Ordinal);
-        foreach (var lookup in lookups)
-        {
-            var name = names.FirstOrDefault(n => string.Equals(n, lookup.Value, StringComparison.OrdinalIgnoreCase))
-                ?? throw new InvalidOperationException($"'{lookup.Value}' is not a value of the list '{list}' (Lookups).");
-            codes[name] = (lookup.Optional, await KeysAsync(lookup, ct));
-        }
+        foreach (var (value, lookup) in table.Target.Lookups)
+            codes[table.NameOf(value, "Lookups")] = (lookup.Optional, await KeysAsync(await OpenAsync(lookup.Entity, ct), lookup, ct));
         var resolved = new List<ShippedRow>();
         foreach (var r in rows)
         {
@@ -156,147 +153,143 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
                 .Select(c => $"{c.Key} '{r.Values[c.Key]}'").ToList();
             if (missing.Count > 0) { unresolved.Add($"{r.Key}: {string.Join(", ", missing)}"); skipped.Add(r.Key); continue; }
             var values = new Dictionary<string, string?>(r.Values, StringComparer.Ordinal);
-            foreach (var (name, target) in codes) if (values.GetValueOrDefault(name) is { } code) values[name] = target.Keys.GetValueOrDefault(code);
+            foreach (var (name, found) in codes) if (values.GetValueOrDefault(name) is { } code) values[name] = found.Keys.GetValueOrDefault(code);
             resolved.Add(r with { Values = values });
         }
         return (resolved, unresolved, skipped);
     }
 
     /// <summary>Adds the rows the table does not have; nothing stored is touched or remembered. Returns the number added.</summary>
-    private async Task<int> AddMissingAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
+    private async Task<int> AddMissingAsync(IReadOnlyList<ShippedRow> rows, ListTable table, CancellationToken ct)
     {
-        var stored = await db.Set<T>().AsNoTracking().ToListAsync(ct);
-        if (table.Binding.OnlyEmpty && stored.Count > 0) return 0;
+        var stored = await table.Rows.ReadAsync(ct);
+        if (table.Target.OnlyEmpty && stored.Count > 0) return 0;
         var (known, taken, called) = (stored.Select(table.Identity).ToHashSet(StringComparer.OrdinalIgnoreCase),
             stored.Select(table.WhenNone).ToHashSet(), table.Called(stored));
-        var targets = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var link in table.Binding.Links) targets[link.Value] = await KeysAsync(link, ct);
+        var links = new Dictionary<string, (TableRows Pairs, string Own, string Other, Dictionary<string, string> Keys)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, link) in table.Target.Links)
+        {
+            var other = await OpenAsync(link.Entity, ct);
+            var through = link.Through ?? throw new InvalidOperationException($"The link '{name}' of the list '{table.List}' names no table (through).");
+            links[name] = (await OpenAsync(through, ct), table.Rows.Table.Key!, other.Table.Key!, await KeysAsync(other, link, ct));
+        }
         var added = 0;
         foreach (var row in rows)
         {
-            var entity = table.New(row);
-            if (table.IsTaken(entity, taken) || table.IsCalled(entity, called) || !known.Add(table.Identity(entity))) continue;
-            table.Binding.OnCreate?.Invoke(entity);
-            foreach (var link in table.Binding.Links) Link(entity, link, row.Links.GetValueOrDefault(link.Value) ?? [], targets[link.Value]);
-            db.Set<T>().Add(entity);
+            var made = table.New(row);
+            if (table.IsTaken(made, taken) || table.IsCalled(made, called) || !known.Add(table.Identity(made))) continue;
+            var id = await table.InsertAsync(made, ct);
+            foreach (var (name, (pairs, own, other, keys)) in links)
+                foreach (var key in (row.Links.GetValueOrDefault(name) ?? []).Select(code => keys.GetValueOrDefault(code)).OfType<string>())
+                    await pairs.InsertAsync(new Row { [own] = id, [other] = key }, ct);
             added++;
         }
-        if (added > 0) await db.SaveChangesAsync(ct);
         return added;
     }
 
-    /// <summary>Gives a stored row the values of the list for the properties of <c>FillEmpty</c> that are empty; a value somebody set stays. Returns the
-    /// number of rows filled.</summary>
-    private async Task<int> FillEmptyAsync<T>(IReadOnlyList<ShippedRow> rows, ListTable<T> table, CancellationToken ct) where T : class, new()
+    /// <summary>Gives a stored row the values of the list for the columns of <c>fillEmpty</c> that are empty; a value somebody set stays. Returns the number
+    /// of rows filled.</summary>
+    private static async Task<int> FillEmptyAsync(IReadOnlyList<ShippedRow> rows, ListTable table, CancellationToken ct)
     {
-        var stored = await db.Set<T>().ToListAsync(ct);
+        var stored = await table.Rows.ReadAsync(ct);
         var taken = stored.Select(table.WhenNone).ToHashSet();
-        var byIdentity = new Dictionary<string, T>(StringComparer.OrdinalIgnoreCase);
-        foreach (var entity in stored) byIdentity.TryAdd(table.Identity(entity), entity);
-        var properties = table.Binding.FillEmpty.Select(PropertyOf<T>).ToList();
+        var byIdentity = new Dictionary<string, Row>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in stored) byIdentity.TryAdd(table.Identity(row), row);
         var filled = 0;
         foreach (var shipped in rows.Select(table.New))
         {
-            if (table.IsTaken(shipped, taken) || !byIdentity.TryGetValue(table.Identity(shipped), out var entity)) continue;
-            var empty = properties.Where(p => Format(p.GetValue(entity)) is null or "" && p.GetValue(shipped) is not null).ToList();
-            foreach (var property in empty) property.SetValue(entity, property.GetValue(shipped));
-            if (empty.Count > 0) filled++;
+            if (table.IsTaken(shipped, taken) || !byIdentity.TryGetValue(table.Identity(shipped), out var row)) continue;
+            var empty = table.Target.FillEmpty.Where(n => Format(row[n]) is null or "" && shipped.GetValueOrDefault(n) is not null)
+                .ToDictionary(n => n, n => shipped[n]);
+            if (empty.Count == 0) continue;
+            await table.Rows.UpdateAsync(table.Rows.KeyOf(row), empty, ct);
+            filled++;
         }
-        if (filled > 0) await db.SaveChangesAsync(ct);
         return filled;
     }
 
-    private sealed class ListTable<T>(ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp,
-        IReadOnlyList<string> matchBy) where T : class, new()
+    /// <summary>The table of a list whose rows have the values <paramref name="names"/>; a name the table does not have stops the install.</summary>
+    private sealed class ListTable
     {
-        private readonly PropertyInfo? _whenNone = binding.WhenNone is null ? null : PropertyOf<T>(binding.WhenNone);
-        private readonly PropertyInfo? _name = binding.Name is null ? null : PropertyOf<T>(binding.Name);
-        private readonly PropertyInfo? _aliases = binding.Aliases is null ? null : PropertyOf<T>(binding.Aliases);
+        public const string Active = "IsActive";
+        private readonly IReadOnlyList<string> _matchBy;
 
-        public ReferenceListBinding<T> Binding => binding;
-        public Dictionary<string, PropertyInfo> Props => props;
-        public PropertyInfo? Active { get; } = binding.ActiveProperty is null ? null : PropertyOf<T>(binding.ActiveProperty);
-        public bool HasKey => keyProp is not null;
-
-        /// <summary>The table of a binding whose list has the values <paramref name="names"/>; a name the entity does not have stops the install.</summary>
-        public static ListTable<T> Of(ReferenceListBinding<T> binding, List<string> names)
+        public ListTable(string list, ReferenceTable target, TableRows rows, IReadOnlyList<string> names)
         {
-            var natural = binding.MatchBy is { Count: > 0 };
-            if (natural == binding.KeyProperty is not null)
-                throw new InvalidOperationException($"The list '{binding.ListKey}' has either a key property or the values it is matched by, "
-                    + "not both or neither.");
-            var matchBy = (binding.MatchBy ?? []).Select(m => names.FirstOrDefault(n => string.Equals(n, m, StringComparison.OrdinalIgnoreCase))
-                ?? throw new InvalidOperationException($"'{m}' is not a value of the list '{binding.ListKey}' (MatchBy).")).ToList();
-            return new(binding, names.ToDictionary(n => n, n => PropertyOf<T>(n), StringComparer.Ordinal),
-                natural ? null : PropertyOf<T>(binding.KeyProperty!), matchBy);
+            (List, Target, Rows, Names) = (list, target, rows, names);
+            var natural = target.MatchBy is { Count: > 0 };
+            if (natural == target.Key is not null)
+                throw new InvalidOperationException($"The list '{list}' has either a key property or the values it is matched by, not both or neither.");
+            _matchBy = (target.MatchBy ?? []).Select(m => NameOf(m, "MatchBy")).ToList();
+            foreach (var name in names.Concat(target.FillEmpty).Concat(target.Defaults.Keys)
+                .Concat(new[] { target.Key, target.WhenNone, target.Name, target.Aliases }.OfType<string>())) rows.Column(name);
         }
 
-        public T New(ShippedRow row)
+        public string List { get; }
+        public ReferenceTable Target { get; }
+        public TableRows Rows { get; }
+        public IReadOnlyList<string> Names { get; }
+        public bool HasKey => Target.Key is not null;
+        public bool CanRetire => Rows.Columns.ContainsKey(Active);
+
+        /// <summary>The value of the list a word of its table means.</summary>
+        public string NameOf(string word, string input) => Names.FirstOrDefault(n => string.Equals(n, word, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException($"'{word}' is not a value of the list '{List}' ({input}).");
+
+        public Row Values(ShippedRow row)
+            => Names.ToDictionary(n => n, n => Rows.Column(n).Fit(row.Values.GetValueOrDefault(n)), StringComparer.OrdinalIgnoreCase);
+
+        public Row New(ShippedRow row)
         {
-            var entity = new T();
-            keyProp?.SetValue(entity, row.Key);
-            Write(entity, row, props);
-            return entity;
+            var made = Values(row);
+            if (Target.Key is { } key) made[key] = row.Key;
+            return made;
         }
 
-        /// <summary>The key property, else the values of MatchBy.</summary>
-        public string Identity(T e) => keyProp is not null ? Format(keyProp.GetValue(e)) ?? "" : NaturalKey(matchBy.Select(n => Format(props[n].GetValue(e))));
+        /// <summary>Adds a row, as the product's own where the table tells them apart.</summary>
+        public Task<int> InsertAsync(Row made, CancellationToken ct)
+        {
+            const string own = "IsSystemDefault";
+            if (Rows.Columns.ContainsKey(own)) made[own] = true;
+            foreach (var (name, value) in Target.Defaults) made[name] = value;
+            return Rows.InsertAsync(made, ct);
+        }
 
-        public string Identity(ShippedRow row) => HasKey ? row.Key : NaturalKey(matchBy.Select(n => row.Values.GetValueOrDefault(n)));
+        /// <summary>The value of the key, else the values of MatchBy.</summary>
+        public string Identity(Row row) => Target.Key is { } key ? Format(row[key]) ?? "" : NaturalKey(_matchBy.Select(n => Format(row[n])));
 
-        public string? WhenNone(T e) => Format(_whenNone?.GetValue(e));
-        public bool IsTaken(T e, HashSet<string?> taken) => _whenNone is not null && taken.Contains(WhenNone(e));
+        public string Identity(ShippedRow row) => HasKey ? row.Key : NaturalKey(_matchBy.Select(n => row.Values.GetValueOrDefault(n)));
+
+        public string? WhenNone(Row row) => Of(row, Target.WhenNone);
+        public bool IsTaken(Row row, HashSet<string?> taken) => Target.WhenNone is not null && taken.Contains(WhenNone(row));
 
         /// <summary>What the stored rows go by: their keys, their names and their other codes; nothing when the list asks for neither.</summary>
-        public HashSet<string> Called(IEnumerable<T> stored)
-            => _name is null && _aliases is null ? [] : stored.SelectMany(e => Codes(_aliases?.GetValue(e)).Append(Identity(e)).Append(Name(e)))
+        public HashSet<string> Called(IEnumerable<Row> stored)
+            => Target.Name is null && Target.Aliases is null ? [] : stored.SelectMany(r => Codes(Of(r, Target.Aliases)).Append(Identity(r)).Append(Name(r)))
                 .Where(c => c.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        public bool IsCalled(T e, HashSet<string> called) => called.Contains(Identity(e)) || called.Contains(Name(e));
+        public bool IsCalled(Row row, HashSet<string> called) => called.Contains(Identity(row)) || called.Contains(Name(row));
 
-        private string Name(T e) => new((Format(_name?.GetValue(e)) ?? "").Where(char.IsLetterOrDigit).ToArray());
+        private string Name(Row row) => new((Of(row, Target.Name) ?? "").Where(char.IsLetterOrDigit).ToArray());
+
+        private static string? Of(Row row, string? name) => name is null ? null : Format(row.GetValueOrDefault(name));
     }
 
-    private void Link(object entity, ReferenceLookup link, IReadOnlyList<string> codes, Dictionary<string, string> keys)
+    /// <summary>The key of each row of a table by its code (codes compared without case; the first row of a code wins), then by its aliases.</summary>
+    private static async Task<Dictionary<string, string>> KeysAsync(TableRows table, ReferenceTarget target, CancellationToken ct)
     {
-        var collection = entity.GetType().GetProperty(link.Value, Flags)
-            ?? throw new InvalidOperationException($"{link.Value} is not a property of {entity.GetType().Name}.");
-        var type = collection.PropertyType.GetGenericArguments().Single();
-        var target = db.Model.FindEntityType(type)!.GetForeignKeys()
-            .Single(k => k.PrincipalEntityType.ClrType == link.Entity).Properties.Single().PropertyInfo!;
-        foreach (var code in codes)
-        {
-            if (!keys.TryGetValue(code, out var key)) continue;
-            var row = Activator.CreateInstance(type)!;
-            target.SetValue(row, Parse(key, target.PropertyType));
-            ((IList)collection.GetValue(entity)!).Add(row);
-        }
-    }
-
-    private Task<Dictionary<string, string>> KeysAsync(ReferenceLookup lookup, CancellationToken ct)
-        => (Task<Dictionary<string, string>>)typeof(ReferenceDataApplier)
-            .GetMethod(nameof(CodesAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(lookup.Entity).Invoke(this, [lookup, ct])!;
-
-    /// <summary>The key of each row of <typeparamref name="TTarget"/> by its code (codes compared without case; the first row of a code wins),
-    /// then by its aliases.</summary>
-    private async Task<Dictionary<string, string>> CodesAsync<TTarget>(ReferenceLookup lookup, CancellationToken ct) where TTarget : class
-    {
-        var (code, key) = (PropertyOf<TTarget>(lookup.CodeProperty), PropertyOf<TTarget>(lookup.KeyProperty));
-        var (aliases, active) = (lookup.Aliases is null ? null : PropertyOf<TTarget>(lookup.Aliases), lookup.Active ? PropertyOf<TTarget>("IsActive") : null);
-        var rows = (await db.Set<TTarget>().AsNoTracking().ToListAsync(ct)).Where(r => active?.GetValue(r) is not false).ToList();
+        string?[] asked = [target.Code, target.Aliases, target.Active ? ListTable.Active : null];
+        var rows = (await table.ReadAsync(asked.OfType<string>().ToList(), new Row(), ct))
+            .Where(r => !target.Active || r[ListTable.Active] is not false).Select(r => (Row: r, Key: Format(table.KeyOf(r))!)).ToList();
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var row in rows)
-            if (code.GetValue(row) is string c && Format(key.GetValue(row)) is { } k) map.TryAdd(c, k);
-        if (aliases is not null)
-            foreach (var row in rows)
-                foreach (var alias in Codes(aliases.GetValue(row))) map.TryAdd(alias, Format(key.GetValue(row))!);
+        foreach (var (row, key) in rows) if (row[target.Code] is string code) map.TryAdd(code, key);
+        if (target.Aliases is { } aliases)
+            foreach (var (row, key) in rows)
+                foreach (var alias in Codes(row[aliases] as string)) map.TryAdd(alias, key);
         return map;
     }
 
-    private static PropertyInfo PropertyOf<T>(string name) => typeof(T).GetProperty(name, Flags)
-        ?? throw new InvalidOperationException($"{name} is not a property of {typeof(T).Name}.");
-
-    private static string[] Codes(object? text) => (text as string ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    private static string[] Codes(string? text) => (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     /// <summary>The natural key of a row as one text (the values in order, null as empty).</summary>
     private static string NaturalKey(IEnumerable<string?> values) => string.Join("\u001f", values.Select(v => v ?? ""));
@@ -311,20 +304,6 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         (state.Owner, state.ShippedHash, state.UpdatedAtUtc) = (row.Owner, ReferenceDataSync.Fingerprint(row.Values), Clock.UtcNow);
     }
 
-    private static void Write<T>(T entity, ShippedRow row, Dictionary<string, PropertyInfo> props) where T : class
-    {
-        foreach (var (name, prop) in props) prop.SetValue(entity, Parse(row.Values.GetValueOrDefault(name), prop.PropertyType));
-    }
-
-    /// <summary>Text as the property's type; missing is null (or the default of a value type).</summary>
-    internal static object? Parse(string? text, Type type)
-    {
-        var underlying = Nullable.GetUnderlyingType(type) ?? type;
-        if (text is null) return underlying.IsValueType && Nullable.GetUnderlyingType(type) is null ? Activator.CreateInstance(type) : null;
-        if (underlying == typeof(string)) return text;
-        return Convert.ChangeType(text, underlying, CultureInfo.InvariantCulture);
-    }
-
     internal static string? Format(object? value) => value switch
     {
         null => null,
@@ -332,6 +311,4 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
         _ => value.ToString(),
     };
-
-    private static string? Canonical(string? text, Type type) => Format(Parse(text, type));
 }

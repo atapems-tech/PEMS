@@ -156,7 +156,7 @@ public sealed class ModelAttachmentAccess(IServiceProvider services)
             .Select(m => ModelAttachments.HolderOf(m.Key, m.PayloadJson)).OfType<ModelFileHolder>().ToList();
         var files = holders.Where(h => h.Own is not null && ModelAttachments.IsFileModel(db, h.Model)).ToList();
         // the file of a record whose model is not served (its module is switched off, the model is not published)
-        if (ModelAttachments.HasRecord(db.Model, attachment, files.SelectMany(h => h.Own!).ToList())) return false;
+        if (ModelAttachments.HasRecord(attachment, files.SelectMany(h => h.Own!).ToList())) return false;
         var held = false;
         foreach (var holder in holders)
         {

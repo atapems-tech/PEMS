@@ -27,7 +27,7 @@ public sealed class ActorStampingTests
         await using var ctx = PemsDbContextFactory.CreateInMemory("actor-" + Guid.NewGuid());
         ctx.CurrentUserName = null;
         var row = Row();
-        ctx.WorkRequests.Add(row);
+        ctx.Set<WorkRequest>().Add(row);
         await ctx.SaveChangesAsync();
         Assert.Equal((ActorName.System, ActorName.System), (row.CreatedBy, row.ModifiedBy));
         Assert.Contains(await ctx.AuditLogs.ToListAsync(), a => a.EntityName == nameof(WorkRequest) && a.Action == "Insert" && a.UserName == ActorName.System);
@@ -41,7 +41,7 @@ public sealed class ActorStampingTests
         ctx.CurrentUserName = "bob";
         var other = Row();
         other.RequestNumber = "WR-S-2";
-        ctx.WorkRequests.Add(other);
+        ctx.Set<WorkRequest>().Add(other);
         await ctx.SaveChangesAsync();
         Assert.Equal(("bob", "bob"), (other.CreatedBy, other.ModifiedBy));
     }

@@ -52,10 +52,13 @@ public static class PemsDbContextFactory
                     "Use the default isolated database or set PEMS_TEST_CONNECTION to another database " +
                     "(PEMS_TEST_ALLOW_SHARED_DB=1 overrides this guard deliberately).");
 
-            using var ctx = new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(csb.ConnectionString).Options);
-            ctx.Database.EnsureDeleted();
-            ctx.Database.Migrate();
-            RegressionBaselineData.Seed(ctx);
+            var options = new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(csb.ConnectionString).Options;
+            using (var ctx = new PEMSDbContext(options))
+            {
+                ctx.Database.EnsureDeleted();
+                ctx.Database.Migrate();
+            }
+            using (var tables = new TestTables(options)) RegressionBaselineData.Seed(tables);
             _regressionReady = true;
         }
     }
@@ -127,9 +130,7 @@ public static class PemsDbContextFactory
             .UseSqlServer(isolatedBuilder.ConnectionString)
             .Options;
 
-        var ctx = new PEMSDbContext(options);
-        ctx.Database.Migrate();
-
-        return ctx;
+        using (var ctx = new PEMSDbContext(options)) ctx.Database.Migrate();
+        return new TestTables(options);
     }
 }

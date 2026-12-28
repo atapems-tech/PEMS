@@ -50,7 +50,7 @@ public static class RecordSchemaApplier
     {
         RecordWhere.UseModel(db.Model);
         if (catalog is null) return [];
-        var noTable = await AdoptedTables.NoTableAsync(db, models, catalog, ct);
+        var noTable = await AdoptedTables.NoTableAsync(db, models, ct);
         // the models' own columns the old tables have; a field whose column is not there yet waits. Asked only when a model has such a field
         var present = db.Database.IsSqlServer() && models.Any(m => m.Adopt is { } a && m.Fields.Any(f => a.IsOwn(f.Name)))
             ? (await RecordDb.RowsAsync(db, OwnColumns, [], ["column"], ct)).Select(r => (string)r["column"]!).ToHashSet(StringComparer.OrdinalIgnoreCase)

@@ -34,7 +34,7 @@ public class TechnicalQueryAndMOCPagedListTests
         var (project, discipline) = await SeedProjectAndDisciplineAsync(ctx, "D");
 
         for (var i = 0; i < 25; i++)
-            ctx.MOCs.Add(new MOC
+            ctx.Set<MOC>().Add(new MOC
             {
                 MOCNumber = $"MOC-D-{i:00}-{Guid.NewGuid():N}".Substring(0, 15),
                 ProjectId = project.ProjectId,
@@ -45,7 +45,7 @@ public class TechnicalQueryAndMOCPagedListTests
             });
         await ctx.SaveChangesAsync();
 
-        var baseQuery = ctx.MOCs.AsNoTracking().Where(x => x.IsActive && x.ProjectId == project.ProjectId);
+        var baseQuery = ctx.Set<MOC>().AsNoTracking().Where(x => x.IsActive && x.ProjectId == project.ProjectId);
 
         var totalCount = await baseQuery.CountAsync();
         var page1 = await baseQuery.OrderByDescending(x => x.RequestedDate).ThenByDescending(x => x.MOCId).Skip(0).Take(20).Select(x => x.MOCId).ToListAsync();
@@ -63,11 +63,11 @@ public class TechnicalQueryAndMOCPagedListTests
         using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
         var (project, discipline) = await SeedProjectAndDisciplineAsync(ctx, "E");
 
-        ctx.MOCs.Add(new MOC { MOCNumber = $"MOC-E1-{Guid.NewGuid():N}".Substring(0, 15), ProjectId = project.ProjectId, DisciplineId = discipline.DisciplineId, Title = "High risk", RiskLevel = "High", IsActive = true });
-        ctx.MOCs.Add(new MOC { MOCNumber = $"MOC-E2-{Guid.NewGuid():N}".Substring(0, 15), ProjectId = project.ProjectId, DisciplineId = discipline.DisciplineId, Title = "Low risk", RiskLevel = "Low", IsActive = true });
+        ctx.Set<MOC>().Add(new MOC { MOCNumber = $"MOC-E1-{Guid.NewGuid():N}".Substring(0, 15), ProjectId = project.ProjectId, DisciplineId = discipline.DisciplineId, Title = "High risk", RiskLevel = "High", IsActive = true });
+        ctx.Set<MOC>().Add(new MOC { MOCNumber = $"MOC-E2-{Guid.NewGuid():N}".Substring(0, 15), ProjectId = project.ProjectId, DisciplineId = discipline.DisciplineId, Title = "Low risk", RiskLevel = "Low", IsActive = true });
         await ctx.SaveChangesAsync();
 
-        var result = await ctx.MOCs.AsNoTracking()
+        var result = await ctx.Set<MOC>().AsNoTracking()
             .Where(x => x.IsActive && x.ProjectId == project.ProjectId && x.RiskLevel == "High")
             .ToListAsync();
 

@@ -2,6 +2,7 @@ global using static PEMS.Application.Definitions.JsonText;
 using System.Data;
 using System.Data.Common;
 using System.Globalization;
+using System.Runtime.ExceptionServices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using PEMS.Persistence.Context;
@@ -44,6 +45,27 @@ public static class AdminDb
             return await body(cmd);
         }
         finally { await db.Database.CloseConnectionAsync(); }
+    }
+
+    /// <summary>Runs the statements of <paramref name="body"/> in the running transaction, else in one of their own. The body runs once: a failure that would
+    /// pass is given to the caller.</summary>
+    public static async Task<T> TogetherAsync<T>(PEMSDbContext db, Func<Task<T>> body, CancellationToken ct)
+    {
+        if (db.Database.CurrentTransaction is not null || !db.Database.IsRelational()) return await body();
+        ExceptionDispatchInfo? failure = null;
+        var result = await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            try
+            {
+                await using var own = await db.Database.BeginTransactionAsync(ct);
+                var done = await body();
+                await own.CommitAsync(ct);
+                return done;
+            }
+            catch (Exception e) { failure = ExceptionDispatchInfo.Capture(e); return default!; }
+        });
+        failure?.Throw();
+        return result;
     }
 
     public static Task<int> ExecuteAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)

@@ -47,7 +47,7 @@ public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<st
         foreach (var part in new[] { "lookups", "links" })
             foreach (var (name, target) in table[part] as JsonObject ?? [])
                 if (target is not JsonObject t || Str(t["entity"]) is null || t.Any(p => !TargetInputs.Contains(p.Key)))
-                    yield return ($"/table/{part}/{name}", "A target is { entity, code, aliases, active, optional }.");
+                    yield return ($"/table/{part}/{name}", "A target is { entity, code, aliases, active, optional, through }.");
         var links = table["links"] as JsonObject ?? [];
         foreach (var row in (list["rows"] as JsonArray ?? []).OfType<JsonObject>())
             foreach (var (name, codes) in row["links"] as JsonObject ?? [])
@@ -61,11 +61,14 @@ public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<st
     private static Dictionary<string, ReferenceTarget> Targets(JsonNode? node)
         => (node as JsonObject ?? []).ToDictionary(t => t.Key,
             t => new ReferenceTarget(Str(t.Value!["entity"])!, Str(t.Value["code"])
-            ?? "Code", Str(t.Value["aliases"]), On(t.Value["active"]), On(t.Value["optional"])));
-
+            ?? "Code", Str(t.Value["aliases"]), On(t.Value["active"]), On(t.Value["optional"])) { Through = Str(t.Value["through"]) });
 }
 
 /// <summary>The row of another table a code names: <paramref name="Code"/> its property (Code), <paramref name="Aliases"/> a property with more codes (comma
 /// separated), <paramref name="Active"/> active rows only, <paramref name="Optional"/> an unknown code is written as nothing (without it the row is left out
 /// and reported).</summary>
-public sealed record ReferenceTarget(string Entity, string Code, string? Aliases, bool Active, bool Optional);
+public sealed record ReferenceTarget(string Entity, string Code, string? Aliases, bool Active, bool Optional)
+{
+    /// <summary>Of a link: the table with a row for each pair, whose columns have the names of the two keys.</summary>
+    public string? Through { get; init; }
+}

@@ -32,7 +32,7 @@ public class ProcurementApprovalBreakGlassTests
         await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         ctx.Projects.Add(new Project { ProjectId = 1, ProjectCode = "P1", ProjectName = "Project One", IsActive = true });
-        ctx.Vendors.Add(new Vendor { VendorId = 1, Name = "Vendor A", IsActive = true });
+        ctx.Set<Vendor>().Add(new Vendor { VendorId = 1, Name = "Vendor A", IsActive = true });
         await ctx.SaveChangesAsync();
         return ctx;
     }

@@ -90,7 +90,7 @@ public sealed class FixedAccessTests
 
     // ---------------------------------------------------------------- a draft
 
-    private static Task<IReadOnlyList<DefinitionFieldError>> DraftAsync(string key, string payload) => new FixedModelCheck(new EntityCatalog(), Package).CheckAsync("core", key, payload);
+    private static Task<IReadOnlyList<DefinitionFieldError>> DraftAsync(string key, string payload) => new FixedModelCheck(Package).CheckAsync("core", key, payload);
 
     [Theory]
     [InlineData("\"fixed\": {", "\"other\": {", "/fixed")]

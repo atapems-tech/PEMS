@@ -46,7 +46,7 @@ public sealed class PlatformModelsShippedTests
         // what decides rights or keeps the audit trail without a page of its own
         Assert.All(new[] { "RolePermissions", "RoleModuleActions", "RoleAssignments", "NavigationVisibilityOverrides", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowStages", "LicenseEvent" }, t => Assert.NotNull(Package.OwnerOf(null, t)));
         Assert.Empty(Models.Select(m => (m.Key, Adopt: ModelAdoption.Parse(m.Payload["adopt"]))).Where(m => m.Adopt is not null)
-            .SelectMany(m => FixedAccess.Foreign(m.Key, m.Adopt!, EntityCatalog.Default(), Database, Package).Select(t => $"{m.Key}: {t}")));
+            .SelectMany(m => FixedAccess.Foreign(m.Key, m.Adopt!, Database, Package).Select(t => $"{m.Key}: {t}")));
     }
 
     [Fact]

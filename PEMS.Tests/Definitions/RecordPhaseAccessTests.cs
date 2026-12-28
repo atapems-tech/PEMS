@@ -119,7 +119,7 @@ public sealed class RecordPhaseAccessTests
         Assert.Equal(["Draft", "Working", "Ready", "Checked", "Done"], access.Phases.Select(p => p.Key));
         Assert.Equal(["Lines", "Hours"], access.Parts.Keys);
         Assert.Equal(("status", "Desk.Correct"), (access.Status, access.CorrectPermission));
-        Assert.Equal(typeof(WorkOrderChangeLog), access.Log!.Entity);
+        Assert.Equal("WorkOrderChangeLog", access.Log!.Entity);
         Assert.Equal("Ticket", access.Denial!.Resource);
         Assert.Equal(PhaseLevel.Edit, access.Parts["Lines"].In("Draft"));
         Assert.Equal(PhaseLevel.Read, access.Parts["Lines"].In("Ready"));      // the default of the part
@@ -283,7 +283,7 @@ public sealed class RecordPhaseAccessTests
         using var db = Db((1, "Completed"));
         var refused = await Service(db, new Rights("Desk.Edit"), payload).AuthorizeAsync(Model, 1, "Lines", "Edit", Clerk);
         Assert.Equal(("TicketDone", "Done"), (refused.Code, refused.Phase));
-        Assert.Equal("Completed", (await db.WorkOrderChangeLogs.AsNoTracking().SingleAsync()).WorkOrderStatus);
+        Assert.Equal("Completed", (await db.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync()).WorkOrderStatus);
     }
 
     [Fact]
@@ -292,10 +292,10 @@ public sealed class RecordPhaseAccessTests
         using var db = Db((1, "New"));
         var service = Service(db, new Rights("Desk.Edit"));
         Assert.True((await service.AuthorizeAsync(Model, 1, "Lines", "Add", Clerk)).Allowed);
-        Assert.Empty(db.WorkOrderChangeLogs);
+        Assert.Empty(db.Set<WorkOrderChangeLog>());
 
         await service.RecordChangeAsync(Model, 1, "Lines", "Add", Clerk, "55", "why", "a=1", "a=2");
-        var row = await db.WorkOrderChangeLogs.AsNoTracking().SingleAsync();
+        var row = await db.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync();
         Assert.Equal("1|Lines|Add|55|Allowed|Allowed|New||70|7|ana|why|a=1|a=2|False|10.1.1.1", Line(row));
         Assert.InRange(row.ChangedDate, DateTime.Now.AddMinutes(-5), DateTime.Now);
     }
@@ -315,7 +315,7 @@ public sealed class RecordPhaseAccessTests
         Assert.Equal("TicketDone", (await service.AuthorizeAsync(Model, 3, "Lines", "Remove", Clerk, "please")).Code);
 
         Assert.Equal(["1|Lines|Edit|9|Denied|PartReadOnly|Open||70|7|ana||||False|10.1.1.1", "2|Lines|Edit||Denied|NoRight|New||70|7|ana||||True|10.1.1.1", "3|Lines|Remove||Denied|TicketDone|Done||70|7|ana|please|||True|10.1.1.1"],
-            (await db.WorkOrderChangeLogs.AsNoTracking().OrderBy(l => l.WorkOrderChangeLogId).ToListAsync()).Select(Line));
+            (await db.Set<WorkOrderChangeLog>().AsNoTracking().OrderBy(l => l.WorkOrderChangeLogId).ToListAsync()).Select(Line));
         Assert.Equal(["7|Ticket|Change:Lines.Remove|3|10.1.1.1|DeniedByWorkflowState|A Done ticket (TicketDone)."], rights.Denials);
     }
 
@@ -331,7 +331,7 @@ public sealed class RecordPhaseAccessTests
             answers.Add($"{d.Allowed}|{d.Code}|{d.HttpStatus}|{d.Phase}|{d.Message.En}");
         }
         Assert.Equal(["False|NoTicket|404||No such ticket.", "False|NotNamed|404||No ticket is named.", "False|NotSetUp|400||" + RecordPhaseAccess.NotSetUp.En, "False|NotSetUp|400||" + RecordPhaseAccess.NotSetUp.En], answers);
-        Assert.Empty(db.WorkOrderChangeLogs);
+        Assert.Empty(db.Set<WorkOrderChangeLog>());
     }
 
     [Fact]
@@ -342,7 +342,7 @@ public sealed class RecordPhaseAccessTests
         var service = Service(db, rights, Payload(p => { p.Remove("log"); p.Remove("denial"); }));
         Assert.False((await service.AuthorizeAsync(Model, 3, "Lines", "Edit", Clerk)).Allowed);
         await service.RecordChangeAsync(Model, 3, "Lines", "Edit", Clerk, null, null, null, null);
-        Assert.Empty(db.WorkOrderChangeLogs);
+        Assert.Empty(db.Set<WorkOrderChangeLog>());
         Assert.Empty(rights.Denials);
     }
 
@@ -395,7 +395,7 @@ public sealed class RecordPhaseAccessTests
         Assert.True((await record.ExecuteAsync(Step("""{ "recordType": "desk.ticket", "part": "Lines", "action": "Add", "audit": "Code={code}", "before": "Was={old}" }""",
             ("recordId", "1"), ("recordRef", "5"), ("code", "A"), ("old", "B"), ("reason", "why")), CancellationToken.None)).Ok);
         Assert.Equal(["2|Lines|Add|8|Denied|PartReadOnly|Open||||ana||||False|10.1.1.1", "1|Lines|Add|5|Allowed|Allowed|New||||ana|why|Was=B|Code=A|False|10.1.1.1"],
-            (await db.WorkOrderChangeLogs.AsNoTracking().OrderBy(l => l.WorkOrderChangeLogId).ToListAsync()).Select(Line));
+            (await db.Set<WorkOrderChangeLog>().AsNoTracking().OrderBy(l => l.WorkOrderChangeLogId).ToListAsync()).Select(Line));
     }
 
     [Fact]   // SCRUM-1385
@@ -407,7 +407,7 @@ public sealed class RecordPhaseAccessTests
         Assert.False((await new PhaseCheckStep(scopes).ExecuteAsync(Step(named, ("recordId", "2")), CancellationToken.None)).Ok);
         Assert.True((await new PhaseRecordStep(scopes).ExecuteAsync(Step(named, ("recordId", "1"), ("status", "Shut")), CancellationToken.None)).Ok);
         Assert.Equal([("Reopen", "Denied", "Open"), ("Reopen", "Allowed", "Shut")],
-            (await db.WorkOrderChangeLogs.AsNoTracking().OrderBy(l => l.WorkOrderChangeLogId).ToListAsync()).Select(l => (l.Action, l.Outcome, l.WorkOrderStatus!)));
+            (await db.Set<WorkOrderChangeLog>().AsNoTracking().OrderBy(l => l.WorkOrderChangeLogId).ToListAsync()).Select(l => (l.Action, l.Outcome, l.WorkOrderStatus!)));
         Assert.Empty(new PhaseCheckStep(scopes).ValidateParameters(JsonNode.Parse(named)!.AsObject()));
         Assert.Equal("/logAs", new PhaseRecordStep(scopes).ValidateParameters(JsonNode.Parse(named.Replace("Reopen", "re open"))!.AsObject()).Single().Pointer);
     }
@@ -423,7 +423,7 @@ public sealed class RecordPhaseAccessTests
         Assert.True((await new PhaseRecordStep(scopes).ExecuteAsync(Step(optional), CancellationToken.None)).Ok);
         var refused = await new PhaseCheckStep(scopes).ExecuteAsync(Step(plain, ("recordId", "")), CancellationToken.None);
         Assert.Equal("No ticket is named.", refused.FormError!.Resolve(new CultureInfo("en")));
-        Assert.Empty(db.WorkOrderChangeLogs);
+        Assert.Empty(db.Set<WorkOrderChangeLog>());
     }
 
     [Theory]

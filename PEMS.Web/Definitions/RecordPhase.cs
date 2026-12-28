@@ -30,7 +30,7 @@ public sealed record PhasePart(string Key, PhaseText Title, string Permission, I
 
 public sealed record PhaseFlag(IReadOnlySet<string> Phases, string Permission);
 public sealed record PhaseMessage(string Code, PhaseText Text);
-public sealed record PhaseLog(Type Entity, IReadOnlyDictionary<string, string> Map);
+public sealed record PhaseLog(string Entity, IReadOnlyDictionary<string, string> Map);
 public sealed record PhaseDenial(string Resource, string Action, string Reason);
 
 /// <summary>Who asks, from the session of the server (never from a posted value).</summary>

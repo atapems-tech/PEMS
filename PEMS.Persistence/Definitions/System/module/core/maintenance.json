@@ -527,9 +527,9 @@
             "addOnly": true,
             "lookups": { "maintenanceGroupId": { "entity": "MaintenanceGroup" }, "maintenanceTypeId": { "entity": "MaintenanceType", "optional": true } },
             "links": {
-              "applicableEquipmentClasses": { "entity": "EquipmentClass" },
-              "applicableStrategyTypes": { "entity": "MaintenanceStrategyType" },
-              "applicableStandardReferences": { "entity": "StandardReference" }
+              "applicableEquipmentClasses": { "entity": "EquipmentClass", "through": "MaintenanceActivityEquipmentClass" },
+              "applicableStrategyTypes": { "entity": "MaintenanceStrategyType", "through": "MaintenanceActivityStrategyType" },
+              "applicableStandardReferences": { "entity": "StandardReference", "through": "MaintenanceActivityStandardReference" }
             }
           },
           "columns": [

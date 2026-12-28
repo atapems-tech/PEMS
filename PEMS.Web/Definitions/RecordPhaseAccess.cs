@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
@@ -61,13 +60,6 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     };
     private static readonly string[] LogRequired = ["recordId", "part", "action", "outcome", "code"];
 
-    // the tables the context itself declares (not the identity ones it inherits), by the name of their entity: the ones a log may be
-    private static readonly Lazy<IReadOnlyDictionary<string, Type>> Tables = new(() => typeof(PEMSDbContext)
-        .GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-        .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(DbSet<>))
-            .Select(p => p.PropertyType.GetGenericArguments()[0])
-        .GroupBy(t => t.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal));
-
     [GeneratedRegex(@"\{(\w+)\}")]
     private static partial Regex Token();
 
@@ -112,11 +104,11 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
 
     private static PhaseLog? ParseLog(JsonNode? node)
     {
-        if (node is not JsonObject o || !Tables.Value.TryGetValue(Str(o["entity"]) ?? "", out var entity)) return null;
+        if (node is not JsonObject o || EntityCatalog.Tables.GetValueOrDefault(Str(o["entity"]) ?? "") is not { } table) return null;
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (property, value) in o["map"] as JsonObject ?? [])
-            if (entity.GetProperty(property)?.IsSecret() == false && Str(value) is { } source && LogValues.ContainsKey(source)) map[property] = source;
-        return new PhaseLog(entity, map);
+            if (table.Columns.ContainsKey(property) && Str(value) is { } source && LogValues.ContainsKey(source)) map[property] = source;
+        return new PhaseLog(table.Name, map);
     }
 
     private static PhaseDenial? ParseDenial(JsonNode? node)
@@ -211,8 +203,6 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
     IRecordFlowPosition? positions = null, ILoggerFactory? logs = null)
     : IRecordPhaseAccess
 {
-    private sealed class StoredStatus { public string? Value { get; set; } }
-
     /// <summary>The stored status, the value the phases name (the slug of a mapped status, else the stored text) and the current stage.</summary>
     private sealed record State(string? Stored, string? Status, string? Stage, bool Running = false);
 
@@ -222,14 +212,11 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
     private async Task<State?> StateAsync(RecordType type, RecordPhaseAccess phaseAccess, int id)
     {
         string? stored, status;
-        if (type.Adopt is { } adopt && db.Model.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == adopt.Entity) is { } entity
-            && entity.FindPrimaryKey()?.Properties is [{ ClrType: { } keyType } key] && keyType == typeof(int)
-            && (adopt.Values.GetValueOrDefault(phaseAccess.Status)?.Column ?? adopt.Columns.GetValueOrDefault(phaseAccess.Status)) is { } property)
+        if (type.Adopt is { } adopt && await db.TableAsync(adopt.Entity) is { Table.Key: { } key } table
+            && (adopt.Values.GetValueOrDefault(phaseAccess.Status)?.Column ?? adopt.Columns.GetValueOrDefault(phaseAccess.Status)) is { } column)
         {
-            var read = typeof(RecordPhaseAccessService)
-                .GetMethod(nameof(StatusAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-            if (await (Task<StoredStatus?>)read.Invoke(null, [db, key.Name, property, id])! is not { } row) return null;
-            stored = row.Value;
+            if (await table.ReadAsync([column], new Dictionary<string, object?> { [key] = id }, CancellationToken.None) is not [var row]) return null;
+            stored = row[column] as string;
             status = adopt.Values.GetValueOrDefault(phaseAccess.Status)?.Values.FirstOrDefault(v => v.Value == stored).Key ?? stored;
         }
         else
@@ -246,10 +233,6 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             status = slug;
         return new State(stored, status, position.Started ? position.Stage : null, position.Running);
     }
-
-    private static Task<StoredStatus?> StatusAsync<T>(PEMSDbContext db, string key, string property, int id) where T : class
-        => db.Set<T>().AsNoTracking().Where(e => EF.Property<int>(e, key) == id).Select(e => new StoredStatus { Value = EF.Property<string?>(e, property) })
-            .FirstOrDefaultAsync();
 
     private async Task<bool> HasAsync(IEnumerable<string> roles, string? permission)
     {
@@ -314,7 +297,7 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
     private async Task WriteAsync(PhaseLog? log, int id, string part, string action, PhaseCaller caller, State? state, string outcome, string code,
         string? recordRef, string? reason, string? before, string? after, bool security)
     {
-        if (log is null) return;
+        if (log is null || await db.TableAsync(log.Entity) is not { } table) return;
         var values = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["recordId"] = id, ["part"] = part, ["action"] = action, ["recordRef"] = recordRef,
@@ -322,16 +305,14 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             ["employeeId"] = caller.EmployeeId, ["userId"] = caller.UserId, ["userName"] = caller.UserName, ["ip"] = caller.IpAddress, ["now"] = Clock.Now,
             ["reason"] = reason, ["before"] = before, ["after"] = after, ["security"] = security,
         };
-        var row = Activator.CreateInstance(log.Entity)!;
+        var row = new Dictionary<string, object?>();
         foreach (var (property, source) in log.Map)
         {
             if (values[source] is not { } value) continue;
-            var most = source == "reason" ? db.Model.FindEntityType(log.Entity)?.FindProperty(property)?.GetMaxLength() : null;
-            if (most is { } max && value is string text && text.Length > max) value = text[..max];
-            log.Entity.GetProperty(property)!.SetValue(row, value);
+            row[property] = source == "reason" && value is string text && text.Length > table.Column(property).MaxLength
+                ? text[..table.Column(property).MaxLength!.Value] : value;
         }
-        db.Add(row);
-        await db.SaveChangesAsync();
+        await table.InsertAsync(row, CancellationToken.None);
     }
 
     public async Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles)

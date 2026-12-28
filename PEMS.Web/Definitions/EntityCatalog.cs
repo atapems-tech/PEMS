@@ -9,10 +9,11 @@ using PEMS.Persistence.Seed;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>A table class of the application: its key, the values a definition may read, and who may write which of them from a feed or an import. A table no
+/// <summary>A table a definition names: its key, the columns it may read with their types, and who may write which of them from a feed or an import. A table no
 /// permission set names is written by nobody.</summary>
-public sealed record EntityRegistration(string Name, Type ClrType, string KeyProperty, IReadOnlySet<string> Readable)
+public sealed record EntityRegistration(string Name, string KeyProperty, IReadOnlyDictionary<string, Type> Columns)
 {
+    public IEnumerable<string> Readable => Columns.Keys;
     public string? CreatePermission { get; init; }
     public string? EditPermission { get; init; }
     /// <summary>The roles that may write; null: every role with the permission.</summary>
@@ -30,8 +31,13 @@ public sealed record EntityRegistration(string Name, Type ClrType, string KeyPro
     {
         var plain = type.GetProperties().Where(p => EntityJson.Supported(p.PropertyType) && !p.IsSecret()).ToList();
         var key = plain.Find(p => p.IsDefined(typeof(KeyAttribute))) ?? plain.Find(p => p.Name == "Id" || p.Name == p.DeclaringType!.Name + "Id");
-        return key is null ? null : new(type.Name, type, key.Name, plain.Select(p => p.Name).ToHashSet(StringComparer.Ordinal));
+        return key is null ? null : new(type.Name, key.Name, plain.ToDictionary(p => p.Name, p => p.PropertyType, StringComparer.Ordinal));
     }
+
+    /// <summary>The table of a shipped model, or one no model holds; null for one without a key of one column.</summary>
+    public static EntityRegistration? Of(NamedTable table) => table.Key is not { } key ? null
+        : new(table.Name, key, table.Columns.Concat(table.Base?.Columns ?? new Dictionary<string, Type>()).DistinctBy(c => c.Key)
+            .ToDictionary(StringComparer.Ordinal));
 }
 
 /// <summary>The tables a feed, an import or an adoption may name, with the write rights of the <c>entities</c> of the permission sets. The program starts with
@@ -41,10 +47,11 @@ public sealed class EntityCatalog(IEnumerable<EntityRegistration>? entities = nu
     private const string Section = "entities";
     private static readonly CatalogInputs Inputs = CatalogInputs.Of("permission-set.entity");
 
-    private static readonly IReadOnlyDictionary<string, EntityRegistration> Tables = typeof(PEMSDbContext).GetProperties()
+    /// <summary>Every table a definition may name, without the rights.</summary>
+    internal static readonly IReadOnlyDictionary<string, EntityRegistration> Tables = typeof(PEMSDbContext).GetProperties()
         .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(DbSet<>))
-        .Select(p => EntityRegistration.Of(p.PropertyType.GetGenericArguments()[0])).OfType<EntityRegistration>()
-        .ToDictionary(t => t.Name, StringComparer.Ordinal);
+        .Select(p => EntityRegistration.Of(p.PropertyType.GetGenericArguments()[0])).Concat(NamedTable.WithoutClass.Values.Select(EntityRegistration.Of))
+        .OfType<EntityRegistration>().DistinctBy(t => t.Name).ToDictionary(t => t.Name, StringComparer.Ordinal);
 
     private static readonly Lazy<IReadOnlyDictionary<string, EntityRegistration>> Shipped = new(() => With(ShippedDefinitionFiles
         .OfKind(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), "permission-set").Select(d => d.PayloadJson), []));
@@ -99,7 +106,7 @@ public sealed class EntityCatalog(IEnumerable<EntityRegistration>? entities = nu
         foreach (var right in new[] { "create", "edit" })
             errors.Expect(row[right], n => !string.IsNullOrWhiteSpace(Str(n)), $"{at}/{right}", $"{right} is the name of a permission.");
         errors.Expect(row["roles"], AreNames, $"{at}/roles", "roles is a list of role names.");
-        if (!AreNames(row["fields"]) || !EntityJson.Names(row["fields"]).All(table.Readable.Contains))
+        if (!AreNames(row["fields"]) || !EntityJson.Names(row["fields"]).All(table.Columns.ContainsKey))
             errors.UnknownField($"{at}/fields", $"fields is a list of fields of '{name}'; a secret one is never written.");
         return errors.Count > before ? null : table with
         {

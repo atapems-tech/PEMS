@@ -39,12 +39,12 @@ public class WorkOrderPostClosureReportSqlTests
             ctx.AddRange(project, discipline);
             await ctx.SaveChangesAsync();
             var equipment = new Equipment { TagNumber = "P-101", Name = "Pump", DisciplineId = discipline.DisciplineId, ProjectId = project.ProjectId, IsActive = true };
-            ctx.Equipments.Add(equipment);
+            ctx.Set<Equipment>().Add(equipment);
             await ctx.SaveChangesAsync();
 
             var closed = new WorkOrder { WorkOrderNumber = "WO-CLOSED", EquipmentId = equipment.EquipmentId, WorkOrderType = "Corrective", Status = "Closed", IsActive = true };
             var open = new WorkOrder { WorkOrderNumber = "WO-OPEN", EquipmentId = equipment.EquipmentId, WorkOrderType = "Corrective", Status = "InProgress", IsActive = true };
-            ctx.WorkOrders.AddRange(closed, open);
+            ctx.Set<WorkOrder>().AddRange(closed, open);
             await ctx.SaveChangesAsync();
             closedId = closed.WorkOrderId; openId = open.WorkOrderId;
 
@@ -57,7 +57,7 @@ public class WorkOrderPostClosureReportSqlTests
                 new Crew { Code = "STANDALONE", Name = "no work order", WorkOrderId = null, IsActive = true });
             await ctx.SaveChangesAsync();
 
-            ctx.WorkOrderChangeLogs.Add(new WorkOrderChangeLog { WorkOrderId = closedId, Section = "Crew", Action = "Add", Outcome = "Denied", Code = "WorkOrderImmutable", ChangedDate = DateTime.Now, IsSecurityEvent = true });
+            ctx.Set<WorkOrderChangeLog>().Add(new WorkOrderChangeLog { WorkOrderId = closedId, Section = "Crew", Action = "Add", Outcome = "Denied", Code = "WorkOrderImmutable", ChangedDate = DateTime.Now, IsSecurityEvent = true });
             await ctx.SaveChangesAsync();
         }
 

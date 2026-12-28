@@ -32,15 +32,15 @@ public static class FixedAccess
     }
 
     /// <summary>The tables of <paramref name="adopt"/> that a fixed model other than <paramref name="key"/> owns, as <c>table (model)</c>.</summary>
-    public static IReadOnlyList<string> Foreign(string key, ModelAdoption adopt, EntityCatalog catalog, IModel? model, FixedModels package)
-        => AdoptedSecrets.Tables(adopt, catalog, model).Select(t => (t.Table, Owner: package.OwnerOf(t.Schema, t.Table)))
+    public static IReadOnlyList<string> Foreign(string key, ModelAdoption adopt, IModel? model, FixedModels package)
+        => AdoptedSecrets.Tables(adopt, model).Select(t => (t.Table, Owner: package.OwnerOf(t.Schema, t.Table)))
             .Where(t => t.Owner is not null && t.Owner != key)
             .Select(t => $"{t.Table} ({t.Owner})").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 }
 
 /// <summary>What a draft of a model is refused for: a read-only part (<see cref="ReadOnlyParts"/>) of a model of the platform that is not the package's, a
 /// <c>fixed</c> of its own, or a table a fixed model owns.</summary>
-public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) : IDefinitionKeyedCheck
+public sealed class FixedModelCheck(FixedModels package) : IDefinitionKeyedCheck
 {
     public string Kind => FixedModels.Kind;
 
@@ -58,7 +58,7 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
             return [DefinitionFieldError.Told("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", InBoth("access.onlyShippedIsFixed"))];
         }
         if (ModelAdoption.Parse(FieldChange.EarlierAdopt(root)) is not { } adopt
-            || FixedAccess.Foreign(key, adopt, catalog, RecordWhere.Model, package) is not { Count: > 0 } foreign) return [];
+            || FixedAccess.Foreign(key, adopt, RecordWhere.Model, package) is not { Count: > 0 } foreign) return [];
         return [DefinitionFieldError.Told("/adopt", "owned-table", "Def_Err_Type", InBoth("access.tablesOfFixedModel", string.Join(", ", foreign)))];
     }
 }

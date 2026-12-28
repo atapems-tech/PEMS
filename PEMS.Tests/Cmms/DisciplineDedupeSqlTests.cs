@@ -39,7 +39,7 @@ public class DisciplineDedupeSqlTests
     public async Task Seeder_adds_no_duplicate_of_a_legacy_discipline_and_the_cleanup_script_is_a_safe_dry_run_first_tool()
     {
         await using var db = await DisposableSqlDatabase.CreateAsync();
-        await using (var ctx = db.NewContext())
+        await using (var ctx = db.NewTables())
         {
             var legacyElectrical = await ctx.Disciplines.CountAsync(d => d.Name == "Electrical");
             Assert.Equal(1, legacyElectrical);                                                     // HasData: EL / Electrical
@@ -53,7 +53,7 @@ public class DisciplineDedupeSqlTests
             Assert.True(await ctx.Disciplines.AnyAsync(d => d.Code == "UTIL"));                    // موارد واقعاً جدید همچنان ساخته می‌شوند
 
             await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(sp, "maintenance-groups");
-            Assert.True(await ctx.MaintenanceGroups.AnyAsync(g => g.Code == "ELEC-MOT"));          // گروه‌های وابسته به ELEC روی دیسیپلین قدیمی (EL) ساخته شدند
+            Assert.True(await ctx.Set<MaintenanceGroup>().AnyAsync(g => g.Code == "ELEC-MOT"));          // گروه‌های وابسته به ELEC روی دیسیپلین قدیمی (EL) ساخته شدند
         }
 
         // دیتابیس «قبلاً تکراری‌شده»: Seeder قدیمی یک ELEC دوم ساخته بود

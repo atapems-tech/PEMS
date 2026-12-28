@@ -44,9 +44,9 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         Mech = AddDiscipline("Mechanical", "MECH"); Elec = AddDiscipline("Electrical", "ELEC"); Instr = AddDiscipline("Instrumentation", "INST"); Civil = AddDiscipline("Civil", "CIV");
         Ctx.Projects.Add(new Project { ProjectCode = "P", ProjectName = "P" });
         Ctx.SaveChanges();
-        Ctx.Equipments.Add(new Equipment { TagNumber = "P-101", Name = "Pump", DisciplineId = Mech, ProjectId = Ctx.Projects.First().ProjectId, IsActive = true });
+        Ctx.Set<Equipment>().Add(new Equipment { TagNumber = "P-101", Name = "Pump", DisciplineId = Mech, ProjectId = Ctx.Projects.First().ProjectId, IsActive = true });
         Ctx.SaveChanges();
-        EquipmentId = Ctx.Equipments.First().EquipmentId;
+        EquipmentId = Ctx.Set<Equipment>().First().EquipmentId;
 
         // the roles the shipped set grants to: the role catalog makes them at start
         foreach (var r in new[] { "MNT.Manager", "MNT.PlanningHead", "MNT.PlanningExpert", "MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert", "OPS.IssueAuthority",
@@ -154,7 +154,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     /// <summary>The step of the flow the work order is in.</summary>
     protected string? StepOf(int id) => Book.Status(OrderModel, id);
 
-    protected async Task<WorkOrder> Wo(int id) => await Ctx.WorkOrders.AsNoTracking().FirstAsync(w => w.WorkOrderId == id);
+    protected async Task<WorkOrder> Wo(int id) => await Ctx.Set<WorkOrder>().AsNoTracking().FirstAsync(w => w.WorkOrderId == id);
 
     protected async Task PlanAsync(int id, int? discipline = null)
     {
@@ -199,7 +199,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     /// <summary>دیسیپلین/سازمان مبدأ را مستقیماً (Arrange) روی Engineering/Mechanical می‌گذارد؛ مسیر واقعی آن در تست تبدیل Work Request پوشش داده شده است.</summary>
     protected async Task MakeEngineeringOriginAsync(int id)
     {
-        var w = await Ctx.WorkOrders.FirstAsync(x => x.WorkOrderId == id);
+        var w = await Ctx.Set<WorkOrder>().FirstAsync(x => x.WorkOrderId == id);
         w.OriginatingOrganization = OrganizationDomains.Engineering; w.OriginatingDisciplineId = Mech;
         await Ctx.SaveChangesAsync();
     }
@@ -208,7 +208,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     protected int AddTeam(int disciplineId, string name = "Team")
     {
         var g = new MaintenanceGroup { Code = "G" + Guid.NewGuid().ToString("N")[..6], Name = name + "-Group", DisciplineId = disciplineId, IsActive = true };
-        Ctx.MaintenanceGroups.Add(g);
+        Ctx.Set<MaintenanceGroup>().Add(g);
         Ctx.SaveChanges();
         var t = new Team { Code = "T" + Guid.NewGuid().ToString("N")[..6], Name = name, MaintenanceGroupId = g.MaintenanceGroupId, IsActive = true };
         Ctx.Set<Team>().Add(t);

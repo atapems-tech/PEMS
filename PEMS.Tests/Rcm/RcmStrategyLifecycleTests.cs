@@ -131,7 +131,7 @@ public class RcmStrategyLifecycleTests
         var (parentClass, parentMode) = await RcmTestFactory.SeedCatalogAsync(env.Ctx, "PARENT");
         var (otherClass, otherMode) = await RcmTestFactory.SeedCatalogAsync(env.Ctx, "OTHER");
         var child = new EquipmentClass { Code = "CHILD", Name = "Child", ParentEquipmentClassId = parentClass, IsActive = true };
-        env.Ctx.EquipmentClasses.Add(child);
+        env.Ctx.Set<EquipmentClass>().Add(child);
         await env.Ctx.SaveChangesAsync();
 
         var mismatch = await env.CreateAsync(RcmTestFactory.ValidInput(child.EquipmentClassId, otherMode), RcmTestFactory.Actor(1));

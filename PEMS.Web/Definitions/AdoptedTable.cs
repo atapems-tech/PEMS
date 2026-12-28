@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore.Metadata;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
@@ -21,6 +22,11 @@ public sealed record AdoptedStore(string Schema, string Name, string Key, Adopte
                 ?? "dbo", baseName, baseKey, (b["columns"] as JsonArray ?? []).Select(Str).OfType<string>().ToHashSet(StringComparer.Ordinal));
         return new AdoptedStore(Str(o["schema"]) ?? "dbo", name, key, baseStore);
     }
+
+    /// <summary>The store of an adoption that names its entity alone, when the application has no class of it; null for one that has.</summary>
+    public static AdoptedStore? Of(string? entity)
+        => NamedTable.WithoutClass.GetValueOrDefault(entity ?? "") is not { Key: { } key } table ? null : new(table.Schema, table.Table, key,
+            table.Base is { } b ? new(b.Schema, b.Table, b.Key!, b.Columns.Keys.ToHashSet(StringComparer.Ordinal)) : null);
 }
 
 /// <summary>The base table of a table-per-type store: its schema, name, key and the columns (names) it owns.</summary>
@@ -193,6 +199,9 @@ public sealed record AdoptedParts(string Child, string Base, string Key, string 
 /// included).</summary>
 public sealed record AdoptedTable(string Table, IReadOnlyDictionary<string, string> Columns)
 {
+    /// <summary>Of a table named by a word: its bracketed key when that is one column.</summary>
+    public string? Key { get; init; }
+
     /// <summary>The system slugs the table has no column for, and the fields whose own column is not there yet; <see cref="Columns"/> holds the constant each
     /// reads as.</summary>
     public IReadOnlySet<string> Constants { get; init; } = new HashSet<string>(StringComparer.Ordinal);

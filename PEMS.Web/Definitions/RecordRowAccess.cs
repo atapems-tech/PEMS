@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
@@ -231,13 +232,10 @@ public static partial class RecordRowAccess
     /// when no entity of the model has that name or it has no table. A secret property is left out, so no condition, label or step can name it.</summary>
     public static AdoptedTable? EntityTable(Microsoft.EntityFrameworkCore.Metadata.IModel model, string name)
     {
-        var efType = model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null);
-        if (efType?.GetTableName() is not { } tableName) return null;
-        var store = Microsoft.EntityFrameworkCore.Metadata.StoreObjectIdentifier.Table(tableName, efType.GetSchema());
-        var columns = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var property in efType.GetProperties())
-            if (!property.IsSecret() && property.GetColumnName(store) is { } column) columns[property.Name] = "[" + column.Replace("]", "]]") + "]";
-        return new AdoptedTable($"[{(efType.GetSchema() ?? "dbo").Replace("]", "]]")}].[{tableName.Replace("]", "]]")}]", columns);
+        if (NamedTable.Of(model, name) is not { } table) return null;
+        static string Bracket(string text) => $"[{text.Replace("]", "]]", StringComparison.Ordinal)}]";
+        return new AdoptedTable($"{Bracket(table.Schema)}.{Bracket(table.Table)}",
+            table.Columns.Keys.ToDictionary(column => column, Bracket, StringComparer.Ordinal)) { Key = table.Key is { } key ? Bracket(key) : null };
     }
 
     /// <summary>Adds the condition to a record filter (nothing when the user may see every row).</summary>

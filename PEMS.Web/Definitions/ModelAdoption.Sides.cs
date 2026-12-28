@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -18,8 +19,11 @@ public static partial class ModelAdoptions
     {
         public (IEntityType Type, Func<string, string?> Column)? Find(string entityName, string slug)
         {
-            var side = Model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == entityName && t.GetTableName() is not null);
-            if (side is null) { Problems.Add($"{Where}: '{entityName}' (the field '{slug}') is not a mapped entity with a table."); return null; }
+            if (NamedTable.ClassOf(Model, entityName) is not { } side)
+            {
+                Problems.Add($"{Where}: '{entityName}' (the field '{slug}') is not a mapped entity with a table.");
+                return null;
+            }
             var store = StoreObjectIdentifier.Table(side.GetTableName()!, side.GetSchema());
             return (side, name =>
             {
@@ -37,19 +41,30 @@ public static partial class ModelAdoptions
         linkLists = new Dictionary<string, AdoptedLinks>(StringComparer.Ordinal);
         if (!columns.TryGetValue("id", out var ownKey)) return;
         var side = new SideTables(model, where, problems);
-        foreach (var (slug, map) in adopt.Children)
+        foreach (var (slug, map) in adopt.Children.Select(c => (c.Key, Placed(c.Value))))
         {
             if ((map.Table is { } table ? PlainChild(side, slug, map, table) : MappedChild(side, slug, map)) is not { } child) continue;
             children[slug] = child;
             columns[slug] = ChildReadSql(child, ownKey);
         }
-        foreach (var (slug, map) in adopt.Links)
+        foreach (var (slug, map) in adopt.Links.Select(l => (l.Key, l.Value.Table is null && Named(l.Value.Links) is { } table
+            ? l.Value with { Table = table.Table } : l.Value)))
         {
             if ((map.Table is { } table ? PlainLinks(side, slug, map, table) : MappedLinks(side, slug, map)) is not { } links) continue;
             linkLists[slug] = links;
             columns[slug] = LinksReadSql(links, ownKey);
         }
     }
+
+    private static NamedTable? Named(string entity) => NamedTable.WithoutClass.GetValueOrDefault(entity);
+
+    /// <summary>The side row with its table, when only the word of one without a class is given.</summary>
+    private static AdoptedChild Placed(AdoptedChild map)
+        => map.Table is not null || Named(map.Child) is not { } table ? map : map with
+        {
+            Table = table.Table, RowKeyColumn = map.RowKeyColumn ?? table.Key,
+            New = table.Defaults.Where(d => !map.New.ContainsKey(d.Key)).Concat(map.New).ToDictionary(StringComparer.Ordinal),
+        };
 
     private static AdoptedChild? PlainChild(SideTables side, string slug, AdoptedChild map, string plainTable)
     {

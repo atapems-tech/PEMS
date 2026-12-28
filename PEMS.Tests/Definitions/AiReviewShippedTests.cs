@@ -25,8 +25,8 @@ public sealed class AiReviewShippedTests
     private static async Task<PEMSDbContext> WithTagAsync()
     {
         var db = Db();
-        db.Equipments.Add(new Equipment { EquipmentId = 7, TagNumber = "P-101", Name = "Pump", IsActive = true });
-        db.AIExtractedTags.Add(new AIExtractedTag { ExtractedTagId = 3, AttachmentId = 1, TagNumber = "P-101A", TagType = null, Area = "A1", ReviewStatus = "Draft" });
+        db.Set<Equipment>().Add(new Equipment { EquipmentId = 7, TagNumber = "P-101", Name = "Pump", IsActive = true });
+        db.Set<AIExtractedTag>().Add(new AIExtractedTag { ExtractedTagId = 3, AttachmentId = 1, TagNumber = "P-101A", TagType = null, Area = "A1", ReviewStatus = "Draft" });
         await db.SaveChangesAsync();
         return db;
     }
@@ -35,7 +35,7 @@ public sealed class AiReviewShippedTests
     public async Task An_approved_tag_makes_one_equipment_tag_and_reuses_the_active_one()
     {
         await using var db = await WithTagAsync();
-        db.AIExtractedTags.Add(new AIExtractedTag { ExtractedTagId = 4, AttachmentId = 1, TagNumber = "P-101A", ReviewStatus = "Draft" });
+        db.Set<AIExtractedTag>().Add(new AIExtractedTag { ExtractedTagId = 4, AttachmentId = 1, TagNumber = "P-101A", ReviewStatus = "Draft" });
         await db.SaveChangesAsync();
 
         foreach (var id in new[] { 3, 4 })
@@ -46,7 +46,7 @@ public sealed class AiReviewShippedTests
 
         var made = Assert.Single(await db.Set<EquipmentTag>().AsNoTracking().ToListAsync());
         Assert.Equal(("P-101A", 7, "A1"), (made.TagNumber, made.EquipmentId, made.Area));
-        Assert.All(await db.AIExtractedTags.AsNoTracking().ToListAsync(), t => Assert.Equal(("Approved", (int?)7, (int?)made.TagId), (t.ReviewStatus, t.LinkedEquipmentId, t.CreatedTagId)));
+        Assert.All(await db.Set<AIExtractedTag>().AsNoTracking().ToListAsync(), t => Assert.Equal(("Approved", (int?)7, (int?)made.TagId), (t.ReviewStatus, t.LinkedEquipmentId, t.CreatedTagId)));
     }
 
     [Theory]
@@ -57,7 +57,7 @@ public sealed class AiReviewShippedTests
         await using var db = await WithTagAsync();
         Assert.False((await Run(db, "ai-tag-approve", ("extractedTagId", tag), ("equipmentId", equipment), ("attachmentId", 1))).Ok);
         Assert.Empty(await db.Set<EquipmentTag>().AsNoTracking().ToListAsync());
-        Assert.Equal("Draft", (await db.AIExtractedTags.AsNoTracking().SingleAsync()).ReviewStatus);
+        Assert.Equal("Draft", (await db.Set<AIExtractedTag>().AsNoTracking().SingleAsync()).ReviewStatus);
     }
 
     [Theory]
@@ -76,7 +76,7 @@ public sealed class AiReviewShippedTests
     public async Task A_confirmed_row_fills_only_the_empty_fields_of_the_instrument_and_is_confirmed_once()
     {
         await using var db = Db();
-        db.Equipments.Add(new Equipment { EquipmentId = 7, TagNumber = "80-ZSX-1", Name = "Switch", IsActive = true });
+        db.Set<Equipment>().Add(new Equipment { EquipmentId = 7, TagNumber = "80-ZSX-1", Name = "Switch", IsActive = true });
         db.Set<Instrument>().Add(new Instrument { InstrumentId = 5, EquipmentId = 7, InstrumentType = "Switch", JunctionBox = "JB-OLD", IsActive = true });
         db.Set<TableExtractionRow>().Add(new TableExtractionRow { TableExtractionRowId = 2, TableExtractionBatchId = 1, TagNumber = "80_ZSX_1", JunctionBox = "JB-1", CableNo = "C-9", IoChannel = "3", SignalClass = null, MatchStatus = "MatchedHasInstrument", MatchedEquipmentId = 7 });
         await db.SaveChangesAsync();

@@ -25,10 +25,10 @@ internal static class RegressionBaselineData
                 DocumentNo = $"RB-DOC-{i:000}", Title = $"Baseline document {i}", DocumentType = "Datasheet",
                 ProjectId = project.ProjectId, DisciplineId = discipline.DisciplineId, Status = "Draft"
             };
-            ctx.EngineeringDocuments.Add(doc);
+            ctx.Set<EngineeringDocument>().Add(doc);
             ctx.SaveChanges();
-            ctx.DocumentRevisions.Add(new DocumentRevision { DocumentId = doc.DocumentId, RevisionNo = "00", Status = "Superseded", RevisionDate = DateTime.Now, IsActive = true });
-            ctx.DocumentRevisions.Add(new DocumentRevision { DocumentId = doc.DocumentId, RevisionNo = "01", Status = "Draft", RevisionDate = DateTime.Now, IsActive = true });
+            ctx.Set<DocumentRevision>().Add(new DocumentRevision { DocumentId = doc.DocumentId, RevisionNo = "00", Status = "Superseded", RevisionDate = DateTime.Now, IsActive = true });
+            ctx.Set<DocumentRevision>().Add(new DocumentRevision { DocumentId = doc.DocumentId, RevisionNo = "01", Status = "Draft", RevisionDate = DateTime.Now, IsActive = true });
             ctx.SaveChanges();
         }
     }

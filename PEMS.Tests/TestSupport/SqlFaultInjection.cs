@@ -217,11 +217,11 @@ public sealed class InFlightHolder : IAsyncDisposable
 
     private InFlightHolder(PEMSDbContext ctx, string master, string database) { _ctx = ctx; _master = master; _database = database; }
 
-    public static async Task<InFlightHolder> StartAsync(DisposableSqlDatabase db, string lockResource, PEMS.Domain.Entities.Contract? uncommittedContract = null)
+    public static async Task<InFlightHolder> StartAsync(DisposableSqlDatabase db, string lockResource, Contract? uncommittedContract = null)
     {
         // بدون Execution Strategy تلاش‌مجدد (پیش‌فرض SqlServer): تراکنش کاربر مستقیم مجاز است
         var options = new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(db.ConnectionString).Options;
-        var ctx = new PEMSDbContext(options);
+        var ctx = new TestTables(options);
         var master = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(db.ConnectionString) { InitialCatalog = "master" }.ConnectionString;
         var holder = new InFlightHolder(ctx, master, db.Name);
         holder._tx = await ctx.Database.BeginTransactionAsync();
@@ -232,7 +232,7 @@ public sealed class InFlightHolder : IAsyncDisposable
         if (granted.Count != 1 || granted[0] < 0) throw new InvalidOperationException("The holder could not take the application lock.");
         if (uncommittedContract != null)
         {
-            ctx.Contracts.Add(uncommittedContract);
+            ctx.Set<Contract>().Add(uncommittedContract);
             await ctx.SaveChangesAsync();          // درج Commit‌نشده، در تراکنش باز نگه داشته می‌شود
         }
         return holder;

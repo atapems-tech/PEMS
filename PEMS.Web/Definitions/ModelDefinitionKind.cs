@@ -95,7 +95,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
             ModelAdoptions.Validate(root, BySlug(named, f => Str(f["type"])), entities, errors, targets);
         }
         FieldChange.Validate(root, slugs, errors);
-        AdoptedTables.Check(FieldChange.EarlierAdopt(root), entities, RecordWhere.Model, errors);
+        AdoptedTables.Check(FieldChange.EarlierAdopt(root), RecordWhere.Model, errors);
         ModelSingletons.Validate(root, errors);
         // detailPage is a path of this site with {id} where the record id goes (the page My Work, the search and the reminders open for a record)
         if (root["detailPage"] is { } page && !(IsLocalPath(page) && Str(page)!.Contains(ModelAddresses.IdSlot, StringComparison.Ordinal)))

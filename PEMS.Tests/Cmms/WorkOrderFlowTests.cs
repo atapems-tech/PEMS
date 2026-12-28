@@ -245,7 +245,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
         Ctx.Departments.AddRange(child, orphan);
         await Ctx.SaveChangesAsync();
         Assert.Contains("not defined", (await TryCreateAsync(Actor(orphan.DepartmentId, Mech, PlanningExpert))).Error);
-        Assert.Equal(0, await Ctx.WorkOrders.CountAsync());
+        Assert.Equal(0, await Ctx.Set<WorkOrder>().CountAsync());
         Assert.Equal(OrganizationDomains.Maintenance, (await Wo(await CreateAsync(creator: Actor(child.DepartmentId, Mech, PlanningExpert)))).OriginatingOrganization);
     }
 
@@ -389,7 +389,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
     private async Task<int> RequestAsync(WorkOrderActor requester)
     {
         var request = new WorkRequest { RequestNumber = "WR-1", Title = "leak", RequestedById = requester.EmployeeId!.Value, EquipmentId = EquipmentId, Priority = "High", Status = "Planned", IsActive = true };
-        Ctx.WorkRequests.Add(request);
+        Ctx.Set<WorkRequest>().Add(request);
         await Ctx.SaveChangesAsync();
         return request.WorkRequestId;
     }
@@ -402,9 +402,9 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
         var (ok, error) = await ConvertAsync(request, SystemAdminActor);
         Assert.True(ok, error);
 
-        var id = (await Ctx.WorkOrders.AsNoTracking().SingleAsync()).WorkOrderId;
+        var id = (await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync()).WorkOrderId;
         Assert.Equal((true, "created"), (Book.Started(OrderModel, id), StepOf(id)));
-        Assert.Equal("Converted", (await Ctx.WorkRequests.AsNoTracking().SingleAsync()).Status);
+        Assert.Equal("Converted", (await Ctx.Set<WorkRequest>().AsNoTracking().SingleAsync()).Status);
         await Do(id, "submit-planning", Creator);
         Assert.True((await SetPlanningAsync(id, Elec, Planner)).Success);
         // who asked and who does the work are two things: the planning leaves the origin as it is
@@ -423,7 +423,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
         var (ok, error) = await ConvertAsync(await RequestAsync(Actor(nowhere.DepartmentId, Mech)), SystemAdminActor);
         Assert.False(ok);
         Assert.Contains("requester's organization domain", error);
-        Assert.Equal((0, "Planned"), (await Ctx.WorkOrders.CountAsync(), (await Ctx.WorkRequests.AsNoTracking().SingleAsync()).Status));
+        Assert.Equal((0, "Planned"), (await Ctx.Set<WorkOrder>().CountAsync(), (await Ctx.Set<WorkRequest>().AsNoTracking().SingleAsync()).Status));
     }
 
     // ==============================================================================================================
@@ -434,7 +434,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
     private async Task<int> OldOrderAsync(string status, DateTime made, string type = "Preventive")
     {
         var order = new WorkOrder { EquipmentId = EquipmentId, WorkOrderNumber = "WO-OLD-" + Guid.NewGuid().ToString("N")[..6], WorkOrderType = type, Priority = "Medium", Status = status, IsActive = true };
-        Ctx.WorkOrders.Add(order);
+        Ctx.Set<WorkOrder>().Add(order);
         await Ctx.SaveChangesAsync();
         order.CreatedDate = made;                                       // the first save writes the date of today
         await Ctx.SaveChangesAsync();

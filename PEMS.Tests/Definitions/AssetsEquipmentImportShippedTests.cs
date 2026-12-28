@@ -164,7 +164,7 @@ public sealed class AssetsEquipmentImportShippedTests
         Assert.Null(web.GetType("PEMS.Web.Functions.Assets.EquipmentImportService"));
         Assert.Null(application.GetType("PEMS.Application.Interfaces.IEquipmentImportService"));
         Assert.Null(application.GetType("PEMS.Application.DTOs.EquipmentImportBatchDto"));
-        Assert.Null(typeof(PEMS.Domain.Entities.Equipment).Assembly.GetType("PEMS.Domain.Entities.EquipmentImportBatch"));
+        Assert.Null(typeof(PEMS.Domain.Entities.Document).Assembly.GetType("PEMS.Domain.Entities.EquipmentImportBatch"));
         Assert.Null(typeof(PEMS.Persistence.Context.PEMSDbContext).GetProperty("EquipmentImportRows"));
     }
 }
