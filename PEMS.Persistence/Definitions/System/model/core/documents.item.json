@@ -534,7 +534,7 @@
               { "compute": { "value": "if(isEmpty(row.discipline), 'none', text(row.discipline))", "name": "coalesce(row.disciplineName, 'none')" } },
               { "texts": { "label": { "of": "name", "texts": { "none": { "en": "Unassigned", "fa": "تخصیص‌نیافته" } } } } },
               { "sort": ["label"] },
-              { "select": { "value": "value", "label": "label" } }
+              { "select": ["value", "label"] }
             ]
           },
           "document-register-statuses": {
@@ -795,16 +795,7 @@
           "stages": [
             { "compute": { "key": "'step-' + text(row.id)" } },
             {
-              "select": {
-                "workflowId": "key",
-                "documentNo": "documentNo",
-                "fromStatus": "from",
-                "toStatus": "to",
-                "actionType": "title",
-                "comment": "comment",
-                "actionDate": "when",
-                "actionBy": "by"
-              }
+              "select": ["documentNo", "comment", { "workflowId": "key", "fromStatus": "from", "toStatus": "to", "actionType": "title", "actionDate": "when", "actionBy": "by" }]
             },
             {
               "union": {
@@ -1695,7 +1686,7 @@
             },
             { "sort": ["-relevance"] },
             { "limit": 50 },
-            { "select": { "documentId": "id", "documentNumber": "document-no", "title": "title", "reason": "reason", "relevance": "relevance" } }
+            { "select": ["title", "reason", "relevance", { "documentId": "id", "documentNumber": "document-no" }] }
           ]
         },
         "reads": {
@@ -1813,7 +1804,7 @@
             { "join": { "source": "eng-intel-count-classifications", "columns": ["pendingClassification"], "default": 0 } },
             { "join": { "source": "eng-intel-count-tags", "columns": ["pendingTags"], "default": 0 } },
             { "join": { "source": "eng-intel-count-comments", "columns": ["openComments"], "default": 0 } },
-            { "select": { "total": "total", "pendingClassification": "pendingClassification", "pendingTags": "pendingTags", "openComments": "openComments" } }
+            { "select": ["total", "pendingClassification", "pendingTags", "openComments"] }
           ]
         },
         "reads": {
@@ -3460,7 +3451,7 @@
                   }
                 }
               },
-              { "select": { "stage": "stage", "step": "step", "stepName": "stepName", "stepRole": "stepRole" } }
+              { "select": ["stage", "step", "stepName", "stepRole"] }
             ]
           },
           "eng-doc-history": {
@@ -3561,8 +3552,8 @@
             "sort": ["-created-at", "-id"],
             "limit": 1,
             "computed": [{ "name": "src", "expression": "'/Files/Preview/' + text(row.id)" }],
-            "as": { "title": "file-name" },
-            "recordType": "ai.file"
+            "recordType": "ai.file",
+            "as": { "title": "file-name" }
           }
         },
         "actions": {
@@ -3890,17 +3881,7 @@
                   }
                 }
               },
-              {
-                "select": {
-                  "documentId": "id",
-                  "documentNo": "documentNo",
-                  "discipline": "discipline",
-                  "reason": "reason",
-                  "severity": "severity",
-                  "revisions": "revisions",
-                  "rejections": "rejections"
-                }
-              }
+              { "select": ["documentNo", "discipline", "reason", "severity", "revisions", "rejections", { "documentId": "id" }] }
             ]
           },
           "eng-dash-discipline-risk": {
@@ -3934,9 +3915,7 @@
               },
               { "sort": ["-riskScore", "-documents", "discipline"] },
               { "limit": 8 },
-              {
-                "select": { "discipline": "discipline", "documents": "documents", "rejections": "rejections", "averageRevisions": "averageRevisions", "riskScore": "riskScore" }
-              }
+              { "select": ["discipline", "documents", "rejections", "averageRevisions", "riskScore"] }
             ]
           },
           "eng-dash-most-rejected": {
@@ -3975,19 +3954,7 @@
                   "approvedRate": "grouped(row.approvedShare * 100, 1) + '%'"
                 }
               },
-              {
-                "select": {
-                  "total": "total",
-                  "approved": "approved",
-                  "pending": "pending",
-                  "rejected": "rejected",
-                  "frozen": "frozen",
-                  "overdue": "overdue",
-                  "healthScore": "healthScore",
-                  "firstPassRate": "firstPassRate",
-                  "approvedRate": "approvedRate"
-                }
-              }
+              { "select": ["total", "approved", "pending", "rejected", "frozen", "overdue", "healthScore", "firstPassRate", "approvedRate"] }
             ]
           },
           "eng-dash-counts": {

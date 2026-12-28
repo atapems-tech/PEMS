@@ -198,16 +198,7 @@
           },
           { "sort": ["-ncrCount"] },
           {
-            "select": {
-              "equipmentId": "equipment",
-              "equipmentTagNumber": "tag",
-              "equipmentName": "equipmentName",
-              "ncrCount": "ncrCount",
-              "ncrNumbers": "ncrNumbers",
-              "dominantQcDiscipline": "dominantQcDiscipline",
-              "hasOpenMoc": "hasOpenMoc",
-              "suggestion": "suggestion"
-            }
+            "select": ["equipmentName", "ncrCount", "ncrNumbers", "dominantQcDiscipline", "hasOpenMoc", "suggestion", { "equipmentId": "equipment", "equipmentTagNumber": "tag" }]
           }
         ]
       },
@@ -242,7 +233,7 @@
           { "where": "not isEmpty(row.qc)" },
           { "group": { "by": ["equipment", "qc"], "measures": { "count": { "calc": "count" } } } },
           { "sort": ["-count"] },
-          { "group": { "by": ["equipment"], "measures": { "qc": { "calc": "first", "of": "qc" } } } }
+          { "group": { "by": ["equipment"], "first": ["qc"] } }
         ]
       },
       "ai-insights-open-mocs": {

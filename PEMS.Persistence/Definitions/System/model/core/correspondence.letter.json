@@ -3248,7 +3248,7 @@
             "args": { "id": "param:id" },
             "stages": [
               { "where": "lower(text(row.active)) == 'true'" },
-              { "group": { "by": ["employee"], "measures": { "name": { "calc": "first", "of": "name" }, "mine": { "calc": "first", "of": "mine" } } } },
+              { "group": { "by": ["employee"], "first": ["name", "mine"] } },
               {
                 "join": {
                   "source": "letter-compose-overdue-referrals",
@@ -5004,7 +5004,7 @@
               { "compute": { "age": { "calc": "days", "from": "start", "to": "when" }, "order": "row.age * if(param.order == 'desc', -1, 1)" } },
               { "window": { "order": ["order"], "columns": { "id": { "calc": "rank" } } } },
               { "sort": ["id"] },
-              { "select": { "id": "id", "when": "when", "type": "type", "typeText": "typeText", "description": "description", "by": "by" } }
+              { "select": ["id", "when", "type", "typeText", "description", "by"] }
             ]
           },
           "letter-events-response": {
@@ -5285,23 +5285,23 @@
                 }
               },
               {
-                "select": {
-                  "id": "id",
-                  "received": "received",
-                  "unread": "unread",
-                  "sent": "sent",
-                  "openReferrals": "openReferrals",
-                  "overdueReferrals": "overdueReferrals",
-                  "completedReferrals": "completedReferrals",
-                  "avgReferralDays": "avgReferralDays",
-                  "responseRequired": "responseRequired",
-                  "avgResponseDays": "avgResponseDays",
-                  "onTimePercent": "onTimePercent",
-                  "answeredOnTime": "answeredOnTime",
-                  "answeredLate": "answeredLate",
-                  "openOverdue": "openOverdue",
-                  "openWithinSla": "openWithinSla"
-                }
+                "select": [
+                  "id",
+                  "received",
+                  "unread",
+                  "sent",
+                  "openReferrals",
+                  "overdueReferrals",
+                  "completedReferrals",
+                  "avgReferralDays",
+                  "responseRequired",
+                  "avgResponseDays",
+                  "onTimePercent",
+                  "answeredOnTime",
+                  "answeredLate",
+                  "openOverdue",
+                  "openWithinSla"
+                ]
               }
             ]
           },
@@ -5325,7 +5325,7 @@
                   }
                 }
               },
-              { "select": { "label": "label", "count": "count" } }
+              { "select": ["label", "count"] }
             ]
           },
           "letter-report-months": {
@@ -5340,7 +5340,7 @@
             "permission": "Correspondence.View",
             "source": "letter-report-disciplines-counts",
             "args": { "from": "param:from?", "to": "param:to?" },
-            "stages": [{ "compute": { "label": "given(row.disciplineName, '—')" } }, { "sort": ["-count"] }, { "limit": 8 }, { "select": { "label": "label", "count": "count" } }]
+            "stages": [{ "compute": { "label": "given(row.disciplineName, '—')" } }, { "sort": ["-count"] }, { "limit": 8 }, { "select": ["label", "count"] }]
           },
           "letter-report-subordinates": {
             "title": { "fa": "کارتابل زیردستان", "en": "Cartables of the subordinates" },
@@ -5377,19 +5377,7 @@
                   "name": "padLeft('', row.depth - 1, '-') + if(row.depth > 1, ' ', '') + row.name"
                 }
               },
-              {
-                "select": {
-                  "id": "id",
-                  "name": "name",
-                  "position": "position",
-                  "received": "received",
-                  "unread": "unread",
-                  "openReferrals": "openReferrals",
-                  "overdueReferrals": "overdueReferrals",
-                  "completedReferrals": "completedReferrals",
-                  "avgReferralDays": "avgReferralDays"
-                }
-              }
+              { "select": ["id", "name", "position", "received", "unread", "openReferrals", "overdueReferrals", "completedReferrals", "avgReferralDays"] }
             ]
           },
           "letter-report-letters": {
@@ -5652,11 +5640,7 @@
             "title": { "fa": "نامه‌ها به تفکیک وضعیت", "en": "Letters by status" },
             "permission": "Correspondence.View",
             "source": "letter-dashboard-status-counts",
-            "stages": [
-              { "texts": { "key": { "of": "status", "texts": "correspondence.letter.state" } } },
-              { "sort": ["-count"] },
-              { "select": { "key": "key", "count": "count" } }
-            ]
+            "stages": [{ "texts": { "key": { "of": "status", "texts": "correspondence.letter.state" } } }, { "sort": ["-count"] }, { "select": ["key", "count"] }]
           },
           "letter-dashboard-status-counts": {
             "title": { "fa": "نامه‌ها به تفکیک وضعیت", "en": "Letters by status" },
@@ -5669,11 +5653,7 @@
             "title": { "fa": "نامه‌ها به تفکیک نوع", "en": "Letters by type" },
             "permission": "Correspondence.View",
             "source": "letter-dashboard-type-counts",
-            "stages": [
-              { "texts": { "key": { "of": "letter-type", "texts": "correspondence.letter.letter-type" } } },
-              { "sort": ["-count"] },
-              { "select": { "key": "key", "count": "count" } }
-            ]
+            "stages": [{ "texts": { "key": { "of": "letter-type", "texts": "correspondence.letter.letter-type" } } }, { "sort": ["-count"] }, { "select": ["key", "count"] }]
           },
           "letter-dashboard-type-counts": {
             "title": { "fa": "نامه‌ها به تفکیک نوع", "en": "Letters by type" },
@@ -5686,11 +5666,7 @@
             "title": { "fa": "نامه‌ها به تفکیک اولویت", "en": "Letters by priority" },
             "permission": "Correspondence.View",
             "source": "letter-dashboard-priority-counts",
-            "stages": [
-              { "texts": { "key": { "of": "priority", "texts": "correspondence.letter.priority" } } },
-              { "sort": ["-count"] },
-              { "select": { "key": "key", "count": "count" } }
-            ]
+            "stages": [{ "texts": { "key": { "of": "priority", "texts": "correspondence.letter.priority" } } }, { "sort": ["-count"] }, { "select": ["key", "count"] }]
           },
           "letter-dashboard-priority-counts": {
             "title": { "fa": "نامه‌ها به تفکیک اولویت", "en": "Letters by priority" },
@@ -5718,7 +5694,7 @@
                   }
                 }
               },
-              { "select": { "key": "key", "count": "count" } }
+              { "select": ["key", "count"] }
             ]
           },
           "letter-attention": {
@@ -5740,9 +5716,7 @@
               },
               { "sort": ["-daysOverdue", "id"] },
               { "limit": 10 },
-              {
-                "select": { "id": "id", "number": "number", "subject": "subject", "reasonKey": "reasonKey", "reason": "reason", "due": "due", "daysOverdue": "daysOverdue" }
-              }
+              { "select": ["id", "number", "subject", "reasonKey", "reason", "due", "daysOverdue"] }
             ]
           },
           "letter-dashboard-letters": {
@@ -5987,7 +5961,7 @@
                   "skipEmpty": true
                 }
               },
-              { "select": { "field": "field", "value": "value" } }
+              { "select": ["field", "value"] }
             ]
           },
           "report-correspondence-chart-volume-by-month": {
@@ -6003,7 +5977,7 @@
                   "default": 0
                 }
               },
-              { "select": { "name": "key", "number": "number", "number2": "number2" } }
+              { "select": ["number", "number2", { "name": "key" }] }
             ]
           },
           "report-correspondence-chart-by-status": {
@@ -6328,7 +6302,7 @@
           },
           { "window": { "order": ["when", "category"], "columns": { "id": { "calc": "rank" } } } },
           { "sort": ["id"] },
-          { "select": { "id": "id", "when": "when", "actor": "actor", "category": "categoryText", "event": "eventText", "detail": "detail" } }
+          { "select": ["id", "when", "actor", "detail", { "category": "categoryText", "event": "eventText" }] }
         ]
       },
       "letter-compose-user": {

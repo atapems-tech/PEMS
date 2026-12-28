@@ -349,7 +349,7 @@
               "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)"
             }
           },
-          { "select": { "list": "list", "label": "label", "subLabel": "subLabel", "rootType": "rootType", "rootId": "rootId" } }
+          { "select": ["list", "label", "subLabel", "rootType", "rootId"] }
         ]
       }
     }

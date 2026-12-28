@@ -884,26 +884,28 @@
               },
               { "texts": { "ocrText": { "of": "ocr", "texts": { "Yes": { "fa": "بله", "en": "Yes" }, "No": { "fa": "خیر", "en": "No" } } } } },
               {
-                "select": {
-                  "id": "fileId",
-                  "file": "file",
-                  "success": "success",
-                  "error": "error",
-                  "summary": "summary",
-                  "rows": "rowsCount",
-                  "confidence": "shown",
-                  "usedOcr": "ocrText",
-                  "warnings": "warningCount",
-                  "documentNo": "documentNo",
-                  "title": "title",
-                  "type": "documentType",
-                  "discipline": "discipline",
-                  "revision": "revisionNo",
-                  "vendor": "vendorName",
-                  "areaUnit": "place",
-                  "system": "system",
-                  "canStage": "canStage"
-                }
+                "select": [
+                  "file",
+                  "success",
+                  "error",
+                  "summary",
+                  "documentNo",
+                  "title",
+                  "discipline",
+                  "system",
+                  "canStage",
+                  {
+                    "id": "fileId",
+                    "rows": "rowsCount",
+                    "confidence": "shown",
+                    "usedOcr": "ocrText",
+                    "warnings": "warningCount",
+                    "type": "documentType",
+                    "revision": "revisionNo",
+                    "vendor": "vendorName",
+                    "areaUnit": "place"
+                  }
+                ]
               }
             ]
           },
@@ -932,21 +934,23 @@
               },
               { "texts": { "spareText": { "of": "spare", "texts": { "Yes": { "fa": "بله", "en": "Yes" } } } } },
               {
-                "select": {
-                  "id": "id",
-                  "tag": "tag",
-                  "description": "about",
-                  "signal": "signal",
-                  "junctionBoxTerminal": "box",
-                  "cable": "cable",
-                  "marshalling": "cabinet",
-                  "ioCard": "card",
-                  "loop": "loop",
-                  "system": "sys",
-                  "spare": "spareText",
-                  "remarks": "note",
-                  "rawExtra": "extra"
-                }
+                "select": [
+                  "id",
+                  "tag",
+                  "signal",
+                  "cable",
+                  "loop",
+                  {
+                    "description": "about",
+                    "junctionBoxTerminal": "box",
+                    "marshalling": "cabinet",
+                    "ioCard": "card",
+                    "system": "sys",
+                    "spare": "spareText",
+                    "remarks": "note",
+                    "rawExtra": "extra"
+                  }
+                ]
               }
             ]
           },
@@ -1367,38 +1371,40 @@
                 }
               },
               {
-                "select": {
-                  "attachmentId": "id",
-                  "fileName": "file-name",
-                  "project": "projectName",
-                  "aiStatus": "ai-status",
-                  "aiError": "ai-error",
-                  "stage": "intake-stage",
-                  "routedModule": "routed-module",
-                  "category": "category",
-                  "documentType": "documentType",
-                  "discipline": "discipline",
-                  "projectHint": "projectHint",
-                  "area": "area",
-                  "unit": "unit",
-                  "system": "system",
-                  "subsystem": "subsystem",
-                  "revision": "revision",
-                  "issuePurpose": "issuePurpose",
-                  "vendor": "vendor",
-                  "mrNumber": "mrNumber",
-                  "equipmentTag": "equipmentTag",
-                  "confidence": "confidence",
-                  "confidenceLevel": "confidenceLevel",
-                  "suggestedModule": "suggestedModule",
-                  "reviewStatus": "reviewStatus",
-                  "aiStatusText": "aiStatusText",
-                  "stageText": "stageText",
-                  "confidenceLevelText": "confidenceLevelText",
-                  "reviewStatusText": "reviewStatusText",
-                  "suggestedModuleText": "suggestedModuleText",
-                  "routedModuleText": "routedModuleText"
-                }
+                "select": [
+                  "category",
+                  "documentType",
+                  "discipline",
+                  "projectHint",
+                  "area",
+                  "unit",
+                  "system",
+                  "subsystem",
+                  "revision",
+                  "issuePurpose",
+                  "vendor",
+                  "mrNumber",
+                  "equipmentTag",
+                  "confidence",
+                  "confidenceLevel",
+                  "suggestedModule",
+                  "reviewStatus",
+                  "aiStatusText",
+                  "stageText",
+                  "confidenceLevelText",
+                  "reviewStatusText",
+                  "suggestedModuleText",
+                  "routedModuleText",
+                  {
+                    "attachmentId": "id",
+                    "fileName": "file-name",
+                    "project": "projectName",
+                    "aiStatus": "ai-status",
+                    "aiError": "ai-error",
+                    "stage": "intake-stage",
+                    "routedModule": "routed-module"
+                  }
+                ]
               }
             ]
           },
