@@ -60,12 +60,10 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         if (!TryParse(key, out var typeKey, out var verb)) return null;
         // only an action a screen uses exists by convention: a model never gets a delete (or a toggle) that no form or page offers
         if (stored is null && !(await IndexAsync(appKey, ct)).Referenced.Contains(key)) return null;
-        var published = await store.GetPublishedAsync(SlugKinds.Model, typeKey, appKey, ct)
-            ?? await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct);
-        if (published is null || !RecordSql.IsModelKey(published.Key, out var module, out var model)) return null;
-        var type = ModelRecords.Parse(module, model, published.PayloadJson);
+        if (await new RecordTypeRegistry(store).GetAsync(typeKey, ct) is not { } type
+            || !RecordSql.IsModelKey(type.Key, out var module, out var model)) return null;
 
-        var parameters = new JsonObject { ["recordType"] = published.Key };
+        var parameters = new JsonObject { ["recordType"] = type.Key };
         if (verb is "create" or "edit" or "update")
         {
             var map = new JsonObject();
@@ -79,7 +77,7 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
             ["kind"] = "handler",
             ["handler"] = HandlerOf(verb),
             ["parameters"] = parameters,
-            ["success"] = Success(verb, published.TitleJson),
+            ["success"] = Success(verb, type.Title),
             ["redirect"] = type.ListPage ?? ModelRecords.Address(module, model),
         };
         if (stored is null) return root;
@@ -97,7 +95,7 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
     }
 
     /// <summary>The success text of a verb; create names the model (its title, in both languages).</summary>
-    public static JsonObject Success(string verb, string? recordTypeTitleJson)
+    private static JsonObject Success(string verb, TranslatableText? title)
     {
         if (verb != "create") return verb switch
         {
@@ -105,15 +103,7 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
             "delete" => Std("success.delete"),
             _ => Std("success.saved"),
         };
-        string? en = null, fa = null;
-        try
-        {
-            var title = recordTypeTitleJson is null ? null : JsonNode.Parse(recordTypeTitleJson);
-            if (title is JsonObject t) { en = Str(t["en"]); fa = Str(t["fa"]); }
-            else if (Str(title) is { } s) en = fa = s;
-        }
-        catch (System.Text.Json.JsonException) { }
-        return string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(fa) ? Std("success.saved") : Std("success.created", Msg(en, fa));
+        return title is null || title.MissingLanguages(["en", "fa"]).Count > 0 ? Std("success.saved") : Std("success.created", title);
     }
 
     private static JsonObject Std(string key, params object?[] args) => DefaultTexts.Json(DefaultTexts.Format(key, args));

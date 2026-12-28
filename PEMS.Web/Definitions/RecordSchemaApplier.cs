@@ -119,8 +119,7 @@ public static class RecordSchemaApplier
                     { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or "
                         + $"{{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                // the key of a model that is a model now
-                var named = byKey.ContainsKey(typeKey) ? typeKey : (await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct))?.Key ?? typeKey;
+                var named = byKey.ContainsKey(typeKey) ? typeKey : (await new RecordTypeRegistry(store).GetAsync(typeKey, ct))?.Key ?? typeKey;
                 overrides["recordType"] = named;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
             }
