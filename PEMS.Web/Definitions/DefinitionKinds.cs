@@ -62,6 +62,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
 
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
+        payloadJson = ParameterSettings.CheckedLists(payloadJson);
         // a form with modes is checked as the form of each mode (the modes themselves first, as a shape)
         if (ModesOf(payloadJson) is not { } node) return ValidateOne(payloadJson);
         var errors = FormModes.CheckShape(node).Select(e => new DefinitionFieldError(e.Pointer, "invalid-mode", "Def_Err_Form", e.Message)).ToList();
@@ -125,6 +126,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
     {
+        payloadJson = ParameterSettings.CheckedLists(payloadJson);
         // a form with modes refers to what either mode refers to
         if (ModesOf(payloadJson) is { } node && FormModes.HasModes(node))
             return FormModes.Offered(node).SelectMany(m => ReferencesOne(FormModes.Apply(node, m).ToJsonString())).Distinct().ToList();   // the modes it offers
@@ -198,7 +200,7 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
         var errors = new List<DefinitionFieldError>();
-        var root = (JsonObject)JsonNode.Parse(payloadJson)!;
+        var root = (JsonObject)JsonNode.Parse(ParameterSettings.CheckedLists(payloadJson))!;
         errors.ExpectOnly(root, Allowed, "", "a property of a page");
         if (root[PageDetails.Property] is { } detailsNode) ValidateDetails(detailsNode, limits, errors);   // the details page this list page holds
         if (string.IsNullOrWhiteSpace(Str(root["layout"]))) errors.Required("/layout", "A page needs a layout key.");

@@ -27,6 +27,7 @@ import derived_words
 import grant_shapes
 import model_sections as ms
 import model_targets
+import named_choices
 import part_shapes
 import shared_pieces
 import step_shapes
@@ -319,6 +320,7 @@ def convert_modules(modules: list[str]) -> None:
 def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
     """Everything the containers serve: each definition by kind and key, each menu link by its key, and what a container says beside them."""
     out, unpacked = {}, {path: cv.unpack(doc) for path, doc in containers.items()}
+    held_by = named_choices.choices(containers)
     tables = {DEF + d["key"]: d["payload"]["instances"][0] for held in unpacked.values() for d in held if d["kind"] == "component"}
 
     def drawn(part: dict) -> dict:
@@ -337,7 +339,7 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
         for d in [*({**p, "kind": "page", "key": k, "appKey": doc.get("appKey", "core")} for k, p in pages.items()), *(d for d in held if d["kind"] != "page")]:
             if (d["kind"], d["key"]) in out:
                 raise cv.ConvertError(f"{d['kind']} {d['key']} stands twice ({path})")
-            out[(d["kind"], d["key"])] = d
+            out[(d["kind"], d["key"])] = {**d, "payload": named_choices.whole(d["payload"], held_by)} if d["kind"] in ("page", "form") else d
         for place in places(doc):
             out[("menu link", place.get("key") or next(place[t] for t in cv.MENU_TARGETS if t in place))] = place
         rest = {k: v for k, v in doc["payload"].items() if k not in MEMBERS and not (k == "menu" and doc["kind"] != "module")
