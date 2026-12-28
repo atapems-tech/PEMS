@@ -512,7 +512,7 @@ public sealed class ScreenViewsTests
         Assert.Equal("/a/desk.file.file?key=m%2Fdesk%2Ffile%2Fa1.pdf&id=1", (string?)files[2]["preview"]);
         Assert.Equal("b2.dwg", (string?)files[1]["name"]);   // no title: the stored file's name
         Assert.Null(files[0]["preview"]);   // no stored file, no link
-        Assert.Equal("desk.ticket/7", ScreenViews.OwnerOf("desk.ticket", 7));   // the owner value of a reference field (A8)
+        Assert.Equal("desk.ticket/7", ScreenViews.OwnerOf("desk.ticket", 7));   // the owner value of a file row (A8)
     }
 
     [Fact]

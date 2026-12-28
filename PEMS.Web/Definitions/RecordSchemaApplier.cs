@@ -18,7 +18,7 @@ public static class RecordSchemaApplier
         if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
         var store = services.GetRequiredService<IDefinitionStore>();
         var models = await new RecordTypeRegistry(store).ModelsAsync(ct);
-        problems.AddRange(await ResolveAsync(db, models, services.GetService<EntityCatalog>(), ct));
+        problems.AddRange(await ResolveAsync(db, models, ct));
         if (models.Count == 0) return problems;
         foreach (var adopted in models.Where(m => m.Adopt is not null)) await ViewAsync(db, adopted, problems, ct);
         problems.AddRange(await CheckUsagesAsync(store, models, ct, () => PublishedModelsAsync(db, ct)));
@@ -40,16 +40,15 @@ public static class RecordSchemaApplier
         var store = services.GetRequiredService<IDefinitionStore>();
         var entities = services.GetService<EntityCatalog>();
         var models = (await new RecordTypeRegistry(store).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
-        var problems = await ResolveAsync(services.GetRequiredService<PEMSDbContext>(), models, entities, ct);
+        var problems = await ResolveAsync(services.GetRequiredService<PEMSDbContext>(), models, ct);
         if (entities is not null) problems.AddRange(await entities.ReadAsync(store, ct));   // the published write rights, in place of the shipped ones
         foreach (var problem in problems) log.Log(InstallNote.Is(problem) ? LogLevel.Information : LogLevel.Error, "Record types: {Problem}", problem);
         return $"{models.Count} adopted model(s), {problems.Count} problem(s)";
     }
 
-    private static async Task<List<string>> ResolveAsync(PEMSDbContext db, IReadOnlyList<RecordType> models, EntityCatalog? catalog, CancellationToken ct)
+    private static async Task<List<string>> ResolveAsync(PEMSDbContext db, IReadOnlyList<RecordType> models, CancellationToken ct)
     {
         RecordWhere.UseModel(db.Model);
-        if (catalog is null) return [];
         var noTable = await AdoptedTables.NoTableAsync(db, models, ct);
         // the models' own columns the old tables have; a field whose column is not there yet waits. Asked only when a model has such a field
         var present = db.Database.IsSqlServer() && models.Any(m => m.Adopt is { } a && m.Fields.Any(f => a.IsOwn(f.Name)))
@@ -60,7 +59,7 @@ public static class RecordSchemaApplier
         {
             IReadOnlyList<string> found = noTable.Contains(model.Key)
                 ? [$"model {model.Key}: adopt: no table of this database: {string.Join(", ", noTable[model.Key])}."]
-                : ModelAdoptions.Register(model, catalog, db.Model, present);
+                : ModelAdoptions.Register(model, db.Model, present);
             if (found.Count > 0) ModelAdoptions.Forget(model.Key);
             problems.AddRange(found);
         }
@@ -78,7 +77,7 @@ public static class RecordSchemaApplier
         static string? View(RecordType type) => ModelAdoptions.TableOf(type.Key) is { Parts: not null } split ? ModelAdoptions.ViewSql(split) : null;
         var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
         var before = models.ToDictionary(m => m.Key, View, StringComparer.Ordinal);
-        var problems = await ResolveAsync(db, models, services.GetService<EntityCatalog>(), ct);
+        var problems = await ResolveAsync(db, models, ct);
         foreach (var changed in models.Where(m => View(m) != before[m.Key])) await ViewAsync(db, changed, problems, ct);
         return problems;
     }

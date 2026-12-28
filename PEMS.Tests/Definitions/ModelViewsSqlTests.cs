@@ -138,7 +138,7 @@ public sealed class ModelViewsSqlTests
     private const string DeskFile = """
         { "titleField": "name", "fields": [
             { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } },
-            { "slug": "owner", "type": "reference", "targets": ["@module.desk"], "title": { "fa": "مالک", "en": "Owner" } } ] }
+            { "slug": "owner", "type": "text", "maxLength": 160, "title": { "fa": "مالک", "en": "Owner" } } ] }
         """;
 
     [Fact]
@@ -157,15 +157,9 @@ public sealed class ModelViewsSqlTests
         var (field, preset) = query.Split('=') is [var f, var v] ? (Uri.UnescapeDataString(f), Uri.UnescapeDataString(v.Replace("{{params.id|url}}", id, StringComparison.Ordinal))) : throw new InvalidOperationException(query);
         Assert.Equal(("owner", h.Key("desk") + "/" + id), (field, preset));
 
-        // the form posts the preset owner (a hidden field of the derived form, SCRUM-1302): the row belongs to the record
+        // the form posts the preset owner (SCRUM-1302): the row belongs to the record
         var map = new JsonObject { ["name"] = "name", ["owner"] = "owner" };
         Assert.True((await h.CreateAsync("desk-file", map, new Dictionary<string, string?> { ["name"] = "a1.pdf", [field] = preset })).Ok);
-        Assert.Equal([preset], await h.ColumnAsync("desk-file", "owner"));
-
-        // an owner that is not a record the user may change is refused on its field and writes nothing
-        var refused = await h.CreateAsync("desk-file", map, new Dictionary<string, string?> { ["name"] = "b1.pdf", [field] = h.Key("desk") + "/999999" });
-        Assert.False(refused.Ok);
-        Assert.Equal("owner", Assert.Single(refused.FieldErrors!).Key);
         Assert.Equal([preset], await h.ColumnAsync("desk-file", "owner"));
     }
 

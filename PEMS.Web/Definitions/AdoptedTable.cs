@@ -32,17 +32,6 @@ public sealed record AdoptedStore(string Schema, string Name, string Key, Adopte
 /// <summary>The base table of a table-per-type store: its schema, name, key and the columns (names) it owns.</summary>
 public sealed record AdoptedBaseStore(string Schema, string Name, string Key, IReadOnlySet<string> Columns);
 
-/// <summary>The two columns of a reference field on an adopted table.</summary>
-public sealed record AdoptedReference(string Id, string? Type, IReadOnlyDictionary<string, string> Types)
-{
-    /// <summary>The map of a reference column entry <c>{ id, type, types }</c>; null when it is not one (a plain column name).</summary>
-    public static AdoptedReference? Parse(JsonNode? node)
-        => node is JsonObject o && Str(o["id"]) is { } id
-            ? new AdoptedReference(id, Str(o["type"]),
-                (o["types"] as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal))
-            : null;
-}
-
 /// <summary>A field on one column of the entity whose stored values differ from the model's (an EF status column the services and readers keep
 /// reading).</summary>
 public sealed record AdoptedValues(string Column, IReadOnlyDictionary<string, string> Values)
@@ -219,10 +208,6 @@ public sealed record AdoptedTable(string Table, IReadOnlyDictionary<string, stri
     /// <summary>The link-list fields, slug to their resolved table and columns; <see cref="Columns"/> holds the sub-select that reads each one as a comma
     /// list.</summary>
     public IReadOnlyDictionary<string, AdoptedLinks> Links { get; init; } = new Dictionary<string, AdoptedLinks>(StringComparer.Ordinal);
-
-    /// <summary>The reference fields on two columns, slug to their bracketed columns; <see cref="Columns"/> holds the expression that reads each one as
-    /// target/id.</summary>
-    public IReadOnlyDictionary<string, AdoptedReference> References { get; init; } = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
 
     /// <summary>The fields that keep the entity's stored values, slug to their bracketed column and map; <see cref="Columns"/> holds the expression that reads
     /// each one as its slug.</summary>

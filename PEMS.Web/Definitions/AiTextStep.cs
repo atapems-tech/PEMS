@@ -25,8 +25,7 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
             errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
         if (Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt })
             errors.Required("/prompt", $"prompt is the wording (at most {MaxPrompt} characters), with {{value}} for a value of the step.");
-        if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1))
-            errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
+        AiTemperature.Check(parameters, errors);
         foreach (var name in new[] { "noAnswer", "failure" }) if (parameters[name] is { } text) DataSourceDefinitionPart.CheckLabel(text, "/" + name, errors);
     }
 
@@ -41,9 +40,7 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
         if (p is null || Str(p["prompt"]) is not { } wording
             || scope.ServiceProvider.GetServices<IAiPart>().FirstOrDefault(part => part.Key == Str(p["part"])) is not { } named)
             return ActionOutcome.NotSetUp;
-        var result = await named.RunAsync(new AiPartInput(Prompt(wording, invocation.Values), p["temperature"] is JsonValue tv
-            && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2,
-            WholeNumber(p["maxTokens"])), ct);
+        var result = await named.RunAsync(new AiPartInput(Prompt(wording, invocation.Values), AiTemperature.Of(p), WholeNumber(p["maxTokens"])), ct);
         if (result.Answer is { } answer)
             return ActionOutcome.Done(null, null,
                 new Dictionary<string, string?>(StringComparer.Ordinal) { ["text"] = answer, ["answered"] = "true", ["model"] = result.Model });

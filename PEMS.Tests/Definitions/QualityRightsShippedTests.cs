@@ -38,7 +38,7 @@ public sealed class QualityRightsShippedTests
     {
         var type = ModelRecords.Parse("quality", slug, ShippedDefinitions.Payload("model", "quality." + slug).ToJsonString());
         using var db = PemsDbContextFactory.CreateInMemory("quality-rights-" + Guid.NewGuid());
-        Assert.Empty(ModelAdoptions.Register(type, EntityCatalog.Default(), db.Model));   // the columns of the adopted table, as at start
+        Assert.Empty(ModelAdoptions.Register(type, db.Model));   // the columns of the adopted table, as at start
         return type;
     }
 

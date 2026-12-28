@@ -54,7 +54,7 @@ public sealed class DefaultTextPrefixKeysTests
     {
         AllIn("slug.", Enum.GetValues<SlugProblem>().Select(p => new SlugCheck("a", false, null, p).ProblemCode).OfType<string>());
         AllIn("workflowReason.", ["Reject", "Cancel", "Hold", "Return"]);
-        AllIn("flowAct.", ["Approve", "Reject", "Return", "Skip", "Submit", "Cancel", "Reopen", "Start", "Migrate", "confirm"]);
+        AllIn("flowAct.", ["Approve", "Reject", "Return", "Skip", "Submit", "Cancel", "Reopen", "Start", "Comment", "Migrate", "confirm"]);
     }
 
     [Fact]

@@ -189,8 +189,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ModelOpenAccessTests.cs | ModelOpenAccessTests | 8 |
 | free | Definitions/ModelPermissionsTests.cs | ModelPermissionsTests | 4 |
 | free | Definitions/ModelRecordsTests.cs | ModelRecordsTests | 5 |
-| free | Definitions/ModelReferenceFieldSqlTests.cs | ModelReferenceFieldSqlTests | 1 |
-| free | Definitions/ModelReferenceFieldTests.cs | ModelReferenceFieldTests | 6 |
 | free | Definitions/ModelRightsTests.cs | ModelRightsTests | 5 |
 | free | Definitions/ModelSingletonTests.cs | ModelSingletonTests | 2 |
 | free | Definitions/ModelSystemTablesTests.cs | ModelSystemTablesTests | 3 |

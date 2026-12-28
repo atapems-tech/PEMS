@@ -4,13 +4,11 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>A model, the first of the four definition kinds: its fields, its rules and what it says of its rows, checked before it is published.</summary>
-public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefinitionPart
+public sealed partial class ModelDefinitionKind : IDefinitionPart
 {
-    private static readonly Lazy<EntityCatalog> PlatformCatalog = new(EntityCatalog.Default);
-
     public const string Kind = SlugKinds.Model;
 
-    public static readonly IReadOnlySet<string> Types = new HashSet<string>([.. Slug.FieldTypes, "reference"], StringComparer.Ordinal);
+    public static readonly IReadOnlySet<string> Types = Slug.FieldTypes.ToHashSet(StringComparer.Ordinal);
 
     private static readonly CatalogInputs Properties = CatalogInputs.Of("model");
     private static readonly CatalogInputs FieldProperties = CatalogInputs.Of("model.field");   // labelWith; (wave 2, P6): twin
@@ -73,7 +71,6 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
 
     private void ValidateSections(JsonObject root, JsonArray fields, HashSet<string> slugs, List<DefinitionFieldError> errors)
     {
-        var entities = catalog ?? PlatformCatalog.Value;
         // the save rules, the global search and the daily reminders of the model, checked against the model's own slugs
         var parsed = ModelRecords.Parse("model", "draft", root);
         RecordRules.Validate(ParameterSettings.WithChoices(root["rules"], parsed.Fields), parsed, errors);
@@ -85,13 +82,11 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         // the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
         RecordGates.Validate(root["gates"], root["conditions"], parsed, errors);   // the named row gates
-        // a model may adopt a catalog entity's dbo table
+        // a model may adopt a table that is there
         if (root["adopt"] is not null)
         {
             var named = fields.OfType<JsonObject>().Where(f => IsSlug(f["slug"])).ToList();
-            // the targets of a reference on two columns
-            var targets = BySlug(named.Where(f => ModelReferences.TargetsOf(f) is not null), f => ModelReferences.TargetsOf(f)!);
-            ModelAdoptions.Validate(root, BySlug(named, f => Str(f["type"])), entities, errors, targets);
+            ModelAdoptions.Validate(root, BySlug(named, f => Str(f["type"])), errors);
         }
         FieldChange.Validate(root, slugs, errors);
         AdoptedTables.Check(FieldChange.EarlierAdopt(root), RecordWhere.Model, errors);
@@ -174,17 +169,11 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
         var fields = Objects(root["fields"]).ToList();
-        var models = fields.SelectMany(TargetsOf).OfType<string>().Select(target => new DefinitionRef(Kind, target, "lookup"));
+        var models = fields.Where(f => Str(f["type"]) == "lookup").Select(f => Str(f["target"])).OfType<string>().Select(target => new DefinitionRef(Kind, target, "lookup"));
         var lists = fields.Select(f => Str(f["list"])).OfType<string>()
             .Select(list => new DefinitionRef(RecordSql.IsModel(list) ? Kind : "reference-data", list, "choice"));
         var taken = BorrowedModelParts.ModelsOf(root).Select(model => new DefinitionRef(Kind, model, "part"));
         return models.Concat(lists).Concat(taken).Distinct().ToList();
-    }
-
-    private static IEnumerable<string?> TargetsOf(JsonObject field)
-    {
-        if (Str(field["type"]) == "lookup") return [Str(field["target"])];
-        return ModelReferences.TargetsOf(field) ?? [];
     }
 }
 

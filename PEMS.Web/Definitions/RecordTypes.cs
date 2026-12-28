@@ -98,9 +98,6 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     /// <summary><c>"mustExist": { "where": { "is-active": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup.</summary>
     public System.Text.Json.Nodes.JsonObject? MustExist { get; init; }
 
-    /// <summary>The targets of a polymorphic reference (models m.x; <see cref="ModelReferences"/>); null for every other field.</summary>
-    public IReadOnlyList<string>? Targets { get; init; }
-
     /// <summary>The most levels of a <c>tree</c> lookup (its parent field; <see cref="RecordTrees"/>); null for every other field.</summary>
     public int? TreeDepth { get; init; }
 

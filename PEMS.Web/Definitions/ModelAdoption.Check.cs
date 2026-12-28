@@ -6,29 +6,26 @@ namespace PEMS.Web.Definitions;
 public static partial class ModelAdoptions
 {
     /// <summary>The definition check of <c>adopt</c> (<paramref name="fieldTypes"/>: slug to type of the model's fields).</summary>
-    public static void Validate(JsonObject root, IReadOnlyDictionary<string, string?> fieldTypes, EntityCatalog catalog, List<DefinitionFieldError> errors,
-        IReadOnlyDictionary<string, IReadOnlyList<string>>? referenceTargets = null)
+    public static void Validate(JsonObject root, IReadOnlyDictionary<string, string?> fieldTypes, List<DefinitionFieldError> errors)
     {
         if (root["adopt"] is not { } node) return;
         if (node is not JsonObject adopt)
             { errors.WrongType(At, EngineBoth("model.adoptEntityColumnsSystemWrite")); return; }
-        new AdoptionCheck(root, adopt, catalog, errors).Run(fieldTypes, referenceTargets);
+        new AdoptionCheck(root, adopt, errors).Run(fieldTypes);
     }
 
     private const string At = "/adopt";
 
-    /// <summary>One run of the check: the place the adoption names (a catalog entity, or a table by its name), then each kind of column map held to
+    /// <summary>One run of the check: the place the adoption names (a table by its name), then each kind of column map held to
     /// it.</summary>
-    private sealed class AdoptionCheck(JsonObject root, JsonObject adopt, EntityCatalog catalog, List<DefinitionFieldError> errors)
+    private sealed class AdoptionCheck(JsonObject root, JsonObject adopt, List<DefinitionFieldError> errors)
     {
-        // a table named by the definition has no CLR entity: names are checked as identifiers, the field types are the model's own
+        // the columns are checked as identifiers, the field types are the model's own
         private readonly AdoptedStore? _store = AdoptedStore.Parse(adopt["table"]);
-        private readonly bool _tableOnly = adopt["table"] is not null;
-        private readonly EntityRegistration? _entity = adopt["table"] is null ? catalog.Get(Str(adopt["entity"])) : null;
 
-        private string Label => _entity?.Name ?? Str(adopt["entity"]) ?? _store?.Name ?? "";
+        private string Label => Str(adopt["entity"]) ?? _store?.Name ?? "";
 
-        public void Run(IReadOnlyDictionary<string, string?> fieldTypes, IReadOnlyDictionary<string, IReadOnlyList<string>>? referenceTargets)
+        public void Run(IReadOnlyDictionary<string, string?> fieldTypes)
         {
             errors.ExpectOnly(adopt, CatalogInputs.Of("model.adopt"), At, "a property of adopt");
             if (root["indexes"] is not null)
@@ -36,33 +33,18 @@ public static partial class ModelAdoptions
                     EngineBoth("model.adoptedModelDeclaresNoIndexes")));
             if (!IsPlace()) return;
             var columns = adopt["columns"] as JsonObject ?? [];
-            // base names the catalog entity that is the mapped base type of the adopted one (its base table holds part of the columns)
-            if (!_tableOnly && adopt["base"] is { } baseNode && !IsBase(catalog.Get(Str(baseNode))))
-                errors.Add(new($"{At}/base", "unknown-entity", "Def_Err_UnknownEntity",
-                    EngineBoth("model.baseCatalogEntityInheritsFrom", Label)));
             foreach (var (slug, type) in fieldTypes.Where(f => columns.ContainsKey(f.Key)))   // a field without an entry has a column of its own
-                Column(slug, type, columns[slug], referenceTargets?.GetValueOrDefault(slug) ?? []);
+                Column(slug, type, columns[slug]);
             foreach (var slug in columns.Select(c => c.Key).Where(slug => !fieldTypes.ContainsKey(slug)))
                 errors.UnknownField($"{At}/columns/{slug}", EngineBoth("model.notFieldModel", slug));
             SystemColumns();
         }
 
-        // the entity of the first part of the rows: the adopted one has all its columns
-        private bool IsBase(EntityRegistration? parent)
-            => parent is not null && parent.Name != _entity!.Name && parent.Columns.Keys.All(_entity.Columns.ContainsKey);
-
         private void NotAllowed(string at, string message) => errors.Add(new(at, "not-allowed", "Def_Err_Type", message));
 
-        // whether the adoption names a table or an entity the columns can be held to
+        // whether the adoption names a table
         private bool IsPlace()
         {
-            if (!_tableOnly)
-            {
-                if (_entity is null)
-                    errors.Add(new($"{At}/entity", "unknown-entity", "Def_Err_UnknownEntity",
-                        EngineBoth("model.entityOfCatalog", string.Join(", ", catalog.Names))));
-                return _entity is not null;
-            }
             if (!AreIdentifiers(_store?.Name, _store?.Key, _store?.Schema) || _store!.Base is { } parent
                 && !AreIdentifiers([parent.Name, parent.Key, parent.Schema, .. parent.Columns]))
             {
@@ -70,35 +52,24 @@ public static partial class ModelAdoptions
                     EngineBoth("model.tableNameKeySchemaOptional"));
                 return false;
             }
-            if (adopt["base"] is not null)
-                NotAllowed($"{At}/base", EngineBoth("model.tableOnlyAdoptionNamesIts"));
             return true;
         }
 
         private static bool AreIdentifiers(params string?[] names) => names.All(AdoptedStore.IsIdentifier);
 
-        private Type? TypeOf(string name) => _entity?.Columns.GetValueOrDefault(name);
-
-        // the column or property a map names: a CLR property of the right type for an entity, a plain identifier for a table (its type is the field's)
-        private bool Named(string? name, Func<Type, bool> fits)
-            => _tableOnly ? AdoptedStore.IsIdentifier(name) : name is not null && TypeOf(name) is { } type && IsScalar(type) && fits(type);
-
-        private void Column(string slug, string? type, JsonNode? map, IReadOnlyList<string> targets)
+        private void Column(string slug, string? type, JsonNode? map)
         {
             var at = $"{At}/columns/{slug}";
             if (map is JsonObject parts)
             {
-                if (type == ModelReferences.Type) Reference(at, parts, targets);
-                else if (parts["child"] is not null) SideRow(slug, type, parts, at);
+                if (parts["child"] is not null) SideRow(slug, type, parts, at);
                 else if (parts["links"] is not null) LinkList(slug, type, parts, at);
                 else StoredValues(slug, type, parts, at);
             }
             else if (Str(map) is not { } name)
                 errors.Required(at, EngineBoth("model.fieldMappedProperty", slug, Label));
-            else if (!Named(name, _ => true))
+            else if (!AdoptedStore.IsIdentifier(name))
                 errors.Unknown(at, EngineBoth("model.notMappedProperty", name, Label));
-            else if (!_tableOnly && TypeOf(name)! is var clr && !Fits(type, clr))
-                errors.WrongType(at, EngineBoth("model.fieldDoesNotFit", slug, type, name, clr.Name));
         }
 
         private static bool IsColumn(JsonNode? node) => RecordSql.IsProperty(Str(node));
@@ -181,36 +152,11 @@ public static partial class ModelAdoptions
                 NotAllowed(at, EngineBoth("model.fieldStoredOutsideRecordSOwn", slug));
         }
 
-        // a reference field on the entity's two columns: { id, type, types }
-        private void Reference(string at, JsonObject map, IReadOnlyList<string> targets)
-        {
-            errors.ExpectOnly(map, CatalogInputs.Of("model.adopt.reference"), at, "a property of a reference column map (id, type, types)");
-            if (!Named(Str(map["id"]), t => Fits("number", t)))
-                errors.Unknown(at + "/id", EngineBoth("model.idWholeNumberPropertyKey", Label));
-            if (map["type"] is null)
-            {
-                if (targets.Count != 1)
-                    errors.Required(at + "/type", EngineBoth("model.referenceMoreThanOneTarget"));
-                return;
-            }
-            if (!Named(Str(map["type"]), t => Fits("text", t)))
-                errors.Unknown(at + "/type", EngineBoth("model.typeTextPropertyTypeOr", Label));
-            var types = map["types"] as JsonObject ?? [];
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var target in targets)
-                if (Str(types[target]) is not { Length: > 0 } stored || !seen.Add(stored))
-                    errors.Required($"{at}/types/{target}",
-                        EngineBoth("model.targetItsOwnValueType", target));
-            foreach (var listed in types.Select(t => t.Key).Where(t => !targets.Contains(t, StringComparer.Ordinal)))
-                errors.Add(new($"{at}/types/{listed}", "unknown-target", "Def_Err_Type",
-                    EngineBoth("model.notTargetField", listed)));
-        }
-
         // a field that keeps the entity's stored values: { column, values }, a text property and a distinct stored value per slug
         private void StoredValues(string slug, string? type, JsonObject map, string at)
         {
             errors.ExpectOnly(map, CatalogInputs.Of("model.adopt.storedValues"), at, "a property of a stored-values column map (column, values, empty)");
-            if (!Named(Str(map["column"]), t => Fits("text", t) && Fits(type, t)))
+            if (!AdoptedStore.IsIdentifier(Str(map["column"])))
                 errors.Unknown(at + "/column", EngineBoth("model.columnTextPropertyHoldsField", Label, slug));
             errors.Expect(map["empty"], none => Str(none) is not null, at + "/empty", "empty is the text the column stores for no value.");
             if (map["values"] is null && map["empty"] is not null) return;   // only what an empty value is stored as
@@ -235,7 +181,7 @@ public static partial class ModelAdoptions
             {
                 var known = SystemSlugs.Contains(slug, StringComparer.Ordinal);
                 if (value is null && known) continue;   // the table has no such column; Is-active and created-at too
-                if (slug == VersionSlug ? !IsVersion(Str(value)) : !known || !Named(Str(value), _ => true))
+                if (slug != VersionSlug && !known || !AdoptedStore.IsIdentifier(Str(value)))
                     errors.Unknown($"{At}/system/{slug}",
                         EngineBoth("model.systemColumnsOfEntity", string.Join(", ", SystemSlugs), VersionSlug, Label));
             }
@@ -244,11 +190,6 @@ public static partial class ModelAdoptions
             // no such column; a name left out is still refused
             foreach (var slug in (write ? SystemSlugs : Required).Where(slug => !system.ContainsKey(slug)))
                 errors.Required($"{At}/system/{slug}", EngineBoth(write ? "model.writableMapsColumn" : "model.adoptedMapsColumn", slug));
-            if (write && _entity is { IsWritten: true })
-                NotAllowed($"{At}/write", EngineBoth("model.catalogWritesAdoptionReadOnly", Label));
         }
-
-        // a row version is none of the columns a definition reads
-        private bool IsVersion(string? name) => AdoptedStore.IsIdentifier(name) && TypeOf(name!) is null;
     }
 }

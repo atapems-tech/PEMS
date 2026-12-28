@@ -34,7 +34,7 @@ public sealed class LetterSideModelsShippedTests
     private static string GateSql(string slug, string gate, params string[] permissions)
     {
         var plain = Type(slug);
-        Assert.Empty(ModelAdoptions.Register(plain, new EntityCatalog(), new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel()));   // the columns of the adopted table, as at start
+        Assert.Empty(ModelAdoptions.Register(plain, new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel()));   // the columns of the adopted table, as at start
         var type = plain with { RowBound = new RowAccessBound(new HashSet<string>(permissions, StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
         return RecordGates.Sql(type, gate, "sara", _ => "@p");
     }

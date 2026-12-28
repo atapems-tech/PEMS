@@ -17,7 +17,7 @@ public sealed partial class ParameterTextsTests
         { "fields": [
             { "slug": "kind", "type": "text", "maxLength": 20, "title": { "fa": "نوع", "en": "Kind" }, "choices": [ { "slug": "cold-work", "value": "Cold Work", "title": { "fa": "کار سرد", "en": "Cold work" } } ] },
             { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "State" } } ],
-          "adopt": { "entity": "Order", "columns": { "kind": "Kind", "state": { "column": "Status", "values": { "open": "IsOpen" } } } } }
+          "adopt": { "entity": "Order", "table": { "name": "Orders", "key": "OrderId" }, "columns": { "kind": "Kind", "state": { "column": "Status", "values": { "open": "IsOpen" } } } } }
         """);
 
     [Fact]

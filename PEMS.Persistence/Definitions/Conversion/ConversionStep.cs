@@ -74,6 +74,11 @@ public abstract class ConversionStep(string name)
         return !empty && steps.Any(s => !done.Contains(s.Name));
     }
 
+    /// <summary>The definitions a customer made, changed or has a draft of, with every version.</summary>
+    protected Task<List<Definition>> OfCustomersAsync(CancellationToken ct)
+        => Db.Definitions.Include(d => d.Versions).Where(d => d.IsCustomized || d.Origin == DefinitionOrigin.Customer
+            || d.Versions.Any(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated)).ToListAsync(ct);
+
     /// <summary>The row is served no more, and has no open draft; its versions stay.</summary>
     protected static void Unpublish(Definition def)
     {

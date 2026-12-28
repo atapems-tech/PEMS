@@ -189,9 +189,6 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         invocation = resolvedInvocation;
         if (Apply(type, p, invocation, row) is { } invalid) return invalid;
         if (await RecordGates.RefusalAsync(services, db, type, p, row, invocation, ct) is { } gated) return gated;   // the create gate over the posted values
-        // a preset owner the user may edit
-        if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, row, null, invocation.Roles, invocation.UserName, ct) is { } foreignOwner)
-            return foreignOwner;
         // The steps of the write in RecordWrites; deny is the gate, after required and before the rules, where it ran here user.employee, user.discipline and
         // hasPermission in a create's deny
         var denyUser = await FlowUser.ForDenyAsync(services, db, p["deny"], invocation.UserName, invocation.Roles, ct);

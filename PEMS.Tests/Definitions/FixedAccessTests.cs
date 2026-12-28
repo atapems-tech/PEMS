@@ -210,7 +210,7 @@ public sealed class FixedAccessTests
     /// <summary>Whether a reader of this role, who holds every permission, gets the rows; a refused one asked the database nothing.</summary>
     private static async Task<bool> ReadsAsync(string payload, string role, string source, params (string Key, string Value)[] more)
     {
-        ModelAdoptions.Register(ModelRecords.Parse("safeqa", "vault", payload), new EntityCatalog(), Database);
+        ModelAdoptions.Register(ModelRecords.Parse("safeqa", "vault", payload), Database);
         var connection = new OneRowConnection();
         await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store("safeqa.vault", payload)).AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess, Everything>()
             .AddScoped(_ => Context(connection)).BuildServiceProvider();

@@ -8,7 +8,7 @@ using PEMS.Persistence.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>No model adopts a secret column (<see cref="SecretColumns"/>), whatever its definition says: not as a field, a system column, the key, a value map,
-/// a reference, nor in a side row or a link list. Asked twice: when a definition is checked, so it is not published, and when the table of a model is
+/// nor in a side row or a link list. Asked twice: when a definition is checked, so it is not published, and when the table of a model is
 /// registered at start, so a stored one is not read.</summary>
 public static class AdoptedSecrets
 {
@@ -22,11 +22,8 @@ public static class AdoptedSecrets
     /// <summary>The secret columns an adoption names, as <c>table.column</c>.</summary>
     public static IReadOnlyList<string> Of(ModelAdoption adopt, IModel model)
     {
-        string?[] own = [.. adopt.Columns.Values, .. adopt.System.Values, .. adopt.Values.Values.Select(v => v.Column),
-            .. adopt.References.Values.SelectMany(r => new[] { r.Id, r.Type })];
-        var found = adopt.Store is { } store
-            ? Plain(model, store.Schema, store.Name, [.. own, store.Key]).Concat(store.Base is { } b ? Plain(model, b.Schema, b.Name, [.. own, b.Key]) : [])
-            : Mapped(NamedTable.ClassOf(model, adopt.Entity), own);
+        string?[] own = [.. adopt.Columns.Values, .. adopt.System.Values, .. adopt.Values.Values.Select(v => v.Column)];
+        var found = OfStore(adopt.Store, model, own);
         foreach (var child in adopt.Children.Values)
             found = found.Concat(Side(model, child.Table, child.Child, [child.Key, child.Column, child.RowKeyColumn, .. child.Where.Keys, .. child.New.Keys]));
         foreach (var list in adopt.Links.Values)
@@ -37,15 +34,17 @@ public static class AdoptedSecrets
     /// <summary>Whether the property or column <paramref name="name"/> of the adopted table is a secret one: the audit log shows that it changed, never a
     /// value.</summary>
     public static bool Has(ModelAdoption? adopt, IModel? model, string name)
-        => adopt is not null && model is not null && (adopt.Store is { } store
-            ? Plain(model, store.Schema, store.Name, [name]).Concat(store.Base is { } b ? Plain(model, b.Schema, b.Name, [name]) : [])
-            : Mapped(NamedTable.ClassOf(model, adopt.Entity), [name])).Any();
+        => adopt is not null && model is not null && OfStore(adopt.Store, model, [name]).Any();
+
+    private static IEnumerable<string> OfStore(AdoptedStore? store, IModel model, string?[] names) => store is null ? []
+        : Plain(model, store.Schema, store.Name, [.. names, store.Key])
+            .Concat(store.Base is { } b ? Plain(model, b.Schema, b.Name, [.. names, b.Key]) : []);
 
     /// <summary>Every table an adoption reads or writes: its own, its base, its side rows and its link lists.</summary>
     public static IEnumerable<(string? Schema, string Table)> Tables(ModelAdoption adopt, IModel? model)
     {
-        var found = adopt.Store is { } store ? new List<(string?, string)> { (store.Schema, store.Name) }
-            : Named(adopt.Entity).Concat(Named(adopt.Base)).ToList();
+        var found = new List<(string?, string)>();
+        if (adopt.Store is { } store) found.Add((store.Schema, store.Name));
         if (adopt.Store?.Base is { } b) found.Add((b.Schema, b.Name));
         foreach (var (table, entity) in adopt.Children.Values.Select(c => (c.Table, c.Child)).Concat(adopt.Links.Values.Select(l => (l.Table, l.Links))))
             found.AddRange(table is null ? Named(entity) : [(null, table)]);

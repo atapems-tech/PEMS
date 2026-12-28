@@ -33,7 +33,7 @@ public sealed class ModelAdoptionTableTests
             { "slug": "body", "type": "text", "maxLength": 200, "title": { "fa": "متن", "en": "Body" } } ] }
         """;
 
-    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind(new EntityCatalog()).Validate(payload, new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind().Validate(payload, new DefinitionLimits());
 
     private static Microsoft.EntityFrameworkCore.Metadata.IModel EmptyModel() => new ModelBuilder().FinalizeModel();
 
@@ -97,7 +97,7 @@ public sealed class ModelAdoptionTableTests
     public void Start_resolves_the_table_and_columns_from_the_definition_alone()
     {
         var type = ModelRecords.Parse("tabqa", "minute", Minute);
-        Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), EmptyModel()));
+        Assert.Empty(ModelAdoptions.Register(type, EmptyModel()));
         var table = ModelAdoptions.TableOf(type.Key)!;
         Assert.Equal("[dbo].[Gatherings]", table.Table);
         Assert.Equal(("[Title]", "[GatheringId]", "[HeldOn]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Column(type, "id"), RecordSql.Column(type, "held-on"), RecordSql.Column(type, "is-active")));
@@ -127,7 +127,7 @@ public sealed class ModelAdoptionTableTests
     public void A_table_over_two_tables_reads_the_view_and_writes_to_the_table_that_owns_each_column()
     {
         var type = ModelRecords.Parse("tabqa", "note", Split);
-        Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), EmptyModel()));
+        Assert.Empty(ModelAdoptions.Register(type, EmptyModel()));
         var table = ModelAdoptions.TableOf(type.Key)!;
         Assert.Equal(("[dbo].[Notes]", "[dbo].[Papers]", "[PaperId]"), (table.Parts!.Child, table.Parts.Base, table.Parts.Key));
         Assert.Equal(new[] { "[CreatedDate]", "[IsActive]", "[Title]" }, table.BaseColumns.Order(StringComparer.Ordinal).ToArray());

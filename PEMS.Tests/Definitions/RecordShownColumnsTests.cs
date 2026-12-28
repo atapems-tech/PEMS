@@ -70,6 +70,9 @@ public sealed class RecordShownColumnsTests
         Assert.Equal("N = @p0", RecordShownColumns.Condition(number, new("children", "", "3"), Param));
         Assert.Equal("N >= @p1 AND N < @p2", RecordShownColumns.Condition(number, new("children", "range", "1..5"), Param));
         Assert.Throws<GridQueryException>(() => RecordShownColumns.Condition(number, new("children", "eq", "many"), Param));
+        var latest = new RecordShownColumns.Column("L", RecordFields.Of(Type(), "created-at")!, Type());   // a stamp in UTC, asked in local time
+        Assert.Equal("L >= @p3", RecordShownColumns.Condition(latest, new("latest", "gte", "2026-03-03T00:30:00"), Param));
+        Assert.Equal(new DateTime(2026, 3, 3, 0, 30, 0, DateTimeKind.Local).ToUniversalTime(), p[3]);
         Assert.Throws<GridQueryException>(() => RecordShownColumns.Condition(number, new("children", "contains", "3"), Param));
         Assert.StartsWith("T LIKE ", RecordShownColumns.Condition(new("T", Type().Field("code")!), new("placePath", "", "North"), Param), StringComparison.Ordinal);
     }

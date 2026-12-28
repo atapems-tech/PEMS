@@ -85,10 +85,10 @@ public static partial class ModelSchemaApplier
     /// (its registration says why).</summary>
     internal static async Task<ModelTable> PlacedAsync(IServiceProvider services, PEMSDbContext db, ModelTable model, CancellationToken ct)
     {
-        if (model.Adopted && services.GetService<EntityCatalog>() is { } catalog && model.Payload is { } payload)
+        if (model.Adopted && model.Payload is { } payload)
         {
             var type = ModelRecords.Parse(model.Module, model.Slug, payload);
-            model = model with { Store = ModelAdoptions.Resolve(type with { Adopt = type.Adopt?.Earlier ?? type.Adopt }, catalog, db.Model,
+            model = model with { Store = ModelAdoptions.Resolve(type with { Adopt = type.Adopt?.Earlier ?? type.Adopt }, db.Model,
                 new HashSet<string>()).Table };
         }
         var targets = new Dictionary<string, (string Table, string Key)>(StringComparer.Ordinal);
@@ -223,9 +223,8 @@ public static partial class ModelSchemaApplier
     private static IEnumerable<(string Table, string Column)> OldColumns(AdoptedTable store, string field)
     {
         if (store.Children.ContainsKey(field) || store.Links.ContainsKey(field)) return [];
-        string?[] columns = store.References.TryGetValue(field, out var reference) ? [reference.Id, reference.Type]
-            : [store.Values.TryGetValue(field, out var stored) ? stored.Column : store.Columns[field]];
-        return columns.OfType<string>().Select(c => (store.Parts is not { } parts ? store.Table : store.BaseColumns.Contains(c) ? parts.Base : parts.Child, c));
+        var column = store.Values.TryGetValue(field, out var stored) ? stored.Column : store.Columns[field];
+        return [(store.Parts is not { } parts ? store.Table : store.BaseColumns.Contains(column) ? parts.Base : parts.Child, column)];
     }
 
     private static async Task WriteLedgerAsync(PEMSDbContext db, List<SchemaResult> ledger, string actor, int? changeSet, List<string> problems,

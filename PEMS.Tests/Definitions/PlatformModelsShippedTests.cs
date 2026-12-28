@@ -89,7 +89,7 @@ public sealed class PlatformModelsShippedTests
         var shown = EntityJson.Names(p["fields"]).Append("id").Select(f => names.FirstOrDefault(a => JsonText.Str(a.Value) == f).Key ?? f).Distinct();
         Assert.Empty(columns.Split(',').Except(shown));
 
-        ModelAdoptions.Register(ModelRecords.Parse("core", JsonText.Str(p["recordType"])!["core.".Length..], Package.Of(JsonText.Str(p["recordType"])!)!.ToJsonString()), EntityCatalog.Default(), Database);
+        ModelAdoptions.Register(ModelRecords.Parse("core", JsonText.Str(p["recordType"])!["core.".Length..], Package.Of(JsonText.Str(p["recordType"])!)!.ToJsonString()), Database);
         async Task<string> AskedAsync(string role)
         {
             var connection = new OneRowConnection();

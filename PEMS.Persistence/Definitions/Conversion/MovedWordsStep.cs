@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
@@ -25,8 +24,7 @@ public sealed class MovedWordsStep(string name, IReadOnlyList<MovedWord> words, 
 
     protected override async Task<string> ConvertAsync(CancellationToken ct)
     {
-        var rows = await Db.Definitions.Include(d => d.Versions).Where(d => d.IsCustomized || d.Origin == DefinitionOrigin.Customer
-            || d.Versions.Any(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated)).ToListAsync(ct);
+        var rows = await OfCustomersAsync(ct);
         var changed = 0;
         foreach (var def in rows)
         {

@@ -72,17 +72,14 @@ public sealed class ModelAdoptionWave2Tests
         return db.Model;
     });
 
-    private static EntityCatalog Catalog()
-        => new(new[] { typeof(W2Paper), typeof(W2VendorPaper), typeof(W2Note) }.Select(t => EntityRegistration.Of(t)!));
-
-    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind(Catalog()).Validate(payload, new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind().Validate(payload, new DefinitionLimits());
 
     private static string Field(string slug, string type = "text") => $$"""{ "slug": "{{slug}}", "type": "{{type}}", "title": { "fa": "فیلد", "en": "Field" } }""";
 
     // ---- P2 ----
 
     private static string Note(string system) => $$"""
-        { "adopt": { "entity": "W2Note", "columns": { "text": "Text" }, "system": { {{system}} }, "write": true },
+        { "adopt": { "entity": "W2Note", "table": { "name": "W2Notes", "key": "W2NoteId" }, "columns": { "text": "Text" }, "system": { {{system}} }, "write": true },
           "fields": [ {{Field("text")}} ] }
         """;
 
@@ -101,7 +98,7 @@ public sealed class ModelAdoptionWave2Tests
     public async Task P2_a_table_without_is_active_reads_a_constant_inserts_without_it_and_is_never_switched_off()
     {
         var type = ModelRecords.Parse("w2note", "note", Note(NoActive.Replace("\"created-at\": \"CreatedDate\"", "\"created-at\": null", StringComparison.Ordinal)));
-        Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
+        Assert.Empty(ModelAdoptions.Register(type, Model.Value));
         // read: the two slugs are known names of the model and read constants, so a list, an options source and a sort have no unknown column
         Assert.Equal("(SELECT CAST(1 AS bit))", RecordSql.Column(type, "is-active"));
         Assert.Equal("(SELECT CAST(NULL AS datetime2))", RecordSql.Column(type, "created-at"));
@@ -125,16 +122,17 @@ public sealed class ModelAdoptionWave2Tests
     public void P2_a_model_that_maps_both_columns_is_unchanged()
     {
         var type = ModelRecords.Parse("w2note", "full", Note(NoActive));
-        Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
+        Assert.Empty(ModelAdoptions.Register(type, Model.Value));
         Assert.Equal("[CreatedDate]", RecordSql.Column(type, "created-at"));
         Assert.True(ModelAdoptions.HasSystem(type, "created-at"));
-        Assert.Empty(ModelDerivedOff.Of(JsonNode.Parse("""{ "adopt": { "entity": "W2Note", "system": { "is-active": "IsActive" } } }""")!.AsObject()));
+        Assert.Empty(ModelDerivedOff.Of(JsonNode.Parse("""{ "adopt": { "entity": "W2Note", "table": { "name": "W2Notes", "key": "W2NoteId" }, "system": { "is-active": "IsActive" } } }""")!.AsObject()));
     }
 
     // ---- P1 ----
 
     private const string Vendor = """
-        { "adopt": { "entity": "W2VendorPaper", "base": "W2Paper", "write": true,
+        { "adopt": { "entity": "W2VendorPaper", "write": true, "table": { "name": "W2VendorPapers", "key": "W2PaperId",
+              "base": { "name": "W2Papers", "key": "W2PaperId", "columns": [ "PaperNo", "Title", "IsActive", "CreatedDate", "ModifiedDate", "Kind" ] } },
             "columns": { "paper-no": "PaperNo", "title": "Title", "vendor": "VendorId", "kind": "Kind", "status": { "column": "Status", "values": { "under-review": "UnderReview" } } },
             "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": "ModifiedDate", "updated-by": null } },
           "fields": [
@@ -148,7 +146,7 @@ public sealed class ModelAdoptionWave2Tests
     private static (RecordType Type, AdoptedTable Table) Registered(string module = "w2vdr")
     {
         var type = ModelRecords.Parse(module, "item", Vendor);
-        Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
+        Assert.Empty(ModelAdoptions.Register(type, Model.Value));
         return (type, ModelAdoptions.TableOf(type.Key)!);
     }
 
@@ -220,23 +218,10 @@ public sealed class ModelAdoptionWave2Tests
     }
 
     [Fact]
-    public void P1_a_required_base_column_that_is_not_mapped_is_reported_and_a_wrong_base_is_refused()
-    {
-        var unmapped = ModelRecords.Parse("w2vdr", "narrow", Vendor.Replace("\"kind\": \"Kind\", ", "", StringComparison.Ordinal).Replace("{ \"slug\": \"kind\", \"type\": \"number\", \"title\": { \"fa\": \"نوع\", \"en\": \"Kind\" } },", "", StringComparison.Ordinal));
-        Assert.Contains(ModelAdoptions.Register(unmapped, Catalog(), Model.Value), p => p.Contains("base column 'Kind' is required and not mapped", StringComparison.Ordinal));
-        Assert.NotNull(ModelAdoptions.TableOf(unmapped.Key));   // it still reads
-        // base must be the mapped base type of the entity, in the catalog
-        Assert.Contains(Check(Vendor.Replace("\"base\": \"W2Paper\"", "\"base\": \"W2Note\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/base" && e.Code == "unknown-entity");
-        Assert.Contains(Check(Vendor.Replace("\"base\": \"W2Paper\"", "\"base\": \"W2VendorPaper\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/base");
-        var wrong = ModelRecords.Parse("w2vdr", "wrong", Vendor.Replace("\"base\": \"W2Paper\"", "\"base\": \"W2Note\"", StringComparison.Ordinal));
-        Assert.Contains(ModelAdoptions.Register(wrong, Catalog(), Model.Value), p => p.Contains("is not the mapped base entity", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public void P1_a_model_without_base_keeps_its_table_and_one_statement()
     {
         var type = ModelRecords.Parse("w2note", "plain", Note("\"is-active\": null, \"created-at\": \"CreatedDate\", \"created-by\": null, \"updated-at\": null, \"updated-by\": null"));
-        Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
+        Assert.Empty(ModelAdoptions.Register(type, Model.Value));
         var table = ModelAdoptions.TableOf(type.Key)!;
         Assert.Equal(("[dbo].[W2Notes]", (AdoptedParts?)null), (table.Table, table.Parts));
         Assert.Throws<ArgumentException>(() => RecordAudit.SplitPlan(table, "[Text] = @p0", []));
@@ -245,7 +230,7 @@ public sealed class ModelAdoptionWave2Tests
     // ---- P3 and P4 ----
 
     private const string Paper = """
-        { "adopt": { "entity": "W2Paper", "write": true,
+        { "adopt": { "entity": "W2Paper", "table": { "name": "W2Papers", "key": "W2PaperId" }, "write": true,
             "columns": { "paper-no": "PaperNo",
               "title":    { "child": "W2PaperText", "key": "W2PaperId", "where": { "LanguageCode": "en" }, "column": "Title" },
               "summary":  { "child": "W2PaperText", "key": "W2PaperId", "where": { "LanguageCode": "en" }, "column": "Summary" },
@@ -263,7 +248,7 @@ public sealed class ModelAdoptionWave2Tests
     private static (RecordType Type, AdoptedTable Table) Papers()
     {
         var type = ModelRecords.Parse("w2help", "paper", Paper);
-        Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
+        Assert.Empty(ModelAdoptions.Register(type, Model.Value));
         return (type, ModelAdoptions.TableOf(type.Key)!);
     }
 
@@ -326,7 +311,7 @@ public sealed class ModelAdoptionWave2Tests
     public void P3_an_unknown_side_entity_or_property_is_reported_at_start()
     {
         var type = ModelRecords.Parse("w2help", "broken", Paper.Replace("\"child\": \"W2PaperText\", \"key\": \"W2PaperId\", \"where\": { \"LanguageCode\": \"fa\" }", "\"child\": \"W2Nothing\", \"key\": \"W2PaperId\", \"where\": { \"LanguageCode\": \"fa\" }", StringComparison.Ordinal));
-        Assert.Contains(ModelAdoptions.Register(type, Catalog(), Model.Value), p => p.Contains("'W2Nothing' (the field 'title-fa') is not a mapped entity", StringComparison.Ordinal));
+        Assert.Contains(ModelAdoptions.Register(type, Model.Value), p => p.Contains("'W2Nothing' (the field 'title-fa') is not a mapped entity", StringComparison.Ordinal));
         Assert.Null(ModelAdoptions.TableOf(type.Key));   // unresolved: its reads fail closed
     }
 
@@ -395,7 +380,7 @@ public sealed class ModelAdoptionWave2Tests
         Assert.NotEqual(Paper, json);
         Assert.Empty(Check(json));
         var type = ModelRecords.Parse("w2help", "single", json);
-        Assert.Empty(ModelAdoptions.Register(type, Catalog(), Model.Value));
+        Assert.Empty(ModelAdoptions.Register(type, Model.Value));
         Assert.Equal("(SELECT TOP (1) c.[v] FROM (SELECT [W2PaperId] AS [k], [Summary] AS [v] FROM [dbo].[W2PaperTexts]) c WHERE c.[k] = [W2PaperId])", RecordSql.Column(type, "summary"));
         var statements = RecordSideRows.ChildStatements(type, ModelAdoptions.TableOf(type.Key)!, 7, new Dictionary<string, object?>(StringComparer.Ordinal) { ["summary"] = "About pumps" });
         Assert.Equal(2, statements.Count);   // its own row: an update, and the insert when there was none

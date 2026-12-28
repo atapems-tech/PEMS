@@ -24,15 +24,13 @@ public class OldTargetsTests
         var old = O("""
             { "fields": [
                 { "slug": "worker", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model",
-                  "mustExist": { "where": { "IsActive": true }, "message": { "fa": "یافت نشد", "en": "Not found" } } },
-                { "slug": "owner", "type": "reference", "targets": [ "entity:WorkOrder", "desk.ticket" ] } ] }
+                  "mustExist": { "where": { "IsActive": true }, "message": { "fa": "یافت نشد", "en": "Not found" } } } ] }
             """);
         var before = old.DeepClone();
         Becomes("""
             { "fields": [
                 { "slug": "worker", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model",
-                  "mustExist": { "where": { "is-active": true }, "message": { "fa": "یافت نشد", "en": "Not found" } } },
-                { "slug": "owner", "type": "reference", "targets": [ "work.work-order", "desk.ticket" ] } ] }
+                  "mustExist": { "where": { "is-active": true }, "message": { "fa": "یافت نشد", "en": "Not found" } } } ] }
             """, OldTargets.Read(old));
         Assert.True(JsonNode.DeepEquals(before, old));   // the stored definition is not changed
     }
@@ -102,13 +100,6 @@ public class OldTargetsTests
         Assert.Equal("id", OldTargets.Field("Employee", "EmployeeId"));
         Assert.Equal("department", OldTargets.Field("Employee", "DepartmentId"));
         Assert.Equal("employee-id.job-title", OldTargets.Field("ApplicationUser", "EmployeeId.Position"));
-    }
-
-    [Fact]
-    public void A_stored_reference_to_a_table_points_to_its_model()
-    {
-        Assert.Equal(new ReferenceValue("work.work-order", 3), ModelReferences.Parse("entity:WorkOrder/3"));
-        Assert.Null(ModelReferences.Parse("entity:Nothing/3"));
     }
 
     [Fact]

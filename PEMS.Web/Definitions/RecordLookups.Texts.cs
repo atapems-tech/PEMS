@@ -9,26 +9,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>The texts of the rows a lookup points to: titles, choices and the values of a label.</summary>
 public static partial class RecordLookups
 {
-    private static async Task<Dictionary<string, object?>> ReferenceTextsAsync(IServiceProvider services, PEMSDbContext db, RecordField source,
-        IReadOnlyList<Dictionary<string, object?>> rows,
-        IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
-    {
-        var texts = new Dictionary<string, object?>(StringComparer.Ordinal);
-        foreach (var (target, targetIds) in ModelReferences.Group(rows.Select(r => r.GetValueOrDefault(source.Name))))
-        {
-            var readIds = targetIds.Take(MaxIds).ToList();
-            Dictionary<int, object?>? found = null;
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct) is { } referenced
-                && await RecordAccess.CanReadAsync(services, referenced, roles, ct))
-            {
-                var title = referenced.TitleField ?? "id";
-                if (referenced.Field(title)?.CanRead(roles) != false) found = await LabelsAsync(db, referenced, title, readIds, roles, userName, culture, ct);
-            }
-            foreach (var (id, text) in found ?? new Dictionary<int, object?>()) texts[new ReferenceValue(target, id).ToString()] = text;
-        }
-        return texts;
-    }
-
     private static async Task<IReadOnlyDictionary<string, object?>> TitlesAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
         RecordField source, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)

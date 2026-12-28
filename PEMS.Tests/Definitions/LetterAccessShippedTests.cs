@@ -22,7 +22,7 @@ public sealed class LetterAccessShippedTests
     {
         using var db = PemsDbContextFactory.CreateInMemory("letter-access-" + Guid.NewGuid());
         var plain = ModelRecords.Parse("correspondence", "letter", ShippedDefinitions.Payload("model", "correspondence.letter"));
-        Assert.Empty(ModelAdoptions.Register(plain, EntityCatalog.Default(), db.Model));   // the columns of the adopted table, as at start
+        Assert.Empty(ModelAdoptions.Register(plain, db.Model));   // the columns of the adopted table, as at start
         var type = plain with { RowBound = new RowAccessBound(new HashSet<string>(permissions, StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
         return (RecordRowAccess.Condition(type, ["Engineer"], "sara", _ => "@p"), type);
     }

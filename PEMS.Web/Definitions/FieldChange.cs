@@ -5,7 +5,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>What a published field was before its type changed and what becomes of its values, one entry of <c>storage.changed</c>: <c>{ "due": { "from":
 /// "text", "values": "convert" } }</c>. <c>from</c> is the old field type (<see cref="Type"/>), or, for a field that was a column of an adopted table, its old
-/// entry of <c>adopt.columns</c> (<see cref="Column"/>), so a value map or a reference is read as it always was, and <c>type</c> names its old type.</summary>
+/// entry of <c>adopt.columns</c> (<see cref="Column"/>), so a value map is read as it always was, and <c>type</c> names its old type.</summary>
 public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
 {
     public const string Property = "changed", ConvertValues = "convert", EmptyValues = "empty";
@@ -117,6 +117,5 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
 
     // a plain name, or a map one of the shapes of adopt.columns reads; the names inside are checked when the table is resolved (ModelAdoptions.Resolve)
     private static bool IsColumn(JsonNode? column) => Str(column) is { Length: > 0 }
-        || AdoptedValues.Parse(column) is not null || AdoptedReference.Parse(column) is not null || AdoptedChild.Parse(column) is not null
-            || AdoptedLinks.Parse(column) is not null;
+        || AdoptedValues.Parse(column) is not null || AdoptedChild.Parse(column) is not null || AdoptedLinks.Parse(column) is not null;
 }
