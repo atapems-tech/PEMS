@@ -3344,34 +3344,6 @@
         "en": "Table extraction review",
         "fa": "بازبینی استخراج جدول"
       }
-    },
-    "redirect /TableExtraction/Review": {
-      "declared": "/p/table-extraction-review",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/table-extraction-review",
-      "kind": "redirect",
-      "sample": "/TableExtraction/Review"
-    },
-    "redirect /table-extraction": {
-      "declared": "/p/table-extraction",
-      "definition": "table-extraction",
-      "goesTo": "/p/table-extraction",
-      "kind": "redirect",
-      "sample": "/table-extraction"
-    },
-    "redirect /table-extraction-result": {
-      "declared": "/p/table-extraction-result",
-      "definition": "table-extraction-result",
-      "goesTo": "/p/table-extraction-result",
-      "kind": "redirect",
-      "sample": "/table-extraction-result"
-    },
-    "redirect /table-extraction-review": {
-      "declared": "/p/table-extraction-review",
-      "definition": "table-extraction-review",
-      "goesTo": "/p/table-extraction-review",
-      "kind": "redirect",
-      "sample": "/table-extraction-review"
     }
   },
   "appliers": {},

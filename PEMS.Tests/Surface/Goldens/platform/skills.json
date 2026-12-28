@@ -455,13 +455,6 @@
         "en": "Skills",
         "fa": "مهارت‌ها"
       }
-    },
-    "redirect /skills": {
-      "declared": "/p/skills",
-      "definition": "skills",
-      "goesTo": "/p/skills",
-      "kind": "redirect",
-      "sample": "/skills"
     }
   },
   "appliers": {},

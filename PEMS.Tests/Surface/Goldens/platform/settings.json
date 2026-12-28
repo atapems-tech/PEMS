@@ -39,13 +39,6 @@
         "en": "Settings",
         "fa": "تنظیمات"
       }
-    },
-    "redirect /settings": {
-      "declared": "/p/settings",
-      "definition": "settings",
-      "goesTo": "/p/settings",
-      "kind": "redirect",
-      "sample": "/settings"
     }
   },
   "appliers": {},

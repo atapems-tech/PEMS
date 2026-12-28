@@ -102,7 +102,6 @@
       "title": { "en": "Orders", "fa": "سفارش‌ها" },
       "payload": {
         "layout": "list-page",
-        "route": "shop-order",
         "permission": "Shop.View",
         "template": "entity-list",
         "args": {
@@ -176,7 +175,6 @@
       "title": { "en": "Order: details", "fa": "جزئیات سفارش" },
       "payload": {
         "layout": "detail-page",
-        "route": "shop-order-details",
         "regions": {
           "content": [
             {
@@ -215,7 +213,6 @@
       "title": { "en": "Board", "fa": "تابلو" },
       "payload": {
         "layout": "dashboard-page",
-        "route": "shop-order-board",
         "regions": {
           "content": [{ "id": "n", "component": "kpi", "inputs": { "url": "/d/shop-order-count" } }],
           "side": [
@@ -300,7 +297,6 @@
       "title": { "fa": "سفارش‌های دیرشده", "en": "Late orders" },
       "payload": {
         "layout": "list-page",
-        "route": "shop-order-late",
         "permission": "Shop.View",
         "regions": {
           "content": [
@@ -349,7 +345,6 @@
       "title": { "fa": "سفارش‌های من", "en": "My orders" },
       "payload": {
         "layout": "list-page",
-        "route": "shop-order-mine",
         "regions": {
           "content": [
             {
@@ -549,12 +544,10 @@
           "title": { "en": "Item", "fa": "کالا" },
           "payload": {
             "layout": "detail-page",
-            "route": "item-details",
             "permission": "Shop.View",
             "details": {
               "title": { "en": "More", "fa": "بیشتر" },
               "payload": {
-                "route": "item-details-details",
                 "regions": {
                   "content": [
                     {
@@ -702,7 +695,6 @@
           "title": { "en": "Tools", "fa": "ابزارها" },
           "payload": {
             "layout": "dashboard-page",
-            "route": "tool-board",
             "args": { "fields": [{ "key": "name", "label": { "en": "Tool name", "fa": "نام ابزار" } }, { "key": "date", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" }] },
             "regions": {
               "content": [

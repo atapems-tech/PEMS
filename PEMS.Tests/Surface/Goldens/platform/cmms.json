@@ -1503,34 +1503,6 @@
         "en": "Equipment readiness",
         "fa": "آمادگی تجهیزات"
       }
-    },
-    "redirect /CmmsReadiness/ClassDetail/{*rest}": {
-      "declared": "/p/cmms-readiness-equipment",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/cmms-readiness-equipment",
-      "kind": "redirect",
-      "sample": "/CmmsReadiness/ClassDetail"
-    },
-    "redirect /cmms-operations": {
-      "declared": "/p/cmms-operations",
-      "definition": "cmms-operations",
-      "goesTo": "/p/cmms-operations",
-      "kind": "redirect",
-      "sample": "/cmms-operations"
-    },
-    "redirect /cmms-readiness": {
-      "declared": "/p/cmms-readiness",
-      "definition": "cmms-readiness",
-      "goesTo": "/p/cmms-readiness",
-      "kind": "redirect",
-      "sample": "/cmms-readiness"
-    },
-    "redirect /cmms-readiness-equipment": {
-      "declared": "/p/cmms-readiness-equipment",
-      "definition": "cmms-readiness-equipment",
-      "goesTo": "/p/cmms-readiness-equipment",
-      "kind": "redirect",
-      "sample": "/cmms-readiness-equipment"
     }
   },
   "appliers": {},

@@ -110,7 +110,6 @@
         "title": { "en": "Separation of duties details", "fa": "جزئیات تفکیک وظایف" },
         "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "sod-policies-record",
           "url": "/d/sod-policies-grid",

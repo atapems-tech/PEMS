@@ -211,13 +211,6 @@
         "en": "Maintenance Teams",
         "fa": "تیم‌های نگهداری"
       }
-    },
-    "redirect /teams": {
-      "declared": "/p/teams",
-      "definition": "teams",
-      "goesTo": "/p/teams",
-      "kind": "redirect",
-      "sample": "/teams"
     }
   },
   "appliers": {},

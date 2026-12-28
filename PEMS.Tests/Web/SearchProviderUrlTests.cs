@@ -40,10 +40,6 @@ public class SearchProviderUrlTests
         if (path.StartsWith("/p/", StringComparison.Ordinal)) { Assert.True(PageKeys.Value.Contains(path[3..]), $"{provider}: '{path}' names no page definition"); return; }
         if (path.StartsWith("/f/", StringComparison.Ordinal)) { Assert.True(FormKeys.Value.Contains(path[3..]), $"{provider}: '{path}' names no form definition"); return; }
 
-        // SCRUM-8b: an old address can be served by a route definition (a redirect to a page or form definition) instead of a controller action
-        var sample = path.Trim('/') + (hasPathValue ? "/1" : "");
-        if (PEMS.Tests.Definitions.ShippedRouteTable.Resolve(sample) is not null) return;   // SCRUM-1231: a route row or the naming rule
-
         var segments = path.Trim('/').Split('/');
         var controllers = typeof(PEMS.Web.Controllers.HomeController).Assembly.GetTypes()
             .Where(t => typeof(ControllerBase).IsAssignableFrom(t) && !t.IsAbstract).ToList();

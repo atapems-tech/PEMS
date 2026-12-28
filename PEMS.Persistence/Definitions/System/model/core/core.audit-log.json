@@ -102,7 +102,6 @@
         "title": { "en": "Audit log details", "fa": "جزئیات گزارش ممیزی" },
         "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "audit-log-record",
           "url": "/d/audit-log-grid",

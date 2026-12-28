@@ -73,7 +73,6 @@
         "title": { "en": "Security events details", "fa": "جزئیات رویدادهای امنیتی" },
         "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "security-events-record",
           "url": "/d/security-events-grid",

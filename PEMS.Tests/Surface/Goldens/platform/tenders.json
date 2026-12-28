@@ -433,13 +433,6 @@
         "en": "Tenders",
         "fa": "مناقصه‌ها"
       }
-    },
-    "redirect /tenders": {
-      "declared": "/p/tenders",
-      "definition": "tenders",
-      "goesTo": "/p/tenders",
-      "kind": "redirect",
-      "sample": "/tenders"
     }
   },
   "appliers": {},

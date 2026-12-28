@@ -178,7 +178,7 @@ class ConvertTests(unittest.TestCase):
         table = {"id": "lines", "component": "data-grid", "tab": "rows", "settings": {"pageSize": 5, "variant": "embedded", "density": "compact"},
                  "inputs": {"id": "order-lines", "url": "/d/shop-lines?f.order=eq:{{params.id|url}}", "columns": [{"key": "name", "width": 90}]}}
         page = {"version": 1, "title": T("Order", "سفارش"),
-            "payload": {"layout": "detail-page", "route": "shop-order-details", "regions": {"content": [{"id": "head", "component": "heading"}, table]}}}
+            "payload": {"layout": "detail-page", "regions": {"content": [{"id": "head", "component": "heading"}, table]}}}
         screen = doc("screen", "shop.order-details",
             {"screen": {"module": "shop", "slug": "order-details"}, "pages": {"shop-order-details": page}, "sources": {"shop-lines": grid}})
         docs = {"model/core/shop.line.json": model, "screen/core/shop.order-details.json": screen}
@@ -197,7 +197,7 @@ class ConvertTests(unittest.TestCase):
         model = doc("model", "shop.line",
             {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}],
             "menu": {"in": "shop", "order": 1}})
-        page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "list-page", "route": "shop-lines", "args": {"url": "/d/shop-lines-grid"}}}
+        page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "list-page", "args": {"url": "/d/shop-lines-grid"}}}
         grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
         screen = doc("screen", "shop.lines",
             {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "menu": {"in": "shop", "order": 2},
@@ -215,7 +215,7 @@ class ConvertTests(unittest.TestCase):
         def lines(url):
             return {"id": "lines", "component": "data-grid", "inputs": {"id": "lines", "url": url, "columns": [{"key": "name", "header": T("Name", "نام")}]}}
         def screen(*parts):
-            page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "detail-page", "route": "shop-lines", "regions": {"content": [*parts]}}}
+            page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "detail-page", "regions": {"content": [*parts]}}}
             return doc("screen", "shop.lines",
                 {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "pages": {"shop-lines": page},
                                                 "sources": {"lines-grid": grid("shop.line"), "units": grid("shop.unit")}})

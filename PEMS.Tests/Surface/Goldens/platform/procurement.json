@@ -4308,20 +4308,6 @@
         "en": "Procurement packages",
         "fa": "بسته‌های خرید"
       }
-    },
-    "redirect /procurement-package-details": {
-      "declared": "/p/procurement-package-details",
-      "definition": "procurement-package-details",
-      "goesTo": "/p/procurement-package-details",
-      "kind": "redirect",
-      "sample": "/procurement-package-details"
-    },
-    "redirect /procurement-packages": {
-      "declared": "/p/procurement-packages",
-      "definition": "procurement-packages",
-      "goesTo": "/p/procurement-packages",
-      "kind": "redirect",
-      "sample": "/procurement-packages"
     }
   },
   "appliers": {},

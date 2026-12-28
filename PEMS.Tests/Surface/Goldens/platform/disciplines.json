@@ -866,13 +866,6 @@
         "en": "Disciplines details",
         "fa": "جزئیات دیسیپلین‌ها"
       }
-    },
-    "redirect /disciplines": {
-      "declared": "/p/disciplines",
-      "definition": "disciplines",
-      "goesTo": "/p/disciplines",
-      "kind": "redirect",
-      "sample": "/disciplines"
     }
   },
   "appliers": {},

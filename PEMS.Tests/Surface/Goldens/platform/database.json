@@ -679,20 +679,6 @@
         "en": "Pending migrations",
         "fa": "مهاجرت‌های در انتظار"
       }
-    },
-    "redirect /database-update": {
-      "declared": "/p/database-update",
-      "definition": "database-update",
-      "goesTo": "/p/database-update",
-      "kind": "redirect",
-      "sample": "/database-update"
-    },
-    "redirect /database-update-pending": {
-      "declared": "/p/database-update-pending",
-      "definition": "database-update-pending",
-      "goesTo": "/p/database-update-pending",
-      "kind": "redirect",
-      "sample": "/database-update-pending"
     }
   },
   "appliers": {},

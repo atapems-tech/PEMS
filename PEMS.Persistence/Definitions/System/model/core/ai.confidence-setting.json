@@ -59,7 +59,6 @@
       "routing-confidence-details": {
         "title": { "en": "AI confidence thresholds details", "fa": "جزئیات آستانه‌های اطمینان هوش مصنوعی" },
         "template": "entity-details",
-        "route": null,
         "args": {
           "id": "routing-confidence-record",
           "url": "/d/routing-confidence-grid",

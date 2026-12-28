@@ -33,7 +33,7 @@ NEW_KINDS = ["module", "model", "flow", "screen"]
 
 # The member sections: old documents kept whole (envelope without kind and key), by old key.
 MEMBER_KIND = {"pages": "page", "forms": "form", "sources": "data-source", "actions": "action", "permissions": "permission-set",
-               "routes": "route", "seed": "reference-data", "components": "component", "layouts": "layout"}
+               "seed": "reference-data", "components": "component", "layouts": "layout"}
 HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"}
 SECTION_ORDER = {
     "model": ["model", "shared", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search",
@@ -41,7 +41,7 @@ SECTION_ORDER = {
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions", "components"],
     "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
     "screen": ["screen", "shared", "menu", "pages", "forms", "sources", "actions", "components"],
-    "module": ["module", "shared", "contents", "access", "menu", "permissions", "settings", "routes",
+    "module": ["module", "shared", "contents", "access", "menu", "permissions", "settings",
                "seed", "pages", "forms", "sources", "actions", "components", "layouts"],
 }
 

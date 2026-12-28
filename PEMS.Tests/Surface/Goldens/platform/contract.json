@@ -6175,27 +6175,6 @@
         "en": "Contract",
         "fa": "قرارداد"
       }
-    },
-    "redirect /Admin/ContractApprovalAuthority/{*rest}": {
-      "declared": "/p/contract-approval-authority",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/contract-approval-authority",
-      "kind": "redirect",
-      "sample": "/Admin/ContractApprovalAuthority"
-    },
-    "redirect /contract-approval-authority": {
-      "declared": "/p/contract-approval-authority",
-      "definition": "contract-approval-authority",
-      "goesTo": "/p/contract-approval-authority",
-      "kind": "redirect",
-      "sample": "/contract-approval-authority"
-    },
-    "redirect /contract-details": {
-      "declared": "/p/contract-details",
-      "definition": "contract-details",
-      "goesTo": "/p/contract-details",
-      "kind": "redirect",
-      "sample": "/contract-details"
     }
   },
   "appliers": {},

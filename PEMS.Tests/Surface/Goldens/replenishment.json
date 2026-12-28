@@ -3934,20 +3934,6 @@
         "en": "Replenishment recommendation",
         "fa": "توصیه‌ی تأمین"
       }
-    },
-    "redirect /replenishment": {
-      "declared": "/p/replenishment",
-      "definition": "replenishment",
-      "goesTo": "/p/replenishment",
-      "kind": "redirect",
-      "sample": "/replenishment"
-    },
-    "redirect /replenishment-details": {
-      "declared": "/p/replenishment-details",
-      "definition": "replenishment-details",
-      "goesTo": "/p/replenishment-details",
-      "kind": "redirect",
-      "sample": "/replenishment-details"
     }
   },
   "appliers": {},

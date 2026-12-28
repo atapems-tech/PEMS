@@ -2514,69 +2514,6 @@
     "/p/moc.change._detail": {
       "found": false,
       "kind": "page"
-    },
-    "redirect /MOC": {
-      "declared": "/moc/change",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change",
-      "kind": "redirect",
-      "sample": "/MOC"
-    },
-    "redirect /MOC/Details/{id}": {
-      "declared": "/moc/change/{id}",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/1",
-      "kind": "redirect",
-      "sample": "/MOC/Details/1"
-    },
-    "redirect /MOC/Index": {
-      "declared": "/moc/change",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change",
-      "kind": "redirect",
-      "sample": "/MOC/Index"
-    },
-    "redirect /MOC/Raise": {
-      "declared": "/moc/change/new",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/new",
-      "kind": "redirect",
-      "sample": "/MOC/Raise"
-    },
-    "redirect /f/moc-raise": {
-      "declared": "/moc/change/new",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/new",
-      "kind": "redirect",
-      "sample": "/f/moc-raise"
-    },
-    "redirect /moc-details?id={id}": {
-      "declared": "/moc/change/{id}",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/1",
-      "kind": "redirect",
-      "sample": "/moc-details?id=1"
-    },
-    "redirect /mocs": {
-      "declared": "/moc/change",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change",
-      "kind": "redirect",
-      "sample": "/mocs"
-    },
-    "redirect /p/moc-details?id={id}": {
-      "declared": "/moc/change/{id}",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change/1",
-      "kind": "redirect",
-      "sample": "/p/moc-details?id=1"
-    },
-    "redirect /p/mocs": {
-      "declared": "/moc/change",
-      "definition": "moc-old-addresses",
-      "goesTo": "/moc/change",
-      "kind": "redirect",
-      "sample": "/p/mocs"
     }
   },
   "appliers": {},
@@ -2625,9 +2562,6 @@
     ],
     "permission-set": [
       "moc-entities"
-    ],
-    "route": [
-      "moc-old-addresses"
     ],
     "workflow": [
       "moc.change"

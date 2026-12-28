@@ -2381,20 +2381,6 @@
         "en": "Procurement demand",
         "fa": "تقاضای خرید"
       }
-    },
-    "redirect /pre-procurement": {
-      "declared": "/p/pre-procurement",
-      "definition": "pre-procurement",
-      "goesTo": "/p/pre-procurement",
-      "kind": "redirect",
-      "sample": "/pre-procurement"
-    },
-    "redirect /pre-procurement-details": {
-      "declared": "/p/pre-procurement-details",
-      "definition": "pre-procurement-details",
-      "goesTo": "/p/pre-procurement-details",
-      "kind": "redirect",
-      "sample": "/pre-procurement-details"
     }
   },
   "appliers": {},

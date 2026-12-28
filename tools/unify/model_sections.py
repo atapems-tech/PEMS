@@ -70,7 +70,7 @@ def table(m: Model, key: str, e: dict) -> dict:
 
 def page(m: Model, section: str, key: str, e: dict) -> dict:
     own = details_of(key)
-    out = over({"layout": PAGES.get(section), "route": key}, {k: v for k, v in e.items() if k not in PAGE_OWN})
+    out = over({"layout": PAGES.get(section)}, {k: v for k, v in e.items() if k not in PAGE_OWN})
     names = m.names(key, e.get("rows"))
     if "parts" in e:
         e = {**e, "parts": whole_parts(e["parts"])}

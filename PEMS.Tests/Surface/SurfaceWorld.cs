@@ -189,8 +189,6 @@ internal sealed class SurfaceWorld : IDisposable
 
     public FormOptionsHydrator OptionsHydrator() => new(Store, Access, OptionsProviders);
 
-    public RouteTable Routes() => new(Store);
-
     public void Dispose()
     {
         _files.Dispose();

@@ -972,7 +972,7 @@
         "where": { "help-key": "param:key", "is-published": true },
         "sort": [{ "first": { "article-type": "Page" } }, "display-order"],
         "fields": { "code": "code", "title": "title", "summary": "summary", "content": "content" },
-        "add": { "languageCode": "$language", "articleUrl": "/Help/Article?code={code|url}" },
+        "add": { "languageCode": "$language", "articleUrl": "/p/help-article-view?code={code|url}" },
         "lists": { "relatedArticles": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } },
         "flags": { "hasVisual": { "recordType": "help.visual", "parent": "article", "where": { "is-published": true } } },
         "found": "found"

@@ -5552,41 +5552,6 @@
     "PUT /api/ai/settings/{id}": {
       "kind": "api",
       "runs": "/a/ai.settings.save"
-    },
-    "redirect /AIExtraction/Review": {
-      "declared": "/p/ai-extraction-review",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/ai-extraction-review",
-      "kind": "redirect",
-      "sample": "/AIExtraction/Review"
-    },
-    "redirect /ai-extraction": {
-      "declared": "/p/ai-extraction",
-      "definition": "ai-extraction",
-      "goesTo": "/p/ai-extraction",
-      "kind": "redirect",
-      "sample": "/ai-extraction"
-    },
-    "redirect /ai-extraction-review": {
-      "declared": "/p/ai-extraction-review",
-      "definition": "ai-extraction-review",
-      "goesTo": "/p/ai-extraction-review",
-      "kind": "redirect",
-      "sample": "/ai-extraction-review"
-    },
-    "redirect /ai-insights": {
-      "declared": "/p/ai-insights",
-      "definition": "ai-insights",
-      "goesTo": "/p/ai-insights",
-      "kind": "redirect",
-      "sample": "/ai-insights"
-    },
-    "redirect /ai-search": {
-      "declared": "/p/ai-search",
-      "definition": "ai-search",
-      "goesTo": "/p/ai-search",
-      "kind": "redirect",
-      "sample": "/ai-search"
     }
   },
   "appliers": {},

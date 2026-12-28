@@ -331,20 +331,6 @@
         "en": "My Work",
         "fa": "کار من"
       }
-    },
-    "redirect /MaintenanceCalendar/MyWork": {
-      "declared": "/p/calendar-my-work",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/calendar-my-work",
-      "kind": "redirect",
-      "sample": "/MaintenanceCalendar/MyWork"
-    },
-    "redirect /calendar-my-work": {
-      "declared": "/p/calendar-my-work",
-      "definition": "calendar-my-work",
-      "goesTo": "/p/calendar-my-work",
-      "kind": "redirect",
-      "sample": "/calendar-my-work"
     }
   },
   "appliers": {},

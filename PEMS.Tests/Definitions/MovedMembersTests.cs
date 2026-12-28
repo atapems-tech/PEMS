@@ -14,7 +14,7 @@ public sealed class MovedMembersTests
         await EditScreenAsync(world, "list-page", "detail-page");
 
         // the next version: the model holds the page and the forms of the screen, and the screen ships no longer
-        var package = MovedPackage("""{"layout":"list-page","form":"board.new","route":"new"}""");
+        var package = MovedPackage("""{"layout":"list-page","form":"board.new"}""");
         Assert.True((await world.New().Definitions.ShipAsync(package, "system")).Ok);
         var moved = await world.New().Definitions.CarryMovedAsync(package, "system");
         Assert.Equal(["screen desk.board: page desk-board (now in model desk.item)"], moved.Carried);
@@ -29,7 +29,7 @@ public sealed class MovedMembersTests
         var again = await world.New().Definitions.CarryMovedAsync(package, "system");
         Assert.Equal((0, 0), (again.Carried.Count, again.Left.Count));
         // the version after that changes the page once more: the customer's stays, by the rule of a customized container
-        Assert.True((await world.New().Definitions.ShipAsync(MovedPackage("""{"layout":"list-page","route":"newer"}"""), "system")).Ok);
+        Assert.True((await world.New().Definitions.ShipAsync(MovedPackage("""{"layout":"list-page"}"""), "system")).Ok);
         Assert.Contains("detail-page", (await world.New().Store.GetPublishedAsync("page", "desk-board"))!.PayloadJson);
     }
 

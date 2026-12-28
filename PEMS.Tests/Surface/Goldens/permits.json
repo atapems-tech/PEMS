@@ -6069,13 +6069,6 @@
     "GET /api/permits/simops-rule/{id}": {
       "kind": "api",
       "runs": "/d/permits.simops-rule"
-    },
-    "redirect /permits": {
-      "declared": "/p/permits",
-      "definition": "permits",
-      "goesTo": "/p/permits",
-      "kind": "redirect",
-      "sample": "/permits"
     }
   },
   "appliers": {},

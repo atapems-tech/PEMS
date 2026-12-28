@@ -5783,41 +5783,6 @@
         "en": "Incoming Receipts (IRN)",
         "fa": "رسیدهای ورودی (IRN)"
       }
-    },
-    "redirect /Warehouse/IrnReceipt/Details/{id}": {
-      "declared": "/p/irn-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/irn-details?id=1",
-      "kind": "redirect",
-      "sample": "/Warehouse/IrnReceipt/Details/1"
-    },
-    "redirect /Warehouse/IrnReceipt/Osd/{id}": {
-      "declared": "/p/irn-osd?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/irn-osd?id=1",
-      "kind": "redirect",
-      "sample": "/Warehouse/IrnReceipt/Osd/1"
-    },
-    "redirect /irn-details": {
-      "declared": "/p/irn-details",
-      "definition": "irn-details",
-      "goesTo": "/p/irn-details",
-      "kind": "redirect",
-      "sample": "/irn-details"
-    },
-    "redirect /irn-osd": {
-      "declared": "/p/irn-osd",
-      "definition": "irn-osd",
-      "goesTo": "/p/irn-osd",
-      "kind": "redirect",
-      "sample": "/irn-osd"
-    },
-    "redirect /irn-receipts": {
-      "declared": "/p/irn-receipts",
-      "definition": "irn-receipts",
-      "goesTo": "/p/irn-receipts",
-      "kind": "redirect",
-      "sample": "/irn-receipts"
     }
   },
   "appliers": {},

@@ -1174,13 +1174,6 @@
         "en": "Correspondence",
         "fa": "مکاتبات"
       }
-    },
-    "redirect /letters": {
-      "declared": "/p/letters",
-      "definition": "letters",
-      "goesTo": "/p/letters",
-      "kind": "redirect",
-      "sample": "/letters"
     }
   },
   "appliers": {},

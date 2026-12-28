@@ -2990,34 +2990,6 @@
         "en": "AVL versions & source PDFs",
         "fa": "نسخه‌ها و منابع رسمی AVL"
       }
-    },
-    "redirect /avl": {
-      "declared": "/p/avl",
-      "definition": "avl",
-      "goesTo": "/p/avl",
-      "kind": "redirect",
-      "sample": "/avl"
-    },
-    "redirect /avl-import-review": {
-      "declared": "/p/avl-import-review",
-      "definition": "avl-import-review",
-      "goesTo": "/p/avl-import-review",
-      "kind": "redirect",
-      "sample": "/avl-import-review"
-    },
-    "redirect /avl-imports": {
-      "declared": "/p/avl-imports",
-      "definition": "avl-imports",
-      "goesTo": "/p/avl-imports",
-      "kind": "redirect",
-      "sample": "/avl-imports"
-    },
-    "redirect /avl-versions": {
-      "declared": "/p/avl-versions",
-      "definition": "avl-versions",
-      "goesTo": "/p/avl-versions",
-      "kind": "redirect",
-      "sample": "/avl-versions"
     }
   },
   "appliers": {},

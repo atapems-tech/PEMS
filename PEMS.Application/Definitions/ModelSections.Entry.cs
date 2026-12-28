@@ -48,7 +48,7 @@ public static partial class ModelSections
 
         private JsonObject Page(string? layout, JsonObject entry)
         {
-            var page = Lines.Over(new() { ["layout"] = layout, ["route"] = key }, entry.Where(p => !PageOwn.Contains(p.Key)));
+            var page = Lines.Over(new() { ["layout"] = layout }, entry.Where(p => !PageOwn.Contains(p.Key)));
             if (entry["details"] is JsonObject block && !block.ContainsKey("payload")) page["details"] = Details(layout, block);
             var parts = Whole(entry["parts"]);
             if (entry["columns"] is not { } columns) page["args"] = entry["args"]?.DeepClone();

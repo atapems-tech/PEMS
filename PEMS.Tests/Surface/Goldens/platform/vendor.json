@@ -1821,13 +1821,6 @@
         "en": "Vendor",
         "fa": "فروشنده"
       }
-    },
-    "redirect /vendor-details": {
-      "declared": "/p/vendor-details",
-      "definition": "vendor-details",
-      "goesTo": "/p/vendor-details",
-      "kind": "redirect",
-      "sample": "/vendor-details"
     }
   },
   "appliers": {},

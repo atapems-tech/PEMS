@@ -2901,48 +2901,6 @@
     "/p/barcode.identity._detail": {
       "found": false,
       "kind": "page"
-    },
-    "redirect /Barcode/BulkGenerate": {
-      "declared": "/p/barcode-bulk",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/barcode-bulk",
-      "kind": "redirect",
-      "sample": "/Barcode/BulkGenerate"
-    },
-    "redirect /Barcode/Resolve": {
-      "declared": "/p/barcode-scan",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/barcode-scan",
-      "kind": "redirect",
-      "sample": "/Barcode/Resolve"
-    },
-    "redirect /Barcode/Verify": {
-      "declared": "/p/barcode-verify",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/barcode-verify",
-      "kind": "redirect",
-      "sample": "/Barcode/Verify"
-    },
-    "redirect /barcode-bulk": {
-      "declared": "/p/barcode-bulk",
-      "definition": "barcode-bulk",
-      "goesTo": "/p/barcode-bulk",
-      "kind": "redirect",
-      "sample": "/barcode-bulk"
-    },
-    "redirect /barcode-scan": {
-      "declared": "/p/barcode-scan",
-      "definition": "barcode-scan",
-      "goesTo": "/p/barcode-scan",
-      "kind": "redirect",
-      "sample": "/barcode-scan"
-    },
-    "redirect /barcode-verify": {
-      "declared": "/p/barcode-verify",
-      "definition": "barcode-verify",
-      "goesTo": "/p/barcode-verify",
-      "kind": "redirect",
-      "sample": "/barcode-verify"
     }
   },
   "appliers": {},

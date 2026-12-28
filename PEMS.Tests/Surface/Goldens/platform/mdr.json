@@ -1432,13 +1432,6 @@
         "en": "MDR import",
         "fa": "ورود MDR"
       }
-    },
-    "redirect /mdr-import": {
-      "declared": "/p/mdr-import",
-      "definition": "mdr-import",
-      "goesTo": "/p/mdr-import",
-      "kind": "redirect",
-      "sample": "/mdr-import"
     }
   },
   "appliers": {},

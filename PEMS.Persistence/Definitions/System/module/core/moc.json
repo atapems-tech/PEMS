@@ -17,29 +17,6 @@
         "payload": { "module": "Moc", "entities": { "MOC": { "key": "MOCId", "roles": { "read": ["SystemAdmin"] } } } }
       }
     },
-    "contents": { "models": ["moc.change"], "flows": ["moc.change"] },
-    "routes": {
-      "moc-old-addresses": {
-        "version": 1,
-        "title": { "fa": "نشانی‌های قدیمی MOC", "en": "Old MOC addresses" },
-        "description": {
-          "fa": "نشانی‌های صفحه‌ها و فرم‌های قدیمی MOC، هر کدام به صفحه‌ی خود در مدل moc.change.",
-          "en": "The addresses of the old MOC pages and forms, each sent to its page of the model moc.change."
-        },
-        "payload": {
-          "routes": [
-            { "pattern": "MOC", "target": "/moc/change" },
-            { "pattern": "MOC/Index", "target": "/moc/change" },
-            { "pattern": "MOC/Raise", "target": "/moc/change/new" },
-            { "pattern": "MOC/Details/{id}", "target": "/moc/change/{id}" },
-            { "pattern": "mocs", "target": "/moc/change" },
-            { "pattern": "moc-details", "target": "/moc/change/{id}", "fromQuery": ["id"] },
-            { "pattern": "p/mocs", "target": "/moc/change" },
-            { "pattern": "p/moc-details", "target": "/moc/change/{id}", "fromQuery": ["id"] },
-            { "pattern": "f/moc-raise", "target": "/moc/change/new" }
-          ]
-        }
-      }
-    }
+    "contents": { "models": ["moc.change"], "flows": ["moc.change"] }
   }
 }

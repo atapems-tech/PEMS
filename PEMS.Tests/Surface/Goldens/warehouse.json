@@ -10375,20 +10375,6 @@
     "GET /api/warehouse/store-requisition/{id}": {
       "kind": "api",
       "runs": "/d/warehouse.store-requisition"
-    },
-    "redirect /Warehouse/WarehouseIntake/Details/{id}": {
-      "declared": "/p/warehouse-intake?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/warehouse-intake?id=1",
-      "kind": "redirect",
-      "sample": "/Warehouse/WarehouseIntake/Details/1"
-    },
-    "redirect /warehouse-intake": {
-      "declared": "/p/warehouse-intake",
-      "definition": "warehouse-intake",
-      "goesTo": "/p/warehouse-intake",
-      "kind": "redirect",
-      "sample": "/warehouse-intake"
     }
   },
   "appliers": {},

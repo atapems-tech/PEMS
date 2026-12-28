@@ -6288,13 +6288,6 @@
         "en": "Tender",
         "fa": "مناقصه"
       }
-    },
-    "redirect /tender-details": {
-      "declared": "/p/tender-details",
-      "definition": "tender-details",
-      "goesTo": "/p/tender-details",
-      "kind": "redirect",
-      "sample": "/tender-details"
     }
   },
   "appliers": {},

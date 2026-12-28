@@ -15934,34 +15934,6 @@
     "PUT /api/vdr/settings/{id}": {
       "kind": "api",
       "runs": "/a/vdr.settings.save"
-    },
-    "redirect /VDR/Export": {
-      "declared": "/a/vdr-export",
-      "definition": "legacy-redirects",
-      "goesTo": "/a/vdr-export",
-      "kind": "redirect",
-      "sample": "/VDR/Export"
-    },
-    "redirect /vdr": {
-      "declared": "/p/vdr",
-      "definition": "vdr",
-      "goesTo": "/p/vdr",
-      "kind": "redirect",
-      "sample": "/vdr"
-    },
-    "redirect /vdr-details": {
-      "declared": "/p/vdr-details",
-      "definition": "vdr-details",
-      "goesTo": "/p/vdr-details",
-      "kind": "redirect",
-      "sample": "/vdr-details"
-    },
-    "redirect /vdr-import": {
-      "declared": "/p/vdr-import",
-      "definition": "vdr-import",
-      "goesTo": "/p/vdr-import",
-      "kind": "redirect",
-      "sample": "/vdr-import"
     }
   },
   "appliers": {},

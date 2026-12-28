@@ -26,7 +26,6 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
     public async Task<IActionResult> Index([FromRoute] string key, string? id, CancellationToken ct)
     {
         var loaded = await LoadAsync(key, id, ct);
-        if (loaded.Early is NotFoundResult && await RouteTableExtensions.MovedAsync(this, ct) is { } moved) return moved;
         if (loaded.Early is not null) return loaded.Early;
         var start = new FormStartValues(HttpContext, loaded.Form!, loaded.Context, actions, records, reader);
         var status = await start.FillAsync(id, ct);

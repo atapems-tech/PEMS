@@ -35,10 +35,10 @@ public sealed class DefinitionSectionsTests : IDisposable
         var payload = new JsonObject();
         var expected = new Dictionary<string, (string Kind, string Payload)>
         {
-            ["pages"] = ("page", "{\"layout\":\"list-page\",\"route\":\"/p/a\"}"), ["forms"] = ("form", "{\"id\":\"f\",\"fields\":[]}"),
+            ["pages"] = ("page", "{\"layout\":\"list-page\"}"), ["forms"] = ("form", "{\"id\":\"f\",\"fields\":[]}"),
             ["sources"] = ("data-source", "{\"kind\":\"provider\",\"provider\":\"x\"}"), ["actions"] = ("action", "{\"kind\":\"handler\",\"handler\":\"y\"}"),
             ["permissions"] = ("permission-set", "{\"module\":\"M\",\"permissions\":[]}"),
-            ["routes"] = ("route", "{\"routes\":[]}"), ["seed"] = ("reference-data", "{\"lists\":[]}"),
+            ["seed"] = ("reference-data", "{\"lists\":[]}"),
             ["components"] = ("component", "{\"parameters\":{},\"instances\":[]}"), ["layouts"] = ("layout", "{\"root\":{\"tag\":\"div\"}}"),
         };
         foreach (var (section, (_, json)) in expected)
@@ -47,7 +47,7 @@ public sealed class DefinitionSectionsTests : IDisposable
         var container = DefinitionSections.Expand("module", "m", payload);
 
         Assert.Empty(container.Problems);
-        Assert.Equal(9, container.Definitions.Count);   // no module section: the container gives no module of its own
+        Assert.Equal(8, container.Definitions.Count);   // no module section: the container gives no module of its own
         foreach (var (section, (kind, json)) in expected)
         {
             var held = Assert.Single(container.Definitions, d => d.Key == "old-" + section);
@@ -62,11 +62,11 @@ public sealed class DefinitionSectionsTests : IDisposable
     [Fact]
     public void A_held_definition_keeps_its_description_version_and_own_app_key()
     {
-        var entry = Entry("{\"routes\":[]}");
+        var entry = Entry("{\"lists\":[]}");
         entry["description"] = new JsonObject { ["en"] = "Why", ["fa"] = "چرا" };
         entry["version"] = 3;
         entry["appKey"] = "other";
-        var held = Assert.Single(DefinitionSections.Expand("module", "core", new JsonObject { ["routes"] = new JsonObject { ["r"] = entry } }).Definitions);
+        var held = Assert.Single(DefinitionSections.Expand("module", "core", new JsonObject { ["seed"] = new JsonObject { ["r"] = entry } }).Definitions);
         Same("{\"en\":\"Why\",\"fa\":\"چرا\"}", held.DescriptionJson!);
         Assert.Equal((3, "other"), (held.Version, held.AppKey));
     }

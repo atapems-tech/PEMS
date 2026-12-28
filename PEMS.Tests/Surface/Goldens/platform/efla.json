@@ -964,34 +964,6 @@
         "en": "Equipment functional location assignment",
         "fa": "تخصیص مکان عملیاتی به تجهیز"
       }
-    },
-    "redirect /EquipmentFunctionalLocationAssignment": {
-      "declared": "/p/efla",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/efla",
-      "kind": "redirect",
-      "sample": "/EquipmentFunctionalLocationAssignment"
-    },
-    "redirect /EquipmentFunctionalLocationAssignment/Index": {
-      "declared": "/p/efla",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/efla",
-      "kind": "redirect",
-      "sample": "/EquipmentFunctionalLocationAssignment/Index"
-    },
-    "redirect /EquipmentFunctionalLocationAssignment/Upload": {
-      "declared": "/p/efla",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/efla",
-      "kind": "redirect",
-      "sample": "/EquipmentFunctionalLocationAssignment/Upload"
-    },
-    "redirect /efla": {
-      "declared": "/p/efla",
-      "definition": "efla",
-      "goesTo": "/p/efla",
-      "kind": "redirect",
-      "sample": "/efla"
     }
   },
   "appliers": {},

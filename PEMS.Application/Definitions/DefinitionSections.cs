@@ -16,7 +16,7 @@ public static partial class DefinitionSections
     public static readonly IReadOnlyDictionary<string, string> Contained = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["pages"] = "page", ["forms"] = "form", ["sources"] = "data-source", ["actions"] = "action",
-        ["permissions"] = "permission-set", ["routes"] = "route", ["seed"] = "reference-data", ["components"] = "component",
+        ["permissions"] = "permission-set", ["seed"] = "reference-data", ["components"] = "component",
         ["layouts"] = "layout",
     };
 

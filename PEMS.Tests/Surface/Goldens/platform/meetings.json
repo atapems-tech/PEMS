@@ -206,13 +206,6 @@
         "en": "Meetings",
         "fa": "جلسات"
       }
-    },
-    "redirect /meetings": {
-      "declared": "/p/meetings",
-      "definition": "meetings",
-      "goesTo": "/p/meetings",
-      "kind": "redirect",
-      "sample": "/meetings"
     }
   },
   "appliers": {},

@@ -30,7 +30,7 @@ public sealed class DefinitionOwnership
         // set to files for development (Definitions:Ownership:{kind}=files, hot reload of a folder); one owner per kind, never both.
         ["layout"] = DefinitionOwner.Database, ["page"] = DefinitionOwner.Database, ["form"] = DefinitionOwner.Database, ["view"] = DefinitionOwner.Database,
         ["dashboard"] = DefinitionOwner.Database, ["action"] = DefinitionOwner.Database, ["data-source"] = DefinitionOwner.Database,
-        ["option-set"] = DefinitionOwner.Database, ["menu"] = DefinitionOwner.Database, ["route"] = DefinitionOwner.Database,
+        ["option-set"] = DefinitionOwner.Database, ["menu"] = DefinitionOwner.Database,
             ["component"] = DefinitionOwner.Database,
         // The kinds of module-as-data and the theme are shipped into the definition tables like the UI kinds, so the database serves them too.
         ["record-type"] = DefinitionOwner.Database, ["reference-data"] = DefinitionOwner.Database, ["permission-set"] = DefinitionOwner.Database,

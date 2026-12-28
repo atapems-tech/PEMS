@@ -912,27 +912,6 @@
         "en": "Maintenance History Import",
         "fa": "ورود سوابق نگهداری"
       }
-    },
-    "redirect /MaintenanceHistoryImport": {
-      "declared": "/p/history-import",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/history-import",
-      "kind": "redirect",
-      "sample": "/MaintenanceHistoryImport"
-    },
-    "redirect /MaintenanceHistoryImport/Index": {
-      "declared": "/p/history-import",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/history-import",
-      "kind": "redirect",
-      "sample": "/MaintenanceHistoryImport/Index"
-    },
-    "redirect /history-import": {
-      "declared": "/p/history-import",
-      "definition": "history-import",
-      "goesTo": "/p/history-import",
-      "kind": "redirect",
-      "sample": "/history-import"
     }
   },
   "appliers": {},

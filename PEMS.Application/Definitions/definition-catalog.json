@@ -301,7 +301,6 @@
           } },
         "permissions": { "$ref": "#/definitions/members", "description": { "en": "The permission sets of the module (permissions, roles, grants: the permissions matrix), by key.", "fa": "مجموعه‌های مجوز ماژول (مجوزها، نقش‌ها، اعطاها: ماتریس دسترسی)، به تفکیک کلید." } },
         "settings": { "$ref": "#/inputs/module.settings", "description": { "en": "The settings groups of the module, read by the shell and the engines.", "fa": "گروه‌های تنظیمات ماژول که پوسته و موتورها می‌خوانند." } },
-        "routes": { "$ref": "#/definitions/members", "description": { "en": "Route tables and legacy redirects, by key.", "fa": "جدول‌های مسیر و تغییر مسیرهای قدیمی، به تفکیک کلید." } },
         "seed": { "$ref": "#/definitions/members", "description": { "en": "Shipped reference data that belongs to no single model, by key.", "fa": "داده مرجع عرضه‌شده‌ای که به یک مدل تنها تعلق ندارد، به تفکیک کلید." } },
         "pages": { "$ref": "#/definitions/pageMembers", "description": { "en": "Pages shared across the module, by key.", "fa": "صفحه‌های مشترک ماژول، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/formMembers", "description": { "en": "Forms shared across the module, by key.", "fa": "فرم‌های مشترک ماژول، به تفکیک کلید." } },
@@ -709,7 +708,6 @@
     "page": { "type": "object", "description": { "en": "The inputs of page.", "fa": "ورودی‌های page." }, "properties": {
       "layout": { "description": { "en": "The key of the layout the page or document uses.", "fa": "کلید چیدمانی که صفحه یا سند به‌کار می‌برد." } },
       "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." } },
-      "route": { "description": { "en": "The address of the page.", "fa": "نشانی صفحه." } },
       "permission": { "of": "permissions", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
       "template": { "description": { "en": "The template this part is made from.", "fa": "الگویی که این بخش از آن ساخته می‌شود." } },
       "args": { "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." } },
@@ -2011,17 +2009,6 @@
         "not": {"description": {"en": "The values the parameter may not have; it also holds when the request gives none.", "fa": "مقدارهایی که پارامتر نباید داشته باشد؛ وقتی درخواست مقداری ندهد نیز برقرار است."}},
         "given": {"description": {"en": "true: the request gives any value; false: it gives none.", "fa": "true: درخواست هر مقداری بدهد؛ false: درخواست مقداری ندهد."}}
       } },
-    "route": { "type": "object", "description": { "en": "The inputs of route.", "fa": "ورودی‌های route." }, "properties": {
-      "pattern": { "description": { "en": "The pattern: of an address, or of a number.", "fa": "الگو: الگوی نشانی یا شماره." } },
-      "target": { "description": { "en": "The target: the model or entity a lookup points to, or the address a route leads to.", "fa": "مقصد: مدل یا موجودیتی که جست‌وجو به آن اشاره می‌کند، یا نشانی‌ای که مسیر به آن می‌رسد." } },
-      "permanent": { "description": { "en": "A permanent redirect.", "fa": "تغییر مسیر دائمی." } },
-      "fromQuery": { "description": { "en": "Query parameters carried into the target.", "fa": "پارامترهای پرس‌وجو که به مقصد برده می‌شوند." } },
-      "oldAddress": { "description": { "en": "The pattern is an old address kept as a redirect.", "fa": "الگو یک نشانی قدیمی است که به‌صورت تغییر مسیر نگه داشته شده است." } },
-      "filters": { "type": "boolean", "description": { "en": "The query of the request is handed on as filters of the list: name becomes f.name.", "fa": "پارامترهای درخواست به‌صورت پالایه فهرست برده می‌شوند: name به f.name تبدیل می‌شود." } }
-    } },
-    "routes": { "type": "object", "description": { "en": "The inputs of routes.", "fa": "ورودی‌های routes." }, "properties": {
-      "routes": { "type": "array", "items": { "$ref": "#/inputs/route" }, "description": { "en": "The routes of the table.", "fa": "مسیرهای این جدول." } }
-    } },
     "flow": { "type": "object", "description": { "en": "The inputs of flow.", "fa": "ورودی‌های flow." }, "properties": {
       "slug": { "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
       "model": { "of": "models", "description": { "en": "The model (module.slug) this part reads or writes.", "fa": "مدلی (module.slug) که این بخش می‌خواند یا می‌نویسد." } },

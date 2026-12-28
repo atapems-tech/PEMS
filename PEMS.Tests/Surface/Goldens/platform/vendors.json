@@ -610,13 +610,6 @@
         "en": "Vendors",
         "fa": "فروشندگان"
       }
-    },
-    "redirect /vendors": {
-      "declared": "/p/vendors",
-      "definition": "vendors",
-      "goesTo": "/p/vendors",
-      "kind": "redirect",
-      "sample": "/vendors"
     }
   },
   "appliers": {},

@@ -1613,13 +1613,6 @@
         "en": "Executive Dashboard",
         "fa": "داشبورد مدیریتی"
       }
-    },
-    "redirect /executive-dashboard": {
-      "declared": "/p/executive-dashboard",
-      "definition": "executive-dashboard",
-      "goesTo": "/p/executive-dashboard",
-      "kind": "redirect",
-      "sample": "/executive-dashboard"
     }
   },
   "appliers": {},

@@ -14,17 +14,4 @@ public sealed class AdminAuditDefinitionsTests
     [InlineData("security-events-grid", "-occurred-at-utc")]
     public void A_log_is_shown_newest_first(string source, string sort)
         => Assert.Equal(sort, string.Join(",", EntityJson.Names(ShippedDefinitions.Payload("data-source", source)["parameters"]!["sort"])));
-
-    [Theory]
-    [InlineData("Admin/AuditLog", "audit-log")]
-    [InlineData("Admin/AuditLog/Index", "audit-log")]
-    [InlineData("Admin/AuthorizationAudit/Index", "authorization-audit")]
-    [InlineData("Admin/SoDPolicy/Create", "sod-policies")]
-    [InlineData("Admin/SecurityEvents", "security-events")]
-    public void The_address_of_a_deleted_controller_still_reaches_its_definition_page(string oldAddress, string page)
-    {
-        // SCRUM-1231: a row of the route list or the naming rule serves the old address
-        Assert.Equal("/p/" + page, ShippedRouteTable.Resolve(oldAddress));
-        Assert.True(ShippedDefinitions.Exists("page", page));     // the page the old address leads to ships
-    }
 }

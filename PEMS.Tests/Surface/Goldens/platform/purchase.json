@@ -2255,20 +2255,6 @@
         "en": "Purchase orders",
         "fa": "سفارش‌های خرید"
       }
-    },
-    "redirect /purchase-order-details": {
-      "declared": "/p/purchase-order-details",
-      "definition": "purchase-order-details",
-      "goesTo": "/p/purchase-order-details",
-      "kind": "redirect",
-      "sample": "/purchase-order-details"
-    },
-    "redirect /purchase-orders": {
-      "declared": "/p/purchase-orders",
-      "definition": "purchase-orders",
-      "goesTo": "/p/purchase-orders",
-      "kind": "redirect",
-      "sample": "/purchase-orders"
     }
   },
   "appliers": {},

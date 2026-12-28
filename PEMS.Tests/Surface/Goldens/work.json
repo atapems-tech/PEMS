@@ -28806,41 +28806,6 @@
     "PUT /api/work/settings/{id}": {
       "kind": "api",
       "runs": "/a/work.settings.save"
-    },
-    "redirect /work-order-details": {
-      "declared": "/p/work-order-details",
-      "definition": "work-order-details",
-      "goesTo": "/p/work-order-details",
-      "kind": "redirect",
-      "sample": "/work-order-details"
-    },
-    "redirect /work-orders": {
-      "declared": "/p/work-orders",
-      "definition": "work-orders",
-      "goesTo": "/p/work-orders",
-      "kind": "redirect",
-      "sample": "/work-orders"
-    },
-    "redirect /work-orders-mine": {
-      "declared": "/p/work-orders-mine",
-      "definition": "work-orders-mine",
-      "goesTo": "/p/work-orders-mine",
-      "kind": "redirect",
-      "sample": "/work-orders-mine"
-    },
-    "redirect /work-request-details": {
-      "declared": "/p/work-request-details",
-      "definition": "work-request-details",
-      "goesTo": "/p/work-request-details",
-      "kind": "redirect",
-      "sample": "/work-request-details"
-    },
-    "redirect /work-requests": {
-      "declared": "/p/work-requests",
-      "definition": "work-requests",
-      "goesTo": "/p/work-requests",
-      "kind": "redirect",
-      "sample": "/work-requests"
     }
   },
   "appliers": {},

@@ -284,13 +284,6 @@
         "en": "Inspections",
         "fa": "بازرسی‌ها"
       }
-    },
-    "redirect /inspections": {
-      "declared": "/p/inspections",
-      "definition": "inspections",
-      "goesTo": "/p/inspections",
-      "kind": "redirect",
-      "sample": "/inspections"
     }
   },
   "appliers": {},

@@ -100,7 +100,6 @@
           "title": { "en": "shop-orders", "fa": "ع shop-orders" },
           "payload": {
             "layout": "x",
-            "route": "shop-orders",
             "regions": { "content": [{ "inputs": { "url": "/d/shop-order-grid", "actions": [{ "url": "/f/shop-order/{id}" }] } }] }
           }
         }
@@ -133,10 +132,7 @@
     },
     "payload": {
       "module": { "slug": "core" },
-      "contents": { "screens": ["core.misc-page"] },
-      "routes": {
-        "legacy-redirects": { "version": 1, "title": { "en": "legacy-redirects", "fa": "ع legacy-redirects" }, "payload": { "routes": [{ "pattern": "p/old", "target": "/new" }] } }
-      }
+      "contents": { "screens": ["core.misc-page"] }
     }
   },
   "module/core/misc.json": {
@@ -207,7 +203,7 @@
         "misc-page": {
           "version": 1,
           "title": { "en": "misc-page", "fa": "ع misc-page" },
-          "payload": { "layout": "x", "route": "misc-page", "regions": { "content": [{ "inputs": { "url": "/f/misc-form" } }] } }
+          "payload": { "layout": "x", "regions": { "content": [{ "inputs": { "url": "/f/misc-form" } }] } }
         }
       },
       "forms": {
@@ -234,7 +230,7 @@
         "shop-board": {
           "version": 1,
           "title": { "en": "shop-board", "fa": "ع shop-board" },
-          "payload": { "layout": "x", "route": "shop-board", "regions": { "content": [{ "inputs": { "url": "/d/shop-shared" } }] } }
+          "payload": { "layout": "x", "regions": { "content": [{ "inputs": { "url": "/d/shop-shared" } }] } }
         }
       }
     }
@@ -261,7 +257,7 @@
         "shop-report": {
           "version": 1,
           "title": { "en": "shop-report", "fa": "ع shop-report" },
-          "payload": { "layout": "x", "route": "shop-report", "regions": { "content": [{ "inputs": { "url": "/d/shop-report-src?x=1" } }] } }
+          "payload": { "layout": "x", "regions": { "content": [{ "inputs": { "url": "/d/shop-report-src?x=1" } }] } }
         }
       },
       "sources": {
@@ -285,7 +281,7 @@
         "shop-wall": {
           "version": 1,
           "title": { "en": "shop-wall", "fa": "ع shop-wall" },
-          "payload": { "layout": "x", "route": "shop-wall", "regions": { "content": [{ "inputs": { "url": "/d/shop-shared" } }] } }
+          "payload": { "layout": "x", "regions": { "content": [{ "inputs": { "url": "/d/shop-shared" } }] } }
         }
       }
     }

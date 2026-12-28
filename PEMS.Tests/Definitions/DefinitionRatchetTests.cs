@@ -27,7 +27,7 @@ public sealed class DefinitionRatchetTests
             .Select(f => Path.GetRelativePath(Root, f).Replace('\\', '/'))
             .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/"))
             .OrderBy(f => f, StringComparer.Ordinal).ToList();
-        var actions = typeof(PEMS.Web.Definitions.RouteTable).Assembly.GetTypes()
+        var actions = typeof(PEMS.Web.Definitions.PageRenderer).Assembly.GetTypes()
             .Where(t => t is { IsAbstract: false, IsClass: true } && !t.IsNested && typeof(ControllerBase).IsAssignableFrom(t))
             .ToDictionary(t => t.FullName!, t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Count(m => !m.IsSpecialName && m.GetCustomAttribute<NonActionAttribute>() is null), StringComparer.Ordinal);
         return new Snapshot(views, actions);

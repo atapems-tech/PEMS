@@ -8306,27 +8306,6 @@
         "en": "RCM / FMEA of an equipment class",
         "fa": "RCM / FMEA یک کلاس تجهیز"
       }
-    },
-    "redirect /RcmFmea/ClassDetail/{id}": {
-      "declared": "/p/rcm-fmea-class?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/rcm-fmea-class?id=1",
-      "kind": "redirect",
-      "sample": "/RcmFmea/ClassDetail/1"
-    },
-    "redirect /rcm-fmea": {
-      "declared": "/p/rcm-fmea",
-      "definition": "rcm-fmea",
-      "goesTo": "/p/rcm-fmea",
-      "kind": "redirect",
-      "sample": "/rcm-fmea"
-    },
-    "redirect /rcm-fmea-class": {
-      "declared": "/p/rcm-fmea-class",
-      "definition": "rcm-fmea-class",
-      "goesTo": "/p/rcm-fmea-class",
-      "kind": "redirect",
-      "sample": "/rcm-fmea-class"
     }
   },
   "appliers": {},

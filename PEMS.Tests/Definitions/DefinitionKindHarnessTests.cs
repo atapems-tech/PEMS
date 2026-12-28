@@ -37,7 +37,6 @@ public sealed class DefinitionKindHarnessTests
         nameof(LayoutDefinitionKind) => "layout",
         nameof(DataSourceDefinitionKind) => "data-source",
         nameof(ActionDefinitionKind) => "action",
-        nameof(RouteDefinitionKind) => "route",
         nameof(ComponentDefinitionKind) => "component",
         "MenuDefinitionKind" => "menu",
         nameof(ReferenceDataKind) => "reference-data",

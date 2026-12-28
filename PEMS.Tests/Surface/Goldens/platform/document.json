@@ -2978,48 +2978,6 @@
         "en": "Document Workflow",
         "fa": "گردش‌کار مدارک"
       }
-    },
-    "redirect /DocumentRegister/ExportExcel": {
-      "declared": "/a/document-register-export",
-      "definition": "legacy-redirects",
-      "goesTo": "/a/document-register-export",
-      "kind": "redirect",
-      "sample": "/DocumentRegister/ExportExcel"
-    },
-    "redirect /DocumentUpload": {
-      "declared": "/f/document-upload",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/document-upload",
-      "kind": "redirect",
-      "sample": "/DocumentUpload"
-    },
-    "redirect /DocumentUpload/Index": {
-      "declared": "/f/document-upload",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/document-upload",
-      "kind": "redirect",
-      "sample": "/DocumentUpload/Index"
-    },
-    "redirect /document-register": {
-      "declared": "/p/document-register",
-      "definition": "document-register",
-      "goesTo": "/p/document-register",
-      "kind": "redirect",
-      "sample": "/document-register"
-    },
-    "redirect /document-revisions": {
-      "declared": "/p/document-revisions",
-      "definition": "document-revisions",
-      "goesTo": "/p/document-revisions",
-      "kind": "redirect",
-      "sample": "/document-revisions"
-    },
-    "redirect /document-workflow": {
-      "declared": "/p/document-workflow",
-      "definition": "document-workflow",
-      "goesTo": "/p/document-workflow",
-      "kind": "redirect",
-      "sample": "/document-workflow"
     }
   },
   "appliers": {},

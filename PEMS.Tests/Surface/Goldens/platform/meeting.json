@@ -1929,13 +1929,6 @@
         "en": "Meeting",
         "fa": "جلسه"
       }
-    },
-    "redirect /meeting-details": {
-      "declared": "/p/meeting-details",
-      "definition": "meeting-details",
-      "goesTo": "/p/meeting-details",
-      "kind": "redirect",
-      "sample": "/meeting-details"
     }
   },
   "appliers": {},

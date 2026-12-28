@@ -498,13 +498,6 @@
         "en": "Contracts",
         "fa": "قراردادها"
       }
-    },
-    "redirect /contracts": {
-      "declared": "/p/contracts",
-      "definition": "contracts",
-      "goesTo": "/p/contracts",
-      "kind": "redirect",
-      "sample": "/contracts"
     }
   },
   "appliers": {},

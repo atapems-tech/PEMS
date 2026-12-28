@@ -4773,13 +4773,6 @@
         "en": "Employee details",
         "fa": "جزئیات کارمند"
       }
-    },
-    "redirect /employee-details": {
-      "declared": "/p/employee-details",
-      "definition": "employee-details",
-      "goesTo": "/p/employee-details",
-      "kind": "redirect",
-      "sample": "/employee-details"
     }
   },
   "appliers": {},

@@ -1011,20 +1011,6 @@
         "en": "Projects details",
         "fa": "جزئیات پروژه‌ها"
       }
-    },
-    "redirect /Projects/{*rest}": {
-      "declared": "/p/projects",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/projects",
-      "kind": "redirect",
-      "sample": "/Projects"
-    },
-    "redirect /projects": {
-      "declared": "/p/projects",
-      "definition": "projects",
-      "goesTo": "/p/projects",
-      "kind": "redirect",
-      "sample": "/projects"
     }
   },
   "appliers": {},

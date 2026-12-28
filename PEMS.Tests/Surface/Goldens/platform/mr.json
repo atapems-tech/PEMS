@@ -3757,41 +3757,6 @@
         "en": "MRQ Management",
         "fa": "مدیریت MRQ"
       }
-    },
-    "redirect /MaterialRequisition/Create": {
-      "declared": "/f/mr-create",
-      "definition": "legacy-redirects",
-      "goesTo": "/f/mr-create",
-      "kind": "redirect",
-      "sample": "/MaterialRequisition/Create"
-    },
-    "redirect /MaterialRequisition/Details/{id}": {
-      "declared": "/p/mr-details?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/mr-details?id=1",
-      "kind": "redirect",
-      "sample": "/MaterialRequisition/Details/1"
-    },
-    "redirect /MaterialRequisition/Quotations": {
-      "declared": "/p/mr-quotations",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/mr-quotations",
-      "kind": "redirect",
-      "sample": "/MaterialRequisition/Quotations"
-    },
-    "redirect /mr-details": {
-      "declared": "/p/mr-details",
-      "definition": "mr-details",
-      "goesTo": "/p/mr-details",
-      "kind": "redirect",
-      "sample": "/mr-details"
-    },
-    "redirect /mr-quotations": {
-      "declared": "/p/mr-quotations",
-      "definition": "mr-quotations",
-      "goesTo": "/p/mr-quotations",
-      "kind": "redirect",
-      "sample": "/mr-quotations"
     }
   },
   "appliers": {},

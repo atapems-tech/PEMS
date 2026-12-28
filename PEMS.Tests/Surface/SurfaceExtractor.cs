@@ -23,7 +23,7 @@ namespace PEMS.Tests.Surface;
 /// <list type="bullet">
 /// <item><c>definitions</c>: the shipped definitions of the group by kind (the coverage list);</item>
 /// <item><c>addresses</c>: every address a user can reach, keyed by the address (<c>/p/k</c>, <c>/f/k</c>, <c>/f/k/{id}</c>, <c>/a/k</c>, <c>/d/k</c>, the slug addresses <c>/m/x...</c>,
-/// <c>GET /api/m/x...</c>, <c>redirect /Old/Path</c>), with its kind, key, permission, handler or provider, and for pages the parts and their whole grid columns, for forms the whole field
+/// <c>GET /api/m/x...</c>), with its kind, key, permission, handler or provider, and for pages the parts and their whole grid columns, for forms the whole field
 /// descriptors (every public property of <see cref="FieldDescriptor"/>, the columns of repeating rows included);</item>
 /// <item><c>workflows</c>: statuses and transitions with roles; <c>menus</c>: the sidebar items with their rules;</item>
 /// <item><c>roles</c>: per role the system knows (<see cref="KnownRolesAsync"/>) that reaches anything of the group: the addresses it may open or run (<c>may</c>, the executors' and the
@@ -33,7 +33,7 @@ namespace PEMS.Tests.Surface;
 /// </list>
 /// The candidate addresses are the group's own definitions, the addresses the model store derives for its models (<see cref="DerivedModelStore.DerivedKeys"/>) and the slug addresses of its
 /// models and screens (<see cref="ModelAddresses.OfModel"/>, <see cref="ModelAddresses.OfScreen"/>), the API routes of <see cref="ModelApiController"/> (<see cref="ModelApiController.Runners"/>),
-/// the rows of the route table (<see cref="RouteTable.RowsAsync"/>), and every address of the group that a resolved page, form or action names (followed until no new one is found). A derived
+/// and every address of the group that a resolved page, form or action names (followed until no new one is found). A derived
 /// candidate that resolves to nothing is left out; a named one that resolves to nothing is kept with <c>found: false</c> (a broken link).
 /// </summary>
 internal sealed class SurfaceExtractor(SurfaceWorld world)
@@ -59,7 +59,6 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     private readonly Dictionary<string, IReadOnlyList<PublishedDefinition>> _lists = new(StringComparer.Ordinal);
     private IReadOnlyList<PEMS.Application.DTOs.NavigationMenuItemDto>? _menuItems;
     private readonly Dictionary<string, IReadOnlyList<string>> _visibleMenu = new(StringComparer.Ordinal);
-    private IReadOnlyList<(string Group, string Address, JsonObject Redirect)>? _redirects;
     // SCRUM-1283 (time): an answer that depends only on the product's access is reused for a role that gets the same answers to the same questions (SurfaceWorld.Tracing)
     private readonly Dictionary<string, List<(List<SurfaceWorld.Asked> Asked, object Result)>> _memo = new(StringComparer.Ordinal);
 
@@ -184,8 +183,6 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         // the API of each model runs a data source or an action: found when that one is
         foreach (var (address, runs) in api)
             if (addresses.TryGetValue(runs, out var target) && target["found"] is null) addresses[address] = new JsonObject { ["kind"] = "api", ["runs"] = runs };
-        // the rows of the route table that belong to the group
-        foreach (var (address, redirect) in await RedirectsAsync(group, ct)) addresses[Unique(addresses, address)] = redirect;
 
         var surface = new JsonObject
         {
@@ -444,40 +441,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         return found;
     }
 
-    // ------------------------------------------------------------------ redirects, workflows, menus
-
-    /// <summary>
-    /// The rows of the route table (<see cref="RouteTable.RowsAsync"/>, in the order it tries them) that belong to the group: the group of where the table sends the row's own sample request,
-    /// else of its declared target, else of the definition the row came from; so each row is in exactly one group.
-    /// </summary>
-    private async Task<IReadOnlyList<(string Address, JsonObject Redirect)>> RedirectsAsync(string group, CancellationToken ct)
-    {
-        if (_redirects is null)
-        {
-            var table = world.Routes();
-            var all = new List<(string, string, JsonObject)>();
-            foreach (var row in await table.RowsAsync(SurfaceWorld.AppKey, ct))
-            {
-                var match = await table.MatchAsync(row.SamplePath, row.SampleQuery, SurfaceWorld.AppKey, ct);
-                var (address, redirect) = Redirect(row, match);
-                all.Add((GroupOfPath(match?.Location) ?? GroupOfPath(row.Target) ?? GroupOf(row.Key), address, redirect));
-            }
-            _redirects = all;
-        }
-        return _redirects.Where(r => r.Group == group).Select(r => (r.Address, (JsonObject)r.Redirect.DeepClone())).ToList();
-    }
-
-    private static (string Address, JsonObject Redirect) Redirect(RouteTable.Row row, RouteMatch? match)
-    {
-        {
-            var address = "redirect /" + row.Pattern + (row.FromQuery.Count == 0 ? "" : "?" + string.Join('&', row.FromQuery.Select(n => n + "={" + n + "}")));
-            return (address, new JsonObject
-            {
-                ["kind"] = "redirect", ["definition"] = row.Key, ["declared"] = row.Target, ["sample"] = row.SamplePath + row.SampleQuery, ["goesTo"] = match?.Location,
-                ["permanent"] = match?.Permanent == true ? true : null,
-            });
-        }
-    }
+    // ------------------------------------------------------------------ workflows, menus
 
     private async Task<IReadOnlyList<(string Key, ModelFlow Flow)>> ModelFlowsAsync(Func<string?, bool> mine, CancellationToken ct)
         => (await ListAsync(SlugKinds.Workflow, ct))

@@ -2349,27 +2349,6 @@
         "en": "Review an intake file",
         "fa": "بررسی فایل دریافتی"
       }
-    },
-    "redirect /Intake/Review/{id}": {
-      "declared": "/p/intake-review?id={id}",
-      "definition": "legacy-redirects",
-      "goesTo": "/p/intake-review?id=1",
-      "kind": "redirect",
-      "sample": "/Intake/Review/1"
-    },
-    "redirect /intake": {
-      "declared": "/p/intake",
-      "definition": "intake",
-      "goesTo": "/p/intake",
-      "kind": "redirect",
-      "sample": "/intake"
-    },
-    "redirect /intake-review": {
-      "declared": "/p/intake-review",
-      "definition": "intake-review",
-      "goesTo": "/p/intake-review",
-      "kind": "redirect",
-      "sample": "/intake-review"
     }
   },
   "appliers": {},
