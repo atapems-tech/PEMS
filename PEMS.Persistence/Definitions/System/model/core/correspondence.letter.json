@@ -5051,6 +5051,26 @@
             "value": "id",
             "label": "{transmittal-no}",
             "order": "transmittal-date"
+          },
+          "dcc-incoming-documents-opts": {
+            "title": { "en": "Engineering documents (incoming registration)", "fa": "مدارک مهندسی (ثبت وارده)" },
+            "permission": "EngineeringDocuments.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "documents.item",
+            "value": "id",
+            "label": "{document-no}",
+            "order": "document-no"
+          },
+          "dcc-incoming-requisitions-opts": {
+            "title": { "en": "Material requisitions (incoming registration)", "fa": "درخواست‌های خرید (ثبت وارده)" },
+            "permission": "MaterialRequisition.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "supply.material-requisition",
+            "value": "id",
+            "label": "{mr-number}",
+            "order": "mr-number"
           }
         },
         "fields": [
@@ -5139,7 +5159,8 @@
             "kind": "multiSelect",
             "label": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
             "span": 2,
-            "searchSource": "EngineeringDocument"
+            "optionsFrom": "dcc-incoming-documents-opts",
+            "searched": true
           },
           { "name": "linkVdrItemIds", "kind": "multiSelect", "searchable": true, "label": { "en": "VDR items", "fa": "اقلام VDR" }, "span": 2, "optionsFrom": "vdr.item.options" },
           {
@@ -5147,7 +5168,8 @@
             "kind": "multiSelect",
             "label": { "en": "Material requisitions", "fa": "درخواست‌های خرید" },
             "span": 2,
-            "searchSource": "MaterialRequisition"
+            "optionsFrom": "dcc-incoming-requisitions-opts",
+            "searched": true
           },
           {
             "name": "linkTransmittalIds",
