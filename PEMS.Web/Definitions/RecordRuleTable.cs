@@ -45,11 +45,13 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
 
     /// <summary>The table with the rules people keep as rows of a model: the active ones, in their order, read as the engine reads them.</summary>
     public static async Task<RuleTable?> ReadAsync(IRecordRows rows, JsonObject? p, CancellationToken ct)
+        => Of(p) is { } table ? await table.WithRulesAsync(rows, ct) : null;
+
+    public async Task<RuleTable> WithRulesAsync(IRecordRows rows, CancellationToken ct)
     {
-        if (Of(p) is not { } table) return null;
         var tiers = new List<RuleTableTier>();
-        foreach (var tier in table.Tiers) tiers.Add(tier.From is { } from ? tier with { Rules = await RulesAsync(rows, from, ct) } : tier);
-        return table with { Tiers = tiers };
+        foreach (var tier in Tiers) tiers.Add(tier.From is { } from ? tier with { Rules = await RulesAsync(rows, from, ct) } : tier);
+        return this with { Tiers = tiers };
     }
 
     // a rule without one of its texts would fit every record, so it does not count
@@ -295,13 +297,13 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
             errors.WrongType("/labels", "labels is an object: a compared field to its name in fa and en.");
     }
 
+    // the table without its rules: who may ask is a matter of the model alone
     private static async Task<(RuleTable? Table, RecordType? Type)> TableAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters,
         CancellationToken ct)
     {
         var action = await services.GetRequiredService<IDefinitionStore>()
             .GetPublishedAsync("action", parameters.GetValueOrDefault("action") ?? "", "core", ct);
-        var table = action is null ? null : await RuleTable.ReadAsync(services.GetRequiredService<IRecordRows>(),
-            (JsonNode.Parse(action.PayloadJson) as JsonObject)?["parameters"] as JsonObject, ct);
+        var table = action is null ? null : RuleTable.Of((JsonNode.Parse(action.PayloadJson) as JsonObject)?["parameters"] as JsonObject);
         return (table, table is null ? null : await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct));
     }
 
@@ -335,7 +337,7 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
             $"SELECT {string.Join(", ", inputs.Select(i => RecordSql.Column(type, i)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, inputs,
             ct);
         if (rows.Count == 0) return ([], 0);
-        var match = table.Find(rows[0]);
+        var match = (await table.WithRulesAsync(services.GetRequiredService<IRecordRows>(), ct)).Find(rows[0]);
         var labels = request.Parameters.Json("labels") as JsonObject;
         var persian = request.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         var row = new Dictionary<string, object?>(StringComparer.Ordinal)
