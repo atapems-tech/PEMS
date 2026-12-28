@@ -9,36 +9,36 @@ using static PEMS.Shared.Localization.CurrentText;
 namespace PEMS.Persistence.Services;
 
 /// <summary>The model designer: its fields and their choices.</summary>
-public sealed partial class KindDesigner
+public sealed partial class DefinitionDesigner
 {
     public async Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa,
         string? type, string? maxLength, string? precision, string? scale, string? required, string? defaultValue, string? target, string? formula,
         string? readRoles, string? writeRoles, string? helpEn, string? helpFa, string actor,
         string? choices = null, string? values = null)
     {
-        if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A field has its name in English and in Persian.");
-        if (Clean(helpEn) is null != (Clean(helpFa) is null)) return (false, "The help is given in English and in Persian, or not at all.");
+        if (Unnamed("A field", titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (Halved("The help", helpEn, helpFa) is { } halved) return (false, halved);
         var (found, current, published) = await ReadAsync(reference);
         if (found is null) return (false, $"The definition {reference} does not exist.");
         if (found.Kind != SlugKinds.Model) return (false, "Fields belong to a model.");
         var now = Clean(type) is null && current is not null ? FieldOf(current, Clean(self)) : null;   // a form with a fixed type sends none: it stays
         var kind = Clean(type) ?? Str(now?["type"]);
-        if (kind is null || !FieldTypes.Contains(kind)) return (false, "The type is one of " + string.Join(", ", FieldTypes) + ".");
+        if (kind is null || !Slug.FieldTypes.Contains(kind)) return (false, "The type is one of " + string.Join(", ", Slug.FieldTypes) + ".");
         if (Clean(values) is not (null or "convert" or "empty"))
             return (false, "The values of a changed field are kept with convert "
                 + "or left out with empty." + " | مقدارهای فیلدِ تغییرکرده با convert منتقل و با empty کنار گذاشته می‌شوند.");
-        var publishedFields = (published?["fields"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var publishedFields = Items(published, "fields").ToList();
 
         return await EditAsync(reference, actor, "Designer: field " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), root =>
         {
-            if (root["fields"] is not JsonArray fields) root["fields"] = fields = [];
+            var fields = ListIn(root, "fields");
             if (fields.OfType<JsonObject>().Any(f => f["slug"] is null && f["name"] is not null))
                 return "This model is written in the older form: change it in the general editor.";
             if (FieldToSave(root, fields, (self, slug, titleEn), publishedFields, out var field, out var was, out var draftType) is { } missing) return missing;
 
-            field["title"] = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
+            field["title"] = InBoth(titleEn, titleFa);
             field["type"] = kind;
-            if (Clean(helpEn) is { } he) field["help"] = new JsonObject { ["en"] = he, ["fa"] = Clean(helpFa) }; else field.Remove("help");
+            Keep(field, "help", Clean(helpEn) is { } help ? InBoth(help, helpFa!) : null);
 
             if (SetSize(field, kind, maxLength, precision, scale) is { } size) return size;
             if (was is not null && ChangeType(root, published!, was, field, Clean(values), draftType) is { } unconfirmed) return unconfirmed;
@@ -52,12 +52,12 @@ public sealed partial class KindDesigner
             else field.Remove("target");
             if (choices is not null && (kind == "choice" || field["choices"] is not null && Clean(choices) is not null))
             {
-                var publishedChoices = Slug.SlugsIn(publishedFields.FirstOrDefault(f => Str(f["slug"]) == Str(field["slug"]))?["choices"])
+                var publishedChoices = Slug.SlugsIn(BySlug(publishedFields, Str(field["slug"]))?["choices"])
                     .ToHashSet(StringComparer.Ordinal);
                 if (SetChoices(field, choices, publishedChoices) is { } wrong) return wrong;
             }
 
-            if (IsOn(required)) field["required"] = true; else field.Remove("required");
+            Keep(field, "required", IsOn(required) ? true : null);
             return SetDefault(field, kind, defaultValue) ?? SetFormula(field, formula) ?? SetRoles(field, "read", readRoles)
                 ?? SetRoles(field, "write", writeRoles);
         });
@@ -79,8 +79,8 @@ public sealed partial class KindDesigner
             return null;
         }
 
-        if (fields.OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == own) is not { } there) return $"The model has no field '{own}'.";
-        (field, was, draftType) = (there, publishedFields.FirstOrDefault(f => Str(f["slug"]) == own), Str(there["type"]));
+        if (BySlug(fields, own) is not { } there) return $"The model has no field '{own}'.";
+        (field, was, draftType) = (there, BySlug(publishedFields, own), Str(there["type"]));
         // A field that is not published yet takes the slug that followed its English name; the model's own references to it follow
         var publishedSlugs = publishedFields.Select(f => Str(f["slug"])).OfType<string>().ToList();
         var (old, refused) = Rename(fields, field, SlugKinds.Field, "the fields of the model", asked.Slug, publishedSlugs);
@@ -98,7 +98,7 @@ public sealed partial class KindDesigner
     {
         var text = Clean(formula);
         if (text is { Length: > MaxFormula }) return $"A formula is at most {MaxFormula} characters.";
-        if (text is null) field.Remove("formula"); else field["formula"] = text;
+        Keep(field, "formula", text);
         return null;
     }
 
@@ -151,11 +151,11 @@ public sealed partial class KindDesigner
     /// from its published type.</summary>
     public static void DeclareChange(JsonObject root, JsonObject published, string slug, string values)
     {
-        var type = Str((published["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == slug)?["type"]) ?? "text";
+        var type = Str(FieldOf(published, slug)?["type"]) ?? "text";
         var entry = new JsonObject { ["from"] = type };
         if (Mapping(published, slug) is { } column) entry = new JsonObject { ["from"] = column.DeepClone(), ["type"] = type };
         else if ((published["changed"] as JsonObject)?[slug] is JsonObject earlier
-            && !(Str(earlier["from"]) is { } word && (FieldTypes.Contains(word) || word == "reference"))) entry = (JsonObject)earlier.DeepClone();
+            && !(Str(earlier["from"]) is { } word && (Slug.FieldTypes.Contains(word) || word == "reference"))) entry = (JsonObject)earlier.DeepClone();
         entry["values"] = values;
         ((root["adopt"] as JsonObject)?["columns"] as JsonObject)?.Remove(slug);
         if (root["changed"] is not JsonObject changed) root["changed"] = changed = [];
@@ -206,14 +206,14 @@ public sealed partial class KindDesigner
     private static string? SetChoices(JsonObject field, string lines, IReadOnlySet<string> published)
     {
         if (Str(field["choices"]) is { } named) return Clean(lines) is null ? null : ChoicesElsewhere(named);
-        var before = (field["choices"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (JsonObject)c.DeepClone()).ToList();
+        var before = Items(field, "choices").Select(c => (JsonObject)c.DeepClone()).ToList();
         var choices = new JsonArray();
         foreach (var line in lines.Split('\n', StringSplitOptions.TrimEntries).Where(l => l.Trim('|', ' ').Length > 0))
         {
             var parts = line.Split('|', 3, StringSplitOptions.TrimEntries);
             var (en, fa, slug) = (parts[0], parts.ElementAtOrDefault(1) ?? "", Clean(parts.ElementAtOrDefault(2)));
             if (en.Length == 0 || fa.Length == 0) return "A choice has its name in English and in Persian.";
-            var choice = slug is null ? null : before.FirstOrDefault(c => Str(c["slug"]) == slug);
+            var choice = slug is null ? null : BySlug(before, slug);
             if (choice is not null) before.Remove(choice);
             else
             {
@@ -222,7 +222,7 @@ public sealed partial class KindDesigner
                 if (!check.Available) return Refusal("choice", check, "the choices of the field");
                 choice = new JsonObject { ["slug"] = check.Slug };
             }
-            choice["title"] = new JsonObject { ["en"] = en, ["fa"] = fa };
+            choice["title"] = InBoth(en, fa);
             choice.Remove("retired");
             choices.Add(choice);
         }
@@ -231,19 +231,18 @@ public sealed partial class KindDesigner
             left["retired"] = true;
             choices.Add(left);
         }
-        if (choices.Count > 0) field["choices"] = choices; else field.Remove("choices");
+        Keep(field, "choices", choices.Count > 0 ? choices : null);
         return null;
     }
 
-    private static JsonObject? FieldOf(JsonObject root, string? slug) => (root["fields"] as JsonArray ?? []).OfType<JsonObject>()
-        .FirstOrDefault(f => Str(f["slug"]) == slug);
+    private static JsonObject? FieldOf(JsonObject root, string? slug) => BySlug(Items(root, "fields"), slug);
 
     private static bool IsNumber(JsonObject? field) => Str(field?["type"]) is "number" or "decimal";
 
     public async Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn,
         string titleFa, string actor, string? value = null)
     {
-        if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A choice has its name in English and in Persian.");
+        if (Unnamed("A choice", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var parent = Clean(item);
         if (parent is null) return (false, "A choice belongs to a field.");
         return await EditAsync(reference, actor, $"Designer: choice of {parent}", (root, published) =>
@@ -265,5 +264,30 @@ public sealed partial class KindDesigner
                 return null;
             }, publishedChoices);
         });
+    }
+
+    /// <summary>The default of a field in its type: a number for number and decimal, true or false for bool, a text otherwise; empty removes it.</summary>
+    private static string? SetDefault(JsonObject field, string type, string? text)
+    {
+        var value = Clean(text);
+        if (value is null) { field.Remove("default"); return null; }
+        // A default the engine works out (the next number) stays as it is
+        if (field["default"] is JsonObject worked && worked.ToJsonString() == value) return null;
+        switch (type)
+        {
+            case "number" or "decimal":
+                if (!decimal.TryParse(FormDigits(value), NumberStyles.Number, CultureInfo.InvariantCulture, out var n))
+                    return $"The default '{value}' is not a number (digits and a dot).";
+                field["default"] = n == decimal.Truncate(n) && n >= long.MinValue && n <= long.MaxValue ? JsonValue.Create((long)n) : JsonValue.Create(n);
+                return null;
+            case "bool":
+                var b = value.ToLowerInvariant() switch { "true" or "yes" or "1" => (bool?)true, "false" or "no" or "0" => false, _ => null };
+                if (b is null) return $"The default '{value}' is not yes or no (true or false).";
+                field["default"] = b.Value;
+                return null;
+            default:
+                field["default"] = value;
+                return null;
+        }
     }
 }

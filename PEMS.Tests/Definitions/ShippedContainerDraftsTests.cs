@@ -415,7 +415,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     public async Task Opening_and_saving_the_settings_of_a_shipped_module_changes_nothing()
     {
         var e = world.NewEditor();
-        var designer = new KindDesigner(e.Definitions);
+        var designer = new DefinitionDesigner(e.Definitions, new NoTypeChanges());
         var modules = world.Package.Where(p => p.Kind == "module").ToList();
         Assert.True(modules.Count >= 30);
         var rows = (await designer.ModulesAsync()).ToDictionary(r => r.Module);

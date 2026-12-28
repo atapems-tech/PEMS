@@ -165,7 +165,7 @@ public sealed class ScreenViewsTests
     [Fact]
     public async Task A_view_field_that_the_model_lacks_is_refused_at_its_pointer()
     {
-        var (_, _, _, check) = await KindDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
+        var (_, _, _, check) = await DefinitionDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
 
         Assert.Empty(await check.CheckAsync("core", "desk.ticket.plan", """
             { "purpose": "custom", "view": { "kind": "calendar", "date": "planned-start", "end": "planned-finish", "lane": "assigned-team", "subtitle": "assigned-team.name",
@@ -191,7 +191,7 @@ public sealed class ScreenViewsTests
     [Fact]
     public async Task A_tree_parent_must_be_a_lookup_to_the_same_model()
     {
-        var (_, _, _, check) = await KindDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
+        var (_, _, _, check) = await DefinitionDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
 
         Assert.Empty(await check.CheckAsync("core", "desk.ticket.tree", """{ "purpose": "custom", "view": { "kind": "tree", "parent": "parent", "title": "title" } }"""));
         Assert.Empty(await check.CheckAsync("core", "desk.ticket.chart", """{ "purpose": "custom", "view": { "kind": "org-chart", "parent": "parent", "title": "title" } }"""));

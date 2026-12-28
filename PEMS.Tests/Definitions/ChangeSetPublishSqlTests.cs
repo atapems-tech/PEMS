@@ -46,7 +46,7 @@ public sealed class ChangeSetPublishSqlTests
         var impact = new DefinitionImpactService(db, HeldMemberWorld.Kinds);
         var sets = new ChangeSetService(services, db, definitions, impact, store, NullLogger<ChangeSetService>.Instance);
         var workbench = new DefinitionWorkbench(definitions, impact, null, sets);
-        return new Request(db, store, definitions, sets, workbench, new DefinitionDesigner(definitions, workbench));
+        return new Request(db, store, definitions, sets, workbench, new DefinitionDesigner(definitions, new NoTypeChanges()));
     }
 
     private static async Task<(DisposableSqlDatabase Sql, IMemoryCache Cache, OutsideTheSet Follows)> ShippedAsync()

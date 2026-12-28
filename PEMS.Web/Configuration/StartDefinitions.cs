@@ -90,8 +90,6 @@ public static class StartDefinitions
         services.AddScoped<DefinitionPublishGuard>();
         services.AddScoped<IDefinitionWorkbench, DefinitionWorkbench>();
         services.AddScoped<IDefinitionDesigner, DefinitionDesigner>();
-        services.AddScoped<IDefinitionStudio, DefinitionStudio>();
-        services.AddScoped<IKindDesigner, KindDesigner>();
         services.AddScoped<IDefinitionKeyedCheck, ScreenFieldsCheck>();
         services.AddScoped<IMigratorCenter, MigratorCenter>();
         services.AddScoped<IDefinitionPackages, DefinitionPackages>();

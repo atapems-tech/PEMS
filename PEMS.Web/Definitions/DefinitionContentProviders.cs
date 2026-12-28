@@ -32,7 +32,7 @@ public sealed class DefinitionTextsGridProvider(IServiceScopeFactory scopes) : D
 }
 
 /// <summary>Missing translations of published definitions: every language map (an object with <c>en</c> or <c>fa</c>) of a published form, page or menu whose
-/// other language is empty or absent is one row.</summary>
+/// other language is empty or absent is one row, with the form that fills it in (<c>editUrl</c>).</summary>
 public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-translations"), IGridDataProvider
 {
     private static readonly string[] Languages = ["en", "fa"];
@@ -49,9 +49,12 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
             try
             {
                 using var doc = JsonDocument.Parse(d.PayloadJson);
+                var reference = $"{d.AppKey}:{d.Kind}:{d.Key}";
                 Walk(doc.RootElement, "", (path, missing, shown) => rows.Add(new Dictionary<string, object?>
-                    { ["ref"] = $"{d.AppKey}:{d.Kind}:{d.Key}", ["kind"] = d.Kind, ["key"] = d.Key, ["path"] = path, ["missing"] = missing,
-                        ["shown"] = shown }));
+                {
+                    ["rowId"] = $"{reference}|{path}|{missing}", ["kind"] = d.Kind, ["key"] = d.Key, ["path"] = path, ["missing"] = missing, ["shown"] = shown,
+                    ["editUrl"] = DefinitionEditorLinks.Edit(reference, path, DefinitionValueTypes.Texts, JsonPointer.Parent(path)),
+                }));
             }
             catch (JsonException) { }
         }
@@ -154,8 +157,8 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
     }
 }
 
-/// <summary>The operations of the product as rows for the action designer picker: <c>ref</c> (Model.Action), <c>model</c>, <c>action</c>, <c>permission</c>,
-/// <c>arguments</c> (the names the operation takes).</summary>
+/// <summary>The operations an action can run: <c>ref</c> (Model.Action), <c>permission</c>, <c>arguments</c> (the names the operation takes) and <c>args</c>,
+/// the same with the source each name suggests, as an action writes them.</summary>
 public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : DefinitionHandler("operation-catalog"), IGridDataProvider
 {
     public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -165,15 +168,14 @@ public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : Def
             || o.Action.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
         var page = Math.Max(1, request.Grid.Page);
         IReadOnlyList<object> rows = all.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize)
-            .Select(o => (object)new Dictionary<string, object?> { ["ref"] = o.Model + "." + o.Action, ["model"] = o.Model, ["action"] = o.Action,
-                ["permission"] = o.Permission ?? "", ["arguments"] = string.Join(", ", o.Arguments) }).ToList();
+            .Select(o => (object)new Dictionary<string, object?>
+            {
+                ["ref"] = o.Model + "." + o.Action, ["permission"] = o.Permission ?? "", ["arguments"] = string.Join(", ", o.Arguments),
+                ["args"] = "{ " + string.Join(", ", o.Arguments.Select(a => $"\"{a}\": \"{Suggest(a)}\"")) + " }",
+            }).ToList();
         return Task.FromResult((rows, all.Count));
     }
-}
 
-/// <summary>The arguments of one operation as rows for the action designer: filter <c>ref</c> = <c>Model.Action</c>.</summary>
-public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : DefinitionHandler("operation-arguments"), IGridDataProvider
-{
     public static string Suggest(string argument) => argument switch
     {
         "actor" or "userName" or "performedBy" => "context:userName",
@@ -182,18 +184,6 @@ public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : D
         "culture" => "context:culture",
         _ => "field:" + argument,
     };
-
-    public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
-    {
-        var reference = WorkbenchRows.FilterValue(request, "ref");
-        var dot = reference.IndexOf('.');
-        var operation = dot <= 0 ? null : catalog.Describe().FirstOrDefault(o => o.Model == reference[..dot] && o.Action == reference[(dot + 1)..]);
-        if (operation is null) return Task.FromResult(((IReadOnlyList<object>)[], 0));
-        var json = "{ " + string.Join(", ", operation.Arguments.Select(a => $"\"{a}\": \"{Suggest(a)}\"")) + " }";
-        IReadOnlyList<object> rows = operation.Arguments.Select(a => (object)new Dictionary<string, object?> { ["argument"] = a, ["source"] = Suggest(a),
-            ["json"] = json }).ToList();
-        return Task.FromResult((rows, rows.Count));
-    }
 }
 
 /// <summary>Who may design and who may publish: one row per role with <c>role</c>, <c>view</c>, <c>create</c>, <c>edit</c>, <c>approve</c> (yes or no, from the

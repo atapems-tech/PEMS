@@ -7,6 +7,13 @@
   "description": { "en": "The sign-in and security events, on the SecurityEvents table; read only.", "fa": "رویدادهای ورود و امنیت، روی جدول SecurityEvents؛ فقط خواندنی." },
   "payload": {
     "model": { "module": "core", "slug": "security-event", "titleField": "event-type" },
+    "menu": {
+      "in": "admin.sub.monitoring",
+      "order": 30,
+      "key": "admin.security-events",
+      "title": { "en": "Security Events", "fa": "رویدادهای امنیتی" },
+      "icon": "bi-shield-exclamation"
+    },
     "storage": {
       "adopt": {
         "table": { "name": "SecurityEvents", "key": "SecurityEventId" },

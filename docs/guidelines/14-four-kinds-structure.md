@@ -376,7 +376,7 @@ screen has a page); each module menu is well formed (no property the engine does
   change is put into the new container as a change of the customer there, by the rule above (`DefinitionService.CarryMovedAsync`, `MovedMembers`), before the old rows are archived. The old row
   loses what moved, and is archived when nothing else is left in it. Not carried, but logged by name with the reason, are a change of the same definition in the new container, a removal
   and what the new container's check refuses; the version stays in the history.
-- **A part is edited inside its container.** The designers (`KindDesigner`, `DefinitionDesigner`) and the editor open a part by its kind word and key and write it back to its place
+- **A part is edited inside its container.** The designer (`DefinitionDesigner`) and the editor open a part by its kind word and key and write it back to its place
   (`DefinitionSections.Edit`, `DefinitionSections.Replace`); draft, version and publish are the container's.
 - **The tools read through the index (SCRUM-1316).** The workbench's translations grid and kind counts, the definition editor (its payload,
   problems and schema grids, and the schema's examples) and the impact check list definitions as the engines are served them

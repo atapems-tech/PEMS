@@ -38,10 +38,22 @@
               "inputs": { "action": "definition-editor-validate", "label": { "en": "Validate", "fa": "اعتبارسنجی" }, "values": { "id": "{{params.ref}}" } }
             },
             {
-              "id": "preview",
+              "id": "undo",
+              "component": "action-button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "action": "definition-editor-undo", "label": { "en": "Undo", "fa": "واگرد" }, "values": { "id": "{{params.ref}}" } }
+            },
+            {
+              "id": "preview-fa",
               "component": "button",
               "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "href": "/preview/definition?ref={{params.ref|url}}" }
+              "inputs": { "label": { "en": "Preview (Persian)", "fa": "پیش‌نمایش (فارسی)" }, "href": "/preview/definition?ref={{params.ref|url}}&culture=fa&dir=rtl&theme=light" }
+            },
+            {
+              "id": "preview-en",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Preview (English)", "fa": "پیش‌نمایش (انگلیسی)" }, "href": "/preview/definition?ref={{params.ref|url}}&culture=en&dir=ltr&theme=light" }
             },
             {
               "id": "publish",
@@ -406,6 +418,16 @@
       }
     },
     "actions": {
+      "definition-editor-undo": {
+        "title": { "en": "Undo the last step of a draft", "fa": "واگرد آخرین گام پیش‌نویس" },
+        "description": { "en": "Take the last save of the draft back", "fa": "بازگرداندن آخرین ذخیره‌ی پیش‌نویس" },
+        "success": { "en": "The last step was undone.", "fa": "آخرین گام بازگردانده شد." },
+        "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
+        "handler": "operation.invoke",
+        "model": "Designer",
+        "action": "UndoDraft",
+        "args": { "reference": "field:id", "actor": "context:userName" }
+      },
       "definition-editor-discard": {
         "title": { "en": "Discard the draft (editor)", "fa": "حذف پیش‌نویس (ویرایشگر)" },
         "success": { "en": "The draft was discarded.", "fa": "پیش‌نویس حذف شد." },

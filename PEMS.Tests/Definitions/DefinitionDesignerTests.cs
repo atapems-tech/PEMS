@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Services;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -10,19 +11,19 @@ namespace PEMS.Tests.Definitions;
 /// SCRUM-1259 (W2-B of SCRUM-1250): the designers of the redesign kinds edit the draft by slug: a name gives its slug, the slug is unique among its siblings only, a published item keeps its
 /// slug (and a field its type), and the rows and form values the stored pages read. Real definition service over the in-memory database with the redesign kinds.
 /// </summary>
-public sealed class KindDesignerTests
+public sealed class DefinitionDesignerTests
 {
     private const string User = "tester";
     private const string Model = "core:model:shop.order";
 
-    internal static async Task<(KindDesigner Designer, DefinitionService Service, DefinitionWorkbench Workbench)> WorldAsync(params (string Kind, string Key, string Payload)[] definitions)
+    internal static async Task<(DefinitionDesigner Designer, DefinitionService Service, DefinitionWorkbench Workbench)> WorldAsync(params (string Kind, string Key, string Payload)[] definitions)
     {
         var (designer, service, workbench, _) = await CheckedWorldAsync(definitions);
         return (designer, service, workbench);
     }
 
     /// <summary>SCRUM-1262: the definition service runs the keyed checks (the fields of a screen against its model) on validate and publish; the check itself for the tests that call it.</summary>
-    internal static async Task<(KindDesigner Designer, DefinitionService Service, DefinitionWorkbench Workbench, ScreenFieldsCheck Check)> CheckedWorldAsync(
+    internal static async Task<(DefinitionDesigner Designer, DefinitionService Service, DefinitionWorkbench Workbench, ScreenFieldsCheck Check)> CheckedWorldAsync(
         params (string Kind, string Key, string Payload)[] definitions)
     {
         var world = new DefinitionTestWorld();
@@ -33,7 +34,7 @@ public sealed class KindDesignerTests
         var service = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null, [check]);
         foreach (var (kind, key, payload) in definitions)
             Assert.True((await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Item","fa":"مورد"}""", null, payload, "first"), User)).Success);
-        return (new KindDesigner(service), service, new DefinitionWorkbench(service, new DefinitionImpactService(db, [])), check);
+        return (new DefinitionDesigner(service, new NoTypeChanges()), service, new DefinitionWorkbench(service, new DefinitionImpactService(db, [])), check);
     }
 
     /// <summary>The head of the open draft, as the designers read and write it.</summary>
@@ -146,11 +147,11 @@ public sealed class KindDesignerTests
     {
         const string payload = """{ "adopt": { "columns": { "due": "DueText" } }, "fields": [ { "slug": "due", "type": "text" } ] }""";
         var (draft, published) = ((JsonObject)JsonNode.Parse(payload)!, (JsonObject)JsonNode.Parse(payload)!);
-        KindDesigner.DeclareChange(draft, published, "due", "convert");
+        DefinitionDesigner.DeclareChange(draft, published, "due", "convert");
         Assert.False(((JsonObject)draft["adopt"]!["columns"]!).ContainsKey("due"));
         Assert.Equal("""{"from":"DueText","type":"text","values":"convert"}""", draft["changed"]!["due"]!.ToJsonString());
         var again = (JsonObject)draft.DeepClone();
-        KindDesigner.DeclareChange(again, draft, "due", "empty");   // changed once more: it still knows its old column
+        DefinitionDesigner.DeclareChange(again, draft, "due", "empty");   // changed once more: it still knows its old column
         Assert.Equal("DueText", (string?)again["changed"]!["due"]!["from"]);
     }
 

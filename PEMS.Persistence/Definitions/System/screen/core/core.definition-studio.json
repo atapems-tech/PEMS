@@ -44,8 +44,8 @@
                         "fa": "باز کردن: یکی از انواع زیر را انتخاب کنید یا تعریف را در میز کار تعریف‌ها پیدا کنید و با «ویرایش» در ردیف آن، در ویرایشگر باز کنید. طراح ماژول، مدل و گردش کار همان پیش‌نویس را ویرایش می‌کنند."
                       },
                       {
-                        "en": "Check: open the preview of the draft (/preview/definition?ref=…; the page designer has the buttons for Persian and English) and see it as a user will.",
-                        "fa": "بررسی: پیش‌نمایش پیش‌نویس را باز کنید (‎/preview/definition?ref=…‎؛ طراح صفحه دکمه‌های فارسی و انگلیسی را دارد) و آن را همان‌طور که کاربر می‌بیند ببینید."
+                        "en": "Check: open the preview of the draft with the Persian or English button of the editor and see it as a user will.",
+                        "fa": "بررسی: با دکمه‌ی فارسی یا انگلیسی ویرایشگر، پیش‌نمایش پیش‌نویس را باز کنید و آن را همان‌طور که کاربر می‌بیند ببینید."
                       },
                       {
                         "en": "Publish: Publish validates the draft, saves it as a new version and clears the cache of its kind, so the next request shows the change. The editor can roll a definition back to an earlier version.",
@@ -124,8 +124,8 @@
                         "icon": "bi-collection",
                         "title": { "en": "Definition kinds", "fa": "انواع تعریف" },
                         "text": {
-                          "en": "How many models, modules, workflows and screens there are and how much each one stores.",
-                          "fa": "شمار مدل‌ها، ماژول‌ها، گردش‌کارها و صفحه‌ها و حجم ذخیره‌ی هرکدام."
+                          "en": "How many models, modules, workflows and screens there are, how much each one stores, and the growth and health of the store.",
+                          "fa": "شمار مدل‌ها، ماژول‌ها، گردش‌کارها و صفحه‌ها، حجم ذخیره‌ی هرکدام و رشد و وضعیت ذخیره."
                         },
                         "links": [{ "href": "/p/definition-kinds" }]
                       },
@@ -142,10 +142,19 @@
                         "icon": "bi-grid-3x3-gap",
                         "title": { "en": "Component catalog", "fa": "فهرست مؤلفه‌ها" },
                         "text": {
-                          "en": "The building blocks a page or form can use, with their settings and inputs.",
-                          "fa": "اجزایی که صفحه یا فرم می‌تواند به کار ببرد، با تنظیمات و ورودی‌هایشان."
+                          "en": "The building blocks a page or form can use, with their settings and inputs, and the operations an action can run.",
+                          "fa": "اجزایی که صفحه یا فرم می‌تواند به کار ببرد، با تنظیمات و ورودی‌هایشان، و عملیات‌هایی که یک کنش می‌تواند اجرا کند."
                         },
                         "links": [{ "href": "/p/component-catalog" }]
+                      },
+                      {
+                        "icon": "bi-translate",
+                        "title": { "en": "Texts of the program", "fa": "متن‌های برنامه" },
+                        "text": {
+                          "en": "Change the messages the program writes itself, and fill in the texts of definitions that miss a language.",
+                          "fa": "پیام‌هایی را که خود برنامه می‌نویسد تغییر دهید و متن‌هایی را که یک زبان ندارند کامل کنید."
+                        },
+                        "links": [{ "href": "/p/definition-texts" }]
                       },
                       {
                         "icon": "bi-upload",
@@ -167,6 +176,15 @@
                           { "href": "/p/migrator-history", "label": { "en": "Open", "fa": "باز کردن" } },
                           { "href": "/f/migrator-run", "label": { "en": "Run a package", "fa": "اجرای بسته" } }
                         ]
+                      },
+                      {
+                        "icon": "bi-shield-lock",
+                        "title": { "en": "Rights on definitions", "fa": "مجوز تعریف‌ها" },
+                        "text": {
+                          "en": "Open or close a definition for a role, and see who may design and who may publish.",
+                          "fa": "یک تعریف را برای یک نقش باز یا بسته کنید و ببینید چه کسی طراحی و چه کسی منتشر می‌کند."
+                        },
+                        "links": [{ "href": "/p/definition-grants" }]
                       }
                     ]
                   }

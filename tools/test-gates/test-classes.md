@@ -143,8 +143,8 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/IntakeShippedTests.cs | IntakeShippedTests | 2 |
 | free | Definitions/IrnFlowShippedTests.cs | IrnFlowShippedTests | 14 |
 | free | Definitions/KeptShortTests.cs | KeptShortTests | 5 |
-| free | Definitions/KindDesignerRightsTests.cs | KindDesignerRightsTests | 6 |
-| free | Definitions/KindDesignerTests.cs | KindDesignerTests | 11 |
+| free | Definitions/DefinitionDesignerRightsTests.cs | DefinitionDesignerRightsTests | 6 |
+| free | Definitions/DefinitionDesignerTests.cs | DefinitionDesignerTests | 11 |
 | free | Definitions/KpiPagesShippedTests.cs | KpiPagesShippedTests | 13 |
 | free | Definitions/LegacyFlowChangesTests.cs | LegacyFlowChangesTests | 9 |
 | free | Definitions/LegacyStagesTests.cs | LegacyStagesTests | 3 |

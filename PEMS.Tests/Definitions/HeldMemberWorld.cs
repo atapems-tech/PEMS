@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -103,7 +104,7 @@ public sealed class HeldMemberWorld
         var definitions = new DefinitionService(db, Kinds, new DefinitionLimits(), store, changed: changed);
         var impact = new DefinitionImpactService(db, Kinds);
         var workbench = new DefinitionWorkbench(definitions, impact);
-        return new Request(definitions, store, db, impact, workbench, new DefinitionDesigner(definitions, workbench));
+        return new Request(definitions, store, db, impact, workbench, new DefinitionDesigner(definitions, new NoTypeChanges()));
     }
 
     /// <summary>A database with the package.</summary>

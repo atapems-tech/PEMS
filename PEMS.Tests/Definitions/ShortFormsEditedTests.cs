@@ -37,7 +37,7 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
             return served;
         }
         var before = await ServedAsync();
-        var designer = new DefinitionDesigner(e.Definitions, new DefinitionWorkbench(e.Definitions, e.Impact));
+        var designer = new DefinitionDesigner(e.Definitions, new NoTypeChanges());
         var (saved, error) = await designer.SetValueAsync(ReferenceOf(container), pointer, value.ToJsonString(), ShippedPackageWorld.User);
         Assert.True(saved, $"{container.Key} {pointer}: {error}");
         var id = (await ServedDefinitions.FindAsync(e.Definitions, ReferenceOf(container)))!.Row.Id;

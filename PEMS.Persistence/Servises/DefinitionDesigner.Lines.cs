@@ -1,22 +1,21 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
-using static PEMS.Persistence.Services.KindDesigner;
 
 namespace PEMS.Persistence.Services;
 
 /// <summary>The columns of a list and the fields of a form of a model: a line is the slug of a field, or an object with what differs (<see
 /// cref="ModelFieldLines"/>).</summary>
-public sealed partial class DefinitionStudio
+public sealed partial class DefinitionDesigner
 {
     private const string Own = "It reads or saves its values in a way of its own: change it in the general editor.";
 
     public Task<(bool Success, string? Error)> AddLineAsync(string reference, string pointer, string field, string actor)
-        => ServedDefinitions.EditAsync(definitions, reference, actor, $"Designer: {field} in {pointer}", (root, _) =>
+        => EditAsync(reference, actor, $"Designer: {field} in {pointer}", (root, _) =>
         {
             if (JsonPointer.Resolve(root, pointer) is not JsonArray lines || JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner)
                 return Gone;
-            if (BySlug(root["fields"] as JsonArray ?? [], field) is null) return $"The model has no field '{field}'.";
+            if (FieldOf(root, field) is null) return $"The model has no field '{field}'.";
             if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return $"'{field}' is already shown.";
             var (section, entry) = (JsonPointer.Segments(pointer)[0], JsonPointer.Segments(pointer)[1]);
             new ModelFieldLines(root).WriteMaps(owner);
@@ -35,13 +34,13 @@ public sealed partial class DefinitionStudio
 
     public Task<(bool Success, string? Error)> RemoveLineAsync(string rowId, string actor)
     {
-        if (Row(rowId) is not { } row) return Task.FromResult((false, (string?)Gone));
-        return ServedDefinitions.EditAsync(definitions, row.Reference, actor, "Designer: take a line from " + row.Pointer, (root, _) =>
+        if (Row(rowId) is not { Index: { } at } row) return Refuse(Gone);
+        return EditAsync(row.Reference, actor, "Designer: take a line from " + row.Pointer, (root, _) =>
         {
-            if (JsonPointer.Resolve(root, row.Pointer) is not JsonArray lines || row.Index >= lines.Count) return Gone;
+            if (JsonPointer.Resolve(root, row.Pointer) is not JsonArray lines || at >= lines.Count) return Gone;
             if (lines.Count == 1) return "The last one stays: a list or a form shows at least one field.";
-            var name = Str((lines[row.Index] as JsonObject)?[ModelFieldLines.Fills]) ?? NameOf(lines[row.Index]);
-            lines.RemoveAt(row.Index);
+            var name = Str((lines[at] as JsonObject)?[ModelFieldLines.Fills]) ?? NameOf(lines[at]);
+            lines.RemoveAt(at);
             if (JsonPointer.Resolve(root, JsonPointer.Parent(row.Pointer)) is not JsonObject owner) return null;
             new ModelFieldLines(root).WriteMaps(owner);
             var ways = Ways(owner, JsonPointer.Segments(row.Pointer)[1]).Select(way => way.Block).ToList();
@@ -55,40 +54,34 @@ public sealed partial class DefinitionStudio
 
     public async Task<List<LineValues>> LineAsync(string row)
     {
-        if (Row(row) is not { } at || await ServedDefinitions.FindAsync(definitions, at.Reference) is not { } served) return [];
+        if (Row(row) is not { Index: { } index } at || await ServedDefinitions.FindAsync(definitions, at.Reference) is not { } served) return [];
         var root = (await ServedDefinitions.CurrentAsync(definitions, served))?.Root;
-        if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || at.Index >= lines.Count) return [];
-        var (line, place) = (lines[at.Index] as JsonObject, JsonPointer.Segments(at.Pointer));
+        if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || index >= lines.Count) return [];
+        var (line, place) = (lines[index] as JsonObject, JsonPointer.Segments(at.Pointer));
         var (en, fa) = Texts(line?[TitleIn(place[0])]);
         var (module, model) = Address(served.Row.Key);
-        return [new(row, module, model, place[0], place.ElementAtOrDefault(1) ?? "", NameOf(lines[at.Index]) ?? "", en, fa, line?["width"]?.ToString() ?? "",
+        return [new(row, module, model, place[0], place.ElementAtOrDefault(1) ?? "", NameOf(lines[index]) ?? "", en, fa, line?["width"]?.ToString() ?? "",
             line?["span"]?.ToString() == "2" ? "true" : "")];
     }
 
     public Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor)
     {
-        if (Row(row) is not { } at) return Task.FromResult((false, (string?)Gone));
-        if (Clean(titleEn) is null != (Clean(titleFa) is null))
-            return Task.FromResult((false, (string?)"The name is given in English and in Persian, or not at all."));
-        if (width is < 40 or > 1000) return Task.FromResult((false, (string?)"The width is 40 to 1000."));
-        return ServedDefinitions.EditAsync(definitions, at.Reference, actor, "Designer: a line of " + at.Pointer, (root, _) =>
+        if (Row(row) is not { Index: { } index } at) return Refuse(Gone);
+        if (Halved("The name", titleEn, titleFa) is { } halved) return Refuse(halved);
+        if (width is < 40 or > 1000) return Refuse("The width is 40 to 1000.");
+        return EditAsync(at.Reference, actor, "Designer: a line of " + at.Pointer, (root, _) =>
         {
-            if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || at.Index >= lines.Count || NameOf(lines[at.Index]) is not { } name) return Gone;
+            if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || index >= lines.Count || NameOf(lines[index]) is not { } name) return Gone;
             var section = JsonPointer.Segments(at.Pointer)[0];
-            var line = lines[at.Index] as JsonObject ?? new JsonObject { [section == "form" ? "name" : "key"] = name };
-            Put(line, TitleIn(section), Clean(titleEn) is { } en ? new JsonObject { ["en"] = en, ["fa"] = Clean(titleFa) } : null);
-            if (section == "form") Put(line, "span", IsOn(wide) ? 2 : null); else Put(line, "width", width);
-            lines[at.Index] = line.Count == 1 && !line.ContainsKey(ModelFieldLines.Fills) ? name : line.DeepClone();
+            var line = lines[index] as JsonObject ?? new JsonObject { [section == "form" ? "name" : "key"] = name };
+            Keep(line, TitleIn(section), Clean(titleEn) is { } en ? InBoth(en, titleFa!) : null);
+            if (section == "form") Keep(line, "span", IsOn(wide) ? 2 : null); else Keep(line, "width", width);
+            lines[index] = line.Count == 1 && !line.ContainsKey(ModelFieldLines.Fills) ? name : line.DeepClone();
             return null;
         });
     }
 
     private static string TitleIn(string section) => section == "form" ? "label" : "header";
-
-    private static void Put(JsonObject target, string name, JsonNode? value)
-    {
-        if (value is null) target.Remove(name); else target[name] = value;
-    }
 
     /// <summary>The name a line of a list or a form shows.</summary>
     public static string? NameOf(JsonNode? line) => line is JsonObject o ? Str(o["key"]) ?? Str(o["name"]) ?? Str(o[ModelFieldLines.Fills]) : Str(line);
@@ -146,7 +139,7 @@ public sealed partial class DefinitionStudio
 
     // what a form saves with, and its steps
     private static IEnumerable<JsonObject> Saving(JsonObject way)
-        => way["save"] is JsonObject save ? (save["steps"] as JsonArray ?? []).OfType<JsonObject>().Prepend(save) : [];
+        => way["save"] is JsonObject save ? Items(save, "steps").Prepend(save) : [];
 
     // the inputs of a step stand on it, or under parameters
     private static JsonObject Said(JsonObject step) => step["parameters"] as JsonObject ?? step;

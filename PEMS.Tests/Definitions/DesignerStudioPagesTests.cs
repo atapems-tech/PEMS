@@ -115,7 +115,10 @@ public sealed class DesignerStudioPagesTests : IDisposable
     [InlineData("designer-workflow-effects")]
     [InlineData("designer-model")]
     [InlineData("designer-module")]
-    [InlineData("designer-page")]
+    [InlineData("definition-editor")]
+    [InlineData("definition-kinds")]
+    [InlineData("definition-texts")]
+    [InlineData("component-catalog")]
     public void Every_address_of_the_editor_leads_to_something_that_exists(string page)
     {
         var text = ShippedDefinitions.ContainerText("screen", "core." + page);

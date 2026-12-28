@@ -11,11 +11,10 @@ public sealed class DefinitionGrantPagesTests
     [Fact]
     public void The_pieces_of_the_page_fit_together()
     {
-        var page = Shipped("page", "definition-grants")["args"]!.AsObject();
-        Assert.Equal("/d/definition-grants-grid", (string)page["url"]!);
-        Assert.Equal("/f/definition-grant-create", (string)page["newUrl"]!);
-        var remove = page["columns"]!.AsArray().Select(c => c!["actions"]).OfType<JsonArray>().SelectMany(a => a).Single()!;
-        Assert.Equal("/a/definition-grant-delete", (string)remove["url"]!);
+        // the list of the grants, its form and its delete, and under it who both designs and publishes
+        var page = Shipped("page", "definition-grants").ToJsonString();
+        foreach (var url in new[] { "/d/definition-grants-grid", "/f/definition-grant-create", "/a/definition-grant-delete", "/d/definition-sod-grid" })
+            Assert.Contains($"\"{url}\"", page);
         Assert.Equal("definition-grant-create", (string)Shipped("form", "definition-grant-create")["actionKey"]!);
         Assert.Equal("core.definition-grant", (string)Shipped("action", "definition-grant-delete")["parameters"]!["recordType"]!);
     }

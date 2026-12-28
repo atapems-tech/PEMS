@@ -6,16 +6,16 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-81: the module page lists every right of a module and gives it to roles in the draft of the module; what no role has is closed.</summary>
-public sealed class KindDesignerRightsTests
+public sealed class DefinitionDesignerRightsTests
 {
     private const string User = "tester";
     private const string Model = """{ "access": { "rights": ["create"] }, "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ] }""";
     private const string Flow = """{ "statuses": [], "transitions": [ { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" } } ] }""";
     private static readonly string[] Everything = ["help-desk.ticket.read", "help-desk.ticket.write", "help-desk.ticket.delete", "help-desk.ticket.create", "help-desk.ticket.approve", "help-desk.board.read"];
 
-    private static async Task<(KindDesigner Designer, DefinitionService Service)> WorldAsync(string module)
+    private static async Task<(DefinitionDesigner Designer, DefinitionService Service)> WorldAsync(string module)
     {
-        var (designer, service, _) = await KindDesignerTests.WorldAsync(("module", "help-desk", module), ("model", "help-desk.ticket", Model), ("flow", "help-desk.ticket", Flow),
+        var (designer, service, _) = await DefinitionDesignerTests.WorldAsync(("module", "help-desk", module), ("model", "help-desk.ticket", Model), ("flow", "help-desk.ticket", Flow),
             ("screen", "help-desk.board", """{ "screen": { "purpose": "page" } }"""), ("model", "shop.order", Model));
         return (designer, service);
     }
@@ -86,7 +86,7 @@ public sealed class KindDesignerRightsTests
     [InlineData("x", "X")]
     public async Task The_set_of_a_module_has_a_name_its_check_takes(string module, string name)   // SCRUM-1412
     {
-        var (designer, service, _) = await KindDesignerTests.WorldAsync(("module", module, """{ "module": { "enabled": true } }"""), ("model", module + ".item", Model));
+        var (designer, service, _) = await DefinitionDesignerTests.WorldAsync(("module", module, """{ "module": { "enabled": true } }"""), ("model", module + ".item", Model));
         Assert.True((await designer.SaveRightAsync(module, module + ".item.read", "Agent", User)).Success);
         var item = (await service.ListAsync(new DefinitionListQuery("module", "core", null, null, [], 1, 20))).Items.Single(d => d.Key == module);
         var draft = (JsonObject)JsonNode.Parse((await service.GetDraftAsync(item.Id)).Value!.PayloadJson)!;

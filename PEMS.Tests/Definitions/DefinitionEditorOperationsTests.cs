@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Services;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -22,7 +23,7 @@ public sealed class DefinitionEditorOperationsTests
         var id = await DefinitionTestWorld.PublishAsync(service, DefinitionTestWorld.CreateForm("editor.form"), User);
         Assert.True((await service.CreateDraftAsync(id, null, (await service.GetAsync(id)).Value!.Summary.Revision, User)).Success);
         var workbench = new DefinitionWorkbench(service, new DefinitionImpactService(db, []));
-        return (new DefinitionDesigner(service, workbench), workbench, service, id);
+        return (new DefinitionDesigner(service, new NoTypeChanges()), workbench, service, id);
     }
 
     /// <summary>The form in the open draft of its screen.</summary>

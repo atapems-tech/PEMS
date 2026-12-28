@@ -30,7 +30,7 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
 
         var next = (JsonObject)now.DeepClone();
         var changed = Field(next, field)!;
-        KindDesigner.DeclareChange(next, now, field, FieldChange.ConvertValues);
+        DefinitionDesigner.DeclareChange(next, now, field, FieldChange.ConvertValues);
         foreach (var (name, value) in new (string, JsonNode?)[] { ("type", type), ("maxLength", Number(maxLength)), ("precision", Number(precision)),
             ("scale", Number(scale)), ("target", string.IsNullOrWhiteSpace(target) ? null : target) })
             if (value is null) changed.Remove(name); else changed[name] = value;

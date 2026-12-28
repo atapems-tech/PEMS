@@ -7,7 +7,7 @@ namespace PEMS.Persistence.Services;
 /// <summary>Who may do what with the parts of a module, on the module page. Every right its models, flows and screens have is a row with the roles the module
 /// gives it to; a right with no role is nobody's, so a new module is closed. A right is given in the draft of the module (a permission set of its
 /// <c>permissions</c> section), and counts once that is published.</summary>
-public sealed partial class KindDesigner
+public sealed partial class DefinitionDesigner
 {
     private const string PermissionSection = "permissions", Grants = "grants";
 
@@ -28,7 +28,7 @@ public sealed partial class KindDesigner
             if (rows.All(r => r.Permission != right))
                 rows.Add(new RightRow(m, right, owner, text, string.Join(", ", given[right].SelectMany(r => r.Split(", ")).Distinct(StringComparer.Ordinal))));
         }
-        string Text((string En, string Fa) label) => culture?.StartsWith("fa", StringComparison.OrdinalIgnoreCase) == true ? label.Fa : label.En;
+        string Text((string En, string Fa) label) => DefinitionChanges.IsPersian(culture) ? label.Fa : label.En;
         bool Asked(string key) => Clean(permission) is not { } only || only.StartsWith(key + ".", StringComparison.Ordinal);
 
         foreach (var model in (await AllAsync(SlugKinds.Model)).Where(d => InModule(SlugKinds.Model, d.Key, m) && Asked(d.Key)))
@@ -39,7 +39,7 @@ public sealed partial class KindDesigner
             foreach (var verb in (document?["rights"] as JsonArray ?? []).Select(Str).OfType<string>().Where(OwnVerbs.ContainsKey))
                 Add(model.Key, owner, verb, Text(OwnVerbs[verb]));
             var (_, flow, _) = await ReadAsync($"core:{SlugKinds.Workflow}:{model.Key}");
-            foreach (var step in (flow?["transitions"] as JsonArray ?? []).OfType<JsonObject>())
+            foreach (var step in Items(flow, "transitions"))
                 if (Str(step["slug"]) is { } slug) Add(model.Key, owner, slug, Label(slug, step["title"], culture));
         }
         foreach (var screen in (await AllAsync(SlugKinds.Screen)).Where(d => d.Key.Split('.') is [var own, _] && own == m && Asked(d.Key)))
@@ -61,7 +61,7 @@ public sealed partial class KindDesigner
     private static IEnumerable<JsonObject> Sets(JsonObject root) => (root[PermissionSection] as JsonObject ?? new JsonObject())
         .Select(s => s.Value?["payload"]).OfType<JsonObject>();
 
-    private static IEnumerable<JsonObject> GrantsOf(JsonObject set) => (set[Grants] as JsonArray ?? []).OfType<JsonObject>();
+    private static IEnumerable<JsonObject> GrantsOf(JsonObject set) => Items(set, Grants);
 
     /// <summary>The roles of a right: written where the module gives it already, else in its first set of model rights, else in a new set; no role takes
     /// the right out of the module.</summary>

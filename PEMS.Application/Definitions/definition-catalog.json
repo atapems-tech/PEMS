@@ -2865,7 +2865,6 @@
       "args": { "type": "object", "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." } },
       "path": { "type": "string", "description": { "en": "The path to the value: a lookup, then a field.", "fa": "مسیر به مقدار: یک جست‌وجو، سپس یک فیلد." } }
     } },
-    "source:operation-arguments": { "type": "object", "description": { "en": "The parameters of the data provider operation-arguments.", "fa": "پارامترهای فراهم‌کننده داده operation-arguments." }, "properties": {} },
     "source:operation-catalog": { "type": "object", "description": { "en": "The parameters of the data provider operation-catalog.", "fa": "پارامترهای فراهم‌کننده داده operation-catalog." }, "properties": {} },
     "source:operation-options": { "type": "object", "description": { "en": "The parameters of the data provider operation-options.", "fa": "پارامترهای فراهم‌کننده داده operation-options." }, "properties": {
       "model": { "type": "string", "description": { "en": "The model (module.slug) this part reads or writes.", "fa": "مدلی (module.slug) که این بخش می‌خواند یا می‌نویسد." } },
