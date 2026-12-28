@@ -126,12 +126,7 @@
         },
         "fields": [
           { "field": "view", "default": "flat" },
-          {
-            "field": "density",
-            "default": "normal",
-            "options": [{ "value": "normal", "label": { "en": "Comfortable", "fa": "راحت" } }, { "value": "compact", "label": { "en": "Compact", "fa": "فشرده" } }],
-            "optionsFrom": null
-          },
+          { "field": "density", "default": "normal", "options": { "of": "correspondence.cartable-setting.density", "only": ["normal", "compact"] } },
           {
             "name": "pageSize",
             "kind": "select",

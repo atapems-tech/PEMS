@@ -818,13 +818,7 @@
                   "name": "status",
                   "label": { "en": "Status (empty = waiting)", "fa": "وضعیت (خالی = در انتظار)" },
                   "kind": "select",
-                  "options": [
-                    { "value": "Submitted", "label": { "fa": "ارسال‌شده", "en": "Submitted" } },
-                    { "value": "Checked", "label": { "fa": "بررسی‌شده", "en": "Checked" } },
-                    { "value": "Approved", "label": { "fa": "تاییدشده", "en": "Approved" } },
-                    { "value": "Rejected", "label": { "fa": "ردشده", "en": "Rejected" } },
-                    { "value": "Issued", "label": { "fa": "صادرشده", "en": "Issued" } }
-                  ]
+                  "options": { "of": "documents.item.state", "only": ["submitted", "checked", "approved", "rejected", "issued"] }
                 }
               ],
               "inputId": "document-workflow-filters",

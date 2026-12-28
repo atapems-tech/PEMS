@@ -3911,7 +3911,7 @@
             "span": 2,
             "required": true,
             "default": "Internal",
-            "options": [{ "value": "Internal", "label": { "en": "Internal", "fa": "داخلی" } }, { "value": "Outgoing", "label": { "en": "Outgoing", "fa": "صادره" } }]
+            "options": { "of": "correspondence.letter.letter-type", "only": ["internal", "outgoing"] }
           },
           {
             "field": "category",
@@ -4634,11 +4634,7 @@
             "kind": "select",
             "label": { "en": "Confidentiality", "fa": "محرمانگی" },
             "default": "Internal",
-            "options": [
-              { "value": "Public", "label": { "fa": "عمومی", "en": "Public" } },
-              { "value": "Internal", "label": { "fa": "داخلی", "en": "Internal" } },
-              { "value": "Confidential", "label": { "fa": "محرمانه", "en": "Confidential" } }
-            ]
+            "options": { "of": "correspondence.letter.confidentiality", "only": ["public", "internal", "confidential"] }
           },
           { "field": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "optionsFrom": "dcc-incoming-disciplines-opts" },
           {
