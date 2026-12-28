@@ -81,7 +81,7 @@ public sealed class OrgChartTests
     [InlineData("/x/shop-tree", "/p/x?id={id}")]
     public void A_rows_source_is_a_data_source_of_this_site_or_the_chart_keeps_the_team_tree(string url, string itemUrl)
     {
-        var json = $$$"""{"tree":{"url":"/x/shop-tree","first":"shop","levels":{"shop":{"id":"id","title":"name","kind":"Group"}}},"rows":{"url":"{{{url}}}","title":"positionTitle","itemUrl":"{{{itemUrl}}}"}}""";
+        var json = $$$"""{"tree":{"url":"/x/shop-tree","first":"shop","levels":{"shop":{"id":"id","title":"name","kind":"Group"} } },"rows":{"url":"{{{url}}}","title":"positionTitle","itemUrl":"{{{itemUrl}}}" } }""";
         var html = System.Net.WebUtility.HtmlDecode(Render("en", json));
         Assert.DoesNotContain("data-rows-url=", html);
         Assert.Contains("\"url\":\"/x/shop-tree\"", html);

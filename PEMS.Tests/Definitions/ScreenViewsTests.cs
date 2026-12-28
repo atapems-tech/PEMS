@@ -220,7 +220,7 @@ public sealed class ScreenViewsTests
         Assert.Equal("/desk/ticket", options.BackUrl);
         Assert.Equal("Ticket", DefaultTexts.In(options.Texts.ChartLabel, "en"));          // not the maintenance chart's texts
         Assert.Equal("Back to the list", DefaultTexts.In(options.Texts.Back, "en"));
-        Assert.Null(options.TreeUrl);
+        Assert.Null(options.Tree);
 
         // a tree is the data-view tree, with all rows of the source on one page
         var tree = Options<DataViewOptions>(ScreenViews.Instance(Info(), "desk.ticket.tree", View("""{ "kind": "tree", "parent": "parent", "title": "title" }""")));
