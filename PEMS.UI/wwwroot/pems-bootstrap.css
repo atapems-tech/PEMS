@@ -163,6 +163,8 @@
 /* display above would win over the hidden attribute */
 /* the lines of a skeleton pulse */
 @keyframes pems-pulse {0%, 100% { opacity: .55; r: 3; } 50% { opacity: 1; r: 4; } }
+/* a button that waits for its form: its label with the icon, and what stands in their place */
+.pems-btn__icon { margin-inline-end: .25rem; }
 .pems-inline-progress { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--pems-text-muted); }
 .pems-inline-progress .pems-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pems-primary);
     animation: pems-dot-bounce 1s ease-in-out infinite; }
@@ -225,3 +227,16 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .form-control:focus-v
 /* danger on white a little darker for 4.5:1 */
 [data-theme="light"] .btn-outline-danger { --bs-btn-color: var(--pems-danger-fill); --bs-btn-border-color: var(--pems-danger-fill);
     --bs-btn-hover-bg: var(--pems-danger-fill); --bs-btn-hover-color: var(--pems-text-on-color); }
+/* the one large button of a page, over a glow (--glow-*); its icon stands after the label and points to the end of the line in both directions */
+.btn.btn-glow { --bs-btn-active-color: var(--glow-text, var(--pems-text-on-color)); display: flex; align-items: center; justify-content: center;
+    inline-size: 100%; min-block-size: 48px; padding: 10px 0; border: 0; border-radius: 14px; color: var(--glow-text, var(--pems-text-on-color));
+    font-size: 16px; font-weight: 700; background: linear-gradient(90deg, var(--glow-start, var(--pems-cta-start)) 0%,
+    var(--glow-middle, var(--pems-cta-start)) 50%, var(--glow-end, var(--pems-cta-end)) 100%); box-shadow: 0 8px 24px var(--glow-shadow, var(--pems-shadow));
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+.btn.btn-glow:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 12px 30px var(--glow-shadow-hover, var(--pems-shadow)); }
+.btn.btn-glow:active { transform: none; }
+.btn-glow .pems-btn__face { display: inline-flex; align-items: center; }
+.btn-glow .pems-btn__icon { order: 1; margin-inline: 8px 0; font-size: 18px; }
+[dir="rtl"] .btn-glow .pems-btn__icon { transform: scaleX(-1); }
+.btn-glow .pems-inline-progress { color: inherit; font-size: inherit; }
+.btn-glow .pems-dot { background: currentColor; }

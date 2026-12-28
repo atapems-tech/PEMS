@@ -20,7 +20,7 @@ else
     {
         b.OpenElement(0, "span");
         b.AddAttribute(1, "class", "pems-btn__face");
-        b.AddContent(2, Labelled(label));
+        b.AddContent(2, Labelled(label, "pems-btn__icon"));
         b.CloseElement();
         b.OpenElement(3, "span");
         b.AddAttribute(4, "class", "pems-inline-progress");
@@ -31,9 +31,9 @@ else
         b.CloseElement();
     };
 
-    private RenderFragment Labelled(string label) => b =>
+    private RenderFragment Labelled(string label, string iconCss = "me-1") => b =>
     {
-        if (PemsContentBlocks.SafeIcon(Options.Icon) is { } icon) b.AddMarkupContent(0, "<i class=\"bi " + icon + " me-1\" aria-hidden=\"true\"></i> ");
+        if (PemsContentBlocks.SafeIcon(Options.Icon) is { } icon) b.AddMarkupContent(0, "<i class=\"bi " + icon + " " + iconCss + "\" aria-hidden=\"true\"></i> ");
         b.AddContent(1, label);
     };
 }
