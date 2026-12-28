@@ -5780,11 +5780,12 @@
             "description": { "fa": "شمار نامه‌های خواننده برای داشبورد.", "en": "The counts of the reader's letters for the dashboard." },
             "permission": "Correspondence.View",
             "where": { "is-active": true },
+            "let": { "month": "addDays(today(), -30)" },
             "measures": [
               { "name": "totalActive", "fn": "count" },
               { "name": "openLetters", "fn": "count", "where": { "status": { "notIn": ["Closed", "Rejected", "Issued"] } } },
-              { "name": "received30", "fn": "count", "where": { "letter-type": "Incoming", "$expr": "row['letter-date'] >= addDays(today(), -30)" } },
-              { "name": "issued30", "fn": "count", "where": { "status": "Issued", "$expr": "row['issued-date'] >= addDays(today(), -30)" } },
+              { "name": "received30", "fn": "count", "where": { "letter-type": "Incoming", "$expr": "row['letter-date'] >= let.month" } },
+              { "name": "issued30", "fn": "count", "where": { "status": "Issued", "$expr": "row['issued-date'] >= let.month" } },
               { "use": "answer-overdue", "name": "overdueResponses", "fn": "count" },
               { "name": "awaitingApproval", "fn": "count", "where": { "status": "PendingApproval" } },
               { "name": "myDrafts", "fn": "count", "where": { "status": "Draft", "registered-by": "$userId" } },
@@ -5795,11 +5796,12 @@
             "title": { "fa": "عمر نامه‌های باز", "en": "Age of the open letters" },
             "permission": "Correspondence.View",
             "where": { "is-active": true, "status": { "notIn": ["Closed", "Rejected", "Issued"] } },
+            "let": { "week": "addDays(today(), -7)", "month": "addDays(today(), -30)", "quarter": "addDays(today(), -90)" },
             "measures": [
-              { "name": "to7", "fn": "count", "where": { "$expr": "row['letter-date'] >= addDays(today(), -7)" } },
-              { "name": "to30", "fn": "count", "where": { "$expr": "row['letter-date'] < addDays(today(), -7) and row['letter-date'] >= addDays(today(), -30)" } },
-              { "name": "to90", "fn": "count", "where": { "$expr": "row['letter-date'] < addDays(today(), -30) and row['letter-date'] >= addDays(today(), -90)" } },
-              { "name": "older", "fn": "count", "where": { "$expr": "row['letter-date'] < addDays(today(), -90)" } }
+              { "name": "to7", "fn": "count", "where": { "$expr": "row['letter-date'] >= let.week" } },
+              { "name": "to30", "fn": "count", "where": { "$expr": "row['letter-date'] < let.week and row['letter-date'] >= let.month" } },
+              { "name": "to90", "fn": "count", "where": { "$expr": "row['letter-date'] < let.month and row['letter-date'] >= let.quarter" } },
+              { "name": "older", "fn": "count", "where": { "$expr": "row['letter-date'] < let.quarter" } }
             ]
           },
           "letter-attention-referrals": {

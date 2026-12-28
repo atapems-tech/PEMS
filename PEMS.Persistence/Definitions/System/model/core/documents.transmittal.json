@@ -470,7 +470,7 @@
             "name": "responseDueWorkingDays",
             "label": { "en": "Response due (working days)", "fa": "مهلت پاسخ (روز کاری)" },
             "kind": "number",
-            "default": "10",
+            "default": "settings['documents.settings']['answer-days']",
             "min": 1
           }
         ]
