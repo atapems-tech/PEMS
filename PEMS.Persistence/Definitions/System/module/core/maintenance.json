@@ -94,15 +94,13 @@
         "title": { "en": "Default access of maintenance data", "fa": "دسترسی پیش‌فرض داده‌های نگهداری" },
         "payload": {
           "module": "Maintenance",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "Crew", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "Crew", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "Crew", "create": true, "edit": true },
-            { "role": "Viewer", "module": "Crew" },
-            { "role": "MaintenanceEngineer", "module": "MaintenanceMasterData", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "MaintenanceMasterData", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "MaintenanceMasterData", "create": true, "edit": true },
-            { "role": "Viewer", "module": "MaintenanceMasterData" }
+          "resources": ["Crew", "MaintenanceMasterData"],
+          "grants": [
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": ["Crew.Create", "Crew.Edit", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit"]
+            },
+            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"], "permissions": ["Crew.View", "MaintenanceMasterData.View"] }
           ]
         }
       },

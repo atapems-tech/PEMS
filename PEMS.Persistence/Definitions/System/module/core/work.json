@@ -163,20 +163,6 @@
                 "Viewer"
               ]
             }
-          ],
-          "matrix": [
-            { "role": "MNT.Manager", "module": "WorkOrder", "approve": true },
-            { "role": "MNT.PlanningHead", "module": "WorkOrder", "create": true },
-            { "role": "MNT.PlanningExpert", "module": "WorkOrder", "create": true },
-            { "role": "MNT.DisciplineHead", "module": "WorkOrder", "create": true, "edit": true, "hold": true },
-            { "role": "MNT.SeniorExpert", "module": "WorkOrder", "edit": true },
-            { "role": "MNT.Expert", "module": "WorkOrder", "edit": true },
-            { "role": "OPS.IssueAuthority", "module": "WorkOrder" },
-            { "role": "DisciplineEngineer", "module": "WorkOrder" },
-            { "role": "EngineeringSupervisor", "module": "WorkOrder" },
-            { "role": "EngineeringManager", "module": "WorkOrder" },
-            { "role": "MaintenanceEngineer", "module": "WorkOrder", "edit": true },
-            { "role": "Viewer", "module": "WorkOrder" }
           ]
         }
       },
@@ -185,28 +171,27 @@
         "title": { "en": "Default access of work management", "fa": "دسترسی پیش‌فرض مدیریت کار" },
         "payload": {
           "module": "Work",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "WorkRequest", "only": "new-module", "create": true },
-            { "role": "EngineeringSupervisor", "module": "WorkRequest", "only": "new-module", "create": true, "approve": true },
-            { "role": "EngineeringManager", "module": "WorkRequest", "only": "new-module", "create": true, "delete": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "WorkRequest", "only": "new-module", "create": true },
-            { "role": "Viewer", "module": "WorkRequest", "only": "new-module" },
-            { "role": "MaintenanceEngineer", "module": "JobPlan", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "JobPlan", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "JobPlan", "create": true, "edit": true },
-            { "role": "Viewer", "module": "JobPlan" },
-            { "role": "MaintenanceEngineer", "module": "MaintenancePlan", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "MaintenancePlan", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "MaintenancePlan", "create": true, "edit": true },
-            { "role": "Viewer", "module": "MaintenancePlan" }
-          ],
-          "actions": [
+          "resources": ["JobPlan", "MaintenancePlan", "ShiftHandover", "WorkRequest"],
+          "grants": [
             {
-              "module": "ShiftHandover",
-              "roles": ["MaintenanceEngineer", "EngineeringSupervisor", "EngineeringManager"],
-              "actions": ["View", "Create", "Prepare", "Acknowledge", "Complete"]
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": [
+                "JobPlan.Create",
+                "JobPlan.Edit",
+                "MaintenancePlan.Create",
+                "MaintenancePlan.Edit",
+                "ShiftHandover.Acknowledge",
+                "ShiftHandover.Complete",
+                "ShiftHandover.Create",
+                "ShiftHandover.Prepare"
+              ]
             },
-            { "module": "ShiftHandover", "roles": ["QAManager", "Viewer"], "actions": ["View"] }
+            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"], "permissions": ["JobPlan.View", "MaintenancePlan.View"] },
+            { "permission": "ShiftHandover.View", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"] },
+            { "permission": "WorkRequest.Approve", "roles": ["EngineeringManager", "EngineeringSupervisor"] },
+            { "permission": "WorkRequest.Create", "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"] },
+            { "permission": "WorkRequest.Delete", "roles": ["EngineeringManager"] },
+            { "permission": "WorkRequest.View", "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"] }
           ]
         }
       },

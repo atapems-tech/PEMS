@@ -16,8 +16,6 @@ internal static class ContextModel
         // the old users table, from before Identity: the set is LegacyUsers because Identity has a Users of its own
         model.Entity<User>().ToTable("Users");
 
-        model.Entity<RolePermission>().HasIndex(x => new { x.RoleName, x.ModuleName }).IsUnique();
-
         // The authenticator key and the recovery codes of Identity, and the key of a sign-in elsewhere
         model.Entity<IdentityUserToken<int>>().Property(x => x.Value).IsSecret();
         model.Entity<IdentityUserLogin<int>>().Property(x => x.ProviderKey).IsSecret();

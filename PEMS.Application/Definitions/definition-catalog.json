@@ -1315,14 +1315,12 @@
       "$schema": { "description": { "en": "The schema address of the file; not read by the engine.", "fa": "نشانی شِمای فایل؛ موتور آن را نمی‌خواند." } },
       "module": { "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } },
       "permissions": { "type": "array", "items": { "$ref": "#/inputs/permission-set.permission" }, "description": { "en": "The permissions: declared, or needed per step.", "fa": "مجوزها: اعلام‌شده، یا لازم برای هر گام." } },
+      "resources": { "type": "array", "items": { "type": "string" }, "description": { "en": "The first parts of the permission names the set may grant without declaring them, such as JobPlan for JobPlan.View.", "fa": "بخش نخست نام مجوزهایی که مجموعه بدون اعلام آنها می‌تواند بدهد؛ مانند JobPlan برای JobPlan.View." } },
       "roles": { "type": "array", "items": { "$ref": "#/inputs/permission-set.role" }, "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." } },
       "grants": { "type": "array", "items": { "$ref": "#/inputs/permission-set.grant" }, "description": { "en": "Which roles get which permission.", "fa": "کدام نقش‌ها کدام مجوز را می‌گیرند." } },
       "separationOfDuties": { "type": "array", "items": { "$ref": "#/inputs/permission-set.separation" }, "description": { "en": "Pairs of permissions one user may not hold together.", "fa": "جفت مجوزهایی که یک کاربر نباید هم‌زمان داشته باشد." } },
       "replaces": { "type": "array", "items": { "$ref": "#/inputs/permission-set.replacement" }, "description": { "en": "What this definition takes over from an older one.", "fa": "آنچه این تعریف از تعریف قدیمی‌تر بر عهده می‌گیرد." } },
-      "actions": { "type": "array", "items": { "$ref": "#/inputs/permission-set.action" }, "description": { "en": "The named actions of a module, given while the module has none.", "fa": "کنش‌های نام‌دار یک ماژول؛ تا وقتی ماژول هیچ‌کدام را ندارد داده می‌شود." } },
-      "entities": {"type": "object", "description": {"en": "Entity name to who reads and writes which of its fields and rows. Read from the package at start: a change in the studio opens no data.", "fa": "نام موجودیت و اینکه چه کسی کدام فیلدها و ردیف‌هایش را می‌خواند و می‌نویسد. هنگام شروع از بسته خوانده می‌شود: تغییر در استودیو داده‌ای را باز نمی‌کند."}},
-      "viewWithAny": { "type": "array", "description": { "en": "Modules where a role that may do anything may also view.", "fa": "ماژول‌هایی که هر نقش دارای یک مجوز، مشاهده را هم می‌گیرد." } },
-      "matrix": { "description": { "en": "The permissions matrix: one row per role and module with its flags.", "fa": "ماتریس دسترسی: برای هر نقش و ماژول یک ردیف با نشانه‌هایش." } }
+      "entities": {"type": "object", "description": {"en": "Entity name to who reads and writes which of its fields and rows. Read from the package at start: a change in the studio opens no data.", "fa": "نام موجودیت و اینکه چه کسی کدام فیلدها و ردیف‌هایش را می‌خواند و می‌نویسد. هنگام شروع از بسته خوانده می‌شود: تغییر در استودیو داده‌ای را باز نمی‌کند."}}
     } },
     "permission-set.permission": { "type": "object", "description": { "en": "The inputs of permission-set.permission.", "fa": "ورودی‌های permission-set.permission." }, "properties": {
       "name": { "description": { "en": "The name of the part.", "fa": "نام این بخش." } },
@@ -1344,11 +1342,6 @@
       "roles": { "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." } },
       "permissions": { "type": "array", "items": { "type": "string" }, "description": { "en": "Several permissions the same roles get, in place of permission.", "fa": "چند مجوز که همین نقش‌ها می‌گیرند، به جای permission." } },
       "keepActive": { "description": { "en": "Keeps a grant that an administrator turned on.", "fa": "اعطایی را که مدیر روشن کرده نگه می‌دارد." } }
-    } },
-    "permission-set.matrix": { "type": "object", "description": { "en": "The inputs of permission-set.matrix.", "fa": "ورودی‌های permission-set.matrix." }, "properties": {
-      "role": { "description": { "en": "The role of the matrix row.", "fa": "نقش این ردیف ماتریس." } },
-      "module": { "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } },
-      "only": { "type": "string", "description": { "en": "Narrows when the row is added: new-module (no role has a row of the module yet) or new-role (the role is new).", "fa": "زمان افزودن ردیف را محدود می‌کند: new-module (هنوز هیچ نقشی ردیفی از ماژول ندارد) یا new-role (نقش تازه است)." } }
     } },
     "permission-set.entity": {
       "type": "object",
@@ -1388,12 +1381,6 @@
         "fields": {"type": "array", "description": {"en": "The fields it opens.", "fa": "فیلدهایی که باز می‌کند."}}
       }
     },
-    "permission-set.action": { "type": "object", "description": { "en": "The inputs of permission-set.action.", "fa": "ورودی‌های permission-set.action." }, "properties": {
-      "module": { "type": "string", "required": true, "description": { "en": "The module, in PascalCase.", "fa": "ماژول، به شکل PascalCase." } },
-      "roles": { "type": "array", "description": { "en": "The roles that get the actions.", "fa": "نقش‌هایی که کنش‌ها را می‌گیرند." } },
-      "flag": { "type": "string", "description": { "en": "Instead of roles: every role whose matrix row of the module has this flag.", "fa": "به‌جای نقش‌ها: هر نقشی که ردیف ماتریسش در این ماژول این نشانه را دارد." } },
-      "actions": { "type": "array", "required": true, "description": { "en": "The names of the actions.", "fa": "نام کنش‌ها." } }
-    } },
     "permission-set.replacement": { "type": "object", "description": { "en": "The inputs of permission-set.replacement.", "fa": "ورودی‌های permission-set.replacement." }, "properties": {
       "permission": { "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
       "by": { "description": { "en": "By which value or rule: the replacing permissions, or the property matched.", "fa": "بر پایه کدام مقدار یا قاعده: مجوزهای جایگزین، یا ویژگی تطبیق‌شده." } }

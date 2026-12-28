@@ -136,28 +136,31 @@
         "title": { "en": "Default access of reliability", "fa": "دسترسی پیش‌فرض قابلیت اطمینان" },
         "payload": {
           "module": "Reliability",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "EquipmentCriticality", "create": true },
-            { "role": "QAManager", "module": "EquipmentCriticality", "create": true },
-            { "role": "EngineeringSupervisor", "module": "EquipmentCriticality", "create": true },
-            { "role": "EngineeringManager", "module": "EquipmentCriticality", "create": true },
-            { "role": "Viewer", "module": "EquipmentCriticality" },
-            { "role": "MaintenanceEngineer", "module": "CriticalityAssessment", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "CriticalityAssessment", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "CriticalityAssessment", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "CriticalityAssessment" },
-            { "role": "MaintenanceEngineer", "module": "RCMFMEA", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "RCMFMEA", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "RCMFMEA", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "RCMFMEA" },
-            { "role": "MaintenanceEngineer", "module": "Reliability", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "Reliability", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "Reliability", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "Reliability" },
-            { "role": "MaintenanceEngineer", "module": "MaintenanceStrategy", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "MaintenanceStrategy", "create": true, "edit": true, "approve": true },
-            { "role": "EngineeringManager", "module": "MaintenanceStrategy", "create": true, "edit": true, "approve": true },
-            { "role": "Viewer", "module": "MaintenanceStrategy" }
+          "resources": ["CriticalityAssessment", "EquipmentCriticality", "MaintenanceStrategy", "RCMFMEA", "Reliability"],
+          "grants": [
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor"],
+              "permissions": ["CriticalityAssessment.Approve", "MaintenanceStrategy.Approve", "RCMFMEA.Approve", "Reliability.Approve"]
+            },
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": [
+                "CriticalityAssessment.Create",
+                "CriticalityAssessment.Edit",
+                "MaintenanceStrategy.Create",
+                "MaintenanceStrategy.Edit",
+                "RCMFMEA.Create",
+                "RCMFMEA.Edit",
+                "Reliability.Create",
+                "Reliability.Edit"
+              ]
+            },
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"],
+              "permissions": ["CriticalityAssessment.View", "MaintenanceStrategy.View", "RCMFMEA.View", "Reliability.View"]
+            },
+            { "permission": "EquipmentCriticality.Create", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager"] },
+            { "permission": "EquipmentCriticality.View", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"] }
           ]
         }
       },

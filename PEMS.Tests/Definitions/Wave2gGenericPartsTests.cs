@@ -167,39 +167,22 @@ public sealed class Wave2gGenericPartsTests
         Assert.Equal("field:attachmentId", (string?)action["seed"]![0]!["values"]!["main-file"]);
     }
 
-    // ---- the VDR matrix rows left PermissionService
+    // ---- the VDR rights of the roles
 
     [Fact]
-    public async Task The_shipped_vdr_defaults_give_the_five_roles_their_rows_and_never_overwrite_one()
+    public async Task The_shipped_vdr_defaults_give_the_five_roles_their_rights_and_never_give_back_what_was_switched_off()
     {
-        var db = PemsDbContextFactory.CreateInMemory("w2g-vdr-matrix-" + Guid.NewGuid());
-        db.RolePermissions.Add(new RolePermission { RoleName = "DocumentController", ModuleName = "VDR", CanView = true });   // an administrator narrowed this one
-        await db.SaveChangesAsync();
+        var db = PemsDbContextFactory.CreateInMemory("w2g-vdr-rights-" + Guid.NewGuid());
+        await StoredRights.SetAsync(db, "DocumentController", held: false, "VDR.Create");   // an administrator narrowed this one
 
-        await ShippedPermissionSets.ApplyAsync(db, "vdr-defaults");
+        for (var start = 0; start < 2; start++) await ShippedPermissionSets.ApplyAsync(db, BaseRoles.Set, "vdr-defaults");
 
-        var rows = await db.RolePermissions.Where(r => r.ModuleName == "VDR").ToListAsync();
-        Assert.Equal(5, rows.Count);
-        Assert.False(rows.Single(r => r.RoleName == "DocumentController").CanCreate);   // kept as it was
-        var manager = rows.Single(r => r.RoleName == "EngineeringManager");
-        Assert.True(manager.CanView && manager.CanCreate && manager.CanEdit && manager.CanDelete && manager.CanApprove && manager.CanHold && manager.CanReleaseHold && !manager.CanFreeze);
-        var supervisor = rows.Single(r => r.RoleName == "EngineeringSupervisor");
-        Assert.True(supervisor.CanHold && supervisor.CanReleaseHold && !supervisor.CanCreate && !supervisor.CanEdit);
-        var engineer = rows.Single(r => r.RoleName == "DisciplineEngineer");
-        Assert.True(engineer.CanEdit && engineer.CanApprove && engineer.CanHold && !engineer.CanReleaseHold && !engineer.CanCreate);
-        var viewer = rows.Single(r => r.RoleName == "Viewer");
-        Assert.True(viewer.CanView && !viewer.CanCreate && !viewer.CanEdit && !viewer.CanHold);
-
-        await ShippedPermissionSets.ApplyAsync(db, "vdr-defaults");   // a second run adds nothing
-        Assert.Equal(5, await db.RolePermissions.CountAsync(r => r.ModuleName == "VDR"));
-    }
-
-    [Fact]
-    public async Task The_permission_service_no_longer_seeds_vdr_rows()
-    {
-        var db = PemsDbContextFactory.CreateInMemory("w2g-vdr-service-" + Guid.NewGuid());
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(db);
-        Assert.Equal(0, await db.RolePermissions.CountAsync(r => r.ModuleName == "VDR"));
+        Assert.Equal(5, (await StoredRights.RowsAsync(db, "VDR")).Select(r => r.Role).Distinct().Count());
+        Assert.Equal(["Edit", "Hold", "ReleaseHold", "View"], await StoredRights.HeldAsync(db, "DocumentController", "VDR"));
+        Assert.Equal(["Approve", "Create", "Delete", "Edit", "Hold", "ReleaseHold", "View"], await StoredRights.HeldAsync(db, "EngineeringManager", "VDR"));
+        Assert.Equal(["Hold", "ReleaseHold", "View"], await StoredRights.HeldAsync(db, "EngineeringSupervisor", "VDR"));
+        Assert.Equal(["Approve", "Edit", "Hold", "View"], await StoredRights.HeldAsync(db, "DisciplineEngineer", "VDR"));
+        Assert.Equal(["View"], await StoredRights.HeldAsync(db, "Viewer", "VDR"));
     }
 
     // ---- the palette action

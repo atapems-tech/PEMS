@@ -26,6 +26,10 @@ public sealed class PermissionSetKind : IDefinitionKind
         return parts.Length == 3 && parts.All(Slug.IsValid) && Slug.PascalName(parts[0]) == module;
     }
 
+    /// <summary>A right of a resource the set names in <c>resources</c>: <c>JobPlan.View</c> of <c>JobPlan</c>.</summary>
+    public static bool IsOfResource(IReadOnlyCollection<string> resources, string? name)
+        => name is not null && Name.IsMatch(name) && resources.Contains(name[..name.IndexOf('.')]);
+
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
         var errors = new List<DefinitionFieldError>();
@@ -35,11 +39,12 @@ public sealed class PermissionSetKind : IDefinitionKind
         if (module is null || !ModuleName.IsMatch(module))
             { errors.Required("/module", "module is the module name in PascalCase (the first part of every permission and role name)."); return errors; }
 
+        errors.Expect(root["resources"], names => names is JsonArray { Count: > 0 } list && list.All(n => Str(n) is { } one && ModuleName.IsMatch(one)),
+            "/resources", "resources lists the first parts of permission names, in PascalCase.");
         var set = new Parts(root, module, new(StringComparer.OrdinalIgnoreCase), errors);
         set.Permissions();
         set.Roles();
         set.Grants();
-        PermissionDefaults.Check(root, errors);
         EntityCatalogDefaults.Check(root, errors);
         set.Replaces();
         set.SeparationOfDuties();
@@ -53,11 +58,10 @@ public sealed class PermissionSetKind : IDefinitionKind
         {
             // a set of a module on the four kinds may declare none and grant only the permissions its models derive
             if (Root["permissions"] is null or JsonArray { Count: 0 }
-                && !new[] { "grants", "matrix", "actions", "roles" }.Any(s => Root[s] is JsonArray { Count: > 0 })
+                && !new[] { "grants", "roles" }.Any(s => Root[s] is JsonArray { Count: > 0 })
                 && Root["entities"] is not JsonObject { Count: > 0 })
                 Add("/permissions", "required", "Def_Err_Required",
-                    "A permission set declares at least one permission, grants the permissions its module's models derive, declares roles, or gives default "
-                    + "rows (matrix, actions).");
+                    "A permission set declares at least one permission, grants the permissions its module's models derive, or declares roles.");
             foreach (var (p, at) in Each("permissions", "permission", "name, title, destructive", CatalogInputs.Of("permission-set.permission")))
             {
                 Named(p, at, Declared, n => Name.IsMatch(n) && IsOwn(n), "permission", $"A permission is named {Module}.Action.");
@@ -87,7 +91,7 @@ public sealed class PermissionSetKind : IDefinitionKind
                 Errors.Expect(grant["keepActive"], IsYesNo, $"{at}/keepActive", "keepActive is true or false.");
                 if (!Gives(Str(grant["permission"])))
                     Add($"{at}/permission", "not-declared", "Def_Err_Unknown",
-                        "A set grants only the permissions it declares, or those its module's models derive (module.model.action).");
+                        "A set grants only the permissions it declares, those of its resources, or those its module's models derive (module.model.action).");
                 if (EntityJson.Names(grant["roles"]) is not { Count: > 0 } names || names.Any(n => !RoleName.IsMatch(n)))
                     Add($"{at}/roles", "required", "Def_Err_Required", "A grant names one or more roles (of this set or existing ones).");
             }
@@ -129,7 +133,8 @@ public sealed class PermissionSetKind : IDefinitionKind
 
         private bool IsOwn(string name) => name.StartsWith(Module + ".", StringComparison.Ordinal);
 
-        private bool Gives(string? permission) => Declared.Contains(permission ?? "") || IsDerived(Module, permission);
+        private bool Gives(string? permission) => Declared.Contains(permission ?? "") || IsDerived(Module, permission)
+            || IsOfResource(EntityJson.Names(Root["resources"]), permission);
 
         private void Add(string at, string code, string text, string message) => Errors.Add(new(at, code, text, message));
 

@@ -39,7 +39,6 @@ public static class StartServices
         services.AddScoped<IDisciplineMasterService, DisciplineMasterService>();
         services.AddScoped<INavigationVisibilityOverrideService, NavigationVisibilityOverrideService>();
         services.AddScoped<IUserAuthorizationSummaryService, UserAuthorizationSummaryService>();
-        services.AddScoped<IRoleModuleActionService, PermissionService>();
         services.AddScoped<IWebAuthnService, WebAuthnService>();
     }
 

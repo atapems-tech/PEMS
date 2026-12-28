@@ -41,25 +41,6 @@
       "providerGate": true,
       "serves": "provider"
     },
-    "/d/permission-matrix-rights": {
-      "key": "permission-matrix-rights",
-      "kind": "data-source",
-      "parameters": {
-        "as": {
-          "roleName": "role-name"
-        },
-        "fields": [
-          "role-name"
-        ],
-        "recordType": "core.role-permission",
-        "sort": [
-          "id"
-        ]
-      },
-      "provider": "record",
-      "providerGate": true,
-      "serves": "grid"
-    },
     "/d/permission-matrix-roles": {
       "key": "permission-matrix-roles",
       "kind": "data-source",
@@ -68,6 +49,17 @@
           "displayName": "display-name",
           "id": "id"
         },
+        "counts": [
+          {
+            "name": "configuredModules",
+            "parent": "role",
+            "recordType": "core.role-permission-grant",
+            "where": {
+              "is-active": true,
+              "permission.action": "View"
+            }
+          }
+        ],
         "fields": [
           "name",
           "display-name",
@@ -81,14 +73,6 @@
         ],
         "sort": [
           "name"
-        ],
-        "sourceCounts": [
-          {
-            "column": "roleName",
-            "name": "configuredModules",
-            "on": "name",
-            "source": "permission-matrix-rights"
-          }
         ]
       },
       "provider": "record",
@@ -488,7 +472,6 @@
     ],
     "data-source": [
       "permission-matrix-modules",
-      "permission-matrix-rights",
       "permission-matrix-roles"
     ],
     "form": [
@@ -1694,7 +1677,6 @@
       "may": {
         "/a/permission-matrix-edit": true,
         "/d/permission-matrix-modules": true,
-        "/d/permission-matrix-rights": true,
         "/d/permission-matrix-roles": true,
         "/f/permission-matrix-edit": true,
         "/f/permission-matrix-edit/{id}": true,

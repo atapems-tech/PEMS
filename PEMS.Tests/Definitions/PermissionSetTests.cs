@@ -45,25 +45,14 @@ public sealed class PermissionSetTests
     public void A_wrong_permission_set_is_refused_with_a_pointer(string payload, string pointer, string code)
         => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
 
-    [Theory]
-    [InlineData("""{ "role": "ToolLoans.StoreKeeper", "module": "ToolLoans", "delete": true }""", true)]
-    [InlineData("""{ "role": "ToolLoans.StoreKeeper", "module": "ToolLoans", "create": true }""", false)]
-    [InlineData("""{ "role": "Viewer", "module": "ToolLoans" }""", true)]   // the row of a role the grant does not name
-    public void A_grant_of_a_flag_needs_the_flag_in_the_default_row_of_its_role(string row, bool valid)   // SCRUM-1417
-        => Assert.Equal(valid, !Check(Sample.TrimEnd()[..^1] + ", \"matrix\": [ " + row + " ] }").Any(e => e.Pointer == "/grants/1/roles" && e.Code == "not-in-row"));
-
     [Fact]
-    public async Task Every_shipped_grant_is_still_held_after_the_next_start()   // SCRUM-1417: a grant its default row contradicts was switched off
+    public async Task Every_shipped_grant_is_held_after_the_install()   // SCRUM-1417
     {
         using var db = PemsDbContextFactory.CreateInMemory("grants-held-" + Guid.NewGuid());
         await ShippedPermissionSets.ApplyAsync(db);
-        var given = await db.RolePermissionGrants.CountAsync(g => g.IsActive);
-        await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(new ServiceCollection().AddSingleton(db).BuildServiceProvider());
-        Assert.Empty(await db.RolePermissionGrants.Where(g => !g.IsActive).Select(g => g.RoleId + ":" + g.PermissionId).ToListAsync());
-        Assert.True(await db.RolePermissionGrants.CountAsync() >= given);
-        var hold = await db.Permissions.SingleAsync(p => p.Name == "WorkOrder.Hold");
-        var head = await db.Roles.SingleAsync(r => r.Name == "MNT.DisciplineHead");
-        Assert.True(await db.RolePermissionGrants.AnyAsync(g => g.RoleId == head.Id && g.PermissionId == hold.PermissionId && g.IsActive));
+        var rows = await StoredRights.RowsAsync(db);
+        Assert.All(rows, r => Assert.True(r.Held, r.ToString()));
+        Assert.Contains(rows, r => r is { Role: "MNT.DisciplineHead", Resource: "WorkOrder", Action: "Hold" });
     }
 
     // SCRUM-1150: keepActive grants and separation of duties
@@ -139,20 +128,18 @@ public sealed class PermissionSetTests
     }
 
     [Fact]
-    public async Task SCRUM_1397_new_default_rows_are_rights_at_once_and_no_stored_grant_changes()
+    public async Task A_right_of_a_resource_needs_no_line_of_its_own_and_a_new_grant_changes_no_stored_one()   // SCRUM-1397, SCRUM-1491
     {
         await using var db = await WithAdminAsync("permission-set-default-rows");
-        var set = Sample.Replace("\"grants\":", "\"matrix\": [ { \"role\": \"Admin\", \"module\": \"LoanDesk\", \"edit\": true } ], \"grants\":");
+        var set = Sample.Replace("\"grants\": [", "\"resources\": [\"LoanDesk\"], \"grants\": [ { \"permission\": \"LoanDesk.View\", \"roles\": [\"Admin\"] }, { \"permission\": \"LoanDesk.Edit\", \"roles\": [\"Admin\"] },");
         Assert.Empty(Check(set));
         await ApplyAsync(db, set);
-        Assert.Equal(["LoanDesk.Edit", "LoanDesk.View"], (await db.RolePermissionGrants.Where(g => g.IsActive).Join(db.Permissions, g => g.PermissionId, p => p.PermissionId, (g, p) => p.Name).ToListAsync()).Where(n => n.StartsWith("LoanDesk.")).Order());
+        Assert.Equal(["Edit", "View"], await StoredRights.HeldAsync(db, "Admin", "LoanDesk"));
         await SwitchOffAsync(db, "LoanDesk.Edit");
-        // a new row of the matrix: its flags are rights at once, and the switched-off right of the other row stays off
-        await ApplyAsync(db, set.Replace("\"matrix\": [", "\"matrix\": [ { \"role\": \"ToolLoans.StoreKeeper\", \"module\": \"ToolLoans\", \"delete\": true },"));
-        Assert.Contains(db.RolePermissions, r => r.ModuleName == "ToolLoans");
-        bool Active(string name) => db.RolePermissionGrants.Single(g => g.PermissionId == db.Permissions.Single(p => p.Name == name).PermissionId).IsActive;
-        Assert.False(Active("LoanDesk.Edit"));
-        Assert.True(Active("ToolLoans.Delete"));
+        // a new grant is a right at once, and the switched-off right stays off
+        await ApplyAsync(db, set.Replace("\"grants\": [", "\"grants\": [ { \"permission\": \"ToolLoans.Create\", \"roles\": [\"ToolLoans.StoreKeeper\"] },"));
+        Assert.Equal(["View"], await StoredRights.HeldAsync(db, "Admin", "LoanDesk"));
+        Assert.Contains("Create", await StoredRights.HeldAsync(db, "ToolLoans.StoreKeeper", "ToolLoans"));
     }
 
     private static async Task<PEMSDbContext> WithAdminAsync(string name)

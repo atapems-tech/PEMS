@@ -27,8 +27,8 @@ public static class InstallParts
             ct) => InstallPartResult.Done(SystemDefinitionSeeder.Describe(await SystemDefinitionSeeder.SeedAsync(services, ct: ct)))),
         // the model tables, the permission sets, the lists with a model, the workflows and the help articles; a publish of those kinds runs the same
         new("module data", async (services, ct) => new(null, await ModuleDataAppliers.ApplyAsync(services, ct))),
-        // the matrix rows, named actions and user roles as grants and role assignments, which the access decision reads
-        new("access", async (services, _) => { await AccessControlSeeder.SeedFromLegacyAsync(services); return InstallPartResult.Done(); }),
+        // the roles of the users as role assignments, which the decision on one user reads
+        new("access", async (services, _) => { await AccessControlSeeder.SeedRoleAssignmentsAsync(services); return InstallPartResult.Done(); }),
         // the lists that name a table of the platform, in the order they need each other
         new("reference lists", async (services, ct) => new(null, await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, ct))),
         // every sidebar item is a published menu definition; an item an administrator changed stays

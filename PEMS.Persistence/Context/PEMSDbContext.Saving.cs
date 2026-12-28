@@ -113,7 +113,11 @@ public partial class PEMSDbContext
                 case EntityState.Modified:
                     var (changes, afterSave) = Changes(entry);
                     if (changes.Count + afterSave.Count > 0)   // چیزی واقعاً تغییر نکرده، نیازی به ثبت نیست
+                    {
+                        // whose right it is: the role and the permission of a grant that is switched on or off
+                        if (IsSensitive(entry)) changes.AddRange(References(entry));
                         pending.Add(new(entry, "Update", changes.Count == 0 ? null : string.Join(" | ", changes), KeyOf(entry), afterSave));
+                    }
                     break;
                 case EntityState.Deleted:
                     pending.Add(new(entry, "Delete", IsSensitive(entry) ? Values(entry, p => p.OriginalValue) : null, KeyOf(entry), []));
@@ -169,6 +173,10 @@ public partial class PEMSDbContext
             .Select(p => $"{p.Metadata.Name}={value(p)}"));
         return text.Length > 1000 ? text[..1000] : text;
     }
+
+    private static IEnumerable<string> References(EntityEntry entry)
+        => entry.Metadata.GetForeignKeys().SelectMany(key => key.Properties).Distinct().Select(p => entry.Property(p)).Where(p => !p.IsModified)
+            .Select(p => $"{p.Metadata.Name}={p.CurrentValue}");
 
     private static bool IsPlain(Type type)
         => type.IsPrimitive || type == typeof(string) || type == typeof(int?) || type == typeof(bool?) || type == typeof(DateTime) || type == typeof(DateTime?);

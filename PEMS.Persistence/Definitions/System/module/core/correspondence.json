@@ -81,12 +81,14 @@
         "title": { "en": "Default access of correspondence", "fa": "دسترسی پیش‌فرض مکاتبات" },
         "payload": {
           "module": "Correspondence",
-          "matrix": [
-            { "role": "DocumentController", "module": "Correspondence", "create": true, "edit": true, "approve": true, "manualNumber": true },
-            { "role": "EngineeringManager", "module": "Correspondence", "create": true, "edit": true, "approve": true, "manualNumber": true },
-            { "role": "EngineeringSupervisor", "module": "Correspondence", "create": true, "edit": true },
-            { "role": "DisciplineEngineer", "module": "Correspondence", "create": true },
-            { "role": "ContractManager", "module": "Correspondence", "create": true, "edit": true }
+          "resources": ["Correspondence"],
+          "grants": [
+            { "roles": ["DocumentController", "EngineeringManager"], "permissions": ["Correspondence.Approve", "Correspondence.ManualNumber"] },
+            {
+              "roles": ["ContractManager", "DisciplineEngineer", "DocumentController", "EngineeringManager", "EngineeringSupervisor"],
+              "permissions": ["Correspondence.Create", "Correspondence.View"]
+            },
+            { "permission": "Correspondence.Edit", "roles": ["ContractManager", "DocumentController", "EngineeringManager", "EngineeringSupervisor"] }
           ]
         }
       },

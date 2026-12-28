@@ -1,12 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Web.Controllers;
 using PEMS.Web.Services;
@@ -160,11 +158,7 @@ public static class RcmTestFactory
 
         var accessControl = new AccessControlService(ctx);
         var permissions = new PermissionService(ctx, accessControl);
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
-
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
 
         return new RcmEnv
         {

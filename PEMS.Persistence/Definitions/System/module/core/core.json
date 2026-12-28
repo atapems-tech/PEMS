@@ -33,7 +33,6 @@
         "core.permission",
         "core.project",
         "core.role",
-        "core.role-permission",
         "core.role-permission-grant",
         "core.security-event",
         "core.sod-policy",

@@ -14,7 +14,7 @@
       "admin-defaults": {
         "version": 1,
         "title": { "en": "Default access of setup", "fa": "دسترسی پیش‌فرض راه‌اندازی" },
-        "payload": { "module": "Admin", "matrix": [{ "role": "EngineeringManager", "module": "Setup" }] }
+        "payload": { "module": "Admin", "resources": ["Setup"], "grants": [{ "permission": "Setup.View", "roles": ["EngineeringManager"] }] }
       },
       "admin-entities": {
         "version": 1,

@@ -1,20 +1,14 @@
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
-using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// طبق «PEMS Phase 2B»: EquipmentController پیش از این فاز هیچ بررسی مجوزی نداشت. داده‌ی
-/// RolePermissions برای ماژول "Equipment" از قبل در PermissionService.SeedDefaultsAsync وجود
-/// داشت (فقط MaintenanceEngineer: Create/Edit) ولی هرگز به کنترلر وصل نشده بود. این تست‌ها
-/// ثابت می‌کنند گیت جدید (Create + AssignFoundation) کار می‌کند - و طبق تصمیم صریح کاربر،
-/// Index/Details دست‌نخورده و برای همه‌ی نقش‌ها در دسترس می‌مانند.
+/// طبق «PEMS Phase 2B»: ایجاد تجهیز مجوز Equipment.Create می‌خواهد (از نقش‌های پیش‌فرض فقط MaintenanceEngineer)؛ دیدن فهرست و جزئیات برای همه‌ی نقش‌ها باز می‌ماند.
 /// </summary>
 public class EquipmentControllerAuthorizationTests
 {
@@ -26,10 +20,7 @@ public class EquipmentControllerAuthorizationTests
             ctx.Roles.Add(new ApplicationRole(roleName) { NormalizedName = roleName.ToUpperInvariant() });
         await ctx.SaveChangesAsync();
         var permissionService = new PermissionService(ctx, new AccessControlService(ctx));
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
         return await permissionService.HasPermissionAsync(role != null ? new List<string> { role } : new List<string>(), module, action);
     }
 

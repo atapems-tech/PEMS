@@ -31,8 +31,6 @@ public partial class PEMSDbContext
     public DbSet<DatabaseUpdateRun> DatabaseUpdateRuns { get; set; }
     public DbSet<LicenseSealRecord> LicenseSeals { get; set; }
     public DbSet<LicenseEventRecord> LicenseEvents { get; set; }
-    public DbSet<RolePermission> RolePermissions { get; set; }
-
     public DbSet<Permission> Permissions { get; set; }
     public DbSet<RolePermissionGrant> RolePermissionGrants { get; set; }
     public DbSet<RoleAssignment> RoleAssignments { get; set; }
@@ -132,7 +130,6 @@ public partial class PEMSDbContext
 
     public DbSet<WorkRequest> WorkRequests { get; set; }
     public DbSet<Permit> Permits { get; set; }
-    public DbSet<RoleModuleAction> RoleModuleActions { get; set; }
     public DbSet<ShiftHandover> ShiftHandovers { get; set; }
     public DbSet<ShiftHandoverItem> ShiftHandoverItems { get; set; }
     public DbSet<ShiftHandoverStatusHistory> ShiftHandoverStatusHistories { get; set; }

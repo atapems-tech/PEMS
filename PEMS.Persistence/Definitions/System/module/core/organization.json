@@ -228,12 +228,10 @@
         },
         "payload": {
           "module": "Organization",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "Team", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "Team", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "Team", "create": true, "edit": true },
-            { "role": "DisciplineEngineer", "module": "Team" },
-            { "role": "Viewer", "module": "Team" }
+          "resources": ["Team"],
+          "grants": [
+            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"], "permissions": ["Team.Create", "Team.Edit"] },
+            { "permission": "Team.View", "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"] }
           ]
         }
       },

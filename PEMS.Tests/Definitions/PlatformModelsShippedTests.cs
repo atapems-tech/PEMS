@@ -41,10 +41,10 @@ public sealed class PlatformModelsShippedTests
     public void Every_table_they_keep_exists_and_no_other_shipped_model_adopts_one()
     {
         var tables = Database.GetEntityTypes().Select(t => $"{t.GetSchema() ?? "dbo"}.{t.GetTableName()}").ToHashSet(StringComparer.OrdinalIgnoreCase);
-        string[] kept = ["dbo.EmployeeAreaScopes", "dbo.WorkflowConfigAudits"];   // SCRUM-1429: no class reads them any more, their tables and rows stay
+        string[] kept = ["dbo.EmployeeAreaScopes", "dbo.RoleModuleActions", "dbo.RolePermissions", "dbo.WorkflowConfigAudits"];   // SCRUM-1429, SCRUM-1491: no class reads them any more, their tables and rows stay
         Assert.Equal(kept, Package.Owners.Keys.Where(t => !tables.Contains(t)).Order(StringComparer.Ordinal));
         // what decides rights or keeps the audit trail without a page of its own
-        Assert.All(new[] { "RoleModuleActions", "RoleAssignments", "NavigationVisibilityOverrides", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowStages", "LicenseEvent" }, t => Assert.NotNull(Package.OwnerOf(null, t)));
+        Assert.All(new[] { "RolePermissions", "RoleModuleActions", "RoleAssignments", "NavigationVisibilityOverrides", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowStages", "LicenseEvent" }, t => Assert.NotNull(Package.OwnerOf(null, t)));
         Assert.Empty(Models.Select(m => (m.Key, Adopt: ModelAdoption.Parse(m.Payload["adopt"]))).Where(m => m.Adopt is not null)
             .SelectMany(m => FixedAccess.Foreign(m.Key, m.Adopt!, EntityCatalog.Default(), Database, Package).Select(t => $"{m.Key}: {t}")));
     }
@@ -74,7 +74,6 @@ public sealed class PlatformModelsShippedTests
     [InlineData("roles-grid", "AspNetRoles", "name,displayName,description,category,domain,isSystemRole,sortOrder,id")]
     [InlineData("permission-matrix-roles", "AspNetRoles", "name,displayName,domain,category,id")]
     [InlineData("navigation-visibility-roles", "AspNetRoles", "name,displayName,domain,category,id")]
-    [InlineData("permission-matrix-rights", "RolePermissions", "roleName")]
     [InlineData("audit-log-grid", "AuditLogs", "timestamp,entityName,entityKeyValue,action,changedFieldsSummary,userName,isAIAssisted,auditLogId")]
     [InlineData("authorization-audit-grid", "AuthorizationAuditLogs", "timestamp,resourceName,actionName,resourceId,decision,reason,ipAddress,userId,authorizationAuditLogId")]
     [InlineData("security-events-grid", "SecurityEvents", "occurredAtUtc,eventType,method,result,failureReason,actorUserName,targetUserName,ipAddress,forwardedToSiemAt,securityEventId")]

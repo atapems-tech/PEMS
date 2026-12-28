@@ -55,12 +55,15 @@
         },
         "payload": {
           "module": "VDR",
-          "matrix": [
-            { "role": "EngineeringManager", "module": "VDR", "create": true, "edit": true, "delete": true, "approve": true, "hold": true, "releaseHold": true },
-            { "role": "EngineeringSupervisor", "module": "VDR", "hold": true, "releaseHold": true },
-            { "role": "DocumentController", "module": "VDR", "create": true, "edit": true, "hold": true, "releaseHold": true },
-            { "role": "DisciplineEngineer", "module": "VDR", "edit": true, "approve": true, "hold": true },
-            { "role": "Viewer", "module": "VDR" }
+          "resources": ["VDR"],
+          "grants": [
+            { "permission": "VDR.Approve", "roles": ["DisciplineEngineer", "EngineeringManager"] },
+            { "permission": "VDR.Create", "roles": ["DocumentController", "EngineeringManager"] },
+            { "permission": "VDR.Delete", "roles": ["EngineeringManager"] },
+            { "permission": "VDR.Edit", "roles": ["DisciplineEngineer", "DocumentController", "EngineeringManager"] },
+            { "permission": "VDR.Hold", "roles": ["DisciplineEngineer", "DocumentController", "EngineeringManager", "EngineeringSupervisor"] },
+            { "permission": "VDR.ReleaseHold", "roles": ["DocumentController", "EngineeringManager", "EngineeringSupervisor"] },
+            { "permission": "VDR.View", "roles": ["DisciplineEngineer", "DocumentController", "EngineeringManager", "EngineeringSupervisor", "Viewer"] }
           ]
         }
       }

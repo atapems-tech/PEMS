@@ -21,24 +21,25 @@ public static class ShippedPermissionSets
         "contracts-governance", "procurement-package-governance", "purchase-order-governance",
     ];
 
-    /// <summary>SCRUM-1348: the default access rows of the modules (before: PermissionService and RoleModuleActionService.SeedDefaultsAsync), without the rows of a new role.</summary>
+    /// <summary>SCRUM-1348: the default rights of the modules, with the base roles that hold them.</summary>
     public static readonly string[] ModuleDefaults =
     [
+        BaseRoles.Set,
         "admin-defaults", "ai-defaults", "assets-defaults", "barcode-defaults", "correspondence-defaults", "imports-defaults", "maintenance-defaults", "permits-defaults",
         "production-defaults", "reliability-defaults", "supply-defaults", "warehouse-access", "work-defaults",
     ];
 
-    /// <summary>SCRUM-1348: the access rows a role of the catalogue gets when it is new (before: DefaultPermissions of the C# role catalogue); applied together with the roles, or before them.</summary>
+    /// <summary>SCRUM-1348: the default rights of the base roles of purchasing and warehouse.</summary>
     public static readonly string[] NewRoleDefaults = ["supply-role-defaults", "warehouse-role-defaults"];
 
-    /// <summary>Full and view-only WorkOrder rows for the tests of the permission screens to switch; example data, the shipped rows are in the set work-order-access.</summary>
-    public static void AddWorkOrderRows(PEMSDbContext db)
+    /// <summary>Full and view-only WorkOrder rights for the tests of the permission screens to switch; example data, the shipped rights are in the set work-order-access.</summary>
+    public static async Task AddWorkOrderRowsAsync(PEMSDbContext db)
     {
-        foreach (var role in new[] { "MaintenanceEngineer", "EngineeringSupervisor", "EngineeringManager", "Viewer" })
-        {
-            var full = role != "Viewer";
-            db.RolePermissions.Add(new() { RoleName = role, ModuleName = "WorkOrder", CanView = true, CanCreate = full, CanEdit = full, CanApprove = full, CanDelete = role == "EngineeringManager" });
-        }
+        string[] full = ["WorkOrder.View", "WorkOrder.Create", "WorkOrder.Edit", "WorkOrder.Approve"];
+        await StoredRights.SetAsync(db, "MaintenanceEngineer", held: true, full);
+        await StoredRights.SetAsync(db, "EngineeringSupervisor", held: true, full);
+        await StoredRights.SetAsync(db, "EngineeringManager", held: true, [.. full, "WorkOrder.Delete"]);
+        await StoredRights.SetAsync(db, "Viewer", held: true, "WorkOrder.View");
     }
 
     /// <summary>The text of a set of the package beside the tests, unpacked once per run: the package does not change while the tests run.</summary>

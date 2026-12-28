@@ -185,7 +185,6 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
         Assert.Contains(PEMS.Persistence.Identity.SystemRoles.SystemAdmin, known);
         Assert.Contains(SurfaceExtractor.Nothing, known);
         foreach (var role in fixture.World.Db.Roles.Select(r => r.Name!).ToList()) Assert.Contains(known, k => string.Equals(k, role, StringComparison.OrdinalIgnoreCase));
-        foreach (var role in fixture.World.Db.RolePermissions.Select(r => r.RoleName).ToList()) Assert.Contains(known, k => string.Equals(k, role, StringComparison.OrdinalIgnoreCase));
         foreach (var handler in fixture.World.Handlers.Values)
             foreach (var role in handler.AllowedRoles ?? []) Assert.Contains(known, k => string.Equals(k, role, StringComparison.OrdinalIgnoreCase));
         Assert.Contains(fixture.World.Db.Permissions, p => p.Name == "survey.question.read");   // a permission a model derives (ModelPermissions)
@@ -206,8 +205,7 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
         Assert.True(roles.Count == 0, "Role names spelled two ways: " + string.Join("; ", roles));
         var permissions = Twice(db.Permissions.Select(p => p.ResourceName + "." + p.ActionName).ToList()
             .Concat(db.Permissions.Select(p => p.Name).ToList())
-            .Concat(db.RolePermissions.Select(r => r.ModuleName).ToList().Concat(db.Permissions.Select(p => p.ResourceName).ToList()).Distinct(StringComparer.Ordinal))
-            .Concat(db.RoleModuleActions.Select(r => r.Module + "." + r.Action).ToList()));
+            .Concat(db.Permissions.Select(p => p.ResourceName).ToList().Distinct(StringComparer.Ordinal)));
         Assert.True(permissions.Count == 0, "Permission names spelled two ways: " + string.Join("; ", permissions));
         // and the extractor's own comparisons are without case: a role is known once whatever its spelling
         var known = await fixture.Extractor.KnownRolesAsync();
@@ -229,7 +227,7 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
             var seeder = m.Groups[1].Value;
             var source = Directory.GetFiles(Path.Combine(Repository, "PEMS.Persistence"), seeder + ".cs", SearchOption.AllDirectories).FirstOrDefault();
             if (source is null) continue;
-            if (!Regex.IsMatch(File.ReadAllText(source), @"\b(Roles|Permissions|RolePermissions|RolePermissionGrants|RoleModuleActions|DefinitionGrants)\.Add")) continue;
+            if (!Regex.IsMatch(File.ReadAllText(source), @"\b(Roles|Permissions|RolePermissionGrants|RoleAssignments|DefinitionGrants)\.Add")) continue;
             Assert.True(named.Contains(seeder), $"the install runs {seeder}, which writes roles or grants, and the surface world does not: add it to SurfaceWorld.Startup");
         }
     }

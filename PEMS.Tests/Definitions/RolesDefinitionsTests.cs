@@ -57,7 +57,7 @@ public sealed class RolesDefinitionsTests
         var create = new EntityCreateAction(scopes, Catalog);
         var ok = await create.ExecuteAsync(Invoke("roles-create", ("name", " Auditor "), ("displayName", "Auditor role"), ("description", "")), CancellationToken.None);
         Assert.True(ok.Ok, ok.FormError?.ToString() + string.Join(",", ok.FieldErrors?.Keys ?? []));
-        Assert.Equal("/Admin/PermissionMatrix#role-Auditor", ok.Redirect);
+        Assert.Equal("/p/permission-matrix", ok.Redirect);
         using (var db = PemsDbContextFactory.CreateInMemory(name))
         {
             var role = await db.Roles.SingleAsync();

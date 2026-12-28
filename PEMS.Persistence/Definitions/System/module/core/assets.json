@@ -51,27 +51,33 @@
         },
         "payload": {
           "module": "Assets",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "Equipment", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "FunctionalLocation", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "FunctionalLocation", "create": true, "edit": true },
-            { "role": "MaintenanceEngineer", "module": "FunctionalLocation", "create": true, "edit": true },
-            { "role": "DisciplineEngineer", "module": "FunctionalLocation" },
-            { "role": "Viewer", "module": "FunctionalLocation" },
-            { "role": "MaintenanceEngineer", "module": "EquipmentImport", "create": true, "delete": true, "approve": true },
-            { "role": "EngineeringManager", "module": "EquipmentImport", "create": true, "delete": true, "approve": true },
-            { "role": "Viewer", "module": "EquipmentImport" },
-            { "role": "MaintenanceEngineer", "module": "EquipmentFunctionalLocationAssignment", "create": true, "delete": true, "approve": true },
-            { "role": "EngineeringManager", "module": "EquipmentFunctionalLocationAssignment", "create": true, "delete": true, "approve": true },
-            { "role": "Viewer", "module": "EquipmentFunctionalLocationAssignment" },
-            { "role": "MaintenanceEngineer", "module": "FunctionalLocationImport", "create": true, "delete": true, "approve": true },
-            { "role": "EngineeringManager", "module": "FunctionalLocationImport", "create": true, "delete": true, "approve": true },
-            { "role": "Viewer", "module": "FunctionalLocationImport" },
-            { "role": "MaintenanceEngineer", "module": "Inspection", "only": "new-module", "create": true },
-            { "role": "QAManager", "module": "Inspection", "only": "new-module", "create": true },
-            { "role": "EngineeringSupervisor", "module": "Inspection", "only": "new-module", "create": true, "approve": true },
-            { "role": "EngineeringManager", "module": "Inspection", "only": "new-module", "create": true, "delete": true, "approve": true },
-            { "role": "Viewer", "module": "Inspection", "only": "new-module" }
+          "resources": ["Equipment", "EquipmentFunctionalLocationAssignment", "EquipmentImport", "FunctionalLocation", "FunctionalLocationImport", "Inspection"],
+          "grants": [
+            { "roles": ["MaintenanceEngineer"], "permissions": ["Equipment.Create", "Equipment.Edit", "Equipment.View"] },
+            {
+              "roles": ["EngineeringManager", "MaintenanceEngineer"],
+              "permissions": [
+                "EquipmentFunctionalLocationAssignment.Approve",
+                "EquipmentFunctionalLocationAssignment.Create",
+                "EquipmentFunctionalLocationAssignment.Delete",
+                "EquipmentImport.Approve",
+                "EquipmentImport.Create",
+                "EquipmentImport.Delete",
+                "FunctionalLocationImport.Approve",
+                "FunctionalLocationImport.Create",
+                "FunctionalLocationImport.Delete"
+              ]
+            },
+            {
+              "roles": ["EngineeringManager", "MaintenanceEngineer", "Viewer"],
+              "permissions": ["EquipmentFunctionalLocationAssignment.View", "EquipmentImport.View", "FunctionalLocationImport.View"]
+            },
+            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"], "permissions": ["FunctionalLocation.Create", "FunctionalLocation.Edit"] },
+            { "permission": "FunctionalLocation.View", "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"] },
+            { "permission": "Inspection.Approve", "roles": ["EngineeringManager", "EngineeringSupervisor"] },
+            { "permission": "Inspection.Create", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager"] },
+            { "permission": "Inspection.Delete", "roles": ["EngineeringManager"] },
+            { "permission": "Inspection.View", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"] }
           ]
         }
       },

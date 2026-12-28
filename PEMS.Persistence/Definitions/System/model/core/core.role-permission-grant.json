@@ -11,11 +11,19 @@
       "adopt": {
         "table": { "name": "RolePermissionGrants", "key": "RolePermissionGrantId" },
         "write": false,
-        "columns": { "role": "RoleId" },
+        "columns": { "role": "RoleId", "permission": "PermissionId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
-    "fields": [{ "slug": "role", "type": "lookup", "target": "core.role", "required": true }],
-    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } }
+    "fields": [
+      { "slug": "role", "type": "lookup", "target": "core.role", "required": true },
+      { "slug": "permission", "type": "lookup", "target": "core.permission", "required": true }
+    ],
+    "access": {
+      "everyone": ["read"],
+      "derived": "none",
+      "grants": [{ "permission": "Setup.View", "fields": ["id", "is-active"] }],
+      "fixed": { "read": ["SystemAdmin"], "owns": ["RolePermissions", "RoleModuleActions"] }
+    }
   }
 }

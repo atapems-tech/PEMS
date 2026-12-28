@@ -82,31 +82,43 @@
         "title": { "en": "Default access of permits", "fa": "دسترسی پیش‌فرض مجوزهای کار" },
         "payload": {
           "module": "Permits",
-          "actions": [
-            { "module": "Permit", "roles": ["MaintenanceEngineer"], "actions": ["View", "Create", "Edit", "Submit", "Approve", "Reject", "Cancel"] },
+          "resources": ["ExecutionGate", "GasTest", "LOTO", "Permit", "Simops"],
+          "grants": [
             {
-              "module": "Permit",
-              "roles": ["EngineeringSupervisor"],
-              "actions": ["View", "Create", "Edit", "Submit", "Approve", "Reject", "Issue", "Suspend", "Resume", "Cancel"]
+              "roles": ["EngineeringManager", "EngineeringSupervisor"],
+              "permissions": [
+                "ExecutionGate.StartWork",
+                "GasTest.Invalidate",
+                "LOTO.Verify",
+                "Permit.Issue",
+                "Permit.Resume",
+                "Permit.Suspend",
+                "Simops.AcceptRisk",
+                "Simops.Confirm",
+                "Simops.Resolve"
+              ]
             },
             {
-              "module": "Permit",
-              "roles": ["EngineeringManager"],
-              "actions": ["View", "Create", "Edit", "Submit", "Approve", "Reject", "Issue", "Suspend", "Resume", "Close", "Cancel", "Revoke"]
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"],
+              "permissions": ["ExecutionGate.View", "GasTest.View", "LOTO.View", "Permit.View", "Simops.View"]
             },
-            { "module": "Permit", "roles": ["QAManager"], "actions": ["View", "Approve", "Reject"] },
-            { "module": "Permit", "roles": ["Viewer"], "actions": ["View"] },
-            { "module": "LOTO", "roles": ["MaintenanceEngineer"], "actions": ["View", "Create", "Isolate", "Deisolate", "Cancel"] },
-            { "module": "LOTO", "roles": ["EngineeringSupervisor", "EngineeringManager"], "actions": ["View", "Create", "Isolate", "Verify", "Deisolate", "Cancel"] },
-            { "module": "LOTO", "roles": ["QAManager", "Viewer"], "actions": ["View"] },
-            { "module": "GasTest", "roles": ["MaintenanceEngineer"], "actions": ["View", "Create"] },
-            { "module": "GasTest", "roles": ["EngineeringSupervisor", "EngineeringManager"], "actions": ["View", "Create", "Invalidate"] },
-            { "module": "GasTest", "roles": ["QAManager", "Viewer"], "actions": ["View"] },
-            { "module": "Simops", "roles": ["MaintenanceEngineer"], "actions": ["View", "Create"] },
-            { "module": "Simops", "roles": ["EngineeringSupervisor", "EngineeringManager"], "actions": ["View", "Create", "Confirm", "Resolve", "AcceptRisk"] },
-            { "module": "Simops", "roles": ["QAManager", "Viewer"], "actions": ["View"] },
-            { "module": "ExecutionGate", "roles": ["MaintenanceEngineer", "QAManager", "Viewer"], "actions": ["View"] },
-            { "module": "ExecutionGate", "roles": ["EngineeringSupervisor", "EngineeringManager"], "actions": ["View", "StartWork"] }
+            {
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": [
+                "GasTest.Create",
+                "LOTO.Cancel",
+                "LOTO.Create",
+                "LOTO.Deisolate",
+                "LOTO.Isolate",
+                "Permit.Cancel",
+                "Permit.Create",
+                "Permit.Edit",
+                "Permit.Submit",
+                "Simops.Create"
+              ]
+            },
+            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager"], "permissions": ["Permit.Approve", "Permit.Reject"] },
+            { "roles": ["EngineeringManager"], "permissions": ["Permit.Close", "Permit.Revoke"] }
           ]
         }
       },

@@ -90,7 +90,6 @@ internal sealed class SurfaceWorld : IDisposable
             .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .AddSingleton<PEMS.Application.Interfaces.IAccessControlService>(accessControl)
             .AddSingleton<PEMS.Application.Interfaces.IPermissionService>(permissions)
-            .AddSingleton<PEMS.Application.Interfaces.IRoleModuleActionService>(permissions)
             .AddSingleton<PEMS.Application.Interfaces.INavigationMenuService>(new NavigationMenuService(Db, new MemoryCache(new MemoryCacheOptions())))
             .AddSingleton(_ => new DataSourceExecutor(Store, Access, GridProviders!))
             .AddSingleton(_ => Actions());   // action.queue asks the action it queues
@@ -149,7 +148,7 @@ internal sealed class SurfaceWorld : IDisposable
         await Step("ModelPermissions", async () => problems.AddRange(await ModelPermissions.ApplyAsync(s)));
         await Step("PermissionSetApplier", async () => problems.AddRange(await PermissionSetApplier.ApplyAsync(s)));
         await Step("ResponsibilityRows", () => PEMS.Persistence.Workflow.ResponsibilityRows.ApplyAsync(s, default));
-        await Step("AccessControlSeeder", () => PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(s));
+        await Step("AccessControlSeeder", () => PEMS.Persistence.Seed.AccessControlSeeder.SeedRoleAssignmentsAsync(s));
         await Step("SidebarMenuSync", () => PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(s));
         world.Problems = problems.Distinct().ToList();
         world.Skipped = skipped;

@@ -131,7 +131,10 @@
             "name": "number"
           }
         ],
-        "recordType": "core.role-permission"
+        "recordType": "core.role-permission-grant",
+        "where": {
+          "is-active": true
+        }
       },
       "provider": "record-aggregate",
       "providerGate": true,
