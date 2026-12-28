@@ -101,8 +101,6 @@ public static class RecordAccess
         return type is not null && await CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
     }
 
-    /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or <c>model</c> for a model of the redesign.</summary>
-
     /// <summary>The permission with the grants of the type.</summary>
     internal static Task<bool> OpensAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
         => scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(SlugKinds.Model, t.Key, permission, roles, ct);

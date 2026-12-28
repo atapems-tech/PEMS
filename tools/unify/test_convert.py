@@ -64,6 +64,16 @@ class ConvertTests(unittest.TestCase):
         head["model/core/shop.order.json"]["payload"]["storage"] = "gone"
         self.assertTrue(any("does not give what it holds" in p for p in cv.check_containers(self.files_of(head))))
 
+    def test_the_check_finds_what_is_said_twice(self):
+        out = containers()
+        for path, section, value, wanted in (("model/core/shop.order.json", "model", {"module": "shop", "slug": "line"}, "model.slug is not what the key says"),
+                                             ("model/core/shop.order.json", "model", {"workflow": "approval"}, "model.workflow is read by nothing"),
+                                             ("model/core/shop.order.json", "seed", {"orders": {}}, "the starting rows stand in the module"),
+                                             ("screen/core/shop.board.json", "pages", {}, "a screen is a page")):
+            bad = copy.deepcopy(out)
+            bad[path]["payload"][section] = value
+            self.assertTrue(any(wanted in p for p in cv.check_containers(self.files_of(bad))), wanted)
+
     def test_the_check_wants_every_container_in_one_module(self):
         out = containers()
         self.assertEqual(cv.check_containers(self.files_of(out)), [])

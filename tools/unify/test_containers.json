@@ -56,9 +56,7 @@
       "model": {
         "module": "shop",
         "slug": "line",
-        "titleField": "name",
-        "legacy": { "recordType": "shop-line-old" },
-        "workflow": "line"
+        "titleField": "name"
       },
       "storage": { "indexes": [["name"]] },
       "fields": [{ "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" } }],
@@ -75,21 +73,13 @@
       "model": {
         "module": "shop",
         "slug": "order",
-        "titleField": "code",
-        "legacy": { "recordType": "shop-order" }
+        "titleField": "code"
       },
       "fields": [{ "name": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "workflow": "shop-approval" }],
       "rules": { "unique": [["code"]], "validation": [{ "when": "x", "message": { "en": "m", "fa": "پ" } }] },
       "access": { "permissions": { "read": "Shop.View", "create": "Shop.Sell", "edit": "Shop.Sell", "delete": "Shop.Admin" } },
       "list": { "page": "/p/shop-orders" },
       "defaults": { "code": "A" },
-      "seed": {
-        "shop-reference-data": {
-          "version": 1,
-          "title": { "en": "shop-reference-data", "fa": "ع shop-reference-data" },
-          "payload": { "lists": [{ "key": "a", "list": "a", "recordType": "shop-order", "owner": "x", "rows": [] }] }
-        }
-      },
       "pages": {
         "shop-orders": {
           "version": 1,

@@ -52,7 +52,7 @@ Sales material, website and demo claim only Done capabilities with acceptance te
 
 ## 7. Definition-only model (owner decision 2026-11-19, sprint 2 goal)
 
-> This section is the **Data** part of **Robust Flexible DEC** ([chapter 10 section 0](10-module-development-pattern.md#0-robust-flexible-dec-the-one-pattern-owner-2026-12-03-scrum-1038)): the database holds every definition and record, the engines read only the database and choose registered components, and every gap climbs the ladder Use -> Extend -> Create. The JSON files under `PEMS.Persistence/Definitions/System` are the install package the seeder ships into the tables; reading a kind from the files (`Definitions__Ownership__{kind}=files`, hot reload) is for development only (chapter 10 section 0.6).
+> This section is the **Data** part of **Robust Flexible DEC** ([chapter 10 section 0](10-module-development-pattern.md#0-robust-flexible-dec-the-one-pattern-owner-2026-12-03-scrum-1038)): the database holds every definition and record, the engines read only the database and choose registered components, and every gap climbs the ladder Use -> Extend -> Create. The JSON files under `PEMS.Persistence/Definitions/System` are the install package the seeder ships into the tables; reading them from the files (`Definitions__Files__Serve=true`, hot reload) is for development only (chapter 10 section 0.6).
 
 **The goal:** adding, removing or editing any form, page, menu, action, data source or permission needs **no code change, no build and no deploy**: only database rows, applied by the migrator (install, update, feed, refeed packages; SCRUM-581 to 585, designers SCRUM-603 to 610).
 

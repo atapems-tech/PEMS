@@ -217,6 +217,22 @@ def menus_of(files: dict[str, str]) -> dict[str, dict]:
     return out
 
 
+def twice_said(path: str, doc: dict) -> list[str]:
+    """What a container says that stands somewhere else already (chapter 10, section 0.2a): the key says the module and the slug, a flow names its model, the
+    module writes the starting rows, and a screen is a page."""
+    kind, key, payload = doc["kind"], doc["key"], doc["payload"]
+    head, (module, _, slug) = payload[HEAD[kind]], key.partition(".")
+    out = [f"{path}: {HEAD[kind]}.{name} is not what the key says" for name, value in (("module", module), ("slug", slug or key))
+           if kind in ("model", "screen") and head.get(name, value) != value]
+    gone = {"model": ("legacy", "workflow", "origin"), "flow": ("origin",), "screen": ("origin", "replaces"), "module": ("origin",)}[kind]
+    out += [f"{path}: {HEAD[kind]}.{name} is read by nothing" for name in gone if name in head]
+    if kind == "model" and "seed" in payload:
+        out.append(f"{path}: the starting rows stand in the module")
+    if kind == "screen" and not payload.get("pages") and not set(head) - HEAD_OWN:
+        out.append(f"{path}: a screen is a page; what belongs to no page stands in the module")
+    return out
+
+
 def contents_problems(files: dict[str, str]) -> list[str]:
     """The module of a model, flow or screen (the module switch goes by it) is the one its key starts with; one of another module is listed in the
     `contents` of exactly one, and a module lists nothing else."""
@@ -299,6 +315,7 @@ def check_containers(files: dict[str, str]) -> list[str]:
         named = (payload.get("access") or {}).get("permissions") if kind == "model" else None
         if isinstance(named, dict) and set(named) != RIGHTS:
             problems.append(f"{path}: access.permissions names one permission for each of read, create, edit and delete")   # ModelRights.Validate
+        problems += twice_said(path, doc)
         for section in MEMBER_KIND:
             members = payload.get(section)
             if members is None or section not in SECTION_ORDER[kind]:

@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// Staged, reviewable, versioned import of any record-type from XLSX or CSV.
+// Staged, reviewable, versioned import of any model from XLSX or CSV.
 
 /// <summary>What the actions of the staged import share: the check of their parameters, the right of their verb on the profile
 /// (<see cref="StagedImportGate"/>), and the batch they work on.</summary>
