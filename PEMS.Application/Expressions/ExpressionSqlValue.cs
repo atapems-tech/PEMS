@@ -148,6 +148,7 @@ public static partial class ExpressionCompiler
                     return given.Count < 2 ? given.Append(Null).First() : new($"COALESCE({string.Join(", ", given.Select(p => p.Sql))})", Common(given));
                 case "isEmpty": return a[0].Kind == SqlKind.Text ? Flag($"LTRIM(RTRIM(COALESCE({a[0].Sql}, N''))) = N''") : Flag(Same(a[0], Null));
                 case "text": return AsText(a[0]);
+                case "dateOf": return new($"LEFT({AsText(a[0]).Sql}, 10)", SqlKind.Text);
                 case "len": return Whole($"COALESCE(LEN({Text(a[0]).Sql} + N'|') - 1, 0)");
                 case "contains" when a[1] is { Kind: SqlKind.Text, Fixed: true,
                     Sql.Length: > 3 }: return Flag($"CHARINDEX({a[1].Sql}{Ordinal}, {Text(a[0]).Sql}) > 0");

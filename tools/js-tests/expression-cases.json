@@ -785,6 +785,22 @@
    "expect": null
   },
   {
+   "expr": "dateOf('2026-12-28T14:04:08')",
+   "expect": "2026-12-28"
+  },
+  {
+   "expr": "dateOf('2026-12-28')",
+   "expect": "2026-12-28"
+  },
+  {
+   "expr": "dateOf(null)",
+   "expect": ""
+  },
+  {
+   "expr": "dateOf('unknown date')",
+   "expect": "unknown da"
+  },
+  {
    "expr": "right('MR-2026-000123', 4)",
    "expect": "0123"
   },
