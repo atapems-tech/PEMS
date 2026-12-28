@@ -5,14 +5,14 @@ namespace PEMS.Application.Definitions;
 
 /// <summary>A word of the definitions that has a new name, or a part that went: one line of <c>moved-words.json</c>. It changes every object that says
 /// <paramref name="With"/>. A word and a new name may be a path from that object (<c>inputs.treeUrl</c>).</summary>
-/// <param name="With">What the object says: a text, <c>"*"</c> for anything, <c>"^…"</c> for a pattern, the name <c>"*"</c> for one of its parts; without it
-/// every object that has the word.</param>
+/// <param name="With">What the object says: a text, <c>"*"</c> for anything, <c>"^…"</c> for a pattern, the name <c>"*"</c> for one of its parts,
+/// <c>null</c> for a part it does not have; without it every object that has the word.</param>
 /// <param name="Word">The old word; without it the whole object is meant.</param>
 /// <param name="Now">The new names; without them the word goes.</param>
 /// <param name="As">The new value, where <c>*</c> is the old one; without it the value stays.</param>
 /// <param name="NotIn">The name of an object the word stays in.</param>
-/// <param name="Shipped"><c>true</c>: what is meant becomes what the product ships at the same place of the same definition. An object: what the object lacks
-/// comes from the one of the product that says this.</param>
+/// <param name="Shipped"><c>true</c>: what is meant becomes what the product ships at the same place of the same definition, a list under a new name with the
+/// customer's own entries kept. An object: what the object lacks comes from the one of the product that says this.</param>
 public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<string>? Now, string? As, string? NotIn, JsonNode? Shipped)
 {
     private sealed record Reading(JsonObject? Product, ICollection<string> Lost);
@@ -52,11 +52,13 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
         var (word, value) = (Last(Word!), holder[Last(Word!)]);
         var at = holder.IndexOf(word);
         holder.RemoveAt(at);
+        if (Now is null && Shipped is null || Now is not null && Shipped is not null && product is null) reading.Lost.Add($"{Word} is gone: {value?.ToJsonString()}");
         if (Shipped is not null)
         {
-            if ((Holder(product as JsonObject, Word!) ?? [])[word] is { } now) holder.Insert(at, word, now.DeepClone());
+            foreach (var name in Now ?? [Word!])
+                if ((Holder(product as JsonObject, name) ?? [])[Last(name)] is { } theirs) Take(Holder(o, name, make: true)!, Last(name), at, theirs);
+            return;
         }
-        else if (Now is null) reading.Lost.Add($"{Word} is gone: {value?.ToJsonString()}");
         foreach (var now in Now ?? [])
         {
             var into = Holder(o, now, make: true)!;
@@ -64,6 +66,15 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
             if (into == holder && !into.ContainsKey(Last(now))) into.Insert(at, Last(now), said);
             else into[Last(now)] = said;
         }
+    }
+
+    // what the product has under the name; of a list, the entries whose name the customer's own list does not have
+    private static void Take(JsonObject into, string name, int at, JsonNode theirs)
+    {
+        if (into[name] is JsonArray own && theirs is JsonArray more)
+            foreach (var entry in more.Where(m => own.All(e => !JsonNode.DeepEquals((e as JsonObject)?["name"], (m as JsonObject)?["name"]))).ToList()) own.Add(entry?.DeepClone());
+        else if (into.ContainsKey(name)) into[name] = theirs.DeepClone();
+        else into.Insert(Math.Min(at, into.Count), name, theirs.DeepClone());
     }
 
     private static string Last(string path) => path[(path.LastIndexOf('.') + 1)..];
@@ -83,7 +94,7 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
     {
         null => true,
         JsonObject parts => node is JsonObject o
-            && parts.All(p => p.Key == "*" ? o.Any(one => Fits(one.Value, p.Value)) : o[p.Key] is { } own && Fits(own, p.Value)),
+            && parts.All(p => p.Key == "*" ? o.Any(one => Fits(one.Value, p.Value)) : p.Value is null ? o[p.Key] is null : o[p.Key] is { } own && Fits(own, p.Value)),
         JsonValue value when value.TryGetValue<string>(out var text) => text == "*"
             || node is JsonValue said && said.TryGetValue<string>(out var word) && (text[0] == '^' ? Regex.IsMatch(word, text) : word == text),
         _ => JsonNode.DeepEquals(node, asked),

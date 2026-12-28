@@ -89,13 +89,7 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "permission": "WorkOrder.Edit",
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "Labor",
-              "action": "Add",
-              "values": { "recordId": "field:workOrderId", "reason": "field:correctionReason" }
-            },
+            { "use": "work.part-check", "with": { "part": "Labor", "action": "Add", "gate": "actuals" }, "values": { "reason": "field:correctionReason" } },
             {
               "as": "hours",
               "handler": "values.compute",
@@ -246,12 +240,12 @@
               "values": { "step:cost": ["rate", "overtimeRate", "total"], "step:hours": ["regular", "overtime"] }
             },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "Labor",
-              "action": "Add",
-              "audit": "EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}",
-              "values": { "recordId": "field:workOrderId", "reason": "field:correctionReason" }
+              "use": "work.part-note",
+              "with": { "part": "Labor", "action": "Add" },
+              "values": {
+                "reason": "field:correctionReason",
+                "after": "text:EmployeeId={employeeId}; TeamId={teamId}; WorkDate={workDate}; RegularHours={regularHours}; OvertimeHours={overtimeHours}"
+              }
             }
           ]
         },

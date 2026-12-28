@@ -357,7 +357,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/WorkOrderChildRowsShippedTests.cs | WorkOrderChildRowsShippedTests | 6 |
 | free | Definitions/WorkOrderMaterialRequestShippedTests.cs | WorkOrderMaterialRequestShippedTests | 6 |
 | free | Definitions/WorkOrderNumberSchemeTests.cs | WorkOrderNumberSchemeTests | 4 |
-| free | Definitions/WorkOrderPhaseAccessShippedTests.cs | WorkOrderPhaseAccessShippedMatrixTests, WorkOrderPhaseAccessShippedTests | 37 |
+| in-memory | Definitions/WorkOrderGatesShippedTests.cs | WorkOrderGatesTableTests, WorkOrderGatesShippedTests | - |
 | free | Definitions/WorkbookAndImportTests.cs | WorkbookAndImportTests | 12 |
 | free | Definitions/WorkflowDefinitionPartTests.cs | WorkflowDefinitionPartTests | 3 |
 | free | Definitions/WorkflowRowsTests.cs | WorkflowRowsTests | 4 |
@@ -459,7 +459,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/ProductionCreateDefinitionsTests.cs | ProductionCreateDefinitionsTests | 1 |
 | in-memory | Definitions/QualityRightsShippedTests.cs | QualityRightsShippedTests | 8 |
 | in-memory | Definitions/RecordAuditSqlTests.cs | RecordAuditSqlTests | 1 |
-| in-memory | Definitions/RecordPhaseAccessTests.cs | RecordPhaseAccessTests | 24 |
+| free | Definitions/RecordGateRefusalTests.cs | RecordGateRefusalTests | 10 |
 | in-memory | Definitions/RecordReadPickTests.cs | RecordReadPickTests | 5 |
 | in-memory | Definitions/ReferenceDataApplierTests.cs | ReferenceDataApplierTests | 22 |
 | in-memory | Definitions/ReferenceTableAddOnlyTests.cs | ReferenceTableAddOnlyTests | 4 |

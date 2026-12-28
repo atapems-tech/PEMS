@@ -85,7 +85,7 @@ public static class ModelRecords
         }, root), root);   // the roles of a fixed access
     }
 
-    /// <summary>The model with what limits its rows and fields for a reader: row access, grants, gates and phases.</summary>
+    /// <summary>The model with what limits its rows and fields for a reader: row access, grants and gates.</summary>
     private static RecordType WithRowRights(RecordType type, JsonObject root) => type with
     {
         RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
@@ -93,7 +93,6 @@ public static class ModelRecords
         RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),
         Grants = RecordFieldGrants.Parse(root[RecordFieldGrants.Property]),
         Gates = RecordGates.Parse(root["gates"], root["conditions"]),
-        PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),
     };
 
     /// <summary>The fields in use, and the title of each: the message of a filter rule names them.</summary>

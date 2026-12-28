@@ -58,7 +58,7 @@ HEAD_MAP = {
               "index": ("index", None),   # the knowledge-base entry of a record
               "everyone": ("access", "everyone"), "accessOf": ("access", "of"), "derivedOff": ("access", "derivedOff"), "derived": ("access", "derived"),
               "grants": ("access", "grants"), "fixed": ("access", "fixed"),   # who reads a few fields, and the roles that come with the product
-              "gates": ("access", "gates"), "conditions": ("access", "conditions"), "phaseAccess": ("access", "phaseAccess"),
+              "gates": ("access", "gates"), "conditions": ("access", "conditions"),
               "permissions": ("access", "permissions"), "listPage": ("list", "page"),   # the permissions the model names itself, and its list
               "detailPage": ("detail", "page"),   # the page the model names as its detail page
               # the files of a record (ModelAttachments)

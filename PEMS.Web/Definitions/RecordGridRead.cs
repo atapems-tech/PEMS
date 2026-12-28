@@ -313,9 +313,6 @@ internal sealed class RecordGridRead
         var ofFields = _aliases.Where(a => !added.Contains(a.Source)).ToList();
         foreach (var row in rows)
             foreach (var (name, value) in ofFields.Select(a => (a.Name, row.GetValueOrDefault(a.Source))).ToList()) row[name] = value;
-        // the phase access of the record a row belongs to, before the computed columns (they may read it)
-        if (Json(PhaseColumns.Property) is JsonObject phase)
-            await PhaseColumns.FillAsync(_services, phase, Str(phase["record"]) ?? "id", rows, _request.Roles, _request.Culture);
         await RecordReadColumns.ApplyAsync(_services, _db, rows, _request.Parameters, _request.Roles, _request.UserName, Asked, _ct);
         await RecordLinkTexts.ApplyAsync(_services, rows, _request.Parameters, _request.Roles, _ct);
         foreach (var (name, source) in _aliases.Where(a => added.Contains(a.Source)))

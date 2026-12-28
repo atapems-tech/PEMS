@@ -41,7 +41,6 @@ public static partial class DefinitionSections
                     ("grants", "access", "grants"), ("fixed", "access", "fixed"),
                 ("permissions", "access", "permissions"), ("listPage", "list", "page"),   // the permissions the model names itself, and its list
                 ("gates", "access", "gates"), ("conditions", "access", "conditions"),   // the named row gates
-                ("phaseAccess", "access", "phaseAccess"),   // what each phase of a record lets a user do with its parts
                 ("detailPage", "detail", "page"),   // detail.page
                 ("attachments", "storage", "attachments"),   // the files of a record (storage.attachments, ModelAttachments)
                 ("follows", "storage", "follows"),   // a row for every row of a platform table (storage.follows, RecordFollows)

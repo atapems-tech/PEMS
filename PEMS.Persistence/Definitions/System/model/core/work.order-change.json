@@ -1,0 +1,43 @@
+{
+  "kind": "model",
+  "key": "work.order-change",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "Work order change", "fa": "تغییر دستور کار" },
+  "description": {
+    "en": "Every change of a part of a work order, saved or refused, on the WorkOrderChangeLogs table: who, when, in which stage, with the values before and after.",
+    "fa": "هر تغییر یک بخش دستور کار، ثبت‌شده یا ردشده، روی جدول WorkOrderChangeLogs: چه کسی، چه زمانی، در کدام مرحله، با مقدارهای پیش و پس از آن."
+  },
+  "payload": {
+    "model": { "module": "work", "slug": "order-change", "titleField": "section" },
+    "storage": {
+      "adopt": {
+        "entity": "WorkOrderChangeLog",
+        "table": { "name": "WorkOrderChangeLogs", "key": "WorkOrderChangeLogId" },
+        "columns": { "changed-by": "ChangedByEmployeeId" },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
+        "write": true
+      }
+    },
+    "fields": [
+      { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
+      { "slug": "section", "title": { "en": "Part", "fa": "بخش" }, "required": true, "maxLength": 50 },
+      { "slug": "action", "title": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 30 },
+      { "slug": "record-ref", "title": { "en": "Row", "fa": "ردیف" }, "maxLength": 100 },
+      { "slug": "outcome", "title": { "en": "Outcome", "fa": "نتیجه" }, "maxLength": 20, "default": "Allowed" },
+      { "slug": "code", "title": { "en": "Reason code", "fa": "کد دلیل" }, "maxLength": 60, "default": "Allowed" },
+      { "slug": "work-order-status", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 30 },
+      { "slug": "workflow-stage", "title": { "en": "Stage", "fa": "مرحله" }, "maxLength": 100 },
+      { "slug": "changed-by", "use": "work.changed-by" },
+      { "slug": "changed-by-user-id", "type": "number", "title": { "en": "User id", "fa": "شناسه کاربر" } },
+      { "slug": "changed-by-user-name", "title": { "en": "User", "fa": "کاربر" }, "maxLength": 256, "default": "$user" },
+      { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
+      { "slug": "reason", "maxLength": 500 },
+      { "slug": "before-value", "title": { "en": "Before", "fa": "پیش از تغییر" }, "multiline": true },
+      { "slug": "after-value", "title": { "en": "After", "fa": "پس از تغییر" }, "multiline": true },
+      { "slug": "is-security-event", "type": "bool", "title": { "en": "Security event", "fa": "رویداد امنیتی" } },
+      { "slug": "ip-address", "title": { "en": "Address", "fa": "نشانی شبکه" }, "maxLength": 64 }
+    ],
+    "access": { "everyone": ["create"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } }
+  }
+}

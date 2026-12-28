@@ -1137,7 +1137,7 @@ Use these instead of a new C# calculation over several models.
 
 ### ERP round 1, organization: crews (SCRUM-1250, hamid; spec tests `PEMS.Tests/Definitions/OrganizationCrewShippedTests.cs`, `PEMS.Tests/Cmms/WorkOrderSectionGuardTests.cs`; converted, not verified in a running main)
 
-- The guard of a crew of a work order is `phase.check` and `phase.record` (section "phase access of a model"), with `optional` for a crew without a work order.
+- The guard of a crew of a work order is the gate `requirements` of the work order (`work.part-check`, `work.part-note`), with `when` for a crew without a work order.
 - **Record grid count `list` with `text`** (`PEMS.Web/Definitions/RecordListTexts.cs`) - `{ "name": "members", "recordType": "organization.crew-member", "parent": "crew", "measure": "list", "text": "{employee.FirstName} {employee.LastName} ({role.Name})", "separator": ", ", "order": "joined-date", "where": { "is-active": true } }`: one composed text per child row, joined into one column of the parent, in the one grouped read of the count (child's read right, row access and where). A placeholder is a field of the child or `lookup.Property` of the entity a lookup of the child points to; an empty value reads as nothing, the text of a row is trimmed; `separator` 1 to 5 characters (", " when left out); `order` then the child rows' own order. A `list` without `text` is the comma list of `field`, as before. Used by: source `crew-list`.
 - **Pattern, no new input**: "add or switch on again with a new join date" is `record.measure` (active rows), `record.save` with `key` and `onExisting: update` (it carries the refusals), then `record.update-where` setting the dates with `now()` and `null`; "the person must exist and be active" is two model rules with a count over the entity (`"counts": { "activePerson": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } } }`), once `on: create` and once `on: update` with `values['is-active'] == true`, so leaving is never refused.
 
@@ -1292,29 +1292,24 @@ Use these instead of a new C# calculation over several models.
 ## ERP round 1, e07 work order (SCRUM-1250, hamid; spec tests `OneDataEngineShippedTests.cs`, `JobPlanModelShippedTests.cs`; used by: actions `finding-raise-work-request`, `shift-handover-create`, `-prepare`, `-acknowledge`, `-complete`, model `work.job-plan`)
 
 
-## ERP round 1, phase access of a model (SCRUM-1250, e07-work-order, hamid; spec tests `PEMS.Tests/Definitions/RecordPhaseAccessTests.cs`, `PEMS.Tests/Definitions/WorkOrderPhaseAccessShippedTests.cs`; used by: model `work.work-order`, the actions of the work order page, the calendar and the crews; converted, not verified in a running main)
+## The parts of a record in the stages of its flow: gates (SCRUM-1501; spec tests `PEMS.Tests/Definitions/RecordGateRefusalTests.cs`, `PEMS.Tests/Definitions/WorkOrderGatesShippedTests.cs`; used by: model `work.work-order`, its child rows and the crews)
 
-File `PEMS.Web/Definitions/RecordPhaseAccess.cs`. A record goes through phases; each part of it (its child rows, a group of fields) is hidden, read only, editable or correctable in each phase, for the holders of a permission. One decision answers the page and every write.
+Who may change a part of a record in which stage is a named gate of the model (`access.gates`). The same gate answers the write, the column of a list and the button.
 ```json
-"access": { "phaseAccess": {
-  "status": "status",
-  "phases": [ { "key": "Draft", "title": { "fa": "...", "en": "..." }, "status": "New", "default": true },
-              { "key": "Checked", "title": { "fa": "...", "en": "..." }, "stage": "Checked" },
-              { "key": "Done", "title": { "fa": "...", "en": "..." }, "status": "Done", "final": true } ],
-  "parts": { "Lines": { "title": { "fa": "...", "en": "..." }, "permission": "Order.Edit", "default": "read", "access": { "Draft": "edit", "Checked": "correct" } } },
-  "correct": { "permission": "Order.Correct" },
-  "flags": { "canReopen": { "phases": ["Done"], "permission": "Order.Reopen" } },
-  "messages": { "hidden": { "code": "PartHidden", "text": { "fa": "...", "en": "{part} is not available ({phase})." } }, "final": {}, "read": {}, "permission": {}, "correctPermission": {}, "reason": {}, "missing": {}, "noRecord": {} },
-  "log": { "entity": "OrderChangeLog", "map": { "OrderId": "recordId", "Part": "part", "Action": "action", "Outcome": "outcome", "Code": "code" } },
-  "denial": { "resource": "Order", "action": "Change:{part}.{action}", "reason": "A {phase} order ({code})." } } }
+"gates": { "lines": {
+  "permission": "Order.Edit", "where": { "status": ["draft", "checked"] },
+  "message": { "fa": "...", "en": "The lines are changed until the order is approved." },
+  "refused": {
+    "model": "shop.order-change",
+    "values": { "order": "record.id", "part": "posted.part", "code": "step.by == 'row' ? 'Closed' : 'NoRight'", "stage": "step.title", "ip": "user.ip" },
+    "denial": { "when": "step.by == 'permission'", "resource": "'Order'", "action": "'Change:' + posted.part", "reason": "step.title" } } } }
 ```
-- **Phase**: a final phase by its status, else the stage by its exact name, else the status, else the one `default` phase. The stage is the open step of the record in the flow of the model.
-- **Access** `hidden`, `read`, `edit` (the permission of the part), `correct` (also `correct.permission` and a reason); `default` is every phase that is not listed. All eight `messages` are required; a text takes `{part}`, `{phase}` (titles) and `{permission}`.
-- **`log`**: one row per refused and per saved change in an entity of the context. Values: `recordId`, `part`, `action`, `recordRef`, `outcome`, `code`, `status`, `stage`, `employeeId`, `userId`, `userName`, `now`, `reason`, `before`, `after`, `security`, `ip`. A refusal for a permission or in a final phase is a security event; one in a final phase is also an access denial (`denial`).
-- **Steps `phase.check` and `phase.record`** of `action.steps`: parameters `recordType`, `part`, `action`, `optional` (a row that belongs to no record passes), for `phase.record` also `audit` and `before`; values `recordId`, `recordRef`, `reason`.
-- **`phase` of an entity grid**: `{ "recordType": "shop.order", "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }`; a column is `controls:Part`, `access:Part`, `flag:name`, `phase`, `phaseTitle`, `final` or `canCorrect`, and a computed column may read it. For a grid on one record or a few (each record is asked once).
-- It replaces the setting `sectionGuard` and the steps `section-guard.check` and `section-guard.record` (removed, no alias). A part that the model does not have is refused when it runs, not at load.
-- Not in it: the status must be a text, choice or status field; `record.*` writes do not ask it by themselves (put `phase.check` before them); no `phase` columns on a record grid.
+- **`refused`** (`RecordGateRefusals.cs`): the row a refusal writes, in a model of its own, and the access `denial` beside it (`when` limits it). Expressions read `record`, `posted`, `user` and `step`: `step.by` is `row`, `permission` or `rule` (a `deny` of the step), `step.title` the open stage. It is written after the steps were undone. The gate of a create has none.
+- **`record.read` `gate`, `deny`, `flowStep`**: put it before the writes of `action.steps`. `gate` refuses, `deny` is asked after it (a reason for a correction), `flowStep: true` returns `flow-step` (the open or the last stage) and `running-step` (empty when the flow has ended).
+- **The log of an allowed change** is `record.create` of the change model, the last step: the change and its line are saved together. `context:ip` is a source of a step value, `user.ip` and `hasPermission(...)` are in the expressions of effects.
+- **A column of a list**: `computed: [ { "name": "canRemove", "gate": "lines" } ]`; expressions of the list may read it. The model of the rows names the gate of its parent with `anyOf: [ { "on": "order", "gate": "lines" } ]`.
+- A check and its log line used in many places are two pieces of the module (`work.part-check`, `work.part-note`).
+- Removed, read from stored definitions by the start conversion `gates-of-the-stages`: `phaseAccess`, the steps `phase.check` and `phase.record`, `phase` of a list.
 
 ## ERP round 1, e08 maintenance: a model read under the right of the page (SCRUM-1250, hamid; spec tests `RecordLookupLabelTests.cs`, `WriteInputsWave2Tests.cs`, `PmPlanCreateShippedTests.cs`)
 
@@ -1336,7 +1331,6 @@ A page of one module may need a few values of a model its user may not open. The
   when the action is committed.
 - **`person.read`** (`PersonReadStep.cs`): the discipline and the organization domain of a named employee for the steps after it (`step:p.discipline`, `step:p.domain`), as `user.discipline` and
   `user.domain` say them of the signed-in user. A value that names no employee gives empty values; the rule that follows decides.
-- **`phase.check` returns `phase` and `stage`**: the stage of the running workflow, empty without one or when it has ended, so a rule may ask for a running workflow.
 - **`view.move`** asks the named `gate` (before, it was accepted at load and never asked), and its `deny` rules read `user.employee`, `user.discipline` and `user.domain`, as those of `record.update`.
 - **`empty` on an adopted column** (`ModelAdoption.cs`): `{ "column": "FromStatus", "empty": "" }` is the text the column stores for no value, for a text column that takes no NULL. `values` may be left out then.
 - **Lists over models**: a page list, the counters over it and a choice list are `provider: record`, `record-aggregate` without `groupBy`, and `record-options` with `model` and `field`. Give the page the
@@ -1378,9 +1372,6 @@ A page of one module may need a few values of a model its user may not open. The
   it or was. With transitions of a `lifecycle`, the stepper shows the statuses of the record's own lifecycle.
 - **The rows of `<module>.<model>.workflow` say more**: the instance row has `workflow` (the title of the flow), `version` and `waitingFor`; the current stage has `waitingFor` (the roles, else the permission of the gate,
   of its forward steps; a step with `inbox: false` does not count); an action has `requireComment` when its transition says `"comment": "required"`.
-- **`phaseAccess` over a field of type `status`**: the open step of the record says which of the statuses with one stored value it is in, and is its `stage`.
-- **`phase` on `source:record`** (`RecordPhaseAccess.cs`, `PhaseColumns`): `"phase": { "recordType": "shop.order", "record": "id", "columns": { "canEditLines": "controls:Lines" } }`, as the entity grid has it: the phase
-  access of the record a row belongs to, as columns of the list.
 - **`delete: true` of `record.update-where`**, in place of `set`: the matched rows are removed, each as `record.delete` removes one (the delete right, the rules on delete, the log, the roll-ups).
 - **My Work asks the gate**: a step with a named `gate` makes a row only for a user who holds the permission of the gate.
 - **`{name}` in `missing` of `record.read`** (with a match) shows a value of the step, as in `agree`: `"missing": { "en": "No stock of \"{description}\"." }`.
@@ -1642,7 +1633,7 @@ Read by `MenuSection.cs`, `MenuDefinitions.cs`, `MenuVisibility.cs`; spec tests 
 - Search `mark: { when, text }`: a short word behind the subtitle of a hit while the condition over the row holds ("Low stock").
 
 **Flows and reminders**
-- `phase.check` and `phase.record` take `logAs` (the word of the log) and return `status`; the flow instance row has `warnings`; a row action may post `values.id`.
+- The flow instance row has `warnings`; a row action may post `values.id`.
 - A reminder takes `time: "07:30"`, the time of day of its daily run; without it the time of the setting.
 - `reminders.run` takes `recordTypes` as names too: `{ "referrals": "correspondence.letter-referral" }` returns the number of each name for the message (`{referrals}`), beside `{sent}`.
 
@@ -1791,7 +1782,6 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 - **`voteAs`**, a value of `workflow.transition`: the one role whose vote is cast, for a page that asks for one role's decision while a user may hold two (`"perRole": true` of the vote gives such a user one vote for each). It narrows to a role the user holds, it never gives one.
 - **`beside`** of a transition of the record's own flow: the step belongs to an approval beside the record. `"beside": { "flow": "supply.contract-finalization" }`: the approval must not run (not started, or ended). With `"status": [ "completed" ]` it must stand there, so a record without an approval is refused too. The check is in `ModelFlows.CheckAsync` and in the move itself, so it holds for a step of an action, a board, a bulk action, a timer and the screen. An action that moves both therefore moves the approval first; its steps are one transaction, so a refused second step undoes the first.
 - **One start at a time**: a start holds the row of the record, so of two at the same moment the second is refused.
-- **`phaseAccess`** of a model with a flow has no `stage` input any more: the open step of the record is the stage.
 - **`linkTargets`** of a module: the key is a flow beside a record. The flow of a model opens the page of its record.
 - **`legacy`** says how approvals of the old tables go on: `module` and `context` of the old workflow, `recordType` or `objectTypes`, `stages` (old name to status), `completed`, `rejected`, `returned`, `cancelled`, and `permissions` the delivered steps give to their roles alone. The move runs once per flow with the install (`ModelFlowCutoverRun`, ledger change `flow-cut-over`). What an installation changed in its old workflow is carried first, by the rule of a customized container (`LegacyFlowChanges`, `LegacyFlowStages`, `IDefinitionShipper.CarryAsync`): a stage with the steps that leave it is one member, only one that differs from the version shipped before is carried, and one that does not fit is left out. A condition and a single named employee cannot be carried. The log names what stays behind.
 - **`legacy.keepsStatus: true`**: the record had this approval in its own status already, beside the old run (`warehouse.irn`). Only the history moves: the status is not written, nobody is told, and a run that is still open ends with the row "Goes on in the record". A record that has no open task yet gets the one of its own status, by which My Work lists it.

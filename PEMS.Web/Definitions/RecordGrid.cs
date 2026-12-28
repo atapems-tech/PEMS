@@ -77,7 +77,6 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         foreach (var k in new[] { "value", "label" })
             if (parameters?[k] is { } node && !IsField(node, orId: true) && !Named(parameters["labels"]).Contains(Str(node)))
                 errors.NotExposed("/" + k, $"{k} names one of the fields, or a labels column.");
-        PhaseColumns.Validate(parameters?[PhaseColumns.Property], fields, errors);
         static bool IsColumnName(JsonNode node) => Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
         errors.Expect(parameters?["inactiveParam"], IsColumnName, "/inactiveParam",
             "inactiveParam names the request parameter that adds the inactive rows when it is true (letters and digits).");
@@ -104,7 +103,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
             .SelectMany(l => new[] { Str(l["name"]), Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []))
             .OfType<string>();
         RecordReadColumns.Check(parameters, [.. fields, .. RecordOtherSide.Added(parameters), .. looked,
-            .. (parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? [], .. PhaseColumns.Names(parameters?[PhaseColumns.Property])], errors);
+            .. (parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []], errors);
     }
 
     /// <summary><c>as</c> gives a read column a second name, so a page keeps binding the names it bound before.</summary>

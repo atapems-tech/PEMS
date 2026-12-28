@@ -129,7 +129,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `fields` | list: slug, title, type, component, required, unique, default, choices (`slug`, `title`, and `value` when an old table keeps another word), lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation`, `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
-| `access` | `rights`, `permissions` (it names the permissions of its module for read, create, edit and delete in place of its own, without `rights`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess`, `grants` and `fixed` (guideline 15) |
+| `access` | `rights`, `permissions` (it names the permissions of its module for read, create, edit and delete in place of its own, without `rights`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `gates`, `grants` and `fixed` (guideline 15) |
 | `list` | the list pages by address (section 2a); `page` (old `listPage`): the address of a list that stands elsewhere |
 | `form` | the forms by key, each with the action it saves with (section 2a) |
 | `detail` | the pages of one record by address (section 2a); `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |

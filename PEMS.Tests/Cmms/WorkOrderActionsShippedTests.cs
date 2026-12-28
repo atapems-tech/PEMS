@@ -257,7 +257,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     //  the reopening
     // ==============================================================================================================
 
-    /// <summary>The reopened order is verified and approved again; the rest of the reopening (right, reason, log) is in WorkOrderPhaseAccessShippedTests.</summary>
+    /// <summary>The reopened order is verified and approved again; the rest of the reopening (right, reason, log) is in WorkOrderGatesShippedTests.</summary>
     [Fact]
     public async Task A_closed_order_is_reopened_for_a_new_verification()
     {

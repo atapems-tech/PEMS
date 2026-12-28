@@ -96,10 +96,10 @@ public sealed class WorkOrderMaterialRequestShippedTests
     }
 
     [Fact]
-    public void The_supply_code_is_changed_under_the_phase_rule_of_the_part_and_only_on_its_own_order()
+    public void The_supply_code_is_changed_under_the_gate_of_the_requirements_and_only_on_its_own_order()
     {
-        var check = Step("work-order-set-supply-code", "phase.check")["parameters"]!;
-        Assert.Equal(("RequiredMaterials", "Edit"), ((string)check["part"]!, (string)check["action"]!));
+        var check = ShippedDefinitions.Payload("action", "work-order-set-supply-code")["parameters"]!["steps"]![0]!;
+        Assert.Equal(("requirements", "literal:RequiredMaterials", "literal:Edit"), ((string?)check["parameters"]!["gate"], (string?)check["values"]!["part"], (string?)check["values"]!["action"]));
         Assert.Equal("row['work-order'] != number(values.workOrderId)", (string)Step("work-order-set-supply-code", "record.update")["parameters"]!["deny"]![0]!["when"]!);
     }
 }

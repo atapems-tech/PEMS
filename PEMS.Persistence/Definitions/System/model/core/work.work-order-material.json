@@ -73,7 +73,7 @@
       "everyone": ["read", "create", "edit", "steps", "delete"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "WorkOrder.View" }] },
-      "gates": { "add": { "permission": "WorkOrder.Edit" } }
+      "gates": { "add": { "permission": "WorkOrder.Edit" }, "requirements": { "anyOf": [{ "on": "work-order", "gate": "requirements" }] } }
     },
     "form": {
       "work-order-add-required-material": {
@@ -86,7 +86,7 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            { "use": "work.part-check", "with": { "part": "RequiredMaterials", "action": "Add", "row": "materialItemId" } },
+            { "use": "work.part-check", "with": { "part": "RequiredMaterials", "action": "Add", "gate": "requirements" }, "values": { "row": "field:materialItemId" } },
             {
               "as": "item",
               "handler": "record.read",
@@ -99,8 +99,8 @@
             { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "gate": "add", "rules": "form" },
             {
               "use": "work.part-note",
-              "with": { "part": "RequiredMaterials", "action": "Add", "row": "materialItemId" },
-              "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}"
+              "with": { "part": "RequiredMaterials", "action": "Add" },
+              "values": { "row": "field:materialItemId", "after": "text:MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}" }
             }
           ]
         },
@@ -120,7 +120,11 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            { "use": "work.part-check", "with": { "part": "RequiredMaterials", "action": "Edit", "row": "workOrderMaterialId" } },
+            {
+              "use": "work.part-check",
+              "with": { "part": "RequiredMaterials", "action": "Edit", "gate": "requirements" },
+              "values": { "row": "field:workOrderMaterialId" }
+            },
             { "as": "was", "handler": "record.read", "id": "field:workOrderMaterialId", "permission": "WorkOrder.Edit" },
             {
               "handler": "record.update",
@@ -132,10 +136,8 @@
             },
             {
               "use": "work.part-note",
-              "with": { "part": "RequiredMaterials", "action": "Edit", "row": "workOrderMaterialId" },
-              "before": "SupplyCode={was}",
-              "audit": "SupplyCode={supplyCode}",
-              "values": { "was": "step:was.supply-code" }
+              "with": { "part": "RequiredMaterials", "action": "Edit" },
+              "values": { "row": "field:workOrderMaterialId", "before": "text:SupplyCode={was.supply-code}", "after": "text:SupplyCode={supplyCode}" }
             }
           ]
         },
@@ -152,7 +154,11 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            { "use": "work.part-check", "with": { "part": "RequiredMaterials", "action": "Remove", "row": "workOrderMaterialId" } },
+            {
+              "use": "work.part-check",
+              "with": { "part": "RequiredMaterials", "action": "Remove", "gate": "requirements" },
+              "values": { "row": "field:workOrderMaterialId" }
+            },
             {
               "as": "supplied",
               "handler": "record.read",
@@ -182,9 +188,8 @@
             },
             {
               "use": "work.part-note",
-              "with": { "part": "RequiredMaterials", "action": "Remove", "row": "workOrderMaterialId" },
-              "before": "MaterialItemId={material}; RequiredQuantity={quantity}",
-              "values": { "material": "step:was.material-item", "quantity": "step:was.required-quantity" }
+              "with": { "part": "RequiredMaterials", "action": "Remove" },
+              "values": { "row": "field:workOrderMaterialId", "before": "text:MaterialItemId={was.material-item}; RequiredQuantity={was.required-quantity}" }
             }
           ]
         },

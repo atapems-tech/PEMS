@@ -25,12 +25,14 @@ public sealed partial class InMemoryRecordSteps
         };
     }
 
-    /// <summary>The rows of a record source with its <c>phase</c> columns, which the engine fills for the roles before it works out the computed columns; in the order of its <c>sort</c>.</summary>
-    public static async Task<List<Dictionary<string, object?>>> PhasedRowsAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, IReadOnlyDictionary<string, string?> given, IReadOnlyList<string> roles)
+    /// <summary>The rows of a record source with its gate columns, which the engine fills for the roles before it works out the computed columns; in the order of its <c>sort</c>.</summary>
+    public static async Task<List<Dictionary<string, object?>>> GatedRowsAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, IReadOnlyDictionary<string, string?> given, IReadOnlyList<string> roles)
     {
         var rows = LabelledRows(db, p, given);
         foreach (var slug in (p["sort"] as JsonArray ?? []).Select(s => (string)s!).Reverse()) rows = rows.OrderBy(r => r.GetValueOrDefault(slug)).ToList();
-        await PhaseColumns.FillAsync(services, p[PhaseColumns.Property], (string)p[PhaseColumns.Property]!["record"]!, rows, roles, "en");
+        var model = new Model(db, (string)p["recordType"]!);
+        foreach (var asked in (p["computed"] as JsonArray ?? []).Where(c => c!["gate"] is not null))
+            foreach (var row in rows) row[(string)asked!["name"]!] = await HoldsAsync(services, db, model, (string)asked["gate"]!, row, roles, default);
         return Named(p, rows);
     }
 

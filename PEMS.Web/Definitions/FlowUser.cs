@@ -29,10 +29,13 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     public int? Id { get; init; }
     public string? FullName { get; init; }
 
+    /// <summary>The address the request came from; null when the caller did not give it.</summary>
+    public string? Ip { get; init; }
+
     public Dictionary<string, object?> Root() => new(StringComparer.Ordinal)
     {
         ["name"] = Name, ["roles"] = Roles.ToList(), ["employee"] = Employee, ["discipline"] = Discipline, ["domain"] = Domain, ["id"] = Id,
-            ["fullName"] = FullName,
+            ["fullName"] = FullName, ["ip"] = Ip,
         ["steps"] = Steps.Cast<object?>().ToList(),
     };
 

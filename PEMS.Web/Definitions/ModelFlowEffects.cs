@@ -13,9 +13,18 @@ public static partial class ModelFlows
     /// <summary>The value of a set-field effect on a number or lookup field that stores the actor's employee id.</summary>
     public const string ActorEmployee = "employee";
 
-    private static Task<FlowUser> EffectUserAsync(PEMSDbContext db, FlowEffect effect, ActionInvocation invocation, CancellationToken ct)
-        => FlowUser.ForAsync(db, invocation.UserName, invocation.Roles,
-            new[] { effect.Values, effect.Set }.OfType<JsonObject>().SelectMany(o => o.Select(p => Str(p.Value))), ct);
+    private static Task<FlowUser> EffectUserAsync(IServiceProvider services, PEMSDbContext db, FlowEffect effect, ActionInvocation invocation,
+        CancellationToken ct)
+        => UserOfAsync(services, db, effect.Values ?? effect.Set, invocation, ct);
+
+    /// <summary>Who takes the step, with what the expressions of <paramref name="node"/> read of them: the address too (<c>user.ip</c>), and the permissions they
+    /// ask (<c>hasPermission</c>).</summary>
+    public static async Task<FlowUser> UserOfAsync(IServiceProvider services, PEMSDbContext db, JsonNode? node, ActionInvocation invocation,
+        CancellationToken ct)
+        => await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, RecordSets.Texts(node), ct) with
+        {
+            Ip = invocation.IpAddress, Permissions = await RecordSets.PermissionsAsync(services, node, invocation.Roles, ct),
+        };
 
     /// <summary>The effects of <paramref name="transition"/> in their order, inside the move's transaction; the first refusal stops them.</summary>
     internal static async Task<ActionOutcome?> RunEffectsAsync(FlowRecord on, FlowTransition transition, string? from, IEnumerable<FlowEffect> effects,
@@ -120,13 +129,17 @@ public static partial class ModelFlows
 
     public static bool EffectHolds(string when, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> step, FlowUser user,
         IReadOnlyDictionary<string, string?> posted, DateTime now)
-        => ExpressionCompiler.Compile(when, SlugWorkflowShape.WhenRoots)
-            .EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
+        => ExpressionCompiler.Compile(when, SlugWorkflowShape.WhenRoots).EvaluateCondition(EffectContext(row, user, posted, step, now));
+
+    /// <summary>What an expression over record, user, posted and step reads.</summary>
+    internal static ExpressionContext EffectContext(IReadOnlyDictionary<string, object?> row, FlowUser user, IReadOnlyDictionary<string, string?> posted,
+        IReadOnlyDictionary<string, object?> step, DateTime? now = null)
+        => new(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["record"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["user"] = user.Root(),
             ["posted"] = posted.ToDictionary(p => p.Key, p => (object?)p.Value, StringComparer.Ordinal),
-                ["step"] = step.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
-        }, now));
+            ["step"] = step.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
+        }, now ?? Clock.Now) { Permissions = user.Permissions };
 
     /// <summary>The <c>step</c> root of an effect's values: the step (<c>slug</c>), where the record was (<c>from</c>) and where it is now (<c>to</c>: the
     /// step's target, or the status a settle effect before this one landed it in), both also as the status column stores them (<c>fromValue</c>,
@@ -162,7 +175,7 @@ public static partial class ModelFlows
             // the step itself (StepRoot) and, for update-records, the matched row being changed (its own values, a DBNull read as nothing)
             ["step"] = step?.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
             ["row"] = matched?.ToDictionary(p => p.Key, p => p.Value is DBNull ? null : p.Value, StringComparer.Ordinal),
-        }, Clock.Now);
+        }, Clock.Now) { Permissions = user?.Permissions };
         foreach (var (slug, node) in values)
         {
             if (target.Field(slug) is not { } field || Str(node) is not { } expression) return NotSetUpText;

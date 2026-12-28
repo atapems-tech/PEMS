@@ -147,15 +147,15 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         if (handler == "workflow.transition") return await MoveAsync(scope.ServiceProvider, db, p, invocation, ct);
         if (handler == "workflow.cancel") return await CancelAsync(db, p, invocation);
         if (handler == "record.delete") return await DeleteAsync(scope.ServiceProvider, db, p, invocation, ct);
-        return handler switch { "record.read" => Read(db, p, invocation), "record.measure" => Measure(db, p, invocation), "record.save" => await SaveAsync(db, p, invocation, ct),
+        return handler switch { "record.read" => await ReadAsync(scope.ServiceProvider, db, p, invocation, ct), "record.measure" => Measure(db, p, invocation), "record.save" => await SaveAsync(db, p, invocation, ct),
             "record.create" => await CreateAsync(scope.ServiceProvider, db, p, invocation, ct),
             "record.update" or "view.move" => await ChangeAsync(scope.ServiceProvider, db, p, invocation, ct), "record.update-where" => await ChangeWhereAsync(db, p, invocation, ct), _ => await PostAsync(db, p, invocation, ct) };
     }
 
-    private static ActionOutcome Read(PEMSDbContext db, JsonObject p, ActionInvocation invocation)
+    private static async Task<ActionOutcome> ReadAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var model = new Model(db, (string)p["recordType"]!);
-        var rows = model.Rows(db).Select(model.Row)
+        var rows = model.Rows(db).Select(e => Standing(services, model, e))
             .Where(r => p["match"] is JsonObject match ? match.All(m => Same(r[m.Key], invocation.Values.GetValueOrDefault((string)m.Value!))) : Same(r["id"], invocation.Values.GetValueOrDefault("id")))
             .Where(r => Fits(db, r, p["where"] as JsonObject, name => invocation.Values.GetValueOrDefault(name)))
             .ToList();
@@ -170,7 +170,15 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         if (rows.Count == 0) return p["missing"] is { } missing ? Refuse(missing, invocation.Values) : model.Kind.NotFound();
         if (p["agree"] is JsonObject agree && agree["fields"]!.AsArray().Select(f => (string)f!).ToList() is var fields && rows.Any(r => fields.Any(f => !Same(r[f], rows[0][f]))))
             return Refuse(agree["message"], invocation.Values, fields.ToDictionary(f => f, f => (object?)string.Join(", ", rows.Select(r => RecordPosting.Text(r[f])).Where(t => !string.IsNullOrEmpty(t)).Distinct())));
+        if (await GateAsync(services, db, model, (string?)p["gate"], rows[0], invocation, ct) is { } refused) return refused;
+        if (await RefusalTexts.DeniedAsync(services, db, model.Kind, p["deny"], rows[0], invocation, ct) is { } denied)
+        {
+            if ((string?)p["gate"] is { } gate) await KeepAsync(services, db, model, gate, rows[0], invocation, true, ct);
+            return ActionOutcome.Refused(denied);
+        }
         var returned = new Dictionary<string, string?>(Texts(rows[0]), StringComparer.Ordinal) { ["found"] = "true" };
+        if (Flag(p[RecordReadAction.FlowStep]) && await PositionAsync(services, model, rows[0], ct) is { Started: true } at)
+            (returned["flow-step"], returned["running-step"]) = (at.Stage, at.Running ? at.Stage : null);
         foreach (var slug in model.Worded) returned[slug + ".stored"] = RecordPosting.Text(model.Stored(slug, rows[0][slug]));   // as the engine returns it (SCRUM-1120)
         return ActionOutcome.Done(null, null, returned);
     }
@@ -225,19 +233,17 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         var model = new Model(db, key);
         if (model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id"))) is not { } entity)
             return model.Kind.NotFound();
-        var row = model.Row(entity);
+        var row = Standing(services, model, entity);   // several steps may share one stored status
         var id = Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
         if (await RefusalTexts.DeniedAsync(services, db, model.Kind, p["deny"], row, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         var book = services.GetService<InMemoryFlowBook>();
         var status = ModelFlow.StatusField(model.Kind)?.Name ?? "status";
         var from = (string?)row[status];
-        if (book?.Status(key, id) is { } held && Same(model.Stored(status, held), model.Stored(status, from))) from = held;   // several steps may share one stored status
         if (Flow(key).Leaving(from, invocation.Values.GetValueOrDefault("transition") ?? invocation.Values.GetValueOrDefault("actionType")) is not { } step)
             return ActionOutcome.Refused(RefusalTexts.NotAvailable);
         if (book is not null && !ModelFlowActors.OfLifecycle(step.Lifecycle, book.Started(key, id)))
             return ActionOutcome.Refused(TranslatableText.Of(("en", "This step belongs to the other lifecycle of the record."), ("fa", "این گام به چرخه‌ی دیگرِ این رکورد تعلق دارد.")));
-        if (step.Gate is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
-            && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync((string)gate["permission"]!, invocation.Roles, ct)) return Refuse(gate["message"], invocation.Values);
+        if (await GateAsync(services, db, model, step.Gate, row, invocation, ct) is { } shut) return shut;
         var user = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, FlowUser.Whens(step.Deny).Append("user.employee"), ct);
         if (book is not null) user = user with { Steps = book.Steps(key, id, user.Employee) };
         if (step.Denied(row, user) is { } own) return ActionOutcome.Refused(own);
@@ -265,12 +271,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
                     else model.Set(entity, effect.Field!, value switch { "employee" => user.Employee, "now" => DateTime.Now.ToString("s", CultureInfo.InvariantCulture), _ => value });
                     break;
                 case "create-record":
-                    var target = new Model(db, effect.Model!);
-                    var (made, problem) = ModelFlows.NewRow(model.Kind, id, model.Row(entity), target.Kind, effect, invocation.UserName, invocation.Roles, user, invocation.Values, root);
-                    if (made is null) return ActionOutcome.Refused(problem ?? TranslatableText.Literal("The effect is not set up."));
-                    var child = target.New();
-                    foreach (var (slug, one) in made) target.Set(child, slug, one);
-                    db.Add(child);
+                    if (AddRow(db, model.Kind, id, model.Row(entity), effect, invocation, user, root) is { } problem) return ActionOutcome.Refused(problem);
                     break;
                 default: throw new NotSupportedException($"The effect {effect.Kind} has no stand-in.");
             }
@@ -284,8 +285,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
     {
         var key = (string)p["recordType"]!;
         var model = new Model(db, key);
-        if ((string?)p["gate"] is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
-            && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync((string)gate["permission"]!, invocation.Roles, ct)) return Refuse(gate["message"], invocation.Values);
+        if (await GateAsync(services, db, model, (string?)p["gate"], null, invocation, ct) is { } shut) return shut;
         if (await RefusalTexts.DeniedAsync(services, db, model.Kind, p["deny"], null, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
         var entity = model.New();
         var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
@@ -329,9 +329,8 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         var model = new Model(db, key);
         var entity = model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id")));
         if (entity is null) return model.Kind.NotFound();
-        var row = model.Row(entity);
-        if ((string?)p["gate"] is { } name && ShippedDefinitions.Payload("model", key)["gates"]![name] is JsonObject gate
-            && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync((string)gate["permission"]!, invocation.Roles, ct)) return Refuse(gate["message"], invocation.Values);
+        var row = Standing(services, model, entity);
+        if (await GateAsync(services, db, model, (string?)p["gate"], row, invocation, ct) is { } shut) return shut;
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (p["mode"] is { } mode)
         {

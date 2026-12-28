@@ -9,7 +9,6 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Controllers;
 
 namespace PEMS.Tests.Cmms;
 
@@ -26,11 +25,9 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     protected readonly IAccessControlService AccessControl;
     /// <summary>Where the work orders stand in the shipped flow, and who took which step.</summary>
     protected readonly InMemoryFlowBook Book = new();
-    /// <summary>The phase access of the shipped model work.work-order over this database.</summary>
-    protected readonly PEMS.Web.Definitions.IRecordPhaseAccess PhaseAccess;
     /// <summary>The shipped permission set that says which role takes which step of a work order.</summary>
     protected const string AccessSet = "work-order-access";
-    protected const string OrderModel = ShippedPhaseAccess.WorkOrder;
+    protected const string OrderModel = "work.work-order";
     protected int Mech, Elec, Instr, Civil, EquipmentId;
     protected int DeptMaint, DeptEng, DeptOps;
 
@@ -70,7 +67,6 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         ElecExecutor = Actor(DeptMaint, Elec, "MNT.Expert");
 
         AccessControl = new AccessControlService(Ctx);
-        PhaseAccess = ShippedPhaseAccess.Over(Ctx, AccessControl, Book);
     }
 
     public void Dispose() => Ctx.Dispose();
@@ -111,7 +107,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     /// <summary>SCRUM-1350: a new work order through the shipped steps of the form (work-order-create), run as <paramref name="who"/>.</summary>
     protected async Task<(bool Success, string? Error, int Id)> TryCreateAsync(WorkOrderActor who, string type = "Preventive", string priority = "Medium", int? equipment = null)
     {
-        var outcome = await RunShippedAsync(who, "work-order-create", [("equipmentId", (equipment ?? EquipmentId).ToString()), ("workOrderType", type), ("priority", priority), ("description", "t")]);
+        var outcome = await RunShippedAsync(who, "work-order-create", null, [("equipmentId", (equipment ?? EquipmentId).ToString()), ("workOrderType", type), ("priority", priority), ("description", "t")]);
         return outcome.Ok ? (true, null, int.Parse(outcome.Returned!["order.id"]!)) : (false, outcome.FormError?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused", 0);
     }
 
@@ -216,24 +212,17 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         return t.TeamId;
     }
 
-    /// <summary>
-    /// SCRUM-437: the child-section POSTs (SetPlanning, AssignExecutor, SetSchedule) are shipped action definitions (work-order-*.json) run by the generic operation.invoke handler.
-    /// This runs the real definition file for <paramref name="who"/> against this test database and mirrors the old controller outcome (a redirect plus a Message/Error toast).
-    /// </summary>
     private sealed class NoTransaction : PEMS.Web.Definitions.IActionTransaction
     {
         public Task<PEMS.Web.Definitions.ActionOutcome> RunAsync(Func<Task<PEMS.Web.Definitions.ActionOutcome>> body, CancellationToken ct) => body();
     }
 
-    public async Task<Microsoft.AspNetCore.Mvc.IActionResult> RunSectionActionAsync(Microsoft.AspNetCore.Mvc.Controller toast, WorkOrderActor who, string key, params (string Name, string? Value)[] values)
-    {
-        var outcome = await RunShippedAsync(who, key, values);
-        toast.TempData[outcome.Ok ? "Message" : "Error"] = outcome.Ok ? "ok" : outcome.FormError?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused";
-        return new Microsoft.AspNetCore.Mvc.RedirectToActionResult("Details", "WorkOrder", new { id = values.FirstOrDefault(v => v.Name == "id").Value });
-    }
+    /// <summary>Runs a shipped action of the page as <paramref name="who"/>; its message when it is refused.</summary>
+    public Task<(bool Success, string? Error)> ShippedAsync(WorkOrderActor who, string key, params (string Name, string? Value)[] values) => ShippedAsync(who, key, null, values);
 
-    protected async Task<(bool Success, string? Error)> ShippedAsync(WorkOrderActor who, string key, params (string Name, string? Value)[] values)
-        => await RunShippedAsync(who, key, values) is { Ok: false } refused ? (false, (refused.FormError ?? refused.FieldErrors?.Values.FirstOrDefault())?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused") : (true, null);
+    /// <summary>The same with the steps of the action cut by <paramref name="cut"/>, where the writes after them need SQL.</summary>
+    protected async Task<(bool Success, string? Error)> ShippedAsync(WorkOrderActor who, string key, Action<System.Text.Json.Nodes.JsonArray>? cut, params (string Name, string? Value)[] values)
+        => await RunShippedAsync(who, key, cut, values) is { Ok: false } refused ? (false, (refused.FormError ?? refused.FieldErrors?.Values.FirstOrDefault())?.Resolve(new System.Globalization.CultureInfo("en")) ?? "refused") : (true, null);
 
     /// <summary>SCRUM-1350: the responsible discipline, the executor and the schedule are the shipped steps of the page, run as <paramref name="who"/>.</summary>
     protected Task<(bool Success, string? Error)> SetPlanningAsync(int id, int discipline, WorkOrderActor who)
@@ -248,7 +237,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     protected Task<(bool Success, string? Error)> MoveDayAsync(int id, DateTime day, WorkOrderActor who)
         => ShippedAsync(who, "work-order-move-day", ("id", id.ToString()), ("date", day.ToString("yyyy-MM-dd")));
 
-    private async Task<PEMS.Web.Definitions.ActionOutcome> RunShippedAsync(WorkOrderActor who, string key, (string Name, string? Value)[] values)
+    private async Task<PEMS.Web.Definitions.ActionOutcome> RunShippedAsync(WorkOrderActor who, string key, Action<System.Text.Json.Nodes.JsonArray>? cut, (string Name, string? Value)[] values)
     {
         // the user the test created for this employee (so the change log names the same user as before); else a user of its own
         var userName = await Ctx.Users.Where(u => u.EmployeeId == who.EmployeeId && u.UserName != null).Select(u => u.UserName!).FirstOrDefaultAsync() ?? "section-" + who.EmployeeId;
@@ -259,18 +248,17 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         }
         var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", key);   // SCRUM-1313: its own file or its container
         var parameters = payload["parameters"]!.AsObject();
+        cut?.Invoke(parameters["steps"]!.AsArray());
 
         var services = new ServiceCollection()
             .AddSingleton(Ctx)
             .AddSingleton<IDefinitionAccess>(new PEMS.Persistence.Definitions.PermissionDefinitionAccess(new PermissionService(Ctx, AccessControl)))
-            .AddSingleton(PhaseAccess)
+            .AddSingleton(AccessControl)   // the denials a refused gate keeps
             .AddSingleton(Book)
-            // SCRUM-1250: a child write that is steps of the page (the phase steps around the record steps) runs on the same database and phase access
             .AddSingleton<IEnumerable<PEMS.Web.Definitions.IActionHandler>>(sp =>
             {
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();
-                return [new PEMS.Web.Definitions.PhaseCheckStep(scopes), new PEMS.Web.Definitions.PhaseRecordStep(scopes),
-                    new PEMS.Web.Definitions.ValuesComputeStep(null, scopes), new PEMS.Web.Definitions.PersonReadStep(scopes),
+                return [new PEMS.Web.Definitions.ValuesComputeStep(null, scopes), new PEMS.Web.Definitions.PersonReadStep(scopes),
                     .. PEMS.Tests.TestSupport.InMemoryRecordSteps.All(scopes)];
             })
             .BuildServiceProvider();
@@ -284,54 +272,39 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
     }
 }
 
-/// <summary>
-/// SCRUM-437: the spare-part, required-skill and required-material POSTs are shipped action definitions (work-order-*.json). These extension methods keep the old call shape of the tests
-/// (<c>ctl.AddSpareUsage(...)</c>) and run the real definition for the user the controller was built for; the result is the redirect with the toast the controller used to give.
-/// </summary>
-public static class WorkOrderChildActionShims
+/// <summary>The rows of a work order as one person changes them: each method runs the shipped action of the page and says whether it was done.</summary>
+public sealed class WorkOrderPage(WorkOrderGovernanceTestBase tests, WorkOrderActor who)
 {
-    private sealed record Registration(WorkOrderGovernanceTestBase Owner, WorkOrderActor Who);
+    /// <summary>The message of the last action, when it was refused.</summary>
+    public string? Error { get; private set; }
 
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<WorkOrderController, Registration> Owners = new();
-
-    public static WorkOrderController As(this WorkOrderController ctl, WorkOrderGovernanceTestBase owner, WorkOrderActor who)
+    public async Task<bool> RunAsync(string action, params (string Name, object? Value)[] values)
     {
-        Owners.Remove(ctl); Owners.Add(ctl, new Registration(owner, who));
-        return ctl;
+        (var done, Error) = await tests.ShippedAsync(who, action, values.Select(v => (v.Name, v.Value is IFormattable f ? f.ToString(null, System.Globalization.CultureInfo.InvariantCulture) : (string?)v.Value)).ToArray());
+        return done;
     }
 
-    private static Task<Microsoft.AspNetCore.Mvc.IActionResult> Run(WorkOrderController ctl, string key, params (string Name, string? Value)[] values)
-    {
-        Assert.True(Owners.TryGetValue(ctl, out var owner), "register the controller with .As(this, actor) in the test");
-        return owner.Owner.RunSectionActionAsync(ctl, owner.Who, key, values);
-    }
+    public Task<bool> AddSpareUsage(int workOrder, int item, decimal quantity, decimal? unitCost, string? reason = null)
+        => RunAsync("work-order-add-spare-usage", ("workOrderId", workOrder), ("materialItemId", item), ("quantity", quantity), ("unitCost", unitCost), ("correctionReason", reason));
 
-    public static Task<Microsoft.AspNetCore.Mvc.IActionResult> AddSpareUsage(this WorkOrderController ctl, int workOrderId, int materialItemId, decimal quantity, decimal? unitCost, string? correctionReason = null)
-        => Run(ctl, "work-order-add-spare-usage", ("workOrderId", workOrderId.ToString()), ("materialItemId", materialItemId.ToString()), ("quantity", quantity.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("unitCost", unitCost?.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("correctionReason", correctionReason));
+    public Task<bool> ReturnSpareUsage(int usage, int workOrder, decimal quantity, string? reason)
+        => RunAsync("work-order-return-spare-usage", ("maintenanceSpareUsageId", usage), ("workOrderId", workOrder), ("returnQuantity", quantity), ("reason", reason));
 
-    public static Task<Microsoft.AspNetCore.Mvc.IActionResult> ReturnSpareUsage(this WorkOrderController ctl, int maintenanceSpareUsageId, int workOrderId, decimal returnQuantity, string? reason)
-        => Run(ctl, "work-order-return-spare-usage", ("maintenanceSpareUsageId", maintenanceSpareUsageId.ToString()), ("workOrderId", workOrderId.ToString()), ("returnQuantity", returnQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("reason", reason));
+    public Task<bool> AddRequiredSkill(int workOrder, int skill, string? level, decimal? hours)
+        => RunAsync("work-order-add-required-skill", ("workOrderId", workOrder), ("skillId", skill), ("minimumProficiencyLevel", level), ("plannedHours", hours));
 
-    public static Task<Microsoft.AspNetCore.Mvc.IActionResult> AddRequiredSkill(this WorkOrderController ctl, int workOrderId, int skillId, string? minimumProficiencyLevel, decimal? plannedHours)
-        => Run(ctl, "work-order-add-required-skill", ("workOrderId", workOrderId.ToString()), ("skillId", skillId.ToString()), ("minimumProficiencyLevel", minimumProficiencyLevel), ("plannedHours", plannedHours?.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    public Task<bool> RemoveRequiredSkill(int row, int workOrder) => RunAsync("work-order-remove-required-skill", ("requiredSkillId", row), ("workOrderId", workOrder));
 
-    public static Task<Microsoft.AspNetCore.Mvc.IActionResult> RemoveRequiredSkill(this WorkOrderController ctl, int requiredSkillId, int workOrderId)
-        => Run(ctl, "work-order-remove-required-skill", ("requiredSkillId", requiredSkillId.ToString()), ("workOrderId", workOrderId.ToString()));
+    public Task<bool> AddRequiredMaterial(int workOrder, int item, decimal quantity)
+        => RunAsync("work-order-add-required-material", ("workOrderId", workOrder), ("materialItemId", item), ("requiredQuantity", quantity));
 
-    public static Task<Microsoft.AspNetCore.Mvc.IActionResult> AddRequiredMaterial(this WorkOrderController ctl, int workOrderId, int materialItemId, decimal requiredQuantity)
-        => Run(ctl, "work-order-add-required-material", ("workOrderId", workOrderId.ToString()), ("materialItemId", materialItemId.ToString()), ("requiredQuantity", requiredQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    public Task<bool> RemoveRequiredMaterial(int row, int workOrder) => RunAsync("work-order-remove-required-material", ("workOrderMaterialId", row), ("workOrderId", workOrder));
 
-    public static Task<Microsoft.AspNetCore.Mvc.IActionResult> RemoveRequiredMaterial(this WorkOrderController ctl, int workOrderMaterialId, int workOrderId)
-        => Run(ctl, "work-order-remove-required-material", ("workOrderMaterialId", workOrderMaterialId.ToString()), ("workOrderId", workOrderId.ToString()));
+    public Task<bool> CompleteTask(int task, int workOrder) => RunAsync("work-order-complete-task", ("workOrderTaskId", task), ("workOrderId", workOrder));
 
-    // SCRUM-764: the task check-off and the labor entry are action definitions too (work-order-complete-task, work-order-reopen-task, work-order-add-labor)
-    public static Task<Microsoft.AspNetCore.Mvc.IActionResult> CompleteTask(this WorkOrderController ctl, int workOrderTaskId, int workOrderId)
-        => Run(ctl, "work-order-complete-task", ("workOrderTaskId", workOrderTaskId.ToString()), ("workOrderId", workOrderId.ToString()));
+    public Task<bool> ReopenTask(int task, int workOrder) => RunAsync("work-order-reopen-task", ("workOrderTaskId", task), ("workOrderId", workOrder));
 
-    public static Task<Microsoft.AspNetCore.Mvc.IActionResult> ReopenTask(this WorkOrderController ctl, int workOrderTaskId, int workOrderId)
-        => Run(ctl, "work-order-reopen-task", ("workOrderTaskId", workOrderTaskId.ToString()), ("workOrderId", workOrderId.ToString()));
-
-    public static Task<Microsoft.AspNetCore.Mvc.IActionResult> AddLaborEntry(this WorkOrderController ctl, int workOrderId, int employeeId, int? teamId, DateTime workDate, decimal regularHours, decimal overtimeHours, string? notes, string? correctionReason = null)
-        => Run(ctl, "work-order-add-labor", ("workOrderId", workOrderId.ToString()), ("employeeId", employeeId.ToString()), ("teamId", teamId?.ToString()), ("workDate", workDate.ToString("O")),
-            ("regularHours", regularHours.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("overtimeHours", overtimeHours.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("notes", notes), ("correctionReason", correctionReason));
+    public Task<bool> AddLaborEntry(int workOrder, int employee, int? team, DateTime day, decimal regular, decimal overtime, string? notes, string? reason = null)
+        => RunAsync("work-order-add-labor", ("workOrderId", workOrder), ("employeeId", employee), ("teamId", team), ("workDate", day.ToString("O")), ("regularHours", regular), ("overtimeHours", overtime),
+            ("notes", notes), ("correctionReason", reason));
 }

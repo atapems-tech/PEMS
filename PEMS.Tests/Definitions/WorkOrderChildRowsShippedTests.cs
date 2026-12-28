@@ -95,13 +95,13 @@ public sealed class WorkOrderChildRowsShippedTests
     }
 
     [Theory]
-    [InlineData("work-order-remove-required-skill", "SkillId={skill}; Level={level}; PlannedHours={hours}")]
-    [InlineData("work-order-remove-required-material", "MaterialItemId={material}; RequiredQuantity={quantity}")]
+    [InlineData("work-order-remove-required-skill", "text:SkillId={was.skill}; Level={was.minimum-level}; PlannedHours={was.planned-hours}")]
+    [InlineData("work-order-remove-required-material", "text:MaterialItemId={was.material-item}; RequiredQuantity={was.required-quantity}")]
     public void A_removed_row_belongs_to_the_order_and_its_values_go_to_the_log(string action, string before)
     {
         var steps = Steps(action);
         var (read, delete, record) = (steps[^3], steps[^2], steps[^1]);
-        Assert.Equal(("record.read", "record.delete", "phase.record"), (S(read["handler"]), S(delete["handler"]), S(record["handler"])));
+        Assert.Equal(("record.read", "record.delete", "record.create"), (S(read["handler"]), S(delete["handler"]), S(record["handler"])));
         Assert.Empty(new RecordReadAction(null!).ValidateParameters((JsonObject)read["parameters"]!));
         Assert.Empty(new RecordDeleteAction(null!).ValidateParameters((JsonObject)delete["parameters"]!));
         Assert.Equal(S(read["values"]!["id"]), S(delete["values"]!["id"]));
@@ -109,7 +109,7 @@ public sealed class WorkOrderChildRowsShippedTests
         Assert.NotNull(EntityJson.Denied(delete["parameters"]!["deny"], new Dictionary<string, object?> { ["work-order"] = 7 }, new Dictionary<string, string?> { ["workOrderId"] = "8", ["supplied"] = "false" }, "sara", []));
         Assert.Null(EntityJson.Denied(delete["parameters"]!["deny"], new Dictionary<string, object?> { ["work-order"] = 7 }, new Dictionary<string, string?> { ["workOrderId"] = "7", ["supplied"] = "false" }, "sara", []));
 
-        Assert.Equal(before, S(record["parameters"]!["before"]));
+        Assert.Equal(before, S(record["values"]!["before"]));
         var type = Type(S(read["parameters"]!["recordType"])!);
         foreach (var (name, value) in (JsonObject)record["values"]!)
             if (S(value) is { } text && text.StartsWith("step:was.", StringComparison.Ordinal)) { Assert.Contains("{" + name + "}", before); Assert.NotNull(type.Field(text["step:was.".Length..])); }

@@ -20,7 +20,6 @@ public static partial class EngineRegistrations
         services.AddScoped<PersonSources>();   // the models that are a source of responsible persons
         services.AddSingleton<RecordFormLoader>();
         services.AddScoped<IRecordFlowPosition, RecordFlowPosition>();
-        services.AddScoped<IRecordPhaseAccess, RecordPhaseAccessService>();   // the phase access of the records of a model
         services.AddScoped<ICodeListMatcher, CodeListMatcher>();   // the matchers that {code:key} of a number pattern names
         services.AddScoped<ModelAttachmentAccess>();   // the download decision of /Files for the files of a record
         services.AddSingleton<IFieldCodec, NodeEdgeLinesCodec>();   // a small graph edited as text lines

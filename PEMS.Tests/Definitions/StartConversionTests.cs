@@ -185,6 +185,38 @@ public class StartConversionTests
     }
 
     [Fact]
+    public void The_stages_of_a_part_become_gates_and_the_own_words_of_the_customer_stay()
+    {
+        var words = MovedWordsStep.Words.Single(w => w.Key == "gates-of-the-stages").Value;
+        var product = O("""
+            { "gates": { "plan": {}, "reopening": {}, "actuals": { "permission": "WorkOrder.Edit" } },
+              "list": { "x": { "rows": { "computed": [ { "name": "canRemove", "gate": "requirements" }, { "name": "word", "expression": "1" } ] } } } }
+            """);
+        var lost = new List<string>();
+
+        var read = MovedWord.Read(O("""
+            { "gates": { "plan": { "message": "mine" }, "final-approve": {} }, "phaseAccess": { "status": "status" },
+              "list": { "x": { "rows": { "phase": { "columns": { "canRemove": "controls:Crew" } }, "computed": [ { "name": "word", "expression": "2" } ] } } },
+              "steps": [
+                { "handler": "phase.check", "recordType": "work.work-order", "part": "Crew", "action": "Add", "optional": true, "values": { "recordId": "field:workOrderId", "recordRef": "field:code" } },
+                { "use": "work.part-check", "with": { "part": "Labor", "action": "Edit", "row": "laborId" } },
+                { "handler": "phase.record", "part": "Schedule", "action": "Edit", "audit": "Date={date}", "values": { "recordId": "field:id", "stage": "step:phase.stage" } } ] }
+            """), words, product, lost);
+
+        Assert.Equal(("mine", "WorkOrder.Edit"), ((string?)read["gates"]!["plan"]!["message"], (string?)read["gates"]!["actuals"]!["permission"]));
+        Assert.Equal("""[{"name":"word","expression":"2"},{"name":"canRemove","gate":"requirements"}]""", read["list"]!["x"]!["rows"]!["computed"]!.ToJsonString());
+        var steps = read["steps"]!.AsArray();
+        Assert.True(JsonNode.DeepEquals(steps[0], O("""
+            { "use": "work.part-check", "with": { "part": "Crew", "action": "Add", "gate": "requirements" }, "when": "not isEmpty(values.workOrderId)", "id": "field:workOrderId", "values": { "row": "field:code" } }
+            """)), steps[0]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(steps[1], O("""{ "use": "work.part-check", "with": { "part": "Labor", "action": "Edit", "gate": "actuals" }, "values": { "row": "field:laborId" } }""")), steps[1]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(steps[2], O("""
+            { "use": "work.part-note", "with": { "part": "Schedule", "action": "Edit" }, "values": { "stage": "step:phase.running-step", "after": "text:Date={date}" } }
+            """)), steps[2]!.ToJsonString());
+        Assert.StartsWith("phaseAccess is gone", Assert.Single(lost), StringComparison.Ordinal);   // levels a customer changed are told: the gates of the product hold
+    }
+
+    [Fact]
     public void Every_word_that_moved_reads_what_has_no_old_word_as_it_is()
         => Assert.Equal("""{"a":{"component":"tabs"}}""",
             MovedWord.Read(O("""{"a":{"component":"tabs"}}"""), MovedWordsStep.Words.SelectMany(w => w.Value), null, [])
