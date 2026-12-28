@@ -668,17 +668,13 @@
           "steps": [
             { "use": "answer-of-the-gate", "with": { "case": "override" } },
             {
-              "as": "words",
+              "as": "passed",
               "handler": "values.compute",
               "texts": {
                 "none": { "fa": "هیچ‌کدام (دروازه از قبل مجاز بود - عبور اضطراری لازم نبود).", "en": "None (the gate was already eligible, so the override was not needed)." }
-              }
-            },
-            {
-              "as": "passed",
-              "handler": "values.compute",
+              },
               "compute": { "reasons": "if(values.failed == '0', values.none, values.text)" },
-              "values": { "failed": "step:gate.failed", "text": "step:gate.text", "none": "step:words.none" }
+              "values": { "failed": "step:gate.failed", "text": "step:gate.text" }
             }
           ]
         },
@@ -761,16 +757,16 @@
         "stepUp": { "resource": "Permit", "action": "RespondApproval" },
         "save": {
           "steps": [
-            { "as": "words", "handler": "values.compute", "texts": { "rejected": { "fa": "رد شد", "en": "Rejected" } } },
             {
               "as": "decision",
               "handler": "values.compute",
+              "texts": { "rejected": { "fa": "رد شد", "en": "Rejected" } },
               "refuse": [{ "when": "not (values.decision in ['Approve', 'Reject'])", "message": { "fa": "تصمیم نامعتبره.", "en": "The decision is not valid." } }],
               "compute": {
                 "case": "lower(values.decision)",
                 "comment": "if(values.decision == 'Reject' and isEmpty(values.comment), values.rejected, coalesce(values.comment, ''))"
               },
-              "values": { "decision": "field:decision", "comment": "field:comment", "rejected": "step:words.rejected" }
+              "values": { "decision": "field:decision", "comment": "field:comment" }
             },
             { "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "id", "case": "step:decision.case" } },
             { "use": "permit-in-review" },
@@ -806,12 +802,12 @@
         "success": { "en": "The permit was returned for rework.", "fa": "Permit برای اصلاح بازگردانده شد." },
         "save": {
           "steps": [
-            { "as": "words", "handler": "values.compute", "texts": { "none": { "fa": "بازگشت برای اصلاح.", "en": "Returned for rework." } } },
             {
               "as": "note",
               "handler": "values.compute",
+              "texts": { "none": { "fa": "بازگشت برای اصلاح.", "en": "Returned for rework." } },
               "compute": { "comment": "given(values.comment, values.none)" },
-              "values": { "comment": "field:comment", "none": "step:words.none" }
+              "values": { "comment": "field:comment" }
             },
             { "use": "permit-in-review" },
             {

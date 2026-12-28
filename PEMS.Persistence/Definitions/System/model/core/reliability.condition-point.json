@@ -440,18 +440,14 @@
               "permission": "Reliability.Edit"
             },
             {
-              "as": "words",
+              "as": "c",
               "handler": "values.compute",
               "texts": {
-                "note": {
+                "words": {
                   "en": "[Engineering review asked for on {{at}} by {{by}}; evaluation before: {{before}}]",
                   "fa": "[بازبینی مهندسی درخواست شد در {{at}} توسط {{by}}؛ ارزیابی پیشین: {{before}}]"
                 }
-              }
-            },
-            {
-              "as": "c",
-              "handler": "values.compute",
+              },
               "refuse": [
                 {
                   "when": "values.status == 'RequiresEngineeringReview'",
@@ -462,7 +458,7 @@
                 "status": "'RequiresEngineeringReview'",
                 "notes": "if(isEmpty(values.notes), '', values.notes + '\\n') + fillTokens(values.words, 'at', replace(left(now(), 16), 'T', ' '), 'by', coalesce(values.by, '-'), 'before', coalesce(values.status, '-'))"
               },
-              "values": { "status": "step:r.evaluation-status", "notes": "step:r.notes", "by": "context:userName", "words": "step:words.note" }
+              "values": { "status": "step:r.evaluation-status", "notes": "step:r.notes", "by": "context:userName" }
             },
             {
               "as": "save",

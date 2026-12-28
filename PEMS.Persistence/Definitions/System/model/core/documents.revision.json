@@ -246,10 +246,10 @@
               "orderExpr": "if(contains(coalesce(row['revision-no'], ''), '.'), -1, coalesce(number(row['revision-no']), -1))",
               "values": { "document": "field:id" }
             },
-            { "as": "words", "handler": "values.compute", "texts": { "created": { "en": "New revision created", "fa": "ویرایش جدید ساخته شد" } } },
             {
               "as": "n",
               "handler": "values.compute",
+              "texts": { "created": { "en": "New revision created", "fa": "ویرایش جدید ساخته شد" } },
               "compute": {
                 "next": "padLeft(text(if(matches(coalesce(values.high, ''), '[0-9]+'), number(values.high), -1) + 1), 2, '0')",
                 "comment": "given(values.vendorComment, values.created)"
@@ -260,13 +260,7 @@
                   "message": { "en": "The document {number} is frozen and cannot get a new revision.", "fa": "مدرک {number} منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد." }
                 }
               ],
-              "values": {
-                "high": "step:high.revision-no",
-                "frozen": "step:d.frozen",
-                "vendorComment": "field:vendorComment",
-                "number": "step:d.document-no",
-                "created": "step:words.created"
-              }
+              "values": { "high": "step:high.revision-no", "frozen": "step:d.frozen", "vendorComment": "field:vendorComment", "number": "step:d.document-no" }
             },
             {
               "as": "r",

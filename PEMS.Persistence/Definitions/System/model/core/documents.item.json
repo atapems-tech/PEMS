@@ -2040,11 +2040,11 @@
               "where": { "is-active": true },
               "missing": { "fa": "نامه‌ی وارده‌ی انتخاب‌شده یافت نشد.", "en": "The incoming letter was not found." }
             },
-            { "as": "words", "handler": "values.compute", "texts": { "by": { "fa": "طبق نامه‌ی وارده شماره {{number}}", "en": "As in the incoming letter {{number}}" } } },
             {
               "as": "v",
               "handler": "values.compute",
               "id": "field:id",
+              "texts": { "by": { "fa": "طبق نامه‌ی وارده شماره {{number}}", "en": "As in the incoming letter {{number}}" } },
               "refuse": [
                 {
                   "when": "values.type != 'Incoming'",
@@ -2068,8 +2068,7 @@
                 "comment": "field:clientComment",
                 "type": "step:letter.letter-type",
                 "of": "step:letter.related-document",
-                "no": "step:letter.letter-number",
-                "by": "step:words.by"
+                "no": "step:letter.letter-number"
               }
             },
             {
@@ -2477,20 +2476,15 @@
             },
             { "as": "d", "handler": "record.read", "when": "steps.v.letter == 'yes'" },
             {
-              "as": "words",
-              "handler": "values.compute",
-              "when": "steps.v.letter == 'yes'",
-              "texts": { "subject": { "fa": "صدور مدرک {{number}}", "en": "Issue of the document {{number}}" } }
-            },
-            {
               "as": "n",
               "handler": "values.compute",
               "when": "steps.v.letter == 'yes'",
+              "texts": { "issued": { "fa": "صدور مدرک {{number}}", "en": "Issue of the document {{number}}" } },
               "compute": {
                 "number": "given(values.given, 'OUT-' + values.no + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)))",
                 "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))"
               },
-              "values": { "given": "field:letterNumber", "no": "step:d.document-no", "subject": "field:letterSubject", "issued": "step:words.subject" }
+              "values": { "given": "field:letterNumber", "no": "step:d.document-no", "subject": "field:letterSubject" }
             },
             {
               "as": "l",
