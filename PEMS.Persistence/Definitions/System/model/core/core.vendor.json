@@ -347,7 +347,7 @@
               "id": "record",
               "record": "/d/vendor-detail",
               "inputId": "vendor-record",
-              "bindings": { "record": { "source": "/d/vendor-detail", "idField": "vendorId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/vendor-detail", "idField": "vendorId" } },
               "fields": [
                 {
                   "key": "vendorCode",

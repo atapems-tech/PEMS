@@ -449,8 +449,7 @@
               "as": "position",
               "handler": "record.create",
               "id": "literal:",
-              "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
-              "map": ["teamId", "title", "description", "sortOrder"]
+              "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }]
             }
           ]
         },
@@ -496,8 +495,7 @@
               "handler": "record.update",
               "id": "field:positionId",
               "gate": "scope",
-              "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }],
-              "map": ["title", "description", "sortOrder"]
+              "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }]
             }
           ]
         },

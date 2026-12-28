@@ -10,21 +10,7 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "output", "titleField": "quantity" },
-    "shared": {
-      "output": {
-        "gate": "create",
-        "map": {
-          "productionRunId": "run",
-          "materialItemId": "material",
-          "batchId": "batch",
-          "quantity": "quantity",
-          "uomId": "uom",
-          "outputClassification": "classification",
-          "notes": "notes",
-          "employeeId": "employee"
-        }
-      }
-    },
+    "shared": { "output": { "gate": "create", "map": ["*", { "productionRunId": "run", "materialItemId": "material", "batchId": "batch", "employeeId": "employee" }] } },
     "storage": {
       "adopt": {
         "entity": "ProductionOutput",

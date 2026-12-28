@@ -394,7 +394,7 @@
               "id": "record",
               "record": "/d/material-item-detail",
               "inputId": "material-record",
-              "bindings": { "record": { "source": "/d/material-item-detail", "idField": "materialItemId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/material-item-detail", "idField": "materialItemId" } },
               "fields": [
                 { "key": "materialCode", "mono": true },
                 { "key": "materialType", "wide": null },

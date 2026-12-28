@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)", "en": "Contract finalization" },
   "payload": {
-    "flow": {
-      "slug": "contract-finalization",
-      "of": "supply.contract",
-      "origin": { "kind": "workflow", "key": "supply.contract-finalization", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "contract-finalization", "of": "supply.contract" },
     "statuses": [
       {
         "slug": "discipline-review",

@@ -168,7 +168,7 @@
               "id": "record",
               "record": "/d/production-recipe-head",
               "inputId": "production-recipe-record",
-              "bindings": { "record": { "source": "/d/production-recipe-head", "idField": "productionRecipeId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/production-recipe-head", "idField": "productionRecipeId" } },
               "fields": [
                 { "key": "code", "label": { "en": "Code", "fa": "کد" } },
                 { "key": "name", "label": { "en": "Name", "fa": "نام" } },

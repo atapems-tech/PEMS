@@ -849,7 +849,7 @@
               "card": { "title": { "en": "Reliability", "fa": "قابلیت اطمینان" } },
               "tab": { "key": "maintenance", "label": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" }, "icon": "bi-tools", "showCount": true, "countInTab": false },
               "settings": { "variant": "minimal" },
-              "bindings": { "record": { "source": "/d/rel-equipment", "idField": "id", "id": "{{params.id}}", "showWhen": "record.failureCount > 0" } },
+              "bindings": { "record": { "source": "/d/rel-equipment", "showWhen": "record.failureCount > 0" } },
               "fields": [
                 { "key": "mtbfHours", "label": { "en": "MTBF (h)", "fa": "MTBF (ساعت)" } },
                 { "key": "mttrHours", "label": { "en": "MTTR (h)", "fa": "MTTR (ساعت)" } },

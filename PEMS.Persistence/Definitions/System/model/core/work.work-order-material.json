@@ -275,7 +275,11 @@
             "by": { "work-order": "orders" },
             "sort": ["id"]
           },
-          "materials": { "model": "warehouse.material-item", "fields": ["id", "description", "uom", { "code": "material-code" }], "by": { "id": "needs.item" } },
+          "materials": {
+            "model": "warehouse.material-item",
+            "fields": ["id", "description", "uom", { "code": "material-code" }],
+            "by": { "field": "id", "set": "needs", "column": "item" }
+          },
           "raised": {
             "model": "supply.demand",
             "fields": { "id": "id", "source": "source-row" },

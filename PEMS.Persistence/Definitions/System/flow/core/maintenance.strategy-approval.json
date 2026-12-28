@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "تایید استراتژی نگهداری (RCM)", "en": "Maintenance strategy approval (RCM)" },
   "payload": {
-    "flow": {
-      "slug": "strategy-approval",
-      "of": "maintenance.strategy",
-      "origin": { "kind": "workflow", "key": "maintenance.strategy-approval", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "strategy-approval", "of": "maintenance.strategy" },
     "statuses": [
       { "slug": "strategyreview", "title": { "fa": "بازبینی استراتژی", "en": "StrategyReview" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },

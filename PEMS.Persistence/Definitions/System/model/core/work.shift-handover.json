@@ -147,8 +147,7 @@
                   "when": "values.outgoingEmployeeId == values.incomingEmployeeId",
                   "message": { "fa": "کارمند خروجی و ورودی باید متفاوت باشند.", "en": "The outgoing and the incoming employee must differ." }
                 }
-              ],
-              "map": ["outgoingEmployeeId", "incomingEmployeeId", "shiftLabel", "handoverDate", "notes"]
+              ]
             },
             {
               "as": "history",
@@ -409,7 +408,7 @@
               "id": "record",
               "record": "/d/shift-handover-head",
               "inputId": "shift-handover-record",
-              "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId" } },
               "fields": [
                 { "key": "shiftLabel", "wide": null },
                 { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },

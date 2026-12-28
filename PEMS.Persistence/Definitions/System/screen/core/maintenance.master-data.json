@@ -163,23 +163,17 @@
           ]
         },
         "layout": "detail-page",
-        "permission": "MaintenanceMasterData.View",
-        "reads": {
-          "mmd-disciplines-choices": {
-            "title": { "en": "Disciplines", "fa": "رشته‌ها" },
-            "kind": "provider",
-            "provider": "record-options",
-            "recordType": "organization.discipline",
-            "label": "name"
-          },
-          "mmd-groups-choices": {
-            "title": { "en": "Groups", "fa": "گروه‌های تعمیراتی" },
-            "kind": "provider",
-            "provider": "record-options",
-            "recordType": "organization.maintenance-group",
-            "label": "name"
-          }
-        }
+        "permission": "MaintenanceMasterData.View"
+      }
+    },
+    "sources": {
+      "mmd-disciplines-choices": { "title": { "en": "Disciplines", "fa": "رشته‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "organization.discipline", "label": "name" },
+      "mmd-groups-choices": {
+        "title": { "en": "Groups", "fa": "گروه‌های تعمیراتی" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "organization.maintenance-group",
+        "label": "name"
       }
     }
   }

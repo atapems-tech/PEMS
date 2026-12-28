@@ -362,24 +362,7 @@
           "permission": "Tender.Create",
           "success": { "en": "The tender was created.", "fa": "مناقصه ایجاد شد." },
           "redirect": "/p/tenders",
-          "steps": [
-            {
-              "as": "tender",
-              "handler": "record.create",
-              "gate": "create",
-              "map": [
-                "title",
-                "issueDate",
-                "responseDeadline",
-                "requiresVendorQualification",
-                "technicalRequirements",
-                "commercialRequirements",
-                "inspectionRequirements",
-                "contractualRequirements",
-                { "procurementPackageId": "package" }
-              ]
-            }
-          ]
+          "steps": [{ "as": "tender", "handler": "record.create", "gate": "create", "map": ["*", { "procurementPackageId": "package" }] }]
         },
         "fields": [
           { "name": "procurementPackageId", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی پکیج" }, "required": true },

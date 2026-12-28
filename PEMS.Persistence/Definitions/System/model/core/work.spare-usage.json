@@ -166,7 +166,7 @@
               "as": "usage",
               "handler": "record.create",
               "gate": "create",
-              "map": ["workOrderId", "materialItemId", "quantity", "unitCost", { "total": "total-cost", "at": "usage-date" }],
+              "map": ["*", { "total": "total-cost", "at": "usage-date" }],
               "values": { "step:v": ["total", "at"] }
             },
             {

@@ -146,22 +146,7 @@
           "permission": "Inspection.Create",
           "success": { "fa": "ITP ساخته شد.", "en": "The ITP was created." },
           "redirect": "/p/qc-itp-details?id={new.id}",
-          "steps": [
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "map": [
-                "itpNumber",
-                "projectId",
-                "title",
-                "equipmentId",
-                "description",
-                "contractId",
-                { "qcDisciplineId": "discipline", "referenceCodeStandard": "reference-standard", "procurementPackageId": "package" }
-              ]
-            }
-          ]
+          "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "map": ["*", { "qcDisciplineId": "discipline", "procurementPackageId": "package" }] }]
         },
         "reads": {
           "qc-package-options": {
@@ -247,7 +232,7 @@
             },
             {
               "id": "actions",
-              "bindings": { "record": { "source": "/d/qc-itp-head", "idField": "id", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/qc-itp-head" } },
               "blocks": [
                 {
                   "href": "/f/qc-itp-approve?id={{params.id}}",

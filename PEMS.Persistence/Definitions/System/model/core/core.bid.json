@@ -233,12 +233,7 @@
               "compute": { "checked": "'yes'" },
               "values": { "step:m": ["invited", "confirmed"], "status": "step:tender.tender-status", "requires": "step:tender.requires-vendor-qualification" }
             },
-            {
-              "as": "bid",
-              "handler": "record.create",
-              "gate": "edit",
-              "map": ["tenderId", "vendorId", "originalValue", "currency", "technicalSubmissionReference", "commercialSubmissionReference"]
-            }
+            { "as": "bid", "handler": "record.create", "gate": "edit" }
           ]
         },
         "fields": [

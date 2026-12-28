@@ -113,7 +113,7 @@
           "use": "production.recorded-on-a-run",
           "with": {
             "success": { "en": "The loss was recorded.", "fa": "افت ثبت شد." },
-            "map": ["quantity", "uomId", "notes", "employeeId", { "productionRunId": "run", "lossCategory": "category" }],
+            "map": ["*", "employeeId", { "productionRunId": "run" }],
             "event": "LossRecorded",
             "details": "text:{quantity} ({lossCategory})"
           }

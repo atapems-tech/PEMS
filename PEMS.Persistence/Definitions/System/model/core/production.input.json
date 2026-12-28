@@ -93,7 +93,7 @@
           "use": "production.recorded-on-a-run",
           "with": {
             "success": { "en": "The input was recorded.", "fa": "ورودی ثبت شد." },
-            "map": ["quantity", "uomId", "notes", "employeeId", { "productionRunId": "run", "materialItemId": "material", "sourceProductionBatchId": "source-batch" }],
+            "map": ["*", "employeeId", { "productionRunId": "run", "materialItemId": "material", "sourceProductionBatchId": "source-batch" }],
             "event": "InputConsumed",
             "details": "text:{quantity} از متریال #{materialItemId}"
           }

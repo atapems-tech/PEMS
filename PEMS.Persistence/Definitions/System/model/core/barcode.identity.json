@@ -367,7 +367,6 @@
               "key": ["target-type", "target-id"],
               "keyWhere": { "status": "Active" },
               "onExisting": "keep",
-              "map": ["targetType", "targetId", "symbology"],
               "values": { "symbology": "step:v.symbology" }
             }
           ]

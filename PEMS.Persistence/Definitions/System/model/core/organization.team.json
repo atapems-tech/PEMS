@@ -166,8 +166,7 @@
                   "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
                   "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
                 }
-              ],
-              "map": ["code", "name", "maintenanceGroupId", "shift", { "supervisorEmployeeId": "supervisor" }]
+              ]
             }
           ]
         },
@@ -273,7 +272,6 @@
                   "message": { "en": "The parent team belongs to another maintenance group.", "fa": "تیم والد متعلق به گروه تعمیراتی دیگری است." }
                 }
               ],
-              "map": ["code", "name", "maintenanceGroupId", "parentTeamId", "nodeKind", { "supervisorEmployeeId": "supervisor" }],
               "values": { "parentGroup": "step:parent.maintenance-group" }
             }
           ]

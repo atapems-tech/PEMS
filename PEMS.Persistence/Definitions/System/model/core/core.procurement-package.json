@@ -216,7 +216,7 @@
           "success": { "fa": "بسته ساخته شد.", "en": "The package was created." },
           "redirect": "/p/procurement-packages",
           "steps": [
-            { "as": "package", "handler": "record.create", "gate": "create", "map": ["packageNumber", "projectId", "disciplineId", "title", "description"] },
+            { "as": "package", "handler": "record.create", "gate": "create" },
             {
               "handler": "access.record",
               "resource": "ProcurementPackage",
@@ -441,7 +441,7 @@
               "id": "record",
               "record": "/d/procurement-package-detail",
               "inputId": "package-record",
-              "bindings": { "record": { "source": "/d/procurement-package-detail", "idField": "procurementPackageId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/procurement-package-detail", "idField": "procurementPackageId" } },
               "fields": [
                 { "key": "packageNumber", "label": { "en": "Package", "fa": "بسته" }, "mono": true },
                 { "key": "title", "wide": true },

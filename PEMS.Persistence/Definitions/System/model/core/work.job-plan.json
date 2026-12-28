@@ -127,7 +127,7 @@
             "permission": "JobPlan.Edit",
             "success": { "en": "The job plan was updated.", "fa": "Job Plan ویرایش شد." },
             "redirect": "/p/job-plan-details?id={jobPlanId}",
-            "steps": [{ "as": "plan", "handler": "record.update", "id": "field:jobPlanId", "gate": "edit", "required": ["title"], "map": { "use": "columns" } }]
+            "steps": [{ "as": "plan", "handler": "record.update", "id": "field:jobPlanId", "gate": "edit", "required": ["title"] }]
           }
         },
         "reads": {
@@ -170,7 +170,7 @@
               "id": "record",
               "record": "/d/job-plan-head",
               "inputId": "job-plan-record",
-              "bindings": { "record": { "source": "/d/job-plan-head", "idField": "jobPlanId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/job-plan-head", "idField": "jobPlanId" } },
               "fields": [
                 { "key": "jobPlanNumber", "label": { "en": "Number", "fa": "شماره" } },
                 "title",

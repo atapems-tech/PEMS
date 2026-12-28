@@ -286,7 +286,7 @@
           "provider": "record-sets",
           "sets": {
             "order": { "model": "production.order", "fields": ["id", "material", { "quantity": "planned-quantity" }], "where": { "id": "param:id" } },
-            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "id": "order.material" } },
+            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
             "recipe": { "use": "production.active-recipe" },
             "items": {
               "model": "production.recipe-item",
@@ -345,20 +345,7 @@
               "handler": "record.create",
               "id": "literal:",
               "gate": "create",
-              "map": [
-                "plannedQuantity",
-                "uomId",
-                "equipmentId",
-                "notes",
-                {
-                  "productionProductId": "product",
-                  "materialItemId": "material",
-                  "productionWorkCenterId": "work-center",
-                  "plannedStartDate": "planned-start",
-                  "plannedFinishDate": "planned-finish",
-                  "responsibleEmployeeId": "responsible"
-                }
-              ]
+              "map": ["*", { "productionProductId": "product", "materialItemId": "material", "plannedStartDate": "planned-start", "plannedFinishDate": "planned-finish" }]
             },
             {
               "use": "production.logged",
@@ -642,7 +629,11 @@
                 "where": { "status": { "in": ["draft", "planned", "released", "in-progress", "on-hold"] }, "work-center": "param:workCenterId?" },
                 "when": "let.ends-later and let.starts-earlier"
               },
-              "materials": { "model": "warehouse.material-item", "fields": ["id", "description", { "code": "material-code" }], "by": { "id": "orders.material" } },
+              "materials": {
+                "model": "warehouse.material-item",
+                "fields": ["id", "description", { "code": "material-code" }],
+                "by": { "field": "id", "set": "orders", "column": "material" }
+              },
               "units": { "model": "warehouse.unit", "fields": ["id", "code"] },
               "centers": { "model": "production.work-center", "fields": ["id", "code"] },
               "rows": {

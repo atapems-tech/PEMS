@@ -98,7 +98,11 @@
               }
             ]
           },
-          "materials": { "model": "warehouse.material-item", "fields": ["id", "description", "uom", { "code": "material-code" }], "by": { "id": "heads.item" } },
+          "materials": {
+            "model": "warehouse.material-item",
+            "fields": ["id", "description", "uom", { "code": "material-code" }],
+            "by": { "field": "id", "set": "heads", "column": "item" }
+          },
           "sites": { "model": "warehouse.warehouse", "fields": ["id", "code"] },
           "rows": {
             "from": "heads",
@@ -429,7 +433,11 @@
                 "fields": ["id", "warehouse", "state", { "item": "material-item", "unit": "uom", "quantity": "recommended-quantity", "definitive": "is-definitive" }],
                 "where": { "id": "param:id" }
               },
-              "materials": { "model": "warehouse.material-item", "fields": ["id", "description", { "code": "material-code" }], "by": { "id": "heads.item" } },
+              "materials": {
+                "model": "warehouse.material-item",
+                "fields": ["id", "description", { "code": "material-code" }],
+                "by": { "field": "id", "set": "heads", "column": "item" }
+              },
               "raised": {
                 "model": "supply.demand",
                 "fields": { "id": "id", "source": "source-row" },
@@ -510,7 +518,11 @@
             "use": "row",
             "sets": {
               "heads": { "where": { "id": "param:id" } },
-              "runs": { "model": "warehouse.replenishment-run", "fields": { "id": "id", "started": "started-at", "completed": "completed-at" }, "by": { "id": "heads.lastRun" } },
+              "runs": {
+                "model": "warehouse.replenishment-run",
+                "fields": { "id": "id", "started": "started-at", "completed": "completed-at" },
+                "by": { "field": "id", "set": "heads", "column": "lastRun" }
+              },
               "rows": {
                 "join": { "run": { "set": "runs", "on": "row.lastRun" } },
                 "add": {
@@ -576,10 +588,18 @@
             "sets": {
               "heads": { "model": "warehouse.replenishment", "fields": ["id", "revision"], "where": { "id": "param:id" } },
               "parts": { "use": "parts" },
-              "lines": { "model": "warehouse.store-requisition-line", "fields": { "id": "id", "requisition": "store-requisition" }, "by": { "id": "parts.line" } },
-              "requisitions": { "model": "warehouse.store-requisition", "fields": { "id": "id", "number": "requisition-number" }, "by": { "id": "lines.requisition" } },
-              "orderLines": { "model": "work.work-order-material", "fields": { "id": "id", "order": "work-order" }, "by": { "id": "parts.orderLine" } },
-              "orders": { "model": "work.work-order", "fields": { "id": "id", "number": "work-order-number" }, "by": { "id": "orderLines.order" } },
+              "lines": {
+                "model": "warehouse.store-requisition-line",
+                "fields": { "id": "id", "requisition": "store-requisition" },
+                "by": { "field": "id", "set": "parts", "column": "line" }
+              },
+              "requisitions": {
+                "model": "warehouse.store-requisition",
+                "fields": { "id": "id", "number": "requisition-number" },
+                "by": { "field": "id", "set": "lines", "column": "requisition" }
+              },
+              "orderLines": { "model": "work.work-order-material", "fields": { "id": "id", "order": "work-order" }, "by": { "field": "id", "set": "parts", "column": "orderLine" } },
+              "orders": { "model": "work.work-order", "fields": { "id": "id", "number": "work-order-number" }, "by": { "field": "id", "set": "orderLines", "column": "order" } },
               "rows": {
                 "from": "parts",
                 "join": {
@@ -622,7 +642,11 @@
                 "sort": ["-id"],
                 "limit": 200
               },
-              "people": { "model": "organization.employee", "fields": { "id": "id", "first": "first-name", "last": "last-name" }, "by": { "id": "events.actor" } },
+              "people": {
+                "model": "organization.employee",
+                "fields": { "id": "id", "first": "first-name", "last": "last-name" },
+                "by": { "field": "id", "set": "events", "column": "actor" }
+              },
               "rows": {
                 "from": "events",
                 "join": { "person": { "set": "people", "on": "row.actor" } },
@@ -860,7 +884,7 @@
               "materials": {
                 "model": "warehouse.material-item",
                 "fields": ["id", "uom", { "code": "material-code", "active": "is-active", "stockItem": "is-stock-item" }],
-                "by": { "id": "items.item" }
+                "by": { "field": "id", "set": "items", "column": "item" }
               },
               "changes": {
                 "model": "warehouse.store-requisition-history",

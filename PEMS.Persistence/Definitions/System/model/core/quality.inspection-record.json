@@ -76,7 +76,7 @@
                   }
                 }
               ],
-              "map": ["equipmentId", "disciplineId", "inspectionType", "inspector", "result", "description", { "lineId": "itp-line" }],
+              "map": ["*", "equipmentId", "disciplineId", "inspectionType", { "lineId": "itp-line" }],
               "values": { "equipmentId": "step:plan.equipment", "lineId": "field:lineItemId", "disciplineId": "step:line.discipline", "inspectionType": "step:line.activity" }
             },
             {

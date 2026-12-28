@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "تأیید سفارش خرید", "en": "Purchase order approval" },
   "payload": {
-    "flow": {
-      "slug": "purchase-order-approval",
-      "of": "core.purchase-order",
-      "origin": { "kind": "workflow", "key": "supply.purchase-order-approval", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "purchase-order-approval", "of": "core.purchase-order" },
     "statuses": [
       {
         "slug": "approval",

@@ -288,7 +288,7 @@
           "success": { "en": "The purchase order was created as a Draft.", "fa": "سفارش خرید به‌صورت پیش‌نویس ساخته شد." },
           "redirect": "/p/purchase-orders",
           "steps": [
-            { "as": "po", "handler": "record.create", "gate": "create", "map": ["poNumber", "projectId", "vendorId", "contractId", "description", "value"] },
+            { "as": "po", "handler": "record.create", "gate": "create", "map": ["*", "vendorId"] },
             {
               "as": "made",
               "handler": "access.record",
@@ -358,7 +358,7 @@
               "as": "po",
               "handler": "record.create",
               "gate": "create",
-              "map": ["poNumber", "projectId", "vendorId", "description", "currency", { "mrId": "requisition-id" }],
+              "map": ["*", "projectId", "vendorId", "description"],
               "values": { "step:c": ["description", "currency"], "projectId": "step:mr.project-id" }
             },
             { "use": "award-of-requisition", "with": { "right": "Create" } },
@@ -429,7 +429,7 @@
             },
             { "use": "award-of-requisition", "with": { "right": "Edit" } },
             { "use": "lines-of-requisition", "with": { "right": "Edit" }, "values": { "parentId": "field:id" } },
-            { "as": "link", "handler": "record.update", "when": "steps.c.link == 'true'", "gate": "edit", "map": { "mrId": "requisition-id" } }
+            { "as": "link", "handler": "record.update", "when": "steps.c.link == 'true'", "gate": "edit" }
           ]
         },
         "fields": [{ "use": "order" }, { "field": "requisition-id", "name": "mrId", "optionsFrom": "po-requisitions", "required": true }]
@@ -755,7 +755,7 @@
               "id": "record",
               "record": "/d/purchase-order-detail",
               "inputId": "po-record",
-              "bindings": { "record": { "source": "/d/purchase-order-detail", "idField": "poId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/purchase-order-detail", "idField": "poId" } },
               "fields": [
                 {
                   "key": "poNumber",

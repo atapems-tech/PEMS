@@ -153,7 +153,7 @@
           "use": "movements",
           "fields": [{ "use": "what-moved" }, "employeeId", "reason"],
           "sort": ["-transaction-date", "-id"],
-          "lookups": { "by": "employee.{first-name} {last-name}" },
+          "lookups": { "by": "employee.{first-name} {last-name}", "warehouseText": "warehouse.code" },
           "computed": [{ "use": "reference" }, { "name": "reasonShown", "expression": "coalesce(row.reason, '-')" }]
         },
         "reads": {

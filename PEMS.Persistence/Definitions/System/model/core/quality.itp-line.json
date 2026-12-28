@@ -146,24 +146,10 @@
           "permission": "Inspection.Create",
           "success": { "fa": "ردیف اضافه شد.", "en": "Line item added." },
           "redirect": "/p/qc-itp-details?id={itpId}",
-          "steps": [
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "map": [
-                "itpId",
-                "activity",
-                "inspectionCategory",
-                "acceptanceCriteria",
-                "responsibleParty",
-                { "qcDisciplineId": "discipline", "referenceCodeStandard": "reference-standard" }
-              ]
-            }
-          ]
+          "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "map": ["*", { "qcDisciplineId": "discipline" }] }]
         },
         "fields": [
-          { "field": "itp", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number" },
+          { "field": "itp", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number", "optionsFrom": null },
           "activity",
           {
             "name": "qcDisciplineId",

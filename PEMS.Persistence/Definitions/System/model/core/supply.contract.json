@@ -568,7 +568,7 @@
               "record": "/d/contract-head",
               "inputId": "contract-hero",
               "settings": { "variant": "minimal" },
-              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId" } },
               "fields": [],
               "hero": {
                 "titleKey": "contractNo",
@@ -704,7 +704,7 @@
               "tab": { "key": "summary", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-info-circle", "variant": "minimal", "default": true },
               "inputId": "contract-record",
               "settings": { "variant": "minimal" },
-              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId" } },
               "fields": [
                 {
                   "key": "contractValue",

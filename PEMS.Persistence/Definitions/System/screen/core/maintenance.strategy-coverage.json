@@ -58,7 +58,7 @@
             {
               "id": "strategy-coverage-figures",
               "record": "/d/strategy-coverage-summary",
-              "bindings": { "record": { "source": "/d/strategy-coverage-summary", "idField": "id", "id": "1" } },
+              "bindings": { "record": { "source": "/d/strategy-coverage-summary", "id": "1" } },
               "fields": [
                 { "key": "totalEquipment", "label": { "en": "Total equipment", "fa": "کل تجهیزات" } },
                 { "key": "coveredEquipment", "label": { "en": "Covered equipment", "fa": "تجهیزات پوشش‌یافته" } },

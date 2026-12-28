@@ -485,7 +485,7 @@
               "id": "record",
               "record": "/d/pre-procurement-detail",
               "inputId": "ppr-record",
-              "bindings": { "record": { "source": "/d/pre-procurement-detail", "idField": "procurementDemandId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/pre-procurement-detail", "idField": "procurementDemandId" } },
               "fields": [
                 "source",
                 { "key": "sourceNumber", "label": { "en": "Source number", "fa": "شماره منبع" }, "mono": true, "hrefTemplate": "{{sourceHref}}" },
