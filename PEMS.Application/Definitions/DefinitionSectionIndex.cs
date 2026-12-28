@@ -90,6 +90,15 @@ public sealed class DefinitionSectionIndex
     /// <summary>The old definition (<paramref name="kind"/>, <paramref name="key"/>) and its container, or null when no stored container holds it.</summary>
     public HeldDefinition? Find(string kind, string key, string appKey = "core") => _held.GetValueOrDefault((appKey, kind, key));
 
+    /// <summary>The place in the menu that shows a link of the menu definition <paramref name="payloadJson"/>: a container of another key has a place of
+    /// another key.</summary>
+    public HeldDefinition? MenuWith(string payloadJson, string appKey = "core")
+    {
+        var links = MenuSection.KeysOf(payloadJson);
+        return _held.Values.Where(h => h.ContainerKind != DefinitionSections.Module && h.Definition is { Kind: MenuSection.Kind } menu && menu.AppKey == appKey)
+            .OrderBy(h => h.Definition.Key, StringComparer.Ordinal).FirstOrDefault(h => MenuSection.KeysOf(h.Definition.PayloadJson).Overlaps(links));
+    }
+
     /// <summary>Every old definition of <paramref name="kind"/> the containers give, by key.</summary>
     public IReadOnlyList<PublishedDefinition> List(string kind, string appKey = "core")
         => _held.Values.Select(h => h.Definition).Where(d => d.Kind == kind && d.AppKey == appKey).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();

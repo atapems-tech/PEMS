@@ -88,7 +88,7 @@ public sealed partial class DefinitionService
             {
                 empty.Add(id);
                 left.AddRange(DefinitionMembers.Changed(row.Kind, row.Key, shippedJson, row.PayloadJson)
-                    .Where(c => shippedJson is not null && MenuSection.Holds((c.After ?? c.Before)!))
+                    .Where(c => shippedJson is not null && MenuSection.Holds((c.After ?? c.Before)!) && MovedMembers.Elsewhere(row, (c.After ?? c.Before)!, product) is null)
                     .Select(_ => $"{row.Kind} {row.Key}: its place in the menu: the product's is served."));
                 continue;
             }

@@ -50,6 +50,10 @@ public static class MenuSection
     public static bool Holds(SectionedDefinition held) => held.Kind == Kind
         && (held.Pointer == At || held.Pointer.StartsWith(At + "/", StringComparison.Ordinal));
 
+    /// <summary>The keys of the links the menu definition <paramref name="payloadJson"/> holds.</summary>
+    public static IReadOnlySet<string> KeysOf(string payloadJson)
+        => (JsonNode.Parse(payloadJson)?["items"] as JsonArray ?? []).Select(i => Word((i as JsonObject)?["key"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+
     /// <summary>The menu definition a container gives; null when it has no menu section or an empty one. Its pointer is the section when the first item is the
     /// section itself, else the list its items come from.</summary>
     public static SectionedDefinition? Read(string kind, string key, JsonObject container, ICollection<DefinitionFieldError> problems)
