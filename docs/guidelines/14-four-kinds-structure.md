@@ -197,6 +197,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A value list says in its model how it offers its rows**: `"model": { "options": { "value": "code", "order": "display-order" } }` is what `module.model.options` answers (the id by the title field when nothing is
   said); a choice field names the model as its `list`. The old `<record-type>-options` answers with the same by itself.
 - **The choices of a field are not written again** (`ChoicesHydrator.cs`): `"labels": "warehouse.irn.state"` of a column, `"options": { "of": "warehouse.irn.state", "only": ["submitted", "draft"], "any": { "fa": "همه", "en": "All" } }`
+  `"by": "slug"` posts the slug of a choice in place of its stored value: the form that takes the step of a flow named by it.
   of a filter or a form field, with the titles of the model or its flow and the word the table keeps. `tools/unify/named_choices.py --write <module>` names those that say the same.
 - **A field of a `record`** has the title and the type of the field of the model its rows give under that name (`startDate` of `start-date`).
 - **`writes`** in a step lists the fields the step writes from the form fields that fill them; `map` and `values` say only what differs. A step on the rows of the own model (`record.create`, `record.read`, `record.update`, `record.delete`) does not name the model.
