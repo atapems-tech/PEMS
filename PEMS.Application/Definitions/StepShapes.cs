@@ -51,7 +51,7 @@ public static class StepShapes
         if (step[Parameters] is not (null or JsonObject) || step[Values] is not (null or JsonObject)) return;   // the check of the steps says what is wrong
         var handler = Word(step[Handler])!;
         var parameters = step[Parameters] as JsonObject ?? [];
-        var values = step[Values] as JsonObject ?? [];
+        var values = WholeValues(step[Values] as JsonObject ?? []);
         var key = "action:" + handler;
         var inputs = DefinitionCatalog.InputKeys.Contains(key) ? CatalogInputs.Of(key) : null;
         foreach (var (name, value) in step.Where(p => !Own.Contains(p.Key)).ToList())
@@ -66,6 +66,18 @@ public static class StepShapes
         if (OnOne.Contains(handler) && !values.ContainsKey(Id) && !(handler == Read && parameters.ContainsKey("match"))) values[Id] = Posted;
         if (parameters.Count > 0 && parameters.Parent is null) step[Parameters] = parameters;
         if (values.Count > 0 && values.Parent is null) step[Values] = values;
+    }
+
+    /// <summary>The values a step is given: <c>"field": ["reason"]</c> is <c>"reason": "field:reason"</c>, and <c>"step:v": ["note"]</c> is
+    /// <c>"note": "step:v.note"</c>.</summary>
+    internal static JsonObject WholeValues(JsonObject values)
+    {
+        if (!values.Any(v => v.Value is JsonArray)) return values;
+        var whole = new JsonObject();
+        foreach (var (name, value) in values)
+            if (value is not JsonArray names) whole[name] = value?.DeepClone();
+            else foreach (var one in names.Select(Word).OfType<string>()) whole[one] = name + (name.Contains(':') ? "." : ":") + one;
+        return whole;
     }
 
     // what stands on the step wins; a part that is also written under parameters (the designer writes there) is joined name by name

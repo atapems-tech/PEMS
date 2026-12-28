@@ -11,15 +11,15 @@ public static partial class ModelSections
     {
         private readonly List<SectionedDefinition> _given = [];
         private readonly string _own = OwnOf(key);
-        // the fields of the model a form fills, each with the name of its form field
-        private readonly Dictionary<string, string> _filled = new(StringComparer.Ordinal);
+        // the fields of the model the form asks
+        private readonly List<AskedField> _asked = [];
         private IReadOnlyDictionary<string, string> _names = new Dictionary<string, string>();
 
         public List<SectionedDefinition> Give(string section, JsonObject entry)
         {
             _names = Names(entry);
             var page = section is not (Form or Forms);
-            var saves = new List<(string Key, JsonObject Written)>();
+            var saves = new List<(string Key, JsonObject Written, JsonObject? Differs)>();
             var document = section == Sources ? Source(entry) : section == Actions ? Action(entry) : !page ? FormOf(entry, saves) : IsTable(entry)
                 ? TableOf(entry) : Page(Layouts.GetValueOrDefault(section), entry);
             var title = page ? entry["title"] : entry["name"] ?? document["title"]
@@ -29,7 +29,7 @@ public static partial class ModelSections
                 throw new FormatException(page ? "title is required as a text in fa and en." : "A form has a title, or a name, as a text in fa and en.");
             Add(KindOf(section, entry), key, entry, document, title);
             if (section is Sources or Actions) return _given;
-            foreach (var (action, written) in saves) Add("action", action, written, Action(written, _filled), title);
+            foreach (var (action, written, differs) in saves) Add("action", action, written, Action(written, AskedField.In(_asked, differs)), title);
             if (entry["rows"] is JsonObject rows) Add("data-source", RowsKey(key, entry), rows, Source(rows), title);
             foreach (var (name, read) in Entries(entry["reads"])) Add("data-source", name, read, Source(read), title);
             foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(action), title);
@@ -125,23 +125,38 @@ public static partial class ModelSections
         private JsonNode Shown(JsonNode regions)
         {
             foreach (var part in PartsOf(regions))
-                if (part["inputs"] is JsonObject inputs) WriteLines(Word(part["component"]), inputs);
+                if (part["inputs"] is JsonObject inputs) WriteLines(part, inputs);
             return regions;
         }
 
-        private void WriteLines(string? component, JsonObject inputs)
+        private void WriteLines(JsonObject part, JsonObject inputs)
         {
+            var component = Word(part["component"]);
             if (inputs["columns"] is JsonArray columns)
             {
                 var names = fields.NamesOfOwn(AskedAt(Word(inputs["url"])));
                 inputs["columns"] = new JsonArray(columns.Select(c => fields.PartColumn(c, names)).ToArray());
             }
             if (inputs["fields"] is not JsonArray shown) return;
-            if (component == "record-view") inputs["fields"] = Lines.Lines(shown, n => fields.DetailField(n, _names), "key");
+            if (component == "record-view")
+            {
+                var names = NamesOf(((part["bindings"] as JsonObject)?["record"] as JsonObject)?["source"]);
+                inputs["fields"] = Lines.Lines(shown, n => fields.DetailField(n, names), "key");
+            }
             if (component != "page-filters") return;
             var filters = Lines.Lines(shown, Lines.Filter, "name");
             foreach (var filter in filters) StandardTexts.WriteValues(filter?["options"], "label");
             inputs["fields"] = filters;
+        }
+
+        // the names a record shows: the second names of the fields of its own rows, when they are rows of the model, before those of the page
+        private IReadOnlyDictionary<string, string> NamesOf(JsonNode? source)
+        {
+            if (AskedAt(Word(source)) is not { } asked || fields.NamesOfOwn(asked) is null || asked["as"] is not JsonObject second) return _names;
+            var names = new Dictionary<string, string>(_names, StringComparer.Ordinal);
+            foreach (var (name, field) in second)
+                if (Word(field) is { } of) names[name] = of;
+            return names;
         }
 
         // what the source of an address asks when the container holds it: a member, or the rows and reads of an entry
@@ -195,21 +210,21 @@ public static partial class ModelSections
         private string? RecordPage => Entries(payload["detail"])
             .FirstOrDefault(e => !IsTable(e.Value) && !e.Key.StartsWith(fields.Model + ".", StringComparison.Ordinal)).Key;
 
-        private JsonObject FormOf(JsonObject said, List<(string Key, JsonObject Written)> saves)
+        private JsonObject FormOf(JsonObject said, List<(string Key, JsonObject Written, JsonObject? Differs)> saves)
         {
             var entry = FormSteps.Whole(said, fields, RecordPage);
             var form = Lines.Over(new() { ["id"] = key, ["columns"] = 2 }, entry.Where(p => !FormOwn.Contains(p.Key)));
-            JsonObject Save(IEnumerable<KeyValuePair<string, JsonNode?>> written, string action, JsonNode? save)
+            JsonObject Save(IEnumerable<KeyValuePair<string, JsonNode?>> written, string action, JsonNode? save, JsonNode? differs = null)
             {
                 var block = Lines.Over(new() { ["actionKey"] = action }, written.Where(p => p.Key != "save"));
-                if (save is JsonObject own) saves.Add((Word(block["actionKey"]) ?? action, own));
+                if (save is JsonObject own) saves.Add((Word(block["actionKey"]) ?? action, own, differs as JsonObject));
                 return block;
             }
             if (Modes.Any(entry.ContainsKey))
             {
                 var modes = new JsonObject();
                 foreach (var mode in Modes.Where(entry.ContainsKey))
-                    modes[mode] = entry[mode] is JsonObject written ? Save(written, $"{key}-{mode}", written["save"]) : entry[mode]?.DeepClone();
+                    modes[mode] = entry[mode] is JsonObject written ? Save(written, $"{key}-{mode}", written["save"], written["fields"]) : entry[mode]?.DeepClone();
                 form["modes"] = modes;
             }
             else if (Save(entry.Where(p => p.Key == "actionKey"), key, entry["save"])["actionKey"] is { } action) form["actionKey"] = action.DeepClone();
@@ -218,7 +233,7 @@ public static partial class ModelSections
                 throw new FormatException("The fields of a form are a list of names or objects with 'name' or 'field'.");
             var shown = lines.Select(l => fields.FormLine(l, entry["requiredText"] as JsonObject)).ToList();
             foreach (var (line, given) in lines.Zip(shown))
-                if (Word((line as JsonObject)?[Lines.Fills]) is { } slug && Word(given["name"]) is { } name) _filled[slug] = name;
+                if (Word(given["name"]) is { } name && fields.FieldOf(line) is { } slug) _asked.Add(new(name, slug, On(given["readOnly"])));
             if (record is not null && shown.All(line => Word(line["name"]) != record)) shown.Insert(0, Lines.RecordLine(record));
             form["fields"] = new JsonArray(shown.ToArray<JsonNode?>());
             return form;
@@ -234,6 +249,8 @@ public static partial class ModelSections
         {
             var source = Lines.Over(new() { ["kind"] = "grid", ["provider"] = ProviderOf(written) }, Written(written, "source"));
             var parameters = Parameters(written, RowsOwn);
+            if (On(written["opensRows"]))
+                parameters["permission"] = written["permission"]?.DeepClone() ?? throw new FormatException("opensRows stands beside permission.");
             if (parameters["lookups"] is JsonObject texts)
                 parameters["lookups"] = new JsonArray(texts.Select(t => (JsonNode?)Lookup(t.Key, Word(t.Value))).ToArray());
             parameters = Lines.Over(fields.Asked(Word(source["provider"])), parameters);
@@ -248,7 +265,7 @@ public static partial class ModelSections
                 ? new() { ["name"] = name, ["field"] = path[..dot], ["label"] = path[(dot + 1)..] }
                 : throw new FormatException($"The lookup '{name}' is \"field.label\".");
 
-        private JsonObject Action(JsonObject said, IReadOnlyDictionary<string, string>? filled = null)
+        private JsonObject Action(JsonObject said, IReadOnlyList<AskedField>? asked = null)
         {
             var written = FormSteps.WholeAction(said, fields);
             var parameters = Parameters(written, ActionOwn);
@@ -258,25 +275,32 @@ public static partial class ModelSections
             if (handler?.StartsWith("record.", StringComparison.Ordinal) == true) parameters = Lines.Over(fields.Named(), parameters);
             if (handler == "file.export" && parameters["columns"] is JsonArray columns)
                 parameters["columns"] = Lines.Lines(columns, n => fields.ExportColumn(n, _names), "field");
-            fields.WriteMap(parameters);
+            AskedField.WriteMap(parameters, handler, asked ?? [], fields);
             if (parameters["map"] is JsonArray) throw new FormatException("map is a list of names, or an object.");
-            if (parameters["steps"] is JsonArray steps) parameters["steps"] = new JsonArray(steps.Select(s => Step(s, filled)).ToArray());
+            if (parameters["steps"] is JsonArray steps) parameters["steps"] = new JsonArray(steps.Select(s => Step(s, asked ?? [])).ToArray());
             if (parameters.Count > 0) action["parameters"] = parameters;
             return action;
         }
 
         // A step on the rows of the model names no model; the fields in "writes" take the values of the form fields that fill them, and "map" and "values" say
-        // what differs
-        private JsonNode? Step(JsonNode? written, IReadOnlyDictionary<string, string>? filled)
+        // what differs; without either it writes what the form asks
+        private JsonNode? Step(JsonNode? written, IReadOnlyList<AskedField> asked)
         {
             if (written is not JsonObject step) return written?.DeepClone();
-            var onRows = OnRows.Contains(Word(step["handler"])) && fields.Named().Count > 0;
-            if (!onRows && step[Writes] is null) return step.DeepClone();
+            var handler = Word(step["handler"]);
+            var onRows = OnRows.Contains(handler) && fields.Model is not null;
+            if (!onRows && step[Writes] is null && !AskedField.SavedBy(handler, step["parameters"] as JsonObject ?? [])) return step.DeepClone();
             var whole = Lines.Over([], step.Where(p => p.Key != Writes));
             var parameters = Lines.Over(onRows ? fields.Named() : [], step["parameters"] as JsonObject ?? []);
-            if (step[Writes] is { } writes)
+            if (step[Writes] is null)
             {
-                var names = (writes as JsonArray)?.Select(Word).OfType<string>().ToDictionary(slug => filled?.GetValueOrDefault(slug) ?? fields.Filled(slug))
+                var taken = AskedField.WriteMap(parameters, handler, asked, fields);
+                if (taken.Count > 0) whole["values"] = Laid(taken.Select(n => KeyValuePair.Create(n, (JsonNode?)("field:" + n))), step["values"]);
+            }
+            else if (step[Writes] is { } writes)
+            {
+                var names = (writes as JsonArray)?.Select(Word).OfType<string>()
+                    .ToDictionary(slug => asked.LastOrDefault(a => a.Slug == slug)?.Name ?? fields.Filled(slug))
                     ?? throw new FormatException("writes is a list of fields of the model.");
                 parameters["map"] = Laid(names.Select(n => KeyValuePair.Create(n.Key, (JsonNode?)n.Value)), parameters["map"]);
                 whole["values"] = Laid(names.Select(n => KeyValuePair.Create(n.Key, (JsonNode?)("field:" + n.Key))), step["values"]);

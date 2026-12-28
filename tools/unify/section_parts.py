@@ -50,8 +50,9 @@ def filter_line(written) -> dict:
 
 
 def shown_parts(regions, change):
-    """The regions of a page with the fields of every record-view changed."""
+    """The regions of a page with the fields of every record-view changed: `change(fields, the address of its record)`."""
     def part(p):
         fields = (p.get("inputs") or {}).get("fields") if isinstance(p, dict) and p.get("component") == "record-view" else None
-        return {**p, "inputs": {**p["inputs"], "fields": change(fields)}} if isinstance(fields, list) else p
+        source = ((p.get("bindings") or {}).get("record") or {}).get("source") if fields else None
+        return {**p, "inputs": {**p["inputs"], "fields": change(fields, source)}} if isinstance(fields, list) else p
     return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions

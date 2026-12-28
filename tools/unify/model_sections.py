@@ -19,8 +19,8 @@ from section_words import (
 from section_parts import filter_line, list_args, list_part, shown_parts, whole_parts, with_list
 from adopted_columns import SAME, column_of, whole, whole_storage   # noqa: F401
 from section_sources import (  # noqa: F401
-    ACTION, ACTION_OWN, BUTTONS_COLUMN, EXPORT, FIELD, Model, ON_ROWS, PAGES, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
-    action, rows_key, source, step, written_sources)
+    ACTION, ACTION_OWN, ALL, Asked, BUTTONS_COLUMN, EXPORT, FIELD, Model, ON_ROWS, PAGES, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
+    action, asked_in, own_names, rows_key, source, step, written_sources)
 
 HELD = ("pages", "forms", "sources", "actions")   # the member sections whose entries may be short
 MODES = ("create", "edit")
@@ -97,7 +97,8 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
                 {"type": "link", "href": f"/f/{own}/{{{{params.id}}}}", "text": TEXTS["edit"]},
                 {"type": "link", "href": "/p/" + own, "text": TEXTS["back"]}]}}]}
     elif "parts" in e:
-        out["regions"] = shown_parts(with_lines(m, e["parts"]), lambda fields: [line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
+        out["regions"] = shown_parts(with_lines(m, e["parts"]), lambda fields, source: [
+            line(f, lambda n: m.detail_field(n, m.names_shown(source, names)), "key") for f in fields])
     return out
 
 
@@ -123,24 +124,24 @@ def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
     out = over({"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
     saves = []
 
-    def save(written: dict, default_key: str) -> dict:
+    def save(written: dict, default_key: str, differs: dict) -> dict:
         block = over({"actionKey": default_key}, {k: v for k, v in written.items() if k != "save"})
         if "save" in written:
-            saves.append((block["actionKey"], written["save"]))
+            saves.append((block["actionKey"], written["save"], differs))
         return block
 
     if "create" in e or "edit" in e:
-        out["modes"] = {mode: save(e[mode], f"{key}-{mode}") if isinstance(e[mode], dict) else e[mode] for mode in MODES if mode in e}
+        out["modes"] = {mode: save(e[mode], f"{key}-{mode}", e[mode].get("fields") or {}) if isinstance(e[mode], dict) else e[mode] for mode in MODES if mode in e}
     else:
-        out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key)
+        out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key, {})
     lines = e.get("fields", []) if chosen else e["fields"]
     out["fields"] = [m.form_line(f, e.get("requiredText")) for f in lines]
-    filled = {f["field"]: d["name"] for f, d in zip(lines, out["fields"]) if isinstance(f, dict) and "field" in f}
+    asked = [Asked(d["name"], m.field_of(f), bool(d.get("readOnly"))) for f, d in zip(lines, out["fields"]) if m.field_of(f)]
     if chosen and all(f["name"] != chosen for f in out["fields"]):
         out["fields"].insert(0, {**RECORD_LINE, "name": chosen})
     title = e.get("name") or form_title(out)
     return [("forms", key, member({**e, "title": title}, out, title)),
-        *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows")), filled), title)) for k, a in saves), *attached(m, key, e, title)]
+        *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows")), asked_in(asked, d)), title)) for k, a, d in saves), *attached(m, key, e, title)]
 
 
 def form_title(payload: dict):

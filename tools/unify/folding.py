@@ -143,7 +143,8 @@ def fold_page(m: ms.Model, section: str, key: str, old: dict, rows: dict | None)
         if isinstance(record, list) and ms.same(ms.page(m, section, key, {"record": record}).get("regions"), regions):
             out["record"] = [fold_line(f, lambda n: m.detail_field(n, names), "key") for f in record]
         else:
-            out["parts"] = ms.shown_parts(regions, lambda fields: [fold_line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
+            out["parts"] = ms.shown_parts(regions, lambda fields, source: [
+                fold_line(f, lambda n: m.detail_field(n, m.names_shown(source, names)), "key") for f in fields])
     return out | without(ms.over({"layout": ms.PAGES.get(section), "route": key}, {}), p)
 
 
