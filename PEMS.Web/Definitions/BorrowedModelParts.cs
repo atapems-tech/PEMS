@@ -11,6 +11,9 @@ public static partial class BorrowedModelParts
     /// <summary>The model whose access a flat model payload takes (section property <c>access.of</c>).</summary>
     public const string AccessOf = "accessOf";
 
+    /// <summary>In place of the choices of a text field: the words its rows hold today (<see cref="ModelDefaults.UsedOptions"/>).</summary>
+    public const string Used = "used";
+
     private const string Choices = "choices", RowAccess = "rowAccess", Fields = "fields";
 
     public static readonly IReadOnlyList<string> Access = [RowAccess, "rights", "everyone", "derivedOff", "derived", "permissions", "gates", "conditions"];
@@ -21,7 +24,7 @@ public static partial class BorrowedModelParts
     public static bool In(string payloadJson) => Borrows().IsMatch(payloadJson);
 
     public static IReadOnlyList<string> ModelsOf(JsonObject payload)
-        => FieldsOf(payload).Select(f => ModelOf(Str(f[Choices]))).Append(Str(payload[AccessOf])).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        => FieldsOf(payload).Select(f => ModelOf(Named(f))).Append(Str(payload[AccessOf])).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>A copy of the payload with the parts it takes written out; <paramref name="models"/> gives the payloads of <see cref="ModelsOf"/>.
     /// Pure.</summary>
@@ -29,7 +32,7 @@ public static partial class BorrowedModelParts
     {
         var whole = payload.DeepClone().AsObject();
         foreach (var field in FieldsOf(whole))
-            if (Str(field[Choices]) is { } named && ChoicesOf(ModelOf(named) is { } model ? models(model) : null, named) is { } choices)
+            if (Named(field) is { } named && ChoicesOf(ModelOf(named) is { } model ? models(model) : null, named) is { } choices)
                 field[Choices] = choices.DeepClone();
         if (Str(whole[AccessOf]) is not { } owner) return whole;
         whole.Remove(AccessOf);
@@ -53,10 +56,33 @@ public static partial class BorrowedModelParts
                 EngineBoth("borrowed.accessKeyAnotherModelModule"));
         var fields = FieldsOf(payload).ToList();
         for (var i = 0; i < fields.Count; i++)
-            if (Str(fields[i][Choices]) is { } named && ChoicesOf(ModelOf(named) is { } model && Near(model) ? models(model) : null, named) is null)
+            if (Named(fields[i]) is { } named && ChoicesOf(ModelOf(named) is { } model && Near(model) ? models(model) : null, named) is null)
                 yield return new($"/{Fields}/{i}/{Choices}", "unknown-field", "Def_Err_Type",
                     EngineBoth("borrowed.notFieldModuleChoicesIts", named));
     }
+
+    /// <summary>The <paramref name="model"/> others take choices from: a status field has the statuses of its <paramref name="flow"/> as choices, each with the
+    /// word the table keeps; a second status with the same word is left out. Pure.</summary>
+    public static JsonObject? WithStatuses(JsonObject? model, JsonObject? flow)
+    {
+        if (model is null || flow is null || !HasStatus(model)) return model;
+        var given = model.DeepClone().AsObject();
+        foreach (var field in FieldsOf(given).Where(f => IsStatus(f) && f[Choices] is null))
+        {
+            var words = given["adopt"]?["columns"] is JsonObject columns ? (columns[Str(field["slug"]) ?? ""] as JsonObject)?["values"] : null;
+            field[Choices] = new JsonArray(Objects(flow["statuses"]).Where(s => Str(s["slug"]) is not null)
+                .Select(s => (Slug: Str(s["slug"])!, Word: Str(words?[Str(s["slug"])!]) ?? Str(s["slug"])!, Title: s["title"]))
+                .DistinctBy(s => s.Word, StringComparer.Ordinal)
+                .Select(s => (JsonNode)new JsonObject { ["slug"] = s.Slug, ["value"] = s.Word, ["title"] = s.Title?.DeepClone() }).ToArray());
+        }
+        return given;
+    }
+
+    public static bool HasStatus(JsonObject? model) => model is not null && FieldsOf(model).Any(IsStatus);
+
+    private static bool IsStatus(JsonObject field) => Str(field["type"]) == "status";
+
+    private static string? Named(JsonObject field) => Str(field[Choices]) is { } named && named != Used ? named : null;
 
     private static IEnumerable<JsonObject> FieldsOf(JsonObject payload) => Objects(payload[Fields]);
 
@@ -73,7 +99,7 @@ public sealed class BorrowedPartsStore(IDefinitionStore inner) : IDefinitionStor
     {
         var stored = await inner.GetPublishedAsync(kind, key, appKey, ct);
         return stored is null || kind != SlugKinds.Model || !BorrowedModelParts.In(stored.PayloadJson) ? stored
-            : await WholeAsync(stored, other => inner.GetPublishedAsync(kind, other, appKey, ct));
+            : await WholeAsync(stored, (part, other) => inner.GetPublishedAsync(part, other, appKey, ct));
     }
 
     public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
@@ -83,21 +109,24 @@ public sealed class BorrowedPartsStore(IDefinitionStore inner) : IDefinitionStor
         var byKey = stored.ToDictionary(d => d.Key, StringComparer.Ordinal);
         var whole = new List<PublishedDefinition>(stored.Count);
         foreach (var d in stored)
-            whole.Add(BorrowedModelParts.In(d.PayloadJson) ? await WholeAsync(d, other => Task.FromResult(byKey.GetValueOrDefault(other))) : d);
+            whole.Add(BorrowedModelParts.In(d.PayloadJson) ? await WholeAsync(d, (part, other) => part == kind
+                ? Task.FromResult(byKey.GetValueOrDefault(other)) : inner.GetPublishedAsync(part, other, appKey, ct)) : d);
         return whole;
     }
 
-    /// <summary>The definition with its taken parts; its hash changes with those of the models it takes them from, so nothing that is kept by hash grows
-    /// old.</summary>
-    private static async Task<PublishedDefinition> WholeAsync(PublishedDefinition stored, Func<string, Task<PublishedDefinition?>> read)
+    /// <summary>The definition with its taken parts; its hash changes with those of the models and flows it takes them from, so nothing that is kept by hash
+    /// grows old.</summary>
+    private static async Task<PublishedDefinition> WholeAsync(PublishedDefinition stored, Func<string, string, Task<PublishedDefinition?>> read)
     {
         if (JsonNode.Parse(stored.PayloadJson) is not JsonObject payload) return stored;
         var (models, hash) = (new Dictionary<string, JsonObject?>(StringComparer.Ordinal), stored.ContentHash);
         foreach (var key in BorrowedModelParts.ModelsOf(payload))
         {
-            var other = key == stored.Key ? stored : await read(key);
-            models[key] = other is null ? null : JsonNode.Parse(other.PayloadJson) as JsonObject;
-            hash += ":" + other?.ContentHash;
+            var other = key == stored.Key ? stored : await read(SlugKinds.Model, key);
+            var model = other is null ? null : JsonNode.Parse(other.PayloadJson) as JsonObject;
+            var flow = BorrowedModelParts.HasStatus(model) ? await read(SlugKinds.Workflow, key) : null;
+            models[key] = BorrowedModelParts.WithStatuses(model, flow is null ? null : JsonNode.Parse(flow.PayloadJson) as JsonObject);
+            hash += ":" + other?.ContentHash + flow?.ContentHash;
         }
         return stored with { PayloadJson = BorrowedModelParts.Whole(payload, models.GetValueOrDefault).ToJsonString(PemsJson.Options), ContentHash = hash,
             StoredJson = stored.PayloadJson };
@@ -113,24 +142,25 @@ public sealed class BorrowedPartsCheck(IDefinitionStore store, EntityCatalog cat
     public async Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject draft) return [];
-        var published = await PayloadsAsync(appKey, ct);
+        var (published, flows) = (await PayloadsAsync(Kind, appKey, ct), await PayloadsAsync(SlugKinds.Workflow, appKey, ct));
         published[key] = draft;
-        var errors = BorrowedModelParts.Problems(key, draft, published.GetValueOrDefault).ToList();
+        JsonObject? Given(string model) => BorrowedModelParts.WithStatuses(published.GetValueOrDefault(model), flows.GetValueOrDefault(model));
+        var errors = BorrowedModelParts.Problems(key, draft, Given).ToList();
         if (errors.Count > 0) return errors;
-        if (BorrowedModelParts.ModelsOf(draft).Count > 0) errors.AddRange(Checked(draft, published));
+        if (BorrowedModelParts.ModelsOf(draft).Count > 0) errors.AddRange(Checked(draft, Given));
         foreach (var (other, payload) in published.Where(p => p.Key != key && BorrowedModelParts.ModelsOf(p.Value).Contains(key)))
-            errors.AddRange(BorrowedModelParts.Problems(other, payload, published.GetValueOrDefault).Concat(Checked(payload, published))
+            errors.AddRange(BorrowedModelParts.Problems(other, payload, Given).Concat(Checked(payload, Given))
                 .Select(e => new DefinitionFieldError("", e.Code, "Def_Err_Type",
                     EngineBoth("borrowed.takesPartModel", other, e.Message))));
         return errors;
     }
 
-    private IEnumerable<DefinitionFieldError> Checked(JsonObject payload, Dictionary<string, JsonObject> models)
+    private IEnumerable<DefinitionFieldError> Checked(JsonObject payload, Func<string, JsonObject?> models)
         => new ModelDefinitionKind(catalog)
-            .Validate(BorrowedModelParts.Whole(payload, models.GetValueOrDefault).ToJsonString(PemsJson.Options), new DefinitionLimits());
+            .Validate(BorrowedModelParts.Whole(payload, models).ToJsonString(PemsJson.Options), new DefinitionLimits());
 
-    private async Task<Dictionary<string, JsonObject>> PayloadsAsync(string appKey, CancellationToken ct)
-        => (await store.ListPublishedAsync(Kind, appKey, ct)).Select(d => (d.Key, Payload: JsonNode.Parse(d.StoredJson ?? d.PayloadJson) as JsonObject))
+    private async Task<Dictionary<string, JsonObject>> PayloadsAsync(string kind, string appKey, CancellationToken ct)
+        => (await store.ListPublishedAsync(kind, appKey, ct)).Select(d => (d.Key, Payload: JsonNode.Parse(d.StoredJson ?? d.PayloadJson) as JsonObject))
             .Where(d => d.Payload is not null)
             .ToDictionary(d => d.Key, d => d.Payload!, StringComparer.Ordinal);
 }

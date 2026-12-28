@@ -5,7 +5,8 @@
     python tools/unify/borrowed_parts.py --list  [module ...]    # shows which models have the same access or choices, and changes nothing
 
 - `"access": { "of": "shop.order" }`: rows, rights, gates and conditions of that model; what stands beside it comes before them;
-- `"choices": "shop.order.priority"`: the choices of that field.
+- `"choices": "shop.order.priority"`: the choices of that field; of a status field the statuses of its flow, each with the word the table keeps.
+  `"choices": "used"` names no field: the words the rows hold today.
 
 Same words do not always mean the same thing, so `--write` takes only the modules it is given. Standard library only.
 """
@@ -15,7 +16,7 @@ import argparse
 import json
 import sys
 
-OF, CHOICES, DERIVED = "of", "choices", ("derived", "derivedOff")
+OF, CHOICES, USED, DERIVED = "of", "choices", "used", ("derived", "derivedOff")
 ACCESS = ("rowAccess", "rights", "everyone", *DERIVED, "permissions", "gates", "conditions")
 CLOSED = {"default": "none", "rules": []}
 
@@ -25,29 +26,46 @@ def fields_of(doc: dict | None) -> list[dict]:
     return [f for f in fields if isinstance(f, dict)] if isinstance(fields, list) else []
 
 
-def choices_of(models: dict[str, dict], named: str) -> list | None:
-    model, _, slug = named.rpartition(".")
-    found = next((f.get(CHOICES) for f in fields_of(models.get(model)) if f.get("slug") == slug), None)
-    return found if isinstance(found, list) else None
+def named(field: dict) -> str | None:
+    return field[CHOICES] if isinstance(field.get(CHOICES), str) and field[CHOICES] != USED else None
+
+
+def choices_of(models: dict[str, dict], flows: dict[str, dict], asked: str) -> list | None:
+    model, _, slug = asked.rpartition(".")
+    field = next((f for f in fields_of(models.get(model)) if f.get("slug") == slug), {})
+    if field.get("type") == "status" and CHOICES not in field:
+        return statuses_of(models[model], flows.get(model), slug)
+    return field[CHOICES] if isinstance(field.get(CHOICES), list) else None
+
+
+def statuses_of(model: dict, flow: dict | None, slug: str) -> list | None:
+    column = (((model["payload"].get("storage") or {}).get("adopt") or {}).get("columns") or {}).get(slug)
+    words = (column.get("values") if isinstance(column, dict) else None) or {}
+    found: dict[str, dict] = {}
+    for status in ((flow or {}).get("payload") or {}).get("statuses") or []:
+        if isinstance(status, dict) and status.get("slug"):
+            word = words.get(status["slug"], status["slug"])
+            found.setdefault(word, {"slug": status["slug"], "value": word, "title": status.get("title")})
+    return list(found.values()) or None
 
 
 def whole(docs: dict[str, dict]) -> dict[str, dict]:
     """The containers, each model with the parts it takes written out."""
-    models = {doc["key"]: doc for doc in docs.values() if doc["kind"] == "model"}
-    return {path: whole_model(doc, models) if doc["kind"] == "model" else doc for path, doc in docs.items()}
+    models, flows = ({doc["key"]: doc for doc in docs.values() if doc["kind"] == kind} for kind in ("model", "flow"))
+    return {path: whole_model(doc, models, flows) if doc["kind"] == "model" else doc for path, doc in docs.items()}
 
 
-def whole_model(doc: dict, models: dict[str, dict]) -> dict:
+def whole_model(doc: dict, models: dict[str, dict], flows: dict[str, dict]) -> dict:
     payload = doc["payload"]
     access, owner = payload.get("access"), None
     if isinstance(access, dict) and isinstance(access.get(OF), str):
         owner, access = access[OF], {k: v for k, v in access.items() if k != OF}
-    named = any(isinstance(f.get(CHOICES), str) for f in fields_of(doc))
-    if owner is None and not named:
+    takes = any(map(named, fields_of(doc)))
+    if owner is None and not takes:
         return doc
     payload = dict(payload)
-    if named:
-        payload["fields"] = [{**f, CHOICES: choices_of(models, f[CHOICES]) or f[CHOICES]} if isinstance(f, dict) and isinstance(f.get(CHOICES), str) else f
+    if takes:
+        payload["fields"] = [{**f, CHOICES: choices_of(models, flows, named(f)) or f[CHOICES]} if isinstance(f, dict) and named(f) else f
             for f in payload["fields"]]
     if owner is not None:
         given = (models.get(owner) or {}).get("payload", {}).get("access") if owner in models else None
