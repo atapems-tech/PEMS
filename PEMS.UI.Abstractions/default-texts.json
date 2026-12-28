@@ -186,6 +186,7 @@
     "Cancel": { "tone": "danger", "confirm": true },
     "Reopen": { "tone": "warning" },
     "Start": { "tone": "info", "button": "success" },
+    "Comment": { "tone": "info", "button": "primary" },
     "Migrate": { "tone": "info", "button": "primary" }
   },
   "rowActionIcons": {
@@ -220,6 +221,7 @@
     "flowAct.Cancel": { "en": "Cancelled", "fa": "لغو شد" },
     "flowAct.Reopen": { "en": "Reopened", "fa": "بازگشایی شد" },
     "flowAct.Start": "texts.workflow.started",
+    "flowAct.Comment": { "en": "Commented", "fa": "نظر داده شد" },
     "flowAct.Migrate": { "en": "Goes on in the record", "fa": "در خود رکورد ادامه دارد" },
     "flowAct.confirm": { "en": "This cannot be undone. Continue?", "fa": "این کار برگشت‌پذیر نیست. ادامه می‌دهید؟" },
 
