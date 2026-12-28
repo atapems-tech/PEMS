@@ -30,7 +30,7 @@
       "meeting-attendees": {
         "title": { "en": "Attendees", "fa": "حاضران" },
         "table": "def:related-table",
-        "columns": [{ "key": "name", "width": 240 }, { "key": "isRequired", "header": { "en": "Required", "fa": "الزامی" }, "type": "bool" }, "attended"],
+        "columns": [{ "key": "name", "width": 240 }, { "key": "isRequired", "type": "bool" }, "attended"],
         "width": 90,
         "buttons": [{ "key": "mark", "label": { "en": "Mark attendance", "fa": "ثبت حضور" }, "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true" }],
         "buttonsWidth": 160,

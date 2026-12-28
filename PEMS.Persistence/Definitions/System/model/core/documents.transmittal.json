@@ -548,8 +548,8 @@
               "inputId": "transmittal-head",
               "fields": [
                 "project",
-                { "key": "from", "label": { "en": "From", "fa": "از" } },
-                { "key": "to", "label": { "en": "To", "fa": "به" } },
+                { "key": "from" },
+                { "key": "to" },
                 "purpose",
                 { "key": "created", "type": "date", "label": { "fa": "ایجاد", "en": "Created" } },
                 { "key": "sent", "label": { "en": "Sent", "fa": "ارسال" }, "type": "date" },
@@ -557,10 +557,10 @@
                 { "key": "reissuedFrom", "label": { "en": "Reissued from", "fa": "صدور مجدد از" }, "hrefTemplate": "/p/transmittal-details?id={{supersedesId}}" },
                 { "key": "supersededBy", "label": { "en": "Superseded by", "fa": "جایگزین‌شده با" }, "hrefTemplate": "/p/transmittal-details?id={{supersededById}}" },
                 { "key": "cancelled", "label": { "en": "Cancelled", "fa": "لغو" }, "wide": true },
-                { "key": "responseDue", "label": { "en": "Response due", "fa": "سررسید پاسخ" }, "type": "date" },
+                { "key": "responseDue", "type": "date" },
                 { "key": "responseOverdue", "label": { "en": "Response overdue", "fa": "پاسخ دیرکرد دارد" }, "type": "bool" },
-                { "key": "responseReceived", "label": { "en": "Response received", "fa": "دریافت پاسخ" }, "type": "date" },
-                { "key": "responseNote", "label": { "en": "Response note", "fa": "یادداشت پاسخ" }, "wide": true }
+                { "key": "responseReceived", "type": "date" },
+                { "key": "responseNote", "wide": true }
               ]
             },
             { "id": "h-recipients", "blocks": [{ "level": 6, "text": { "en": "Recipients", "fa": "گیرندگان" } }] },

@@ -46,13 +46,7 @@
       "erm-event-grid": {
         "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "occurredOn", "header": { "fa": "تاریخ رخداد", "en": "Occurred on" }, "type": "date" },
-          { "key": "description", "width": 280 },
-          "loss",
-          { "key": "status" }
-        ],
+        "columns": [{ "key": "code" }, { "key": "occurredOn", "type": "date" }, { "key": "description", "width": 280 }, "loss", { "key": "status" }],
         "args": { "id": "erm-entry-event" }
       },
       "erm-events-by-risk": {

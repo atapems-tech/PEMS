@@ -54,9 +54,9 @@
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
-          { "key": "relatedTag", "header": { "en": "Related tag", "fa": "تگ مرتبط" }, "width": 160 },
-          { "key": "field", "header": { "en": "Field", "fa": "فیلد" }, "width": 180 },
-          { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 },
+          { "key": "relatedTag", "width": 160 },
+          { "key": "field", "width": 180 },
+          { "key": "value", "width": 200 },
           { "key": "unit", "width": 100 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
         ],

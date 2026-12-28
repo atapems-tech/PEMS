@@ -42,13 +42,7 @@
           "fields": { "evaluation": null }
         },
         "fields": [
-          {
-            "name": "evaluation",
-            "label": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
-            "kind": "number",
-            "hidden": true,
-            "optionsFrom": null
-          },
+          { "name": "evaluation", "kind": "number", "hidden": true, "optionsFrom": null },
           "criterion",
           { "name": "score", "required": true },
           { "name": "note", "span": 2 }

@@ -16,7 +16,7 @@
       "services.meal-count.list": {
         "title": { "fa": "آمار روزانه‌ی غذا", "en": "Daily meal count" },
         "new": { "fa": "آمار روزانه‌ی جدید", "en": "New daily meal count" },
-        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
+        "buttons": [{ "key": "details" }, "edit"],
         "columns": [{ "key": "count-date", "width": 130 }, { "key": "supervisor", "width": 160 }, { "key": "note", "width": 260 }],
         "page": {}
       }
@@ -55,15 +55,15 @@
               "title": { "fa": "جمع", "en": "Totals" },
               "idField": "count",
               "columns": [
-                { "key": "units", "header": { "fa": "واحدها", "en": "Units" }, "width": 90, "type": "number" },
-                { "key": "headcount", "header": { "fa": "نفرات", "en": "Headcount" }, "width": 100, "type": "number" },
-                { "key": "site-breakfast", "header": { "fa": "صبحانه‌ی سایت", "en": "Site breakfast" }, "width": 110, "type": "number" },
-                { "key": "site-lunch", "header": { "fa": "ناهار سایت", "en": "Site lunch" }, "width": 110, "type": "number" },
-                { "key": "site-dinner", "header": { "fa": "شام سایت", "en": "Site dinner" }, "width": 110, "type": "number" },
-                { "key": "site-night", "header": { "fa": "وعده‌ی شب سایت", "en": "Site night meal" }, "width": 110, "type": "number" },
-                { "key": "acc-breakfast", "header": { "fa": "صبحانه‌ی اسکان", "en": "Accommodation breakfast" }, "width": 110, "type": "number" },
-                { "key": "acc-lunch", "header": { "fa": "ناهار اسکان", "en": "Accommodation lunch" }, "width": 110, "type": "number" },
-                { "key": "meals-total", "header": { "fa": "جمع وعده‌ها", "en": "Meals in total" }, "width": 130, "type": "number" }
+                { "key": "units", "width": 90, "type": "number" },
+                { "key": "headcount", "width": 100, "type": "number" },
+                { "key": "site-breakfast", "width": 110, "type": "number" },
+                { "key": "site-lunch", "width": 110, "type": "number" },
+                { "key": "site-dinner", "width": 110, "type": "number" },
+                { "key": "site-night", "width": 110, "type": "number" },
+                { "key": "acc-breakfast", "width": 110, "type": "number" },
+                { "key": "acc-lunch", "width": 110, "type": "number" },
+                { "key": "meals-total", "width": 130, "type": "number" }
               ]
             },
             {
@@ -72,15 +72,15 @@
               "title": { "fa": "ردیف‌ها", "en": "Rows" },
               "columns": [
                 { "key": "unit", "width": 150 },
-                { "key": "headcount", "header": { "fa": "نفرات", "en": "Headcount" }, "width": 100, "type": "number" },
-                { "key": "site-breakfast", "header": { "fa": "صبحانه‌ی سایت", "en": "Site breakfast" }, "width": 110, "type": "number" },
-                { "key": "site-lunch", "header": { "fa": "ناهار سایت", "en": "Site lunch" }, "width": 110, "type": "number" },
-                { "key": "site-dinner", "header": { "fa": "شام سایت", "en": "Site dinner" }, "width": 110, "type": "number" },
-                { "key": "site-night", "header": { "fa": "وعده‌ی شب سایت", "en": "Site night meal" }, "width": 110, "type": "number" },
-                { "key": "acc-breakfast", "header": { "fa": "صبحانه‌ی اسکان", "en": "Accommodation breakfast" }, "width": 110, "type": "number" },
-                { "key": "acc-lunch", "header": { "fa": "ناهار اسکان", "en": "Accommodation lunch" }, "width": 110, "type": "number" },
-                { "key": "acc-dinner", "header": { "fa": "شام اسکان", "en": "Accommodation dinner" }, "width": 110, "type": "number" },
-                { "key": "meals-total", "header": { "fa": "جمع", "en": "Total" }, "width": 100, "type": "number" }
+                { "key": "headcount", "width": 100, "type": "number" },
+                { "key": "site-breakfast", "width": 110, "type": "number" },
+                { "key": "site-lunch", "width": 110, "type": "number" },
+                { "key": "site-dinner", "width": 110, "type": "number" },
+                { "key": "site-night", "width": 110, "type": "number" },
+                { "key": "acc-breakfast", "width": 110, "type": "number" },
+                { "key": "acc-lunch", "width": 110, "type": "number" },
+                { "key": "acc-dinner", "width": 110, "type": "number" },
+                { "key": "meals-total", "width": 100, "type": "number" }
               ],
               "buttons": [
                 { "key": "edit", "url": "/services/meal-count-line/{id}/edit" },

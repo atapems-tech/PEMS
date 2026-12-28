@@ -12,7 +12,7 @@
         { "key": "levelName", "header": { "en": "Level", "fa": "سطح" } },
         { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" } },
         { "key": "unitCode" },
-        { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" } },
+        { "key": "caOwner" },
         { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "type": "date" },
         { "key": "status" }
       ]
@@ -101,7 +101,7 @@
           { "key": "code" },
           { "key": "levelName", "header": { "en": "Level", "fa": "سطح" } },
           { "key": "unitCode" },
-          { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" } },
+          { "key": "caOwner" },
           { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "type": "date" },
           { "key": "status" }
         ],

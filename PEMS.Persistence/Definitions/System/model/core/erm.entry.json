@@ -63,16 +63,7 @@
     },
     "list": {
       "erm-entry": {
-        "columns": [
-          { "key": "code" },
-          { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
-          "entryType",
-          { "key": "description", "width": 280 },
-          "rpn",
-          "level",
-          "strategy",
-          { "key": "status" }
-        ],
+        "columns": [{ "key": "code" }, { "key": "unitName" }, "entryType", { "key": "description", "width": 280 }, "rpn", "level", "strategy", { "key": "status" }],
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها", "en": "New: Risk and opportunity register" },
         "args": {

@@ -1386,7 +1386,7 @@
                 { "name": "letterNumber", "label": { "en": "Letter no.", "fa": "شماره نامه" }, "kind": "text" },
                 { "name": "subject", "kind": "text" },
                 { "name": "sender", "kind": "text" },
-                { "name": "receiver", "label": { "en": "Receiver", "fa": "گیرنده" }, "kind": "text" },
+                { "name": "receiver", "kind": "text" },
                 { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
                 { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
               ],

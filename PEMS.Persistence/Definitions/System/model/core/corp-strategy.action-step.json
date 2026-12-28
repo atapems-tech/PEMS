@@ -73,7 +73,7 @@
         "title": { "fa": "گام اقدام", "en": "Action step" },
         "table": "def:related-table",
         "columns": [
-          { "key": "rowNo", "header": { "fa": "ردیف", "en": "Row" }, "type": "number" },
+          { "key": "rowNo", "type": "number" },
           "title",
           "titleFa",
           { "key": "startDate", "header": { "fa": "شروع", "en": "Start" }, "type": "date" },

@@ -45,7 +45,7 @@
       "erm-assessment-grid": {
         "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
         "table": "def:related-table",
-        "columns": [{ "key": "assessedOn", "header": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "type": "date" }, "kind", "severity", "probability", "rpn", "level"],
+        "columns": [{ "key": "assessedOn", "type": "date" }, "kind", "severity", "probability", "rpn", "level"],
         "args": { "id": "erm-entry-assessment" }
       }
     },

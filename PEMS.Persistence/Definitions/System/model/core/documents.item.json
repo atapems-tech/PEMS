@@ -1447,7 +1447,7 @@
           { "key": "title", "width": 260 },
           { "key": "projectName", "width": 160 },
           "disciplineName",
-          { "key": "revisionNo", "header": { "en": "Revision", "fa": "ویرایش" }, "width": 90 },
+          { "key": "revisionNo", "width": 90 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
         ],
         "buttons": [
@@ -1656,7 +1656,7 @@
               "filters": [
                 { "name": "q", "label": { "en": "Search query", "fa": "عبارت جستجو" }, "kind": "text" },
                 { "name": "discipline", "kind": "select", "source": "/d/ai-search-disciplines" },
-                { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "kind": "select", "source": "/d/ai-search-document-types" },
+                { "name": "documentType", "kind": "select", "source": "/d/ai-search-document-types" },
                 { "name": "status", "kind": "select", "source": "/d/ai-search-statuses" }
               ],
               "inputId": "ai-search-filters",

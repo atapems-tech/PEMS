@@ -60,7 +60,7 @@
           { "key": "name", "width": 200 },
           { "key": "type", "width": 110 },
           { "key": "organization", "width": 180 },
-          { "key": "responseRequired", "width": 130, "header": { "en": "Response required", "fa": "نیازمند پاسخ" } },
+          { "key": "responseRequired", "width": 130 },
           { "key": "acknowledgement", "width": 280, "header": { "en": "Acknowledgement", "fa": "تأیید دریافت" } }
         ],
         "buttons": [

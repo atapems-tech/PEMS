@@ -219,7 +219,7 @@
           { "key": "search", "header": { "en": "Search (type document number, description or vendor)", "fa": "جستجو" }, "width": 340 },
           { "key": "documentNumber", "header": { "en": "Document number", "fa": "شماره‌ی مدرک" }, "filterable": false, "sortable": false },
           { "key": "documentDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 300, "filterable": false, "sortable": false },
-          { "key": "vendorName", "header": { "en": "Vendor", "fa": "فروشنده" }, "filterable": false, "sortable": false }
+          { "key": "vendorName", "filterable": false, "sortable": false }
         ],
         "width": 200,
         "buttons": [
@@ -249,8 +249,8 @@
           { "key": "documentNumber", "width": 170, "href": "/p/vdr-details?id={id}", "header": { "en": "Doc No.", "fa": "شماره مدرک" } },
           { "key": "description", "width": 280, "header": { "en": "Description", "fa": "شرح" } },
           { "key": "type", "width": 100, "header": null },
-          { "key": "vendorName", "header": { "en": "Vendor", "fa": "فروشنده" } },
-          { "key": "projectName", "width": 170, "header": { "en": "Project", "fa": "پروژه" } },
+          { "key": "vendorName" },
+          { "key": "projectName", "width": 170 },
           { "key": "disciplineText", "width": 130 },
           { "key": "revision", "width": 70, "type": "number", "header": { "en": "Rev", "fa": "ویرایش" } },
           { "key": "latestCategory", "width": 120, "header": { "en": "Latest Category", "fa": "آخرین دسته" } },

@@ -18,13 +18,8 @@
       "services.cleaning-checklist.list": {
         "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" },
         "new": { "fa": "چک‌لیست نظافت جدید", "en": "New cleaning checklist" },
-        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
-        "columns": [
-          { "key": "week-start", "width": 120 },
-          { "key": "staff-name", "width": 160 },
-          { "key": "area", "width": 180 },
-          { "key": "officer", "header": { "fa": "مسئول", "en": "Officer" } }
-        ],
+        "buttons": [{ "key": "details" }, "edit"],
+        "columns": [{ "key": "week-start", "width": 120 }, { "key": "staff-name", "width": 160 }, { "key": "area", "width": 180 }, { "key": "officer" }],
         "page": {}
       }
     },
@@ -77,27 +72,23 @@
               "table": "/d/services.cleaning-checklist-line.cleaning-checklist-totals?f.checklist={{params.id|url}}",
               "title": { "fa": "جمع", "en": "Totals" },
               "idField": "checklist",
-              "columns": [
-                { "key": "items", "header": { "fa": "اقلام (هر کدام ۷ روز)", "en": "Items (x 7 days possible)" }, "width": 180, "type": "number" },
-                { "key": "done-days", "header": { "fa": "روزهای انجام‌شده", "en": "Days done" }, "type": "number" },
-                { "key": "done-pct", "header": { "fa": "درصد انجام", "en": "Done %" }, "width": 100, "type": "number" }
-              ]
+              "columns": [{ "key": "items", "width": 180, "type": "number" }, { "key": "done-days", "type": "number" }, { "key": "done-pct", "width": 100, "type": "number" }]
             },
             {
               "id": "rows",
               "table": "/d/services.cleaning-checklist-line?f.checklist={{params.id|url}}",
               "title": { "fa": "ردیف‌ها", "en": "Rows" },
               "columns": [
-                { "key": "item_label", "header": { "fa": "مورد خدمت", "en": "Service item" }, "width": 220 },
-                { "key": "sat", "header": { "fa": "شنبه", "en": "Sat" }, "width": 70, "type": "bool" },
-                { "key": "sun", "header": { "fa": "یکشنبه", "en": "Sun" }, "width": 70, "type": "bool" },
-                { "key": "mon", "header": { "fa": "دوشنبه", "en": "Mon" }, "width": 70, "type": "bool" },
-                { "key": "tue", "header": { "fa": "سه‌شنبه", "en": "Tue" }, "width": 70, "type": "bool" },
-                { "key": "wed", "header": { "fa": "چهارشنبه", "en": "Wed" }, "width": 70, "type": "bool" },
-                { "key": "thu", "header": { "fa": "پنجشنبه", "en": "Thu" }, "width": 70, "type": "bool" },
-                { "key": "fri", "header": { "fa": "جمعه", "en": "Fri" }, "width": 70, "type": "bool" },
-                { "key": "done-days", "header": { "fa": "روزهای انجام", "en": "Days done" }, "width": 100, "type": "number" },
-                { "key": "done-pct", "header": { "fa": "درصد انجام", "en": "Done %" }, "width": 100, "type": "number" },
+                { "key": "item_label", "width": 220 },
+                { "key": "sat", "width": 70, "type": "bool" },
+                { "key": "sun", "width": 70, "type": "bool" },
+                { "key": "mon", "width": 70, "type": "bool" },
+                { "key": "tue", "width": 70, "type": "bool" },
+                { "key": "wed", "width": 70, "type": "bool" },
+                { "key": "thu", "width": 70, "type": "bool" },
+                { "key": "fri", "width": 70, "type": "bool" },
+                { "key": "done-days", "width": 100, "type": "number" },
+                { "key": "done-pct", "width": 100, "type": "number" },
                 { "key": "remarks", "width": 200 }
               ],
               "buttons": [

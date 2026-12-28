@@ -875,11 +875,11 @@
                 "requestedBy",
                 "issuer",
                 { "key": "receiver", "label": { "en": "Receiver", "fa": "دریافت‌کننده" } },
-                { "key": "validFrom", "label": { "en": "Valid from", "fa": "اعتبار از" }, "type": "datetime" },
-                { "key": "validTo", "label": { "en": "Valid to", "fa": "اعتبار تا" }, "type": "datetime" },
+                { "key": "validFrom", "type": "datetime" },
+                { "key": "validTo", "type": "datetime" },
                 { "key": "closedDate", "label": { "en": "Closed", "fa": "بسته‌شده" }, "type": "datetime" },
                 { "key": "cancellationReason", "wide": true },
-                { "key": "revocationReason", "label": { "en": "Revocation reason", "fa": "دلیل ابطال" }, "wide": true },
+                { "key": "revocationReason", "wide": true },
                 "description"
               ]
             },

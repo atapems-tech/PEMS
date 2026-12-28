@@ -1293,7 +1293,7 @@
                 { "key": "fileName", "wide": true },
                 "project",
                 { "key": "aiStatusText", "label": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
-                { "key": "aiError", "label": { "en": "AI error", "fa": "خطای هوش مصنوعی" }, "wide": true },
+                { "key": "aiError", "wide": true },
                 "stageText",
                 { "key": "routedModuleText", "label": { "en": "Routed to", "fa": "مسیریابی به" } },
                 "confidence",

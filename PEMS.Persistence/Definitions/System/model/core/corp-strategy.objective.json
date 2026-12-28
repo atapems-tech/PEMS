@@ -75,8 +75,8 @@
           "title",
           "titleFa",
           { "key": "indicatorCode" },
-          { "key": "approvedWeight", "header": { "fa": "وزن مصوب", "en": "Approved weight" }, "type": "number" },
-          { "key": "unitImportance", "header": { "fa": "میانگین اهمیت از دید واحدها", "en": "Mean importance by the units" }, "type": "number" },
+          { "key": "approvedWeight", "type": "number" },
+          { "key": "unitImportance", "type": "number" },
           "status"
         ],
         "width": 160,

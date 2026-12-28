@@ -34,11 +34,7 @@
       "erm-body-meeting-grid": {
         "title": { "fa": "جلسات ارکان", "en": "Body meetings" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "meetingTitle", "header": { "fa": "جلسه", "en": "Meeting" } },
-          "decisions",
-          { "key": "followUp", "header": { "fa": "مرجع پیگیری", "en": "Follow-up reference" } }
-        ],
+        "columns": [{ "key": "meetingTitle", "header": { "fa": "جلسه", "en": "Meeting" } }, "decisions", { "key": "followUp" }],
         "args": { "id": "erm-body-body-meeting" }
       }
     },

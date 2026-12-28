@@ -179,12 +179,7 @@
               "id": "indicators-value",
               "table": "/d/indicators.value?f.indicator={{params.id|url}}",
               "title": { "en": "Values", "fa": "مقادیر" },
-              "columns": [
-                { "key": "period", "width": 160 },
-                { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
-                { "key": "entered-by", "header": { "en": "Entered by", "fa": "ثبت‌کننده" }, "width": 160 },
-                { "key": "note", "width": 160 }
-              ]
+              "columns": [{ "key": "period", "width": 160 }, { "key": "value", "width": 160 }, { "key": "entered-by", "width": 160 }, { "key": "note", "width": 160 }]
             }
           ]
         }

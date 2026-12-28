@@ -214,11 +214,11 @@
               "table": "/d/productivity.finding?f.assessment={{params.id|url}}",
               "title": { "en": "Strengths and opportunities", "fa": "قوت‌ها و فرصت‌های بهبود" },
               "columns": [
-                { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
-                { "key": "finding-type_label", "header": { "en": "Type", "fa": "نوع" }, "width": 160 },
-                { "key": "finding", "header": { "en": "Finding", "fa": "یافته" }, "width": 160 },
-                { "key": "route-choice_label", "header": { "en": "Route", "fa": "مسیر" }, "width": 160 },
-                { "key": "finding-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
+                { "key": "code", "width": 160 },
+                { "key": "finding-type_label", "width": 160 },
+                { "key": "finding", "width": 160 },
+                { "key": "route-choice_label", "width": 160 },
+                { "key": "finding-status_label", "width": 160 }
               ]
             }
           ]

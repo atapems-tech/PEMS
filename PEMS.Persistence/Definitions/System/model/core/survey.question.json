@@ -49,7 +49,7 @@
           { "name": "text-fa", "span": 2 },
           "group-name",
           "group-name-fa",
-          { "name": "scale-max", "label": { "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)", "en": "Scale (highest score, 2 to 10)" }, "default": 5 },
+          { "name": "scale-max", "default": 5 },
           { "name": "weight", "default": 1 }
         ]
       }

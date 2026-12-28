@@ -40,8 +40,8 @@
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
-          { "key": "tagNumber", "header": { "en": "Tag number", "fa": "شماره تگ" }, "width": 180 },
-          { "key": "tagType", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "tagNumber", "width": 180 },
+          { "key": "tagType" },
           "area",
           { "key": "service", "width": null },
           { "key": "description", "width": 240, "header": null },

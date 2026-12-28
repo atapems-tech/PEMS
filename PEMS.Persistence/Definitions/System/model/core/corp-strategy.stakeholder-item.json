@@ -56,7 +56,7 @@
         "table": "def:related-table",
         "columns": [
           { "key": "itemTypeName", "header": { "fa": "نوع", "en": "Type" } },
-          { "key": "itemOwner", "header": { "fa": "متولی", "en": "Owner" } },
+          { "key": "itemOwner" },
           { "key": "reviewPeriodName", "header": { "fa": "دوره‌ی بازنگری", "en": "Review period" } },
           { "key": "priority" }
         ],

@@ -93,9 +93,9 @@
           "title",
           "titleFa",
           { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "type": "date" },
-          { "key": "actionOwner", "header": { "fa": "مسئول", "en": "Owner" } },
-          { "key": "stepWeight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "type": "number" },
-          { "key": "costTotal", "header": { "fa": "جمع هزینه‌ها (ریال)", "en": "Total cost (rial)" }, "type": "number" }
+          { "key": "actionOwner" },
+          { "key": "stepWeight", "type": "number" },
+          { "key": "costTotal", "type": "number" }
         ],
         "width": 160,
         "args": { "id": "corp-strategy-micro-objective-action" }

@@ -25,16 +25,16 @@
       "services.day-labour-request.list": {
         "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
         "new": { "fa": "درخواست نیروی روزمزد جدید", "en": "New day-labour request" },
-        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
+        "buttons": [{ "key": "details" }, "edit"],
         "width": 110,
         "columns": [
           { "key": "number", "width": 130 },
-          { "key": "request-date", "header": { "fa": "تاریخ", "en": "Date" } },
-          { "key": "unit", "width": 140, "header": { "en": "Unit", "fa": "واحد" } },
-          { "key": "worker-count", "header": { "fa": "نیرو", "en": "Workers" }, "width": 80 },
-          { "key": "from-date", "header": { "fa": "از", "en": "From" } },
-          { "key": "to-date", "header": { "fa": "تا", "en": "To" } },
-          { "key": "days", "header": { "fa": "روز", "en": "Days" }, "width": 70 },
+          { "key": "request-date" },
+          { "key": "unit", "width": 140 },
+          { "key": "worker-count", "width": 80 },
+          { "key": "from-date" },
+          { "key": "to-date" },
+          { "key": "days", "width": 70 },
           { "key": "requester", "width": 130 },
           { "key": "status", "width": 140 }
         ],
@@ -82,22 +82,18 @@
               "table": "/d/services.day-labour-worker.day-labour-request-totals?f.request={{params.id|url}}",
               "title": { "fa": "جمع", "en": "Totals" },
               "idField": "request",
-              "columns": [
-                { "key": "workers", "header": { "fa": "کارگران", "en": "Workers" }, "width": 90, "type": "number" },
-                { "key": "days-worked", "header": { "fa": "روزهای کارکرد", "en": "Days worked" }, "width": 120, "type": "number" },
-                { "key": "amount", "type": "number" }
-              ]
+              "columns": [{ "key": "workers", "width": 90, "type": "number" }, { "key": "days-worked", "width": 120, "type": "number" }, { "key": "amount", "type": "number" }]
             },
             {
               "id": "rows",
               "table": "/d/services.day-labour-worker?f.request={{params.id|url}}",
               "title": { "fa": "ردیف‌ها", "en": "Rows" },
               "columns": [
-                { "key": "worker-name", "header": { "fa": "کارگر", "en": "Worker" }, "width": 180 },
-                { "key": "days-worked", "header": { "fa": "کارکرد", "en": "Days worked" }, "width": 90, "type": "number" },
-                { "key": "rate", "header": { "fa": "نرخ روزانه", "en": "Daily rate" }, "width": 120, "type": "number" },
+                { "key": "worker-name", "width": 180 },
+                { "key": "days-worked", "width": 90, "type": "number" },
+                { "key": "rate", "width": 120, "type": "number" },
                 { "key": "amount", "width": 130, "type": "number" },
-                { "key": "attendance-confirmed", "header": { "fa": "حضور", "en": "Attendance" }, "width": 90, "type": "bool" },
+                { "key": "attendance-confirmed", "width": 90, "type": "bool" },
                 { "key": "note", "width": 180 }
               ],
               "buttons": [

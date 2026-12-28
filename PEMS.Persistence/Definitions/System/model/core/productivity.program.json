@@ -93,23 +93,18 @@
               "table": "/d/productivity.program-step?f.program={{params.id|url}}",
               "title": { "en": "Kotter steps", "fa": "گام‌های کاتر" },
               "columns": [
-                { "key": "kotter-step_label", "header": { "en": "Kotter step", "fa": "گام کاتر" }, "width": 160 },
+                { "key": "kotter-step_label", "width": 160 },
                 { "key": "activity", "width": 160 },
                 { "key": "owner", "width": 160 },
-                { "key": "due-date", "header": { "en": "Time", "fa": "زمان" }, "width": 160 },
-                { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
+                { "key": "due-date", "width": 160 },
+                { "key": "step-status_label", "width": 160 }
               ]
             },
             {
               "id": "productivity-program-indicator",
               "table": "/d/productivity.program-indicator?f.program={{params.id|url}}",
               "title": { "en": "Indicators", "fa": "شاخص‌ها" },
-              "columns": [
-                { "key": "indicator-name", "header": { "en": "Indicator", "fa": "شاخص" }, "width": 160 },
-                { "key": "baseline", "header": { "en": "Baseline", "fa": "مبنا" }, "width": 160 },
-                { "key": "target", "width": 160 },
-                { "key": "current", "header": { "en": "Current value", "fa": "مقدار فعلی" }, "width": 160 }
-              ]
+              "columns": [{ "key": "indicator-name", "width": 160 }, { "key": "baseline", "width": 160 }, { "key": "target", "width": 160 }, { "key": "current", "width": 160 }]
             },
             {
               "id": "adkar",
@@ -133,11 +128,7 @@
               "id": "productivity-readiness",
               "table": "/d/productivity.readiness?f.program={{params.id|url}}",
               "title": { "en": "Readiness", "fa": "آمادگی" },
-              "columns": [
-                { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
-                { "key": "assess-date", "header": { "en": "Date", "fa": "تاریخ" }, "width": 160 },
-                { "key": "main-gap_label", "header": { "en": "Main gap", "fa": "شکاف اصلی" }, "width": 160 }
-              ]
+              "columns": [{ "key": "code", "width": 160 }, { "key": "assess-date", "width": 160 }, { "key": "main-gap_label", "width": 160 }]
             }
           ]
         }

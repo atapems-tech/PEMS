@@ -111,7 +111,7 @@
         "columns": [
           { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 160 },
           { "key": "equipmentClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 180 },
-          { "key": "frameworkVersion", "header": { "en": "Framework", "fa": "چارچوب" }, "width": 110 },
+          { "key": "frameworkVersion", "width": 110 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" } },
           { "key": "proposedClass", "header": { "en": "Proposed class", "fa": "کلاس پیشنهادی" } },
           { "key": "preparedBy", "width": 150 },
@@ -561,13 +561,13 @@
                 { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" } },
                 { "key": "equipmentClass", "label": { "en": "Class", "fa": "کلاس" } },
                 "statusText",
-                { "key": "frameworkVersion", "label": { "en": "Framework", "fa": "چارچوب" } },
-                { "key": "assessmentDate", "label": { "en": "Assessment date", "fa": "تاریخ ارزیابی" }, "type": "date" },
+                { "key": "frameworkVersion" },
+                { "key": "assessmentDate", "type": "date" },
                 "preparedBy",
                 "reviewedBy",
                 "approvedBy",
                 { "key": "approvedAt", "label": { "en": "Approved at", "fa": "تاریخ تأیید" }, "type": "date" },
-                { "key": "reasonForChange", "label": { "en": "Reason for change", "fa": "دلیل تغییر" }, "wide": true }
+                { "key": "reasonForChange", "wide": true }
               ]
             },
             {

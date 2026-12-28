@@ -49,14 +49,7 @@
       "erm-action-grid": {
         "title": { "fa": "اقدام‌های تیمار", "en": "Treatment actions" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "description", "width": 280 },
-          "doer",
-          { "key": "dueOn", "header": { "fa": "سررسید", "en": "Due" }, "type": "date" },
-          "progress",
-          { "key": "actionState", "header": { "fa": "وضعیت", "en": "State" } }
-        ],
+        "columns": [{ "key": "code" }, { "key": "description", "width": 280 }, "doer", { "key": "dueOn", "type": "date" }, "progress", { "key": "actionState" }],
         "args": { "id": "erm-entry-action" }
       },
       "erm-actions-by-state": {

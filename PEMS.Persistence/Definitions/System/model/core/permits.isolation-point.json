@@ -107,8 +107,8 @@
           { "key": "lockNumber", "header": { "en": "Lock", "fa": "قفل" }, "width": 90, "sortable": false, "filterable": false },
           { "key": "tagNumber", "width": 90, "sortable": false, "filterable": false, "header": null },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110, "sortable": false, "filterable": false },
-          { "key": "isolatedBy", "header": { "en": "Isolated by", "fa": "ایزوله‌کننده" }, "sortable": false, "filterable": false },
-          { "key": "verifiedBy", "header": { "en": "Verified by", "fa": "تأییدکننده" }, "sortable": false, "filterable": false }
+          { "key": "isolatedBy", "sortable": false, "filterable": false },
+          { "key": "verifiedBy", "sortable": false, "filterable": false }
         ],
         "width": 150,
         "buttons": [

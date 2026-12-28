@@ -33,7 +33,7 @@
       "erm-control-grid": {
         "title": { "fa": "کنترل‌های موجود", "en": "Existing controls" },
         "table": "def:related-table",
-        "columns": [{ "key": "description", "width": 280 }, { "key": "controlType", "header": { "fa": "نوع", "en": "Type" } }, "effectiveness", "isActive"],
+        "columns": [{ "key": "description", "width": 280 }, { "key": "controlType" }, "effectiveness", "isActive"],
         "args": { "id": "erm-entry-control" }
       }
     },

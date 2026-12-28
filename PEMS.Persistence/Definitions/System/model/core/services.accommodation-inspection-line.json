@@ -42,12 +42,7 @@
           "actionKey": "services.accommodation-inspection-line.edit",
           "fields": { "inspection": null }
         },
-        "fields": [
-          { "name": "inspection", "label": { "fa": "بازرسی اسکان", "en": "Accommodation inspection" }, "kind": "number", "hidden": true, "optionsFrom": null },
-          "item",
-          { "name": "result", "required": true },
-          { "name": "note", "span": 2 }
-        ]
+        "fields": [{ "name": "inspection", "kind": "number", "hidden": true, "optionsFrom": null }, "item", { "name": "result", "required": true }, { "name": "note", "span": 2 }]
       }
     },
     "sources": {

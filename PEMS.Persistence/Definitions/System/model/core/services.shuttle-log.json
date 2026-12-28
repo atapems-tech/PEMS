@@ -45,10 +45,10 @@
           { "key": "shift_label", "width": 110 },
           "vehicle",
           "driver",
-          { "key": "planned-time", "header": { "fa": "برنامه", "en": "Planned" }, "width": 90 },
-          { "key": "departure-time", "header": { "fa": "حرکت", "en": "Departure" }, "width": 90 },
-          { "key": "passengers", "header": { "fa": "مسافر", "en": "Passengers" }, "width": 100 },
-          { "key": "delay-minutes", "header": { "fa": "تأخیر (دقیقه)", "en": "Delay (min)" }, "width": 110 }
+          { "key": "planned-time", "width": 90 },
+          { "key": "departure-time", "width": 90 },
+          { "key": "passengers", "width": 100 },
+          { "key": "delay-minutes", "width": 110 }
         ],
         "page": {}
       }

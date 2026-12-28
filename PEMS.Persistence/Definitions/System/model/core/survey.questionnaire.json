@@ -53,12 +53,12 @@
               "table": "/d/survey.question?f.questionnaire={{params.id|url}}",
               "title": { "fa": "پرسش‌ها", "en": "Questions" },
               "columns": [
-                { "key": "item-order", "header": { "fa": "ترتیب", "en": "Order" }, "width": 70, "type": "number" },
-                { "key": "text", "header": { "fa": "پرسش", "en": "Question" }, "width": 280 },
-                { "key": "text-fa", "header": { "fa": "پرسش فارسی", "en": "Persian question" }, "width": 280 },
-                { "key": "kind_label", "header": { "fa": "نوع", "en": "Kind" }, "width": 120 },
-                { "key": "group-name", "header": { "fa": "گروه", "en": "Group" }, "width": 120 },
-                { "key": "scale-max", "header": { "fa": "مقیاس", "en": "Scale" }, "width": 80, "type": "number" },
+                { "key": "item-order", "width": 70, "type": "number" },
+                { "key": "text", "width": 280 },
+                { "key": "text-fa", "width": 280 },
+                { "key": "kind_label", "width": 120 },
+                { "key": "group-name", "width": 120 },
+                { "key": "scale-max", "width": 80, "type": "number" },
                 { "key": "weight", "width": 80, "type": "number" }
               ],
               "buttons": [
@@ -80,10 +80,10 @@
               "title": { "fa": "روند به تفکیک دوره", "en": "Trend by campaign" },
               "idField": "campaign",
               "columns": [
-                { "key": "campaignName", "header": { "fa": "دوره", "en": "Campaign" }, "width": 240 },
+                { "key": "campaignName", "width": 240 },
                 { "key": "answers", "width": 90, "type": "number" },
-                { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
-                { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
+                { "key": "avgPct", "width": 110, "type": "number" },
+                { "key": "weightedPct", "width": 110, "type": "number" }
               ]
             }
           ]
