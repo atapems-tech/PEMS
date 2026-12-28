@@ -10,8 +10,8 @@ namespace PEMS.Application.Definitions;
 public static class FormSteps
 {
     public const string Step = "step";
-    private const string Take = "take", Comment = "comment", Id = "id", Save = "save", Steps = "steps", Values = "values", Transition = "transition",
-        Permission = "permission", Field = "field:";
+    private const string Record = "record", Take = "take", Comment = "comment", Id = "id", Save = "save", Steps = "steps", Values = "values",
+        Transition = "transition", Permission = "permission", Field = "field:";
 
     private static readonly CatalogInputs After = CatalogInputs.Of("action.after");
 
@@ -37,6 +37,18 @@ public static class FormSteps
     /// <summary>The field of the form that names the record its step works on; null when it takes no step, or on a record it finds itself.</summary>
     public static string? RecordOf(JsonObject form)
         => form[Step] is { } written && (written as JsonObject)?[Values]?[Id] is null ? Word((written as JsonObject)?[Id]) ?? Id : null;
+
+    /// <summary>The records the form works on without asking for them: those it names in <c>record</c>, each a field of the model it fills or a name of its
+    /// own, and the one its step works on. They come with the address of the form as hidden numbers.</summary>
+    public static IReadOnlyList<(string Name, string? Field)> Carried(JsonObject form, Lines model)
+    {
+        var named = (form[Record] as JsonArray ?? (form[Record] is { } one ? [one.DeepClone()] : [])).Select(r => Word(r) is { Length: > 0 } name ? name
+            : throw new FormatException("record is the name of a number the form carries, or a list of them."));
+        (string Name, string? Field) One(string name) => model.Has(name) ? (model.Filled(name), name) : (name, null);
+        var carried = named.Select(One).ToList();
+        if (RecordOf(form) is { } taken) carried.Add((taken, null));
+        return carried.DistinctBy(r => r.Name).ToList();
+    }
 
     /// <summary>The action with the step it names after its steps; the action itself when it names none.</summary>
     public static JsonObject WholeAction(JsonObject action, Lines model)
@@ -77,6 +89,7 @@ public static class FormSteps
             : name.StartsWith(Field, StringComparison.Ordinal) ? name : "literal:" + name;
 
     private static IEnumerable<string> FieldNames(JsonObject form, Lines model)
-        => (form["fields"] as JsonArray ?? []).Select(line => Word(line) ?? Word((line as JsonObject)?["name"])
-            ?? (Word((line as JsonObject)?[Lines.Fills]) is { } slug ? model.Filled(slug) : null)).OfType<string>();
+        => Carried(form, model).Select(r => r.Name).Concat((form["fields"] as JsonArray ?? []).Select(line => Word(line) ?? Word((line as JsonObject)?["name"])
+            ?? (Word((line as JsonObject)?[Lines.Fills]) is { } slug ? model.Filled(slug) : null)).OfType<string>())
+            .Distinct(StringComparer.Ordinal);
 }

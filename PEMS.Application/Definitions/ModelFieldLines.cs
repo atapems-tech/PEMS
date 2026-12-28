@@ -107,7 +107,8 @@ public sealed class ModelFieldLines
         return line;
     }
 
-    /// <summary>The line <c>id</c> alone: the record the form works on. It comes with the address of the form, so nobody sees it or fills it in.</summary>
+    /// <summary>A record the form works on (<c>record</c>, or the line <c>id</c> alone): it comes with the address of the form, so nobody sees it or fills it
+    /// in.</summary>
     public static JsonObject RecordLine(string name)
         => new() { ["name"] = name, ["label"] = Shipped("page.record"), ["kind"] = "number", ["required"] = true,
         ["hidden"] = true };
@@ -117,6 +118,9 @@ public sealed class ModelFieldLines
     public string Filled(string slug)
         => string.Concat(slug.Split('-').Select((word, at) => at == 0 ? word : Capital(word)))
             + (Word(_fields.GetValueOrDefault(slug)?["type"]) == "lookup" ? "Id" : "");
+
+    /// <summary>True for the name of a field of the model.</summary>
+    public bool Has(string name) => _fields.ContainsKey(name);
 
     /// <summary>The field of the model a line of a form fills; null when it fills none.</summary>
     public string? FieldOf(JsonNode? line)

@@ -107,6 +107,19 @@ public class ShortFormsTests
     }
 
     [Theory]
+    [InlineData("""{ "record": "id" }""", "id")]
+    [InlineData("""{ "record": [ "id", "lineId" ] }""", "id,lineId")]
+    [InlineData("""{ "record": "lineId", "step": "close" }""", "lineId,id")]
+    [InlineData("""{ "record": "id", "step": "close" }""", "id")]
+    [InlineData("""{ "record": "due-date" }""", "dueDate:due-date")]
+    [InlineData("{ }", "")]
+    public void A_form_carries_the_records_it_names_and_the_one_of_its_step(string form, string expected)
+        => Assert.Equal(expected, string.Join(',', FormSteps.Carried(O(form), Order).Select(r => r.Field is null ? r.Name : r.Name + ":" + r.Field)));
+
+    [Fact]
+    public void A_record_is_named_by_text() => Assert.Throws<FormatException>(() => FormSteps.Carried(O("""{ "record": [ 1 ] }"""), Order));
+
+    [Theory]
     [InlineData("\"searchSource\": \"items\"", false)]
     [InlineData("\"options\": [ { \"value\": \"a\" } ]", false)]
     [InlineData("\"searchSource\": \"items\", \"kind\": \"multiSelect\"", true)]

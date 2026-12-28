@@ -231,7 +231,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   one column (`columns`), its title on the button (`submitLabel`), saves under the `permission` of the step and goes back to the page of the record (`redirect`, the first page of `detail`); `null` leaves a default out.
 - **An action that takes a step of the flow** says it the same way: `"letter-issue": { "title": …, "step": "issue" }`. The step runs after its own `steps`; the posted field with the reason is named in `comment`. It does not stand beside a `handler`.
 - **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
-- **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
+- **The number of a record is no field of a form** (`FormSteps.cs`). `"record": "id"` names the record the form works on, a list several (`["id", "lineId"]`): a field of the model that the form fills (`"record": "work-order"`
+  is posted as `workOrderId`), or a name of its own. Each comes with the address of the form (`/f/order-hold?id=12`) as a hidden, required number. A form with a `step` carries the record of the step by itself.
 - **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
   The `args` of a list page say it the same way for its `url` and its `exportUrl`, and a table that is `asked` something writes `"asked": "?"`.
 - **Written once, used in several places** (`SharedPieces.cs`, `tools/unify/shared_pieces.py`), in every kind of container:

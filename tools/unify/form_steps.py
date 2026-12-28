@@ -9,7 +9,8 @@
 - an object says it in `take`, with what differs: `id` names the field with the record, `comment` the one with the reason, anything else belongs to the step;
 - every other field of the form goes to the step under its own name; `values` says what differs, null leaves one out;
 - what follows the step (`success`, `redirect`, `confirm`, ...) stands beside `step`, not in a `save`; null leaves a default out;
-- no line for the record is needed: without one it is the hidden, required number the step works on;
+- no line for the record is needed: without one it is the hidden, required number the step works on. Any form names in `record` the records it carries in
+  the same way: a field of the model it fills (`work-order`), or a name of its own (`id`, `lineId`);
 - the form saves under the permission of the step, has one column and its title on the button, and goes back to the page of the record (the first of `detail`).
 
 Steps written in the save run before it. An action without a handler takes a step the same way, after its own steps; it has no fields, so the reason is
@@ -22,7 +23,7 @@ import sys
 import model_sections as ms
 from section_words import inputs
 
-STEP, TAKE, COMMENT, ID, HANDLER = "step", "take", "comment", "id", "workflow.transition"
+STEP, TAKE, COMMENT, ID, HANDLER, RECORD = "step", "take", "comment", "id", "workflow.transition", "record"
 AFTER = inputs("action.after")   # what a form says beside its step for the action it saves with
 MOVE = {"as": "move", "handler": HANDLER}
 
@@ -58,6 +59,16 @@ def record_of(form: dict) -> str | None:
     return (said.get(ID) or ID) if STEP in form and ID not in (said.get("values") or {}) else None
 
 
+def carried(form: dict, m: ms.Model) -> list[tuple[str, str | None]]:
+    """The records the form works on without asking for them, each with the field of the model it fills: those it names in `record`, and the one its step
+    works on."""
+    named = form.get(RECORD) or []
+    out = {m.filled(r) if r in m.fields else r: r if r in m.fields else None for r in (named if isinstance(named, list) else [named])}
+    if taken := record_of(form):
+        out.setdefault(taken, None)
+    return list(out.items())
+
+
 def whole_action(entry: dict, record: str | None) -> dict:
     """The action with the step it names after its steps."""
     if STEP not in entry:
@@ -91,8 +102,9 @@ def posted(field: str) -> str:
 
 def field_names(form: dict, m: ms.Model) -> list:
     """The names the fields of the form are posted under."""
-    return [f if isinstance(f, str) else f.get("name") or m.filled(f["field"]) for f in form.get("fields") or []
+    asked = [f if isinstance(f, str) else f.get("name") or m.filled(f["field"]) for f in form.get("fields") or []
         if isinstance(f, str) or f.keys() & {"name", "field"}]
+    return list(dict.fromkeys([name for name, _ in carried(form, m)] + asked))
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ writing short
