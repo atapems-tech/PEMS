@@ -13,14 +13,13 @@
         if (BadgeIcon.Of(Options.Tone, word) is { } icon) b.AddMarkupContent(0, $"<i class=\"bi {icon}\" aria-hidden=\"true\"></i>");
         b.AddContent(1, word);
     };
-    private string Css => With(Options.Tone is { } t ? "badge " + BootstrapColor(t) : "badge", Options.Css);
-    private static string With(string css, string? extra) => string.IsNullOrWhiteSpace(extra) ? css : css + " " + extra.Trim();
-    private static string BootstrapColor(Tone tone) => tone switch
+    private string Css => FrameMarkup.Join("badge", Options.Tone is { } tone ? ToneCss(tone) : null, Options.Css);
+
+    /// <summary>The class of a tone (pems-ui.css).</summary>
+    internal static string ToneCss(Tone tone) => tone switch
     {
-        Tone.Neutral => "bg-secondary",
-        Tone.Warning => "bg-warning text-dark",
-        Tone.Info => "bg-info text-dark",
-        Tone.Light => "bg-light text-dark border",
-        _ => "bg-" + tone.ToString().ToLowerInvariant()
+        Tone.Dark => "pems-badge--neutral",
+        Tone.Light => "pems-badge--neutral border",
+        _ => "pems-badge--" + tone.ToString().ToLowerInvariant()
     };
 }

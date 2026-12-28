@@ -60,7 +60,7 @@ public partial class PemsRecordView
                 break;
             case "badge":
                 b.OpenElement(2, "span");
-                b.AddAttribute(3, "class", "badge text-bg-secondary");
+                b.AddAttribute(3, "class", "badge pems-badge--neutral");
                 var word = Locale.Stored(raw);
                 if (BadgeIcon.Of(Tone.Neutral, word) is { } icon) b.AddMarkupContent(4, $"<i class=\"bi {icon}\" aria-hidden=\"true\"></i>");
                 b.AddContent(5, word);

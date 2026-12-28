@@ -20,7 +20,7 @@ public class SiteWideUiSystemTests
         Assert.Contains("~/js/pems-ui.js", StyleSheets.Layout);
         var css = StyleSheets.Main;
         Assert.Contains(".pems-sidebar.pems-opened", css);                       // layout script toggles .pems-opened on tablet/phone
-        Assert.Contains("text-bg-success", css);                                  // every badge family shares one tone map
+        Assert.Contains(".pems-badge--success", css);                                 // every badge family shares one tone map
     }
 
     [Fact]

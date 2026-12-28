@@ -9,8 +9,13 @@
 .pems-btn--danger { background: var(--pems-chart-negative-text, var(--pems-primary)); color: var(--pems-surface); }
 .pems-btn--success { background: var(--pems-chart-positive-text, var(--pems-primary)); color: var(--pems-surface); }
 .pems-btn--warning { background: var(--pems-chart-warning-text, var(--pems-primary)); color: var(--pems-surface); }
-.pems-badge { display: inline-block; padding-block: .1rem; padding-inline: .5rem; border-radius: 999px; font-size: .8rem;
-    background: var(--pems-selection); color: var(--pems-text); }
+/* the tone of a badge; every theme has its own colours (tokens.css) */
+.pems-badge--success { background: var(--pems-badge-success-bg); color: var(--pems-badge-success-text); }
+.pems-badge--danger { background: var(--pems-badge-danger-bg); color: var(--pems-badge-danger-text); }
+.pems-badge--warning { background: var(--pems-badge-warning-bg); color: var(--pems-badge-warning-text); }
+.pems-badge--info { background: var(--pems-badge-info-bg); color: var(--pems-badge-info-text); }
+.pems-badge--primary { background: var(--pems-badge-primary-bg); color: var(--pems-badge-primary-text); }
+.pems-badge--neutral { background: var(--pems-badge-neutral-bg); color: var(--pems-badge-neutral-text); }
 .pems-field { margin-block-end: 1rem; }
 .pems-field__label { display: block; margin-block-end: .25rem; color: var(--pems-text); }
 .pems-field__required { margin-inline-start: .25rem; color: var(--pems-chart-negative-text, var(--pems-text)); }
