@@ -277,20 +277,7 @@
         "step": { "take": "verify", "permission": "LOTO.Verify" },
         "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تایید شد." },
         "stepUp": { "resource": "LOTO", "action": "Verify" },
-        "save": {
-          "steps": [
-            {
-              "as": "authority",
-              "handler": "rows.read",
-              "id": "field:permitId",
-              "source": "permit-authority-check",
-              "args": { "id": "param:id", "case": "param:case" },
-              "first": { "failed": "failed", "text": "text" },
-              "values": { "case": "literal:verify" }
-            },
-            { "use": "permits.allowed-by-the-permit-rules" }
-          ]
-        },
+        "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:verify" } }] },
         "fields": [{ "use": "chosen-point" }, { "name": "reason", "maxLength": 1000 }]
       }
     }

@@ -8,15 +8,6 @@
   "payload": {
     "model": { "module": "permits", "slug": "simops-conflict", "titleField": "basis", "workflow": "simops-conflict" },
     "shared": {
-      "ask-the-permit-rules": {
-        "as": "authority",
-        "handler": "rows.read",
-        "id": "field:permitId",
-        "source": "permit-authority-check",
-        "args": { "id": "param:id", "case": "param:case" },
-        "first": { "failed": "failed", "text": "text" },
-        "values": { "case": "literal:confirm" }
-      },
       "permit-of-the-pair": {
         "as": "first",
         "handler": "record.read",
@@ -130,7 +121,7 @@
         },
         "success": { "en": "The risk was accepted.", "fa": "ریسک پذیرفته شد." },
         "stepUp": { "resource": "Simops", "action": "AcceptRisk" },
-        "save": { "steps": [{ "use": "ask-the-permit-rules", "values": { "case": "literal:accept" } }, { "use": "permits.allowed-by-the-permit-rules" }] },
+        "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:accept" } }] },
         "fields": [{ "use": "chosen-conflict" }, { "name": "justification", "kind": "textArea", "maxLength": 2000, "required": true }]
       },
       "simops-confirm": {
@@ -140,7 +131,7 @@
         "step": { "take": "confirm", "permission": "Simops.Confirm", "deny": [{ "use": "conflict-of-this-permit" }] },
         "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
         "stepUp": { "resource": "Simops", "action": "Confirm" },
-        "save": { "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }] },
+        "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:confirm" } }] },
         "fields": [{ "use": "chosen-conflict" }, { "name": "reason", "maxLength": 1000 }]
       },
       "simops-create": {
@@ -238,7 +229,7 @@
         },
         "success": { "en": "The conflict was resolved.", "fa": "تعارض رفع شد." },
         "stepUp": { "resource": "Simops", "action": "Resolve" },
-        "save": { "steps": [{ "use": "ask-the-permit-rules", "values": { "case": "literal:resolve" } }, { "use": "permits.allowed-by-the-permit-rules" }] },
+        "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:resolve" } }] },
         "fields": [
           { "use": "chosen-conflict" },
           { "field": "resolution-notes", "label": { "en": "Resolution notes", "fa": "شرح رفع" }, "kind": "textArea", "maxLength": 2000, "required": true, "span": null }

@@ -89,15 +89,6 @@
           "createdDate": "created-at"
         }
       },
-      "ask-the-permit-rules": {
-        "as": "authority",
-        "handler": "rows.read",
-        "id": "field:id",
-        "source": "permit-authority-check",
-        "args": { "id": "param:id", "case": "param:case" },
-        "first": { "failed": "failed", "text": "text" },
-        "values": { "case": "literal:close" }
-      },
       "permit-in-review": [
         { "as": "permit", "handler": "record.read", "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." } },
         { "as": "chain", "handler": "rows.read", "id": "field:id", "source": "permit-approval", "args": { "id": "param:id" }, "first": { "status": "status" } },
@@ -119,8 +110,7 @@
       ],
       "permit-id": { "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
       "answer-of-the-gate": [
-        { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:{case}" } },
-        { "use": "permits.allowed-by-the-permit-rules" },
+        { "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:{case}" } },
         {
           "as": "gate",
           "handler": "rows.read",
@@ -762,7 +752,7 @@
         "step": { "take": "close", "permission": "Permit.Close" },
         "success": { "en": "The permit was closed.", "fa": "Permit بسته شد." },
         "stepUp": { "resource": "Permit", "action": "Close" },
-        "save": { "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }] },
+        "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "id", "case": "literal:close" } }] },
         "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       },
       "permit-respond-approval": {
@@ -785,8 +775,7 @@
               },
               "values": { "decision": "field:decision", "comment": "field:comment", "rejected": "step:words.rejected" }
             },
-            { "use": "ask-the-permit-rules", "values": { "case": "step:decision.case" } },
-            { "use": "permits.allowed-by-the-permit-rules" },
+            { "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "id", "case": "step:decision.case" } },
             { "use": "permit-in-review" },
             {
               "as": "answer",
