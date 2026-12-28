@@ -22,16 +22,6 @@
                 "icon": "bi-envelope-plus",
                 "href": "/f/dcc-register-incoming"
               }
-            },
-            {
-              "id": "btn-relationships",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": {
-                "label": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" },
-                "icon": "bi-diagram-3",
-                "href": "/p/relationship-explorer"
-              }
             }
           ],
           "kpis": [
