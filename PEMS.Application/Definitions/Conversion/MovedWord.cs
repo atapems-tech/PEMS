@@ -52,7 +52,9 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
         var (word, value) = (Last(Word!), holder[Last(Word!)]);
         var at = holder.IndexOf(word);
         holder.RemoveAt(at);
-        if (Now is null && Shipped is null || Now is not null && Shipped is not null && product is null) reading.Lost.Add($"{Word} is gone: {value?.ToJsonString()}");
+        // told: a word that goes, and a new name for which the product has nothing
+        if (Now is null ? Shipped is null : Shipped is not null && product is null)
+            reading.Lost.Add($"{Word} is gone: {value?.ToJsonString()}");
         if (Shipped is not null)
         {
             foreach (var name in Now ?? [Word!])
@@ -72,7 +74,10 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
     private static void Take(JsonObject into, string name, int at, JsonNode theirs)
     {
         if (into[name] is JsonArray own && theirs is JsonArray more)
-            foreach (var entry in more.Where(m => own.All(e => !JsonNode.DeepEquals((e as JsonObject)?["name"], (m as JsonObject)?["name"]))).ToList()) own.Add(entry?.DeepClone());
+        {
+            var names = own.Select(e => (string?)(e as JsonObject)?["name"]).ToHashSet();
+            foreach (var entry in more) if (names.Add((string?)(entry as JsonObject)?["name"])) own.Add(entry?.DeepClone());
+        }
         else if (into.ContainsKey(name)) into[name] = theirs.DeepClone();
         else into.Insert(Math.Min(at, into.Count), name, theirs.DeepClone());
     }
@@ -94,7 +99,8 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
     {
         null => true,
         JsonObject parts => node is JsonObject o
-            && parts.All(p => p.Key == "*" ? o.Any(one => Fits(one.Value, p.Value)) : p.Value is null ? o[p.Key] is null : o[p.Key] is { } own && Fits(own, p.Value)),
+            && parts.All(p => p.Key == "*" ? o.Any(one => Fits(one.Value, p.Value)) : p.Value is null ? o[p.Key] is null
+                : o[p.Key] is { } own && Fits(own, p.Value)),
         JsonValue value when value.TryGetValue<string>(out var text) => text == "*"
             || node is JsonValue said && said.TryGetValue<string>(out var word) && (text[0] == '^' ? Regex.IsMatch(word, text) : word == text),
         _ => JsonNode.DeepEquals(node, asked),

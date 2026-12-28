@@ -66,7 +66,8 @@ public static class RecordGates
         if (gates is null) return;
         if (gates is not JsonObject g || g.Count is 0 or > MaxGates)
         {
-            errors.WrongType("/gates", $"gates is an object of 1 to {MaxGates} named gates {{ permission, roles, where, any, anyOf, message, values, refused }}.");
+            errors.WrongType("/gates",
+                $"gates is an object of 1 to {MaxGates} named gates {{ permission, roles, where, any, anyOf, message, values, refused }}.");
             return;
         }
         foreach (var (name, node) in g) ValidateGate(name, node, g, conditionNames, type, errors);
@@ -315,7 +316,8 @@ public static class RecordGates
     /// <summary>Whether the gate lets the row through for somebody: a user in every role and with every permission its model's gates name.</summary>
     internal static async Task<bool> LetsOthersAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string gateName, int id,
         ActionInvocation invocation, CancellationToken ct)
-        => await AllowsAsync(services, db, Held(await BoundAsync(services, type, invocation.Roles, ct)), gateName, id, invocation.Roles, invocation.UserName, ct);
+        => await AllowsAsync(services, db, Held(await BoundAsync(services, type, invocation.Roles, ct)), gateName, id, invocation.Roles,
+            invocation.UserName, ct);
 
     private static RecordType Held(RecordType type) => type.RowBound is not { } bound ? type : type with
     {
