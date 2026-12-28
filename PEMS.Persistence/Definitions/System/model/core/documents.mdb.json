@@ -247,8 +247,7 @@
               "handler": "record.create",
               "when": "isEmpty(values.documentId) or not isEmpty(values.title)",
               "writes": ["part", "title", "dvd-volume-no", "is-not-applicable", "notes"],
-              "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document" } },
-              "values": { "mdbId": "field:mdbId", "documentId": "field:documentId" }
+              "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document" } }
             },
             {
               "as": "linked",
@@ -256,7 +255,7 @@
               "when": "not isEmpty(values.documentId) and isEmpty(values.title)",
               "writes": ["part", "dvd-volume-no", "is-not-applicable", "notes"],
               "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document", "title": "title" } },
-              "values": { "mdbId": "field:mdbId", "documentId": "field:documentId", "title": "step:doc.title" }
+              "values": { "title": "step:doc.title" }
             }
           ]
         },
@@ -305,8 +304,7 @@
               "as": "item",
               "handler": "record.create",
               "writes": ["equipment-id", "project-id", "planned-final-issue-date"],
-              "parameters": { "map": ["vendorId", "poId"] },
-              "values": { "vendorId": "field:vendorId", "poId": "field:poId" }
+              "parameters": { "map": ["vendorId", "poId"] }
             }
           ]
         },

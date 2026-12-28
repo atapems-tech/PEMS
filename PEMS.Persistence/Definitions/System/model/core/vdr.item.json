@@ -1059,8 +1059,7 @@
                 "on-hold": false,
                 "ai-stage": "Uploaded"
               },
-              "map": { "disciplineCodeRaw": "discipline-code" },
-              "values": { "disciplineCodeRaw": "field:disciplineCodeRaw" }
+              "map": { "disciplineCodeRaw": "discipline-code" }
             }
           ]
         },
@@ -1767,8 +1766,7 @@
               "ai-stage": "Uploaded"
             },
             "seed": [{ "recordType": "vdr.submission", "parent": "vdr-item", "values": { "revision-no": 0, "vendor-issued-date": "$now", "main-file": "field:attachmentId" } }],
-            "map": ["vendorId"],
-            "values": { "vendorName": "field:vendorName", "attachmentId": "field:attachmentId" }
+            "map": ["vendorId"]
           }
         ]
       },

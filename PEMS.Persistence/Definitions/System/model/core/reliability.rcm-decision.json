@@ -131,7 +131,7 @@
               "handler": "record.create",
               "writes": ["decision-type", "consequence-category", "strategy-type", "rationale"],
               "parameters": { "gate": "create", "map": { "rcmAnalysisId": "analysis", "fmeaItemId": "item", "recommendedPMTemplateId": "pm-template" } },
-              "values": { "id": "literal:", "rcmAnalysisId": "field:rcmAnalysisId", "fmeaItemId": "field:fmeaItemId", "recommendedPMTemplateId": "field:recommendedPMTemplateId" }
+              "values": { "id": "literal:" }
             }
           ]
         },

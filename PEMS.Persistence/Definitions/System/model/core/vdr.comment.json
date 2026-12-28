@@ -335,7 +335,7 @@
               "defaults": { "action-status": "OpenComment", "marks-revision-required": false },
               "required": ["comment-text"],
               "map": { "raisedByName": "raised-by", "attachment": "attachment" },
-              "values": { "raisedByName": "field:raisedByName", "attachment": "step:att.id" }
+              "values": { "attachment": "step:att.id" }
             }
           ]
         },
@@ -505,7 +505,7 @@
             "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
             "required": ["comment-text"],
             "map": { "vdrItemId": "vdr-item", "vdrSubmissionId": "submission", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" },
-            "values": { "vdrItemId": "step:sub.vdr-item", "vdrSubmissionId": "step:sub.id", "note": "field:note", "page": "field:page", "x": "field:x", "y": "field:y" }
+            "values": { "vdrItemId": "step:sub.vdr-item", "vdrSubmissionId": "step:sub.id" }
           }
         ]
       }

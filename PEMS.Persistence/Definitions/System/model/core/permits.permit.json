@@ -712,7 +712,7 @@
               "gate": "create",
               "map": ["toStatus", "reasons", { "permitId": "permit", "status": "from-status" }],
               "defaults": { "result": "Blocked", "is-override": false },
-              "values": { "permitId": "field:permitId", "status": "step:permit.state.stored", "toStatus": "step:permit.state.stored", "reasons": "step:gate.text" }
+              "values": { "status": "step:permit.state.stored", "toStatus": "step:permit.state.stored", "reasons": "step:gate.text" }
             },
             {
               "as": "eligible",

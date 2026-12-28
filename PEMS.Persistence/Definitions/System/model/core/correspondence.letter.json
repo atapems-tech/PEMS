@@ -2499,13 +2499,7 @@
                 "defaults": { "type": "To", "is-read": false },
                 "map": { "letterId": "letter", "recipientType": "type", "employeeId": "employee", "departmentId": "department" }
               },
-              "values": {
-                "id": "literal:",
-                "letterId": "field:letterId",
-                "recipientType": "field:recipientType",
-                "employeeId": "field:employeeId",
-                "departmentId": "field:departmentId"
-              }
+              "values": { "id": "literal:" }
             }
           ]
         },
@@ -2917,7 +2911,6 @@
               "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType", { "letterId": "letter" }],
               "defaults": { "ai-status": "NotApplicable" },
               "values": {
-                "letterId": "field:letterId",
                 "fileName": "step:up.fileName",
                 "fileExtension": "step:up.extension",
                 "filePath": "step:up.key",
@@ -2949,12 +2942,7 @@
                 "after": [{ "use": "correspondence.told-of-a-referral" }],
                 "map": { "letterId": "letter", "referredToEmployeeId": "employee", "referredToDepartmentId": "department" }
               },
-              "values": {
-                "letterId": "field:letterId",
-                "referredToEmployeeId": "field:referredToEmployeeId",
-                "referredToDepartmentId": "field:referredToDepartmentId",
-                "id": "literal:"
-              }
+              "values": { "id": "literal:" }
             },
             {
               "as": "letterReferred",

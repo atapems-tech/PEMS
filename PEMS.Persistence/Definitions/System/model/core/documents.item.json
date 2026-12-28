@@ -1966,7 +1966,7 @@
                 }
               ],
               "map": { "preparedBy": "prepared-by-name" },
-              "values": { "useManualNumber": "field:useManualNumber", "preparedBy": "step:who.name" }
+              "values": { "preparedBy": "step:who.name" }
             },
             {
               "handler": "access.record",
@@ -2180,15 +2180,7 @@
                   "attachment": "attachment"
                 }
               },
-              "values": {
-                "id": "literal:",
-                "vdrItemId": "field:documentId",
-                "vdrSubmissionId": "field:vdrSubmissionId",
-                "category": "field:category",
-                "severity": "field:severity",
-                "raisedByName": "field:raisedByName",
-                "attachment": "step:att.id"
-              }
+              "values": { "id": "literal:", "vdrItemId": "field:documentId", "attachment": "step:att.id" }
             }
           ]
         },
@@ -3619,7 +3611,7 @@
                 "map": { "vdrItemId": "vdr-item", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" },
                 "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
                 "required": ["comment-text"],
-                "values": { "vdrItemId": "step:file.document", "note": "field:note", "page": "field:page", "x": "field:x", "y": "field:y" }
+                "values": { "vdrItemId": "step:file.document" }
               }
             ]
           }

@@ -629,14 +629,7 @@
                   { "conditionReadingId": "condition-reading", "failureModeId": "failure-mode", "failureCauseId": "failure-cause" }
                 ]
               },
-              "values": {
-                "conditionReadingId": "field:conditionReadingId",
-                "failureModeId": "field:failureModeId",
-                "failureCauseId": "field:failureCauseId",
-                "equipment": "step:point.equipment",
-                "observedAt": "step:reading.reading-date",
-                "condition": "step:reading.evaluation-status"
-              }
+              "values": { "equipment": "step:point.equipment", "observedAt": "step:reading.reading-date", "condition": "step:reading.evaluation-status" }
             }
           ]
         },
