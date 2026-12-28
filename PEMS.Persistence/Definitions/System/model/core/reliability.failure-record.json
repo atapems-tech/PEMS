@@ -111,7 +111,8 @@
         "averageAvailabilityPercent": "averageAvailabilityPercent",
         "mtbfSampleSize": "mtbfSampleSize",
         "mttrSampleSize": "mttrSampleSize"
-      }
+      },
+      "trend": "if(isEmpty(row.{change}), 'INSUFFICIENT_DATA', if(abs(row.{change}) < let.steady-under, 'STABLE', if(row.{change} > 0, 'WORSENING', 'IMPROVING')))"
     },
     "storage": {
       "adopt": {
@@ -856,11 +857,11 @@
                   },
                   "windowDays": "settings['reliability.settings']['window-days']",
                   "failureChange": "if(isEmpty(let.failures-now) or coalesce(let.failures-before, 0) == 0, null, (let.failures-now - let.failures-before) / let.failures-before * 100)",
-                  "failureFrequencyTrend": "if(isEmpty(row.failureChange), 'INSUFFICIENT_DATA', if(abs(row.failureChange) < let.steady-under, 'STABLE', if(row.failureChange > 0, 'WORSENING', 'IMPROVING')))",
+                  "failureFrequencyTrend": { "use": "trend", "with": { "change": "failureChange" } },
                   "mttrChange": "if(isEmpty(let.repair-now) or coalesce(let.repair-before, 0) == 0, null, (let.repair-now - let.repair-before) / let.repair-before * 100)",
-                  "mttrTrend": "if(isEmpty(row.mttrChange), 'INSUFFICIENT_DATA', if(abs(row.mttrChange) < let.steady-under, 'STABLE', if(row.mttrChange > 0, 'WORSENING', 'IMPROVING')))",
+                  "mttrTrend": { "use": "trend", "with": { "change": "mttrChange" } },
                   "downtimeChange": "if(isEmpty(let.downtime-now) or coalesce(let.downtime-before, 0) == 0, null, (let.downtime-now - let.downtime-before) / let.downtime-before * 100)",
-                  "downtimeTrend": "if(isEmpty(row.downtimeChange), 'INSUFFICIENT_DATA', if(abs(row.downtimeChange) < let.steady-under, 'STABLE', if(row.downtimeChange > 0, 'WORSENING', 'IMPROVING')))"
+                  "downtimeTrend": { "use": "trend", "with": { "change": "downtimeChange" } }
                 }
               }
             ]
@@ -1735,7 +1736,7 @@
               "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
               "compliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
               "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', if(row.determined == 0, 'INSUFFICIENT_DATA', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'PARTIAL', 'READY')))",
-              "dataStatusReason": "if(row.totalQualifyingWorkOrders == 0, 'none', if(row.determined == 0, 'open', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'few', null)))"
+              "dataStatusReason": "pick(row.dataStatus, 'NOT_READY', 'none', 'INSUFFICIENT_DATA', 'open', 'PARTIAL', 'few', null)"
             }
           },
           {

@@ -14,7 +14,7 @@
       "query-texts": [
         {
           "name": "isOverdue",
-          "expression": "(row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
+          "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()"
         },
         { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
         { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
@@ -197,7 +197,7 @@
             { "name": "subLabel", "expression": "text(row['query-type']) + ' — ' + text(row.statusText)" },
             {
               "name": "priority",
-              "expression": "if((row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now(), 'Urgent', null)"
+              "expression": "if(row.status in ['Open', 'Reopened'] and row['required-response-date'] < now(), 'Urgent', null)"
             },
             { "name": "isAIProposed", "expression": "false" },
             { "name": "isConfirmed", "expression": "false" }

@@ -1412,7 +1412,7 @@
           },
           {
             "name": "statusShown",
-            "expression": "if(row.visible, if(row.otherStatus0 == 'in-progress', 'InProgress', if(row.otherStatus0 == 'completed' or row.otherStatus0 == 'cancelled', 'Done', 'ToDo')), null)",
+            "expression": "if(row.visible, pick(row.otherStatus0, 'in-progress', 'InProgress', 'completed', 'Done', 'cancelled', 'Done', 'ToDo'), null)",
             "texts": "tasks.status.category"
           },
           { "name": "otherIdShown", "expression": "if(row.visible, row.other, 0)" },

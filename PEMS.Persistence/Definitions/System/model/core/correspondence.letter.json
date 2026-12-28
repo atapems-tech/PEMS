@@ -3666,47 +3666,34 @@
                     "message": { "fa": "ارجاع باید از روی یک نامه‌ی موجود انجام شود.", "en": "A referral must be made from an existing letter." }
                   },
                   {
-                    "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'Internal' and values.confidentialityLevel == 'Public'",
+                    "let": {
+                      "level": "pick(values.confidentialityLevel, 'Public', 1, 'Internal', 2, 'Confidential', 3, 'Restricted', 4, 'HighlyConfidential', 5, 2)",
+                      "level-before": "pick(values.parentConfidentiality, 'Public', 1, 'Internal', 2, 'Confidential', 3, 'Restricted', 4, 'HighlyConfidential', 5, 0)"
+                    },
+                    "when": "let.level < let.level-before",
                     "message": {
-                      "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (داخلی) باشد.",
-                      "en": "A reply cannot be less restricted than the original letter (Internal)."
-                    }
-                  },
-                  {
-                    "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'Confidential' and not (values.confidentialityLevel in ['Confidential', 'Restricted', 'HighlyConfidential'])",
-                    "message": {
-                      "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (محرمانه) باشد.",
-                      "en": "A reply cannot be less restricted than the original letter (Confidential)."
-                    }
-                  },
-                  {
-                    "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'Restricted' and not (values.confidentialityLevel in ['Restricted', 'HighlyConfidential'])",
-                    "message": {
-                      "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (محدود) باشد.",
-                      "en": "A reply cannot be less restricted than the original letter (Restricted)."
-                    }
-                  },
-                  {
-                    "when": "not isEmpty(values.parentId) and values.parentConfidentiality == 'HighlyConfidential' and values.confidentialityLevel != 'HighlyConfidential'",
-                    "message": {
-                      "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی (بسیار محرمانه) باشد.",
-                      "en": "A reply cannot be less restricted than the original letter (Highly confidential)."
+                      "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی ({= pick(values.parentConfidentiality, 'Internal', 'داخلی', 'Confidential', 'محرمانه', 'Restricted', 'محدود', 'بسیار محرمانه')}) باشد.",
+                      "en": "A reply cannot be less restricted than the original letter ({= pick(values.parentConfidentiality, 'HighlyConfidential', 'Highly confidential', values.parentConfidentiality)})."
                     }
                   }
                 ],
                 "compute": {
+                  "let": {
+                    "referral": "values.isReferral == 'true' and values.letterType != 'Outgoing'",
+                    "approved-first": "values.letterType == 'Outgoing' or values.isReferral != 'true' and values.approvalRequired == 'true'"
+                  },
                   "letterType": "if(values.letterType == 'Outgoing', 'Outgoing', 'Internal')",
-                  "isReferral": "if(values.isReferral == 'true' and values.letterType != 'Outgoing', 'true', 'false')",
-                  "category": "if(values.isReferral == 'true' and values.letterType != 'Outgoing', 'Instruction', values.category)",
-                  "subject": "if(values.isReferral == 'true' and values.letterType != 'Outgoing', values.parentSubject, trim(coalesce(values.subject, '')))",
+                  "isReferral": "if(let.referral, 'true', 'false')",
+                  "category": "if(let.referral, 'Instruction', values.category)",
+                  "subject": "if(let.referral, values.parentSubject, trim(coalesce(values.subject, '')))",
                   "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
                   "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
                   "letterDate": "if(isEmpty(values.letterDate), today(), values.letterDate)",
                   "referenceNumber": "trim(coalesce(values.referenceNumber, ''))",
                   "responseRequired": "if(values.responseRequired == 'true', 'true', 'false')",
                   "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
-                  "approvalRequired": "if(not (values.isReferral == 'true' and values.letterType != 'Outgoing') and (values.letterType == 'Outgoing' or values.approvalRequired == 'true'), 'true', 'false')",
-                  "approverUserIds": "if(not (values.isReferral == 'true' and values.letterType != 'Outgoing') and (values.letterType == 'Outgoing' or values.approvalRequired == 'true'), values.approverIds, '')",
+                  "approvalRequired": "if(let.approved-first, 'true', 'false')",
+                  "approverUserIds": "if(let.approved-first, values.approverIds, '')",
                   "receiver": "if(values.letterType == 'Outgoing', trim(coalesce(values.externalReceiver, '')), left(values.toNames, 200))",
                   "receiverEmployeeId": "if(values.letterType == 'Outgoing', '', values.toFirst)",
                   "correspondentPartyId": "if(values.letterType == 'Outgoing', values.correspondentPartyId, '')",

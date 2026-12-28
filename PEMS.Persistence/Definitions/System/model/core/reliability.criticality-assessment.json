@@ -352,8 +352,11 @@
               "as": "k",
               "handler": "values.compute",
               "compute": {
-                "class": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C'))",
-                "risk": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'High', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'Medium', 'Low'))"
+                "let": {
+                  "class": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C'))"
+                },
+                "class": "let.class",
+                "risk": "pick(let.class, 'A', 'High', 'B', 'Medium', 'Low')"
               },
               "values": { "top": "step:c.top" }
             },
