@@ -100,7 +100,7 @@
         "slug": "horizon-saving",
         "type": "decimal",
         "title": { "fa": "صرفه در افق (سال‌های تنظیمات)", "en": "Saving over the horizon (years in settings)" },
-        "formula": "values['adjusted-saving'] * coalesce(settings['horizon-years'], 3) - coalesce(values.investment, 0)",
+        "formula": "values['adjusted-saving'] * settings['horizon-years'] - coalesce(values.investment, 0)",
         "settings": "km.settings"
       },
       {

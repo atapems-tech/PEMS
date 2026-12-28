@@ -22,7 +22,15 @@
       { "slug": "saving-points3", "type": "number", "title": { "fa": "امتیاز پله‌ی ۳", "en": "Points of band 3" }, "min": 0, "max": 100, "required": true },
       { "slug": "saving-tier4", "type": "decimal", "title": { "fa": "صرفه‌ی سالانه‌ی پله‌ی ۴ (از)", "en": "Yearly saving, band 4 from" }, "min": 0, "required": true },
       { "slug": "saving-points4", "type": "number", "title": { "fa": "امتیاز پله‌ی ۴", "en": "Points of band 4" }, "min": 0, "max": 100, "required": true },
-      { "slug": "horizon-years", "type": "number", "title": { "fa": "افق صرفه (سال)", "en": "Saving horizon (years)" }, "min": 1, "max": 10, "required": true }
+      {
+        "slug": "horizon-years",
+        "type": "number",
+        "title": { "fa": "افق صرفه (سال)", "en": "Saving horizon (years)" },
+        "min": 1,
+        "max": 10,
+        "required": true,
+        "default": 3
+      }
     ],
     "list": {
       "km-settings": {
