@@ -110,7 +110,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordType, ct);
         var batch = new Dictionary<string, object?>
         {
-            // The profile (the stage action's own key) when given, else the target as before
+            // the profile (the stage action's own key) when given, else the target
             ["profile-key"] = StagedImportProfile.BatchKey(p, target.KeptKey),
             ["target-record-type"] = target.KeptKey,
             ["mapping-version"] = Str(p["mappingVersion"]) ?? "v1",

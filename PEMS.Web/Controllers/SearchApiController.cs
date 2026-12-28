@@ -17,7 +17,7 @@ public class SearchApiController : Controller
         _palette = palette;
     }
 
-    // SCRUM-64 command palette: records of every module the user may open (access rule + row scope), max 5 per type. GET /SearchApi/Palette?q=PI
+    // command palette: records of every module the user may open (access rule + row scope), max 5 per type. GET /SearchApi/Palette?q=PI
     [HttpGet]
     public async Task<IActionResult> Palette(string? q, CancellationToken ct) =>
         Json(new { groups = await _palette.SearchAsync(q, 5, ct) });

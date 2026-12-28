@@ -42,7 +42,7 @@ public sealed partial class KindDesigner
 
             if (SetSize(field, kind, maxLength, precision, scale) is { } size) return size;
             if (was is not null && ChangeType(root, published!, was, field, Clean(values), draftType) is { } unconfirmed) return unconfirmed;
-            if (kind != "choice" && kind != draftType) field.Remove("choices");   // SCRUM-1420: a text field may have choices too
+            if (kind != "choice" && kind != draftType) field.Remove("choices");   // a text field may have choices too
             if (kind == "lookup")
             {
                 var to = Clean(target) ?? Str(now?["target"]);

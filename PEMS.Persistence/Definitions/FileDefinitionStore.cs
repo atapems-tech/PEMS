@@ -76,7 +76,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
             var found = new Dictionary<string, PublishedDefinition>(StringComparer.Ordinal);
             var descriptions = new Dictionary<string, string?>(StringComparer.Ordinal);
             var fileKeys = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
-            var owners = new Dictionary<(string Kind, string Key), string>();   // SCRUM-1313: one file or container per (kind, key)
+            var owners = new Dictionary<(string Kind, string Key), string>();   // one file or container per (kind, key)
             var problems = new List<DefinitionFileProblem>();
             var modules = new ModuleContents();
             _pieces = ShippedDefinitionFiles.Pieces(_folder);

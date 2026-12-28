@@ -106,7 +106,7 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         var parsed = ParseJson(options, out var error);
         if (error != null) return Task.FromResult((false, (string?)error));
         instance["options"] = parsed;
-        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // SCRUM-1217: a rendered component is name + settings + inputs
+        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // a rendered component is name + settings + inputs
         return AddItemAsync(reference, "/regions/" + Escape(region.Trim()), instance.ToJsonString(), actor);
     }
 

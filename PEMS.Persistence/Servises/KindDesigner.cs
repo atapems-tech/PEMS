@@ -162,7 +162,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
     }
 
     /// <summary>
-    /// SCRUM-1265 (design §3.4d rule 4): an item that is not published yet takes <paramref name="slug"/>, which followed its English name in the edit form,
+    /// An item that is not published yet takes <paramref name="slug"/>, which followed its English name in the edit form,
     /// when it is free among the siblings; a published item keeps its slug (the schema, addresses and permissions hang on it), so only its title changes.
     /// Answers the old slug when the item was renamed, or the refusal.
     /// </summary>

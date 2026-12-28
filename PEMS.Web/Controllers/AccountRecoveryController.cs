@@ -11,7 +11,7 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>SCRUM-355 / ۳۵۳.۲: بازیابی حساب مدیر با کد یکبارمصرف، بدون ورود. نرخ درخواست برای هر IP محدود است و کد نادرست شمارنده‌ی قفل حساب را بالا می‌برد؛
+/// <summary>بازیابی حساب مدیر با کد یکبارمصرف، بدون ورود. نرخ درخواست برای هر IP محدود است و کد نادرست شمارنده‌ی قفل حساب را بالا می‌برد؛
 /// پیام خطا عمومی است تا وجود حساب یا درستی کد لو نرود.</summary>
 [AllowAnonymous]
 [EnableRateLimiting(RecoveryRateLimiting.PolicyName)]
@@ -19,7 +19,7 @@ public class AccountRecoveryController : Controller
 {
     private readonly IAdminRecoveryCodeService _codes;
     private readonly IStringLocalizer<SharedResource> _localizer;
-    private readonly CodePages _pages;   // SCRUM-1370: AcceptedPages/account-recovery.json
+    private readonly CodePages _pages;   // AcceptedPages/account-recovery.json
 
     public AccountRecoveryController(IAdminRecoveryCodeService codes, IStringLocalizer<SharedResource> localizer, CodePages pages)
     {

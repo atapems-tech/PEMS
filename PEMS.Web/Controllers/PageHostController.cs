@@ -40,7 +40,7 @@ public sealed class PageHostController(DefinitionPipeline pipeline, PageRenderer
         ViewData["Title"] = page.Title ?? key;
         if (result.Resolved?.Payload["context"] is System.Text.Json.Nodes.JsonValue contextKey && contextKey.TryGetValue<string>(out var context)
             && !string.IsNullOrWhiteSpace(context)) ViewData["ContextKey"] = context;
-        ViewData["Frame"] = (string?)result.Resolved?.Payload["frame"];   // SCRUM-1370
+        ViewData["Frame"] = (string?)result.Resolved?.Payload["frame"];
         return View("Index", page);
     }
 }
