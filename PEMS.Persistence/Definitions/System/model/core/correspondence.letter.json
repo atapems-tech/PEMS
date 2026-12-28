@@ -4581,7 +4581,9 @@
       "dcc-register-incoming": {
         "title": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" },
         "submitLabel": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" },
+        "stickyActions": true,
         "cancelUrl": "/p/letters",
+        "cancelLabel": { "en": "Cancel", "fa": "انصراف" },
         "layout": { "breakpoint": "lg", "gap": 3, "regions": [{ "key": "main", "span": 7 }, { "key": "aside", "span": 5 }] },
         "sections": [
           {
@@ -5057,7 +5059,8 @@
             "kind": "select",
             "label": { "en": "Sender (existing party)", "fa": "فرستنده (طرف موجود)" },
             "optionsFrom": "letter-compose-parties-opts",
-            "searched": true
+            "searched": true,
+            "span": 2
           },
           { "name": "newPartyName", "label": { "en": "Or a new sender name", "fa": "یا نام فرستنده‌ی جدید" } },
           {
@@ -5113,8 +5116,24 @@
             "span": 2
           },
           { "name": "instruction", "kind": "textArea", "label": { "en": "Instruction", "fa": "دستور" }, "span": 2 },
-          { "name": "original", "kind": "file", "label": { "fa": "اسکن اصل نامه", "en": "Scan of the original letter" }, "required": true, "span": 2 },
-          { "name": "files", "kind": "file", "label": { "fa": "پیوست‌های دیگر", "en": "Other files" }, "multiple": true, "span": 2 },
+          {
+            "name": "original",
+            "kind": "file",
+            "label": { "fa": "اسکن اصل نامه", "en": "Scan of the original letter" },
+            "required": true,
+            "span": 2,
+            "accept": ".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.tif,.tiff",
+            "upload": { "maxMb": 25 }
+          },
+          {
+            "name": "files",
+            "kind": "file",
+            "label": { "fa": "پیوست‌های دیگر", "en": "Other files" },
+            "multiple": true,
+            "span": 2,
+            "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
+            "upload": { "maxMb": 25 }
+          },
           {
             "name": "linkDocumentIds",
             "kind": "multiSelect",
