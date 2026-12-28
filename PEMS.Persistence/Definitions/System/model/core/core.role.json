@@ -33,7 +33,17 @@
       { "slug": "display-name", "multiline": true },
       { "slug": "description", "multiline": true },
       { "slug": "domain", "title": { "en": "Domain", "fa": "حوزه" }, "multiline": true },
-      { "slug": "category", "multiline": true },
+      {
+        "slug": "category",
+        "multiline": true,
+        "choices": [
+          { "slug": "functional", "title": { "en": "Functional", "fa": "کاری" }, "value": "Functional" },
+          { "slug": "domain", "title": { "en": "Domain", "fa": "حوزه‌ای" }, "value": "Domain" },
+          { "slug": "platform", "title": { "en": "Platform", "fa": "سامانه" }, "value": "Platform" },
+          { "slug": "read-only", "title": { "en": "Read only", "fa": "فقط مشاهده" }, "value": "ReadOnly" }
+        ],
+        "newValues": true
+      },
       { "slug": "is-system-role", "type": "bool", "title": { "en": "System role", "fa": "نقش سیستمی" } },
       { "slug": "sort-order", "type": "number" }
     ],

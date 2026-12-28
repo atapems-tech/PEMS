@@ -88,7 +88,19 @@
       { "slug": "file-key", "type": "file", "title": { "fa": "فایل منبع", "en": "Source file" } },
       { "slug": "file-sha256", "type": "text", "title": { "fa": "هش SHA-256", "en": "SHA-256 checksum" }, "maxLength": 64 },
       { "slug": "file-size-bytes", "type": "number", "title": { "fa": "حجم فایل (بایت)", "en": "File size (bytes)" } },
-      { "slug": "status", "type": "text", "maxLength": 30, "required": true, "default": "Staged" },
+      {
+        "slug": "status",
+        "type": "text",
+        "maxLength": 30,
+        "required": true,
+        "default": "Staged",
+        "choices": [
+          { "slug": "staged", "title": { "en": "Waiting for review", "fa": "در انتظار بررسی" }, "value": "Staged" },
+          { "slug": "in-review", "title": { "en": "Partly committed", "fa": "بخشی ثبت‌شده" }, "value": "InReview" },
+          { "slug": "committed", "title": { "en": "Committed", "fa": "ثبت‌شده" }, "value": "Committed" },
+          { "slug": "discarded", "title": { "en": "Discarded", "fa": "کنار گذاشته" }, "value": "Discarded" }
+        ]
+      },
       { "slug": "total-rows", "type": "number", "title": { "fa": "کل ردیف‌ها", "en": "Total rows" } },
       { "slug": "valid-rows", "type": "number", "title": { "fa": "ردیف‌های معتبر", "en": "Valid rows" } },
       { "slug": "invalid-rows", "type": "number", "title": { "fa": "ردیف‌های نامعتبر", "en": "Invalid rows" } },
@@ -661,7 +673,14 @@
         "record": "id",
         "fields": [
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
-          { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "required": null }
+          {
+            "name": "status",
+            "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
         ],
         "columns": 1
       },
@@ -686,7 +705,14 @@
         "record": "id",
         "fields": [
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
-          { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "required": null }
+          {
+            "name": "status",
+            "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
         ],
         "columns": 1
       },
@@ -718,7 +744,14 @@
         "record": "id",
         "fields": [
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
-          { "name": "status", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "required": null }
+          {
+            "name": "status",
+            "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
         ],
         "columns": 1
       },
@@ -750,7 +783,14 @@
         "record": "id",
         "fields": [
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
+          {
+            "name": "status",
+            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
         ],
         "columns": 1
       },
@@ -794,7 +834,14 @@
         "record": "id",
         "fields": [
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
+          {
+            "name": "status",
+            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
         ],
         "columns": 1
       },
@@ -826,7 +873,14 @@
         "record": "id",
         "fields": [
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
+          {
+            "name": "status",
+            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
         ],
         "columns": 1
       },
@@ -865,7 +919,14 @@
         "record": "id",
         "fields": [
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
+          {
+            "name": "status",
+            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
         ],
         "columns": 1
       },
@@ -890,7 +951,14 @@
         "record": "id",
         "fields": [
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
+          {
+            "name": "status",
+            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
         ],
         "columns": 1
       },
@@ -934,7 +1002,14 @@
         "record": "id",
         "fields": [
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)", "en": "Row ids to reject (separated by commas)" }, "maxLength": 4000 },
-          { "name": "status", "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" }, "maxLength": 60, "required": null }
+          {
+            "name": "status",
+            "label": { "fa": "یا وضعیت ردیف‌ها", "en": "Or the status of the rows" },
+            "maxLength": 60,
+            "required": null,
+            "kind": "text",
+            "optionsFrom": "core.staged-import-row.row-status.options"
+          }
         ],
         "columns": 1
       }
