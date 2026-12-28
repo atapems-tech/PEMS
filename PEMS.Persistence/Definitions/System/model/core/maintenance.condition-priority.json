@@ -67,10 +67,20 @@
           "parameters": { "permission": "MaintenanceMasterData.Edit", "required": ["priority"] }
         },
         "fields": [
-          { "name": "id", "label": { "en": "Condition", "fa": "وضعیت" }, "kind": "select", "optionsFrom": "maintenance.condition-priority.options", "required": true },
+          { "name": "id", "label": { "en": "Condition", "fa": "وضعیت" }, "kind": "select", "optionsFrom": "mmd-conditions-choices", "required": true },
           { "name": "priority", "required": true, "maxLength": 500 }
         ],
-        "columns": 1
+        "columns": 1,
+        "reads": {
+          "mmd-conditions-choices": {
+            "title": { "en": "Conditions", "fa": "وضعیت‌ها" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.condition-priority",
+            "label": "condition",
+            "activeOnly": false
+          }
+        }
       },
       "mmd-toggle-condition-priority-mapping-active": {
         "use": "maintenance.toggle",
