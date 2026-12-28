@@ -122,11 +122,13 @@ public sealed class ModelFieldLines
     public string? FieldOf(JsonNode? line)
         => Word((line as JsonObject)?[Fills]) ?? ((Word(line) ?? Word((line as JsonObject)?["name"])) is { } name && _fields.ContainsKey(name) ? name : null);
 
+    internal static string SlugOf(string name) => string.Concat(name.Select(c => char.IsUpper(c) ? "-" + char.ToLowerInvariant(c) : c.ToString()));
+
     private string SlugOf(string name, string? record)
     {
         var own = record == _record;
         if (!name.Any(char.IsUpper) || record?.Contains('.', StringComparison.Ordinal) != true) return name;
-        var slug = string.Concat(name.Select(c => char.IsUpper(c) ? "-" + char.ToLowerInvariant(c) : c.ToString()));
+        var slug = SlugOf(name);
         return own && !_fields.ContainsKey(slug) && slug.EndsWith("-id", StringComparison.Ordinal)
             && Word(_fields.GetValueOrDefault(slug[..^3])?["type"]) == "lookup" ? slug[..^3] : slug;
     }
@@ -170,7 +172,7 @@ public sealed class ModelFieldLines
 
     // A list in place of an object of names: each name with what it stands for, and an object among them for those that say something else; null when it is no
     // such list
-    private static JsonObject? NameList(JsonArray written, Func<string, string> standsFor)
+    internal static JsonObject? NameList(JsonArray written, Func<string, string> standsFor)
     {
         var all = new JsonObject();
         foreach (var item in written)

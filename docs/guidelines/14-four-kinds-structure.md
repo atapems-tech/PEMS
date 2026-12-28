@@ -194,6 +194,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A write of a form says no `map`** (`AskedField.cs`): `"save": { "handler": "record.create" }`, or a step of it on the rows of the model, saves every field of the model the form asks. An update leaves out a line that
   is `readOnly`, a mode what it takes away. `"map": ["*", "isActive", { "note": null }]` is those, one more, and one less.
 - **The values of a step from one source are a list** (`StepShapes.cs`): `"values": { "field": ["reason"], "step:v": ["note"] }` is `"reason": "field:reason", "note": "step:v.note"`.
+- **A row set says a name once** (`SetShapes.cs`): `"fields": ["id", "workOrder"]`, `"on": ["item"]`, `"by": { "order": "orders" }`, `"measures": { "gross": "sum", "lines": "count" }`,
+  `"codes": { "blocking": ["row.issues", { "Missing": "isEmpty(stock)" }] }`. `tools/unify/step_shapes.py --write` writes them.
 - **`"opensRows": true`** beside the `permission` of a source: the same permission opens the rows it reads.
 - **A value list says in its model how it offers its rows**: `"model": { "options": { "value": "code", "order": "display-order" } }` is what `module.model.options` answers (the id by the title field when nothing is
   said); a choice field names the model as its `list`. The old `<record-type>-options` answers with the same by itself.

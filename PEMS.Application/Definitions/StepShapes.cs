@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>The short way to write a step of <c>steps</c>, written out before a container is read, so the engine gets the same steps as before.</summary>
+/// <summary>The short way to write a step of <c>steps</c> and the row sets it reads (<see cref="SetShapes"/>), written out before a container is read, so the engine gets the same steps as before.</summary>
 public static class StepShapes
 {
     private const string Steps = "steps", Handler = "handler", Parameters = "parameters", Values = "values", Compute = "compute";
@@ -22,11 +22,12 @@ public static class StepShapes
     // the handlers that work on the record the value id names
     private static readonly string[] OnOne = ["record.delete", Read, "record.toggle", "record.update", "workflow.transition"];
 
-    /// <summary>The sections of a container with every step written out; the given sections are not changed.</summary>
+    /// <summary>The sections of a container with every step and row set written out; the given sections are not changed.</summary>
     public static JsonObject Whole(JsonObject payload)
     {
-        if (!StepsOf(payload).Any()) return payload;
+        if (!StepsOf(payload).Any() && !SetShapes.Any(payload)) return payload;
         var whole = (JsonObject)payload.DeepClone();
+        SetShapes.WriteOut(whole);
         var fields = new ModelFieldLines(payload);
         var model = Word(fields.Named()[RecordType]);
         foreach (var step in StepsOf(whole).ToList())

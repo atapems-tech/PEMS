@@ -1620,13 +1620,13 @@
       "entity": { "description": { "en": "The entity the rows are read from, for a table that has no model yet.", "fa": "موجودیتی که ردیف‌ها از آن خوانده می‌شوند، برای جدولی که هنوز مدل ندارد." } },
       "from": { "description": { "en": "Another row set, or a list of them.", "fa": "یک مجموعه‌ردیف دیگر، یا فهرستی از آن‌ها." } },
       "rows": { "type": "array", "description": { "en": "Fixed rows, each a column to a value; one empty row holds values worked out once.", "fa": "ردیف‌های ثابت، هر کدام ستون به مقدار؛ یک ردیف خالی مقدارهایی را نگه می‌دارد که یک بار حساب می‌شوند." } },
-      "fields": { "description": { "en": "The columns of the set: a column to a field of the model or a property of the entity.", "fa": "ستون‌های مجموعه: ستون به فیلد مدل یا ویژگی موجودیت." } },
+      "fields": { "description": { "en": "The columns of the set: a column to a field of the model or a property of the entity, or a list of the names that are the same.", "fa": "ستون‌های مجموعه: ستون به فیلد مدل یا ویژگی موجودیت، یا فهرستی از نام‌هایی که یکی هستند." } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." } },
       "by": { "description": { "en": "What the rows are chosen, split or grouped by.", "fa": "آنچه ردیف‌ها بر پایه آن انتخاب، تکه یا گروه می‌شوند." } },
       "split": { "description": { "en": "One row per part of a text or a list.", "fa": "یک ردیف برای هر بخش از یک متن یا فهرست." } },
       "join": { "description": { "en": "The first matching row of another set, by a name the expressions read.", "fa": "نخستین ردیف مطابق از مجموعه‌ای دیگر، با نامی که عبارت‌ها می‌خوانند." } },
       "add": { "description": { "en": "Columns worked out for each row, in order.", "fa": "ستون‌هایی که برای هر ردیف به ترتیب حساب می‌شوند." } },
-      "codes": { "description": { "en": "Columns that list the codes whose condition holds.", "fa": "ستون‌هایی که کدهای دارای شرط برقرار را فهرست می‌کنند." } },
+      "codes": { "description": { "en": "Columns that list the codes whose condition holds: { code, when }, { code: condition }, or a text for the codes of a value.", "fa": "ستون‌هایی که کدهای دارای شرط برقرار را فهرست می‌کنند: { code، when }، { کد: شرط }، یا متنی برای کدهای یک مقدار." } },
       "digest": { "description": { "en": "Columns that hold a hash of other columns, to see whether a row changed.", "fa": "ستون‌هایی که چکیده ستون‌های دیگر را دارند تا تغییر ردیف دیده شود." } },
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
       "group": { "description": { "en": "One row per group, with its measures.", "fa": "یک ردیف برای هر گروه، با سنجه‌هایش." } },
@@ -1647,7 +1647,7 @@
     } },
     "sets.join": { "type": "object", "description": { "en": "The inputs of sets.join.", "fa": "ورودی‌های sets.join." }, "properties": {
       "set": { "description": { "en": "The other row set that is read.", "fa": "مجموعه‌ردیف دیگری که خوانده می‌شود." } },
-      "on": { "description": { "en": "The columns of the joined set, each to an expression over this row; an expression alone matches the column id.", "fa": "ستون‌های مجموعه پیوسته، هرکدام به عبارتی روی این ردیف؛ عبارت تنها با ستون id تطبیق می‌شود." } }
+      "on": { "description": { "en": "The columns of the joined set, each to an expression over this row, or a list of those this row has by the same name; an expression alone matches the column id.", "fa": "ستون‌های مجموعه پیوسته، هرکدام به عبارتی روی این ردیف، یا فهرستی از آن‌ها که این ردیف با همان نام دارد؛ عبارت تنها با ستون id تطبیق می‌شود." } }
     } },
     "sets.code": { "type": "object", "description": { "en": "The inputs of sets.code.", "fa": "ورودی‌های sets.code." }, "properties": {
       "code": { "description": { "en": "The code that is listed.", "fa": "کدی که فهرست می‌شود." } },
@@ -1656,7 +1656,7 @@
     } },
     "sets.group": { "type": "object", "description": { "en": "The inputs of sets.group.", "fa": "ورودی‌های sets.group." }, "properties": {
       "by": { "description": { "en": "What the rows are chosen, split or grouped by.", "fa": "آنچه ردیف‌ها بر پایه آن انتخاب، تکه یا گروه می‌شوند." } },
-      "measures": { "description": { "en": "The measures of a group: a column to its function.", "fa": "سنجه‌های یک گروه: ستون به تابع آن." } }
+      "measures": { "description": { "en": "The measures of a group: a column to its function, a word (sum) for the column of the same name.", "fa": "سنجه‌های یک گروه: ستون به تابع آن، یا یک کلمه (sum) برای ستون هم‌نام." } }
     } },
     "sets.measure": { "type": "object", "description": { "en": "The inputs of sets.measure.", "fa": "ورودی‌های sets.measure." }, "properties": {
       "fn": { "description": { "en": "The function: sum, count, min, max, first, list or join.", "fa": "تابع: sum، count، min، max، first، list یا join." } },
