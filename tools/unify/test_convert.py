@@ -130,7 +130,7 @@ class ConvertTests(unittest.TestCase):
                 self.assertEqual(ms.whole(container["payload"], container["key"])["fields"], container["fields"])
             long = readable.lengthened({k: v for k, v in container.items() if k not in ("gives", "columns", "fields")})
             short = shorten.shorten(long, readable.users({"x": long}))
-            self.assertEqual(ms.norm(readable.lengthened(short)), ms.norm(long), "shortened, it gives the same")
+            self.assertTrue(shorten.same_documents(long, short), "shortened, it gives the same")
             self.assertLess(len(ms.norm(short["payload"])), len(ms.norm(long["payload"])))
             if "fields" in container:
                 self.assertEqual({k: short["payload"][k] for k in ("fields", "views")}, {k: container["payload"][k] for k in ("fields", "views")},

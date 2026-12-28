@@ -333,6 +333,21 @@ def shorten(doc: dict, used: dict) -> dict:
     return new
 
 
+def kept_in_pages(new: dict, stands: dict) -> dict:
+    """The container with every source and action inside the page that holds it in its file (guideline 14, 2a)."""
+    for page, e in (stands["payload"].get("pages") or {}).items():
+        for name, section in (("reads", "sources"), ("actions", "actions")):
+            for key in e.get(name) or {}:
+                held, pages = new["payload"].get(section) or {}, new["payload"].get("pages") or {}
+                if key not in held or page not in pages:
+                    continue
+                rest = {s: {k: v for k, v in held.items() if k != key} if s == section else v for s, v in new["payload"].items()}
+                ways = ({**new, "payload": {s: v for s, v in rest.items() if v or s != section} | {"pages": {**pages, page: {**pages[page],
+                    name: {**(pages[page].get(name) or {}), key: entry}}}}} for entry in (held[key], {"title": new["title"], **held[key]}))
+                new = next((way for way in ways if same_documents(new, way)), new)
+    return new
+
+
 def same_documents(doc: dict, new: dict) -> bool:
     """True when both ways to write a container give the same documents."""
     before, after = (sorted(ms.norm(rd_member(d)) for d in cv.unpack(x)) for x in (doc, new))
@@ -411,7 +426,7 @@ def main() -> int:
         stands = json.loads(text)
         if shared_pieces.uses_pieces(stands["payload"]):
             continue   # written from the whole container it would lose the names of its pieces
-        new = rd.written(shapes(shorten(shared_pieces.without_given(stands, docs[path]), used))) + "\n"
+        new = rd.written(shapes(kept_in_pages(shorten(shared_pieces.without_given(stands, docs[path]), used), stands))) + "\n"
         if len(new) >= len(text):   # another order of the same members is not shorter
             new = text
         before, after = before + text.count("\n"), after + new.count("\n")

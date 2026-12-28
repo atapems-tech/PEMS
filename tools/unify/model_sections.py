@@ -172,6 +172,9 @@ def gives_screen(payload: dict, section: str, key: str) -> bool:
 def titled(doc: dict) -> dict:
     """The container with the title of every page, source and action that has none: that of the container, a page with its description too
     (SectionedDefinition.TextsIn)."""
+    if "title" not in doc:
+        return doc
+
     def texts(section, e):
         if not isinstance(e, dict) or "title" in e or TABLE in e:
             return e
@@ -181,7 +184,7 @@ def titled(doc: dict) -> dict:
     filled = {s: {k: e if gives_screen(payload, s, k) else texts(s, e) for k, e in payload[s].items()} for s in (*PAGES, *HELD) if s != "forms"
         and isinstance(payload.get(s), dict)
               and (s in HELD or doc["kind"] == "model")}
-    return {**doc, "payload": {**payload, **filled}} if "title" in doc else doc
+    return {**doc, "payload": {**payload, **filled}}
 
 
 def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
