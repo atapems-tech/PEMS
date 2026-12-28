@@ -1,3 +1,5 @@
+using PEMS.Tests.TestSupport;
+
 namespace PEMS.Tests.Web;
 
 /// <summary>
@@ -17,22 +19,21 @@ public class MainLayoutAssetsTests
     [Fact]
     public void TheNotificationBell_RunsThroughTheActionsScript()
     {
-        var layout = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+        var layout = StyleSheets.Layout;
         Assert.Contains("data-pems-click=\"call\" data-pems-fn=\"loadNotifDropdown\"", layout);
         // the actions script must come before the page scripts that rely on it
         Assert.True(layout.IndexOf("~/js/pems-actions.js", StringComparison.Ordinal) < layout.IndexOf("@await RenderSectionAsync(\"Scripts\"", StringComparison.Ordinal));
     }
 
-    [Theory]
-    [InlineData("_Layout.cshtml", "~/_content/PEMS.UI/pems-errors.js", "~/js/pems-sidebar-search.js", "~/_content/PEMS.UI/pems-command-palette.js", "~/js/pems-template.js")]
-    public void ScriptTemplates_ComeBeforeTheScriptsThatCloneThemAtStartUp(string layout, params string[] scripts)
+    [Fact]
+    public void ScriptTemplates_ComeBeforeTheScriptsThatCloneThemAtStartUp()
     {
         // SCRUM-536: the shell set came after pems-sidebar-search.js, whose auto-start threw "no <template sb-search>" on every page
-        var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", layout));
+        var text = StyleSheets.Layout;
         var lastTemplate = text.LastIndexOf("<pems-script-templates", StringComparison.Ordinal);
         Assert.True(lastTemplate > 0);
         Assert.True(lastTemplate < text.IndexOf("<script", text.IndexOf("<main ", StringComparison.Ordinal), StringComparison.Ordinal), "a script comes before the templates");
-        foreach (var script in scripts)
+        foreach (var script in new[] { "~/_content/PEMS.UI/pems-errors.js", "~/js/pems-sidebar-search.js", "~/_content/PEMS.UI/pems-command-palette.js", "~/js/pems-template.js" })
         {
             var at = text.IndexOf(script, StringComparison.Ordinal);
             Assert.True(at > lastTemplate, script + " must come after the script templates");

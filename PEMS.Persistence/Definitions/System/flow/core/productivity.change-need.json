@@ -29,9 +29,7 @@
       }
     ],
     "legacy": {
-      "workflow": "productivity-change-need",
-      "recordType": "productivity-change-need",
-      "stages": { "referral": "referral", "awaiting-result": "awaiting-result" },
+      "stages": ["referral", "awaiting-result"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "referral",

@@ -11,7 +11,6 @@
       "titleField": "number",
       "workflow": "approval",
       "legacy": {
-        "recordType": "services-sport-activity-plan",
         "choices": [
           { "column": "activityId", "field": "activity", "recordType": "services-sport-activity", "value": "code" },
           { "column": "disciplineId", "field": "discipline", "recordType": "services-sport-discipline", "value": "code" },
@@ -108,17 +107,7 @@
             "title": { "fa": "برنامه‌ریزی فعالیت ورزشی", "en": "Plan a sport activity" },
             "success": { "fa": "برنامه برای مدیر خدمات ارسال شد.", "en": "Plan sent to the services manager." },
             "redirect": "/services/sport-activity-plan",
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "parameters": {
-                  "map": ["activity-date", "activity", "discipline", "venue", "occasion", "planned-participants", "planned-cost", "note"],
-                  "required": ["activity-date", "activity"],
-                  "defaults": { "officer": "$user" }
-                }
-              }
-            ]
+            "steps": [{ "as": "row", "handler": "record.create", "defaults": { "officer": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: برنامه‌ی فعالیت ورزشی", "en": "Edit: sport activity plan" }, "actionKey": "services.sport-activity-plan.edit" },

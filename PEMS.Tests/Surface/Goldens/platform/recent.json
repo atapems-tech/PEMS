@@ -93,7 +93,7 @@
           },
           {
             "compute": {
-              "key": "if(not isEmpty(row.modeName), row.modeName, text(row.failureMode))"
+              "key": "given(row.modeName, text(row.failureMode))"
             }
           },
           {

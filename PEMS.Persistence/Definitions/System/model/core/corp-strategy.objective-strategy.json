@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "objective-strategy", "titleField": "objective", "legacy": { "recordType": "corp-strategy-objective-strategy" } },
+    "model": { "module": "corp-strategy", "slug": "objective-strategy", "titleField": "objective", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 33, "key": "corp-strategy-objective-strategy-link" },
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },

@@ -32,15 +32,13 @@ public static class RecordLinkTexts
             foreach (var optional in new[] { "second", "active" })
                 if (column[optional] is { } given && !IsSlug(given))
                     errors.WrongType($"{at}/{optional}", $"{optional} names a field of the model.");
-            if (column["separator"] is { } separator && Str(separator) is not { Length: >= 1 and <= 5 })
-                errors.WrongType(at + "/separator", "separator is a text of 1 to 5 characters (\", \" when left out).");
         }
     }
 
     /// <summary>The text of one row: the labels of the linked rows in the order of the label, the inactive ones left out. Pure.</summary>
     public static string Compose(IEnumerable<int> ids, IReadOnlyDictionary<int, Dictionary<string, object?>> values, string label, string? second,
-        string? active, string separator)
-        => string.Join(separator, ids.Distinct().Select(id => values.GetValueOrDefault(id)).OfType<Dictionary<string, object?>>()
+        string? active)
+        => string.Join(", ", ids.Distinct().Select(id => values.GetValueOrDefault(id)).OfType<Dictionary<string, object?>>()
             .Where(row => active is null || row.GetValueOrDefault(active) is true)
             .Select(row => (Label: Convert.ToString(row.GetValueOrDefault(label)) ?? "", Second: second is null ? null
                 : Convert.ToString(row.GetValueOrDefault(second))))
@@ -68,7 +66,7 @@ public static class RecordLinkTexts
                 && await RecordFieldGrants.ReaderAsync(services, target, column, properties, roles, ct) is not null
                 ? await LookupTargets.RowsAsync(services, key, properties, linked.SelectMany(x => x).Distinct().ToList(), ct) : null;
             for (var i = 0; i < rows.Count; i++)
-                rows[i][name] = values is null ? "" : Compose(linked[i], values, label, second, active, Str(column["separator"]) ?? ", ");
+                rows[i][name] = values is null ? "" : Compose(linked[i], values, label, second, active);
         }
     }
 }

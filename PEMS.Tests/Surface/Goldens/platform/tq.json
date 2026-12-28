@@ -216,7 +216,7 @@
         },
         "computed": [
           {
-            "expression": "(row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
+            "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()",
             "name": "isOverdue"
           },
           {
@@ -305,7 +305,7 @@
         },
         "computed": [
           {
-            "expression": "(row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now()",
+            "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()",
             "name": "isOverdue"
           },
           {

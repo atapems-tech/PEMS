@@ -23,62 +23,59 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
 
     public const string HandlerKey = "answer.ask";
     public const int DefaultMaxQuestion = 1000, MaxPrompt = 8000, MaxContext = 12000;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:answer.ask");
-    private static readonly CatalogInputs ContextProperties = CatalogInputs.Of("action:answer.ask.context");
-    private static readonly CatalogInputs AnswerProperties = CatalogInputs.Of("action:answer.ask.answer");
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)\}", RegexOptions.Compiled);
     private static readonly Regex Tags = new("<[^>]+>", RegexOptions.Compiled);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("", "answer.ask needs part, question, context and prompt."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of answer.ask");
         if (Str(parameters["part"]) is not { Length: > 0 and <= 60 })
             errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
         if (Str(parameters["question"]) is not { Length: > 0 and <= 64 })
             errors.Required("/question", "question is the name of the posted value with the question.");
-        if (parameters["maxQuestion"] is { } mq && WholeNumber(mq) is not (>= 1 and <= 4000))
-            errors.Add(new("/maxQuestion", "out-of-range", "Def_Err_Range", "maxQuestion is a whole number from 1 to 4000."));
         if (Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt } prompt || !prompt.Contains("{context}", StringComparison.Ordinal)
             || !prompt.Contains("{question}", StringComparison.Ordinal))
             errors.Required("/prompt", $"prompt is the wording of the question to the AI engine (at most {MaxPrompt} characters), with {{context}} and "
                 + $"{{question}} (and {{language}}).");
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1))
             errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
-        if (parameters["maxTokens"] is { } mt && WholeNumber(mt) is not (>= 16 and <= 4000))
-            errors.Add(new("/maxTokens", "out-of-range", "Def_Err_Range", "maxTokens is a whole number from 16 to 4000."));
         foreach (var name in new[] { "empty", "noAnswer", "failure" })
             if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
-        if (parameters["context"] is not JsonObject context)
+        CheckContext(parameters["context"], errors);
+        CheckAnswer(parameters["answer"], errors);
+    }
+
+    private static void CheckContext(JsonNode? node, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject context)
+        {
             errors.Required("/context", "context is { recordType, match, where, text, missing, none }: the record whose text the answer is limited to.");
-        else
-        {
-            errors.ExpectOnly(context, ContextProperties, "/context", "a property of context");
-            if (!RecordSql.IsTypeKey(Str(context["recordType"])))
-                errors.Required("/context/recordType", "context.recordType is the key of a record type or the address of a model.");
-            if (context["match"] is not JsonObject { Count: 1 } match || !RecordSql.IsName(match.First().Key)
-                || Str(match.First().Value) is not { Length: > 0 })
-                errors.Required("/context/match", "context.match is one entry: a field of the record to the name of the posted value that finds it.");
-            if (context["where"] is { } w && !RecordFilter.IsWhere(w)) errors.WrongType("/context/where", RecordFilter.WhereShape);
-            if (Str(context["text"]) is not { Length: > 0 and <= MaxPrompt } text || !Slot.IsMatch(text))
-                errors.Required("/context/text", "context.text is the content given to the AI engine, with {field} slots of the record.");
-            foreach (var name in new[] { "missing", "none" })
-                if (context[name] is { } fallback && Str(fallback) is not { Length: > 0 and <= 1000 })
-                    errors.WrongType("/context/" + name, name + " is a text of at most 1000 characters.");
+            return;
         }
-        if (parameters["answer"] is not JsonObject answer)
-            errors.Required("/answer", "answer is { title, label, note, backLabel, back, backNone }: how the answer is shown.");
-        else
-        {
-            errors.ExpectOnly(answer, AnswerProperties, "/answer", "a property of answer");
-            foreach (var name in new[] { "title", "label", "backLabel" })
-                if (answer[name] is null) errors.Required("/answer/" + name, name + " is a text in fa and en.");
-                else DataSourceDefinitionKind.CheckLabel(answer[name], "/answer/" + name, errors);
-            if (answer["note"] is { } note) DataSourceDefinitionKind.CheckLabel(note, "/answer/note", errors);
-            foreach (var name in new[] { "back", "backNone" })
-                if (answer[name] is { } back && (Str(back) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
-                    errors.Add(new("/answer/" + name, "invalid-redirect", "Def_Err_Redirect", name + " is a path of this site."));
-        }
+        if (!RecordSql.IsTypeKey(Str(context["recordType"])))
+            errors.Required("/context/recordType", "context.recordType is the key of a record type or the address of a model.");
+        if (context["match"] is not JsonObject { Count: 1 } match || !RecordSql.IsName(match.First().Key)
+            || Str(match.First().Value) is not { Length: > 0 })
+            errors.Required("/context/match", "context.match is one entry: a field of the record to the name of the posted value that finds it.");
+        if (context["where"] is { } w && !RecordFilter.IsWhere(w)) errors.WrongType("/context/where", RecordFilter.WhereShape);
+        if (Str(context["text"]) is not { Length: > 0 and <= MaxPrompt } text || !Slot.IsMatch(text))
+            errors.Required("/context/text", "context.text is the content given to the AI engine, with {field} slots of the record.");
+        foreach (var name in new[] { "missing", "none" })
+            if (context[name] is { } fallback && Str(fallback) is not { Length: > 0 and <= 1000 })
+                errors.WrongType("/context/" + name, name + " is a text of at most 1000 characters.");
+    }
+
+    private static void CheckAnswer(JsonNode? node, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject answer)
+            { errors.Required("/answer", "answer is { title, label, note, backLabel, back, backNone }: how the answer is shown."); return; }
+        foreach (var name in new[] { "title", "label", "backLabel" })
+            if (answer[name] is null) errors.Required("/answer/" + name, name + " is a text in fa and en.");
+            else DataSourceDefinitionKind.CheckLabel(answer[name], "/answer/" + name, errors);
+        if (answer["note"] is { } note) DataSourceDefinitionKind.CheckLabel(note, "/answer/note", errors);
+        foreach (var name in new[] { "back", "backNone" })
+            if (answer[name] is { } back && (Str(back) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
+                errors.Add(new("/answer/" + name, "invalid-redirect", "Def_Err_Redirect", name + " is a path of this site."));
     }
 
     /// <summary>The content of one record for the prompt: the text with each <c>{field}</c> filled in, tags stripped; cut at
@@ -137,25 +134,11 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
             || context["match"] is not JsonObject { Count: 1 } match) return ActionOutcome.NotSetUp;
         if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
 
-        // the content: the one row the posted value finds, under the reader's row access and the where; no posted value = no record is open
-        var posted = invocation.Values.GetValueOrDefault(Str(match.First().Value) ?? "");
-        var hasContext = !string.IsNullOrWhiteSpace(posted);
-        var content = Str(context["none"]) ?? "";
-        if (hasContext)
-        {
-            content = Str(context["missing"]) ?? "";
-            type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
-            var pick = RecordReadAction.PickSql(type, new JsonObject { ["match"] = match.DeepClone(), ["where"] = context["where"]?.DeepClone() },
-                invocation.Values, invocation.Roles, invocation.UserName);
-            var db = services.GetRequiredService<PEMSDbContext>();
-            if (pick is { } read && RecordLookups.Id(await RecordDb.ScalarAsync(db, read.Sql, read.Parameters, ct)) is { } id
-                && await RecordFields.RowAsync(db, type, id, ct) is { } row)
-            {
-                var hidden = type.HiddenFrom(invocation.Roles);
-                content = ContextText(Str(context["text"])
-                    ?? "", row.Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal));
-            }
-        }
+        // the content: the one row the posted value finds; no posted value = no record is open
+        var hasContext = !string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(Str(match.First().Value) ?? ""));
+        var content = Str(context[hasContext ? "missing" : "none"]) ?? "";
+        if (hasContext && await RowAsync(services, type, match, context["where"], invocation, ct) is { } row)
+            content = ContextText(Str(context["text"]) ?? "", row);
         var result = await named.RunAsync(new AiPartInput(Prompt(wording, content, question, invocation.Culture),
             p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2, WholeNumber(p["maxTokens"]) ?? 300), ct);
 
@@ -165,5 +148,19 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         return ActionOutcome.Revealed(new ActionSecret(Label("title", answerText), answer["note"]?.Deserialize<TranslatableText>(PemsJson.Options),
             [new SecretItem(Label("label", answerText), Shown(result, p, invocation.Culture))], Back(answer, hasContext, invocation.Values),
                 Label("backLabel", backText)));
+    }
+
+    /// <summary>The one row the posted value finds, under the reader's row access and the where, without the fields hidden from the reader.</summary>
+    private static async Task<Dictionary<string, object?>?> RowAsync(IServiceProvider services, RecordType type, JsonObject match, JsonNode? where,
+        ActionInvocation invocation, CancellationToken ct)
+    {
+        type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (RecordReadAction.PickSql(type, new JsonObject { ["match"] = match.DeepClone(), ["where"] = where?.DeepClone() }, invocation.Values,
+                invocation.Roles, invocation.UserName) is not { } read
+            || RecordLookups.Id(await RecordDb.ScalarAsync(db, read.Sql, read.Parameters, ct)) is not { } id
+            || await RecordFields.RowAsync(db, type, id, ct) is not { } row) return null;
+        var hidden = type.HiddenFrom(invocation.Roles);
+        return row.Where(r => !hidden.Contains(r.Key)).ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal);
     }
 }

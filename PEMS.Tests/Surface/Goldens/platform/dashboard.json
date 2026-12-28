@@ -816,6 +816,9 @@
     "form": [
       "dashboard-widget"
     ],
+    "layout": [
+      "dashboard-page"
+    ],
     "page": [
       "dashboard-settings"
     ]

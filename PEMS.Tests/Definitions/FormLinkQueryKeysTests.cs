@@ -50,7 +50,9 @@ public sealed class FormLinkQueryKeysTests
                 foreach (var (_, source) in args)
                     if (source is JsonValue s && s.TryGetValue<string>(out var text) && text.StartsWith("param:", StringComparison.Ordinal)) keys.Add(text[6..]);
             // SCRUM-1425: a field is also filled by the name it had before its model was converted
-            if (JsonNode.Parse(File.ReadAllText(shipped.File))?["payload"]?["model"]?["legacy"]?["columns"] is JsonObject old)
+            var written = JsonNode.Parse(File.ReadAllText(shipped.File))!;
+            if (written["payload"]?["model"]?["legacy"]?.DeepClone() is { } said
+                && PEMS.Application.Definitions.LegacyShapes.OfModel(said, written["payload"]!["fields"], (string)written["key"]!)?["columns"] is JsonObject old)
                 keys.UnionWith(old.Where(c => keys.Contains((string)c.Value!)).Select(c => c.Key).ToList());
             // SCRUM-1225: a form with modes also reads formMode, the request value that names its mode (create or edit)
             if (payload?[PEMS.Application.Definitions.FormModes.Property] is JsonObject) keys.Add(PEMS.Application.Definitions.FormModes.Parameter);

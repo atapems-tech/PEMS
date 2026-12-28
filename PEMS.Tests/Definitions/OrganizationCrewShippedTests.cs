@@ -109,15 +109,16 @@ public sealed class OrganizationCrewShippedTests
     [Fact]
     public void A_member_is_one_row_per_crew_and_person_refused_while_active_and_joined_again_otherwise()
     {
-        Assert.Equal(new[] { "record.read", "phase.check", "record.measure", "record.save", "record.update-where", "phase.record" }, Handlers("crew-add-member"));
-        var save = Steps("crew-add-member")[3]!;
+        Assert.Equal(new[] { "record.read", "phase.check", "record.save", "record.update-where", "phase.record" }, Handlers("crew-add-member"));
+        var save = Steps("crew-add-member")[2]!;
         Assert.Equal(new[] { "crew", "employee" }, save["parameters"]!["key"]!.AsArray().Select(k => k!.GetValue<string>()));
         Assert.Equal("update", save["parameters"]!["onExisting"]!.GetValue<string>());
-        Assert.Equal(new[] { "values.crewActive == 'false'", "number(values.active) > 0" }, save["parameters"]!["deny"]!.AsArray().Select(d => d!["when"]!.GetValue<string>()));
-        var joined = Steps("crew-add-member")[4]!["parameters"]!["set"]!;
+        Assert.Equal(new[] { "values.crewActive == 'false'" }, save["parameters"]!["deny"]!.AsArray().Select(d => d!["when"]!.GetValue<string>()));
+        OrganizationEmployeeShippedTests.OnePerActive("organization.crew-member", "crew", "employee");
+        var joined = Steps("crew-add-member")[3]!["parameters"]!["set"]!;
         Assert.Equal("now()", joined["joined-date"]!.GetValue<string>());
         Assert.Equal("null", joined["left-date"]!.GetValue<string>());
-        Assert.Empty(new RecordUpdateWhereAction(null!).ValidateParameters(Steps("crew-add-member")[4]!["parameters"]!.AsObject()));
+        Assert.Empty(new RecordUpdateWhereAction(null!).ValidateParameters(Steps("crew-add-member")[3]!["parameters"]!.AsObject()));
 
         // leaving ends the row: switched off with the left date, never deleted
         var left = Steps("crew-remove-member").Single(s => s!["handler"]!.GetValue<string>() == "record.update-where")!["parameters"]!;

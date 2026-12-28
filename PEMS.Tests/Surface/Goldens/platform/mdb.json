@@ -11,9 +11,6 @@
             "as": "doc",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The linked document was not found.",
                 "fa": "مدرک پیوندشده یافت نشد."
@@ -41,15 +38,13 @@
               "recordType": "documents.mdb-document"
             },
             "values": {
-              "documentId": "field:documentId",
               "dvdVolumeNo": "field:dvdVolumeNo",
               "isNotApplicable": "field:isNotApplicable",
-              "mdbId": "field:mdbId",
               "notes": "field:notes",
               "part": "field:part",
               "title": "field:title"
             },
-            "when": "isEmpty(values.documentId) or not isEmpty(trim(values.title))"
+            "when": "isEmpty(values.documentId) or not isEmpty(values.title)"
           },
           {
             "as": "linked",
@@ -67,15 +62,13 @@
               "recordType": "documents.mdb-document"
             },
             "values": {
-              "documentId": "field:documentId",
               "dvdVolumeNo": "field:dvdVolumeNo",
               "isNotApplicable": "field:isNotApplicable",
-              "mdbId": "field:mdbId",
               "notes": "field:notes",
               "part": "field:part",
               "title": "step:doc.title"
             },
-            "when": "not isEmpty(values.documentId) and isEmpty(trim(values.title))"
+            "when": "not isEmpty(values.documentId) and isEmpty(values.title)"
           }
         ]
       },
@@ -108,9 +101,7 @@
             "values": {
               "equipmentId": "field:equipmentId",
               "plannedFinalIssueDate": "field:plannedFinalIssueDate",
-              "poId": "field:poId",
-              "projectId": "field:projectId",
-              "vendorId": "field:vendorId"
+              "projectId": "field:projectId"
             }
           }
         ]
@@ -398,11 +389,11 @@
             "texts": "documents.mdb.state"
           },
           {
-            "expression": "if(row['planned-final-issue-date'] != null, addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']), null)",
+            "expression": "addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days'])",
             "name": "indexDue"
           },
           {
-            "expression": "row['planned-final-issue-date'] != null and row['index-submitted-date'] == null and addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()",
+            "expression": "row['index-submitted-date'] == null and row.indexDue < now()",
             "name": "indexOverdue"
           },
           {
@@ -493,11 +484,11 @@
             "texts": "documents.mdb.state"
           },
           {
-            "expression": "if(row['planned-final-issue-date'] != null, addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']), null)",
+            "expression": "addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days'])",
             "name": "indexDue"
           },
           {
-            "expression": "row['planned-final-issue-date'] != null and row['index-submitted-date'] == null and addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()",
+            "expression": "row['index-submitted-date'] == null and row.indexDue < now()",
             "name": "indexOverdue"
           },
           {

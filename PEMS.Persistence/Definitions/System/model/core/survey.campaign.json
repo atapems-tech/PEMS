@@ -9,7 +9,7 @@
       "module": "survey",
       "slug": "campaign",
       "titleField": "title",
-      "legacy": { "recordType": "survey-campaign", "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }] }
+      "legacy": { "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }] }
     },
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [
@@ -61,23 +61,14 @@
             "success": { "fa": "ثبت شد. پرسش‌های پرسشنامه در دوره کپی شد.", "en": "Saved. The questions of the questionnaire were copied to the campaign." },
             "redirect": "/survey/campaign",
             "steps": [
+              { "as": "head", "handler": "record.create" },
               {
-                "as": "head",
-                "handler": "record.create",
-                "parameters": {
-                  "map": ["questionnaire", "title", "title-fa", "period", "audience", "open-date", "close-date", "note"],
-                  "required": ["questionnaire", "title", "period", "open-date", "close-date"]
-                }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "questions",
-                "parameters": {
-                  "recordType": "survey.campaign-question",
-                  "source": { "recordType": "survey.question", "match": { "questionnaire": "questionnaire" }, "order": "item-order" },
-                  "map": ["questionnaire", "text", "text-fa", "item-order", "group-name", "group-name-fa", "kind", "scale-max", "weight"],
-                  "parent": "campaign"
-                },
+                "handler": "record.createFrom",
+                "recordType": "survey.campaign-question",
+                "source": { "recordType": "survey.question", "match": { "questionnaire": "questionnaire" }, "order": "item-order" },
+                "map": ["questionnaire", "text", "text-fa", "item-order", "group-name", "group-name-fa", "kind", "scale-max", "weight"],
+                "parent": "campaign",
                 "values": { "parentId": "step:head.id" }
               }
             ]

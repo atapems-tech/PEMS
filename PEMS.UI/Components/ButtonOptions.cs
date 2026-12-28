@@ -27,9 +27,6 @@ public sealed record ButtonOptions
     public string? Name { get; init; }
     public string? Value { get; init; }
     public string? Href { get; init; }
-    /// <summary>Id of a modal, drawer or confirm dialog this button opens (pems-dialog.js). The row key is copied into the dialog.</summary>
-    public string? Opens { get; init; }
-    public string? RowKey { get; init; }
     /// <summary>Asks this question first (pems-dialog.js); OK continues the click or the submit. Null asks nothing.</summary>
     public TranslatableText? Confirm { get; init; }
     /// <summary>The outlined form (<c>btn-outline-*</c>) instead of the solid one.</summary>

@@ -17,17 +17,28 @@
         "where": { "is-active": true, "is-primary": true },
         "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
       },
-      "assignment": {
-        "recordType": "organization.assignment",
-        "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
-        "deny": [
-          { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
-          { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
-          {
-            "when": "number(values.holders) > 0",
-            "message": { "en": "The position already has a holder; end that assignment first.", "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید." }
-          }
-        ]
+      "placed": {
+        "as": "assignment",
+        "handler": "record.create",
+        "parameters": {
+          "recordType": "organization.assignment",
+          "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
+          "deny": [
+            { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
+            { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } }
+          ]
+        },
+        "values": {
+          "id": "literal:",
+          "primary": "literal:true",
+          "type": "literal:Primary",
+          "assignmentNote": "literal:Position assignment",
+          "positionActive": "step:post.is-active"
+        }
+      },
+      "name-needed": {
+        "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
+        "message": { "en": "First and last name are required.", "fa": "نام و نام خانوادگی الزامی است." }
       }
     },
     "menu": { "in": "admin.sub.org", "order": 20, "key": "admin.employees", "title": { "en": "Employees", "fa": "کارمندان" }, "icon": "bi-people", "page": "employees" },
@@ -186,58 +197,9 @@
       ]
     },
     "list": {
-      "organization-legacy-positions": {
-        "title": { "en": "Legacy position conflicts", "fa": "تعارض سمت‌های قدیمی" },
-        "description": { "en": "Legacy position conflicts (page definition)", "fa": "تعارض سمت‌های قدیمی (تعریف صفحه)" },
-        "columns": [
-          { "key": "employeeName", "header": { "en": "Employee", "fa": "کارمند" }, "width": 240 },
-          { "key": "legacyPositionId", "header": { "en": "Legacy position", "fa": "سمت قدیمی" }, "type": "number" },
-          { "key": "primaryPositionId", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "type": "number" },
-          { "key": "status", "width": 160 }
-        ],
-        "args": { "idField": "employeeId", "viewsKey": null },
-        "rows": {
-          "key": "organization-legacy-positions-rows",
-          "title": { "en": "Legacy positions", "fa": "سمت‌های قدیمی" },
-          "roles": ["SystemAdmin"],
-          "provider": "rows-union",
-          "sources": ["organization-legacy-positions-base"],
-          "sort": ["settled", "employeeName"]
-        },
-        "reads": {
-          "organization-legacy-positions-base": {
-            "title": { "en": "Legacy positions, all", "fa": "سمت‌های قدیمی، پایه" },
-            "roles": ["SystemAdmin"],
-            "fields": ["id", "first-name", "last-name", "legacyPositionId"],
-            "where": { "legacy-position": { "null": false } },
-            "sort": ["id"],
-            "lookups": [{ "name": "legacyTitle", "field": "legacy-position", "label": "title", "columns": { "legacyActive": "is-active" } }],
-            "counts": [
-              {
-                "name": "primaryPositionId",
-                "recordType": "organization.assignment",
-                "parent": "employee",
-                "on": "id",
-                "measure": "list",
-                "field": "position",
-                "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
-              }
-            ],
-            "computed": [
-              { "name": "employeeName", "expression": "trim(row['first-name'] + ' ' + row['last-name'])" },
-              {
-                "name": "status",
-                "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'"
-              },
-              { "name": "settled", "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0" }
-            ],
-            "as": { "employeeId": "id" }
-          }
-        }
-      },
       "employees": {
         "title": { "en": "Employees", "fa": "کارکنان" },
-        "description": { "en": "Employees: filters, details, edit, activate and export (page definition)", "fa": "کارکنان: فیلتر، جزئیات، ویرایش، فعال‌سازی و خروجی (تعریف صفحه)" },
+        "description": { "en": "Employees: filters, details, edit, activate and export", "fa": "کارکنان: فیلتر، جزئیات، ویرایش، فعال‌سازی و خروجی" },
         "layout": "detail-page",
         "columns": [
           { "key": "personnelCode", "header": { "en": "Code", "fa": "کد" }, "width": 110 },
@@ -342,7 +304,6 @@
       "employee": {
         "title": { "en": "Employee", "fa": "کارمند" },
         "name": { "en": "Add an employee", "fa": "افزودن کارمند" },
-        "description": { "en": "Add an employee / Edit an employee (one form, create and edit modes)", "fa": "افزودن کارمند / ویرایش کارمند (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": {
           "submitLabel": { "en": "Add", "fa": "افزودن" },
@@ -361,11 +322,6 @@
                 "gate": "administrators"
               },
               {
-                "as": "m",
-                "handler": "record.measure",
-                "measures": [{ "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:positionId", "is-active": true } }]
-              },
-              {
                 "as": "v",
                 "handler": "values.compute",
                 "refuse": [
@@ -382,61 +338,41 @@
               {
                 "as": "person",
                 "handler": "record.create",
-                "parameters": {
-                  "deny": [
-                    {
-                      "when": "!isEmpty(values.kind) and !(values.kind == 'Internal' or values.kind == 'Contractor' or values.kind == 'External' or values.kind == 'Temporary')",
-                      "message": { "en": "The personnel type is not valid.", "fa": "نوع پرسنل نامعتبره." }
-                    },
-                    {
-                      "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)",
-                      "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است." }
-                    },
-                    {
-                      "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)",
-                      "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
-                    },
-                    {
-                      "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
-                      "message": { "en": "First and last name are required.", "fa": "نام و نام خانوادگی الزامی است." }
-                    }
-                  ],
-                  "map": [
-                    "personnelCode",
-                    "firstName",
-                    "lastName",
-                    "email",
-                    "phone",
-                    "departmentId",
-                    "disciplineId",
-                    "vendorId",
-                    "hireDate",
-                    "location",
-                    "shift",
-                    "homeAddress",
-                    "jobTitle",
-                    { "kind": "personnel-type" }
-                  ]
-                },
-                "values": { "id": "literal:", "kind": "step:v.personnelType", "jobTitle": "step:post.title" }
+                "id": "literal:",
+                "deny": [
+                  {
+                    "when": "!isEmpty(values.kind) and !(values.kind == 'Internal' or values.kind == 'Contractor' or values.kind == 'External' or values.kind == 'Temporary')",
+                    "message": { "en": "The personnel type is not valid.", "fa": "نوع پرسنل نامعتبره." }
+                  },
+                  {
+                    "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)",
+                    "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است." }
+                  },
+                  {
+                    "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)",
+                    "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
+                  },
+                  { "use": "name-needed" }
+                ],
+                "map": [
+                  "personnelCode",
+                  "firstName",
+                  "lastName",
+                  "email",
+                  "phone",
+                  "departmentId",
+                  "disciplineId",
+                  "vendorId",
+                  "hireDate",
+                  "location",
+                  "shift",
+                  "homeAddress",
+                  "jobTitle",
+                  { "kind": "personnel-type" }
+                ],
+                "values": { "kind": "step:v.personnelType", "jobTitle": "step:post.title" }
               },
-              {
-                "as": "assignment",
-                "handler": "record.create",
-                "parameters": { "use": "assignment" },
-                "values": {
-                  "id": "literal:",
-                  "positionId": "field:positionId",
-                  "assignedEmployee": "step:person.id",
-                  "primary": "literal:true",
-                  "type": "literal:Primary",
-                  "assignmentNote": "literal:Position assignment",
-                  "positionActive": "step:post.is-active",
-                  "personActive": "literal:true",
-                  "holders": "step:m.holders"
-                },
-                "when": "!isEmpty(values.positionId)"
-              },
+              { "use": "placed", "values": { "assignedEmployee": "step:person.id", "personActive": "literal:true" }, "when": "!isEmpty(values.positionId)" },
               {
                 "as": "account",
                 "handler": "account.create",
@@ -451,7 +387,7 @@
                   "backUrl": "/p/employees",
                   "backLabel": { "en": "Back to employees", "fa": "بازگشت به کارکنان" }
                 },
-                "values": { "userName": "field:userName", "email": "field:email", "fullName": "step:v.fullName", "employeeId": "step:person.id" }
+                "values": { "field": ["userName", "email"], "fullName": "step:v.fullName", "employeeId": "step:person.id" }
               }
             ]
           }
@@ -466,21 +402,6 @@
             "success": { "en": "Employee updated.", "fa": "کارمند به‌روز شد." },
             "redirect": "/p/employees",
             "handler": "record.update",
-            "map": [
-              "personnelCode",
-              "firstName",
-              "lastName",
-              "email",
-              "phone",
-              "departmentId",
-              "disciplineId",
-              "personnelType",
-              "vendorId",
-              "hireDate",
-              "location",
-              "shift",
-              "homeAddress"
-            ],
             "deny": [
               {
                 "when": "!isEmpty(values.personnelType) and !(values.personnelType == 'Internal' or values.personnelType == 'Contractor' or values.personnelType == 'External' or values.personnelType == 'Temporary')",
@@ -494,10 +415,7 @@
                 "when": "(isEmpty(values.personnelType) or values.personnelType == 'Internal') and !isEmpty(values.vendorId)",
                 "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
               },
-              {
-                "when": "isEmpty(trim(values.firstName)) or isEmpty(trim(values.lastName))",
-                "message": { "en": "First and last name are required.", "fa": "نام و نام خانوادگی الزامی است." }
-              }
+              { "use": "name-needed" }
             ]
           }
         },
@@ -547,7 +465,6 @@
               "as": "m",
               "handler": "record.measure",
               "measures": [
-                { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:positionId", "is-active": true } },
                 { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } },
                 {
                   "name": "same",
@@ -560,7 +477,7 @@
               "as": "v",
               "handler": "values.compute",
               "compute": { "change": "!(!isEmpty(values.positionId) and number(values.primaries) == 1 and number(values.same) == 1)" },
-              "values": { "primaries": "step:m.primaries", "same": "step:m.same" }
+              "values": { "step:m": ["primaries", "same"] }
             },
             {
               "as": "ended",
@@ -571,28 +488,17 @@
               "set": { "is-active": "false", "end-date": "now()", "notes": "'Position changed'" }
             },
             {
-              "as": "assignment",
-              "handler": "record.create",
-              "parameters": { "use": "assignment" },
-              "values": {
-                "id": "literal:",
-                "positionId": "field:positionId",
-                "assignedEmployee": "field:employeeId",
-                "primary": "literal:true",
-                "type": "literal:Primary",
-                "assignmentNote": "literal:Position assignment",
-                "positionActive": "step:post.is-active",
-                "personActive": "step:person.is-active",
-                "holders": "step:m.holders"
-              },
+              "use": "placed",
+              "values": { "assignedEmployee": "field:employeeId", "personActive": "step:person.is-active" },
               "when": "!isEmpty(values.positionId) and steps.v.change == 'true'"
             },
             {
               "as": "title",
               "handler": "record.update",
               "when": "!isEmpty(values.positionId)",
-              "parameters": { "map": ["jobTitle"] },
-              "values": { "id": "field:employeeId", "jobTitle": "step:post.title" }
+              "id": "field:employeeId",
+              "map": ["jobTitle"],
+              "values": { "jobTitle": "step:post.title" }
             }
           ]
         },
@@ -632,8 +538,8 @@
       "employee-details": {
         "title": { "en": "Employee details", "fa": "جزئیات کارمند" },
         "description": {
-          "en": "One employee: profile, account, skills, qualifications, certifications, labor rates and team history (page definition)",
-          "fa": "یک کارمند: پروفایل، حساب، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، نرخ دستمزد و تاریخچه تیم (تعریف صفحه)"
+          "en": "One employee: profile, account, skills, qualifications, certifications, labor rates and team history",
+          "fa": "یک کارمند: پروفایل، حساب، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، نرخ دستمزد و تاریخچه تیم"
         },
         "parts": {
           "content": [

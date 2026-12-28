@@ -48,7 +48,7 @@
         "columns": [
           { "key": "skill", "width": 220 },
           { "key": "minimumProficiencyLevel", "header": { "en": "Minimum Level", "fa": "حداقل سطح" } },
-          { "key": "plannedHours", "width": 110, "header": { "en": "Planned Hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
+          { "key": "plannedHours", "width": 110 }
         ],
         "buttons": [
           {
@@ -95,8 +95,9 @@
               "as": "skill",
               "handler": "record.create",
               "writes": ["work-order", "skill", "planned-hours"],
-              "parameters": { "gate": "add", "rules": "form", "map": { "minimumProficiencyLevel": "minimum-level" } },
-              "values": { "minimumProficiencyLevel": "field:minimumProficiencyLevel" }
+              "gate": "add",
+              "rules": "form",
+              "map": { "minimumProficiencyLevel": "minimum-level" }
             },
             {
               "handler": "phase.record",
@@ -104,18 +105,12 @@
               "part": "RequiredSkills",
               "action": "Add",
               "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}",
-              "values": {
-                "recordId": "field:workOrderId",
-                "recordRef": "field:skillId",
-                "skillId": "field:skillId",
-                "minimumProficiencyLevel": "field:minimumProficiencyLevel",
-                "plannedHours": "field:plannedHours"
-              }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:skillId" }
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           { "field": "skill", "optionsFrom": "work-order-skill-options-opts", "optionsArgs": { "id": "workOrderId" } },
           {
             "name": "minimumProficiencyLevel",
@@ -176,7 +171,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           { "name": "requiredSkillId", "kind": "number", "label": { "en": "Required skill id", "fa": "شناسه مهارت موردنیاز" }, "required": true }
         ]
       }

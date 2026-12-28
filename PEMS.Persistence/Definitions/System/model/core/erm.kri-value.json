@@ -6,7 +6,7 @@
   "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
   "description": { "fa": "مقادیر دوره‌ای یک شاخص.", "en": "Periodic values of a KRI." },
   "payload": {
-    "model": { "module": "erm", "slug": "kri-value", "titleField": "period", "legacy": { "recordType": "erm-kri-value" } },
+    "model": { "module": "erm", "slug": "kri-value", "titleField": "period", "legacy": true },
     "menu": { "in": "erm", "order": 11, "key": "erm-kri-value-link" },
     "fields": [
       { "slug": "kri", "type": "lookup", "target": "erm.kri", "title": { "fa": "شاخص", "en": "KRI" }, "required": true },

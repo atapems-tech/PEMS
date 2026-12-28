@@ -10,17 +10,6 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "job-plan", "titleField": "title" },
-    "shared": {
-      "columns": {
-        "title": "title",
-        "scope": "scope",
-        "estimatedDurationHours": "estimated-duration-hours",
-        "safetyRequirements": "safety-requirements",
-        "equipmentClassId": "equipment-class",
-        "permitRequired": "permit-required",
-        "lotoRequired": "loto-required"
-      }
-    },
     "menu": { "in": "sec.cmms", "order": 50, "key": "cmms.jobplan", "title": { "en": "Job Plans", "fa": "برنامه‌های کار" }, "icon": "bi-list-check", "page": "job-plans" },
     "storage": {
       "adopt": {
@@ -62,7 +51,7 @@
     "list": {
       "job-plans": {
         "title": { "en": "Job Plans", "fa": "طرح‌های کار" },
-        "description": { "en": "Job plans with their tasks, skills and materials (page definition)", "fa": "طرح‌های کار با مراحل، مهارت‌ها و مواد (تعریف صفحه)" },
+        "description": { "en": "Job plans with their tasks, skills and materials", "fa": "طرح‌های کار با مراحل، مهارت‌ها و مواد" },
         "layout": "detail-page",
         "permission": "JobPlan.View",
         "columns": [
@@ -106,7 +95,6 @@
     },
     "form": {
       "job-plan": {
-        "description": { "en": "New job plan / Edit the job plan (one form, create and edit modes)", "fa": "طرح کار جدید / ویرایش طرح کار (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": {
           "title": { "en": "New job plan", "fa": "طرح کار جدید" },
@@ -117,9 +105,7 @@
             "success": { "en": "The job plan was created.", "fa": "Job Plan ساخته شد." },
             "redirect": "/p/job-plans",
             "handler": "record.create",
-            "gate": "create",
-            "map": { "use": "columns" },
-            "required": ["title"]
+            "gate": "create"
           }
         },
         "edit": {
@@ -130,9 +116,7 @@
             "permission": "JobPlan.Edit",
             "success": { "en": "The job plan was updated.", "fa": "Job Plan ویرایش شد." },
             "redirect": "/p/job-plan-details?id={jobPlanId}",
-            "steps": [
-              { "as": "plan", "handler": "record.update", "id": "field:jobPlanId", "parameters": { "gate": "edit", "required": ["title"], "map": { "use": "columns" } } }
-            ]
+            "steps": [{ "as": "plan", "handler": "record.update", "id": "field:jobPlanId", "gate": "edit", "required": ["title"] }]
           }
         },
         "reads": {
@@ -167,10 +151,7 @@
     },
     "detail": {
       "job-plan-details": {
-        "description": {
-          "en": "One job plan with its tasks, required skills and materials and their commands (page definition)",
-          "fa": "یک طرح کار با مراحل، مهارت‌ها و مواد لازم و دستورهای آنها (تعریف صفحه)"
-        },
+        "description": { "en": "One job plan with its tasks, required skills and materials and their commands", "fa": "یک طرح کار با مراحل، مهارت‌ها و مواد لازم و دستورهای آنها" },
         "permission": "JobPlan.View",
         "parts": {
           "content": [
@@ -178,16 +159,16 @@
               "id": "record",
               "record": "/d/job-plan-head",
               "inputId": "job-plan-record",
-              "bindings": { "record": { "source": "/d/job-plan-head", "idField": "jobPlanId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/job-plan-head", "idField": "jobPlanId" } },
               "fields": [
                 { "key": "jobPlanNumber", "label": { "en": "Number", "fa": "شماره" } },
                 "title",
                 "scope",
-                { "key": "estimatedDurationHours", "label": { "en": "Estimated hours", "fa": "ساعت تخمینی" } },
-                { "key": "safetyRequirements", "label": { "en": "Safety requirements", "fa": "الزامات ایمنی" }, "wide": true },
+                "estimatedDurationHours",
+                { "key": "safetyRequirements" },
                 "equipmentClass",
                 { "key": "permitRequired", "label": { "en": "Permit required", "fa": "نیازمند مجوز" } },
-                { "key": "lOTORequired", "label": { "en": "LOTO required", "fa": "نیازمند LOTO" } },
+                "lOTORequired",
                 { "key": "isActive", "type": null }
               ]
             },

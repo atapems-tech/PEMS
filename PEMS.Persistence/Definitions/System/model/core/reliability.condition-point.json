@@ -111,7 +111,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
       "gates": { "create": { "permission": "Reliability.Edit" }, "assignProfile": { "permission": "Reliability.Edit" } }
     },
@@ -224,7 +224,7 @@
               "compute": {
                 "conditionMonitoringPointId": "row.id",
                 "lastReadingIsAlarm": "coalesce(row.lastIsAlarm, false)",
-                "lastReadingEvaluationStatus": "if(isEmpty(row.lastStatus), 'NotEvaluated', row.lastStatus)"
+                "lastReadingEvaluationStatus": "given(row.lastStatus, 'NotEvaluated')"
               }
             },
             {
@@ -276,13 +276,7 @@
               "missing": { "en": "The equipment was not found.", "fa": "تجهیز یافت نشد." },
               "permission": "Reliability.Edit"
             },
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "writes": ["equipment", "variable-type", "tag", "unit", "alarm-low", "alarm-high", "description"],
-              "parameters": { "gate": "create" }
-            }
+            { "as": "new", "handler": "record.create", "id": "literal:", "gate": "create" }
           ]
         },
         "reads": {
@@ -369,16 +363,15 @@
               "as": "c",
               "handler": "values.compute",
               "compute": {
-                "alarm": "if((not isEmpty(values.low) and number(values.value) < number(values.low)) or (not isEmpty(values.high) and number(values.value) > number(values.high)), 'true', 'false')",
-                "source": "if(isEmpty(values.source), 'Manual', values.source)",
-                "status": "if(isEmpty(values.status), 'NotEvaluated', values.status)"
+                "alarm": "number(values.value) < number(values.low) or number(values.value) > number(values.high)",
+                "source": "given(values.source, 'Manual')",
+                "status": "given(values.status, 'NotEvaluated')"
               },
               "values": { "low": "step:p.alarm-low", "high": "step:p.alarm-high", "value": "field:value", "source": "field:source", "status": "step:l.status" }
             },
             {
               "as": "new",
               "handler": "record.create",
-              "writes": ["value", "notes"],
               "parameters": {
                 "recordType": "reliability.condition-reading",
                 "gate": "record",
@@ -407,7 +400,8 @@
                 "profile": "step:p.evaluation-profile",
                 "version": "step:f.version",
                 "status": "step:c.status"
-              }
+              },
+              "writes": ["value", "notes"]
             }
           ]
         },
@@ -440,18 +434,14 @@
               "permission": "Reliability.Edit"
             },
             {
-              "as": "words",
+              "as": "c",
               "handler": "values.compute",
               "texts": {
-                "note": {
+                "words": {
                   "en": "[Engineering review asked for on {{at}} by {{by}}; evaluation before: {{before}}]",
                   "fa": "[بازبینی مهندسی درخواست شد در {{at}} توسط {{by}}؛ ارزیابی پیشین: {{before}}]"
                 }
-              }
-            },
-            {
-              "as": "c",
-              "handler": "values.compute",
+              },
               "refuse": [
                 {
                   "when": "values.status == 'RequiresEngineeringReview'",
@@ -462,7 +452,7 @@
                 "status": "'RequiresEngineeringReview'",
                 "notes": "if(isEmpty(values.notes), '', values.notes + '\\n') + fillTokens(values.words, 'at', replace(left(now(), 16), 'T', ' '), 'by', coalesce(values.by, '-'), 'before', coalesce(values.status, '-'))"
               },
-              "values": { "status": "step:r.evaluation-status", "notes": "step:r.notes", "by": "context:userName", "words": "step:words.note" }
+              "values": { "status": "step:r.evaluation-status", "notes": "step:r.notes", "by": "context:userName" }
             },
             {
               "as": "save",
@@ -512,8 +502,11 @@
             {
               "as": "save",
               "handler": "record.update",
-              "parameters": { "gate": "assignProfile", "permission": "Reliability.Edit", "map": { "profile": "evaluation-profile" } },
-              "values": { "id": "step:p.id", "profile": "field:evaluationProfileId" }
+              "id": "step:p.id",
+              "gate": "assignProfile",
+              "permission": "Reliability.Edit",
+              "map": { "profile": "evaluation-profile" },
+              "values": { "profile": "field:evaluationProfileId" }
             }
           ]
         },
@@ -563,26 +556,24 @@
             {
               "as": "new",
               "handler": "record.create",
-              "writes": ["justification"],
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "gate": "fromCondition",
-                "map": {
-                  "equipment": "equipment",
-                  "point": "condition-point",
-                  "type": "strategy-type",
-                  "consequence": "consequence-category",
-                  "trigger": "recommended-trigger-type"
-                }
+              "recordType": "maintenance.strategy",
+              "id": "literal:",
+              "gate": "fromCondition",
+              "map": {
+                "equipment": "equipment",
+                "point": "condition-point",
+                "type": "strategy-type",
+                "consequence": "consequence-category",
+                "trigger": "recommended-trigger-type"
               },
               "values": {
-                "id": "literal:",
                 "equipment": "field:equipmentId",
                 "point": "field:conditionMonitoringPointId",
                 "type": "literal:CBM",
                 "consequence": "literal:Operational",
                 "trigger": "literal:Calendar"
-              }
+              },
+              "writes": ["justification"]
             }
           ]
         },
@@ -620,26 +611,17 @@
             {
               "as": "finding",
               "handler": "record.create",
-              "writes": ["description", "recommended-action"],
-              "parameters": {
-                "recordType": "reliability.finding",
-                "gate": "create",
-                "required": ["condition-reading", "description"],
-                "map": [
-                  "equipment",
-                  "observedAt",
-                  "condition",
-                  { "conditionReadingId": "condition-reading", "failureModeId": "failure-mode", "failureCauseId": "failure-cause" }
-                ]
-              },
-              "values": {
-                "conditionReadingId": "field:conditionReadingId",
-                "failureModeId": "field:failureModeId",
-                "failureCauseId": "field:failureCauseId",
-                "equipment": "step:point.equipment",
-                "observedAt": "step:reading.reading-date",
-                "condition": "step:reading.evaluation-status"
-              }
+              "recordType": "reliability.finding",
+              "gate": "create",
+              "required": ["condition-reading"],
+              "values": { "equipment": "step:point.equipment", "observedAt": "step:reading.reading-date", "condition": "step:reading.evaluation-status" },
+              "map": [
+                "equipment",
+                "observedAt",
+                "condition",
+                { "conditionReadingId": "condition-reading", "failureModeId": "failure-mode", "failureCauseId": "failure-cause" }
+              ],
+              "writes": ["description", "recommended-action"]
             }
           ]
         },
@@ -771,15 +753,13 @@
           "cbm-finding-totals": {
             "title": { "en": "Open and linked findings", "fa": "یافته‌های باز و مرتبط" },
             "permission": "Reliability.View",
-            "parameters": {
-              "recordType": "reliability.finding",
-              "permission": "Reliability.View",
-              "where": { "is-active": true },
-              "measures": [
-                { "name": "openFindingCount", "fn": "count", "where": { "status": "Open" } },
-                { "name": "linkedFindingCount", "fn": "count", "where": { "status": "Linked" } }
-              ]
-            }
+            "opensRows": true,
+            "recordType": "reliability.finding",
+            "where": { "is-active": true },
+            "measures": [
+              { "name": "openFindingCount", "fn": "count", "where": { "status": "Open" } },
+              { "name": "linkedFindingCount", "fn": "count", "where": { "status": "Linked" } }
+            ]
           },
           "cbm-plan-totals": {
             "title": { "en": "Overdue and soon due plans", "fa": "برنامه‌های عقب‌افتاده و نزدیک سررسید" },
@@ -808,26 +788,22 @@
           "cbm-strategy-points": {
             "title": { "en": "Active strategies that follow a monitoring point", "fa": "استراتژی‌های فعالی که یک نقطه‌ی پایش را دنبال می‌کنند" },
             "permission": "Reliability.View",
-            "parameters": {
-              "recordType": "maintenance.strategy",
-              "where": { "is-active": true, "condition-point": { "null": false } },
-              "fields": ["strategy-type", { "name": "condition-point", "hidden": true }],
-              "permission": "Reliability.View",
-              "as": { "pointId": "condition-point" }
-            }
+            "opensRows": true,
+            "recordType": "maintenance.strategy",
+            "where": { "is-active": true, "condition-point": { "null": false } },
+            "fields": ["strategy-type", { "name": "condition-point", "hidden": true }],
+            "as": { "pointId": "condition-point" }
           },
           "cbm-due-plans": {
             "title": { "en": "Maintenance plans with a due date", "fa": "برنامه‌های نگهداری دارای سررسید" },
             "permission": "Reliability.View",
-            "parameters": {
-              "recordType": "work.pm-plan",
-              "where": { "is-active": true, "next-due-date": { "null": false }, "strategy": { "null": false } },
-              "fields": ["nextDueDate", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
-              "sort": ["next-due-date"],
-              "lookups": { "equipmentTagNumber": "equipment.tag-number" },
-              "permission": "Reliability.View",
-              "as": { "strategyId": "strategy" }
-            }
+            "opensRows": true,
+            "recordType": "work.pm-plan",
+            "where": { "is-active": true, "next-due-date": { "null": false }, "strategy": { "null": false } },
+            "fields": ["nextDueDate", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
+            "sort": ["next-due-date"],
+            "lookups": { "equipmentTagNumber": "equipment.tag-number" },
+            "as": { "strategyId": "strategy" }
           }
         }
       },
@@ -973,7 +949,7 @@
                   "lastDay": "left(param.to, 10)",
                   "most": "settings['reliability.settings']['trend-days-max']",
                   "toDate": "if(row.custom, row.lastDay + 'T23:59:59', now())",
-                  "fromDate": "if(not row.custom, addHours(now(), -24 * row.days), if(diffDays(row.lastDay, row.firstDay) >= row.most, addDays(row.lastDay, -row.most) + 'T23:59:59', row.firstDay + 'T00:00:00'))"
+                  "fromDate": "if(not row.custom, addHours(now(), -24 * row.days), diffDays(row.lastDay, row.firstDay) >= row.most, addDays(row.lastDay, -row.most) + 'T23:59:59', row.firstDay + 'T00:00:00')"
                 }
               }
             ]

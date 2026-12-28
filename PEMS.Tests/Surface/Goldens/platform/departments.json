@@ -13,9 +13,6 @@
           "name": "name"
         },
         "recordType": "organization.department",
-        "required": [
-          "name"
-        ],
         "rules": "form"
       },
       "redirect": "/p/departments",

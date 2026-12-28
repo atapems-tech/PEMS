@@ -10,7 +10,6 @@
       "slug": "quota-delivery-line",
       "titleField": "note",
       "legacy": {
-        "recordType": "services-quota-delivery-line",
         "choices": [{ "column": "itemId", "field": "item", "recordType": "services-quota-item", "value": "code" }],
         "views": [{ "key": "services-quota-delivery-line", "columns": { "itemName": "item" } }]
       }

@@ -5225,8 +5225,8 @@
             "type": {
               "key": "type",
               "label": {
-                "en": "Type",
-                "fa": "نوع"
+                "en": "Article type",
+                "fa": "نوع مقاله"
               }
             }
           }

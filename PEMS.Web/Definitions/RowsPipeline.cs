@@ -12,7 +12,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
     IReadsUnderPermission
 {
     public const string ProviderKey = "rows-pipeline";
-    public const int MaxStages = 20, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 6;
+    public const int MaxStages = 80, MaxColumns = 40, DefaultRows = 5000, MaxRows = 50000, MaxDepth = 6;
     // the rows already read in one request: a source asked twice, or page by page, is worked out once
     private static readonly AsyncLocal<Dictionary<string, List<Dictionary<string, object?>>>?> Run = new();
     private static readonly AsyncLocal<int> Depth = new();   // a pipeline over a pipeline is allowed, one over itself ends here
@@ -28,9 +28,12 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
     private static JsonObject? Reads(JsonNode? stage) => (stage?["join"] ?? stage?["union"]) as JsonObject;
 
     /// <summary>The sources a request reads: its own, the ones of its join and union stages, and a shared list of stages that could not be put in, so that one
-    /// is refused.</summary>
-    public static IReadOnlyList<string> Sources(IReadOnlyDictionary<string, string?> parameters)
-        => Stages(parameters).OfType<JsonObject>().Select(s => Str(Reads(s)?["source"] ?? s["stages"])).Prepend(parameters.GetValueOrDefault("source"))
+    /// is refused. With what the request gives (<paramref name="given"/>), only those it asks.</summary>
+    public static IReadOnlyList<string> Sources(IReadOnlyDictionary<string, string?> parameters, IReadOnlyDictionary<string, string?>? given = null)
+        => Stages(parameters).OfType<JsonObject>()
+            .Where(s => given is null || Reads(s) is not { } other || RowsPipelineEach.Asked(other, RowsPipelineEach.Param(given), Clock.Now))
+            .Select(s => Str(Reads(s)?["source"] ?? s["stages"]))
+            .Prepend(parameters.GetValueOrDefault("source"))
             .OfType<string>().Distinct(StringComparer.Ordinal).ToList();
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
@@ -41,7 +44,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
         {
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
-            foreach (var source in Sources(request.Parameters))
+            foreach (var source in Sources(request.Parameters, Given(request)))
                 if (await executor.AccessAsync(source, request.Culture, request.Roles, request.UserName, "core", ct,
                     request.Parameters.GetValueOrDefault(RecordAccess.Permission)) != DataStatus.Ok) return false;
             return true;
@@ -63,6 +66,13 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
             else if (!optional) return null;
         }
         return filters;
+    }
+
+    private static Dictionary<string, string?> Given(GridDataRequest request)
+    {
+        var given = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var filter in request.Grid.Filters) given[filter.Field] = filter.Value;
+        return given;
     }
 
     /// <summary>Whether the request gives at least one of the parameters <c>needs</c> names (none named: yes). Pure.</summary>
@@ -118,23 +128,17 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
         Depth.Value++;
         try
         {
-            var given = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
-            foreach (var filter in request.Grid.Filters) given[filter.Field] = filter.Value;
+            var given = Given(request);
             if (!Given(request.Parameters.GetValueOrDefault("needs"), given)) return ([], 0);
             var stages = Stages(request.Parameters);
             var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), NumberStyles.None, CultureInfo.InvariantCulture, out var most)
                 ? Math.Clamp(most, 1, MaxRows) : DefaultRows;
             var args = JsonNode.Parse(request.Parameters.GetValueOrDefault("args") ?? "{}") as JsonObject;
-            if (Filters(args, given) is not { } filters) return ([], 0);
             var pass = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("pass") ?? "[]"));
-            foreach (var name in pass)
-                foreach (var key in new[] { name, "f." + name })
-                    if (request.Query?.GetValueOrDefault(key) is { Length: > 0 } value) filters.Add(new(key, value));
-
-            // what a source, a stage or a pass took is not asked of the finished rows again
-            var taken = new HashSet<string>(pass, StringComparer.OrdinalIgnoreCase);
-            foreach (var used in Regex.Matches((args?.ToJsonString() ?? "") + stages.ToJsonString(), @"\bparam[:.]([A-Za-z][A-Za-z0-9_-]*)")
-                .Select(m => m.Groups[1].Value)) taken.Add(used);
+            if (Filters(args, given) is not { } filters) return ([], 0);
+            filters.AddRange(pass.SelectMany(name => new[] { name, "f." + name }).Where(key => request.Query?.GetValueOrDefault(key) is { Length: > 0 })
+                .Select(key => new KeyValuePair<string, string?>(key, request.Query![key])));
+            var taken = Taken(args, stages, pass);
             var run = Run.Value ??= new(StringComparer.Ordinal);
             var latest = "finished\n" + request.Parameters.GetValueOrDefault("source") + "\n";
             var finishedKey = latest + string.Join('\n',
@@ -170,4 +174,9 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
         }
         finally { Depth.Value--; }
     }
+
+    // what a source, a stage or a pass took is not asked of the finished rows again
+    private static HashSet<string> Taken(JsonObject? args, JsonArray stages, IEnumerable<string> pass)
+        => new(Regex.Matches((args?.ToJsonString() ?? "") + stages.ToJsonString(), @"\bparam[:.]([A-Za-z][A-Za-z0-9_-]*)")
+            .Select(m => m.Groups[1].Value).Concat(pass), StringComparer.OrdinalIgnoreCase);
 }

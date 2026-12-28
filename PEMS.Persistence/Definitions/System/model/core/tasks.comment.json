@@ -68,33 +68,37 @@
             {
               "as": "comment",
               "handler": "record.create",
-              "writes": ["body"],
-              "parameters": {
-                "gate": "comment",
-                "defaults": { "author-employee": "$employee", "author-user": "$userId", "author-name": "$user", "is-deleted": false },
-                "after": [
-                  {
-                    "kind": "notify",
-                    "to": [{ "members": { "model": "tasks.watcher", "match": { "item": "item" }, "employee": "employee" } }],
-                    "exceptActor": true,
-                    "title": { "fa": "نظر جدید روی وظیفه", "en": "New comment on a task" },
-                    "text": { "fa": "{body}", "en": "{body}" },
-                    "link": "/p/task-details?id={item}"
-                  }
-                ],
-                "map": ["itemId"]
-              },
-              "values": { "itemId": "field:id", "id": "literal:" }
+              "id": "literal:",
+              "gate": "comment",
+              "defaults": { "author-employee": "$employee", "author-user": "$userId", "author-name": "$user", "is-deleted": false },
+              "after": [
+                {
+                  "kind": "notify",
+                  "to": [{ "members": { "model": "tasks.watcher", "match": { "item": "item" }, "employee": "employee" } }],
+                  "exceptActor": true,
+                  "title": { "fa": "نظر جدید روی وظیفه", "en": "New comment on a task" },
+                  "text": { "fa": "{body}", "en": "{body}" },
+                  "link": "/p/task-details?id={item}"
+                }
+              ],
+              "values": { "itemId": "field:id" },
+              "map": ["itemId"],
+              "writes": ["body"]
             },
             {
               "as": "watch",
               "handler": "record.save",
-              "parameters": { "recordType": "tasks.watcher", "gate": "watch", "key": ["item", "employee"], "onExisting": "keep", "map": { "itemId": "item", "employeeId": "employee" } },
-              "values": { "itemId": "field:id", "id": "literal:", "employeeId": "context:employeeId" }
+              "recordType": "tasks.watcher",
+              "id": "literal:",
+              "gate": "watch",
+              "key": ["item", "employee"],
+              "onExisting": "keep",
+              "map": { "itemId": "item", "employeeId": "employee" },
+              "values": { "itemId": "field:id", "employeeId": "context:employeeId" }
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }, "body"]
+        "fields": [{ "use": "tasks.task-id" }, "body"]
       },
       "tm-delete-comment": {
         "title": { "en": "Delete the comment", "fa": "حذف نظر" },
@@ -104,12 +108,9 @@
           "success": { "en": "The comment was deleted.", "fa": "نظر حذف شد." },
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
-          "steps": [{ "handler": "record.update", "parameters": { "gate": "delete", "map": ["isDeleted"] }, "values": { "id": "field:commentId", "isDeleted": "literal:true" } }]
+          "steps": [{ "handler": "record.update", "id": "field:commentId", "gate": "delete", "values": { "isDeleted": "literal:true" }, "map": ["isDeleted"] }]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
-          { "name": "commentId", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "kind": "number", "required": true }
-        ]
+        "fields": [{ "use": "tasks.task-id" }, { "name": "commentId", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "kind": "number", "required": true }]
       }
     }
   }

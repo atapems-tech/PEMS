@@ -17,7 +17,7 @@ public static class ComponentSamples
         ["field"] = """{"descriptor":{"name":"tag","label":{"en":"Tag","fa":"تگ"}},"value":"PT-0001"}""",
         ["table"] = """{"view":{"id":"items","title":{"en":"Items","fa":"موارد"},"columns":[{"key":"tag","header":{"en":"Tag","fa":"تگ"}}]},"rows":[]}""",
         ["form-section"] = """{"options":{"title":{"en":"General","fa":"عمومی"},"fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]}}""",
-        ["alert"] = """{"title":{"en":"Could not save","fa":"ذخیره نشد"},"tone":"danger","traceId":"00-abc","copyLabel":{"en":"Copy","fa":"کپی"}}""",
+        ["alert"] = """{"title":{"en":"Could not save","fa":"ذخیره نشد"},"tone":"danger"}""",
         ["drawer"] = """{"id":"d1","title":{"en":"Filters","fa":"فیلترها"},"closeLabel":{"en":"Close","fa":"بستن"},"side":"end"}""",
         ["breadcrumb"] =
             """{"label":{"en":"Path","fa":"مسیر"},"items":[{"label":{"en":"Home","fa":"خانه"},"href":"/"},"""
@@ -57,8 +57,7 @@ public static class ComponentSamples
         ["context-button"] = """{"contextKey":"example"}""",
         ["context-drawer"] = """{"contextUrl":"/x/context","articleUrl":"/p/article?code={code}","indexUrl":"/p/index"}""",
         ["pems-org-chart"] = """
-            {"treeUrl":"/x/team-organization-tree","disciplinesUrl":"/x/team-chart-disciplines","detailsUrl":"/p/team-details","backUrl":"/p/teams",
-            "presentation":{"layout":"top","compact":true,"initialExpandLevel":2,"pagingStep":5,"search":true,"fullscreen":true,"export":true}}
+            {"treeUrl":"/x/team-organization-tree","disciplinesUrl":"/x/team-chart-disciplines","detailsUrl":"/p/team-details","backUrl":"/p/teams"}
             """,
         ["script-island"] = """
             {"id":"island","bootId":"island-boot","module":"/dist/dashboards/dashboards.js","styles":["/dist/dashboards/dashboards.css"],
@@ -197,7 +196,7 @@ public static class ComponentSamples
         ["divider"] = """{"css":"my-3"}""",
         ["nav-link"] = """{"active":true,"sub":false,"css":"py-1"}""",
         ["tab"] = """{"target":"tab-info","active":true,"css":"px-3"}""",
-        ["tab-pane"] = """{"fade":true,"active":true,"css":"pt-2"}""",
+        ["tab-pane"] = """{"active":true,"css":"pt-2"}""",
         ["flex"] = """{"justify":"between","align":"center","wrap":true,"gap":"2","css":"mb-3"}""",
         ["form"] = """{"definition":{"id":"item","title":{"en":"Item","fa":"مورد"},"action":"/items","fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]"""
             + ""","submitLabel":{"en":"Save","fa":"ذخیره"}}}"""

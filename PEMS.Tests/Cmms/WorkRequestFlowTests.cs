@@ -74,7 +74,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     }
 
     private Task<WorkRequest> Wr(int id) => Ctx.WorkRequests.AsNoTracking().FirstAsync(x => x.WorkRequestId == id);
-    private Task<List<WorkRequestStatusHistory>> HistoryAsync(int id) => Ctx.WorkRequestStatusHistories.AsNoTracking().Where(h => h.WorkRequestId == id).OrderBy(h => h.WorkRequestStatusHistoryId).ToListAsync();
+    private Task<List<WorkRequestStatusHistory>> HistoryAsync(int id) => Ctx.Set<WorkRequestStatusHistory>().AsNoTracking().Where(h => h.WorkRequestId == id).OrderBy(h => h.WorkRequestStatusHistoryId).ToListAsync();
 
     [Fact]
     public async Task A_request_goes_from_draft_to_planned_and_every_step_is_in_its_history()

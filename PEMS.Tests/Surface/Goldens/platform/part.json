@@ -1227,7 +1227,9 @@
   "definitions": {
     "menu": [
       "part-catalogue-menu",
+      "part-catalogue.admin-screen-menu",
       "part-catalogue.limits-model-menu",
+      "part-catalogue.report-screen-menu",
       "part-catalogue.request-model-menu"
     ],
     "model": [
@@ -1634,6 +1636,21 @@
             "on": "create",
             "show": {},
             "when": "counts.step == 0"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "step-key",
+              "employee"
+            ],
+            "message": {
+              "en": "Already exists.",
+              "fa": "قبلاً ثبت شده است."
+            },
+            "where": {
+              "is-active": true
+            }
           }
         ],
         "write": {}

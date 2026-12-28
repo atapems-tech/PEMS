@@ -27,10 +27,6 @@ internal static class PhaseInputs
     public static readonly CatalogInputs Log = CatalogInputs.Of("model.phaseAccess.log");
     public static readonly CatalogInputs Denial = CatalogInputs.Of("model.phaseAccess.denial");
 
-    // the parameters of the steps phase.check and phase.record
-    public static readonly CatalogInputs Check = CatalogInputs.Of("action:phase.check");
-    public static readonly CatalogInputs Record = CatalogInputs.Of("action:phase.record");
-
     // the "phase" setting of an entity grid
     public static readonly CatalogInputs Columns = CatalogInputs.Of("entity.phase");
 }

@@ -6,7 +6,7 @@
   "title": { "fa": "ثبت ریسک‌ها و فرصت‌ها", "en": "Risk and opportunity register" },
   "description": { "fa": "یک ردیف برای هر ریسک یا فرصت با آخرین امتیاز.", "en": "One row per risk or opportunity with its latest score." },
   "payload": {
-    "model": { "module": "erm", "slug": "entry", "titleField": "description", "workflow": "approval", "legacy": { "recordType": "erm-entry" } },
+    "model": { "module": "erm", "slug": "entry", "titleField": "description", "workflow": "approval", "legacy": true },
     "shared": {
       "count-and-mean": [
         { "key": "count", "width": 90, "type": "number" },
@@ -23,8 +23,8 @@
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "RSK-{jyyyy}-{seq:4}" },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "required": true },
-      { "slug": "entry-type", "type": "choice", "list": "erm-entry-type", "title": { "fa": "نوع", "en": "Type" }, "required": true },
-      { "slug": "origin", "type": "choice", "list": "erm-origin" },
+      { "slug": "entry-type", "type": "choice", "list": "erm.entry-type", "title": { "fa": "نوع", "en": "Type" }, "required": true },
+      { "slug": "origin", "type": "choice", "list": "erm.origin" },
       { "slug": "rbs", "type": "lookup", "target": "erm.rbs", "title": { "fa": "ساختار شکست ریسک", "en": "RBS" } },
       { "slug": "objective", "type": "lookup", "target": "erm.objective", "title": { "fa": "هدف", "en": "Objective" } },
       { "slug": "identified-on", "type": "date", "title": { "fa": "تاریخ شناسایی", "en": "Identified on" }, "required": true },
@@ -46,12 +46,12 @@
       {
         "slug": "level",
         "type": "choice",
-        "list": "erm-level",
-        "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
+        "list": "erm.level",
+        "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW')",
         "settings": "erm.criteria"
       },
-      { "slug": "strategy", "type": "choice", "list": "erm-strategy" },
-      { "slug": "target-level", "type": "choice", "list": "erm-level", "title": { "fa": "سطح باقیمانده‌ی هدف", "en": "Target residual level" } },
+      { "slug": "strategy", "type": "choice", "list": "erm.strategy" },
+      { "slug": "target-level", "type": "choice", "list": "erm.level", "title": { "fa": "سطح باقیمانده‌ی هدف", "en": "Target residual level" } },
       { "slug": "same-as", "type": "lookup", "target": "erm.entry", "title": { "fa": "همان ردیف", "en": "Same as" } },
       { "slug": "status", "type": "status" }
     ],
@@ -63,16 +63,7 @@
     },
     "list": {
       "erm-entry": {
-        "columns": [
-          { "key": "code" },
-          { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
-          "entryType",
-          { "key": "description", "width": 280 },
-          "rpn",
-          "level",
-          "strategy",
-          { "key": "status" }
-        ],
+        "columns": ["code", "unitName", "entryType", { "key": "description", "width": 280 }, "rpn", "level", "strategy", "status"],
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها", "en": "New: Risk and opportunity register" },
         "args": {

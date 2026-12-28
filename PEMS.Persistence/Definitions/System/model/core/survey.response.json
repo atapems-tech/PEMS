@@ -9,7 +9,7 @@
       "module": "survey",
       "slug": "response",
       "titleField": "respondent",
-      "legacy": { "recordType": "survey-response", "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }] }
+      "legacy": { "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }] }
     },
     "menu": { "in": "survey", "order": 10, "key": "survey-response", "title": { "en": "My survey answers", "fa": "پاسخ‌های من به نظرسنجی" }, "icon": "bi-pencil-square" },
     "fields": [
@@ -57,17 +57,15 @@
             "success": { "fa": "ثبت شد. از «پاسخ‌ها» به هر پرسش امتیاز دهید.", "en": "Saved. Open Answers to score each question." },
             "redirect": "/survey/response",
             "steps": [
-              { "as": "head", "handler": "record.create", "parameters": { "map": ["campaign", "note"], "required": ["campaign"] } },
+              { "as": "head", "handler": "record.create" },
               {
-                "handler": "record.createFrom",
                 "as": "answers",
-                "parameters": {
-                  "recordType": "survey.answer",
-                  "source": { "recordType": "survey.campaign-question", "match": { "campaign": "campaign" }, "order": "item-order" },
-                  "map": ["campaign", "questionnaire", "item-order", "group-name", "group-name-fa", "kind", "scale-max", { "weight": "weight", "id": "question" }],
-                  "parent": "response",
-                  "defaults": { "respondent": "$user" }
-                },
+                "handler": "record.createFrom",
+                "recordType": "survey.answer",
+                "source": { "recordType": "survey.campaign-question", "match": { "campaign": "campaign" }, "order": "item-order" },
+                "map": ["campaign", "questionnaire", "item-order", "group-name", "group-name-fa", "kind", "scale-max", { "weight": "weight", "id": "question" }],
+                "parent": "response",
+                "defaults": { "respondent": "$user" },
                 "values": { "parentId": "step:head.id" }
               }
             ]

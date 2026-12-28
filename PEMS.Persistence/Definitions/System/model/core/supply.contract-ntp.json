@@ -58,9 +58,9 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
-      "gates": { "issue": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } } }
+      "gates": { "issue": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } } },
+      "derived": "read"
     },
     "list": {
       "contract-ntps": {
@@ -93,7 +93,7 @@
           "success": { "en": "The NTP was issued.", "fa": "NTP صادر شد." },
           "redirect": "/p/contract-details?id={contractId}",
           "steps": [
-            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" }, "values": { "contractId": "field:contractId" } },
+            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" } },
             {
               "as": "state",
               "handler": "values.compute",
@@ -114,14 +114,15 @@
             {
               "as": "ntp",
               "handler": "record.create",
-              "writes": ["reference", "effective-start-date", "contract"],
-              "parameters": { "gate": "issue", "defaults": { "issued-date": "$now", "status": "Issued" }, "map": ["issuedById"] },
+              "gate": "issue",
+              "defaults": { "issued-date": "$now", "status": "Issued" },
+              "map": ["*", "issuedById"],
               "values": { "issuedById": "context:employeeId" }
             }
           ]
         },
         "fields": [
-          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "optionsFrom": null },
+          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
           "reference",
           { "field": "effective-start-date", "label": { "en": "Effective start date", "fa": "تاریخ شروع مؤثر" }, "kind": "date" }
         ]

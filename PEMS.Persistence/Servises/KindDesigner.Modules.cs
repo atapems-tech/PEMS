@@ -22,8 +22,8 @@ public sealed partial class KindDesigner
         {
             var payload = await SettingsOfAsync(d);
             var (en, fa) = Texts(ParseOrNull(d.TitleJson));
-            rows.Add(new ModuleRow(d.Key, en, fa, payload is null || Bool(payload["enabled"]),
-                payload?["order"] is JsonValue o && o.TryGetValue<int>(out var n) ? n.ToString(CultureInfo.InvariantCulture) : "",
+            rows.Add(new ModuleRow(d.Key, en, fa, payload is null || On(payload["enabled"]),
+                WholeNumber(payload?["order"]) is { } n ? n.ToString(CultureInfo.InvariantCulture) : "",
                 Str(payload?["license"]) ?? "", parts[SlugKinds.Model].Count(m => m == d.Key), parts[SlugKinds.Workflow].Count(m => m == d.Key),
                     parts[SlugKinds.Screen].Count(m => m == d.Key),
                 d.PublishedVersion is not null, d.HasDraft));
@@ -58,8 +58,8 @@ public sealed partial class KindDesigner
         if (found is null) return [new ModuleValues(only ?? "", "", "", "true", "", "", taken, models)];
         var payload = await SettingsOfAsync(found);
         var (en, fa) = Texts(ParseOrNull(found.TitleJson));
-        return [new ModuleValues(found.Key, en, fa, payload is null || Bool(payload["enabled"]) ? "true" : "",
-            payload?["order"] is JsonValue o && o.TryGetValue<int>(out var n) ? n.ToString(CultureInfo.InvariantCulture)
+        return [new ModuleValues(found.Key, en, fa, payload is null || On(payload["enabled"]) ? "true" : "",
+            WholeNumber(payload?["order"]) is { } n ? n.ToString(CultureInfo.InvariantCulture)
                 : "", Str(payload?["license"]) ?? "", taken, models)];
     }
 

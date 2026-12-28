@@ -9,7 +9,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Services;
 
-/// <summary>The migrator center operations; see <see cref="IMigratorCenter"/>. SCRUM-1272 (decision 9 of the redesign): a package is read through the one
+/// <summary>The migrator center operations; see <see cref="IMigratorCenter"/>. A package is read through the one
 /// service of definition packages (<see cref="IDefinitionPackages"/>), and the definitions a package carries, of any kind, are imported as drafts into the
 /// runner's open change set, so they go through the same check and admin publish as an edit made on this site. The steps that are not definitions keep their
 /// path: the schema update (with its backup) of an install or update, and the data sets of a feed.</summary>
@@ -99,7 +99,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
                 en = Join(en, imported.Message.En);
                 fa = Join(fa, imported.Message.Fa);
             }
-            var converted = await shipper.UpgradeStoredAsync();   // SCRUM-1217: customer definitions get settings and inputs
+            var converted = await shipper.UpgradeStoredAsync();   // customer definitions get settings and inputs
             if (converted > 0)
             {
                 var done = DefaultTexts.Format("migrator.converted", converted);

@@ -91,14 +91,14 @@
       "gates": {
         "all-disciplines": { "roles": ["SystemAdmin", "EngineeringManager"] },
         "own-discipline": { "where": { "maintenance-group.discipline": "$userDisciplines" } },
-        "scope": { "anyOf": ["all-disciplines", "own-discipline"], "message": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." } }
+        "scope": { "anyOf": ["all-disciplines", "own-discipline"] }
       },
       "grants": [{ "permission": "WorkOrder.View", "fields": ["name", "is-active"] }]
     },
     "list": {
       "teams": {
         "title": { "en": "Maintenance Teams", "fa": "تیم‌های نگهداری" },
-        "description": { "en": "Maintenance teams: create and open a team (page definition)", "fa": "تیم‌های نگهداری: ساخت و باز کردن تیم (تعریف صفحه)" },
+        "description": { "en": "Maintenance teams: create and open a team", "fa": "تیم‌های نگهداری: ساخت و باز کردن تیم" },
         "layout": "detail-page",
         "permission": "Team.View",
         "columns": [
@@ -161,15 +161,12 @@
               "as": "team",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                    "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
-                  }
-                ],
-                "map": ["code", "name", "maintenanceGroupId", "shift", { "supervisorEmployeeId": "supervisor" }]
-              }
+              "deny": [
+                {
+                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
+                  "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
+                }
+              ]
             }
           ]
         },
@@ -180,7 +177,17 @@
           { "field": "maintenance-group", "optionsFrom": "team-groups" },
           "shift",
           { "field": "supervisor", "name": "supervisorEmployeeId", "optionsFrom": "team-employees", "searched": true, "span": 2 }
-        ]
+        ],
+        "reads": {
+          "team-groups": {
+            "title": { "en": "Maintenance groups", "fa": "گروه‌های نگهداری" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.maintenance-group",
+            "label": "{name} ({discipline.name})",
+            "order": "name"
+          }
+        }
       },
       "team-node-move": {
         "title": { "en": "Move a team node", "fa": "جابه‌جایی گره تیم" },
@@ -216,8 +223,10 @@
             {
               "as": "moved",
               "handler": "record.update",
-              "parameters": { "gate": "scope", "map": { "newParentTeamId": "parent-team", "group": "maintenance-group" } },
-              "values": { "id": "field:teamId", "newParentTeamId": "field:newParentTeamId", "group": "step:to.group" }
+              "id": "field:teamId",
+              "gate": "scope",
+              "map": { "newParentTeamId": "parent-team", "group": "maintenance-group" },
+              "values": { "newParentTeamId": "field:newParentTeamId", "group": "step:to.group" }
             }
           ]
         },
@@ -252,26 +261,24 @@
             {
               "as": "team",
               "handler": "record.create",
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
-                    "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
-                  },
-                  {
-                    "when": "!isEmpty(values.parentTeamId) and values.parentGroup != values.maintenanceGroupId",
-                    "message": { "en": "The parent team belongs to another maintenance group.", "fa": "تیم والد متعلق به گروه تعمیراتی دیگری است." }
-                  }
-                ],
-                "map": ["code", "name", "maintenanceGroupId", "parentTeamId", "nodeKind", { "supervisorEmployeeId": "supervisor" }]
-              },
-              "values": { "id": "literal:", "parentGroup": "step:parent.maintenance-group" }
+              "id": "literal:",
+              "deny": [
+                {
+                  "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
+                  "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." }
+                },
+                {
+                  "when": "!isEmpty(values.parentTeamId) and values.parentGroup != values.maintenanceGroupId",
+                  "message": { "en": "The parent team belongs to another maintenance group.", "fa": "تیم والد متعلق به گروه تعمیراتی دیگری است." }
+                }
+              ],
+              "values": { "parentGroup": "step:parent.maintenance-group" }
             }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "parent-team", "label": { "en": "Parent team id", "fa": "شناسه تیم والد" }, "kind": "number", "required": true, "optionsFrom": null },
+          { "field": "parent-team", "label": { "en": "Parent team id", "fa": "شناسه تیم والد" }, "kind": "number", "required": true },
           { "field": "maintenance-group", "optionsFrom": "team-groups" },
           "code",
           "name",
@@ -282,10 +289,7 @@
     },
     "detail": {
       "team-details": {
-        "description": {
-          "en": "One team: members, sub-teams and shifts, positions and the assignment history (page definition)",
-          "fa": "یک تیم: اعضا، زیرتیم‌ها و شیفت‌ها، سمت‌ها و تاریخچه تخصیص (تعریف صفحه)"
-        },
+        "description": { "en": "One team: members, sub-teams and shifts, positions and the assignment history", "fa": "یک تیم: اعضا، زیرتیم‌ها و شیفت‌ها، سمت‌ها و تاریخچه تخصیص" },
         "permission": "Team.View",
         "parts": {
           "content": [
@@ -321,7 +325,7 @@
                 { "key": "code", "width": 110 },
                 { "key": "name", "width": 200 },
                 { "field": "kind", "width": 100 },
-                { "key": "supervisor", "header": { "en": "Supervisor", "fa": "سرپرست" }, "width": 180 },
+                { "field": "supervisor", "width": 180 },
                 { "field": "members", "width": 90, "type": "number" },
                 { "key": "positions", "header": { "en": "Positions", "fa": "سمت‌ها" }, "width": 100, "type": "number" },
                 { "key": "vacantPositions", "header": { "en": "Vacant", "fa": "خالی" }, "width": 90, "type": "number" },
@@ -510,14 +514,6 @@
         "kind": "provider",
         "provider": "record-options",
         "parameters": { "label": "{name} ({node-kind})", "order": "name", "permission": "Team.View" }
-      },
-      "team-groups": {
-        "title": { "en": "Maintenance groups", "fa": "گروه‌های نگهداری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.maintenance-group",
-        "label": "{name} ({discipline.name})",
-        "order": "name"
       }
     }
   }

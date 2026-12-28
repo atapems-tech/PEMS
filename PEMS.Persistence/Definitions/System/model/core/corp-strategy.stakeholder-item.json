@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "مورد ذی‌نفع", "en": "Stakeholder item" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "stakeholder-item",
-      "titleField": "text",
-      "legacy": { "recordType": "corp-strategy-stakeholder-item", "columns": { "itemType": "item-type", "reviewPeriod": "review-period" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "stakeholder-item", "titleField": "text", "legacy": { "columns": { "itemType": "item-type", "reviewPeriod": "review-period" } } },
     "menu": { "in": "corp-strategy", "order": 22, "key": "corp-strategy-stakeholder-item-link" },
     "fields": [
       { "slug": "stakeholder", "type": "lookup", "title": { "fa": "ذی‌نفع", "en": "Stakeholder" }, "target": "corp-strategy.stakeholder", "required": true },
@@ -24,7 +19,7 @@
     ],
     "list": {
       "corp-strategy-stakeholder-item": {
-        "columns": ["stakeholderName", "itemTypeName", "itemOwner", "reviewPeriodName", { "key": "priority" }, { "key": "isActive", "width": 90 }],
+        "columns": ["stakeholderName", "itemTypeName", "itemOwner", "reviewPeriodName", "priority", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "مورد ذی‌نفع جدید", "en": "New stakeholder item" },
@@ -61,9 +56,9 @@
         "table": "def:related-table",
         "columns": [
           { "key": "itemTypeName", "header": { "fa": "نوع", "en": "Type" } },
-          { "key": "itemOwner", "header": { "fa": "متولی", "en": "Owner" } },
+          "itemOwner",
           { "key": "reviewPeriodName", "header": { "fa": "دوره‌ی بازنگری", "en": "Review period" } },
-          { "key": "priority" }
+          "priority"
         ],
         "width": 160,
         "args": { "id": "corp-strategy-stakeholder-stakeholder-item" }
@@ -74,16 +69,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "مورد ذی‌نفع جدید", "en": "New stakeholder item" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: مورد ذی‌نفع", "en": "Edit: Stakeholder item" }, "actionKey": "corp-strategy-stakeholder-item-update", "warnOnLeave": true },
-        "fields": [
-          "stakeholder",
-          { "name": "item-type", "optionsFrom": "corp-strategy-stakeholder-item-type-options" },
-          "text",
-          "text-fa",
-          "item-owner",
-          { "name": "review-period", "optionsFrom": "corp-strategy-period-options" },
-          "mechanism",
-          "priority"
-        ]
+        "fields": ["stakeholder", "item-type", "text", "text-fa", "item-owner", "review-period", "mechanism", "priority"]
       }
     },
     "detail": {
@@ -91,6 +77,7 @@
         "title": { "fa": "جزئیات مورد ذی‌نفع", "en": "Stakeholder item: details" },
         "record": ["stakeholderName", "itemTypeName", "text", "textFa", "itemOwner", "reviewPeriodName", "mechanism", "priority", "isActive"]
       }
-    }
+    },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" }
   }
 }

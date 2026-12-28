@@ -10,7 +10,6 @@
       "slug": "shuttle-log",
       "titleField": "route",
       "legacy": {
-        "recordType": "services-shuttle-log",
         "choices": [{ "column": "shiftId", "field": "shift", "recordType": "services-shift", "value": "code" }],
         "views": [{ "key": "services-shuttle-log", "columns": { "shiftName": "shift" } }]
       }

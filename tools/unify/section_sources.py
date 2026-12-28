@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from functools import cached_property
+from typing import NamedTuple
 
 from section_words import DETAILS, FORM, TABLE, WORDS, details_of, inputs, line, names_of, over, own_choices, provider_of, standard, whole_field, with_options
 
@@ -74,10 +75,19 @@ class Model:
     def written(self) -> dict[str, dict]:
         return written_sources(self.payload)
 
+    def own_rows(self, url) -> dict | None:
+        """What the source of an address asks, when it reads rows of the model; else None."""
+        asked = self.sources.get(re.split("[?$/]", url[3:])[0]) if isinstance(url, str) and url.startswith("/d/") else None
+        return asked if asked and self.record and asked.get("recordType") == self.record else None
+
     def names_at(self, url) -> dict | None:
         """The names besides the fields that the rows of an address give, when they are rows of the model; else None."""
-        asked = self.sources.get(re.split("[?$/]", url[3:])[0]) if isinstance(url, str) and url.startswith("/d/") else None
-        return names_of(asked) if asked and self.record and asked.get("recordType") == self.record else None
+        asked = self.own_rows(url)
+        return None if asked is None else names_of(asked)
+
+    def names_shown(self, source, names: dict) -> dict:
+        """The names a record shows: the second names of the fields of its own rows, when they are rows of the model, before those of the page."""
+        return names | ((self.own_rows(source) or {}).get("as") or {})
 
     # ---- lines
     def shown(self, name: str, names: dict) -> dict:
@@ -88,10 +98,15 @@ class Model:
             return SYSTEM.get(names.get(name) or name, {})
         return {"title": field.get("title"), "type": VIEW_TYPE.get(field["type"]), "long": field.get("multiline") or None}
 
+    def text_of(self, name: str) -> dict | None:
+        """The text of a name nothing nearer names: the standard one, else the title of the field of the model it is the camel case of."""
+        return standard(name) or name and (self.fields.get(self.slug_of(name, self.record)) or {}).get("title")
+
     def list_column(self, name: str, names: dict, width) -> dict:
         c = self.shown(name, names)
-        # the grid heads a system column itself
-        return over({"key": name, "header": None if name in SYSTEM else c.get("title"), "type": c.get("type"), "width": width}, {})
+        # the grid heads a system column and one with a standard text itself
+        header = None if name in SYSTEM else c.get("title") or (None if standard(name) else self.text_of(name))
+        return over({"key": name, "header": header, "type": c.get("type"), "width": width}, {})
 
     def part_column(self, written, names: dict | None):
         """A column of a table among other parts: a name, or an object that names it in `field`, takes the title and the type of the field when the rows are
@@ -104,16 +119,20 @@ class Model:
         name = written[FIELD] if isinstance(written, dict) else written
         column = {"key": name} if names is None else self.list_column(name, names, None)
         if "header" not in column and name not in SYSTEM:
-            column["header"] = standard(name)
+            column["header"] = self.text_of(name)
         return over(column, {k: v for k, v in written.items() if k != FIELD} if isinstance(written, dict) else {})
 
     def label(self, name: str, names: dict) -> dict:
         """A line that is only labelled: a field of the arguments of a page."""
-        return over({"key": name, "label": self.shown(name, names).get("title") or standard(name)}, {})
+        return over({"key": name, "label": self.shown(name, names).get("title") or self.text_of(name)}, {})
 
     def detail_field(self, name: str, names: dict) -> dict:
         c = self.shown(name, names)
         return self.label(name, names) | over({"type": c.get("type"), "wide": c.get("long")}, {})
+
+    def filter_line(self, written) -> dict:
+        """A filter of a page: without a label it has the text of its name."""
+        return with_options(line(written, lambda n: over({"name": n, "label": self.text_of(n)}, {}), "name"))
 
     def export_column(self, name: str, names: dict) -> dict:
         return over({"field": name, "header": self.shown(name, names).get("title")}, {})
@@ -132,6 +151,17 @@ class Model:
                      "optionsFrom": source + (".options" if "." in source else "-options") if source else None, "required": True if f.get("required") else None,
                      "maxLength": f.get("maxLength"), "min": f.get("min"), "max": f.get("max")}, {})
 
+    @property
+    def record_page(self) -> str | None:
+        """The page of one record: the first of the section `detail` (an entry under the key of the model is a screen)."""
+        return next((k for k, e in (self.payload.get("detail") or {}).items() if isinstance(e, dict) and "table" not in e
+            and not k.startswith(f"{self.record}.")), None)
+
+    def field_of(self, line) -> str | None:
+        """The field of the model a line of a form fills; None when it fills none."""
+        name = line if isinstance(line, str) else line.get("name")
+        return (line.get(FIELD) if isinstance(line, dict) else None) or (name if name in self.fields else None)
+
     def filled(self, slug: str) -> str:
         """The name of the form field that fills a field of the model: a lookup is filled by an id."""
         return re.sub("-(.)", lambda c: c[1].upper(), slug) + ("Id" if (self.fields.get(slug) or {}).get("type") == "lookup" else "")
@@ -149,7 +179,9 @@ class Model:
     def with_map(self, write: dict) -> dict:
         """What is written, with a `map` that is a list of names written out."""
         names = write.get("map")
-        return {**write, "map": name_list(names, lambda n: self.slug_of(n, write.get("recordType", self.record)))} if isinstance(names, list) else write
+        if not isinstance(names, list) or ALL in names:
+            return write
+        return {**write, "map": name_list(names, lambda n: self.slug_of(n, write.get("recordType", self.record)))}
 
     def with_names(self, asked: dict, provider: str | None) -> dict:
         """What a source reads, written out: a name in camel case in `fields` reads its field under that name (`as`), and `as` itself and
@@ -218,6 +250,8 @@ def written_sources(payload: dict) -> dict[str, dict]:
 
 def source(m: Model, entry: dict) -> dict:
     parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in SOURCE_OWN}
+    if entry.get("opensRows"):
+        parameters["permission"] = entry["permission"]
     payload = over({"kind": "grid", "provider": provider_of({"parameters": parameters})}, {k: v for k, v in entry.items() if k in SOURCE})
     if isinstance(parameters.get("lookups"), dict):
         parameters["lookups"] = [{"name": n, "field": v.split(".", 1)[0], "label": v.split(".", 1)[1]} for n, v in parameters["lookups"].items()]
@@ -227,22 +261,64 @@ def source(m: Model, entry: dict) -> dict:
     return payload
 
 
-def step(m: Model, s, filled: dict):
-    """A step on the rows of the model names no model; `writes` lists the fields of the model it writes from the form fields of the same name (`filled` where
-    the form says another)."""
+ALL, CREATE, WRITES = "*", "record.create", {"record.create", "record.update", "record.save"}   # `*`: every field the form asks
+
+
+class Asked(NamedTuple):
+    """A line of a form that asks a field of its model, by the name it posts (PEMS.Application/Definitions/AskedField.cs)."""
+    name: str
+    slug: str
+    read_only: bool
+
+
+def asked_in(asked: list[Asked], differs: dict) -> list[Asked]:
+    """The fields one way of the form asks, with what its mode differs in."""
+    own = {k: v["readOnly"] for k, v in differs.items() if isinstance(v, dict) and "readOnly" in v}
+    return [a._replace(read_only=own.get(a.name, a.read_only)) for a in asked if differs.get(a.name, a) is not None]
+
+
+def saves_asked(handler: str | None, parameters: dict) -> bool:
+    """True for a write that saves what the form asks: `map` is not said, or names `*`."""
+    said = parameters.get("map")
+    if handler not in WRITES:
+        return False
+    if isinstance(said, list):
+        return ALL in said
+    return all((p or {}).get("map") is None for p in (parameters, parameters.get("create"), parameters.get("update")))
+
+
+def own_names(handler: str | None, asked: list[Asked]) -> dict:
+    """The names a write takes from the form, each with its field; a line that is only shown is saved in a new record alone."""
+    return {a.name: a.slug for a in asked if not a.read_only or handler == CREATE}
+
+
+def with_asked(m: Model, handler: str | None, parameters: dict, asked: list[Asked]) -> dict:
+    """The parameters of a write with its map written out."""
+    own = own_names(handler, asked)
+    if not own or parameters.get("recordType") != m.record or not saves_asked(handler, parameters):
+        return m.with_map(parameters)
+    said = m.with_map({**parameters, "map": [n for n in parameters.get("map") or [] if n != ALL]})["map"]
+    return {**parameters, "map": over(own, said)}
+
+
+def step(m: Model, s, asked: list[Asked]):
+    """A step on the rows of the model names no model; `writes` lists the fields of the model it writes from the form fields that ask them; without either it
+    writes what the form asks."""
     if not isinstance(s, dict):
         return s
     if m.record and s.get("handler") in ON_ROWS:
         s = {**s, "parameters": over({"recordType": m.record}, s.get("parameters") or {})}
     if "writes" not in s:
-        return s
-    names = {filled.get(slug) or m.filled(slug): slug for slug in s["writes"]}
+        parameters = with_asked(m, s.get("handler"), s.get("parameters") or {}, asked)
+        return {**s, "parameters": parameters} if parameters else s
+    posted = {a.slug: a.name for a in asked}
+    names = {posted.get(slug) or m.filled(slug): slug for slug in s["writes"]}
     return {**{k: v for k, v in s.items() if k != "writes"},
         "parameters": {**(s.get("parameters") or {}), "map": {**names, **((s.get("parameters") or {}).get("map") or {})}},
             "values": {**{n: "field:" + n for n in names}, **(s.get("values") or {})}}
 
 
-def action(m: Model, entry: dict, names: dict | None = None, filled: dict | None = None) -> dict:
+def action(m: Model, entry: dict, names: dict | None = None, asked: list[Asked] = ()) -> dict:
     entry = form_steps.whole_action(entry, m.record)
     parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in ACTION_OWN}
     payload = {k: v for k, v in entry.items() if k in ACTION}
@@ -254,9 +330,9 @@ def action(m: Model, entry: dict, names: dict | None = None, filled: dict | None
             parameters = over({"recordType": m.record}, parameters)
     if handler == EXPORT and isinstance(parameters.get("columns"), list):
         parameters["columns"] = [line(c, lambda n: m.export_column(n, names or {}), "field") for c in parameters["columns"]]
-    parameters = m.with_map(parameters)
+    parameters = with_asked(m, handler, parameters, asked)
     if isinstance(parameters.get("steps"), list):
-        parameters["steps"] = [step(m, s, filled or {}) for s in parameters["steps"]]
+        parameters["steps"] = [step(m, s, asked) for s in parameters["steps"]]
     if parameters:
         payload["parameters"] = parameters
     return payload

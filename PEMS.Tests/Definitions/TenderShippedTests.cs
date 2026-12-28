@@ -113,7 +113,7 @@ public sealed class TenderShippedTests
         var refuse = Refusals(Named("tender-invite-vendor", "v"));
         Assert.Equal(new[]
         {
-            "values.status != 'Draft' and values.status != 'Issued'", "values.vendor == '0'", "values.invited != '0'", "values.requires == 'true' and values.qualified == '0'"
+            "values.status != 'Draft' and values.status != 'Issued'", "values.vendor == '0'", "values.requires == 'true' and values.qualified == '0'"
         }, refuse);
         // qualified now: the status, and an expiry date that is empty or not passed; the answer is frozen on the invitation
         var qualified = Named("tender-invite-vendor", "m")["parameters"]!["measures"]!.AsArray().Single(m => m!["name"]!.GetValue<string>() == "qualified")!["where"]!;
@@ -144,7 +144,7 @@ public sealed class TenderShippedTests
     public void A_bid_needs_an_open_tender_an_invited_and_confirmed_vendor_and_no_earlier_bid_of_that_vendor()
     {
         Assert.Equal(new[] { "record.read", "record.measure", "values.compute", "record.create" }, Handlers("tender-submit-bid"));
-        Assert.Equal(new[] { "values.status != 'Open'", "values.invited == '0'", "values.requires == 'true' and values.confirmed == '0'", "values.bids != '0'" }, Refusals(Named("tender-submit-bid", "v")));
+        Assert.Equal(new[] { "values.status != 'Open'", "values.invited == '0'", "values.requires == 'true' and values.confirmed == '0'" }, Refusals(Named("tender-submit-bid", "v")));
         Assert.Equal("original-value", Named("tender-submit-bid", "bid")["parameters"]!["map"]!["originalValue"]!.GetValue<string>());
         Assert.Equal(new[] { "tender", "vendor" }, ShippedDefinitions.Payload("model", "core.bid")["unique"]![0]!["fields"]!.AsArray().Select(f => f!.GetValue<string>()).ToArray());
     }

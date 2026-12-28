@@ -50,7 +50,7 @@
           { "key": "toStatusText", "header": { "en": "To", "fa": "به" }, "sortable": false, "filterable": false },
           { "key": "resultText", "header": { "en": "Result", "fa": "نتیجه" }, "sortable": false, "filterable": false },
           { "key": "actor", "header": { "en": "By", "fa": "توسط" }, "width": 160, "sortable": false, "filterable": false },
-          { "key": "decisionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" },
+          { "key": "decisionDate", "width": 170, "sortable": false, "filterable": false, "type": "datetime" },
           {
             "key": "isEmergencyOverride",
             "header": { "en": "Emergency override", "fa": "عبور اضطراری" },

@@ -11,12 +11,6 @@
   "payload": {
     "model": { "module": "quality", "slug": "itp", "titleField": "itp-number", "workflow": "itp" },
     "shared": {
-      "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
-      "lookups": [
-        { "name": "disciplineName", "field": "discipline", "label": "name" },
-        { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
-        { "name": "statusName", "field": "status" }
-      ],
       "columns": [
         { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
         { "key": "title", "width": 280 },
@@ -25,7 +19,19 @@
         { "key": "status", "width": 110 },
         { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
         { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" }
-      ]
+      ],
+      "row": {
+        "permission": "Inspection.View",
+        "fields": ["itpNumber", "title", "discipline", "equipment", "status", "revision", "created-at"],
+        "where": { "is-active": true },
+        "sort": ["-created-at"],
+        "lookups": [
+          { "name": "disciplineName", "field": "discipline", "label": "name" },
+          { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
+          { "name": "statusName", "field": "status" }
+        ],
+        "as": { "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" }
+      }
     },
     "storage": {
       "adopt": {
@@ -89,16 +95,7 @@
         "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
         "buttonsWidth": 100,
         "args": { "newUrl": "/f/qc-itp-create", "newLabel": { "en": "New ITP", "fa": "ITP جدید" }, "newPermission": "Inspection.Create" },
-        "rows": {
-          "key": "qc-itp-list",
-          "description": { "fa": "برنامه‌های فعال، تازه‌ترین اول.", "en": "The active plans, newest first." },
-          "permission": "Inspection.View",
-          "fields": { "use": "fields" },
-          "where": { "is-active": true },
-          "sort": ["-created-at"],
-          "lookups": { "use": "lookups" },
-          "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" }
-        }
+        "rows": { "use": "row", "key": "qc-itp-list", "description": { "fa": "برنامه‌های فعال، تازه‌ترین اول.", "en": "The active plans, newest first." } }
       },
       "contract-itps": {
         "title": { "en": "Linked ITPs", "fa": "ITPهای مرتبط" },
@@ -135,16 +132,7 @@
         "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
         "buttonsWidth": 100,
         "args": { "id": "recent-itps" },
-        "rows": {
-          "permission": "Inspection.View",
-          "fields": { "use": "fields" },
-          "where": { "is-active": true },
-          "sort": ["-created-at"],
-          "lookups": { "use": "lookups" },
-          "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" },
-          "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." },
-          "limit": 10
-        }
+        "rows": { "use": "row", "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." }, "limit": 10 }
       }
     },
     "form": {
@@ -158,24 +146,7 @@
           "permission": "Inspection.Create",
           "success": { "fa": "ITP ساخته شد.", "en": "The ITP was created." },
           "redirect": "/p/qc-itp-details?id={new.id}",
-          "steps": [
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "parameters": {
-                "map": [
-                  "itpNumber",
-                  "projectId",
-                  "title",
-                  "equipmentId",
-                  "description",
-                  "contractId",
-                  { "qcDisciplineId": "discipline", "referenceCodeStandard": "reference-standard", "procurementPackageId": "package" }
-                ]
-              }
-            }
-          ]
+          "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "map": ["*", { "qcDisciplineId": "discipline", "procurementPackageId": "package" }] }]
         },
         "reads": {
           "qc-package-options": {
@@ -231,13 +202,8 @@
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
         "step": "approve",
-        "save": {
-          "permission": "Inspection.Create|Inspection.Approve",
-          "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." },
-          "redirect": "/p/qc-itp-details?id={id}"
-        },
-        "fields": [{ "use": "quality.record-id" }],
-        "columns": 1
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." } },
+        "fields": [{ "use": "quality.record-id" }]
       }
     },
     "detail": {
@@ -259,14 +225,14 @@
                 "equipment",
                 { "key": "package", "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
                 { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
-                { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
+                "referenceCodeStandard",
                 { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
                 { "key": "description" }
               ]
             },
             {
               "id": "actions",
-              "bindings": { "record": { "source": "/d/qc-itp-head", "idField": "id", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/qc-itp-head" } },
               "blocks": [
                 {
                   "href": "/f/qc-itp-approve?id={{params.id}}",

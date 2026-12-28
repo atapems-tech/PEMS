@@ -65,7 +65,6 @@
               }
             },
             "values": {
-              "comment": "field:comment",
               "id": "field:id",
               "reviewer": "context:userName"
             }
@@ -123,7 +122,6 @@
               }
             },
             "values": {
-              "comment": "field:comment",
               "id": "field:id",
               "reviewer": "context:userName"
             }

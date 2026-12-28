@@ -126,37 +126,6 @@
             data-slot="sub"></small></div><ul class="pems-tree-select__group" role="group" hidden data-slot="group"></ul></li></template>
         <template data-pems-template="ts-more"><li class="pems-tree-select__more-item" role="none"><button type="button"
             class="pems-tree-select__more btn btn-link btn-sm" data-slot="button"></button></li></template>
-        <template data-pems-template="dg-root"><div class="pems-grid__shell"><div class="pems-grid__toolbar"><div class="pems-grid__search-wrap"><i
-            class="bi bi-search pems-grid__search-icon" aria-hidden="true"></i><input type="search" class="form-control form-control-sm pems-grid__search"
-            autocomplete="off" data-slot="search"></div><div class="pems-grid__tools"><button type="button"
-            class="btn btn-sm btn-outline-secondary pems-grid__tool-icon" data-act="pageFilters" data-slot="pageFiltersBtn" hidden aria-pressed="false"><i
-            class="bi bi-sliders" aria-hidden="true"></i></button><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__tool-icon"
-            data-act="summary" data-slot="summaryBtn" hidden aria-pressed="false"><i class="bi bi-bar-chart" aria-hidden="true"></i></button><button
-            type="button" class="btn btn-sm btn-outline-secondary pems-grid__tool-icon" data-act="filters" data-slot="filtersBtn" aria-pressed="false"><i
-            class="bi bi-funnel" aria-hidden="true"></i></button><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__tool-icon"
-            data-act="columns" data-slot="columnsBtn"><i class="bi bi-layout-three-columns" aria-hidden="true"></i></button><button type="button"
-            class="btn btn-sm btn-outline-secondary pems-grid__tool-icon" data-act="density" data-slot="densityBtn"><i class="bi bi-arrows-collapse"
-            aria-hidden="true"></i></button><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__tool-icon" data-act="views"
-            data-slot="viewsBtn"><i class="bi bi-bookmark" aria-hidden="true"></i></button><a
-            class="btn btn-sm btn-outline-secondary pems-grid__tool-icon" href="#" data-act="export" data-slot="exportBtn"><i
-            class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i></a></div></div><div class="pems-grid__chips" hidden
-            data-slot="chips"></div><div class="pems-grid__bulk" hidden data-slot="bulk"><span class="pems-grid__bulk-text" data-slot="bulkText"></span><span
-            class="pems-grid__bulk-actions" data-slot="bulkActions"></span><button type="button" class="btn btn-sm btn-link" data-act="clearSel"
-            data-slot="clearBtn"></button></div><div class="pems-grid__panel" hidden data-slot="panel"></div><div class="pems-grid__scroller" role="grid"
-            tabindex="0" data-slot="scroller"><div class="pems-grid__head" role="row" data-slot="head"></div><div class="pems-grid__filters" role="row" hidden
-            data-slot="filters"></div><div class="pems-grid__spacer" role="none" data-slot="spacer"><div class="pems-grid__rows" role="rowgroup"
-            data-slot="rows"></div></div></div><div class="pems-grid__footer"><div class="pems-grid__status small text-muted" role="status" aria-live="polite"
-            data-slot="status"></div><div class="pems-grid__facets" hidden data-slot="facets"></div><div class="pems-grid__pager" hidden
-            data-slot="pager"><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__pg-btn"
-            data-act="firstPage" data-slot="firstBtn"><i class="bi bi-chevron-double-left" aria-hidden="true"></i></button><button type="button"
-            class="btn btn-sm btn-outline-secondary pems-grid__pg-btn" data-act="prevPage" data-slot="prevBtn"><i class="bi bi-chevron-left"
-            aria-hidden="true"></i></button><span class="pems-grid__pg-info small text-muted" data-slot="pgInfo"></span><button type="button"
-            class="btn btn-sm btn-outline-secondary pems-grid__pg-btn" data-act="nextPage" data-slot="nextBtn"><i class="bi bi-chevron-right"
-            aria-hidden="true"></i></button><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__pg-btn"
-            data-act="lastPage" data-slot="lastBtn"><i class="bi bi-chevron-double-right" aria-hidden="true"></i></button><span
-            class="pems-grid__pg-label small text-muted" aria-hidden="true" data-slot="pgLabel"></span><select
-            class="form-select form-select-sm pems-grid__pg-size" data-slot="pgSize" aria-label="@Locale.Text(RowsPerPage)"><option
-            value="20">20</option><option value="50">50</option><option value="100">100</option></select></div></div></div></template>
         <template data-pems-template="dg-facet-chip"><button type="button" class="pems-grid__facet-chip" data-slot="btn"><span class="pems-grid__facet-label"
             data-slot="label"></span><span class="pems-grid__facet-count" data-slot="count"></span></button></template>
         <template data-pems-template="dg-hcheck"><div class="pems-grid__hcell pems-grid__hcell--check" role="columnheader"><input type="checkbox"
@@ -204,22 +173,11 @@
             data-slot="pin"></button></div></template>
         <template data-pems-template="dg-key-item"><div class="pems-grid__key-item"><kbd data-slot="key"></kbd><span data-slot="text"></span></div></template>
         <template data-pems-template="dg-menu-choice"><button type="button" class="pems-grid__menu-choice" data-slot="text"></button></template>
-        @* SCRUM-845 (R2 F-e): the personal settings of a list and its reading pane *@
-        <template data-pems-template="dg-settings-btn"><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__tool-icon" data-act="settings"
-            data-slot="button"><i class="bi bi-gear" aria-hidden="true"></i></button></template>
-        <template data-pems-template="dg-pane-btn"><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__tool-icon" data-act="paneToggle"
-            data-slot="button" aria-pressed="false"><i class="bi bi-layout-split" aria-hidden="true"></i></button></template>
-        <template data-pems-template="dg-search-btn"><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__tool-icon"
-            data-act="searchToggle" data-slot="button" aria-pressed="false"><i class="bi bi-search" aria-hidden="true"></i></button></template>
+        @* the personal settings of a list *@
         <template data-pems-template="dg-setting-select"><label class="pems-grid__setting"><span class="pems-grid__setting-text"
             data-slot="text"></span><select class="form-select form-select-sm" data-slot="select"></select></label></template>
         <template data-pems-template="dg-setting-check"><label class="pems-grid__setting pems-grid__setting--check"><input type="checkbox"
             class="form-check-input" data-slot="box"><span class="pems-grid__setting-text" data-slot="text"></span></label></template>
-        <template data-pems-template="dg-body"><div class="pems-grid__body"><div class="pems-grid__main" data-slot="main"></div></div></template>
-        <template data-pems-template="dg-pane"><aside class="pems-grid__pane"><div class="pems-grid__pane-head"><span class="pems-grid__pane-title"
-            data-slot="title"></span><span class="pems-grid__pane-actions" data-slot="actions"></span><a class="btn btn-sm btn-link pems-grid__pane-open"
-            data-slot="open"></a><button type="button" class="btn-close" data-slot="close"></button></div><iframe class="pems-grid__pane-frame"
-            data-slot="frame"></iframe></aside></template>
         <template data-pems-template="dg-view-item"><div class="pems-grid__view-item"><button type="button" class="pems-grid__view-name"
             data-slot="name"></button><button type="button" class="btn btn-sm btn-link text-danger" data-slot="remove"></button></div></template>
         <template data-pems-template="dg-view-scope"><select class="form-select form-select-sm" data-slot="scope"></select></template>
@@ -346,7 +304,6 @@
 }
 @code {
     [Parameter, EditorRequired] public ScriptTemplatesOptions Options { get; set; } = default!;
-    private static readonly TranslatableText RowsPerPage = TranslatableText.Of(("en", "Rows per page"), ("fa", "تعداد ردیف در صفحه"));
     private static readonly TranslatableText CloseText = TranslatableText.Of(("en", "Close"), ("fa", "بستن"));
     private static readonly TranslatableText RailCollapse = TranslatableText.Of(("en", "Collapse side panel"), ("fa", "جمع کردن منوی کارتابل"));
     private static readonly TranslatableText RailExpand = TranslatableText.Of(("en", "Expand side panel"), ("fa", "باز کردن منوی کارتابل"));

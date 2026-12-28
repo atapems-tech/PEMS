@@ -39,6 +39,7 @@ public sealed class DefinitionSectionsTests : IDisposable
             ["sources"] = ("data-source", "{\"kind\":\"provider\",\"provider\":\"x\"}"), ["actions"] = ("action", "{\"kind\":\"handler\",\"handler\":\"y\"}"),
             ["permissions"] = ("permission-set", "{\"module\":\"M\",\"permissions\":[]}"),
             ["routes"] = ("route", "{\"routes\":[]}"), ["seed"] = ("reference-data", "{\"lists\":[]}"),
+            ["components"] = ("component", "{\"parameters\":{},\"instances\":[]}"), ["layouts"] = ("layout", "{\"root\":{\"tag\":\"div\"}}"),
         };
         foreach (var (section, (_, json)) in expected)
             payload[section] = new JsonObject { ["old-" + section] = Entry(json) };
@@ -46,7 +47,7 @@ public sealed class DefinitionSectionsTests : IDisposable
         var container = DefinitionSections.Expand("module", "m", payload);
 
         Assert.Empty(container.Problems);
-        Assert.Equal(7, container.Definitions.Count);   // no module section: the container gives no module of its own
+        Assert.Equal(9, container.Definitions.Count);   // no module section: the container gives no module of its own
         foreach (var (section, (kind, json)) in expected)
         {
             var held = Assert.Single(container.Definitions, d => d.Key == "old-" + section);
@@ -87,7 +88,7 @@ public sealed class DefinitionSectionsTests : IDisposable
 
         Assert.Equal(("model", "shop.order", true), (own!.Kind, own.Key, own.Own));
         Same("""
-            { "titleField": "badge", "workflow": "approval", "legacy": { "entity": "Order" }, "indexes": [ { "fields": [ "badge" ] } ], "fields": [ { "slug": "badge", "type": "text" } ],
+            { "titleField": "badge", "workflow": "approval", "legacy": { "entity": "Order", "recordType": "shop-order" }, "indexes": [ { "fields": [ "badge" ] } ], "fields": [ { "slug": "badge", "type": "text" } ],
               "rules": [ { "when": "x" } ], "unique": [ [ "badge" ] ], "rights": { "create": [ "Shop.Clerk" ] }, "rowAccess": [ { "roles": [ "Shop.Clerk" ] } ] }
             """, own.PayloadJson);
     }
@@ -130,6 +131,11 @@ public sealed class DefinitionSectionsTests : IDisposable
     }
 
     [Fact]
+    public void A_flow_of_its_own_on_a_model_needs_no_origin()
+        => Same("""{ "slug": "approval", "of": "shop.order", "statuses": [ { "slug": "draft", "initial": true } ] }""", DefinitionSections.Head("flow", "shop.approval",
+            O("""{ "flow": { "slug": "approval", "of": "shop.order" }, "statuses": [ { "slug": "draft", "initial": true } ] }"""))!.PayloadJson);
+
+    [Fact]
     public void A_model_flow_answers_under_its_key_with_its_statuses_and_legacy()
     {
         var payload = O("""
@@ -143,7 +149,7 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.Equal(("workflow", "maturity.assessment"), (own!.Kind, own.Key));
         Same("""
             { "slug": "assessment", "model": "assessment", "statuses": [ { "slug": "draft", "initial": true } ], "transitions": [ { "slug": "send", "from": [ "draft" ], "to": "draft" } ],
-              "legacy": { "workflow": "maturity-assessment", "stages": { "a": "draft" } } }
+              "legacy": { "workflow": "maturity-assessment", "stages": { "a": "draft" }, "recordType": "maturity-assessment" } }
             """, own.PayloadJson);
     }
 
@@ -545,6 +551,10 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.All(index.All, h => Assert.Equal("model", h.ContainerKind));   // so ArchiveUnshippedAsync takes the old screen out of publication
         Assert.Equal("m.line-model-menu", Assert.Single(index.List("menu")).Key);
         Assert.Equal("m.lines-screen-menu", Assert.Single(DefinitionSectionIndex.Build([old]).List("menu")).Key);
+
+        // the same for a screen that moved to another key: read last, the old one gives nothing
+        index = DefinitionSectionIndex.Build([old, old with { Key = "z.lines" }], last: new HashSet<(string, string, string)> { ("core", "screen", "m.lines") });
+        Assert.All(index.All, h => Assert.Equal("z.lines", h.ContainerKey));
     }
 
     [Fact]
@@ -713,7 +723,7 @@ internal static class SpecSections
             ["titleField"] = ("model", "titleField"), ["legacy"] = ("model", "legacy"), ["workflow"] = ("model", "workflow"), ["system"] = ("model", "system"), ["fields"] = ("fields", null),
             ["indexes"] = ("storage", "indexes"), ["unique"] = ("rules", "unique"), ["rules"] = ("rules", "validation"), ["rowAccess"] = ("access", "rowAccess"), ["rights"] = ("access", "rights"),
             ["adopt"] = ("storage", "adopt"),   // guideline 14 row added by SCRUM-1323 (storage.adopt)
-            ["singleton"] = ("model", "singleton"), ["reminders"] = ("reminders", null), ["search"] = ("search", null),   // rows added by SCRUM-1250 (N4)
+            ["singleton"] = ("model", "singleton"), ["options"] = ("model", "options"), ["reminders"] = ("reminders", null), ["search"] = ("search", null),   // rows added by SCRUM-1250 (N4)
             ["index"] = ("index", null),   // row added by SCRUM-1250 (wave 2f): the knowledge-base entry of a record
             ["attachments"] = ("storage", "attachments"),   // guideline 14 row added by SCRUM-1250 E7 (storage.attachments)
             ["follows"] = ("storage", "follows"),   // guideline 14 row added by SCRUM-1130 (storage.follows)

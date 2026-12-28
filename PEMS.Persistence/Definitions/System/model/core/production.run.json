@@ -15,7 +15,13 @@
       "id-and-reason": [
         { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
         { "name": "reason", "required": true, "maxLength": 500 }
-      ]
+      ],
+      "row": {
+        "permission": "Production.View",
+        "fields": ["order", "runNumber", "status", "startDate", "endDate"],
+        "lookups": [{ "name": "orderNumber", "field": "order", "label": "order-number" }, { "name": "statusName", "field": "status" }],
+        "as": { "productionRunId": "id", "status": "statusName" }
+      }
     },
     "storage": {
       "adopt": {
@@ -90,18 +96,16 @@
         "buttonsWidth": 120,
         "args": { "id": "runs", "idField": "productionRunId" },
         "rows": {
+          "use": "row",
           "title": { "fa": "اجراهای سفارش", "en": "Runs of the order" },
           "description": { "fa": "اجراهای یک سفارش با جمع خروجی و افت هر کدام، تازه‌ترین اول.", "en": "The runs of one order with the total output and loss of each, newest first." },
-          "permission": "Production.View",
-          "fields": ["order", "runNumber", "status", "startDate", "endDate", "created-at"],
           "where": { "order": "param:id" },
           "sort": ["-created-at"],
-          "lookups": [{ "name": "orderNumber", "field": "order", "label": "order-number" }, { "name": "statusName", "field": "status" }],
           "counts": [
             { "name": "totalOutputQuantity", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
             { "name": "totalLossQuantity", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" }
           ],
-          "as": { "productionRunId": "id", "status": "statusName" }
+          "more": { "fields": ["created-at"] }
         }
       },
       "production-run-variance": {
@@ -127,20 +131,11 @@
           "permission": "Production.View",
           "provider": "record-sets",
           "sets": {
-            "run": { "model": "production.run", "fields": { "id": "id", "order": "order" }, "where": { "id": "param:id" } },
-            "order": {
-              "model": "production.order",
-              "fields": { "id": "id", "material": "material", "quantity": "planned-quantity" },
-              "by": { "field": "id", "set": "run", "column": "order" }
-            },
+            "run": { "model": "production.run", "fields": ["id", "order"], "where": { "id": "param:id" } },
+            "order": { "model": "production.order", "fields": ["id", "material", { "quantity": "planned-quantity" }], "by": { "field": "id", "set": "run", "column": "order" } },
             "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
             "recipe": { "use": "production.active-recipe" },
-            "made": {
-              "model": "production.output",
-              "fields": { "quantity": "quantity" },
-              "by": { "field": "run", "set": "run", "column": "id" },
-              "group": { "by": [], "measures": { "quantity": { "fn": "sum", "expr": "row.quantity" } } }
-            },
+            "made": { "model": "production.output", "fields": ["quantity"], "by": { "run": "run" }, "group": { "by": [], "measures": { "quantity": "sum" } } },
             "goal": {
               "rows": [{}],
               "add": {
@@ -150,7 +145,7 @@
             "items": {
               "model": "production.recipe-item",
               "fields": { "use": "production.recipe-item-fields" },
-              "by": { "field": "production-recipe", "set": "recipe", "column": "id" },
+              "by": { "production-recipe": "recipe" },
               "add": {
                 "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.goal.first.quantity / sets.recipe.first.base), 4) : 0",
                 "gross": "round(row.net * (1 + row.scrap / 100), 4)",
@@ -163,22 +158,13 @@
               "from": "items",
               "group": {
                 "by": ["materialKey", "unitKey"],
-                "measures": {
-                  "code": { "fn": "first", "expr": "row.material" },
-                  "name": { "fn": "first", "expr": "row.name" },
-                  "unit": { "fn": "first", "expr": "row.unit" },
-                  "planned": { "fn": "sum", "expr": "row.gross" }
-                }
+                "measures": { "code": { "expr": "row.material", "fn": "first" }, "name": "first", "unit": "first", "planned": { "expr": "row.gross", "fn": "sum" } }
               }
             },
-            "named": { "from": "plan", "group": { "by": ["materialKey"], "measures": { "lines": { "fn": "count", "expr": "1" } } } },
-            "inputs": {
-              "model": "production.input",
-              "fields": { "id": "id", "material": "material", "uom": "uom", "quantity": "quantity" },
-              "by": { "field": "run", "set": "run", "column": "id" }
-            },
+            "named": { "from": "plan", "group": { "by": ["materialKey"], "measures": { "lines": "count" } } },
+            "inputs": { "model": "production.input", "fields": ["id", "material", "uom", "quantity"], "by": { "run": "run" } },
             "materials": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "inputs", "column": "material" } },
-            "units": { "model": "warehouse.unit", "fields": { "id": "id", "code": "code" } },
+            "units": { "model": "warehouse.unit", "fields": ["id", "code"] },
             "consumed": {
               "from": "inputs",
               "join": { "item": { "set": "materials", "on": "row.material" }, "measure": { "set": "units", "on": "row.uom" } },
@@ -188,27 +174,18 @@
                 "materialKey": "'#' + upper(trim(coalesce(row.code, '')))",
                 "unitKey": "'#' + upper(trim(coalesce(row.unit, '')))"
               },
-              "group": {
-                "by": ["materialKey", "unitKey"],
-                "measures": { "code": { "fn": "first", "expr": "row.code" }, "unit": { "fn": "first", "expr": "row.unit" }, "quantity": { "fn": "sum", "expr": "row.quantity" } }
-              }
+              "group": { "by": ["materialKey", "unitKey"], "measures": { "code": "first", "unit": "first", "quantity": "sum" } }
             },
             "outside": {
               "from": "consumed",
-              "join": {
-                "line": { "set": "plan", "on": { "materialKey": "row.materialKey", "unitKey": "row.unitKey" } },
-                "known": { "set": "named", "on": { "materialKey": "row.materialKey" } }
-              },
+              "join": { "line": { "set": "plan", "on": ["materialKey", "unitKey"] }, "known": { "set": "named", "on": ["materialKey"] } },
               "when": "isEmpty(line)",
               "add": { "mismatch": "not isEmpty(known)" }
             },
-            "mismatched": { "from": "outside", "when": "row.mismatch", "group": { "by": ["materialKey"], "measures": { "lines": { "fn": "count", "expr": "1" } } } },
+            "mismatched": { "from": "outside", "when": "row.mismatch", "group": { "by": ["materialKey"], "measures": { "lines": "count" } } },
             "compared": {
               "from": "plan",
-              "join": {
-                "found": { "set": "consumed", "on": { "materialKey": "row.materialKey", "unitKey": "row.unitKey" } },
-                "mixed": { "set": "mismatched", "on": { "materialKey": "row.materialKey" } }
-              },
+              "join": { "found": { "set": "consumed", "on": ["materialKey", "unitKey"] }, "mixed": { "set": "mismatched", "on": ["materialKey"] } },
               "add": {
                 "materialCode": "row.code",
                 "materialName": "row.name",
@@ -269,14 +246,7 @@
           "success": { "en": "The run was created.", "fa": "اجرای تولید ایجاد شد." },
           "redirect": "/p/production-order-details?id={productionOrderId}",
           "permission": "Production.Create",
-          "steps": [
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "parameters": { "gate": "create", "map": ["equipmentId", "notes", { "productionOrderId": "order", "operatorEmployeeId": "operator", "shiftDefinitionId": "shift" }] }
-            }
-          ]
+          "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "map": ["*", { "productionOrderId": "order" }] }]
         },
         "columns": 1,
         "fields": [
@@ -301,68 +271,52 @@
         "title": { "en": "Start the run", "fa": "شروع اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "start",
-        "save": { "success": { "en": "The run started.", "fa": "اجرا شروع شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": { "use": "id" },
-        "columns": 1
+        "save": { "success": { "en": "The run started.", "fa": "اجرا شروع شد." }, "permission": "Production.Create" },
+        "fields": { "use": "id" }
       },
       "production-run-pause": {
         "title": { "en": "Pause the run", "fa": "توقف موقت اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "pause",
-        "save": { "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": { "use": "id" },
-        "columns": 1
+        "save": { "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." }, "permission": "Production.Create" },
+        "fields": { "use": "id" }
       },
       "production-run-resume": {
         "title": { "en": "Resume the run", "fa": "ازسرگیری اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "resume",
-        "save": { "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.ReleaseHold" },
-        "fields": { "use": "id" },
-        "columns": 1
+        "save": { "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." }, "permission": "Production.ReleaseHold" },
+        "fields": { "use": "id" }
       },
       "production-run-hold": {
         "title": { "en": "Hold the run", "fa": "تعلیق اجرا" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "hold",
-        "save": {
-          "success": { "en": "The run was held.", "fa": "اجرا معلق شد." },
-          "redirect": "/p/production-run-details?id={id}",
-          "permission": "Production.Hold",
-          "steps": { "use": "production.hold-with-reason" }
-        },
-        "columns": 1,
+        "save": { "success": { "en": "The run was held.", "fa": "اجرا معلق شد." }, "permission": "Production.Hold", "steps": { "use": "production.hold-with-reason" } },
         "fields": { "use": "id-and-reason" }
       },
       "production-run-complete": {
         "title": { "en": "Complete the run", "fa": "تکمیل اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "complete",
-        "save": { "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": { "use": "id" },
-        "columns": 1
+        "save": { "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." }, "permission": "Production.Create" },
+        "fields": { "use": "id" }
       },
       "production-run-cancel": {
         "title": { "en": "Cancel the run", "fa": "لغو اجرا" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "cancel",
-        "save": {
-          "success": { "en": "The run was cancelled.", "fa": "اجرا لغو شد." },
-          "redirect": "/p/production-run-details?id={id}",
-          "permission": "Production.Delete",
-          "steps": { "use": "production.cancel-with-reason" }
-        },
-        "columns": 1,
+        "save": { "success": { "en": "The run was cancelled.", "fa": "اجرا لغو شد." }, "permission": "Production.Delete", "steps": { "use": "production.cancel-with-reason" } },
         "fields": { "use": "id-and-reason" }
       }
     },
     "detail": {
       "production-run-details": {
         "description": {
-          "en": "One run: inputs, outputs, losses, events and reconciliation, with the run commands (page definition)",
-          "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا (تعریف صفحه)"
+          "en": "One run: inputs, outputs, losses, events and reconciliation, with the run commands",
+          "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا"
         },
         "permission": "Production.View",
         "parts": {
@@ -375,13 +329,13 @@
                 { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
                 { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
                 "status",
-                { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
-                { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
+                { "key": "startDate", "type": "date" },
+                { "key": "endDate", "type": "date" },
                 "workCenter",
                 "equipment",
                 "operator",
                 "shift",
-                { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
+                "holdReason",
                 { "key": "notes", "wide": null },
                 { "key": "reconciliationNote", "label": { "en": "Reconciliation", "fa": "تطبیق" } },
                 { "key": "totalInput", "label": { "en": "Total input", "fa": "جمع ورودی" } },
@@ -414,6 +368,7 @@
         },
         "reads": {
           "production-run-head": {
+            "use": "row",
             "let": {
               "rows": "row.inRows + row.outRows + row.lossRows",
               "without-unit": "row.inNoUnit + row.outNoUnit + row.lossNoUnit",
@@ -425,16 +380,6 @@
               "fa": "یک اجرا با سفارش، مرکز کار، تجهیز، اپراتور و شیفت آن و تطبیق ورودی، خروجی و افت.",
               "en": "One run with its order, work center, equipment, operator and shift, and the reconciliation of input, output and loss."
             },
-            "permission": "Production.View",
-            "fields": ["order", "runNumber", "status", "startDate", "endDate", "work-center", "equipment", "operator", "shift", "notes", "holdReason"],
-            "lookups": [
-              { "name": "orderNumber", "field": "order", "label": "order-number" },
-              { "name": "statusName", "field": "status" },
-              { "name": "workCenterCode", "field": "work-center", "label": "code" },
-              { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
-              { "name": "operatorName", "field": "operator", "label": "{first-name} {last-name}" },
-              { "name": "shiftName", "field": "shift", "label": "name" }
-            ],
             "counts": [
               { "name": "totalInput", "recordType": "production.input", "parent": "run", "measure": "sum", "field": "quantity" },
               { "name": "totalOutput", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
@@ -471,14 +416,15 @@
                 "sortable": false
               }
             ],
-            "as": {
-              "productionRunId": "id",
-              "productionOrderId": "order",
-              "status": "statusName",
-              "workCenter": "workCenterCode",
-              "equipment": "equipmentName",
-              "operator": "operatorName",
-              "shift": "shiftName"
+            "as": { "productionOrderId": "order", "workCenter": "workCenterCode", "equipment": "equipmentName", "operator": "operatorName", "shift": "shiftName" },
+            "more": {
+              "fields": ["work-center", "equipment", "operator", "shift", "notes", "holdReason"],
+              "lookups": [
+                { "name": "workCenterCode", "field": "work-center", "label": "code" },
+                { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
+                { "name": "operatorName", "field": "operator", "label": "{first-name} {last-name}" },
+                { "name": "shiftName", "field": "shift", "label": "name" }
+              ]
             }
           }
         }
@@ -488,8 +434,8 @@
       "production-oee": {
         "title": { "en": "Production OEE Analytics", "fa": "داشبورد OEE تولید" },
         "description": {
-          "en": "ISO 22400 Overall Equipment Effectiveness (Availability x Performance x Quality) by work center (page definition)",
-          "fa": "اثربخشی کلی تجهیزات (OEE) بر اساس ISO 22400 به تفکیک مرکز کار (تعریف صفحه)"
+          "en": "ISO 22400 Overall Equipment Effectiveness (Availability x Performance x Quality) by work center",
+          "fa": "اثربخشی کلی تجهیزات (OEE) بر اساس ISO 22400 به تفکیک مرکز کار"
         },
         "permission": "Production.View",
         "layout": "detail-page",
@@ -536,10 +482,10 @@
                   "endDay": "max(row.fromDay, row.toDay)"
                 }
               },
-              "centers": { "model": "production.work-center", "fields": { "id": "id", "code": "code", "name": "name" }, "where": { "is-active": true, "id": "param:workCenterId?" } },
+              "centers": { "model": "production.work-center", "fields": ["id", "code", "name"], "where": { "is-active": true, "id": "param:workCenterId?" } },
               "runs": {
                 "model": "production.run",
-                "fields": { "id": "id", "order": "order", "center": "work-center", "started": "start-date", "ended": "end-date" },
+                "fields": ["id", "order", { "center": "work-center", "started": "start-date", "ended": "end-date" }],
                 "where": { "start-date": { "gte": "expr:sets.window.first.startDay", "lt": "expr:addDays(sets.window.first.endDay, 1)" } }
               },
               "orders": {
@@ -550,23 +496,23 @@
               "stops": {
                 "model": "production.downtime",
                 "fields": { "runId": "run", "started": "start-time", "ended": "end-time" },
-                "by": { "field": "run", "set": "runs", "column": "id" },
-                "group": { "by": ["runId"], "measures": { "minutes": { "fn": "sum", "expr": "max(0, diffHours(coalesce(row.ended, now()), row.started) * 60)" } } }
+                "by": { "run": "runs" },
+                "group": { "by": ["runId"], "measures": { "minutes": { "expr": "max(0, diffHours(coalesce(row.ended, now()), row.started) * 60)", "fn": "sum" } } }
               },
               "outputs": {
                 "model": "production.output",
                 "fields": { "runId": "run", "quantity": "quantity", "kind": "classification" },
-                "by": { "field": "run", "set": "runs", "column": "id" },
+                "by": { "run": "runs" },
                 "group": {
                   "by": ["runId"],
-                  "measures": { "good": { "fn": "sum", "expr": "row.quantity" }, "primary": { "fn": "sum", "expr": "row.quantity", "when": "row.kind == 'Primary'" } }
+                  "measures": { "good": { "expr": "row.quantity", "fn": "sum" }, "primary": { "expr": "row.quantity", "fn": "sum", "when": "row.kind == 'Primary'" } }
                 }
               },
               "losses": {
                 "model": "production.loss",
                 "fields": { "runId": "run", "quantity": "quantity" },
-                "by": { "field": "run", "set": "runs", "column": "id" },
-                "group": { "by": ["runId"], "measures": { "quantity": { "fn": "sum", "expr": "row.quantity" } } }
+                "by": { "run": "runs" },
+                "group": { "by": ["runId"], "measures": { "quantity": "sum" } }
               },
               "placed": {
                 "from": "runs",
@@ -586,21 +532,11 @@
                   "loss": "coalesce(lost.quantity, 0)"
                 }
               },
-              "asked": { "from": "placed", "group": { "by": ["place", "order"], "measures": { "ordered": { "fn": "first", "expr": "row.ordered" } } } },
-              "planned": { "from": "asked", "group": { "by": ["place"], "measures": { "ordered": { "fn": "sum", "expr": "row.ordered" } } } },
+              "asked": { "from": "placed", "group": { "by": ["place", "order"], "measures": { "ordered": "first" } } },
+              "planned": { "from": "asked", "group": { "by": ["place"], "measures": { "ordered": "sum" } } },
               "worked": {
                 "from": "placed",
-                "group": {
-                  "by": ["place"],
-                  "measures": {
-                    "runs": { "fn": "count", "expr": "1" },
-                    "minutes": { "fn": "sum", "expr": "row.minutes" },
-                    "stopped": { "fn": "sum", "expr": "row.stopped" },
-                    "good": { "fn": "sum", "expr": "row.good" },
-                    "primary": { "fn": "sum", "expr": "row.primary" },
-                    "loss": { "fn": "sum", "expr": "row.loss" }
-                  }
-                }
+                "group": { "by": ["place"], "measures": { "runs": "count", "minutes": "sum", "stopped": "sum", "good": "sum", "primary": "sum", "loss": "sum" } }
               },
               "rows": {
                 "from": "centers",

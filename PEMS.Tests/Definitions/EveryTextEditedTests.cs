@@ -80,7 +80,7 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
                 var served = await e.Store.GetPublishedAsync(expected.Kind, expected.Key);
                 definitions++;
                 if (served is not null && JsonNode.DeepEquals(InOneOrder(expected.PayloadJson), InOneOrder(served.PayloadJson))) continue;
-                var (asked, given) = (expected.PayloadJson, served?.PayloadJson ?? "");
+                var (asked, given) = (InOneOrder(expected.PayloadJson).ToJsonString(), served is null ? "" : InOneOrder(served.PayloadJson).ToJsonString());
                 var at = asked.Zip(given).TakeWhile(pair => pair.First == pair.Second).Count();
                 problems.Add($"{name}, {expected.Kind} {expected.Key}: the users do not get the change: {Around(asked, at)} <> {Around(given, at)}");
             }
@@ -95,6 +95,17 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
         var node = JsonNode.Parse(payload)!;
         if (node["parameters"]?["lookups"] is JsonArray lookups)
             node["parameters"]!["lookups"] = new JsonArray(lookups.OrderBy(l => (string?)l?["name"], StringComparer.Ordinal).Select(l => l?.DeepClone()).ToArray());
-        return node;
+        return Sorted(node)!;
     }
+
+    // a row set sorts the codes it gives, so the order they are written in says nothing
+    private static JsonObject Codes(JsonObject codes) => new(codes.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => KeyValuePair.Create(c.Key,
+        c.Value is JsonArray list ? new JsonArray(list.Select(Sorted).OrderBy(e => e?.ToJsonString(), StringComparer.Ordinal).ToArray()) : Sorted(c.Value))));
+
+    private static JsonNode? Sorted(JsonNode? node) => node switch
+    {
+        JsonObject o => new JsonObject(o.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => KeyValuePair.Create(p.Key, p is { Key: "codes", Value: JsonObject codes } ? Codes(codes) : Sorted(p.Value)))),
+        JsonArray a => new JsonArray(a.Select(Sorted).ToArray()),
+        _ => node?.DeepClone(),
+    };
 }

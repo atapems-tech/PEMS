@@ -50,23 +50,9 @@
     },
     "form": {
       "mmd-create-certification": {
+        "use": "maintenance.new-name",
         "title": { "en": "Create certification", "fa": "ایجاد گواهینامه" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Certification created.", "fa": "گواهینامه ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "map": ["name", "disciplineId", "description"],
-          "required": ["name"]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "name", "maxLength": 500 },
-          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "save": { "success": { "en": "Certification created.", "fa": "گواهینامه ساخته شد." } }
       },
       "mmd-toggle-certification-active": {
         "use": "maintenance.toggle",

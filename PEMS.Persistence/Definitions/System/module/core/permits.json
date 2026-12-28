@@ -11,10 +11,19 @@
   "payload": {
     "module": { "slug": "permits", "enabled": true },
     "shared": {
-      "allowed-by-the-permit-rules": {
-        "as": "allowed",
-        "handler": "values.compute",
-        "parameters": {
+      "allowed-by-the-permit-rules": [
+        {
+          "as": "authority",
+          "handler": "rows.read",
+          "id": "field:{permit}",
+          "source": "permit-authority-check",
+          "args": { "id": "param:id", "case": "param:case" },
+          "first": { "failed": "failed", "text": "text" },
+          "values": { "case": "{case}" }
+        },
+        {
+          "as": "allowed",
+          "handler": "values.compute",
           "refuse": [
             {
               "when": "isEmpty(values.failed)",
@@ -22,12 +31,12 @@
             },
             { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
           ],
-          "values": { "ok": "true" }
-        },
-        "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-      },
+          "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
+        }
+      ],
       "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
-      "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
+      "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" },
+      "step-of-its-permit": { "warnOnLeave": true, "redirect": "/p/permit-details?id={permitId}" }
     },
     "contents": {
       "models": [
@@ -188,10 +197,6 @@
         }
       }
     },
-    "settings": {
-      "linkTargets": {
-        "permits.permit-approval": "/p/permit-details?id={id}"
-      }
-    }
+    "settings": { "linkTargets": { "permits.permit-approval": "/p/permit-details?id={id}" } }
   }
 }

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "هدف خرد", "en": "Micro objective" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "micro-objective", "titleField": "code", "legacy": { "recordType": "corp-strategy-micro-objective" } },
+    "model": { "module": "corp-strategy", "slug": "micro-objective", "titleField": "code", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 42, "key": "corp-strategy-micro-objective-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },
@@ -24,7 +24,7 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-micro-objective": {
-        "columns": [{ "key": "code" }, "unitStrategyName", "title", { "key": "titleFa" }, "indicatorCode", "indicatorName", "periodName", { "key": "isActive", "width": 90 }],
+        "columns": ["code", "unitStrategyName", "title", "titleFa", "indicatorCode", "indicatorName", "periodName", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "هدف خرد جدید", "en": "New micro objective" },
@@ -40,10 +40,10 @@
         "title": { "fa": "هدف خرد", "en": "Micro objective" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           "title",
           "titleFa",
-          { "key": "indicatorCode" },
+          "indicatorCode",
           { "key": "indicatorName", "header": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" } },
           { "key": "periodName", "header": { "fa": "دوره‌ی پایش", "en": "Monitoring period" } }
         ],
@@ -56,20 +56,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "هدف خرد جدید", "en": "New micro objective" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هدف خرد", "en": "Edit: Micro objective" }, "actionKey": "corp-strategy-micro-objective-update", "warnOnLeave": true },
-        "fields": [
-          "code",
-          "unit-strategy",
-          "title",
-          "title-fa",
-          "indicator-code",
-          "indicator",
-          { "name": "period", "optionsFrom": "corp-strategy-period-options" },
-          { "name": "direction", "optionsFrom": "corp-strategy-direction-options" },
-          "baseline",
-          "target",
-          "unit-of-measure",
-          "weight"
-        ]
+        "fields": ["code", "unit-strategy", "title", "title-fa", "indicator-code", "indicator", "period", "direction", "baseline", "target", "unit-of-measure", "weight"]
       }
     },
     "detail": {

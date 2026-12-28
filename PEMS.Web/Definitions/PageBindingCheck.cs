@@ -142,11 +142,9 @@ internal static class PageBindingCheck
     {
         if (node is not JsonObject rec) { errors.WrongType(at, "record is an object (source, idField, id)."); return; }
         Source(rec["source"], at, errors);
-        var firstRow = On(rec["first"]);   // batch 5: the first row of the source needs no id
-        if (!firstRow && Word(rec["idField"]) is null)
-            errors.Required(at + "/idField", "idField names the row property of the id.");
-        if (!firstRow && Str(rec["id"]) is null)
-            errors.Required(at + "/id", "id is text, usually {{params.id}}.");
+        if (rec["idField"] is { } idField && Word(idField) is null)
+            errors.WrongType(at + "/idField", "idField names the row property of the id (without it: id).");
+        if (rec["id"] is { } id && Str(id) is null) errors.WrongType(at + "/id", "id is text (without it: {{params.id}}).");
         if (rec["map"] is { } map && !(map is JsonObject mo && mo.All(m => Str(m.Value) is not null)))
             errors.WrongType(at + "/map", "map is an object: option name to row property.");
         RecordNumberText.Check(rec[RecordNumberText.Key], rec["map"], at, errors);
@@ -159,15 +157,10 @@ internal static class PageBindingCheck
             }
             else errors.WrongType(at + "/showWhen", "showWhen is an expression (text) over record.");
         }
-        // "empty" sets inputs when the source has no row (a fa/en text, or a plain value), e.g. { "value": { "en": "No employee is linked.", "fa": ... } }
-        if (rec["empty"] is { } emptyNode)
-        {
-            if (emptyNode is not JsonObject emptyInputs || emptyInputs.Count == 0)
-                errors.WrongType(at + "/empty", "empty is an object: input name -> a fa/en text or a value, used when there is no row.");
-            else foreach (var (inputName, inputValue) in emptyInputs)
-                if (inputValue is JsonObject) DataSourceDefinitionKind.CheckLabel(inputValue, at + "/empty/" + inputName, errors);
-                else if (inputValue is not JsonValue) errors.WrongType(at + "/empty/" + inputName, "An empty input is a fa/en text or a value.");
-        }
+        if (rec["empty"] is { } empty && empty is not JsonObject)
+            errors.WrongType(at + "/empty", "empty is an object: input name -> a fa/en text or a value, used when there is no row.");
+        foreach (var (input, value) in rec["empty"] as JsonObject ?? [])
+            if (value is JsonObject) DataSourceDefinitionKind.CheckLabel(value, at + "/empty/" + input, errors);
         errors.ExpectOnly(rec, CatalogInputs.Of("binding.record"), at, "a property of a record binding");
     }
 

@@ -1,5 +1,4 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Domain/Entities/AIDocumentClassification.cs | clean | bf0b192159 |  | 
 PEMS.Domain/Entities/AIExtractedTag.cs | clean | d3fc6d4cff |  | 
 PEMS.Domain/Entities/ActorResolution/WorkflowActorResponsibility.cs | clean | 236b3cd2c9 |  | 
 PEMS.Domain/Entities/AdminRecoveryCode.cs | ok | 27f8d39025 |  | SCRUM-1398
@@ -8,7 +7,6 @@ PEMS.Domain/Entities/AppliedPackage.cs | clean | 527aea6d4b |  |
 PEMS.Domain/Entities/Asset.cs | clean | 55dd01b259 |  | 
 PEMS.Domain/Entities/AuditLog.cs | clean | 2c516ed68a |  | 
 PEMS.Domain/Entities/AuthorizationAuditLog.cs | clean | ed78ff35be |  | 
-PEMS.Domain/Entities/BarcodeIdentity.cs | clean | 4cfef7db4b |  | 
 PEMS.Domain/Entities/Bid.cs | clean | a671fe80f8 |  | 
 PEMS.Domain/Entities/BidEvaluation.cs | clean | f1bb87a9ac |  | 
 PEMS.Domain/Entities/CalibrationHistory.cs | clean | b29941921f |  | 
@@ -22,7 +20,6 @@ PEMS.Domain/Entities/ContractDocument.cs | clean | 1e331698d8 |  |
 PEMS.Domain/Entities/ContractNTP.cs | clean | 95e24aa2f2 |  | 
 PEMS.Domain/Entities/ControlLoop.cs | clean | 908f5a4e9a |  | 
 PEMS.Domain/Entities/CorrespondentParty.cs | clean | 39ab1e6143 |  | 
-PEMS.Domain/Entities/Crew.cs | clean | 29e334b6d7 |  | 
 PEMS.Domain/Entities/DatabaseUpdateRun.cs | clean | f09a3ca29b |  | 
 PEMS.Domain/Entities/DefinitionGrant.cs | clean | d14a803040 |  | 
 PEMS.Domain/Entities/DefinitionGrantSummary.cs | clean | f43d39c5d3 |  | 
@@ -38,18 +35,15 @@ PEMS.Domain/Entities/DocumentTypeCode.cs | clean | 408a77fae2 |  |
 PEMS.Domain/Entities/DocumentWorkflow.cs | clean | 0f11a17609 |  | 
 PEMS.Domain/Entities/Employee.cs | clean | 2a3a0c4df6 |  | 
 PEMS.Domain/Entities/EmployeeAssignment.cs | clean | fae1cc2299 |  | 
-PEMS.Domain/Entities/EmployeeLaborRate.cs | clean | 7fd1dda768 |  | 
 PEMS.Domain/Entities/EngineeringDocument.cs | clean | 52eaace1b7 |  | 
 PEMS.Domain/Entities/Equipment.cs | clean | 6582b0dce2 |  | 
 PEMS.Domain/Entities/EquipmentClass.cs | clean | d5d8470645 |  | 
 PEMS.Domain/Entities/EquipmentCriticality.cs | clean | 8d7769abbe |  | 
 PEMS.Domain/Entities/EquipmentTag.cs | clean | a21e0707c0 |  | 
 PEMS.Domain/Entities/EvaluationProfile.cs | clean | 912bc080e3 |  | 
-PEMS.Domain/Entities/FailureRecord.cs | clean | 10fc729b68 |  | 
 PEMS.Domain/Entities/FailureTaxonomy.cs | clean | eae68fbf31 |  | 
 PEMS.Domain/Entities/Finding.cs | clean | 3e4e8c2420 |  | 
 PEMS.Domain/Entities/FunctionalLocation.cs | clean | 93de1dfca2 |  | 
-PEMS.Domain/Entities/GasTest.cs | clean | cb9a26f942 |  | 
 PEMS.Domain/Entities/GridSavedView.cs | clean | 15577c047e |  | 
 PEMS.Domain/Entities/IOPoint.cs | clean | 96f3fe1744 |  | 
 PEMS.Domain/Entities/IStoredFile.cs | ok | 0a813b03c7 |  | SCRUM-1387
@@ -57,12 +51,10 @@ PEMS.Domain/Entities/InspectionRecord.cs | clean | c78a359f80 |  |
 PEMS.Domain/Entities/Instrument.cs | clean | 293b2424c4 |  | 
 PEMS.Domain/Entities/InventoryTransaction.cs | clean | 91bfa8b0b9 |  | 
 PEMS.Domain/Entities/IrnReceipt.cs | clean | 8887d1e5fa |  | 
-PEMS.Domain/Entities/IsolationPoint.cs | clean | a7b31800cc |  | 
 PEMS.Domain/Entities/JobPlan.cs | clean | c7c678ec16 |  | 
 PEMS.Domain/Entities/JobPlanRequiredMaterial.cs | clean | 734a4655c1 |  | 
 PEMS.Domain/Entities/JobPlanRequiredSkill.cs | clean | b213911e3a |  | 
 PEMS.Domain/Entities/KnowledgeBaseEntry.cs | clean | 5368bb8a86 |  | 
-PEMS.Domain/Entities/KpiTarget.cs | clean | 0a99a5325c |  | 
 PEMS.Domain/Entities/Letter.cs | clean | 21a1eb85e8 |  | 
 PEMS.Domain/Entities/LetterLink.cs | clean | 3ee455c0ec |  | 
 PEMS.Domain/Entities/LetterReferral.cs | clean | 8e21c7c12b |  | 
@@ -72,13 +64,11 @@ PEMS.Domain/Entities/MOC.cs | clean | e71eae5370 |  |
 PEMS.Domain/Entities/MaintenanceActivity.cs | clean | 3ea090a387 |  | 
 PEMS.Domain/Entities/MaintenanceDocument.cs | clean | e90616f44e |  | 
 PEMS.Domain/Entities/MaintenanceGroup.cs | clean | 646d100cb6 |  | 
-PEMS.Domain/Entities/MaintenanceHistory.cs | clean | fe1794b45e |  | 
 PEMS.Domain/Entities/MaintenancePlan.cs | clean | d227979ee0 |  | 
 PEMS.Domain/Entities/MaintenanceRole.cs | clean | 2dd882ec23 |  | 
 PEMS.Domain/Entities/MaintenanceSpareUsage.cs | clean | 6087efb9cf |  | 
 PEMS.Domain/Entities/MaintenanceStrategy.cs | clean | d72be7b1dc |  | 
 PEMS.Domain/Entities/MaintenanceStrategyAssignment.cs | clean | 59902e04fb |  | 
-PEMS.Domain/Entities/MaintenanceStrategyHistory.cs | clean | b00a538142 |  | 
 PEMS.Domain/Entities/MaintenanceStrategyType.cs | clean | 389b34d02a |  | 
 PEMS.Domain/Entities/MaintenanceTask.cs | clean | 33d1119eb3 |  | 
 PEMS.Domain/Entities/MaintenanceType.cs | clean | 54f683ebb2 |  | 
@@ -101,7 +91,6 @@ PEMS.Domain/Entities/PartCatalogueRequestAttribute.cs | clean | dc30b6e31f |  |
 PEMS.Domain/Entities/PasswordHistoryEntry.cs | ok | 10c5b28baf |  | SCRUM-1398
 PEMS.Domain/Entities/Permission.cs | clean | a22c8473bf |  | 
 PEMS.Domain/Entities/Permit.cs | clean | af76f5ca1b |  | 
-PEMS.Domain/Entities/PermitExecutionRequirement.cs | clean | 0fdc3809a2 |  | 
 PEMS.Domain/Entities/Position.cs | clean | 1da2453990 |  | 
 PEMS.Domain/Entities/ProcurementApproval.cs | clean | 518ba73c9e |  | 
 PEMS.Domain/Entities/ProcurementPackage.cs | clean | b001d61b28 |  | 
@@ -117,13 +106,12 @@ PEMS.Domain/Entities/ProductionRecipeItem.cs | clean | 1e664737f4 |  |
 PEMS.Domain/Entities/ProductionRun.cs | clean | 43a2ea9c49 |  | 
 PEMS.Domain/Entities/ProductionTarget.cs | clean | e3563051ce |  | 
 PEMS.Domain/Entities/ProductionWorkCenter.cs | clean | 2201477b00 |  | 
-PEMS.Domain/Entities/Project.cs | clean | c0ccec0f52 |  | 
+PEMS.Domain/Entities/Project.cs | clean | 8d2e1114b4 |  | 
 PEMS.Domain/Entities/PurchaseOrder.cs | clean | e0c1e297d6 |  | 
 PEMS.Domain/Entities/QCDiscipline.cs | clean | 6243cd6d57 |  | 
 PEMS.Domain/Entities/Qualification.cs | clean | b36c1504f0 |  | 
 PEMS.Domain/Entities/RcmFmea.cs | clean | 1210c3b43d |  | 
 PEMS.Domain/Entities/ReferenceDataRowState.cs | clean | 47f82914ca |  | 
-PEMS.Domain/Entities/RequiredSkill.cs | clean | def22ad47a |  | 
 PEMS.Domain/Entities/RoleAssignment.cs | clean | 6d2b61588a |  | 
 PEMS.Domain/Entities/RoleModuleAction.cs | clean | e1503f1a27 |  | 
 PEMS.Domain/Entities/RolePermission.cs | clean | e9e5493c29 |  | 
@@ -142,7 +130,6 @@ PEMS.Domain/Entities/StaticEquipment.cs | clean | 73645bf218 |  |
 PEMS.Domain/Entities/StorageLocation.cs | clean | b945e12f7f |  | 
 PEMS.Domain/Entities/StorageProvider.cs | ok | 4b1b25ecbb |  | SCRUM-1398
 PEMS.Domain/Entities/StorageRoute.cs | clean | c3bd113728 |  | 
-PEMS.Domain/Entities/TableExtractionRow.cs | clean | 3b08dfc439 |  | 
 PEMS.Domain/Entities/Tag.cs | clean | b48be728ab |  | 
 PEMS.Domain/Entities/Team.cs | clean | 6aead49476 |  | 
 PEMS.Domain/Entities/TeamMember.cs | clean | 474a75d85c |  | 
@@ -160,14 +147,9 @@ PEMS.Domain/Entities/Warehouse.cs | clean | 6769854129 |  |
 PEMS.Domain/Entities/WebAuthnCredential.cs | ok | 0fd8a3b50d |  | SCRUM-1398
 PEMS.Domain/Entities/WorkOrder.cs | clean | d7838606a2 |  | 
 PEMS.Domain/Entities/WorkOrderChangeLog.cs | clean | 077ddc7a19 |  | 
-PEMS.Domain/Entities/WorkOrderDisciplineFinding.cs | clean | 2e1c288cb5 |  | 
-PEMS.Domain/Entities/WorkOrderDisciplineReferral.cs | clean | 23af2c724a |  | 
 PEMS.Domain/Entities/WorkOrderLabor.cs | clean | ecdd7a1b97 |  | 
 PEMS.Domain/Entities/WorkOrderMaterial.cs | clean | e37f315615 |  | 
-PEMS.Domain/Entities/WorkOrderStatusHistory.cs | clean | 16fe6681a3 |  | 
-PEMS.Domain/Entities/WorkOrderTask.cs | clean | 2f8a18176a |  | 
 PEMS.Domain/Entities/WorkRequest.cs | clean | 72e7708bb7 |  | 
-PEMS.Domain/Entities/WorkRequestStatusHistory.cs | clean | 925fe17ee2 |  | 
 PEMS.Domain/Entities/Workflow/WorkflowBinding.cs | clean | 55bc37af19 |  | 
 PEMS.Domain/Entities/Workflow/WorkflowConfigAudit.cs | clean | c8b7802e7d |  | 
 PEMS.Domain/Entities/Workflow/WorkflowDefinition.cs | clean | bee533473f |  | 

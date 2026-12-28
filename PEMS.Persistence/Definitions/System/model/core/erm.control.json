@@ -6,13 +6,13 @@
   "title": { "fa": "کنترل‌های موجود", "en": "Existing controls" },
   "description": { "fa": "کنترل‌های یک ریسک با نوع، مالک و اثربخشی.", "en": "Controls of a risk with type, owner and effectiveness." },
   "payload": {
-    "model": { "module": "erm", "slug": "control", "titleField": "description", "legacy": { "recordType": "erm-control" } },
+    "model": { "module": "erm", "slug": "control", "titleField": "description", "legacy": true },
     "menu": { "in": "erm", "order": 8, "key": "erm-control-link" },
     "fields": [
       { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },
       { "slug": "description", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "twin": "description-fa" },
       { "slug": "description-fa", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500 },
-      { "slug": "control-type", "type": "choice", "list": "erm-control-type", "title": { "fa": "نوع", "en": "Type" } },
+      { "slug": "control-type", "type": "choice", "list": "erm.control-type", "title": { "fa": "نوع", "en": "Type" } },
       { "slug": "owner", "type": "user", "title": { "fa": "مالک", "en": "Owner" } },
       { "slug": "effectiveness", "type": "number", "title": { "fa": "اثربخشی (۰ تا ۴)", "en": "Effectiveness (0-4)" }, "min": 0, "max": 4 },
       { "slug": "assessed-on", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed on" } }
@@ -33,7 +33,7 @@
       "erm-control-grid": {
         "title": { "fa": "کنترل‌های موجود", "en": "Existing controls" },
         "table": "def:related-table",
-        "columns": [{ "key": "description", "width": 280 }, { "key": "controlType", "header": { "fa": "نوع", "en": "Type" } }, "effectiveness", "isActive"],
+        "columns": [{ "key": "description", "width": 280 }, "controlType", "effectiveness", "isActive"],
         "args": { "id": "erm-entry-control" }
       }
     },

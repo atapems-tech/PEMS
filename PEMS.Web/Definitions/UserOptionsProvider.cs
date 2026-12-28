@@ -13,14 +13,10 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : Definitio
 
     protected override void Check(System.Text.Json.Nodes.JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee", "byRelation" })
-            errors.Expect(parameters?[flag], IsYesNo, "/" + flag, flag + " is true or false.");
         if (parameters?["firstWithPermission"] is { } right && !(Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }]))
             errors.WrongType("/firstWithPermission", "firstWithPermission is a permission name, as in Module.Action.");
         if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace)))
             errors.WrongType("/readers", "readers is a list of role names: any other user gets no options.");
-        if (parameters?["value"] is { } value && Str(value) is not ("id" or "userName"))
-            errors.WrongType("/value", "value is userName (the default, what a user field stores) or id (what a field with a user id stores).");
     }
 
     /// <summary>The place of an employee in <c>byRelation</c>: 0 a manager of the reader, 1 a peer, 2 somebody below, 3 anybody else. Pure.</summary>

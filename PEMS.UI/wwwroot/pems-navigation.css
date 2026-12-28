@@ -199,9 +199,6 @@
 .pems-stepper[data-pems-variant="icons"] .pems-stepper__step--rejected .pems-stepper__mark { background: var(--bs-danger);
     border-color: var(--bs-danger); color: var(--bs-white); }
 @media (prefers-reduced-motion: reduce) {
-    .pems-tabs[data-pems-variant="minimal"] .pems-tabs__tab,
-    :is(.pems-content-blocks[data-pems-variant="minimal"], .pems-content-blocks[data-pems-variant="strip"],
-        .pems-tabs[data-pems-variant="minimal"] .pems-content-blocks) a { transition: none; }
     :is(.pems-content-blocks[data-pems-variant="minimal"], .pems-content-blocks[data-pems-variant="strip"],
         .pems-tabs[data-pems-variant="minimal"] .pems-content-blocks) a:active { transform: none; }
 }
@@ -209,19 +206,6 @@
 .pems-stepper[data-pems-variant="icons"] .pems-stepper__text { display: flex; flex-direction: column; align-items: center; }
 .pems-stepper[data-pems-variant="icons"] .pems-stepper__label { font-weight: 600; }
 .pems-stepper__detail { font-size: .72rem; color: var(--pems-text-muted); font-weight: 400; }
-/* Stepper, orientation vertical: the stages in a column joined by a vertical line (the former aside-only stepper, now an input). */
-.pems-stepper[data-pems-orientation="vertical"] .pems-stepper__list { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch;
-    gap: 0.85rem; }
-.pems-stepper[data-pems-orientation="vertical"] .pems-stepper__step { position: relative; display: flex; flex: none; flex-direction: row;
-    align-items: flex-start; gap: 0.65rem; padding-block-end: 0.25rem; text-align: start; }
-.pems-stepper[data-pems-orientation="vertical"] .pems-stepper__step:not(:last-child)::after { content: ""; display: block; position: absolute;
-    inset-inline-start: calc(.375rem - 1px); inset-block-start: 1.25rem; inset-block-end: -0.75rem; inline-size: 2px; margin: 0;
-    background: var(--pems-border); }
-.pems-stepper[data-pems-orientation="vertical"] .pems-stepper__step--done::after { background: var(--bs-success); }
-.pems-stepper[data-pems-orientation="vertical"] .pems-stepper__step::before { display: none !important; }
-.pems-stepper[data-pems-orientation="vertical"] .pems-stepper__text { align-items: flex-start; }
-.pems-stepper[data-pems-variant="icons"][data-pems-orientation="vertical"] .pems-stepper__step:not(:last-child)::after {
-    inset-inline-start: calc(1.25rem - 1px); inset-block-start: 2.75rem; inline-size: 2px; }
 /* floating workflow stepper layer (top-left in RTL Persian, top-right in LTR English) */
 .pems-stepper[data-pems-variant="floating"] { position: fixed; inset-block-start: calc(var(--pems-topbar-h, 58px) + .65rem);
     inset-inline-end: 1.25rem; z-index: 1025; max-inline-size: min(92vw, 680px); padding-block: .35rem; padding-inline: .65rem;

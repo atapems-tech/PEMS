@@ -48,7 +48,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
         var def = await LoadAsync(id, ct);
         if (def == null || await CurrentAsync(def, ct) is not { } current) return [];
         var targets = new List<DefinitionTarget>();
-        foreach (var r in DefinitionMembers.References(def.Kind, current, _kinds))   // SCRUM-1316: a container's are its members'
+        foreach (var r in DefinitionMembers.References(def.Kind, current, _kinds))   // a container's are its members'
         {
             var storeKind = r.ToKind == "component-definition" ? "component" : r.ToKind;
             // the same scope as the check before publish: interface components and code routes are not definitions of the store
@@ -165,7 +165,6 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
             .AnyAsync(d => d.Kind == kind && d.Key == key && d.PublishedVersionId != null, ct)) return true;
         // An old key a stored container holds is published through its container (its own row is archived)
         if (!removed && await HeldAsync(kind, key, ct)) return true;
-        if (RegisteredDefinitions.Has(kind, key)) return true;   // SCRUM-1245: a template or layout the product registers in code
         // A {recordType}-options data source with no row is derived from the published record type
         if (DerivedDataSources.RecordTypeOf(kind, key) is { } recordType)
         {
@@ -174,7 +173,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
         // A details page may be held by its list page (the details block of page {key} without -details)
         if (kind == "page" && PageDetails.TryListKey(key, out var listKey))
         {
-            var list = await PublishedPayloadAsync(kind, listKey, drafts, ct);   // SCRUM-1316: or held by its container
+            var list = await PublishedPayloadAsync(kind, listKey, drafts, ct);   // or held by its container
             if (list is not null && PageDetails.BlockOf(list) is not null) return true;
         }
         if (kind == "reference-data")
@@ -183,7 +182,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
                 .Concat((await BundlesAsync(ct)).Where(b => drafts.Find(b.Kind, b.Key) is null && !drafts.Removes(b.Kind, b.Key)));
             return bundles.Any(b => ReferenceDataKind.IsBundle(b.PayloadJson) && ReferenceDataKind.Lists(b.Key, b.PayloadJson).Any(l => l.Key == key));
         }
-        return derived is not null && await derived.ExistsAsync(kind, key, drafts, ct);   // SCRUM-767: model defaults and conventional actions
+        return derived is not null && await derived.ExistsAsync(kind, key, drafts, ct);   // model defaults and conventional actions
     }
 
     private IReadOnlyList<PublishedDefinition>? _bundles;
@@ -258,7 +257,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     private async Task<ImpactReport> CheckAsync(Definition def, string payloadJson, DraftedDefinitions drafts, CancellationToken ct, bool rollback = false)
     {
         var items = new List<ImpactItem>();
-        foreach (var r in DefinitionMembers.References(def.Kind, payloadJson, _kinds))   // SCRUM-1316: a container's references are its members'
+        foreach (var r in DefinitionMembers.References(def.Kind, payloadJson, _kinds))   // a container's references are its members'
         {
             // interface components come from the registry and menu or route links may point at code routes: only definitions the store owns are checked
             if (r.ToKind == "component" || r.Role is "menu-link" or "routes-to") continue;

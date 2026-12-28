@@ -43043,7 +43043,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "status_label"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -43128,7 +43129,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "status_label"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -43608,7 +43610,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "status_label"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -43711,7 +43714,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "status_label"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -44228,7 +44232,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "status_label"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -44313,7 +44318,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "status_label"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -44793,7 +44799,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "status_label"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -44896,7 +44903,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "status_label"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "hidden": false,
               "hideZero": false,
@@ -55035,7 +55043,7 @@
               "none",
               "reinforcement"
             ],
-            "formula": "coalesce((if(values.awareness <= settings['gap-level'], 'awareness', if(values.desire <= settings['gap-level'], 'desire', null))), (if(values.knowledge <= settings['gap-level'], 'knowledge', if(values.ability <= settings['gap-level'], 'ability', if(values.reinforcement <= settings['gap-level'], 'reinforcement', null)))), 'none')",
+            "formula": "coalesce((if(values.awareness <= settings['gap-level'], 'awareness', values.desire <= settings['gap-level'], 'desire')), (if(values.knowledge <= settings['gap-level'], 'knowledge', values.ability <= settings['gap-level'], 'ability', values.reinforcement <= settings['gap-level'], 'reinforcement')), 'none')",
             "formulaSettings": "productivity.settings"
           },
           "people": {},
@@ -55146,7 +55154,7 @@
             ]
           },
           "confidenceFactor": {
-            "formula": "if(values.confidence == 'confirmed', settings['factor-confirmed'], if(values.confidence == 'expert', settings['factor-expert'], settings['factor-assumed']))",
+            "formula": "if(values.confidence == 'confirmed', settings['factor-confirmed'], values.confidence == 'expert', settings['factor-expert'], settings['factor-assumed'])",
             "formulaSettings": "productivity.settings"
           },
           "confirmedAmount": {

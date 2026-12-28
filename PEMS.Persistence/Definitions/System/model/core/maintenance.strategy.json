@@ -189,7 +189,7 @@
             "handler": "workflow.transition",
             "flow": "maintenance.strategy-approval",
             "permission": "MaintenanceStrategy.Approve",
-            "values": { "recordId": "field:id", "actionType": "literal:{action}", "comment": "field:comment" }
+            "values": { "recordId": "field:id", "actionType": "literal:{action}" }
           },
           "{update}",
           {
@@ -614,32 +614,16 @@
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "MaintenanceStrategy.View" }] },
       "gates": {
-        "edit": { "permission": "MaintenanceStrategy.Edit", "where": { "use": "open" }, "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
-        "submit": {
-          "permission": "MaintenanceStrategy.Edit",
-          "where": { "status": "Draft" },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "review": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "status": "InReview" },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "activate": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "status": "Approved" },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
-        "retire": { "permission": "MaintenanceStrategy.Approve", "where": { "use": "open" }, "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
-        "assign": {
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "status": { "in": ["Approved", "Active"] } },
-          "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-        },
+        "edit": { "permission": "MaintenanceStrategy.Edit", "where": { "use": "open" } },
+        "submit": { "permission": "MaintenanceStrategy.Edit", "where": { "status": "Draft" } },
+        "review": { "permission": "MaintenanceStrategy.Approve", "where": { "status": "InReview" } },
+        "activate": { "permission": "MaintenanceStrategy.Approve", "where": { "status": "Approved" } },
+        "retire": { "permission": "MaintenanceStrategy.Approve", "where": { "use": "open" } },
+        "assign": { "permission": "MaintenanceStrategy.Approve", "where": { "status": { "in": ["Approved", "Active"] } } },
         "fromDecision": { "permission": "RCMFMEA.Approve" },
         "fromCondition": { "permission": "Reliability.Edit" },
-        "create": { "permission": "MaintenanceStrategy.Create", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
-        "newVersion": { "permission": "MaintenanceStrategy.Edit", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } }
+        "create": { "permission": "MaintenanceStrategy.Create" },
+        "newVersion": { "permission": "MaintenanceStrategy.Edit" }
       }
     },
     "list": {
@@ -649,58 +633,20 @@
         "columns": [
           { "key": "equipmentClass", "width": 170, "header": { "en": "Equipment Class", "fa": "کلاس تجهیز" }, "sortable": false, "filterable": false },
           { "key": "equipmentTag", "width": 140, "header": { "en": "Equipment Tag", "fa": "تگ تجهیز" }, "sortable": false, "filterable": false },
-          {
-            "key": "strategyType",
-            "header": { "en": "Strategy Type", "fa": "نوع استراتژی" },
-            "type": "badge",
-            "labels": {
-              "Preventive": { "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)", "en": "Preventive (scheduled restoration/discard)" },
-              "Predictive": { "fa": "پیش‌بینانه", "en": "Predictive" },
-              "CBM": { "fa": "مبتنی بر وضعیت", "en": "Condition-based (on-condition)" },
-              "FailureFinding": { "fa": "کشف خرابی پنهان", "en": "Failure-finding" },
-              "Corrective": { "fa": "اصلاحی", "en": "Corrective" },
-              "RunToFailure": { "fa": "اجرا تا خرابی", "en": "Run to failure" },
-              "Redesign": { "fa": "بازطراحی", "en": "Redesign" }
-            }
-          },
+          { "key": "strategyType", "type": "badge", "labels": "maintenance.strategy.strategy-type" },
           { "key": "failureMode", "width": 200, "header": { "en": "Failure Mode", "fa": "حالت خرابی" }, "sortable": false, "filterable": false },
           {
             "key": "consequence",
             "type": "badge",
-            "labels": {
-              "Safety": { "fa": "ایمنی", "en": "Safety" },
-              "Environmental": { "fa": "زیست‌محیطی", "en": "Environmental" },
-              "Hidden": { "fa": "پنهان", "en": "Hidden" },
-              "Operational": { "fa": "عملیاتی", "en": "Operational" },
-              "NonOperational": { "fa": "غیرعملیاتی", "en": "Non-operational" }
-            },
+            "labels": "maintenance.strategy.consequence-category",
             "tones": { "Safety": "danger", "Environmental": "warning", "Operational": "info" }
           },
-          {
-            "key": "frequency",
-            "width": 110,
-            "type": "badge",
-            "labels": {
-              "Daily": { "fa": "روزانه", "en": "Daily" },
-              "Weekly": { "fa": "هفتگی", "en": "Weekly" },
-              "Monthly": { "fa": "ماهانه", "en": "Monthly" },
-              "Quarterly": { "fa": "سه‌ماهه", "en": "Quarterly" },
-              "SemiAnnual": { "fa": "شش‌ماهه", "en": "Semi-annual" },
-              "Yearly": { "fa": "سالانه", "en": "Yearly" }
-            }
-          },
+          { "key": "frequency", "width": 110, "type": "badge", "labels": "maintenance.strategy.frequency" },
           {
             "key": "status",
             "width": 120,
             "type": "badge",
-            "labels": {
-              "Draft": { "fa": "پیش‌نویس", "en": "Draft" },
-              "InReview": { "fa": "در حال بازبینی", "en": "In review" },
-              "Approved": { "fa": "تاییدشده", "en": "Approved" },
-              "Active": { "fa": "فعال", "en": "Active" },
-              "Superseded": { "fa": "جایگزین‌شده", "en": "Superseded" },
-              "Retired": { "fa": "بایگانی‌شده", "en": "Retired" }
-            },
+            "labels": "maintenance.strategy.status",
             "tones": { "Active": "success", "Approved": "info", "InReview": "warning", "Draft": "info" }
           },
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" } },
@@ -994,7 +940,7 @@
         "columns": [
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" }, "sortable": false, "filterable": false },
           { "key": "status" },
-          { "key": "approvedAt", "type": "date", "header": { "en": "Approved At", "fa": "زمان تأیید" } }
+          { "key": "approvedAt", "type": "date" }
         ],
         "buttons": [{ "key": "open", "url": "/p/strategy-details?id={id}" }],
         "buttonsWidth": 100,
@@ -1067,12 +1013,15 @@
             {
               "as": "u",
               "handler": "record.update",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "gate": "activate", "map": { "toStatus": "status" } },
+              "permission": "MaintenanceStrategy.Approve",
+              "gate": "activate",
+              "map": { "toStatus": "status" },
               "values": { "toStatus": "literal:Active" }
             },
             {
               "handler": "record.create",
-              "parameters": { "recordType": "maintenance.strategy-history", "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number" }] },
+              "recordType": "maintenance.strategy-history",
+              "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number" }],
               "values": {
                 "strategyKey": "field:id",
                 "version": "step:s.version-number",
@@ -1085,8 +1034,10 @@
               "as": "q",
               "handler": "record.update",
               "when": "steps.p.found == 'true'",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "map": { "toStatus": "status" } },
-              "values": { "id": "step:p.id", "toStatus": "literal:Superseded" }
+              "id": "step:p.id",
+              "permission": "MaintenanceStrategy.Approve",
+              "map": { "toStatus": "status" },
+              "values": { "toStatus": "literal:Superseded" }
             },
             {
               "handler": "record.create",
@@ -1215,10 +1166,6 @@
       },
       "strategy": {
         "actionKey": "strategy-save",
-        "description": {
-          "en": "New maintenance strategy / Maintenance strategy (one form, create and edit modes)",
-          "fa": "استراتژی نگهداری جدید / استراتژی نگهداری (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "create": {
           "title": { "en": "New maintenance strategy", "fa": "استراتژی نگهداری جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
@@ -1251,23 +1198,20 @@
               {
                 "as": "n",
                 "handler": "record.create",
-                "parameters": { "gate": "create", "rules": "content", "defaults": { "author-employee": "$employee" }, "map": { "use": "columns" } },
+                "gate": "create",
+                "rules": "content",
+                "defaults": { "author-employee": "$employee" },
+                "map": { "use": "columns" },
                 "values": {
-                  "strategyType": "step:c.strategyType",
-                  "consequenceCategory": "step:c.consequenceCategory",
-                  "isHiddenFailure": "step:c.isHiddenFailure",
-                  "justification": "step:c.justification",
-                  "title": "step:c.title",
-                  "description": "step:c.description",
-                  "recommendedTriggerType": "step:c.recommendedTriggerType",
-                  "defaultIntervalDays": "step:c.defaultIntervalDays",
+                  "step:c": ["strategyType", "consequenceCategory", "isHiddenFailure", "justification", "title", "description", "recommendedTriggerType", "defaultIntervalDays"],
                   "modeCode": "step:m.code",
                   "typeRef": "step:t.id"
                 }
               },
               {
                 "handler": "record.create",
-                "parameters": { "recordType": "maintenance.strategy-history", "map": ["action", "toStatus", { "strategyKey": "strategy", "version": "version-number" }] },
+                "recordType": "maintenance.strategy-history",
+                "map": ["action", "toStatus", { "strategyKey": "strategy", "version": "version-number" }],
                 "values": { "strategyKey": "step:n.id", "version": "step:n.version-number", "action": "literal:Created", "toStatus": "step:n.status" }
               }
             ]
@@ -1638,23 +1582,23 @@
               "fields": [
                 "title",
                 "status",
-                { "key": "version", "type": "number" },
+                { "key": "version", "label": { "en": "Version", "fa": "نسخه" } },
                 "equipmentClass",
-                { "key": "strategyType", "label": { "en": "Strategy type", "fa": "نوع استراتژی" } },
+                { "key": "strategyType" },
                 "failureMode",
                 { "key": "consequence", "label": { "en": "Consequence", "fa": "پیامد" } },
-                { "key": "taskType", "label": { "en": "Task type", "fa": "نوع وظیفه" } },
-                { "key": "ownerDiscipline", "label": { "en": "Owner discipline", "fa": "رشته‌ی مسئول" } },
+                { "key": "taskType" },
+                { "key": "ownerDiscipline" },
                 "frequency",
                 "source",
-                { "key": "functionalFailure", "label": { "en": "Functional failure", "fa": "خرابی کارکردی" } },
+                "functionalFailure",
                 "failureEffect",
                 { "key": "cbm", "label": { "en": "CBM parameter", "fa": "پارامتر CBM" } },
                 { "key": "thresholds", "label": { "en": "Alarm / trip", "fa": "هشدار / تریپ" } },
-                { "key": "pfIntervalDays", "label": { "en": "P-F interval", "fa": "فاصله‌ی P-F" }, "type": "number" },
-                { "key": "inspectionIntervalDays", "label": { "en": "Inspection interval", "fa": "فاصله‌ی بازرسی" }, "type": "number" },
+                { "key": "pfIntervalDays", "label": { "en": "P-F interval", "fa": "فاصله‌ی P-F" } },
+                { "key": "inspectionIntervalDays", "label": { "en": "Inspection interval", "fa": "فاصله‌ی بازرسی" } },
                 "justification",
-                { "key": "reviewDate", "label": { "en": "Review date", "fa": "تاریخ بازبینی" }, "type": "date" },
+                { "key": "reviewDate", "type": "date" },
                 { "key": "approved", "label": { "en": "Approved by", "fa": "تاییدکننده" } },
                 { "key": "legacyTag", "label": { "en": "Legacy tag", "fa": "تگ قدیمی" } }
               ]

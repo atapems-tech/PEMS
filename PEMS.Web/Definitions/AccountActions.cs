@@ -21,8 +21,6 @@ public static class AccountRights
 public sealed class AccountCreateAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "account.create";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:account.create"),
-        SecretProperties = CatalogInputs.Of("action:account.create.secret");
     private static readonly string[] Texts = ["title", "label", "note", "backLabel"];
     private static ActionOutcome Refuse(TranslatableText why) => ActionOutcome.Refused(why);
 
@@ -31,10 +29,8 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of account.create");
         if (parameters?["secret"] is not JsonObject secret)
             { errors.Required("/secret", "secret holds the texts of the page that shows the one-time password."); return; }
-        errors.ExpectOnly(secret, SecretProperties, "/secret", "a part of secret");
         foreach (var name in Texts) if (Text(secret, name) is null) errors.Required("/secret/" + name, $"{name} is a text in fa and en.");
         if (secret["backUrl"] is { } back && Str(back)?.StartsWith('/') != true) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
     }
@@ -49,7 +45,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (invocation.Parameters?["secret"] is not JsonObject secret || ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
+        if (invocation.Parameters?["secret"] is not JsonObject secret || OwnErrors(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         string? Value(string name) => invocation.Values.GetValueOrDefault(name)?.Trim() is { Length: > 0 } text ? text : null;
         if (Value("userName") is not { } userName) return Refuse(EngineText("account.userNameRequiredAccount"));
         if (!int.TryParse(Value("employeeId"), out var employeeId) || employeeId <= 0)
@@ -84,7 +80,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
 }
 
 /// <summary><c>accounts</c>: the sign-in account of one person with its role names (see the head of this file).</summary>
-public sealed class AccountsProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:accounts")),
+public sealed class AccountsProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey),
     IGridDataProvider
 {
     public const string ProviderKey = "accounts";

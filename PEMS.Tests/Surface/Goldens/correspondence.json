@@ -7192,6 +7192,7 @@
   "appliers": {},
   "definitions": {
     "menu": [
+      "correspondence.dcc-screen-menu",
       "correspondence.letter-model-menu",
       "correspondence.settings-model-menu"
     ],
@@ -7801,7 +7802,6 @@
           },
           "received-date": {},
           "receiver": {},
-          "receiver-department": {},
           "receiver-employee": {},
           "reference-number": {},
           "registered-by": {},

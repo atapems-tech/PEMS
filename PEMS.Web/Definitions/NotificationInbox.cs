@@ -8,14 +8,11 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // The notifications of the signed-in user as a data source and as an action. Whose they are is always the user of the request, never a value of the request.
-public sealed class NotificationsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:notifications")),
+public sealed class NotificationsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey),
     IGridDataProvider
 {
     public const string ProviderKey = "notifications", Filter = "filter";
     public const int PageSize = 100, MaxPages = 10;
-
-    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
-        => errors.Expect(parameters?["count"], IsYesNo, "/count", "count is true or false.");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -51,7 +48,7 @@ public sealed class NotificationsProvider(IServiceScopeFactory scopes) : Definit
 }
 
 /// <summary>Marks one notification of the signed-in user, or all of them, as read or dismissed (see the head of the file).</summary>
-public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:notification.mark")),
+public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey),
     IActionHandler
 {
     public const string HandlerKey = "notification.mark";
@@ -59,7 +56,6 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : Defini
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (Str(parameters?["mark"]) is not ("read" or "dismissed")) errors.Required("/mark", "mark is read or dismissed.");
-        errors.Expect(parameters?["all"], IsYesNo, "/all", "all is true or false.");
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

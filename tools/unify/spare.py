@@ -25,8 +25,8 @@ import shorten
 import part_shapes
 import shared_pieces
 import step_shapes
+from section_words import DEFAULT_TEXTS as STANDARD
 
-STANDARD = json.loads((cv.ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))
 GRID = {"idField": "id", "pageSize": 100, "height": 480, "selectable": False}                 # DataGridOptions.cs: DataGridOptions
 COLUMN = {"type": "text", "width": 140, "sortable": True, "filterable": True}                 # DataGridOptions.cs: GridColumn
 ROW_ACTION = {"method": "get", "tone": "secondary"}                                           # DataGridOptions.cs: GridRowAction
@@ -34,11 +34,8 @@ DEFAULTS = {"data-grid": GRID, "button": {"tone": "primary"}, "action-button": {
 
 
 def templates() -> dict[str, dict]:
-    """The defaults the registered components declare for their parameters (Registered/component; ComponentDefinitions.Bind takes one for a parameter left
-    out)."""
-    files = (cv.ROOT / "PEMS.Application/Definitions/Registered/component").glob("*.json")
-    return {f.stem: {n: p["default"] for n, p in json.loads(f.read_text(encoding="utf-8-sig"))["payload"]["parameters"].items() if "default" in p}
-        for f in files}
+    """The defaults the components of the product declare for their parameters (ComponentDefinitions.Bind takes one for a parameter left out)."""
+    return {key: {n: p["default"] for n, p in c["payload"]["parameters"].items() if "default" in p} for key, c in cv.ADMIN["components"].items()}
 
 
 TEMPLATES = templates()
@@ -117,6 +114,8 @@ def spare(doc: dict, short: bool = False):
             yield from part(node)
             if isinstance(node.get("tab"), dict):
                 yield from equal("tab", node["tab"], {"showCount": False})   # PageRenderer.cs: data-show-count
+            if isinstance(record := (node.get("bindings") or {}).get("record"), dict) and not record.get("first"):   # PageBindings.cs: RecordAsync
+                yield from equal("record", record, {"idField": "id", "id": "{{params.id}}"})
             if short:
                 yield from grid(node.get("columns"))
                 yield from row_actions(node.get("buttons"))

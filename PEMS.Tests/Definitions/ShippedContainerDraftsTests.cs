@@ -63,7 +63,7 @@ public sealed class ShippedPackageWorld
         return new Editor(definitions, store, db, impact, derived, new ChangeSetService(services, db, definitions, impact, store, NullLogger<ChangeSetService>.Instance, settings));
     }
 
-    /// <summary>The checks of the program that know the models with a fixed access and the columns two models share (EngineRegistrations.Cutover).</summary>
+    /// <summary>The checks of the program that know the models with a fixed access and the columns two models share.</summary>
     public static IEnumerable<IDefinitionKeyedCheck> ModelChecks(IDefinitionStore store)
         => [new FixedModelCheck(EntityCatalog.Default(), FixedModels.Shipped), new OwnColumnCheck(EntityCatalog.Default(), store), .. FixedPartCheck.Kinds.Select(kind => new FixedPartCheck(kind, FixedModels.Shipped))];
 
@@ -190,7 +190,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     public async Task Every_field_of_a_shipped_form_can_be_changed_and_taken_out()
     {
         static JsonArray Fields(JsonObject c) => (JsonArray)c["form"]!["departments"]!["fields"]!;
-        static JsonObject Code(JsonObject c) => Fields(c).OfType<JsonObject>().Single(f => (string?)f["name"] == "code");
+        static JsonObject Code(JsonObject c) => Fields(c).OfType<JsonObject>().Single(f => (string?)f["field"] == "code");
 
         foreach (var change in new Action<JsonObject>[] { c => Code(c)["label"] = new JsonObject { ["en"] = "Mine", ["fa"] = "مال من" }, c => Fields(c).Remove(Code(c)) })
         {
@@ -201,7 +201,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             await ShippedPackageWorld.DiscardAsync(e, id);
         }
 
-        var (check, blocked) = await CheckAsync("model", "organization.department", c => Fields(c).OfType<JsonObject>().First(f => (string?)f["name"] == "name")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" });
+        var (check, blocked) = await CheckAsync("model", "organization.department", c => Fields(c).OfType<JsonObject>().First(f => (string?)f["field"] == "name")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" });
         Assert.Empty(blocked);   // a field of the customer's may change
         Assert.Contains(check.Findings, f => f.Link == "/f/departments");                                 // the address of the changed form, and not of the unchanged page
         Assert.DoesNotContain(check.Findings, f => f.Link is "/p/departments" or "/core/departments");
@@ -350,7 +350,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Payload(asking, "forms", "numbering-edit")["actionKey"] = action;
         var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
         Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
-        var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["legacy"]?["recordType"] == recordType);
+        var holder = world.Package.Single(p => p.Kind == "model" && LegacyShapes.RecordTypeOf(JsonNode.Parse(p.PayloadJson)!["model"]?["legacy"], p.Key) == recordType);
         var without = (JsonObject)JsonNode.Parse(holder.PayloadJson)!;
         without.Remove("model");
         var gone = new DraftedDefinitions([used, new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, without.ToJsonString())]);

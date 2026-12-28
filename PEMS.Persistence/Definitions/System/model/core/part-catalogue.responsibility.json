@@ -202,28 +202,18 @@
               "as": "responsibility",
               "handler": "record.update",
               "writes": ["kind", "required-action", "role-name", "scope-type", "scope-value", "manager-level", "selection-strategy", "is-active"],
-              "parameters": { "map": { "positionIds": "positions" } },
+              "map": { "positionIds": "positions" },
               "values": { "positionIds": "field:positionIds" }
             },
-            {
-              "handler": "record.update",
-              "when": "isEmpty(trim(values.requiredAction))",
-              "parameters": { "map": { "module": "required-module" } },
-              "values": { "module": "literal:" }
-            },
+            { "handler": "record.update", "when": "isEmpty(trim(values.requiredAction))", "map": { "module": "required-module" }, "values": { "module": "literal:" } },
             {
               "handler": "record.update",
               "when": "!isEmpty(trim(values.requiredAction))",
-              "parameters": { "map": { "module": "required-module" } },
+              "map": { "module": "required-module" },
               "values": { "module": "literal:PartCatalogue" }
             },
-            { "handler": "record.update", "when": "values.scopeType == 'None'", "parameters": { "map": { "scope": "scope-value" } }, "values": { "scope": "literal:" } },
-            {
-              "handler": "record.update",
-              "when": "values.kind != 'RequesterManager'",
-              "parameters": { "map": { "level": "manager-level" } },
-              "values": { "level": "literal:" }
-            }
+            { "handler": "record.update", "when": "values.scopeType == 'None'", "map": { "scope": "scope-value" }, "values": { "scope": "literal:" } },
+            { "handler": "record.update", "when": "values.kind != 'RequesterManager'", "map": { "level": "manager-level" }, "values": { "level": "literal:" } }
           ]
         },
         "columns": 1,

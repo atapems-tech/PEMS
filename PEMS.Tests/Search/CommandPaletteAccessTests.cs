@@ -29,7 +29,7 @@ public class CommandPaletteAccessTests
     [Fact]
     public void Layout_LoadsThePaletteFromPemsUi_WithTextsFromResources()
     {
-        var layout = File.ReadAllText(RepoFile("PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+        var layout = StyleSheets.Layout;
         Assert.Contains("~/_content/PEMS.UI/pems-command-palette.js", layout);
         Assert.Contains("~/_content/PEMS.UI/pems-command-palette.css", layout);
         Assert.Contains("data-pems-command-palette-trigger", layout);

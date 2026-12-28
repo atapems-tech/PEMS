@@ -23,18 +23,6 @@
             }
           },
           {
-            "as": "w",
-            "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
-              }
-            },
-            "values": {
-              "state": "step:a.state"
-            }
-          },
-          {
             "as": "c",
             "handler": "values.compute",
             "parameters": {
@@ -55,13 +43,13 @@
                 }
               ],
               "values": {
-                "source": "if(isEmpty(values.source), 'Other', values.source)"
+                "source": "given(values.source, 'Other')"
               }
             },
             "values": {
               "source": "field:sourceType",
               "state": "step:a.state",
-              "status": "step:w.status",
+              "status": "step:a.state.stored",
               "text": "field:description"
             }
           },
@@ -120,18 +108,6 @@
             }
           },
           {
-            "as": "w",
-            "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
-              }
-            },
-            "values": {
-              "state": "step:a.state"
-            }
-          },
-          {
             "as": "c",
             "handler": "values.compute",
             "parameters": {
@@ -174,7 +150,7 @@
               "production": "step:a.production-score",
               "safety": "step:a.safety-score",
               "state": "step:a.state",
-              "status": "step:w.status",
+              "status": "step:a.state.stored",
               "version": "step:a.framework-version"
             }
           },
@@ -183,8 +159,8 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "class": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C'))",
-                "risk": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'High', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'Medium', 'Low'))"
+                "class": "(if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C'))",
+                "risk": "pick((if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C')), 'A', 'High', 'B', 'Medium', 'Low')"
               }
             },
             "values": {
@@ -321,10 +297,7 @@
                   },
                   "when": "values.found == 'true'"
                 }
-              ],
-              "values": {
-                "ok": "'true'"
-              }
+              ]
             },
             "values": {
               "found": "step:open.found"
@@ -345,9 +318,7 @@
               "recordType": "reliability.criticality-assessment"
             },
             "values": {
-              "equipmentId": "field:equipmentId",
-              "id": "literal:",
-              "rationale": "field:rationale"
+              "id": "literal:"
             }
           }
         ]
@@ -367,58 +338,18 @@
       "parameters": {
         "steps": [
           {
-            "as": "a",
-            "handler": "record.read",
-            "parameters": {
-              "missing": {
-                "en": "The assessment was not found.",
-                "fa": "ارزیابی یافت نشد."
-              },
-              "permission": "CriticalityAssessment.Approve",
-              "recordType": "reliability.criticality-assessment"
-            },
-            "values": {
-              "id": "field:id"
-            }
-          },
-          {
-            "as": "w",
-            "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
-              }
-            },
-            "values": {
-              "state": "step:a.state"
-            }
-          },
-          {
-            "as": "c",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "message": {
-                    "en": "Only an UNDER_REVIEW assessment can be rejected (current status: {status}).",
-                    "fa": "فقط ارزیابی UNDER_REVIEW قابل‌رد است (وضعیت فعلی: {status})."
-                  },
-                  "when": "values.state != 'under-review'"
-                }
-              ],
-              "values": {
-                "ok": "'true'"
-              }
-            },
-            "values": {
-              "state": "step:a.state",
-              "status": "step:w.status"
-            }
-          },
-          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "Only an UNDER_REVIEW assessment can be rejected (current status: {= upper(replace(row.state, '-', '_'))}).",
+                    "fa": "فقط ارزیابی UNDER_REVIEW قابل‌رد است (وضعیت فعلی: {= upper(replace(row.state, '-', '_'))})."
+                  },
+                  "when": "row.state != 'under-review'"
+                }
+              ],
               "permission": "CriticalityAssessment.Approve",
               "recordType": "reliability.criticality-assessment"
             },
@@ -459,18 +390,6 @@
             }
           },
           {
-            "as": "w",
-            "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
-              }
-            },
-            "values": {
-              "state": "step:a.state"
-            }
-          },
-          {
             "as": "c",
             "handler": "values.compute",
             "parameters": {
@@ -499,7 +418,7 @@
               "production": "field:productionScore",
               "safety": "field:safetyScore",
               "state": "step:a.state",
-              "status": "step:w.status"
+              "status": "step:a.state.stored"
             }
           },
           {
@@ -556,18 +475,6 @@
             }
           },
           {
-            "as": "w",
-            "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
-              }
-            },
-            "values": {
-              "state": "step:a.state"
-            }
-          },
-          {
             "as": "e",
             "handler": "record.read",
             "parameters": {
@@ -619,7 +526,7 @@
               "production": "step:a.production-score",
               "safety": "step:a.safety-score",
               "state": "step:a.state",
-              "status": "step:w.status"
+              "status": "step:a.state.stored"
             }
           },
           {
@@ -958,7 +865,7 @@
           },
           {
             "compute": {
-              "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= (settings['reliability.settings']['criticality-a-from']), 'A', if(row.calculatedMaxScore >= (settings['reliability.settings']['criticality-b-from']), 'B', 'C')))"
+              "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', row.calculatedMaxScore >= (settings['reliability.settings']['criticality-a-from']), 'A', row.calculatedMaxScore >= (settings['reliability.settings']['criticality-b-from']), 'B', 'C')"
             }
           },
           {

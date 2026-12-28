@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1250 (wave 2, batch A; P7): the inputs of the option providers: fixed first options, a template label or value, the rows left out because another model has a row for them,
-/// distinct options, and the flows a help picture can be drawn from. A source without them reads the options as before.
+/// and the flows a help picture can be drawn from. A source without them reads the options as before.
 /// </summary>
 public sealed class OptionInputsTests
 {
@@ -37,7 +37,7 @@ public sealed class OptionInputsTests
               "first": [ { "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } } ],
               "where": { "work-space": "param:id", "state": { "notIn": ["Closed"] } }
             """));
-        Assert.Empty(Checked(""", "value": "{name}|{state}", "label": "{name} / {state}", "distinct": true"""));
+        Assert.Empty(Checked(""", "value": "{name}|{state}", "label": "{name} / {state}" """));
         Assert.Empty(Checked(""", "exclude": { "model": "wq.member", "match": { "sprint": "id" }, "where": { "work-space": "param:id" } }"""));
         Assert.Empty(Checked(""", "exclude": { "entity": "Employee", "match": { "EmployeeId": "work-space" } }"""));
     }
@@ -55,7 +55,7 @@ public sealed class OptionInputsTests
     [InlineData(""", "exclude": { "model": "wq.member" } """, "/exclude")]
     [InlineData(""", "exclude": { "model": "wq.member", "match": { "sprint": "id" }, "employee": "employee" } """, "/exclude")]   // an exclude names no user
     [InlineData(""", "exclude": { "model": "wq.member", "match": { "sprint": "id" } }, "where": { "notExists": { "model": "wq.x", "match": { "a": "id" } } } """, "/exclude")]
-    [InlineData(""", "distinct": "yes" """, "/distinct")]
+    [InlineData(""", "distinct": true """, "/distinct")]
     [InlineData(""", "where": { "$or": [ { "state": "a" } ] } """, "/where")]
     public void A_wrong_option_input_is_refused(string more, string pointer) => Assert.Contains(Checked(more), e => e.Pointer == pointer);
 
@@ -88,24 +88,20 @@ public sealed class OptionInputsTests
     }
 
     [Fact]
-    public void The_options_read_selects_what_the_templates_read_and_distinct_orders_by_what_it_selects()
+    public void The_options_read_selects_what_the_templates_read()
     {
         var type = Type();
         Assert.Equal("SELECT TOP (2000) [id], [name], [state] FROM [wq].[sprint] WHERE [state] = @p0 ORDER BY [start-date], [name], [state], [id];",
-            RecordOptionsProvider.OptionsSql(type, ["[id]", "[name]", "[state]"], " WHERE [state] = @p0", [("[start-date]", false)], ["[name]", "[state]"], distinct: false));
-        Assert.Equal("SELECT DISTINCT TOP (2000) [name], [state] FROM [wq].[sprint] ORDER BY [name], [state];",
-            RecordOptionsProvider.OptionsSql(type, ["[name]", "[state]"], "", [("[start-date]", false)], ["[name]", "[state]"], distinct: true));
-        Assert.Equal("SELECT DISTINCT TOP (2000) [state], [name] FROM [wq].[sprint] ORDER BY [state], [name];",
-            RecordOptionsProvider.OptionsSql(type, ["[state]", "[name]"], "", [("[state]", false)], ["[name]"], distinct: true));
+            RecordOptionsProvider.OptionsSql(type, ["[id]", "[name]", "[state]"], " WHERE [state] = @p0", [("[start-date]", false)], ["[name]", "[state]"]));
         // a label field hidden from the reader is read empty and is no order
-        Assert.Equal("SELECT DISTINCT TOP (2000) [name], NULL FROM [wq].[sprint] ORDER BY [name];",
-            RecordOptionsProvider.OptionsSql(type, ["[name]", "NULL"], "", [], [], distinct: true));
+        Assert.Equal("SELECT TOP (2000) [name], NULL FROM [wq].[sprint] ORDER BY [name], [id];",
+            RecordOptionsProvider.OptionsSql(type, ["[name]", "NULL"], "", [], ["[name]", "NULL"]));
         // the value is also the label: the second one gets another name, so the order names one column
         Assert.Equal("SELECT TOP (2000) [name], [name] AS [1] FROM [wq].[sprint] ORDER BY [name], [id];",
-            RecordOptionsProvider.OptionsSql(type, ["[name]", "[name]"], "", [], ["[name]"], distinct: false));
+            RecordOptionsProvider.OptionsSql(type, ["[name]", "[name]"], "", [], ["[name]"]));
         // SCRUM-1385: a list of order fields, the next one deciding between equal values; a column stands once in the order, as the database asks
         Assert.Equal("SELECT TOP (2000) [code], [name] FROM [wq].[sprint] ORDER BY [start-date] DESC, [name], [code], [id];",
-            RecordOptionsProvider.OptionsSql(type, ["[code]", "[name]"], "", [("[start-date]", true), ("[name]", false)], ["[code]", "[name]"], distinct: false));
+            RecordOptionsProvider.OptionsSql(type, ["[code]", "[name]"], "", [("[start-date]", true), ("[name]", false)], ["[code]", "[name]"]));
         Assert.Equal(new[] { ("start-date", true), ("name", false) }, OptionInputs.Order("[\"-start-date\",\"name\"]"));
         Assert.Equal(new[] { ("name", false) }, OptionInputs.Order("name"));
         Assert.Empty(OptionInputs.Order((string?)null));

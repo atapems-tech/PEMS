@@ -19,17 +19,6 @@
         "name": "dueStatus",
         "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(let.overdue, \"Overdue\", if(let.soon, \"DueSoon\", \"OK\")))"
       },
-      "names": {
-        "equipmentId": "equipment",
-        "inspectionType": "inspection-type",
-        "inspectionDate": "inspection-date",
-        "measurementValue": "measurement-value",
-        "measurementUnit": "measurement-unit",
-        "lowerLimit": "lower-limit",
-        "upperLimit": "upper-limit",
-        "nextInspectionDate": "next-inspection-date",
-        "inspectionRecordId": "id"
-      },
       "condition-status": {
         "let": {
           "outside": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']",
@@ -38,7 +27,21 @@
         "name": "conditionStatus",
         "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(let.no-limits, \"Unknown\", if(let.outside, \"Alert\", \"Normal\")))"
       },
-      "rows": { "sort": ["-inspection-date"], "lookups": { "tagNumber": "equipment.tag-number" }, "as": { "use": "names" } },
+      "rows": {
+        "sort": ["-inspection-date"],
+        "lookups": { "tagNumber": "equipment.tag-number" },
+        "as": [
+          "equipmentId",
+          "inspectionType",
+          "inspectionDate",
+          "measurementValue",
+          "measurementUnit",
+          "lowerLimit",
+          "upperLimit",
+          "nextInspectionDate",
+          { "inspectionRecordId": "id" }
+        ]
+      },
       "fields": [
         "equipment",
         "inspection-type",
@@ -51,7 +54,19 @@
         "next-inspection-date",
         "recommendation",
         "description"
-      ]
+      ],
+      "raise-work-request": {
+        "key": "raise",
+        "url": "/a/inspection-raise-work-request",
+        "method": "post",
+        "showWhen": "row.conditionStatus == 'Alert'",
+        "values": {
+          "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
+          "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+          "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+          "equipmentId": "{raw.equipmentId}"
+        }
+      }
     },
     "menu": { "in": "sec.cmms", "order": 200, "key": "cmms.inspection", "icon": "bi-clipboard-pulse" },
     "storage": {
@@ -120,7 +135,7 @@
     "list": {
       "inspections": {
         "title": { "en": "Inspections", "fa": "بازرسی‌ها" },
-        "description": { "en": "Inspection records of the whole fleet (page definition)", "fa": "سوابق بازرسی همه‌ی تجهیزات (تعریف صفحه)" },
+        "description": { "en": "Inspection records of the whole fleet", "fa": "سوابق بازرسی همه‌ی تجهیزات" },
         "layout": "detail-page",
         "permission": "Inspection.View",
         "columns": [
@@ -151,21 +166,7 @@
         "width": 90,
         "buttons": [
           { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" }, "url": "/p/equipment-passport?id={raw.equipmentId}" },
-          {
-            "key": "raise",
-            "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" },
-            "url": "/a/inspection-raise-work-request",
-            "method": "post",
-            "tone": "danger",
-            "icon": "bi-exclamation-triangle",
-            "showWhen": "row.conditionStatus == 'Alert'",
-            "values": {
-              "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
-              "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "equipmentId": "{raw.equipmentId}"
-            }
-          }
+          { "use": "raise-work-request", "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" }, "tone": "danger", "icon": "bi-exclamation-triangle" }
         ],
         "buttonsWidth": 190,
         "args": { "idField": "inspectionRecordId" },
@@ -188,6 +189,19 @@
             { "use": "condition-status" },
             { "use": "due-status" }
           ]
+        },
+        "actions": {
+          "inspection-raise-work-request": {
+            "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
+            "permission": "WorkRequest.Create",
+            "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
+            "redirect": "/p/equipments",
+            "handler": "record.create",
+            "recordType": "work.work-request",
+            "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
+            "required": ["title"],
+            "defaults": { "requested-priority": "High" }
+          }
         }
       },
       "asset-inspections": {
@@ -216,21 +230,7 @@
           { "key": "recommendation", "width": 220 }
         ],
         "width": 120,
-        "buttons": [
-          {
-            "key": "raise",
-            "url": "/a/inspection-raise-work-request",
-            "method": "post",
-            "showWhen": "row.conditionStatus == 'Alert'",
-            "values": {
-              "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
-              "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "equipmentId": "{raw.equipmentId}"
-            },
-            "label": { "en": "Raise a work request", "fa": "ثبت درخواست کار" }
-          }
-        ],
+        "buttons": [{ "use": "raise-work-request", "label": { "en": "Raise a work request", "fa": "ثبت درخواست کار" } }],
         "buttonsWidth": 170,
         "args": { "id": "inspections", "idField": "inspectionRecordId" },
         "rows": {
@@ -253,20 +253,7 @@
           "permission": "Inspection.Create",
           "success": { "en": "The inspection was recorded.", "fa": "بازرسی ثبت شد." },
           "redirect": "/p/equipment-passport?id={equipmentId}",
-          "handler": "record.create",
-          "map": [
-            "equipmentId",
-            "inspectionType",
-            "inspectionDate",
-            "inspector",
-            "measurementValue",
-            "measurementUnit",
-            "lowerLimit",
-            "upperLimit",
-            "recommendation",
-            "nextInspectionDate",
-            "description"
-          ]
+          "handler": "record.create"
         },
         "fields": [
           { "field": "equipment", "kind": "number", "hidden": true },
@@ -281,19 +268,6 @@
           { "field": "recommendation", "kind": "textArea", "maxLength": null },
           { "field": "description", "kind": "textArea", "maxLength": null }
         ]
-      }
-    },
-    "actions": {
-      "inspection-raise-work-request": {
-        "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
-        "permission": "WorkRequest.Create",
-        "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
-        "redirect": "/p/equipments",
-        "handler": "record.create",
-        "recordType": "work.work-request",
-        "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
-        "required": ["title"],
-        "defaults": { "requested-priority": "High" }
       }
     }
   }

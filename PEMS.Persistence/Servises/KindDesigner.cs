@@ -35,11 +35,11 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
             var slug = (effect ? Str(o["kind"]) : Str(o["slug"])) ?? "";
             var (en, fa) = Texts(effect ? o["text"] : o["title"]);
             rows.Add(new SlugItemRow(reference + "|" + pointer + "|" + i.ToString(CultureInfo.InvariantCulture), i, slug, en, fa, Str(o["type"]) ?? "",
-                Size(o), Bool(o["required"]),
+                Size(o), On(o["required"]),
                 Show(o["default"]), Str(o["target"]) ?? "", Str(o["formula"]) ?? "", Join(o["read"]), Join(o["write"]), (o["choices"] as JsonArray)?.Count ?? 0,
-                Bool(o["retired"]), !effect && slug.Length > 0 && publishedSlugs.Contains(slug), effect ? Describe(o) : Str(o["help"]?["en"]) ?? "",
+                On(o["retired"]), !effect && slug.Length > 0 && publishedSlugs.Contains(slug), effect ? Describe(o) : Str(o["help"]?["en"]) ?? "",
                 Join(o["from"]), Str(o["to"]) ?? "", Join(o["roles"]), Str(o["condition"]) ?? "", (o["effects"] as JsonArray)?.Count
-                    ?? 0, Bool(o["initial"]), Bool(o["final"])));
+                    ?? 0, On(o["initial"]), On(o["final"])));
         }
         return rows;
     }
@@ -65,12 +65,12 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         [
             new SlugItemValues(reference, module ?? "", modelSlug, (item ?? "").Trim(), o is null ? "" : self, o is null ? "" : self, en, fa,
                 string.Join(",", siblings),
-                Str(o?["type"]) ?? "", Show(o?["maxLength"]), Show(o?["precision"]), Show(o?["scale"]), Bool(o?["required"]) ? "true"
+                Str(o?["type"]) ?? "", Show(o?["maxLength"]), Show(o?["precision"]), Show(o?["scale"]), On(o?["required"]) ? "true"
                     : "", Show(o?["default"]), Str(o?["target"]) ?? "",
                 Str(o?["formula"]) ?? "", Join(o?["read"]), Join(o?["write"]), helpEn, helpFa,
                 o?["from"] is JsonArray from ? string.Join(",", from.Select(Str).OfType<string>()) : "", Str(o?["to"])
                     ?? "", Join(o?["roles"]), Str(o?["condition"]) ?? "",
-                Bool(o?["initial"]) ? "true" : "", Bool(o?["final"]) ? "true" : "",
+                On(o?["initial"]) ? "true" : "", On(o?["final"]) ? "true" : "",
                 // The edit form freezes the slug only then
                 Published: o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal) ? "true" : "",
                 Tone: Str(o?["tone"]) ?? "auto", Choices: ChoiceLines(o?["choices"]), ConditionText: rows is null ? condition ?? ""
@@ -162,7 +162,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
     }
 
     /// <summary>
-    /// SCRUM-1265 (design §3.4d rule 4): an item that is not published yet takes <paramref name="slug"/>, which followed its English name in the edit form,
+    /// An item that is not published yet takes <paramref name="slug"/>, which followed its English name in the edit form,
     /// when it is free among the siblings; a published item keeps its slug (the schema, addresses and permissions hang on it), so only its title changes.
     /// Answers the old slug when the item was renamed, or the refusal.
     /// </summary>
@@ -258,10 +258,6 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
     internal static (bool Success, string? Error) Answer<T>(DefinitionOutcome<T> outcome) => ServedDefinitions.Answer(outcome);
 
     internal static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-
-    internal static string? Str(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : null;
-
-    internal static bool Bool(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
     internal static bool IsOn(string? value) => Clean(value)?.ToLowerInvariant() is "true" or "on" or "yes" or "1";
 

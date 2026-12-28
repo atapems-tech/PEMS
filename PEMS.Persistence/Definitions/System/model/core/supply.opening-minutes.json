@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" },
   "payload": {
-    "model": { "module": "supply", "slug": "opening-minutes", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "supply-opening-minutes" } },
+    "model": { "module": "supply", "slug": "opening-minutes", "titleField": "code", "workflow": "approval", "legacy": true },
     "menu": { "in": "sourcing", "order": 3, "page": "supply-openings" },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "OM-{jyyyy}-{seq:4}" },
@@ -45,10 +45,6 @@
     },
     "form": {
       "supply-opening-minutes": {
-        "description": {
-          "en": "New opening minutes / Edit opening minutes (one form, create and edit modes)",
-          "fa": "صورتجلسه‌ی بازگشایی جدید / ویرایش صورتجلسه‌ی بازگشایی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "صورتجلسه‌ی بازگشایی جدید", "en": "New opening minutes" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش صورتجلسه‌ی بازگشایی", "en": "Edit opening minutes" }, "warnOnLeave": true },

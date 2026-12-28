@@ -112,8 +112,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "nameFa", "maintenanceTypeId", "description", { "maintenanceGroupId": "group" }],
-          "required": ["group"],
+          "map": ["*", { "maintenanceGroupId": "group" }],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",

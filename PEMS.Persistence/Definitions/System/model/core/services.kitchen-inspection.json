@@ -10,7 +10,6 @@
       "slug": "kitchen-inspection",
       "titleField": "inspection-date",
       "legacy": {
-        "recordType": "services-kitchen-inspection",
         "choices": [{ "column": "mealId", "field": "meal", "recordType": "services-meal", "value": "code" }],
         "views": [{ "key": "services-kitchen-inspection", "columns": { "mealName": "meal" } }]
       }
@@ -53,20 +52,14 @@
             "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/kitchen-inspection",
             "steps": [
+              { "as": "head", "handler": "record.create", "defaults": { "inspector": "$user" } },
               {
-                "as": "head",
-                "handler": "record.create",
-                "parameters": { "map": ["inspection-date", "meal", "note"], "required": ["inspection-date", "meal"], "defaults": { "inspector": "$user" } }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.kitchen-inspection-line",
-                  "source": { "recordType": "services.kitchen-item", "order": "display-order" },
-                  "map": { "id": "item", "display-order": "item-order" },
-                  "parent": "inspection"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.kitchen-inspection-line",
+                "source": { "recordType": "services.kitchen-item", "order": "display-order" },
+                "map": { "id": "item", "display-order": "item-order" },
+                "parent": "inspection",
                 "values": { "parentId": "step:head.id" }
               }
             ]

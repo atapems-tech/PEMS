@@ -102,8 +102,6 @@
 .pems-form-section--card { margin: 0; }
 .pems-form__cell--span { grid-column: 1 / -1; }
 .pems-form__cell[hidden] { display: none; }
-.pems-form__errors { margin-block-end: .75rem; padding: .5rem .75rem; color: var(--bs-danger, var(--pems-text)); border: 1px solid var(--bs-danger,
-    var(--pems-surface-border)); border-radius: .35rem; }
 @media (max-width: 40rem) {
     .pems-form__grid { grid-template-columns: 1fr; }
 }

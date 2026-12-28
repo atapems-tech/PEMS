@@ -141,22 +141,14 @@
             {
               "as": "row",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": [
-                  "request",
-                  "kind",
-                  { "name": "file-name", "key": "storage-key", "type": "content-type", "size": "file-size", "hash": "file-hash", "by": "uploaded-by" }
-                ]
-              },
+              "id": "literal:",
+              "gate": "create",
+              "map": ["request", "kind", { "name": "file-name", "key": "storage-key", "type": "content-type", "size": "file-size", "hash": "file-hash", "by": "uploaded-by" }],
               "values": {
-                "id": "literal:",
+                "step:up": ["key", "size", "hash"],
                 "request": "field:id",
                 "name": "step:up.fileName",
-                "key": "step:up.key",
                 "type": "step:up.contentType",
-                "size": "step:up.size",
-                "hash": "step:up.hash",
                 "kind": "step:v.kind",
                 "by": "context:employeeId"
               }
@@ -164,7 +156,7 @@
           ]
         },
         "fields": [
-          { "field": "request", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "request", "name": "id", "kind": "number", "hidden": true },
           {
             "name": "file",
             "kind": "file",

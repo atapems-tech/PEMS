@@ -94,10 +94,11 @@ public static class RecordSchemaApplier
     }
 
     private static async Task<IReadOnlySet<string>> HiddenTypesAsync(PEMSDbContext db, CancellationToken ct)
-        => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null).Select(d => d.PublishedVersion!.PayloadJson)
-            .ToListAsync(ct))
-            .Select(p => JsonNode.Parse(p)?["model"]).Where(m => Str(m?["origin"]?["kind"]) != DerivedDataSources.RecordTypeKind)
-            .Select(m => Str(m?["legacy"]?["recordType"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null)
+            .Select(d => new { d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct))
+            .Select(d => (d.Key, Head: JsonNode.Parse(d.PayloadJson)?["model"]))
+            .Where(d => Str(d.Head?["origin"]?["kind"]) != DerivedDataSources.RecordTypeKind)
+            .Select(d => LegacyShapes.RecordTypeOf(d.Head?["legacy"], d.Key)).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The record names used by data sources and actions (steps included) that the models do not have.</summary>
     public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordType> types, CancellationToken ct,
@@ -119,8 +120,7 @@ public static class RecordSchemaApplier
                     { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or "
                         + $"{{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                // the key of a model that is a model now
-                var named = byKey.ContainsKey(typeKey) ? typeKey : (await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct))?.Key ?? typeKey;
+                var named = byKey.ContainsKey(typeKey) ? typeKey : (await new RecordTypeRegistry(store).GetAsync(typeKey, ct))?.Key ?? typeKey;
                 overrides["recordType"] = named;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
             }

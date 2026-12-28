@@ -171,6 +171,7 @@
       "parameters": {
         "steps": [
           {
+            "as": "move",
             "handler": "workflow.transition",
             "parameters": {
               "recordType": "tasks.item",
@@ -183,6 +184,7 @@
             "values": {
               "comment": "field:completionNote",
               "id": "field:taskItemId",
+              "status": "field:status",
               "transition": "field:status"
             }
           }
@@ -225,7 +227,7 @@
             "texts": "tasks.item.priority"
           },
           {
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -584,7 +586,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -807,7 +809,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -1040,7 +1042,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'",
             "name": "late"
           },
           {
@@ -1163,7 +1165,7 @@
         },
         "computed": [
           {
-            "expression": "if(row.category == 'Done', 'success', if(row.category == 'InProgress', 'info', 'neutral'))",
+            "expression": "if(row.category == 'Done', 'success', row.category == 'InProgress', 'info', 'neutral')",
             "name": "toneText"
           }
         ],
@@ -1369,7 +1371,7 @@
             "texts": "tasks.item.priority"
           },
           {
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -1487,11 +1489,11 @@
             "name": "statusText"
           },
           {
-            "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', if(row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo')))",
+            "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo'))",
             "name": "statusCategory"
           },
           {
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -1533,7 +1535,7 @@
             "name": "relatedText"
           },
           {
-            "expression": "if(row['related-type'] == 'Letter', '/p/letter-details?id=' + text(row['related-id']), if(row['related-type'] == 'Meeting', '/p/meeting-details?id=' + text(row['related-id']), null))",
+            "expression": "if(row['related-type'] == 'Letter', '/p/letter-details?id=' + text(row['related-id']), row['related-type'] == 'Meeting', '/p/meeting-details?id=' + text(row['related-id']))",
             "name": "relatedLink"
           },
           {
@@ -1750,7 +1752,7 @@
             }
           },
           {
-            "expression": "if(row.visible, if(row.otherStatus0 == 'in-progress', 'InProgress', if(row.otherStatus0 == 'completed' or row.otherStatus0 == 'cancelled', 'Done', 'ToDo')), null)",
+            "expression": "if(row.visible, pick(row.otherStatus0, 'in-progress', 'InProgress', 'completed', 'Done', 'cancelled', 'Done', 'ToDo'), null)",
             "name": "statusShown",
             "texts": "tasks.status.category"
           },
@@ -2038,7 +2040,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {

@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "بازرسی اسکان", "en": "Accommodation inspection" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "accommodation-inspection",
-      "titleField": "block",
-      "legacy": { "recordType": "services-accommodation-inspection", "views": [{ "key": "services-accommodation-inspection" }] }
-    },
+    "model": { "module": "services", "slug": "accommodation-inspection", "titleField": "block", "legacy": { "views": ["services-accommodation-inspection"] } },
     "menu": { "in": "services", "order": 42, "key": "services-accommodation-inspection" },
     "fields": [
       { "slug": "inspection-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "default": "$now" },
@@ -39,20 +34,14 @@
             "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/accommodation-inspection",
             "steps": [
+              { "as": "head", "handler": "record.create", "defaults": { "inspector": "$user" } },
               {
-                "as": "head",
-                "handler": "record.create",
-                "parameters": { "map": ["inspection-date", "block", "note"], "required": ["inspection-date", "block"], "defaults": { "inspector": "$user" } }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.accommodation-inspection-line",
-                  "source": { "recordType": "services.accommodation-item", "order": "display-order" },
-                  "map": { "id": "item", "display-order": "item-order" },
-                  "parent": "inspection"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.accommodation-inspection-line",
+                "source": { "recordType": "services.accommodation-item", "order": "display-order" },
+                "map": { "id": "item", "display-order": "item-order" },
+                "parent": "inspection",
                 "values": { "parentId": "step:head.id" }
               }
             ]

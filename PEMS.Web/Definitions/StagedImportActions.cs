@@ -31,7 +31,6 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("", "parameters is required."); return; }
-        errors.ExpectOnly(parameters, CatalogInputs.Of("action:" + Key), "", $"a setting of {Key}");
         CheckGiven(parameters, errors);
     }
 
@@ -221,11 +220,9 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
 
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var staged = await StagedImportTable.OfAsync(scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.RowRecordType, ct);
-        var byId = selection.Ids.Count > 0;
         var parameters = new List<object?> { invocation.UserName, batchId };
-        parameters.AddRange(byId ? selection.Ids.Cast<object?>() : [selection.Status]);
-        var which = byId ? $"{staged["id"]} IN ({string.Join(", ", Enumerable.Range(2, selection.Ids.Count).Select(i => "@p" + Text(i)))})"
-            : $"{staged["row-status"]} = @p2";
+        var which = selection.Ids.Count > 0 ? $"{staged["id"]} IN ({string.Join(", ", selection.Ids.Select(i => RecordDb.Param(parameters, i)))})"
+            : $"{staged["row-status"]} = {RecordDb.Param(parameters, selection.Status)}";
         var count = await RecordDb.ExecuteAsync(db,
             $"UPDATE {staged.Name} SET {staged["decision"]} = 'Rejected', {staged["row-action"]} = 'Reject', {staged["reviewed-by"]} = @p0, "
                 + $"{staged["reviewed-at"]} = SYSUTCDATETIME(), {staged.Stamp("@p0")} "

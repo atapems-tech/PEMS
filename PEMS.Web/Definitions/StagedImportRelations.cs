@@ -38,21 +38,9 @@ public static class StagedImportRelations
         foreach (var (field, lookup) in (profile["lookups"] as JsonObject ?? []).Where(l => InFile(l.Value)))
         {
             var code = CodeOf(lookup);
-            var codeOf = saved.GroupBy(e => e.Id).ToDictionary(g => g.Key, g => Key(g.First().Values.GetValueOrDefault(code)));
-            string? Saved(object? id) => id is null || !int.TryParse(Key(id), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-                || codeOf.GetValueOrDefault(number) is not { Length: > 0 } key ? null : key;
-            var next = new Dictionary<string, string?>(StringComparer.Ordinal);
-            foreach (var row in saved)
-                if (Key(row.Values.GetValueOrDefault(code)) is { Length: > 0 } own) next[own] = Saved(row.Values.GetValueOrDefault(field));
-
+            var next = Next(field, code, rows, saved);
             var lines = rows.Where(r => r.Include).Select(r => Key(r.Values.GetValueOrDefault(code))).Where(k => k.Length > 0)
                 .ToHashSet(StringComparer.Ordinal);
-            foreach (var row in rows)
-            {
-                if (Key(row.Values.GetValueOrDefault(code)) is not { Length: > 0 } own
-                    || !(row.Values.ContainsKey(field) || row.Creates?.ContainsKey(field) == true)) continue;
-                next[own] = row.Creates?.GetValueOrDefault(field) is { } text ? Key(text) : Saved(row.Values.GetValueOrDefault(field));
-            }
             for (var i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
@@ -79,6 +67,25 @@ public static class StagedImportRelations
             }
         }
         return errors;
+    }
+
+    // each code with the code its lookup names, as the target will have it after the commit
+    private static Dictionary<string, string?> Next(string field, string code, IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows,
+        List<StagedImportClassifier.ExistingTarget> saved)
+    {
+        var codeOf = saved.GroupBy(e => e.Id).ToDictionary(g => g.Key, g => Key(g.First().Values.GetValueOrDefault(code)));
+        string? Saved(object? id) => id is null || !int.TryParse(Key(id), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            || codeOf.GetValueOrDefault(number) is not { Length: > 0 } key ? null : key;
+        var next = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var row in saved)
+            if (Key(row.Values.GetValueOrDefault(code)) is { Length: > 0 } own) next[own] = Saved(row.Values.GetValueOrDefault(field));
+        foreach (var row in rows)
+        {
+            if (Key(row.Values.GetValueOrDefault(code)) is not { Length: > 0 } own
+                || !(row.Values.ContainsKey(field) || row.Creates?.ContainsKey(field) == true)) continue;
+            next[own] = row.Creates?.GetValueOrDefault(field) is { } text ? Key(text) : Saved(row.Values.GetValueOrDefault(field));
+        }
+        return next;
     }
 
     /// <summary>At the commit, after every line is written: the row of the target with the code a line named.</summary>

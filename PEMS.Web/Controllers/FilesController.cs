@@ -38,7 +38,7 @@ public class FilesController : Controller
     public Task<IActionResult> Preview(int id) => ServeAttachmentAsync(id, preview: true);
 
     // Profile photos, signatures and letter editor images; only for signed-in users (global auth filter). The two /uploads routes keep the URLs of images
-    // uploaded before SCRUM-202 working, now behind the login.
+    // uploaded earlier working, now behind the login.
     [HttpGet("/Files/Image/{folder}/{name}")]
     [HttpGet("/uploads/{folder:regex(^(profile-photos|signatures)$)}/{name}")]
     [HttpGet("/uploads/letters/inline/{name}", Name = "LegacyLetterImage")]

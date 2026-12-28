@@ -5,13 +5,7 @@
   "version": 1,
   "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "day-labour-request",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": { "recordType": "services-day-labour-request", "views": [{ "key": "services-day-labour-request" }] }
-    },
+    "model": { "module": "services", "slug": "day-labour-request", "titleField": "number", "workflow": "approval", "legacy": { "views": ["services-day-labour-request"] } },
     "menu": { "in": "services", "order": 53, "key": "services-day-labour-request" },
     "fields": [
       { "slug": "number", "maxLength": 30, "numbering": "DL-{jyyyy}-{seq:4}" },
@@ -36,7 +30,7 @@
         "columns": [
           { "key": "number", "width": 130 },
           { "key": "request-date", "header": { "fa": "تاریخ", "en": "Date" } },
-          { "key": "unit", "width": 140, "header": { "en": "Unit", "fa": "واحد" } },
+          { "key": "unit", "header": { "en": "Unit", "fa": "واحد" }, "width": 140 },
           { "key": "worker-count", "header": { "fa": "نیرو", "en": "Workers" }, "width": 80 },
           { "key": "from-date", "header": { "fa": "از", "en": "From" } },
           { "key": "to-date", "header": { "fa": "تا", "en": "To" } },
@@ -60,17 +54,7 @@
               "en": "Submitted for services approval. Add the workers from the request's rows."
             },
             "redirect": "/services/day-labour-request",
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "parameters": {
-                  "map": ["unit", "worker-count", "from-date", "to-date", "work-time", "description"],
-                  "required": ["unit", "worker-count", "from-date", "to-date", "work-time", "description"],
-                  "defaults": { "request-date": "$now", "requester": "$user" }
-                }
-              }
-            ]
+            "steps": [{ "as": "row", "handler": "record.create", "defaults": { "request-date": "$now", "requester": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: درخواست نیروی روزمزد", "en": "Edit: Day-labour request" }, "actionKey": "services.day-labour-request.edit" },

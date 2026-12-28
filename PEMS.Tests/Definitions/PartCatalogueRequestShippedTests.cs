@@ -20,7 +20,7 @@ public sealed partial class PartCatalogueRequestShippedTests
     private static JsonObject Module => ShippedDefinitions.ContainerPayload("module", "part-catalogue");
     private static ModelFlow Flow() { var head = ShippedFlows.Head(Key); return ModelFlow.Parse(head.Key, head.PayloadJson)!; }
 
-    [GeneratedRegex("\"(?:operation|operation-options|operation-file|operation\\.invoke|function\\.call)\"")]
+    [GeneratedRegex("\"(?:operation|operation-options|operation\\.invoke|function\\.call)\"")]
     private static partial Regex CallsCode();
 
     // ---- the route
@@ -168,8 +168,8 @@ public sealed partial class PartCatalogueRequestShippedTests
     {
         static string? Right(string kind, string key, string page) => (string?)(ShippedDefinitions.ContainerPayload(kind, key)["menu"]!["permission"] ?? ShippedDefinitions.Payload("page", page)["permission"]);
         Assert.Equal("PartCatalogue.Create|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", Right("model", "part-catalogue.request", "pc-requests"));
-        Assert.All(ShippedDefinitions.ContainerPayload("screen", "core.pc-admin")["sources"]!.AsObject(), s => Assert.Equal("PartCatalogue.Admin", (string?)s.Value!["payload"]!["permission"]));   // the page follows what it shows
-        Assert.StartsWith("PartCatalogue.View|", Right("screen", "core.pc-report", "pc-report"));
+        Assert.All(ShippedDefinitions.ContainerPayload("screen", "part-catalogue.admin")["sources"]!.AsObject(), s => Assert.Equal("PartCatalogue.Admin", (string?)s.Value!["payload"]!["permission"]));   // the page follows what it shows
+        Assert.StartsWith("PartCatalogue.View|", Right("screen", "part-catalogue.report", "pc-report"));
         var set = Module["permissions"]!["part-catalogue-access"]!["payload"]!;
         Assert.Equal(["Admin", "Approve", "Create", "Review", "View"], set["permissions"]!.AsArray().Select(p => p!["name"]!.GetValue<string>()["PartCatalogue.".Length..]).Order());
         List<string> Roles(string permission) => set["grants"]!.AsArray().Single(g => g!["permission"]!.GetValue<string>() == "PartCatalogue." + permission)!["roles"]!.AsArray().Select(r => r!.GetValue<string>()).ToList();
@@ -181,7 +181,7 @@ public sealed partial class PartCatalogueRequestShippedTests
 
     /// <summary>The containers of the module: its models, flow, module and screens.</summary>
     private static List<string> Files() => Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
-        .Where(f => Path.GetFileName(f) is var name && (name.StartsWith("part-catalogue", StringComparison.Ordinal) || name.StartsWith("core.pc-", StringComparison.Ordinal))).ToList();
+        .Where(f => Path.GetFileName(f).StartsWith("part-catalogue", StringComparison.Ordinal)).ToList();
 
     [Fact]
     public void Every_container_of_the_module_passes_the_checks_of_all_its_parts()

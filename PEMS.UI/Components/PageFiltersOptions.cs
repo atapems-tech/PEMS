@@ -31,6 +31,9 @@ public sealed record PageFilterField
     public string? SearchUrl { get; init; }
     /// <summary>The empty choice of this select (the baseline "All projects"); null uses the bar's <see cref="PageFiltersOptions.All"/>.</summary>
     public TranslatableText? AllText { get; init; }
+
+    /// <summary>The filter narrows the page now: it is shown and has a value, for a select one of its choices.</summary>
+    internal bool InUse => !Hidden && !string.IsNullOrWhiteSpace(Value) && (Kind != "select" || Options.Any(o => o.Value == Value));
 }
 
 /// <summary>Inputs of <see cref="PemsPageFilters"/>. <see cref="ResetUrl"/> is the page without a query.</summary>
@@ -41,6 +44,5 @@ public sealed record PageFiltersOptions : FrameOptions
     public IReadOnlyList<PageFilterField> Fields { get; init; } = [];
     public string? ResetUrl { get; init; }
     public TranslatableText Submit { get; init; } = TranslatableText.Of(("en", "Show"), ("fa", "نمایش"));
-    public TranslatableText Reset { get; init; } = TranslatableText.Of(("en", "Reset"), ("fa", "بازنشانی"));
     public TranslatableText All { get; init; } = TranslatableText.Of(("en", "All"), ("fa", "همه"));
 }

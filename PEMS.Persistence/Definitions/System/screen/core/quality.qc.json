@@ -1,0 +1,39 @@
+{
+  "kind": "screen",
+  "key": "quality.qc",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" },
+  "description": {
+    "en": "The start page of quality: how many NCRs are open and ITPs active, the latest of both, and the links to their lists and forms.",
+    "fa": "صفحه‌ی شروع کیفیت: شمار NCR های باز و ITP های فعال، تازه‌ترین‌های هر دو، و پیوند به فهرست‌ها و فرم‌هایشان."
+  },
+  "payload": {
+    "screen": { "module": "quality", "slug": "qc" },
+    "menu": { "in": "sec.quality", "order": 10, "key": "quality.qc", "title": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" }, "icon": "bi-patch-check" },
+    "pages": {
+      "qc": {
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "blocks": [
+                { "href": "/p/qc-kpi", "text": { "en": "KPI report", "fa": "گزارش KPI" } },
+                { "href": "/f/qc-itp-create", "text": { "en": "New ITP", "fa": "ITP جدید" }, "permission": "Inspection.Create" },
+                { "href": "/f/qc-ncr-create", "text": { "en": "Raise an NCR", "fa": "ثبت NCR" }, "permission": "Inspection.Create" },
+                { "href": "/p/qc-itps", "text": { "en": "All ITPs", "fa": "همه ITP ها" } },
+                { "href": "/p/qc-ncrs", "text": { "en": "All NCRs", "fa": "همه NCR ها" } }
+              ]
+            },
+            { "id": "counts", "component": "def:qc-open-ncr-count" },
+            { "id": "itp-counts", "component": "def:qc-active-itp-count" },
+            { "id": "recent-itps", "component": "def:qc-recent-itps" },
+            { "id": "recent-ncrs", "component": "def:qc-recent-ncrs" }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "Inspection.View"
+      }
+    }
+  }
+}

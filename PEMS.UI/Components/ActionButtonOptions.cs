@@ -23,4 +23,6 @@ public sealed record ActionButtonOptions : FrameOptions
     public string? ReturnUrl { get; init; }
     public AntiforgeryField? Antiforgery { get; init; }
     public string? Css { get; init; }
+    /// <summary>Classes of the button itself where the page engine puts it into the toolbar of a list.</summary>
+    internal string? ButtonCss { get; init; }
 }

@@ -35,7 +35,7 @@ public sealed partial class PageRenderer
         if (node["css"] is JsonValue css && !string.IsNullOrWhiteSpace((string)css!))
             html.Append(" class=\"").Append(WebUtility.HtmlEncode((string)css!)).Append('"');
         html.Append('>');
-        foreach (var child in Objects(node["children"])) await WriteNodeAsync(child, regions, render, html);
+        foreach (var (place, child) in Objects(node["children"]).Index()) await WriteNodeAsync(child, regions, render.In(place + tag), html);
         html.Append("</").Append(tag).Append('>');
     }
 
@@ -76,7 +76,7 @@ public sealed partial class PageRenderer
             var key = WebUtility.HtmlEncode(tab.Key);
             html.Append($"<div role=\"tabpanel\" id=\"{groupId}-panel-{key}\" class=\"pems-tabs__panel\" "
                 + $"aria-labelledby=\"{groupId}-tab-{key}\"{(tab == open ? "" : " hidden")}>");
-            await WriteTabInstancesAsync(tab, render, html);
+            await WriteTabInstancesAsync(tab, render.In("tab:" + tab.Key), html);
             html.Append("</div>");
         }
         html.Append("</div>");
@@ -104,7 +104,7 @@ public sealed partial class PageRenderer
         {
             var skipCount = Off(instance["tab"]!["countInTab"]);
             if (skipCount) html.Append("<div data-skip-tab-count=\"1\">");
-            await WriteInstanceAsync(instance, render, html, 0);
+            await WriteInstanceAsync(instance, skipCount ? render.In("uncounted:" + Str(instance["id"])) : render, html, 0);
             if (skipCount) html.Append("</div>");
         }
     }
@@ -125,7 +125,7 @@ public sealed partial class PageRenderer
                 {
                     // ${page} defaults take the page key
                     foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!,
-                        root["args"] as JsonObject, pageKey, RegisteredOf(definition)))
+                        root["args"] as JsonObject, pageKey))
                         regions[name] = list?.DeepClone();
                 }
                 catch (ComponentTemplateException ex) { problems.Add($"The template \"{key}\": {ex.Message}"); }
@@ -166,7 +166,7 @@ public sealed partial class PageRenderer
                 continue;
             }
             var inner = new StringBuilder();
-            await WriteInstanceAsync(instance, render, inner, 0);
+            await WriteInstanceAsync(instance, render.In("col:" + Str(instance["id"])), inner, 0);
             if (inner.Length > 0) cells.Append(await FrameAsync("col", widths, inner.ToString(), render.Culture));   // a hidden part leaves no empty column
         }
         await FlushRowAsync();

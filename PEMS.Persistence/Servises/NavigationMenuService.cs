@@ -31,7 +31,7 @@ public class NavigationMenuService : INavigationMenuService
     {
         _ctx = ctx;
         _cache = cache;
-        _hydration = hydration;   // SCRUM-575: the visible-menu results of every permission set are dropped when the menu changes
+        _hydration = hydration;   // the visible-menu results of every permission set are dropped when the menu changes
         _clock = clock ?? TimeProvider.System;
     }
 

@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
-using PEMS.UI.Abstractions;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 using ZXing;
@@ -51,26 +50,17 @@ public static class CodeSymbols
 }
 
 /// <summary>A stored text as a picture of its symbol, answered by <c>GET /x/{key}</c>.</summary>
-public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
+public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "code-image";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:code-image");
 
-    /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
-
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var p = parameters ?? [];
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(p, Properties, "", "a parameter of code-image");
-        errors.AddRange(new RowsJsonProvider().ValidateParameters(Rows(p)));   // source and args
+        errors.AddRange(new RowsJsonProvider().OwnErrors(Rows(p)));   // source and args
         if (!RecordSql.IsName(Str(p["code"]))) errors.Required("/code", "code is the column that holds the text to draw.");
         if (p["symbology"] is { } symbology && !RecordSql.IsName(Str(symbology)))
             errors.WrongType("/symbology", $"symbology is the column that holds one of: {string.Join(", ", CodeSymbols.Names)}.");
-        if (p["format"] is { } format && Str(format) is not ("svg" or "png"))
-            errors.Add(new("/format", "wrong-value", "Def_Err_Type", "format is svg or png."));
-        return errors;
     }
 
     private static JsonObject Rows(JsonObject p)
@@ -81,19 +71,19 @@ public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IDataS
     }
 
     /// <summary>The picture of a row; null when it has no text. Pure.</summary>
-    public static (byte[] Bytes, string ContentType, string FileName)? Picture(JsonObject parameters, IReadOnlyDictionary<string, object?> row)
+    public static SourceFile? Picture(JsonObject parameters, IReadOnlyDictionary<string, object?> row)
     {
         string? Value(string name) => Str(parameters[name]) is { } column ? row.GetValueOrDefault(column)?.ToString() : null;
         if (Value("code") is not { Length: > 0 } code) return null;
         return Str(parameters["format"]) == "png"
-            ? (CodeSymbols.Png(code, Value("symbology")), "image/png", code + ".png")
-            : (System.Text.Encoding.UTF8.GetBytes(CodeSymbols.Svg(code, Value("symbology"))), "image/svg+xml", code + ".svg");
+            ? new(CodeSymbols.Png(code, Value("symbology")), "image/png", code + ".png", Inline: true)
+            : new(System.Text.Encoding.UTF8.GetBytes(CodeSymbols.Svg(code, Value("symbology"))), "image/svg+xml", code + ".svg", Inline: true);
     }
 
-    public static async Task<((byte[] Bytes, string ContentType, string FileName)? File, bool Refused)> ReadAsync(IServiceProvider services,
-        JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
     {
-        var (row, refused) = await RowsJsonProvider.ReadAsync(services, Rows(parameters), request, ct);
-        return (row is IReadOnlyDictionary<string, object?> found ? Picture(parameters, found) : null, refused);
+        var reply = await RowsJsonProvider.ReadAsync(services, Rows(parameters), request, ct);
+        if (reply.Json is not IReadOnlyDictionary<string, object?> row) return reply;
+        return Picture(parameters, row) is { } picture ? new() { File = picture } : FileReply.Missing;
     }
 }

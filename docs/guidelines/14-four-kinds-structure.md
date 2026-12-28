@@ -21,7 +21,7 @@ The other names the engines still know (page, form, data-source, action, route, 
 
 1. **Start from the model.** If one model can carry it, it goes into that model's sections. A screen is the last choice, and the pull request says why one model cannot carry it.
 2. **Improve lightly, reuse, and only then create (owner 2026-12-18).** For each need, first find the closest existing engine part, section, input or component. Improve it lightly (a generic, backwards-compatible input or setting, with its test) so that it fits, and reuse it. Create a new engine part or component only when nothing close exists, and say in the pull request which existing parts were considered. Never write module C#. Never fork a near fit.
-3. **No calls into module C#.** New definitions use no `operation.invoke`, `operation`, `operation-options`, `operation-file`, `function.call`, `computed` or `computed-options` pointing at a module. The module-code lock refuses them, and its message names the pattern to use.
+3. **No calls into module C#.** New definitions use no `operation.invoke`, `operation`, `operation-options`, `function.call`, `computed` or `computed-options` pointing at a module. The module-code lock refuses them, and its message names the pattern to use.
 4. **No new old-style members.** New work adds no `pages`, `forms`, `sources` or `actions` member to a model or module (one that has to stand there is written short, section 2a). It fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access` (section 2a says how an entry is written). SCRUM-1328 turned every old page and form of a model into such an entry. A `sources` or `actions` member stays only when a page or form outside the model also uses it, or when code asks for it by name; `tools/unify/old-members.md` lists each one with its reason. A page or form that comes back as a member (an edit by its old key) is turned again by `python tools/unify/readable.py --convert <module>`.
 5. **Wire before you build.** An engine input counts only when a shipped definition uses it in the same train. An input with no user is not merged.
 6. **Done means deleted and used.** A module job is done when its C# folder, contracts, seeders, texts and menu code are gone and its pages work in a running main on a converted database.
@@ -89,7 +89,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 | Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
 | Flows still in the old stage shape | 32 of 46. Done with SCRUM-1399: 0 | `ShippedApprovalFlowsTests` refuses a new one |
 | Definitions that call module C# | about 1,400 calls | they go to zero, module by module |
-| Component templates and layouts the product brings along | 15 files (`PEMS.Application/Definitions/Registered/{kind}/{key}.json`, embedded) | nothing: data since SCRUM-1454; a stored definition of the same key wins |
+| Component templates and layouts the product brings along | 15 files beside the four kinds. Done with SCRUM-1485: 0 | members of the module `admin` (`components`, `layouts`), changed and upgraded like every other member |
 | Old `Definitions` table read as a fallback by the store | 1 fallback | removed when no row is read from it |
 
 The order is the module order of the plan. A module is not "partly fixed": all its rows above go to zero in one train.
@@ -191,6 +191,19 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A short member.** An entry of `pages`, `forms`, `sources` or `actions` of any container without a `payload` is written like an entry of the model: its properties stand beside `title`; `version` is 1 and the description is the title when they say nothing else. A page names its `layout` itself. One with a `payload`, or with an `appKey`, stays the whole document, and both kinds may stand beside each other.
 - **`{ "field": "issue-date" }`** in a form fills that field of the model under a name of its own: `issueDate`, or `employeeId` for the lookup `employee`. Label, kind, size and `required` come from the field.
 - **`requiredText`** is the message of every required field that has none of its own.
+- **A write of a form says no `map`** (`AskedField.cs`): `"save": { "handler": "record.create" }`, or a step of it on the rows of the model, saves every field of the model the form asks. An update leaves out a line that
+  is `readOnly`, a mode what it takes away. `"map": ["*", "isActive", { "note": null }]` is those, one more, and one less.
+- **The values of a step from one source are a list** (`StepShapes.cs`): `"values": { "field": ["reason"], "step:v": ["note"] }` is `"reason": "field:reason", "note": "step:v.note"`.
+  A step has every posted value anyway: name one only to give it another name, or to empty the field of an update when it was not posted.
+- **A text of `values.compute`** is in `values` for the conditions and values of the same step: `"texts": { "none": {...} }, "compute": { "comment": "given(values.comment, values.none)" }`.
+- **A row set says a name once** (`SetShapes.cs`): `"fields": ["id", "workOrder"]`, `"on": ["item"]`, `"by": { "order": "orders" }`, `"measures": { "gross": "sum", "lines": "count" }`,
+  `"codes": { "blocking": ["row.issues", { "Missing": "isEmpty(stock)" }] }`. `tools/unify/step_shapes.py --write` writes them.
+- **`"opensRows": true`** beside the `permission` of a source: the same permission opens the rows it reads.
+- **A value list says in its model how it offers its rows**: `"model": { "options": { "value": "code", "order": "display-order" } }` is what `module.model.options` answers (the id by the title field when nothing is
+  said); a choice field names the model as its `list`. The old `<record-type>-options` answers with the same by itself.
+- **The choices of a field are not written again** (`ChoicesHydrator.cs`): `"labels": "warehouse.irn.state"` of a column, `"options": { "of": "warehouse.irn.state", "only": ["submitted", "draft"], "any": { "fa": "همه", "en": "All" } }`
+  of a filter or a form field, with the titles of the model or its flow and the word the table keeps. `tools/unify/named_choices.py --write <module>` names those that say the same.
+- **A field of a `record`** has the title and the type of the field of the model its rows give under that name (`startDate` of `start-date`).
 - **`writes`** in a step lists the fields the step writes from the form fields that fill them; `map` and `values` say only what differs. A step on the rows of the own model (`record.create`, `record.read`, `record.update`, `record.delete`) does not name the model.
 - **A part without `component`** is texts and links (`{ "id": "back", "blocks": [...] }`) or a row of figures of one source (`{ "source": "/d/team?f.id={{params.id}}", "tiles": [{ "id": "code", "value": "code", "label": {...} }] }`).
 - **`storage.adopt.same`** lists the fields whose column has their own name (`OrderDate` of `order-date`, `SupplierId` of the lookup `supplier`); `columns` names only the others.
@@ -199,6 +212,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
     `PEMS.UI.Abstractions/default-texts.json`, where `status`, `statusText` and `status-id` are one name. A choice or an option without a text shows its `value`.
   - A column of a table among other parts is a name or `{ "field": "due", "width": 90 }`: title and type come from the model when its source (`/d/<key>`) stands in the same container and reads the rows of that model.
     A column with `key` stays as it is; the grid heads it with the standard text of exactly that key, else with the key. Write `"header": ""` for a column that shall have no header; a header left out is not an empty one.
+  - A column, a shown field or a filter that nothing nearer names (its rows come from another source, the value is worked out) has the title of the field of the own model it is the camel case of.
   - A page, a source or an action without `title` has the title of its container, a page with its description too. A form and a table keep their own title.
   - A new standard text must be the plain name of the thing in both languages. Before one is changed or taken away, the definitions that rely on it get their label back (`tools/unify`).
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what
@@ -206,11 +220,15 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Names that repeat each other are a list** (`ModelFieldLines.cs`, `tools/unify/name_lists.py`). A name in camel case stands for the field of that name: `issueDate` is `issue-date`, `supplierId` the lookup
   `supplier` of the model. `"fields": ["issueDate"]` of a source reads the field under that name (a source without `fields` says it in `"as": ["issueDate"]`), and `"map": ["issueDate", "title"]` of a write fills
   both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`.
-- **Old names of a converted model**: `legacy.columns` names only the old names that are not the camel case of the field (`AdoptedColumns.cs`).
-- **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
-  the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
-  Such a form says only its own words: `"order-close": { "title": …, "step": "close", "success": …, "redirect": "/shop/order/{id}", "fields": ["reason"] }`. What follows the step (`success`, `redirect`, `redirectBack`,
-  `confirm`, `stepUp`, `roles`) stands beside it; without a line for the record there is a hidden one; without `submitLabel` the title is on the button, when the form saves nothing else.
+  `"first": ["failed"]` of `rows.read` is such a list too.
+- **The record of a part** (`"bindings": { "record": { "source": "/d/order" } }`) is the row with the `id` of the page; `idField` and `id` say another one.
+- **Old names of a converted model**: `legacy.columns` names only the old names that are not the camel case of the field (`LegacyShapes.cs`). `recordType`, and `workflow` of a flow,
+  is written only when the old name was not `shop-order` for `shop.order`; `"legacy": true` says that nothing else changed. A view is its key (`"views": ["orders"]`), and `"stages": ["planned"]` of a flow lists the stages that kept their name.
+- **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record,
+  and gets every field of the form under its own name. An object says what differs: `{ "take": "reject", "comment": "reason", "values": { "note": null } }`; `"take": "field:decision"` is the step the user chose in that field.
+  Such a form says only its own words: `"order-close": { "title": …, "step": "close", "success": …, "fields": ["reason"] }`. What follows the step (`success`, `redirect`, `redirectBack`,
+  `confirm`, `stepUp`, `roles`) stands beside it; without a line for the record there is a hidden one. It has
+  one column (`columns`), its title on the button (`submitLabel`), saves under the `permission` of the step and goes back to the page of the record (`redirect`, the first page of `detail`); `null` leaves a default out.
 - **An action that takes a step of the flow** says it the same way: `"letter-issue": { "title": …, "step": "issue" }`. The step runs after its own `steps`; the posted field with the reason is named in `comment`. It does not stand beside a `handler`.
 - **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
@@ -219,6 +237,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Written once, used in several places** (`SharedPieces.cs`, `tools/unify/shared_pieces.py`), in every kind of container:
   - the section `shared` gives a piece a name, `"shared": { "columns": [ ... ] }`, and `{ "use": "columns" }` stands for it. A piece that is a list goes into the list it is used in;
   - what stands beside `use` is what differs: an object goes into the object of the piece, any other value takes its place, `null` takes a line away;
+  - `"more": { "fields": ["note"] }` beside `use` lets that list of the piece go on with these entries, also deeper in it: `"more": { "save": { "steps": [ ... ] } }`;
   - `"with": { "word": value }` fills `{word}` in the piece;
   - `{ "each": [ { "id": "ncrs", "title": {...} } ], "part": { ... } }` in a list is the part once per entry, with `{id}` and `{title}` of the entry;
   - `"let": { "due": "expression" }` names an expression, read as `let.due` in the object that says it and in all it holds. A later name may use an earlier one.
@@ -232,11 +251,13 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   beside `of` comes before them; the grants, phases and fixed access stay with each model. `"choices": "shop.order.priority"` is the choices of that field. Use it only where a change of one must change the other.
   A model that is not there gives no access, and a change that breaks a model which takes the part is refused before it is published.
 - **Pick a value by a word**: `pick(row.kind, 'a', 'First', 'b', 'Second', 'Other')` in place of an `if` in an `if`; without a last value it is null.
+  `if(a, 'x', b, 'y', 'z')` does the same for conditions, and `given(row.name, row.code, '-')` is the first value that is not empty (`coalesce` takes an empty text for a value), else the last one.
 - **State of a due date**: `dueState(row.due, 30)` is `Unknown` (no date), `Overdue`, `DueSoon` (within these days) or `OK`.
 - **Same text**: `sameText(values.author, user.name)` compares without spaces at the ends and without case; an empty text is the same as none.
 - **A setting always has its value**: a required field with a default gives the default while no row is saved, and where a row was saved before the field came. `settings['shop.settings']['days']` stands in a flow too.
 - **A unique rule with `"whenChanged": true`** is asked in an update only when one of its fields changes, so an old pair of equal rows does not stop another change. One with `"set": "form"` is asked only by the
   writes that say `"rules": "form"`, as a rule of a set is; so a check that one page makes and another way in does not make still stands in the model.
+  The `where` of a rule says which other rows count; with `"own": true` the rule is asked only for a row that holds it itself ("one active primary position per employee").
 - **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out. The parts in `page.regions` of a screen and in `instances` of a component are written the same way (SCRUM-1474).
 - **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
 - **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.
@@ -305,6 +326,7 @@ with its route and permission unchanged.
 | `help` | old help-article payloads, by old key |
 | `settings` | module settings (SCRUM-1250 wave 2f: the groups and what reads them stand in `ModuleSettings.cs`: `context`, `topbarLinks`, `linkTargets`, `codeMatchers`, `numberingTypes`, `permissionMatrix`, `documentTargets`, `paletteActions`, see guideline 15) |
 | `routes` | old route payloads, by old key, plus legacy redirects |
+| `layouts` | the page layouts (which regions a page has and where), by key; the product keeps its six in the module `admin`, beside the components every module uses (`components`) |
 | `seed` | old reference-data whose targets are not one model, by old key |
 | `pages`, `forms`, `sources`, `actions`, `components` | old payloads shared across models of the module, by old key |
 
@@ -313,7 +335,7 @@ the platform permission sets.
 
 ## 6. Members, heads and `origin`
 
-- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `components`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
+- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `components`, `layouts`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
   old key. Each entry is the old document without `kind` and `key` (and without `appKey` when it equals the container's):
   `{ "version", "title", "description", "payload" }`. The old kind of a member is its section: pages page, forms form, sources data-source,
   actions action, permissions permission-set, help help-article, routes route, seed reference-data.

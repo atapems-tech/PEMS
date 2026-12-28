@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Work management", "fa": "مدیریت کار" },
-  "description": {
-    "en": "The definitions of work management, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های مدیریت کار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "work", "enabled": true },
     "shared": {
@@ -45,7 +41,23 @@
         "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "default": "$employee"
-      }
+      },
+      "workflow-part": {
+        "id": "workflow",
+        "idField": "instanceId",
+        "columns": [
+          { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 240, "sortable": false, "filterable": false },
+          { "key": "waitingFor", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
+          { "key": "workflow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 240, "sortable": false, "filterable": false },
+          { "field": "version", "width": 90, "sortable": false, "filterable": false }
+        ]
+      },
+      "first-status": {
+        "handler": "record.create",
+        "parameters": { "recordType": "work.work-order-status", "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }, "defaults": {} },
+        "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open" }
+      },
+      "job-plan-entity": { "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" }, "fields": { "JobPlanId": "read-write" } }
     },
     "contents": {
       "models": [
@@ -75,7 +87,7 @@
         "work.work-request-status"
       ],
       "flows": ["work.work-order", "work.work-order-review", "work.work-request"],
-      "screens": ["core.cmms-operations", "core.cmms-readiness", "core.kpi", "core.report-cmms"]
+      "screens": ["work.cmms-operations", "work.cmms-readiness", "work.kpi", "work.report"]
     },
     "access": {
       "job-plan-parts": {
@@ -267,26 +279,19 @@
               }
             },
             "MaintenanceTask": {
+              "use": "job-plan-entity",
               "key": "MaintenanceTaskId",
-              "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" },
-              "fields": {
-                "JobPlanId": "read-write",
-                "TaskNumber": "read-write",
-                "Title": "read-write",
-                "Description": "read-write",
-                "EstimatedDurationMinutes": "read-write",
-                "IsActive": "read-write"
-              }
+              "fields": { "TaskNumber": "read-write", "Title": "read-write", "Description": "read-write", "EstimatedDurationMinutes": "read-write", "IsActive": "read-write" }
             },
             "JobPlanRequiredSkill": {
+              "use": "job-plan-entity",
               "key": "JobPlanRequiredSkillId",
-              "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" },
-              "fields": { "JobPlanId": "read-write", "SkillId": "read-write", "MinimumProficiencyLevel": "read-write", "PlannedHours": "read-write", "CreatedDate": "read" }
+              "fields": { "SkillId": "read-write", "MinimumProficiencyLevel": "read-write", "PlannedHours": "read-write", "CreatedDate": "read" }
             },
             "JobPlanRequiredMaterial": {
+              "use": "job-plan-entity",
               "key": "JobPlanRequiredMaterialId",
-              "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" },
-              "fields": { "JobPlanId": "read-write", "MaterialItemId": "read-write", "RequiredQuantity": "read-write", "UomId": "read", "CreatedDate": "read" }
+              "fields": { "MaterialItemId": "read-write", "RequiredQuantity": "read-write", "UomId": "read", "CreatedDate": "read" }
             },
             "JobPlan": {
               "key": "JobPlanId",
@@ -379,7 +384,6 @@
       "work-order-governance": {
         "version": 1,
         "title": { "fa": "دستور کار: تفکیک وظایف", "en": "Work orders: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
         "payload": {
           "module": "WorkOrder",
           "permissions": [
@@ -407,11 +411,12 @@
         { "url": "/f/work-request-create", "icon": "bi-wrench", "title": { "en": "New work request", "fa": "درخواست کار جدید" }, "permission": "WorkRequest.Create" },
         { "url": "/f/work-order-create", "icon": "bi-tools", "title": { "en": "New work order", "fa": "دستور کار جدید" }, "permission": "WorkOrder.Create" }
       ],
-      "linkTargets": {
-        "work.work-order-review": "/p/work-order-details?id={id}"
-      },
+      "linkTargets": { "work.work-order-review": "/p/work-order-details?id={id}" },
       "documentTargets": {
-        "MaintenanceDocument": [{ "address": "/p/work-order-details?id={id}", "id": "WorkOrderId", "when": "WorkOrderId" }, { "address": "/p/equipment-passport?id={id}", "id": "EquipmentId" }]
+        "MaintenanceDocument": [
+          { "address": "/p/work-order-details?id={id}", "id": "WorkOrderId", "when": "WorkOrderId" },
+          { "address": "/p/equipment-passport?id={id}", "id": "EquipmentId" }
+        ]
       }
     }
   }

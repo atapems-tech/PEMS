@@ -40,8 +40,8 @@
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
-          { "key": "tagNumber", "header": { "en": "Tag number", "fa": "شماره تگ" }, "width": 180 },
-          { "key": "tagType", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "tagNumber", "width": 180 },
+          "tagType",
           "area",
           { "key": "service", "width": null },
           { "key": "description", "width": 240, "header": null },
@@ -62,14 +62,12 @@
         "args": { "id": "ai-tags", "idField": "extractedTagId" },
         "rows": {
           "permission": "AIExtraction.View",
-          "parameters": {
-            "fields": ["id", "file", "tagNumber", "tagType", "area", "service", "description", "review-status"],
-            "permission": "AIExtraction.View",
-            "where": { "file": "param:id" },
-            "sort": ["id"],
-            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-tag.review-status" }],
-            "as": { "extractedTagId": "id", "attachmentId": "file", "status": "review-status" }
-          }
+          "opensRows": true,
+          "fields": ["id", "file", "tagNumber", "tagType", "area", "service", "description", "review-status"],
+          "where": { "file": "param:id" },
+          "sort": ["id"],
+          "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-tag.review-status" }],
+          "as": { "extractedTagId": "id", "attachmentId": "file", "status": "review-status" }
         },
         "actions": {
           "ai-tag-reject": {
@@ -80,9 +78,7 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "id": "field:id",
                 "permission": "AIExtraction.Create",
-                "match": { "id": "id" },
                 "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
               },
               {

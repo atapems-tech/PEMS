@@ -14,11 +14,6 @@
           "name": "name"
         },
         "recordType": "organization.maintenance-group",
-        "required": [
-          "code",
-          "name",
-          "discipline"
-        ],
         "rules": "form"
       },
       "redirect": "/p/maintenance-groups",
@@ -194,7 +189,6 @@
               "due": "field:nextDueDate",
               "interval": "field:intervalDays",
               "status": "step:t.status",
-              "title": "field:title",
               "trigger": "step:t.trigger",
               "type": "step:s.strategy-type"
             }
@@ -287,9 +281,6 @@
                 "trigger": "trigger-type"
               },
               "recordType": "work.pm-plan",
-              "required": [
-                "title"
-              ],
               "rules": "form"
             },
             "values": {
@@ -1025,10 +1016,6 @@
                   ]
                 }
               }
-            },
-            "values": {
-              "currentReading": "field:currentReading",
-              "planId": "field:planId"
             }
           }
         ]
@@ -1176,12 +1163,12 @@
         },
         "computed": [
           {
-            "expression": "row['due-date'] == null",
-            "name": "noDueDate"
-          },
-          {
             "expression": "row.priority == 'Critical'",
             "name": "criticalFirst"
+          },
+          {
+            "expression": "row['due-date'] == null",
+            "name": "noDueDate"
           },
           {
             "expression": "row.overdueCount > 0",
@@ -1208,13 +1195,13 @@
         "fields": [
           "work-order-number",
           "equipment",
-          "work-order-type",
           "priority",
+          "work-order-type",
+          "assigned-team",
+          "created-at",
           "status",
           "due-date",
-          "created-at",
-          "assigned-employee",
-          "assigned-team"
+          "assigned-employee"
         ],
         "lookups": [
           {
@@ -12311,6 +12298,7 @@
       "maintenance-plan-record-meter"
     ],
     "menu": [
+      "maintenance.master-data-screen-menu",
       "maintenance.settings-model-menu",
       "maintenance.strategy-model-menu"
     ],

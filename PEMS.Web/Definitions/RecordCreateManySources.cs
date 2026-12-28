@@ -42,10 +42,6 @@ public static class RecordCreateManySources
                 + "rows.");
         if (source["where"] is { } where && !RecordFilter.IsWhere(where))
             yield return new($"{at}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape);
-        if (source["sort"] is { } sort && !RecordSql.IsName(Str(sort)?.TrimStart('-')))
-            yield return new($"{at}/sort", "invalid-name", "Def_Err_Key", "sort is a field of the model, with - for descending.");
-        if (source["limit"] is { } limit && WholeNumber(limit) is not >= 1)
-            yield return new($"{at}/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more.");
         if (source["map"] is not JsonObject { Count: > 0 } map)
             { yield return new($"{at}/map", "required", "Def_Err_Required", "map is required: field of the new row to its value."); yield break; }
         foreach (var (field, spec) in map)
@@ -111,9 +107,8 @@ public static class RecordCreateManySources
         if (await registry.GetAsync(Str(source[Property]), ct) is not { } type || source["map"] is not JsonObject map)
             return (null, targets, notSetUp);
         var (own, pointed) = Names(map);
-        if (RecordFields.Unknown(type, Str(source["sort"])?.TrimStart('-') is { } sort ? own.Append(sort) : own) is not null)
+        if (RecordFields.Unknown(type, own) is not null || StoredNames(map).Any(n => type.Field(n)?.Type is not ("status" or "choice")))
             return (null, targets, notSetUp);
-        if (StoredNames(map).Any(n => type.Field(n)?.Type is not ("status" or "choice"))) return (null, targets, notSetUp);
         foreach (var (lookup, fields) in pointed)
         {
             if (type.Field(lookup) is not { Type: "lookup", Target: { } targetKey } || await registry.GetAsync(targetKey, ct) is not { } target
@@ -136,10 +131,9 @@ public static class RecordCreateManySources
         return string.Join(", ", names.Select(n => hidden.Contains(n) ? "NULL" : RecordSql.Column(type, n)));
     }
 
-    /// <summary>The rows of the source under the step's rights, at most <paramref name="take"/>, in the order of <c>sort</c> (then by id), with the rows its
-    /// texts point to; else the refusal.</summary>
+    /// <summary>The rows of the source under the step's rights, by id, with the rows its texts point to; else the refusal.</summary>
     public static async Task<(Read? Read, ActionOutcome? Refused)> ReadAsync(IServiceProvider services, PEMSDbContext db, JsonObject source, string? permission,
-        ActionInvocation invocation, int take, CancellationToken ct)
+        ActionInvocation invocation, CancellationToken ct)
     {
         var (type, targets, gate) = await TypesAsync(services, source, permission, invocation.Roles, ct);
         if (type is null) return (null, gate.Refusal);
@@ -150,11 +144,10 @@ public static class RecordCreateManySources
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
         await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
-        var id = RecordSql.Column(type, "id");
-        var order = Str(source["sort"]) is { } sort ? $"{RecordSql.Column(type, sort.TrimStart('-'))}{(sort.StartsWith('-') ? " DESC" : "")}, {id}" : id;
         var rows = await RecordDb.RowsAsync(db,
-            $"SELECT TOP ({take.ToString(CultureInfo.InvariantCulture)}) {Select(type, names, invocation.Roles)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} "
-                + $"ORDER BY {order};", parameters, names, ct);
+            $"SELECT {Select(type, names, invocation.Roles)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, "id")};",
+            parameters,
+            names, ct);
         foreach (var name in StoredNames((JsonObject)source["map"]!))
             foreach (var row in rows)
                 if (row.GetValueOrDefault(name) is { } value) row[$"{name}.{Stored}"] = ModelAdoptions.WriteColumn(type, name, value).Value;

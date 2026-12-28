@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "ارزیابی عملکرد تأمین‌کننده", "en": "Supplier performance evaluation" },
   "payload": {
-    "model": { "module": "supply", "slug": "supplier-evaluation", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "supply-supplier-evaluation" } },
+    "model": { "module": "supply", "slug": "supplier-evaluation", "titleField": "code", "workflow": "approval", "legacy": true },
     "menu": { "in": "sourcing", "order": 8 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SE-{jyyyy}-{seq:4}" },
@@ -160,10 +160,6 @@
     },
     "form": {
       "supply-supplier-evaluation": {
-        "description": {
-          "en": "New supplier performance evaluation / Edit supplier performance evaluation (one form, create and edit modes)",
-          "fa": "ارزیابی عملکرد تأمین‌کننده جدید / ویرایش ارزیابی عملکرد تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "ارزیابی عملکرد تأمین‌کننده جدید", "en": "New supplier performance evaluation" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ارزیابی عملکرد تأمین‌کننده", "en": "Edit supplier performance evaluation" }, "warnOnLeave": true },

@@ -50,7 +50,7 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
     public static JsonObject SamplePage(string componentKey, JsonNode? sample)
     {
         var instance = new JsonObject { ["id"] = "sample", ["component"] = componentKey, ["options"] = sample?.DeepClone() ?? new JsonObject() };
-        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // SCRUM-1217: a rendered component is name + settings + inputs
+        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // a rendered component is name + settings + inputs
         return new JsonObject { ["layout"] = "detail-page", ["regions"] = new JsonObject { ["content"] = new JsonArray(instance) } };
     }
 

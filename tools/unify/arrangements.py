@@ -73,8 +73,8 @@ class Lines:
 
 # ---------------------------------------------------------------------------------------------------------------------- what an entry gives
 def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
-    """The screen of an entry, and its actions."""
-    actions = dict(e.get("actions") or {})
+    """The screen of an entry, and its actions, each with the fields it saves when it says none."""
+    actions = {k: (a, []) for k, a in (e.get("actions") or {}).items()}
     screen = ms.over({"purpose": section}, {k: v for k, v in e.items() if k in OF_SCREEN})
     if isinstance(e.get("screen"), dict):
         screen = e["screen"]
@@ -83,7 +83,7 @@ def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
             return arrange(e, "columns", "key", screen), actions
         page = {"layout": section + "-page"}
         if "parts" in e:
-            page["regions"] = ms.shown_parts(part_shapes.whole_regions(e["parts"]), lambda fields: [ms.line(f, x.detail, "key") for f in fields])
+            page["regions"] = ms.shown_parts(part_shapes.whole_regions(e["parts"]), lambda fields, _: [ms.line(f, x.detail, "key") for f in fields])
         else:
             page |= {"template": "entity-list", "args": list_of(x, e)}
         screen["page"] = ms.over(page, e.get("page") or {})
@@ -120,11 +120,13 @@ def arrange(e: dict, shown: str, name: str, screen: dict) -> dict:
 
 def form_of(x: Lines, key: str, e: dict, actions: dict) -> dict:
     out = {"openIn": "dialog", "columns": 2}
+    lines = [(f, ms.line(f, x.field, "name")) for f in e.get("fields") or []]
+    asked = [ms.Asked(d["name"], x.m.field_of(f), bool(d.get("readOnly"))) for f, d in lines if x.m.field_of(f)]
 
     def way(written: dict, name: str) -> dict:
         block = ms.over({"actionKey": name if "save" in written else x.model + ".save"}, {k: v for k, v in written.items() if k != "save"})
         if "save" in written:
-            actions[block["actionKey"]] = written["save"]
+            actions[block["actionKey"]] = written["save"], ms.asked_in(asked, written.get("fields") or {})
         return block
 
     if "create" in e or "edit" in e:
@@ -132,7 +134,7 @@ def form_of(x: Lines, key: str, e: dict, actions: dict) -> dict:
     else:
         out |= way({k: e[k] for k in ("actionKey", "save") if k in e}, key) | {"title": e["title"]}   # a form of one way is headed by its title
     out = ms.over(out, {k: v for k, v in e.items() if k not in OWN | OF_SCREEN | set(ms.MODES)})
-    return {**out, "fields": [ms.line(f, x.field, "name") for f in e.get("fields") or []]}
+    return {**out, "fields": [line for _, line in lines]}
 
 
 def expand(doc: dict) -> list[tuple[str, str, dict, str]]:
@@ -146,7 +148,7 @@ def expand(doc: dict) -> list[tuple[str, str, dict, str]]:
                 screen, actions = screen_of(x, key, section, e)
                 title = e.get("title") or e["create"]["title"]
                 out.append(("screen", key, ms.member({**e, "title": title}, screen, title), f"/{section}/{key}"))
-                out += [("actions", k, ms.member(a, ms.action(x.m, a), title), f"/{section}/{key}") for k, a in actions.items()]
+                out += [("actions", k, ms.member(a, ms.action(x.m, a, asked=asked), title), f"/{section}/{key}") for k, (a, asked) in actions.items()]
     return out
 
 
@@ -213,7 +215,7 @@ def fold_list(x: Lines, page: dict) -> dict:
 
 
 def fold_parts(x: Lines, section: str, page: dict) -> dict:
-    parts = ms.shown_parts(page.pop("regions"), lambda fields: [readable.fold_line(f, x.detail, "key") for f in fields])
+    parts = ms.shown_parts(page.pop("regions"), lambda fields, _: [readable.fold_line(f, x.detail, "key") for f in fields])
     more = readable.without({"layout": section + "-page"}, page)
     return ({"page": more} if more else {}) | {"parts": parts}
 

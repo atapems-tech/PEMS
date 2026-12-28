@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "چک‌لیست آبدارخانه", "en": "Pantry checklist" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "pantry-checklist",
-      "titleField": "pantry",
-      "legacy": { "recordType": "services-pantry-checklist", "views": [{ "key": "services-pantry-checklist" }] }
-    },
+    "model": { "module": "services", "slug": "pantry-checklist", "titleField": "pantry", "legacy": { "views": ["services-pantry-checklist"] } },
     "menu": { "in": "services", "order": 52, "key": "services-pantry-checklist" },
     "fields": [
       { "slug": "period", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
@@ -44,20 +39,14 @@
             "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/pantry-checklist",
             "steps": [
+              { "as": "head", "handler": "record.create", "defaults": { "officer": "$user" } },
               {
-                "as": "head",
-                "handler": "record.create",
-                "parameters": { "map": ["period", "staff-name", "pantry", "note"], "required": ["period", "staff-name", "pantry"], "defaults": { "officer": "$user" } }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.pantry-checklist-line",
-                  "source": { "recordType": "services.pantry-item", "order": "display-order" },
-                  "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" },
-                  "parent": "checklist"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.pantry-checklist-line",
+                "source": { "recordType": "services.pantry-item", "order": "display-order" },
+                "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" },
+                "parent": "checklist",
                 "values": { "parentId": "step:head.id" }
               }
             ]

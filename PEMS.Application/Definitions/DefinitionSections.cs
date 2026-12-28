@@ -17,6 +17,7 @@ public static partial class DefinitionSections
     {
         ["pages"] = "page", ["forms"] = "form", ["sources"] = "data-source", ["actions"] = "action",
         ["permissions"] = "permission-set", ["routes"] = "route", ["seed"] = "reference-data", ["components"] = "component",
+        ["layouts"] = "layout",
     };
 
     /// <summary>The sections of each container kind (SECTION_ORDER of the converter); the ones no row of <see cref="Heads"/> reads are reserved, accepted and
@@ -40,7 +41,8 @@ public static partial class DefinitionSections
                 ("adopt", "storage", "adopt"),   // an adopted EF table (storage.adopt, F1 of the fast waves)
                 ("changed", "storage", "changed"),   // the fields whose type changed after they were published (storage.changed, FieldChange)
                 // the knowledge-base entry of a record
-                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),
+                ("singleton", "model", "singleton"), ("options", "model", "options"), ("reminders", "reminders", null),
+                ("search", "search", null), ("index", "index", null),
                 ("everyone", "access", "everyone"), ("accessOf", "access", "of"), ("derivedOff", "access", "derivedOff"), ("derived", "access", "derived"),
                     ("grants", "access", "grants"), ("fixed", "access", "fixed"),
                 ("permissions", "access", "permissions"), ("listPage", "list", "page"),   // the permissions the model names itself, and its list
@@ -81,7 +83,7 @@ public static partial class DefinitionSections
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
     private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "changed", "titleField", "workflow",
-        "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "accessOf",
+        "rules", "search", "options", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "accessOf",
         "derivedOff", "derived", "grants", "fixed", "detailPage", "attachments", "gates", "conditions", "follows", "persons", "phaseAccess", "link", "palette",
         "permissions", "listPage" };
 
@@ -168,25 +170,7 @@ public static partial class DefinitionSections
         if (!IsContainerKind(kind) || payload[kind] is null) return null;
         if (payload[kind] is not JsonObject head) { problems.Add(new("/" + kind, "wrong-type", "Def_Err_Type", $"{kind} is an object.")); return null; }
 
-        string oldKind, oldKey;
-        List<string>? props = null;
-        if (head["origin"] is null) (oldKind, oldKey) = (DefaultOrigin[kind], key);
-        else
-        {
-            var origin = head["origin"] as JsonObject;
-            var k = Word(origin?["kind"]);
-            if (k == "page") return null;   // a page heads its own screen: the page itself is in pages
-            var ok = Word(origin?["key"]);
-            if (k is null || ok is null || !Heads.ContainsKey(k) || origin!["props"] is not JsonArray list || list.Any(p => Word(p) is null))
-            {
-                problems.Add(new("/" + kind + "/origin", "wrong-type", "Def_Err_Type",
-                    "origin is { kind, key, props }: the old kind (record-type, model, workflow, screen, module or page), its old key and its payload's "
-                    + "property names."));
-                return null;
-            }
-            (oldKind, oldKey, props) = (k, ok, list.Select(p => Word(p)!).ToList());
-        }
-
+        if (Origin(kind, key, head["origin"], problems) is not var (oldKind, oldKey, props)) return null;
         var rows = Heads[oldKind];
         var flat = new JsonObject();
         var used = new HashSet<(string, string?)>();   // a place read once (a workflow's stages and statuses are both the section statuses)
@@ -199,10 +183,13 @@ public static partial class DefinitionSections
             else if (!used.Add(row)) return true;
             else if (row.Property is not null && payload[row.Section] is not (null or JsonObject)) return NoObject(problems, row, prop);
             else value = row.Property is null ? payload[row.Section] : (payload[row.Section] as JsonObject)?[row.Property];
-            if (value is not null) flat[prop] = value.DeepClone();
+            value = value?.DeepClone();
+            if (prop == "legacy") value = kind == Model
+                ? LegacyShapes.OfModel(value, payload["fields"], key.Length > 0 ? key : new ModelFieldLines(payload).Model ?? "")
+                : LegacyShapes.OfFlow(value, key);
+            if (value is not null) flat[prop] = value;
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
             if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);
-            if (prop == "legacy" && kind == Model) AdoptedColumns.WriteOldNames(flat[prop] as JsonObject, payload["fields"]);
             return true;
         }
         foreach (var prop in props ?? new List<string>())
@@ -213,13 +200,29 @@ public static partial class DefinitionSections
             foreach (var (prop, _) in head) Take(prop);
         else
             foreach (var (prop, row) in rows)
-                // A flow of a model written without an origin names its statuses "statuses"; "stages" is the word of the old record workflow for the same
-                // section a record workflow's legacy is the converter's stage map
-                if (!(prop == "stages" && props is null && head["model"] is not null)
+                // A flow written without an origin names its statuses "statuses" when it is a flow of a model; "stages" is the word of the old record workflow
+                // for the same section. A record workflow's legacy is the converter's stage map
+                if (!(prop == "stages" && props is null && (head["model"] ?? head["of"]) is not null)
                     && !(row.Section == "legacy" && oldKind == "workflow" && props is not null && !props.Contains("legacy")))
                     Take(prop);
         if (props is null && flat.Count == 0) return null;   // nothing in the sections (the module core: { slug } alone)
         return new(oldKind, oldKey, flat.ToJsonString(), null, null, null, "");
+    }
+
+    /// <summary>What a head was made from: the container itself when it names no <c>origin</c>. Null for a page, which heads its own screen (it stands in
+    /// <c>pages</c>), and for an origin that is not well formed.</summary>
+    private static (string Kind, string Key, List<string>? Props)? Origin(string kind, string key, JsonNode? origin, ICollection<DefinitionFieldError> problems)
+    {
+        if (origin is null) return (DefaultOrigin[kind], key, null);
+        var from = origin as JsonObject;
+        var k = Word(from?["kind"]);
+        if (k == "page") return null;
+        if (k is not null && Word(from!["key"]) is { } ok && Heads.ContainsKey(k) && from["props"] is JsonArray list && list.All(p => Word(p) is not null))
+            return (k, ok, list.Select(p => Word(p)!).ToList());
+        problems.Add(new("/" + kind + "/origin", "wrong-type", "Def_Err_Type",
+            "origin is { kind, key, props }: the old kind (record-type, model, workflow, screen, module or page), its old key and its payload's "
+            + "property names."));
+        return null;
     }
 
     /// <summary>A section that has to be an object and is not: told once, else its content would be lost without a word.</summary>

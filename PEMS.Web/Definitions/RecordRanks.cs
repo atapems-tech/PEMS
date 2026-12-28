@@ -115,29 +115,30 @@ public static class RecordRanks
         if (o["scopeTargets"] is not { } targetsNode) return;
         if (targetsNode is not JsonObject targets || targets.Count == 0)
             { errors.WrongType($"{at}/scopeTargets", "scopeTargets is an object of scope fields, each { where, same, message }."); return; }
-        foreach (var (field, value) in targets)
+        foreach (var (field, value) in targets) CheckTarget(field, value, scope, $"{at}/scopeTargets/{field}", errors);
+    }
+
+    private static void CheckTarget(string field, JsonNode? value, List<string> scope, string at, List<DefinitionFieldError> errors)
+    {
+        if (!scope.Contains(field)) errors.UnknownField(at, "A scope target is one of the scope fields.");
+        if (value is not JsonObject t) { errors.WrongType(at, "A scope target is { where, same, message }."); return; }
+        errors.ExpectOnly(t, TargetProperties, at, "a property of a scope target");
+        if (t["same"] is { } same && (Str(same) is not { } sameName || sameName == field || !scope.Contains(sameName)))
+            errors.UnknownField($"{at}/same", "same is another scope field, whose value the target row shares with the ranked row.");
+        if (t["where"] is { } whereNode)
         {
-            var tat = $"{at}/scopeTargets/{field}";
-            if (!scope.Contains(field)) errors.UnknownField(tat, "A scope target is one of the scope fields.");
-            if (value is not JsonObject t) { errors.WrongType(tat, "A scope target is { where, same, message }."); continue; }
-            errors.ExpectOnly(t, TargetProperties, tat, "a property of a scope target");
-            if (t["same"] is { } same && (Str(same) is not { } sameName || sameName == field || !scope.Contains(sameName)))
-                errors.UnknownField($"{tat}/same", "same is another scope field, whose value the target row shares with the ranked row.");
-            if (t["where"] is { } whereNode)
-            {
-                if (whereNode is not JsonObject where) errors.WrongType($"{tat}/where", "where is an object of field to value.");
-                else
-                    foreach (var (name, condition) in where)
-                        if (condition is JsonArray || (condition is JsonObject ops && (ops.Count != 1 || !WhereOperators.Contains(ops.First().Key)
-                            || (ops.First().Key is "in" or "notIn" ? ops.First().Value is not JsonArray : ops.First().Value is JsonObject or JsonArray))))
-                            errors.WrongType($"{tat}/where/{name}",
-                                "A condition is a value, or one of { in: [...] }, { notIn: [...] }, { ne: value }, { not: value }.");
-            }
-            if (t["message"] is { } message)
-            {
-                if (message is not JsonObject) errors.WrongType($"{tat}/message", "message is an object with fa and en.");
-                else DataSourceDefinitionKind.CheckLabel(message, $"{tat}/message", errors);
-            }
+            if (whereNode is not JsonObject where) errors.WrongType($"{at}/where", "where is an object of field to value.");
+            else
+                foreach (var (name, condition) in where)
+                    if (condition is JsonArray || (condition is JsonObject ops && (ops.Count != 1 || !WhereOperators.Contains(ops.First().Key)
+                        || (ops.First().Key is "in" or "notIn" ? ops.First().Value is not JsonArray : ops.First().Value is JsonObject or JsonArray))))
+                        errors.WrongType($"{at}/where/{name}",
+                            "A condition is a value, or one of { in: [...] }, { notIn: [...] }, { ne: value }, { not: value }.");
+        }
+        if (t["message"] is { } message)
+        {
+            if (message is not JsonObject) errors.WrongType($"{at}/message", "message is an object with fa and en.");
+            else DataSourceDefinitionKind.CheckLabel(message, $"{at}/message", errors);
         }
     }
 
@@ -242,6 +243,10 @@ public static class RecordRanks
         }
         return true;
     }
+
+    /// <summary>Whether <see cref="Matches"/> can answer for <paramref name="where"/>: another operator asks the database.</summary>
+    public static bool IsMatch(JsonNode? where) => where is JsonObject { Count: > 0 } fields && fields.All(f => f.Value is not JsonObject o
+        || o.Count == 1 && o.First() is { Key: "ne" or "not", Value: null or JsonValue } or { Key: "in" or "notIn", Value: JsonArray });
 
     private static bool Same(object? a, object? b)
     {

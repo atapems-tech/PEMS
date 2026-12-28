@@ -10,7 +10,6 @@
       "slug": "taxi-leg",
       "titleField": "destination",
       "legacy": {
-        "recordType": "services-taxi-leg",
         "choices": [{ "column": "legId", "field": "leg", "recordType": "services-route-leg", "value": "code" }],
         "views": [{ "key": "services-taxi-leg", "columns": { "legName": "leg" } }]
       }

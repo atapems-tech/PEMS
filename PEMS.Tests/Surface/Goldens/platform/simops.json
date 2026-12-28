@@ -45,10 +45,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -56,76 +53,32 @@
             }
           },
           {
-            "as": "given",
-            "handler": "values.compute",
+            "as": "move",
+            "handler": "workflow.transition",
             "parameters": {
-              "refuse": [
+              "deny": [
                 {
                   "message": {
                     "en": "The justification of the accepted risk is required.",
                     "fa": "دلیل پذیرش ریسک الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.text, '')))"
-                }
-              ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "text": "field:justification"
-            }
-          },
-          {
-            "as": "conflict",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "rowId"
-              },
-              "missing": {
-                "en": "The conflict was not found.",
-                "fa": "تعارض پیدا نشد."
-              },
-              "permission": "Simops.AcceptRisk",
-              "recordType": "permits.simops-conflict"
-            },
-            "values": {
-              "rowId": "field:id"
-            }
-          },
-          {
-            "as": "own",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
+                  "when": "isEmpty(values.reason)"
+                },
                 {
                   "message": {
                     "en": "This conflict does not belong to this permit.",
                     "fa": "این تعارض متعلق به این Permit نیست."
                   },
-                  "when": "number(values.a) != number(values.posted) and number(values.b) != number(values.posted)"
+                  "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
               ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "a": "step:conflict.permit-a",
-              "b": "step:conflict.permit-b",
-              "posted": "field:permitId"
-            }
-          },
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "parameters": {
               "permission": "Simops.AcceptRisk",
               "recordType": "permits.simops-conflict"
             },
             "values": {
               "id": "field:id",
+              "justification": "field:justification",
+              "permitId": "field:permitId",
               "reason": "field:justification",
               "transition": "literal:accept-risk"
             }
@@ -185,10 +138,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -196,55 +146,24 @@
             }
           },
           {
-            "as": "conflict",
-            "handler": "record.read",
+            "as": "move",
+            "handler": "workflow.transition",
             "parameters": {
-              "match": {
-                "id": "rowId"
-              },
-              "missing": {
-                "en": "The conflict was not found.",
-                "fa": "تعارض پیدا نشد."
-              },
-              "permission": "Simops.Confirm",
-              "recordType": "permits.simops-conflict"
-            },
-            "values": {
-              "rowId": "field:id"
-            }
-          },
-          {
-            "as": "own",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
+              "deny": [
                 {
                   "message": {
                     "en": "This conflict does not belong to this permit.",
                     "fa": "این تعارض متعلق به این Permit نیست."
                   },
-                  "when": "number(values.a) != number(values.posted) and number(values.b) != number(values.posted)"
+                  "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
               ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "a": "step:conflict.permit-a",
-              "b": "step:conflict.permit-b",
-              "posted": "field:permitId"
-            }
-          },
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "parameters": {
               "permission": "Simops.Confirm",
               "recordType": "permits.simops-conflict"
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "transition": "literal:confirm"
             }
@@ -278,10 +197,7 @@
                   },
                   "when": "number(values.a) == number(values.b)"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "a": "field:permitId",
@@ -392,7 +308,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "basis": "if(values.unit == 'true', if(values.place == 'true', 'Same Equipment + Same Functional Location', 'Same Equipment'), if(values.place == 'true', 'Same Functional Location', 'Manually raised'))",
+                "basis": "if(values.unit == 'true', if(values.place == 'true', 'Same Equipment + Same Functional Location', 'Same Equipment'), values.place == 'true', 'Same Functional Location', 'Manually raised')",
                 "severity": "coalesce(values.rule, values.reversed, 'Unknown')"
               }
             },
@@ -528,10 +444,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -539,77 +452,33 @@
             }
           },
           {
-            "as": "given",
-            "handler": "values.compute",
+            "as": "move",
+            "handler": "workflow.transition",
             "parameters": {
-              "refuse": [
+              "deny": [
                 {
                   "message": {
                     "en": "The resolution notes are required.",
                     "fa": "توضیح رفع تعارض الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.text, '')))"
-                }
-              ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "text": "field:resolutionNotes"
-            }
-          },
-          {
-            "as": "conflict",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "rowId"
-              },
-              "missing": {
-                "en": "The conflict was not found.",
-                "fa": "تعارض پیدا نشد."
-              },
-              "permission": "Simops.Resolve",
-              "recordType": "permits.simops-conflict"
-            },
-            "values": {
-              "rowId": "field:id"
-            }
-          },
-          {
-            "as": "own",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
+                  "when": "isEmpty(values.reason)"
+                },
                 {
                   "message": {
                     "en": "This conflict does not belong to this permit.",
                     "fa": "این تعارض متعلق به این Permit نیست."
                   },
-                  "when": "number(values.a) != number(values.posted) and number(values.b) != number(values.posted)"
+                  "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
               ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "a": "step:conflict.permit-a",
-              "b": "step:conflict.permit-b",
-              "posted": "field:permitId"
-            }
-          },
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "parameters": {
               "permission": "Simops.Resolve",
               "recordType": "permits.simops-conflict"
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:resolutionNotes",
+              "resolutionNotes": "field:resolutionNotes",
               "transition": "literal:resolve"
             }
           }

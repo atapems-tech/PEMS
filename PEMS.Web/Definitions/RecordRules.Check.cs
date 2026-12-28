@@ -28,51 +28,53 @@ public static partial class RecordRules
             { errors.WrongType("/rules", "rules is a list of { when, message, field, settings, counts }."); return; }
         if (rules.Count > MaxRules) errors.Add(new("/rules", "too-many", "Def_Err_Range", $"A record type has at most {MaxRules} rules."));
         for (var i = 0; i < rules.Count; i++)
+            if (rules[i] is JsonObject r) CheckRule(r, $"/rules/{i}", type, errors);
+            else errors.WrongType($"/rules/{i}", "A rule is { when, message, field, settings, counts }.");
+    }
+
+    private static void CheckRule(JsonObject r, string at, RecordType type, List<DefinitionFieldError> errors)
+    {
+        errors.ExpectOnly(r, RuleProperties, at, "a property of a rule");
+        var when = Str(r["when"]);
+        if (string.IsNullOrWhiteSpace(when)) errors.Required($"{at}/when", "A rule needs a condition (when) over values, settings and counts.");
+        else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, Roots)) errors.Add(new($"{at}/when", ex!.Code, "Def_Err_Expression", ex.Message));
+        MessageValues.Validate(r[MessageValues.Property], at, Roots, errors);
+        if (r["message"] is null) errors.Required($"{at}/message", "A rule needs a message in fa and en.");
+        else RefusalTexts.Check(r["message"], $"{at}/message", Roots, errors);
+        errors.Expect(r["missing"], IsYesNo, $"{at}/missing", "missing is true or false: the rule holds when a lookup it names has a value without a row.");
+        if (r["on"] is { } on && Str(on) is not ("create" or "update" or "delete"))
+            errors.WrongType($"{at}/on", "on is \"create\", \"update\" or \"delete\": the kind of write the rule is checked on.");
+        if (r[SetProperty] is { } set && (!IsSetName(Str(set)) || Str(r["on"]) == "delete"))
+            errors.InvalidName($"{at}/{SetProperty}",
+                "set names the rule set a create or an update asks for: small letters, digits and -; a rule on delete has none.");
+        if (r["field"] is { } f && RecordFields.Of(type, Str(f)) is null)
+            errors.UnknownField($"{at}/field", "field is a field of the record type.");
+        if (r["settings"] is { } s && !RecordSql.IsTypeKey(Str(s)))
+            errors.InvalidName($"{at}/settings", "settings is the key of the settings record type (or the address of a model, module.model).");
+        if (ComputedSettings.Asked(when) && r["settings"] is null)
+            errors.Required($"{at}/settings", "The rule reads settings, so it names the settings record type.");
+        RecordRuleHolds.Validate(r[RecordRuleHolds.Root], type, when, at, errors);
+        // lookups, name to a lookup field of this model that points to a model
+        if (r["lookups"] is { } lookupsNode)
+            ValidateLookups(lookupsNode, type, at, errors);
+        else if (when is not null && when.Contains("lookups.", StringComparison.Ordinal))
+            errors.Required($"{at}/lookups", "The rule reads lookups, so it declares them.");
+        if (r["counts"] is null)
         {
-            var at = $"/rules/{i}";
-            if (rules[i] is not JsonObject r) { errors.WrongType(at, "A rule is { when, message, field, settings, counts }."); continue; }
-            errors.ExpectOnly(r, RuleProperties, at, "a property of a rule");
-            var when = Str(r["when"]);
-            if (string.IsNullOrWhiteSpace(when)) errors.Required($"{at}/when", "A rule needs a condition (when) over values, settings and counts.");
-            else if (!ExpressionCompiler.TryCompile(when, out _, out var ex, Roots)) errors.Add(new($"{at}/when", ex!.Code, "Def_Err_Expression", ex.Message));
-            MessageValues.Validate(r[MessageValues.Property], at, Roots, errors);
-            if (r["message"] is null) errors.Required($"{at}/message", "A rule needs a message in fa and en.");
-            else RefusalTexts.Check(r["message"], $"{at}/message", Roots, errors);
-            errors.Expect(r["missing"], IsYesNo, $"{at}/missing", "missing is true or false: the rule holds when a lookup it names has a value without a row.");
-            if (r["on"] is { } on && Str(on) is not ("create" or "update" or "delete"))
-                errors.WrongType($"{at}/on", "on is \"create\", \"update\" or \"delete\": the kind of write the rule is checked on.");
-            if (r[SetProperty] is { } set && (!IsSetName(Str(set)) || Str(r["on"]) == "delete"))
-                errors.InvalidName($"{at}/{SetProperty}",
-                    "set names the rule set a create or an update asks for: small letters, digits and -; a rule on delete has none.");
-            if (r["field"] is { } f && RecordFields.Of(type, Str(f)) is null)
-                errors.UnknownField($"{at}/field", "field is a field of the record type.");
-            if (r["settings"] is { } s && !RecordSql.IsTypeKey(Str(s)))
-                errors.InvalidName($"{at}/settings", "settings is the key of the settings record type (or the address of a model, module.model).");
-            if (ComputedSettings.Asked(when) && r["settings"] is null)
-                errors.Required($"{at}/settings", "The rule reads settings, so it names the settings record type.");
-            RecordRuleHolds.Validate(r[RecordRuleHolds.Root], type, when, at, errors);
-            // lookups, name to a lookup field of this model that points to a model
-            if (r["lookups"] is { } lookupsNode)
-                ValidateLookups(lookupsNode, type, at, errors);
-            else if (when is not null && when.Contains("lookups.", StringComparison.Ordinal))
-                errors.Required($"{at}/lookups", "The rule reads lookups, so it declares them.");
-            if (r["counts"] is null)
-            {
-                if (when is not null && when.Contains("counts.", StringComparison.Ordinal))
-                    errors.Required($"{at}/counts", "The rule reads counts, so it declares them.");
-                continue;
-            }
-            if (r["counts"] is not JsonObject counts || counts.Count == 0 || counts.Count > MaxCounts)
-            {
-                errors.WrongType($"{at}/counts", $"counts is an object of 1 to {MaxCounts} named counts {{ recordType, parent, match, where }}.");
-                continue;
-            }
-            foreach (var (name, value) in counts)
-            {
-                var cat = $"{at}/counts/{name}";
-                if (!CountName.IsMatch(name)) errors.InvalidName(cat, "A count name starts with a small letter and has letters and digits only.");
-                ValidateCount(value, type, cat, errors);
-            }
+            if (when is not null && when.Contains("counts.", StringComparison.Ordinal))
+                errors.Required($"{at}/counts", "The rule reads counts, so it declares them.");
+            return;
+        }
+        if (r["counts"] is not JsonObject counts || counts.Count == 0 || counts.Count > MaxCounts)
+        {
+            errors.WrongType($"{at}/counts", $"counts is an object of 1 to {MaxCounts} named counts {{ recordType, parent, match, where }}.");
+            return;
+        }
+        foreach (var (name, value) in counts)
+        {
+            var cat = $"{at}/counts/{name}";
+            if (!CountName.IsMatch(name)) errors.InvalidName(cat, "A count name starts with a small letter and has letters and digits only.");
+            ValidateCount(value, type, cat, errors);
         }
     }
 

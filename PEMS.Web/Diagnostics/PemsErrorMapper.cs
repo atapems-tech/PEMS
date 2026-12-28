@@ -21,7 +21,7 @@ public sealed record PemsErrorInfo(PemsErrorKind Kind, int Status, string Code, 
     };
 }
 
-/// <summary>The one mapping table of SCRUM-464 (documented in guideline chapter 08): any exception becomes a kind, a status and a code, so the API, the pages
+/// <summary>The one mapping table (documented in guideline chapter 08): any exception becomes a kind, a status and a code, so the API, the pages
 /// and the logs agree. SQL Server errors are read here, not in controllers: unique key (2601, 2627) is a conflict, deadlock (1205), a timeout (-2) and a
 /// database that cannot be reached are "unavailable".</summary>
 public static class PemsErrorMapper

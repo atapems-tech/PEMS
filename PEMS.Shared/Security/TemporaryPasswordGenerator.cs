@@ -5,7 +5,7 @@ namespace PEMS.Shared.Security;
 /// <summary>
 /// One-time passwords for accounts created on someone else's behalf (for example a user created from an employee form).
 /// Every call returns a new random value, so no account ever starts with a password that is known in advance or
-/// written in the source code (SCRUM-17). Callers must set MustChangePassword and show the value once.
+/// written in the source code. Callers must set MustChangePassword and show the value once.
 /// </summary>
 public static class TemporaryPasswordGenerator
 {

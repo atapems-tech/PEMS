@@ -37,7 +37,7 @@ public sealed partial class DefinitionService
         var seen = new HashSet<int>();
         for (var v = from; v != null && seen.Add(v.DefinitionVersionId);
             v = v.ClonedFromVersionId is { } id ? def.Versions.FirstOrDefault(x => x.DefinitionVersionId == id) : null)
-            // the summary: a version of before SCRUM-1273
+            // the summary: an older version
             if (v.IsShipped || v.ChangeSummary?.StartsWith(ShippedSummary, StringComparison.Ordinal) == true) return v.VersionNumber;
         return null;
     }

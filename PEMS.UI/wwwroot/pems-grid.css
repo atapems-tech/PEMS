@@ -130,9 +130,6 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 .pems-grid__row.is-selected { --_row-bg: color-mix(in srgb, var(--pems-primary) 10%, var(--pems-surface)); }
 .pems-grid__row.is-loading .pems-grid__cell { background: linear-gradient(90deg, transparent, var(--grid-hover), transparent);
     background-size: 200% 100%; animation: pems-grid-shimmer 1.2s linear infinite; }
-@media (prefers-reduced-motion: reduce) {
-    .pems-grid__row.is-loading .pems-grid__cell { animation: none; }
-}
 .is-align-end { justify-content: flex-end; text-align: end; }
 .is-align-center { justify-content: center; text-align: center; }
 .pems-grid__cell.is-align-end, .pems-grid__cell.is-align-center { display: block; }

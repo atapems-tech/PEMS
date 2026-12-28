@@ -995,12 +995,6 @@
           "from": {
             "type": "string"
           },
-          "to": {
-            "type": "string"
-          },
-          "nav": {
-            "type": "string"
-          },
           "icons": {
             "type": "array",
             "items": {

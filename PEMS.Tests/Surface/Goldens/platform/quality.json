@@ -907,6 +907,7 @@
   "appliers": {},
   "definitions": {
     "menu": [
+      "quality.qc-screen-menu",
       "quality.settings-model-menu"
     ],
     "model": [

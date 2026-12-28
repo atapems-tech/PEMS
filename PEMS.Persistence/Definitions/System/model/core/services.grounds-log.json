@@ -10,7 +10,6 @@
       "slug": "grounds-log",
       "titleField": "area",
       "legacy": {
-        "recordType": "services-grounds-log",
         "choices": [
           { "column": "activityId", "field": "activity", "recordType": "services-grounds-activity", "value": "code" },
           { "column": "supervisorCheckId", "field": "supervisor-check", "recordType": "services-conformity", "value": "code" }

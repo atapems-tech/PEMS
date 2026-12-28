@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 // not hold the user. The action runs as the user who queued it, with the roles they had then, in a transaction of its own; whether the user may run it is asked
 // now, so a queued action is never one its user could not run, and asked again by the run.
 
-public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.queue")), IActionHandler,
+public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler,
     IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "action.queue";
@@ -39,7 +39,7 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHan
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
+        if (OwnErrors(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;

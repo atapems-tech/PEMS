@@ -63,7 +63,8 @@ public static partial class RecordReferenceDataApplier
         foreach (var v in row.Values) all[v.Key] = v.Value;
         if (type.Adopt is not null)   // an adopted model is written as the record engine writes it (stamps, side rows, links)
         {
-            var data = new Dictionary<string, object?>(StringComparer.Ordinal);
+            var data = type.Fields.Where(f => f.Default is not null && !ModelAdoptions.Waits(type, f.Name))
+                .ToDictionary(f => f.Name, f => RecordWrites.Fitting(RecordValues.Default(f, f.Default, "system")), StringComparer.Ordinal);
             if (keyName is not null) data[keyName] = KeyValue(type, keyName, row.Key);
             foreach (var (name, text) in all) data[name] = Value(type, name, text);
             if (await RecordWrites.InsertAsync(db, type, data, "system", ct) is { } refused)

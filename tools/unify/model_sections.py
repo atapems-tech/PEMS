@@ -14,13 +14,13 @@ from pathlib import Path
 from section_words import (
     BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, WORDS, as_value,
     details_of, inputs, line, names_of,
-    norm, over, parts_of, provider_of, same, size, standard, unsaid, whole_field, with_options,
+    norm, over, parts_of, provider_of, same, size, standard, told, unsaid, whole_field, with_options,
 )
-from section_parts import filter_line, list_args, list_part, shown_parts, whole_parts, with_list
+from section_parts import list_args, list_part, shown_parts, whole_parts, with_list
 from adopted_columns import SAME, column_of, whole, whole_storage   # noqa: F401
 from section_sources import (  # noqa: F401
-    ACTION, ACTION_OWN, BUTTONS_COLUMN, EXPORT, FIELD, Model, ON_ROWS, PAGES, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
-    action, rows_key, source, step, written_sources)
+    ACTION, ACTION_OWN, ALL, Asked, BUTTONS_COLUMN, CREATE, EXPORT, FIELD, Model, ON_ROWS, PAGES, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
+    action, asked_in, own_names, rows_key, source, step, written_sources)
 
 HELD = ("pages", "forms", "sources", "actions")   # the member sections whose entries may be short
 MODES = ("create", "edit")
@@ -97,7 +97,8 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
                 {"type": "link", "href": f"/f/{own}/{{{{params.id}}}}", "text": TEXTS["edit"]},
                 {"type": "link", "href": "/p/" + own, "text": TEXTS["back"]}]}}]}
     elif "parts" in e:
-        out["regions"] = shown_parts(with_lines(m, e["parts"]), lambda fields: [line(f, lambda n: m.detail_field(n, names), "key") for f in fields])
+        out["regions"] = shown_parts(with_lines(m, e["parts"]), lambda fields, source: [
+            line(f, lambda n: m.detail_field(n, m.names_shown(source, names)), "key") for f in fields])
     return out
 
 
@@ -111,7 +112,7 @@ def with_lines(m: Model, regions):
             names = m.names_at(given.get("url"))
             given = {**given, "columns": [m.part_column(c, names) for c in given["columns"]]}
         if p.get("component") == FILTERS and isinstance(given.get("fields"), list):
-            given = {**given, "fields": [filter_line(f) for f in given["fields"]]}
+            given = {**given, "fields": [m.filter_line(f) for f in given["fields"]]}
         return {**p, "inputs": given}
     return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions
 
@@ -119,28 +120,29 @@ def with_lines(m: Model, regions):
 def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
     """The form and the actions its `save` lines hold: one form, or the two modes `create` and `edit`. `title` is the heading of the form, `name` the title of
     the definition when it differs."""
-    chosen, e = form_steps.record_of(e), form_steps.whole_form(e, m.record)
+    chosen, e = form_steps.record_of(e), form_steps.whole_form(e, m)
     out = over({"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
     saves = []
 
-    def save(written: dict, default_key: str) -> dict:
+    def save(written: dict, default_key: str, differs: dict) -> dict:
         block = over({"actionKey": default_key}, {k: v for k, v in written.items() if k != "save"})
         if "save" in written:
-            saves.append((block["actionKey"], written["save"]))
+            saves.append((block["actionKey"], written["save"], differs))
         return block
 
     if "create" in e or "edit" in e:
-        out["modes"] = {mode: save(e[mode], f"{key}-{mode}") if isinstance(e[mode], dict) else e[mode] for mode in MODES if mode in e}
+        out["modes"] = {mode: save(e[mode], f"{key}-{mode}", e[mode].get("fields") or {}) if isinstance(e[mode], dict) else e[mode]
+            for mode in MODES if mode in e}
     else:
-        out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key)
+        out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key, {})
     lines = e.get("fields", []) if chosen else e["fields"]
     out["fields"] = [m.form_line(f, e.get("requiredText")) for f in lines]
-    filled = {f["field"]: d["name"] for f, d in zip(lines, out["fields"]) if isinstance(f, dict) and "field" in f}
+    asked = [Asked(d["name"], m.field_of(f), bool(d.get("readOnly"))) for f, d in zip(lines, out["fields"]) if m.field_of(f)]
     if chosen and all(f["name"] != chosen for f in out["fields"]):
         out["fields"].insert(0, {**RECORD_LINE, "name": chosen})
     title = e.get("name") or form_title(out)
     return [("forms", key, member({**e, "title": title}, out, title)),
-        *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows")), filled), title)) for k, a in saves), *attached(m, key, e, title)]
+        *(("actions", k, member(a, action(m, a, m.names(key, e.get("rows")), asked_in(asked, d)), title)) for k, a, d in saves), *attached(m, key, e, title)]
 
 
 def form_title(payload: dict):
@@ -171,6 +173,9 @@ def gives_screen(payload: dict, section: str, key: str) -> bool:
 def titled(doc: dict) -> dict:
     """The container with the title of every page, source and action that has none: that of the container, a page with its description too
     (SectionedDefinition.TextsIn)."""
+    if "title" not in doc:
+        return doc
+
     def texts(section, e):
         if not isinstance(e, dict) or "title" in e or TABLE in e:
             return e
@@ -180,7 +185,7 @@ def titled(doc: dict) -> dict:
     filled = {s: {k: e if gives_screen(payload, s, k) else texts(s, e) for k, e in payload[s].items()} for s in (*PAGES, *HELD) if s != "forms"
         and isinstance(payload.get(s), dict)
               and (s in HELD or doc["kind"] == "model")}
-    return {**doc, "payload": {**payload, **filled}} if "title" in doc else doc
+    return {**doc, "payload": {**payload, **filled}}
 
 
 def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:

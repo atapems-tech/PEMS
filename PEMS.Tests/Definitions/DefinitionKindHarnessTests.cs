@@ -55,10 +55,7 @@ public sealed class DefinitionKindHarnessTests
         var package = PEMS.Tests.TestSupport.ShippedDefinitions.Kinds();   // SCRUM-1313: the kinds shipped as their own files or held in containers
         foreach (var key in RegisteredKinds())
         {
-            var shipped = package.Contains(key)
-                // SCRUM-1245: the layouts and component templates ship in code (RegisteredDefinitions), each validated by its kind in FileDefinitionStoreTests
-                || PEMS.Application.Definitions.RegisteredDefinitions.All.Any(e => e.Kind == key);
-            Assert.True(shipped || KindsWithTestSamples.ContainsKey(key) || key == "reference-data", $"The kind '{key}' has no sample: ship one definition of it or add a test sample.");
+            Assert.True(package.Contains(key) || KindsWithTestSamples.ContainsKey(key) || key == "reference-data", $"The kind '{key}' has no sample: ship one definition of it or add a test sample.");
         }
     }
 

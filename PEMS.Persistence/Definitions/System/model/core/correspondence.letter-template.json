@@ -102,7 +102,7 @@
             "header": { "en": "Status", "fa": "وضعیت" },
             "type": "badge",
             "tones": { "true": "success", "false": "neutral" },
-            "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
+            "labels": { "use": "correspondence.active-or-not" }
           }
         ],
         "width": 100,
@@ -127,7 +127,7 @@
           }
         ],
         "buttonsWidth": 320,
-        "args": { "idField": "letterTemplateId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg", "bi-envelope"] } },
+        "args": { "idField": "letterTemplateId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg", "bi-envelope"] } },
         "parts": {
           "content": [
             {
@@ -187,8 +187,7 @@
             "permission": "Correspondence.Approve",
             "success": { "en": "Template saved.", "fa": "قالب ذخیره شد." },
             "redirect": "/p/letter-templates",
-            "handler": "record.create",
-            "map": ["name", "letterType", "subject", "body", "priority", { "confidentialityLevel": "confidentiality" }]
+            "handler": "record.create"
           }
         },
         "edit": {
@@ -198,8 +197,7 @@
             "permission": "Correspondence.Approve",
             "success": { "en": "Template saved.", "fa": "قالب ذخیره شد." },
             "redirect": "/p/letter-templates",
-            "handler": "record.update",
-            "map": ["name", "letterType", "subject", "body", "priority", { "confidentialityLevel": "confidentiality" }]
+            "handler": "record.update"
           }
         },
         "fields": [
@@ -268,16 +266,12 @@
             "computed": [
               {
                 "name": "subjectText",
-                "let": {
-                  "written": "fillTokens(row.subject, 'Date', today(), 'UserName', user.name, 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']))"
-                },
+                "let": { "written": "fillTokens(row.subject, 'Date', today(), 'UserName', user.name, 'LetterType', given(row['letter-type'], 'Outgoing'))" },
                 "expression": "fillTokens(let.written, 'ParentNumber', 'LTR-0001', 'ParentSubject', row.name, 'ParentDate', today(), 'Counterparty', 'CO-0001', 'ParentProject', 'PRJ-0001')"
               },
               {
                 "name": "bodyText",
-                "let": {
-                  "written": "fillTokensHtml(row.body, 'Date', today(), 'UserName', user.name, 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']))"
-                },
+                "let": { "written": "fillTokensHtml(row.body, 'Date', today(), 'UserName', user.name, 'LetterType', given(row['letter-type'], 'Outgoing'))" },
                 "expression": "fillTokensHtml(let.written, 'ParentNumber', 'LTR-0001', 'ParentSubject', row.name, 'ParentDate', today(), 'Counterparty', 'CO-0001', 'ParentProject', 'PRJ-0001')"
               }
             ],

@@ -21,11 +21,7 @@
                 "period": "period",
                 "process": "process"
               },
-              "recordType": "maturity.assessment",
-              "required": [
-                "process",
-                "period"
-              ]
+              "recordType": "maturity.assessment"
             }
           },
           {

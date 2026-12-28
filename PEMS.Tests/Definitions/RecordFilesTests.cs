@@ -279,7 +279,7 @@ public sealed class RecordFilesTests
     [InlineData("""{ "prefix": "m/desk/ticket", "inline": false }""", null)]
     [InlineData("""{ "prefix": "m/desk/ticket", "inline": "yes" }""", "/inline")]
     [InlineData("""{ "prefix": "m/desk/ticket", "inline": 1 }""", "/inline")]
-    [InlineData("""{ "prefix": "m/desk/ticket", "inline": null }""", "/inline")]
+    [InlineData("""{ "prefix": "m/desk/ticket", "inline": null }""", null)]   // no value is a setting that is not given
     public void inline_must_be_a_boolean(string parameters, string? pointer)
     {
         var errors = new FileDownloadAction(null!).ValidateParameters(P(parameters));

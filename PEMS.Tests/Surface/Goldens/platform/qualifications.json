@@ -12,10 +12,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.qualification",
-        "required": [
-          "name"
-        ]
+        "recordType": "maintenance.qualification"
       },
       "redirect": "/p/qualifications",
       "success": {

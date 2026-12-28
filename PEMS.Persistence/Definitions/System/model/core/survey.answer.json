@@ -9,7 +9,7 @@
       "module": "survey",
       "slug": "answer",
       "titleField": "comment",
-      "legacy": { "recordType": "survey-answer", "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
+      "legacy": { "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
     },
     "shared": {
       "score-measures": [
@@ -65,7 +65,7 @@
     "rules": {
       "validation": [
         {
-          "when": "values.rating != null and values.rating > coalesce(values['scale-max'], 5)",
+          "when": "values.rating > coalesce(values['scale-max'], 5)",
           "field": "rating",
           "message": { "fa": "امتیاز از مقیاس پرسش بیشتر است.", "en": "The score is higher than the scale of the question." }
         },

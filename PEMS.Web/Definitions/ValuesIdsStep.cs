@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 // values.ids (a step): one list of the ids of a model out of several posted ones and a typed or imported list of names, for the write steps after it (a link
 // list of a model).
 
-public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.ids")), IActionHandler,
+public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler,
     IStepResultKeys
 {
     public const string HandlerKey = "values.ids";
@@ -47,7 +47,6 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
             && EntityJson.Names(other).Count is 0 or > MaxFrom)
             errors.WrongType("/notIn", "notIn names posted lists and comes with repeated, the text of the refusal.");
         if (parameters?["repeated"] is { } repeated) DataSourceDefinitionKind.CheckLabel(repeated, "/repeated", errors);
-        errors.ExpectRange(parameters?["max"], 1, MaxIds, "/max", $"max is a whole number from 1 to {MaxIds}.");
     }
 
     /// <summary>The ids of a posted text: whole numbers above zero, each once, in their order. Pure.</summary>
@@ -83,7 +82,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (ValidateParameters(p).Count > 0) return ActionOutcome.NotSetUp;
+        if (OwnErrors(p).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var label = Str(p!["targetLabel"])!;
@@ -92,32 +91,19 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         var key = RecordSql.Column(target, "id");
         var active = RecordFields.Of(target, "is-active") is null ? "1 = 1" : $"{RecordSql.Column(target, "is-active")} = 1";
 
-        async Task<List<Dictionary<string, object?>>> RowsAsync(IReadOnlyList<string> fields, string where, IReadOnlyList<object?> values)
+        Task<List<Dictionary<string, object?>>> RowsAsync(IReadOnlyList<string> fields, string where, List<object?> values)
         {
             var columns = fields.Where(f => RecordFields.Of(target, f) is not null).Distinct(StringComparer.Ordinal).ToList();
-            var rows = await RecordDb.RowsAsync(db,
+            return RecordDb.RowsAsync(db,
                 $"SELECT {key}{string.Concat(columns.Select(c => ", " + RecordSql.Column(target, c)))} FROM {RecordSql.Quoted(target.Key)} WHERE "
-                + $"{active}{where};", values.ToList(), ["id", .. columns], ct);
-            return rows.Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
+                + $"{active}{where};", values, ["id", .. columns], ct);
         }
-        static string? Form(string form, Dictionary<string, object?> row)
-            => EntityLabel.IsTemplate(form) ? RecordLookups.Compose(form, n => row.GetValueOrDefault(n)) : EntityJson.Show(row.GetValueOrDefault(form));
-        static int IdOf(Dictionary<string, object?> row) => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
-
         var ids = EntityJson.Names(p["from"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).Distinct().ToList();
         if (p["typed"] is JsonObject typed && (invocation.Files ?? []).FirstOrDefault(f => f.Field == Str(typed["file"]) && f.Length > 0) is { } file)
         {
-            if (file.Length > MaxFileBytes)
-                return ActionOutcome.Refused(file.Field,
-                    FileUploadAction.Reason(PEMS.Application.Uploads.UploadErrors.TooLarge, file.FileName, MaxFileBytes / (1024 * 1024)));
-            string text;
-            using (var reader = new StreamReader(file.Open(), Encoding.UTF8)) text = await reader.ReadToEndAsync(ct);
-            var names = TypedNames(text).Take(MaxNames).ToList();
-            var forms = EntityJson.Names(typed["by"]);
-            var rows = await RowsAsync(forms.SelectMany(RecordLookups.Names).ToList(), "", []);
-            var (found, unmatched) = Match(names, rows.Select(r => (IdOf(r), (IReadOnlyList<string?>)forms.Select(f => Form(f, r)).ToList())).ToList());
-            if (unmatched.Count > 0) return Refuse(typed["unmatched"], unmatched, unmatched.Count);
-            ids = ids.Concat(found).Distinct().ToList();
+            var (found, refused) = await TypedAsync(file, typed, RowsAsync, ct);
+            if (refused is not null) return refused;
+            ids = ids.Union(found).ToList();
         }
         var leftOut = EntityJson.Names(p["except"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).ToHashSet();
         ids.RemoveAll(leftOut.Contains);
@@ -138,5 +124,27 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
             ["ids"] = string.Join(",", ids.Select(i => i.ToString(CultureInfo.InvariantCulture))), ["count"] = ids.Count.ToString(CultureInfo.InvariantCulture),
             ["first"] = ids.Count == 0 ? "" : ids[0].ToString(CultureInfo.InvariantCulture), ["names"] = string.Join(", ", ids.Select(i => labels[i])),
         });
+    }
+
+    // the text a row is known by: a field, or a template of them
+    private static string? Form(string form, Dictionary<string, object?> row)
+        => EntityLabel.IsTemplate(form) ? RecordLookups.Compose(form, n => row.GetValueOrDefault(n)) : EntityJson.Show(row.GetValueOrDefault(form));
+
+    private static int IdOf(Dictionary<string, object?> row) => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
+
+    // the ids of the rows the posted file names, one name a line
+    private static async Task<(IEnumerable<int> Ids, ActionOutcome? Refused)> TypedAsync(UploadedFile file, JsonObject typed,
+        Func<IReadOnlyList<string>, string, List<object?>, Task<List<Dictionary<string, object?>>>> read, CancellationToken ct)
+    {
+        if (file.Length > MaxFileBytes)
+            return ([], ActionOutcome.Refused(file.Field,
+                FileUploadAction.Reason(PEMS.Application.Uploads.UploadErrors.TooLarge, file.FileName, MaxFileBytes / (1024 * 1024))));
+        string text;
+        using (var reader = new StreamReader(file.Open(), Encoding.UTF8)) text = await reader.ReadToEndAsync(ct);
+        var names = TypedNames(text).Take(MaxNames).ToList();
+        var forms = EntityJson.Names(typed["by"]);
+        var rows = await read(forms.SelectMany(RecordLookups.Names).ToList(), "", []);
+        var (found, unmatched) = Match(names, rows.Select(r => (IdOf(r), (IReadOnlyList<string?>)forms.Select(f => Form(f, r)).ToList())).ToList());
+        return (found, unmatched.Count > 0 ? Refuse(typed["unmatched"], unmatched, unmatched.Count) : null);
     }
 }

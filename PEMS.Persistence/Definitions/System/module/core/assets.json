@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Assets", "fa": "دارایی‌ها" },
-  "description": {
-    "en": "The definitions of assets, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های دارایی‌ها، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "assets", "enabled": true },
     "shared": {

@@ -1,0 +1,17 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "layout": [
+      "print-page"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/print",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

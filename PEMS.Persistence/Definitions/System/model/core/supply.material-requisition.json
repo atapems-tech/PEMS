@@ -11,14 +11,39 @@
   "payload": {
     "model": { "module": "supply", "slug": "material-requisition", "titleField": "mr-number", "workflow": "material-requisition" },
     "shared": {
-      "approved-texts": [
-        { "name": "source", "expression": "'request'" },
-        { "name": "text", "expression": "isEmpty(row.description) ? row['part-number'] : row['part-number'] + ' — ' + trim(row.description)" }
-      ],
-      "stock-texts": [
-        { "name": "source", "expression": "'material'" },
-        { "name": "text", "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)" }
-      ]
+      "stock-of-parts": {
+        "permission": "MaterialRequisition.Create",
+        "parameters": {
+          "recordType": "supply.material-part",
+          "fields": ["id", "material-code", "description", { "name": "uom", "hidden": true }],
+          "where": { "is-active": true },
+          "limit": 60,
+          "lookups": { "unit": "uom.code" },
+          "computed": [
+            { "name": "source", "expression": "'material'" },
+            { "name": "text", "expression": "isEmpty(row.description) ? row['material-code'] : row['material-code'] + ' — ' + trim(row.description)" }
+          ],
+          "permission": "MaterialRequisition.Create",
+          "as": { "partNumber": "material-code", "sourceId": "id" }
+        }
+      },
+      "approved-parts": {
+        "permission": "MaterialRequisition.Create",
+        "parameters": {
+          "recordType": "supply.catalogue-part",
+          "fields": ["id", "partNumber", "description", { "name": "uom", "hidden": true }, { "name": "completed-date", "hidden": true }],
+          "where": { "is-active": true, "status": "Completed", "part-number": { "null": false } },
+          "sort": ["-completed-date"],
+          "limit": 60,
+          "lookups": { "unit": "uom.code" },
+          "computed": [
+            { "name": "source", "expression": "'request'" },
+            { "name": "text", "expression": "isEmpty(row.description) ? row['part-number'] : row['part-number'] + ' — ' + trim(row.description)" }
+          ],
+          "permission": "MaterialRequisition.Create",
+          "as": { "sourceId": "id" }
+        }
+      }
     },
     "menu": {
       "in": "proc.sub.purchasing",
@@ -125,7 +150,7 @@
     "list": {
       "material-requisitions": {
         "title": { "en": "Material requisitions", "fa": "درخواست‌های خرید کالا (MR)" },
-        "description": { "en": "Material requisitions and their quotations (page definition)", "fa": "درخواست‌های مواد و استعلام‌های آن‌ها (تعریف صفحه)" },
+        "description": { "en": "Material requisitions and their quotations", "fa": "درخواست‌های مواد و استعلام‌های آن‌ها" },
         "permission": "MaterialRequisition.View",
         "columns": [
           { "key": "mrNumber", "header": { "en": "MR", "fa": "MR" }, "width": 150 },
@@ -286,7 +311,6 @@
           "success": { "en": "The MR was created.", "fa": "MR ساخته شد." },
           "redirect": "/p/material-requisitions",
           "handler": "record.create",
-          "map": ["mrNumber", "projectId", "disciplineId", "description", "requiredDate", { "equipmentTagNumber": "equipment-tag", "responsibleEngineerId": "engineer-id" }],
           "lines": {
             "from": "items",
             "recordType": "supply.mr-item",
@@ -336,36 +360,16 @@
             "limit": 1
           },
           "mr-part-exact-approved": {
+            "use": "approved-parts",
             "title": { "en": "Approved catalogue part of a code", "fa": "قطعه‌ی تأییدشده‌ی یک کد" },
             "description": { "en": "The approved catalogue part whose number is the typed code", "fa": "قطعه‌ی تأییدشده‌ی کاتالوگ با همان شماره" },
-            "permission": "MaterialRequisition.Create",
-            "parameters": {
-              "recordType": "supply.catalogue-part",
-              "fields": ["id", "partNumber", "description", { "name": "uom", "hidden": true }, { "name": "completed-date", "hidden": true }],
-              "where": { "is-active": true, "status": "Completed", "part-number": { "null": false, "codeEq": "param:code" } },
-              "sort": ["-completed-date"],
-              "limit": 60,
-              "lookups": { "unit": "uom.code" },
-              "computed": { "use": "approved-texts" },
-              "permission": "MaterialRequisition.Create",
-              "as": { "sourceId": "id" }
-            }
+            "parameters": { "where": { "part-number": { "codeEq": "param:code" } } }
           },
           "mr-part-exact-stock": {
+            "use": "stock-of-parts",
             "title": { "en": "Stock item of a code", "fa": "قلم انبار یک کد" },
             "description": { "en": "The active stock item whose code is the typed code", "fa": "قلم فعال انبار با همان کد" },
-            "permission": "MaterialRequisition.Create",
-            "parameters": {
-              "recordType": "supply.material-part",
-              "fields": ["id", "material-code", "description", { "name": "uom", "hidden": true }],
-              "where": { "is-active": true, "material-code": { "codeEq": "param:code" } },
-              "sort": ["id"],
-              "limit": 60,
-              "lookups": { "unit": "uom.code" },
-              "computed": { "use": "stock-texts" },
-              "permission": "MaterialRequisition.Create",
-              "as": { "partNumber": "material-code", "sourceId": "id" }
-            }
+            "parameters": { "where": { "material-code": { "codeEq": "param:code" } }, "sort": ["id"] }
           },
           "mr-part-lookup": {
             "title": { "en": "Registered parts", "fa": "قطعات ثبت‌شده" },
@@ -379,76 +383,48 @@
             "limit": 20
           },
           "mr-parts-approved": {
+            "use": "approved-parts",
             "title": { "en": "Approved catalogue parts", "fa": "قطعه‌های تأییدشده‌ی کاتالوگ" },
             "description": { "en": "Approved catalogue parts whose numbers hold the typed code", "fa": "قطعه‌های تأییدشده‌ی کاتالوگ که شماره‌شان کد واردشده را دارد" },
-            "permission": "MaterialRequisition.Create",
             "parameters": {
-              "recordType": "supply.catalogue-part",
-              "fields": [
-                "id",
-                "partNumber",
-                "description",
-                { "name": "uom", "hidden": true },
-                { "name": "manufacturer-part-number", "hidden": true },
-                { "name": "supplier-part-number", "hidden": true },
-                { "name": "old-manufacturer-part-number", "hidden": true },
-                { "name": "completed-date", "hidden": true }
-              ],
               "where": {
-                "is-active": true,
-                "status": "Completed",
-                "part-number": { "null": false },
                 "$or": [
                   { "part-number": { "codeHas": "param:code" } },
                   { "manufacturer-part-number": { "codeHas": "param:code" } },
                   { "supplier-part-number": { "codeHas": "param:code" } },
                   { "old-manufacturer-part-number": { "codeHas": "param:code" } }
                 ]
-              },
-              "sort": ["-completed-date"],
-              "limit": 60,
-              "lookups": { "unit": "uom.code" },
-              "computed": { "use": "approved-texts" },
-              "permission": "MaterialRequisition.Create",
-              "as": { "sourceId": "id" }
+              }
+            },
+            "more": {
+              "parameters": {
+                "fields": [
+                  { "name": "manufacturer-part-number", "hidden": true },
+                  { "name": "supplier-part-number", "hidden": true },
+                  { "name": "old-manufacturer-part-number", "hidden": true }
+                ]
+              }
             }
           },
           "mr-parts-stock": {
+            "use": "stock-of-parts",
             "title": { "en": "Stock items by code", "fa": "اقلام انبار با کد" },
             "description": {
               "en": "Active stock items whose code or manufacturer part number holds the typed code",
               "fa": "اقلام فعال انبار که کد یا شماره‌ی سازنده‌شان کد واردشده را دارد"
             },
-            "permission": "MaterialRequisition.Create",
             "parameters": {
-              "recordType": "supply.material-part",
-              "fields": ["id", "material-code", "description", { "name": "uom", "hidden": true }, { "name": "manufacturer-part-number", "hidden": true }],
-              "where": { "is-active": true, "$or": [{ "material-code": { "codeHas": "param:code" } }, { "manufacturer-part-number": { "codeHas": "param:code" } }] },
-              "sort": ["material-code"],
-              "limit": 60,
-              "lookups": { "unit": "uom.code" },
-              "computed": { "use": "stock-texts" },
-              "permission": "MaterialRequisition.Create",
-              "as": { "partNumber": "material-code", "sourceId": "id" }
-            }
+              "where": { "$or": [{ "material-code": { "codeHas": "param:code" } }, { "manufacturer-part-number": { "codeHas": "param:code" } }] },
+              "sort": ["material-code"]
+            },
+            "more": { "parameters": { "fields": [{ "name": "manufacturer-part-number", "hidden": true }] } }
           },
           "mr-parts-stock-text": {
+            "use": "stock-of-parts",
             "title": { "en": "Stock items by description", "fa": "اقلام انبار با شرح" },
             "description": { "en": "Active stock items whose description holds the typed text", "fa": "اقلام فعال انبار که شرحشان متن واردشده را دارد" },
-            "permission": "MaterialRequisition.Create",
-            "parameters": {
-              "recordType": "supply.material-part",
-              "fields": ["id", "material-code", "description", { "name": "uom", "hidden": true }, { "name": "long-description", "hidden": true }],
-              "where": { "is-active": true },
-              "sort": ["material-code"],
-              "limit": 60,
-              "lookups": { "unit": "uom.code" },
-              "computed": { "use": "stock-texts" },
-              "searchParam": "code",
-              "search": ["description", "long-description"],
-              "permission": "MaterialRequisition.Create",
-              "as": { "partNumber": "material-code", "sourceId": "id" }
-            }
+            "parameters": { "sort": ["material-code"], "searchParam": "code", "search": ["description", "long-description"] },
+            "more": { "parameters": { "fields": [{ "name": "long-description", "hidden": true }] } }
           },
           "mr-projects": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
@@ -514,8 +490,7 @@
               "where": { "source-type": "MaterialRequisition", "status": "Open" },
               "order": "id",
               "desc": true,
-              "permission": "MaterialRequisition.Edit",
-              "values": { "mrId": "field:mrId" }
+              "permission": "MaterialRequisition.Edit"
             },
             {
               "as": "queue",
@@ -550,8 +525,8 @@
       "mr-details": {
         "title": { "en": "MR details", "fa": "جزئیات MR" },
         "description": {
-          "en": "One MR with items and quotations; change its status, add a quotation, create a purchase order (page definition)",
-          "fa": "یک MR با اقلام و استعلام‌ها؛ تغییر وضعیت، افزودن استعلام، ساخت سفارش خرید (تعریف صفحه)"
+          "en": "One MR with items and quotations; change its status, add a quotation, create a purchase order",
+          "fa": "یک MR با اقلام و استعلام‌ها؛ تغییر وضعیت، افزودن استعلام، ساخت سفارش خرید"
         },
         "permission": "MaterialRequisition.View",
         "parts": {
@@ -560,13 +535,13 @@
               "id": "record",
               "record": "/d/mr-detail",
               "inputId": "mr-record",
-              "bindings": { "record": { "source": "/d/mr-detail", "idField": "mrId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/mr-detail", "idField": "mrId" } },
               "fields": [
-                { "key": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" }, "mono": true },
+                { "key": "mrNumber", "mono": true },
                 "project",
                 "discipline",
-                { "key": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "mono": true },
-                { "key": "requiredDate", "label": { "en": "Required date", "fa": "تاریخ نیاز" }, "type": "date" },
+                { "key": "equipmentTag", "mono": true },
+                { "key": "requiredDate", "type": "date" },
                 { "key": "responsible", "label": { "en": "Responsible", "fa": "مسئول" } },
                 { "key": "status", "type": "badge" },
                 "description"
@@ -667,6 +642,16 @@
               "sort": ["-letter-date"],
               "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
             }
+          },
+          "mr-items": {
+            "title": { "en": "MR items", "fa": "اقلام MR" },
+            "permission": "MaterialRequisition.View",
+            "recordType": "supply.mr-item",
+            "fields": ["id", "description", "partNumber", "quantity", "unit", { "name": "material-item", "hidden": true }, { "name": "catalogue-request", "hidden": true }],
+            "where": { "requisition": "param:id" },
+            "sort": ["id"],
+            "computed": [{ "name": "inCatalogue", "expression": "row['material-item'] != null or row['catalogue-request'] != null" }],
+            "as": { "mrItemId": "id" }
           }
         }
       }
@@ -685,16 +670,6 @@
       "pick": true
     },
     "sources": {
-      "mr-items": {
-        "title": { "en": "MR items", "fa": "اقلام MR" },
-        "permission": "MaterialRequisition.View",
-        "recordType": "supply.mr-item",
-        "fields": ["id", "description", "partNumber", "quantity", "unit", { "name": "material-item", "hidden": true }, { "name": "catalogue-request", "hidden": true }],
-        "where": { "requisition": "param:id" },
-        "sort": ["id"],
-        "computed": [{ "name": "inCatalogue", "expression": "row['material-item'] != null or row['catalogue-request'] != null" }],
-        "as": { "mrItemId": "id" }
-      },
       "mr-quotations": {
         "title": { "en": "MR quotations", "fa": "استعلام‌های MR" },
         "recordType": "supply.mr-quotation",

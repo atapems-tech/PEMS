@@ -21,7 +21,7 @@ public sealed class DataHostController(DataSourceExecutor executor, ICurrentUser
         var query = Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString()));
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var result = await executor.QueryAsync(key, query, culture, roles, currentUser.UserName, "core", ct);
-        await OpenedAction.RunAsync(actions, result, culture, roles, currentUser.UserName, log, ct);   // SCRUM-1082
+        await OpenedAction.RunAsync(actions, result, culture, roles, currentUser.UserName, log, ct);
         return result.Status switch
         {
             DataStatus.Ok => Json(new { items = result.Items, total = result.Total, hasMore = result.HasMore }),

@@ -689,7 +689,7 @@
           {
             "compute": {
               "conditionMonitoringPointId": "row.id",
-              "lastReadingEvaluationStatus": "if(isEmpty(row.lastStatus), 'NotEvaluated', row.lastStatus)",
+              "lastReadingEvaluationStatus": "given(row.lastStatus, 'NotEvaluated')",
               "lastReadingIsAlarm": "coalesce(row.lastIsAlarm, false)"
             }
           },
@@ -1101,11 +1101,11 @@
           {
             "compute": {
               "downtimeChange": "if(isEmpty((row.currentPeriodDowntimeHours)) or coalesce((row.priorPeriodDowntimeHours), 0) == 0, null, ((row.currentPeriodDowntimeHours) - (row.priorPeriodDowntimeHours)) / (row.priorPeriodDowntimeHours) * 100)",
-              "downtimeTrend": "if(isEmpty(row.downtimeChange), 'INSUFFICIENT_DATA', if(abs(row.downtimeChange) < (settings['reliability.settings']['trend-change-percent']), 'STABLE', if(row.downtimeChange > 0, 'WORSENING', 'IMPROVING')))",
+              "downtimeTrend": "if(isEmpty(row.downtimeChange), 'INSUFFICIENT_DATA', abs(row.downtimeChange) < (settings['reliability.settings']['trend-change-percent']), 'STABLE', row.downtimeChange > 0, 'WORSENING', 'IMPROVING')",
               "failureChange": "if(isEmpty((row.currentPeriodFailureCount)) or coalesce((row.priorPeriodFailureCount), 0) == 0, null, ((row.currentPeriodFailureCount) - (row.priorPeriodFailureCount)) / (row.priorPeriodFailureCount) * 100)",
-              "failureFrequencyTrend": "if(isEmpty(row.failureChange), 'INSUFFICIENT_DATA', if(abs(row.failureChange) < (settings['reliability.settings']['trend-change-percent']), 'STABLE', if(row.failureChange > 0, 'WORSENING', 'IMPROVING')))",
+              "failureFrequencyTrend": "if(isEmpty(row.failureChange), 'INSUFFICIENT_DATA', abs(row.failureChange) < (settings['reliability.settings']['trend-change-percent']), 'STABLE', row.failureChange > 0, 'WORSENING', 'IMPROVING')",
               "mttrChange": "if(isEmpty((row.currentPeriodAverageMTTRHours)) or coalesce((row.priorPeriodAverageMTTRHours), 0) == 0, null, ((row.currentPeriodAverageMTTRHours) - (row.priorPeriodAverageMTTRHours)) / (row.priorPeriodAverageMTTRHours) * 100)",
-              "mttrTrend": "if(isEmpty(row.mttrChange), 'INSUFFICIENT_DATA', if(abs(row.mttrChange) < (settings['reliability.settings']['trend-change-percent']), 'STABLE', if(row.mttrChange > 0, 'WORSENING', 'IMPROVING')))",
+              "mttrTrend": "if(isEmpty(row.mttrChange), 'INSUFFICIENT_DATA', abs(row.mttrChange) < (settings['reliability.settings']['trend-change-percent']), 'STABLE', row.mttrChange > 0, 'WORSENING', 'IMPROVING')",
               "windowDays": "settings['reliability.settings']['window-days']"
             }
           }
@@ -1372,8 +1372,8 @@
               "anyLinkedJobPlanRequiresPermit": "row.permits > 0",
               "conditionMonitoringStatus": "if(row.conditionReadings > 0, 'PARTIAL', 'NOT_READY')",
               "isBadActor": "row.failureCount > 0",
-              "latestAssessmentStatus": "if(isEmpty(row.assessmentState), null, if(row.assessmentState == 'under-review', 'UNDER_REVIEW', upper(row.assessmentState)))",
-              "reliabilityDataStatus": "if(not isEmpty(row.mtbfHours), 'READY', if(row.failureCount > 0, 'INSUFFICIENT_DATA', 'NOT_READY'))",
+              "latestAssessmentStatus": "if(isEmpty(row.assessmentState), null, row.assessmentState == 'under-review', 'UNDER_REVIEW', upper(row.assessmentState))",
+              "reliabilityDataStatus": "if(not isEmpty(row.mtbfHours), 'READY', row.failureCount > 0, 'INSUFFICIENT_DATA', 'NOT_READY')",
               "weibullDataStatus": "if(row.failures >= (settings['reliability.settings']['weibull-failures-min']) and row.intervals >= (settings['reliability.settings']['weibull-intervals-min']), if(row.intervals >= (settings['reliability.settings']['weibull-intervals-ready']), 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')"
             }
           }
@@ -1855,8 +1855,8 @@
           {
             "compute": {
               "compliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
-              "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', if(row.determined == 0, 'INSUFFICIENT_DATA', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'PARTIAL', 'READY')))",
-              "dataStatusReason": "if(row.totalQualifyingWorkOrders == 0, 'none', if(row.determined == 0, 'open', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'few', null)))",
+              "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', row.determined == 0, 'INSUFFICIENT_DATA', row.determined < settings['reliability.settings']['compliance-sample-min'], 'PARTIAL', 'READY')",
+              "dataStatusReason": "pick(row.dataStatus, 'NOT_READY', 'none', 'INSUFFICIENT_DATA', 'open', 'PARTIAL', 'few', null)",
               "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)"
             }
           },
@@ -2018,14 +2018,14 @@
           {
             "compute": {
               "calendarWindowHoursConsidered": "if(row.inWindow, row.sinceFirst, null)",
-              "failureRateLambdaPerHour": "if(isEmpty(row.mtbfHours), null, if(row.mtbfHours > 0, 1 / row.mtbfHours, null))",
+              "failureRateLambdaPerHour": "if(isEmpty(row.mtbfHours), null, row.mtbfHours > 0, 1 / row.mtbfHours)",
               "failureSampleSize": "coalesce(row.failureCount, 0)",
               "inWindow": "not isEmpty(row.sinceFirst) and coalesce(row.totalDowntimeHours, 0) > 0 and coalesce(row.sinceFirst, 0) > 0",
               "inherentAvailabilityDataStatus": "if(isEmpty(row.availabilityPercent), 'INSUFFICIENT_DATA', 'READY')",
               "inherentAvailabilityPercent": "row.availabilityPercent",
               "maintainabilityDataStatus": "if(isEmpty(row.mttrHours), 'INSUFFICIENT_DATA', 'READY')",
               "now": "now()",
-              "operationalAvailabilityDataStatus": "if(row.inWindow, 'READY', if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'))",
+              "operationalAvailabilityDataStatus": "if(row.inWindow, 'READY', row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA')",
               "operationalAvailabilityPercent": "if(row.inWindow, max(0, 100 * (1 - row.totalDowntimeHours / row.sinceFirst)), null)",
               "provenance": "'CALCULATED'",
               "reliabilityDataStatus": "if(isEmpty(row.mtbfHours), if(row.failureSampleSize == 0, 'NOT_READY', 'INSUFFICIENT_DATA'), 'READY')",
@@ -2258,7 +2258,7 @@
               "dataStatus": "if(row.ready, 'READY', 'NOT_READY')",
               "methodologyNote": "'method'",
               "provenance": "'SIMULATED'",
-              "reason": "if(row.ready, null, if(row.fitted, 'repair', if(isEmpty(row.why), 'nothing', 'fit')))"
+              "reason": "if(row.ready, null, row.fitted, 'repair', isEmpty(row.why), 'nothing', 'fit')"
             }
           },
           {
@@ -2423,14 +2423,14 @@
           {
             "compute": {
               "beta": "if(row.enough, row.fitBeta, null)",
-              "betaInterpretation": "if(row.enough, if(isEmpty(row.beta), 'N/A', if(row.beta < (settings['reliability.settings']['weibull-early-below']), 'early', if(row.beta <= (settings['reliability.settings']['weibull-wear-above']), 'random', 'wear'))), null)",
+              "betaInterpretation": "if(row.enough, if(isEmpty(row.beta), 'N/A', row.beta < (settings['reliability.settings']['weibull-early-below']), 'early', row.beta <= (settings['reliability.settings']['weibull-wear-above']), 'random', 'wear'), null)",
               "dataStatus": "if(row.enough, if(row.intervals >= (settings['reliability.settings']['weibull-intervals-ready']), 'READY', 'PARTIAL'), 'INSUFFICIENT_DATA')",
               "enough": "row.failures >= (settings['reliability.settings']['weibull-failures-min']) and row.intervals >= (settings['reliability.settings']['weibull-intervals-min'])",
               "eta": "if(row.enough, row.fitEta, null)",
               "methodologyVersion": "'PEMS-WEIBULL-1.0 (Median Rank Regression, Bernard\\'s approximation)'",
               "provenance": "'CALCULATED'",
               "rSquared": "if(row.enough, row.fitRSquared, null)",
-              "reason": "if(row.failures < (settings['reliability.settings']['weibull-failures-min']), 'failures', if(row.intervals < (settings['reliability.settings']['weibull-intervals-min']), 'intervals', if(row.intervals < (settings['reliability.settings']['weibull-intervals-ready']), 'small', null)))",
+              "reason": "if(row.failures < (settings['reliability.settings']['weibull-failures-min']), 'failures', row.intervals < (settings['reliability.settings']['weibull-intervals-min']), 'intervals', row.intervals < (settings['reliability.settings']['weibull-intervals-ready']), 'small')",
               "requiredIntervals": "(settings['reliability.settings']['weibull-intervals-min'])",
               "requiredMinimumSample": "(settings['reliability.settings']['weibull-failures-min'])",
               "sampleSize": "if(row.failures < (settings['reliability.settings']['weibull-failures-min']), max(0, row.failures - 1), row.intervals)"

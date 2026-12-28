@@ -38,6 +38,7 @@ public class SearchProviderUrlTests
     public void EverySearchResultUrl_NamesAnActionThatBindsIt(string provider, string path, bool hasPathValue, string query)
     {
         if (path.StartsWith("/p/", StringComparison.Ordinal)) { Assert.True(PageKeys.Value.Contains(path[3..]), $"{provider}: '{path}' names no page definition"); return; }
+        if (path.StartsWith("/f/", StringComparison.Ordinal)) { Assert.True(FormKeys.Value.Contains(path[3..]), $"{provider}: '{path}' names no form definition"); return; }
 
         // SCRUM-8b: an old address can be served by a route definition (a redirect to a page or form definition) instead of a controller action
         var sample = path.Trim('/') + (hasPathValue ? "/1" : "");
@@ -64,6 +65,8 @@ public class SearchProviderUrlTests
             Assert.True(methods.Any(m => m.GetParameters().Any(p => string.Equals(p.Name, q.Groups["name"].Value, StringComparison.OrdinalIgnoreCase))),
                 $"{provider}: {type.Name}.{action} has no parameter '{q.Groups["name"].Value}'");
     }
+
+    private static readonly Lazy<HashSet<string>> FormKeys = new(() => ShippedDefinitions.All("form", ShippedDefinitions.Folder).Select(f => f.Key).ToHashSet(StringComparer.Ordinal));
 
     private static readonly Lazy<HashSet<string>> PageKeys = new(() => ShippedDefinitions.All("page", ShippedDefinitions.Folder)
         .SelectMany(f => f.Envelope["payload"]?["details"] is JsonObject ? new[] { f.Key, f.Key + "-details" } : new[] { f.Key }).ToHashSet(StringComparer.Ordinal));

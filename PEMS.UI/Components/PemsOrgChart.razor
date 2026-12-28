@@ -5,13 +5,12 @@
    page may show several charts. *@
 @{
     var t = Options.Texts;
-    var presentation = Options.Presentation ?? new();
     var rows = RowsSource;
     var noFilter = rows is not null && FilterOf(rows) is null;
 }
 <div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.Css)" id="@Options.Id" data-pems-org-chart
      data-tree-url="@(rows is null ? Options.TreeUrl : null)" data-disciplines-url="@(rows is null ? Options.DisciplinesUrl : null)"
-     data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-details-url-template="@Options.DetailsUrl" data-presentation="@PresentationJson(presentation)"
+     data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-details-url-template="@Options.DetailsUrl"
      data-empty-text="@X(t.Empty)" data-error-text="@X(t.Error)" data-vacant-text="@X(t.Vacant)" data-positions-text="@X(t.Positions)"
      data-root-text="@X(t.Root)" data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)">
 
@@ -28,24 +27,24 @@
             </select>
         </div>
         <div class="d-flex align-items-center gap-1" role="toolbar" aria-label="@X(t.Toolbar)">
-            <input class="form-control form-control-sm pems-w-170" type="search" data-org="search" hidden="@(!presentation.Search)"
+            <input class="form-control form-control-sm pems-w-170" type="search" data-org="search"
                    placeholder="@X(t.Search)" aria-label="@X(t.Search)" autocomplete="off" />
             <select class="form-select form-select-sm pems-minw-200" data-org="layout" aria-label="@X(t.Layout)" data-pems-select="off">
                 @foreach (var (value, label) in new[] { ("top", t.Top), ("bottom", t.Bottom), ("left", t.Left), ("right", t.Right) })
                 {
-                    <option value="@value" selected="@(presentation.Layout == value)">@X(label)</option>
+                    <option value="@value">@X(label)</option>
                 }
             </select>
-            @Tool("compact", "bi-distribute-horizontal", t.Compact, pressed: presentation.Compact)
+            @Tool("compact", "bi-distribute-horizontal", t.Compact, pressed: true)
             @Tool("expandAll", "bi-arrows-expand", t.ExpandAll)
             @Tool("collapseAll", "bi-arrows-collapse", t.CollapseAll)
             <div class="vr mx-1"></div>
             @Tool("zoomOut", "bi-zoom-out", t.ZoomOut)
             @Tool("zoomIn", "bi-zoom-in", t.ZoomIn)
             @Tool("fit", "bi-aspect-ratio", t.Fit)
-            @Tool("fullscreen", "bi-arrows-fullscreen", t.Fullscreen, presentation.Fullscreen)
-            @Tool("exportImage", "bi-file-earmark-image", t.ExportImage, presentation.Export)
-            @Tool("exportSvg", "bi-filetype-svg", t.ExportSvg, presentation.Export)
+            @Tool("fullscreen", "bi-arrows-fullscreen", t.Fullscreen)
+            @Tool("exportImage", "bi-file-earmark-image", t.ExportImage)
+            @Tool("exportSvg", "bi-filetype-svg", t.ExportSvg)
         </div>
     </div>
 
@@ -135,8 +134,8 @@
     private string BackIcon => "bi bi-arrow-return-" + (Locale.IsRightToLeft ? "right" : "left");
 
     /// <summary>A button of the toolbar; one that is on or off says so.</summary>
-    private RenderFragment Tool(string name, string icon, PEMS.UI.Abstractions.TranslatableText label, bool shown = true, bool? pressed = null) =>
-        @<button class="btn btn-sm btn-outline-secondary" type="button" data-org="@name" hidden="@(!shown)" title="@X(label)" aria-label="@X(label)"
+    private RenderFragment Tool(string name, string icon, TranslatableText label, bool? pressed = null) =>
+        @<button class="btn btn-sm btn-outline-secondary" type="button" data-org="@name" title="@X(label)" aria-label="@X(label)"
                  aria-pressed="@(pressed?.ToString().ToLowerInvariant())"><i class="@("bi " + icon)" aria-hidden="true"></i></button>;
 
     /// <summary>The rows source only as a data source of this site (<c>/d/</c>), the item link only as a path of this site.</summary>
@@ -164,18 +163,5 @@
         return System.Text.Json.JsonSerializer.Serialize(json);
     }
     private static string? FilterOf(OrgChartRows? r) => string.IsNullOrWhiteSpace(r?.Filter) ? null : r.Filter.Trim();
-    private static string PresentationJson(OrgChartPresentation p) => System.Text.Json.JsonSerializer.Serialize(new
-    {
-        layout = p.Layout is "top" or "bottom" or "left" or "right" ? p.Layout : "top",
-        compact = p.Compact,
-        initialExpandLevel = Math.Clamp(p.InitialExpandLevel, 1, 20),
-        pagingStep = Math.Clamp(p.PagingStep, 1, 100),
-        nodeWidth = Math.Clamp(p.NodeWidth, 120, 600),
-        nodeHeight = Math.Clamp(p.NodeHeight, 44, 600),
-        duration = Math.Clamp(p.Duration, 0, 3000),
-        imageName = string.IsNullOrWhiteSpace(p.ImageName) ? "organization-chart" : p.ImageName,
-        connections = (p.Connections ?? Array.Empty<OrgChartConnection>()).Where(c => !string.IsNullOrWhiteSpace(c.From) && !string.IsNullOrWhiteSpace(c.To))
-            .Select(c => new { from = c.From, to = c.To, label = c.Label })
-    });
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 }

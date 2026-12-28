@@ -111,7 +111,7 @@ public sealed class ModelViewsSqlTests
         var ids = await h.ColumnAsync("job", "id");
         var move = JsonNode.Parse($$"""
             { "recordType": "{{h.Key("job")}}", "start": "planned-start", "end": "planned-finish", "mode": "day",
-              "guards": [ { "when": "values.state != 'assigned'", "message": { "en": "Scheduling is only allowed during Preparation / Assignment.", "fa": "زمان‌بندی فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است." } } ] }
+              "deny": [ { "when": "row.state != 'assigned'", "message": { "en": "Scheduling is only allowed during Preparation / Assignment.", "fa": "زمان‌بندی فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است." } } ] }
             """)!.AsObject();
         Dictionary<string, string?> Drop(string id, string? version = null) => new() { ["id"] = id, ["date"] = "2026-03-04", ["version"] = version };
 
@@ -120,7 +120,7 @@ public sealed class ModelViewsSqlTests
         Assert.False(stale.Ok);
         Assert.StartsWith("2026-03-02 08:30", (await h.ColumnAsync("job", "planned-start"))[0]);
 
-        // a holding guard refuses with its message
+        // a holding rule of deny refuses with its message
         var guarded = await h.RunAsync(new ViewMoveAction(h.Scopes), move, Drop(ids[1]!));
         Assert.Equal("Scheduling is only allowed during Preparation / Assignment.", DefaultTexts.In(guarded.FormError!, "en"));
         Assert.StartsWith("2026-03-02 08:30", (await h.ColumnAsync("job", "planned-start"))[1]);

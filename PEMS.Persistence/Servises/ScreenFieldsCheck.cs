@@ -8,7 +8,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Persistence.Services;
 
 /// <summary>
-/// SCRUM-1259 (design §3.1a): the fields a screen names are fields of its model (key <c>m.x.s</c>, the model <c>m.x</c>), each lookup followed to its
+/// The fields a screen names are fields of its model (key <c>m.x.s</c>, the model <c>m.x</c>), each lookup followed to its
 /// target; see <see cref="ScreenFields.UnknownAsync"/>. A model is read as it will be published: its open draft, else its published version (so a model
 /// draft of the same change set counts).
 /// A module screen (<c>m.s</c>) has no model; it holds a whole page or form and arranges no field, and its slug is not one of a model of its
@@ -42,10 +42,10 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
         var problems = (await ScreenFields.UnknownAsync(screen, Slug.Address(module, model), k => ModelAsync(app, k, ct))).ToList();
         if (await ModelAsync(app, Slug.Address(module, model), ct) is { } own)
         {
-            problems.AddRange(ScreenFields.RepeatedChoices(screen, own));   // SCRUM-1270: the choices are the model's
+            problems.AddRange(ScreenFields.RepeatedChoices(screen, own));   // the choices are the model's
             problems.AddRange(ScreenFields.ViewOnModel(screen, slug, Slug.Address(module, model), own));
         }
-        // SCRUM-1294 IB6b: the fields a preview names on its file and pin models, each against its own model
+        // the fields a preview names on its file and pin models, each against its own model
         foreach (var group in ScreenFields.PreviewReferences(screen).GroupBy(r => r.ModelKey, StringComparer.Ordinal))
         {
             var refs = group.ToList();
@@ -79,7 +79,7 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
             })
             .FirstOrDefaultAsync(ct);
         var payload = found?.Draft ?? found?.Published;
-        if (payload is not null) payload = DefinitionSections.FlatOf(SlugKinds.Model, key, payload);   // SCRUM-1315: a stored model container gives its model
+        if (payload is not null) payload = DefinitionSections.FlatOf(SlugKinds.Model, key, payload);   // a stored model container gives its model
         if (payload is null) return null;
         try { return JsonNode.Parse(payload) as JsonObject; } catch (JsonException) { return null; }
     }

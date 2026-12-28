@@ -86,12 +86,6 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         }
     }
 
-    /// <summary>The registered component of the same key when a customised row of it is served instead (null when the served one is the registered one, or none
-    /// is registered), so a page written for the newer template binds against the row (<see cref="ComponentTemplate.Bind"/>).</summary>
-    private static JsonObject? RegisteredOf(PublishedDefinition served)
-        => RegisteredDefinitions.Get("component", served.Key, served.AppKey) is { } registered && registered.ContentHash != served.ContentHash
-            ? JsonNode.Parse(registered.PayloadJson) as JsonObject : null;
-
     /// <summary>The address a part leads to: its <c>href</c>, else its <c>url</c>.</summary>
     private static string? AddressOf(JsonObject options) => Str(options["href"]) ?? Str(options["url"]);
 
@@ -172,17 +166,18 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         foreach (var name in regions.Select(r => r.Key).Where(n => !known.Contains(n)))
             problems.Add($"The page fills the region \"{name}\", which the layout \"{layoutKey}\" does not have.");
 
-        var render = new PageRender(request, page.Source.AppKey, culture, BuildContext(page, request), problems, ct);
+        var render = new PageRender(request, page.Source.AppKey, culture, BuildContext(page, request), problems, ct)
+            { Parts = new PageParts(renderer, culture) };
         var html = new StringBuilder();
         await WriteNodeAsync(layoutRoot, regions, render, html);
-        return new RenderedPage(html.ToString(), TitleOf(page.Source.TitleJson, culture), problems);
+        return new RenderedPage(await render.Parts.FillAsync(html.ToString()), TitleOf(page.Source.TitleJson, culture), problems);
     }
 
     private async Task WriteInstanceAsync(JsonObject instance, PageRender render, StringBuilder html, int depth)
     {
         if (instance["card"] is not JsonObject card) { await WritePartAsync(instance, render, html, depth); return; }
         var inner = new StringBuilder();
-        await WritePartAsync(instance, render, inner, depth);
+        await WritePartAsync(instance, render.In("card:" + Str(instance["id"])), inner, depth);
         if (inner.Length > 0) html.Append(await CardAsync(card, inner.ToString(), render.Culture));
     }
 

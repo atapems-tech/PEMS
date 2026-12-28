@@ -10,13 +10,6 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "work-order-material", "titleField": "supply-code" },
-    "shared": {
-      "materials": {
-        "model": "warehouse.material-item",
-        "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
-        "by": { "field": "id", "set": "needs", "column": "item" }
-      }
-    },
     "storage": {
       "adopt": {
         "entity": "WorkOrderMaterial",
@@ -107,27 +100,21 @@
               "permission": "WorkOrder.Edit",
               "match": { "id": "materialItemId" },
               "where": { "is-active": true },
-              "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." },
-              "values": { "materialItemId": "field:materialItemId" }
+              "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." }
             },
-            { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "parameters": { "gate": "add", "rules": "form" } },
+            { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "gate": "add", "rules": "form" },
             {
               "handler": "phase.record",
               "recordType": "work.work-order",
               "part": "RequiredMaterials",
               "action": "Add",
               "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}",
-              "values": {
-                "recordId": "field:workOrderId",
-                "recordRef": "field:materialItemId",
-                "materialItemId": "field:materialItemId",
-                "requiredQuantity": "field:requiredQuantity"
-              }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId" }
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
+          { "use": "order-id" },
           { "field": "material-item", "optionsFrom": "work-order-material-item-options-opts", "searched": true, "optionsArgs": { "id": "workOrderId" } },
           { "field": "required-quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "step": "0.001" }
         ]
@@ -152,17 +139,16 @@
             { "as": "was", "handler": "record.read", "id": "field:workOrderMaterialId", "permission": "WorkOrder.Edit" },
             {
               "handler": "record.update",
+              "id": "field:workOrderMaterialId",
               "writes": ["supply-code"],
-              "parameters": {
-                "permission": "WorkOrder.Edit",
-                "deny": [
-                  {
-                    "when": "row['work-order'] != number(values.workOrderId)",
-                    "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این Work Order تعلق ندارد." }
-                  }
-                ]
-              },
-              "values": { "id": "field:workOrderMaterialId", "workOrderId": "field:workOrderId" }
+              "permission": "WorkOrder.Edit",
+              "deny": [
+                {
+                  "when": "row['work-order'] != number(values.workOrderId)",
+                  "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این Work Order تعلق ندارد." }
+                }
+              ],
+              "values": { "workOrderId": "field:workOrderId" }
             },
             {
               "handler": "phase.record",
@@ -171,12 +157,12 @@
               "action": "Edit",
               "before": "SupplyCode={was}",
               "audit": "SupplyCode={supplyCode}",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId", "was": "step:was.supply-code", "supplyCode": "field:supplyCode" }
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId", "was": "step:was.supply-code" }
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
+          { "use": "order-id" },
           { "name": "workOrderMaterialId", "kind": "number", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "required": true },
           { "field": "supply-code", "label": { "en": "Supply code", "fa": "کد تامین" }, "required": true }
         ]
@@ -244,7 +230,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
+          { "use": "order-id" },
           { "name": "workOrderMaterialId", "kind": "number", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "required": true }
         ]
       }
@@ -283,17 +269,21 @@
           },
           "needs": {
             "model": "work.work-order-material",
-            "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "quantity": "required-quantity" },
+            "fields": ["id", "uom", { "order": "work-order", "item": "material-item", "quantity": "required-quantity" }],
             "where": { "supply-code": "DirectPurchase", "required-quantity": { "gt": 0 } },
-            "by": { "field": "work-order", "set": "orders", "column": "id" },
+            "by": { "work-order": "orders" },
             "sort": ["id"]
           },
-          "materials": { "use": "materials" },
+          "materials": {
+            "model": "warehouse.material-item",
+            "fields": ["id", "description", "uom", { "code": "material-code" }],
+            "by": { "field": "id", "set": "needs", "column": "item" }
+          },
           "raised": {
             "model": "supply.demand",
             "fields": { "id": "id", "source": "source-row" },
             "where": { "source-type": "WorkOrderDirectPurchase", "status": { "in": ["Open", "Converted", "Accepted"] } },
-            "by": { "field": "source-row", "set": "needs", "column": "id" }
+            "by": { "source-row": "needs" }
           },
           "lines": {
             "from": "needs",
@@ -372,6 +362,7 @@
           { "select": { "id": "id", "state": "state", "canRequest": "canRequest", "isOpen": "isOpen" } }
         ]
       }
-    }
+    },
+    "shared": { "order-id": { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" } }
   }
 }

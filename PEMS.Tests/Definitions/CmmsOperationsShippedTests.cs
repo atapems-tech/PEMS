@@ -10,7 +10,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the CMMS operations dashboard and the maintenance backlog are data sources of the screens <c>core.cmms-operations</c> and <c>core.maintenance-backlog</c>;
+/// SCRUM-1250 (ERP round 1): the CMMS operations dashboard and the maintenance backlog are data sources of the screens <c>work.cmms-operations</c> and <c>core.maintenance-backlog</c>;
 /// CmmsOperationsService, its interface, its two DTOs and the seven operations of the area CmmsOperations are deleted. Spec tests of the measure rows of a total and of the rules the SHIPPED
 /// sources keep: the statuses in their order and in the language of the reader, PM compliance, the emergency share, and the order and the default statuses of the backlog.
 /// </summary>
@@ -165,7 +165,7 @@ public sealed class CmmsOperationsShippedTests
     public void The_pages_read_the_sources_of_their_screen_and_the_old_code_is_gone()
     {
         Assert.NotEqual("operation", (string?)ShippedDefinitions.Payload("data-source", "maintenance-backlog-grid")["provider"]);
-        var payload = ShippedDefinitions.ContainerPayload("screen", "core.cmms-operations");
+        var payload = ShippedDefinitions.ContainerPayload("screen", "work.cmms-operations");
         var sources = (JsonObject)payload["sources"]!;
         Assert.All(sources, s => Assert.NotEqual("operation", (string?)s.Value!["payload"]!["provider"]));
         var asked = System.Text.RegularExpressions.Regex.Matches(payload["pages"]!.ToJsonString(), "\"/d/([a-z0-9-]+)").Select(m => m.Groups[1].Value).Distinct().ToList();

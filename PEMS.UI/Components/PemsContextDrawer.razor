@@ -13,11 +13,12 @@
             object> { ["type"] = "button", ["data-bs-dismiss"] = "offcanvas", ["aria-label"] = Locale.Text(Options.CloseLabel) } })" />
     </div>
     <div class="offcanvas-body" id="@(Options.Id)Body">
-        <PemsSkeleton Kind="card" Label="@Options.LoadingLabel" />
+        <PemsSkeleton Kind="card" Label="@Loading" />
     </div>
 </PemsDrawer>
 <PemsScriptTemplates Options="@(new ScriptTemplatesOptions { Set = ScriptTemplateSet.ContextDrawer })" />
 @code {
+    private static readonly TranslatableText Loading = TranslatableText.Of(("en", "Loading..."), ("fa", "در حال بارگذاری..."));
     [Parameter, EditorRequired] public ContextDrawerOptions Options { get; set; } = default!;
 
     private DrawerOptions Drawer

@@ -30,46 +30,47 @@ public static class EntityFlowCutoverRun
             if (EntityFlowCutover.Parse(root?["legacy"]) is not { } legacy) continue;
             if (ModelFlow.Parse(published.Key, published.PayloadJson) is not { } flow || await registry.GetAsync(published.Key, ct) is not { } type
                 || ModelFlow.StatusField(type) is null)
-            {
                 problems.Add($"{published.Key}: the flow, its model or the model's status field is not published; the entity cut-over waits.");
-                continue;
-            }
-            if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is null)
-            {
+            else if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is null)
                 problems.Add($"{type.Key}: the adopted table is not resolved (see the adoption problems); the entity cut-over waits.");
-                continue;
-            }
-            RecordSql.IsModelKey(type.Key, out var module, out var model);
-            try
+            else
             {
-                if (await new CutoverWriter(db, type, type.Key, Change).DoneAsync(Change, ct)) continue;
+                try
+                {
+                    if (await new CutoverWriter(db, type, type.Key, Change).DoneAsync(Change, ct)) continue;
+                }
+                // the admin tables are not made yet: the next start runs it
+                catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return problems; }
+                problems.AddRange((await CutOverAsync(services, db, type, flow, legacy, ct)).Select(r => $"{type.Key}: {r}"));
             }
-            // the admin tables are not made yet: the next start runs it
-            catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return problems; }
-
-            // one transaction per model, inside the context's execution strategy (a retry runs the whole body again, after the rollback)
-            var report = new List<string>();
-            var held = false;
-            await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
-            {
-                db.ChangeTracker.Clear();
-                await using var tx = await db.Database.BeginTransactionAsync(ct);
-                report = [];
-                held = !await new Run(services, db, type, flow, legacy, report).CutOverAsync(ct);
-                // a row no case holds for undoes the whole cut-over of the model; nothing is written, not even the ledger row, so the next start runs it again
-                if (held) { await tx.RollbackAsync(ct); return; }
-                var clean = report.Count == 0;
-                await RecordDb.ExecuteAsync(db, ModelSql.Ledger,
-                    [module, model, null, Change, legacy.Entity, null, clean ? "applied" : "failed", clean ? null
-                        : string.Join(Environment.NewLine, report), Change, null], ct);
-                await tx.CommitAsync(ct);
-            });
-            db.ChangeTracker.Clear();
-            problems.AddRange(report.Select(r => $"{type.Key}: {r}"));
-            if (held)
-                problems.Add($"{type.Key}: the entity cut-over was rolled back (a row no legacy.cases entry holds for); it runs again at the next start.");
         }
         return problems;
+    }
+
+    // one transaction per model, inside the context's execution strategy (a retry runs the whole body again, after the rollback)
+    private static async Task<List<string>> CutOverAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow,
+        EntityFlowLegacy legacy, CancellationToken ct)
+    {
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        var report = new List<string>();
+        var held = false;
+        await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            db.ChangeTracker.Clear();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            report = [];
+            held = !await new Run(services, db, type, flow, legacy, report).CutOverAsync(ct);
+            // a row no case holds for undoes the whole cut-over of the model; nothing is written, not even the ledger row, so the next start runs it again
+            if (held) { await tx.RollbackAsync(ct); return; }
+            var clean = report.Count == 0;
+            await RecordDb.ExecuteAsync(db, ModelSql.Ledger,
+                [module, model, null, Change, legacy.Entity, null, clean ? "applied" : "failed", clean ? null
+                    : string.Join(Environment.NewLine, report), Change, null], ct);
+            await tx.CommitAsync(ct);
+        });
+        db.ChangeTracker.Clear();
+        if (held) report.Add("the entity cut-over was rolled back (a row no legacy.cases entry holds for); it runs again at the next start.");
+        return report;
     }
 
     /// <summary>The old runs of the business-object type (an entity with no platform flow has none), with their history, their stages, and the
@@ -135,25 +136,7 @@ public static class EntityFlowCutoverRun
                 report.Add(LegacyStages.Line(id, instance!, old.Stages, before));
                 (stage, running) = (before, false);
             }
-            if (legacy.Cases.Count > 0)
-            {
-                // strict: the first case that holds decides; none holds is an unknown combination, which holds the whole cut-over back
-                var raw = row.GetValueOrDefault("raw") is { } rawValue ? Convert.ToString(rawValue, CultureInfo.InvariantCulture) : null;
-                var lines = running ? await OpenLinesAsync(instance!, ct) : [];
-                var roles = lines.Select(l => l.AssignedToRole).ToList();
-                var matched = EntityFlowCutover.CaseOf(legacy, raw, stage, roles) ?? (before is null ? null : EntityFlowCutover.CaseOf(legacy, raw, null, []));
-                if (matched is null)
-                {
-                    report.Add($"{id}: no legacy.cases entry holds for the value '{raw}', the stage '{stage ?? "(no running instance)"}' and the open lines "
-                        + $"[{string.Join(", ", roles)}].");
-                    return false;
-                }
-                if (!string.Equals(matched.Status, stored, StringComparison.Ordinal)) await _write.SetStatusAsync(id, matched.Status, ct);
-                // the open lines become the open task of the status the case names (a final status has none)
-                if (running) await CarryAsync(id, matched.Status, instance!, lines, ct);
-                await GoOnAsync(id, matched.Status, before, instance, ct);
-                return true;
-            }
+            if (legacy.Cases.Count > 0) return await ByCaseAsync(id, row.GetValueOrDefault("raw"), stored, stage, before, instance, running, ct);
             var decision = before is null ? EntityFlowCutover.Decide(legacy, stored, instance?.BusinessObjectType, stage)
                 : EntityFlowCutover.DecideAdded(legacy, stored, before);
             if (decision.Report is { } line) report.Add($"{id}: {line}");
@@ -166,6 +149,27 @@ public static class EntityFlowCutoverRun
             if (EntityFlowCutover.TakesUp(legacy, flow, decision, running))
                 await legacy.Unstarted!.TakeUpAsync(services, db, type, flow, id, decision.Status!, ct);
             else if (decision is { Report: null, Status: { } entered }) await GoOnAsync(id, entered, before, instance, ct);
+            return true;
+        }
+
+        // strict: the first case that holds decides; none holds is an unknown combination, which holds the whole cut-over back
+        private async Task<bool> ByCaseAsync(int id, object? value, string? stored, string? stage, string? before, WorkflowInstance? instance, bool running,
+            CancellationToken ct)
+        {
+            var raw = value is null ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
+            var lines = running ? await OpenLinesAsync(instance!, ct) : [];
+            var roles = lines.Select(l => l.AssignedToRole).ToList();
+            var matched = EntityFlowCutover.CaseOf(legacy, raw, stage, roles) ?? (before is null ? null : EntityFlowCutover.CaseOf(legacy, raw, null, []));
+            if (matched is null)
+            {
+                report.Add($"{id}: no legacy.cases entry holds for the value '{raw}', the stage '{stage ?? "(no running instance)"}' and the open lines "
+                    + $"[{string.Join(", ", roles)}].");
+                return false;
+            }
+            if (!string.Equals(matched.Status, stored, StringComparison.Ordinal)) await _write.SetStatusAsync(id, matched.Status, ct);
+            // the open lines become the open task of the status the case names (a final status has none)
+            if (running) await CarryAsync(id, matched.Status, instance!, lines, ct);
+            await GoOnAsync(id, matched.Status, before, instance, ct);
             return true;
         }
 

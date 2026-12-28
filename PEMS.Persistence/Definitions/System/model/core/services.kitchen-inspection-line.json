@@ -10,7 +10,6 @@
       "slug": "kitchen-inspection-line",
       "titleField": "note",
       "legacy": {
-        "recordType": "services-kitchen-inspection-line",
         "choices": [{ "column": "resultId", "field": "result", "recordType": "services-conformity", "value": "code" }],
         "views": [{ "key": "services-kitchen-inspection-line", "columns": { "resultName": "result", "itemName": "item" } }]
       }

@@ -1,0 +1,78 @@
+{
+  "kind": "screen",
+  "key": "work.cmms-readiness",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "CMMS operational readiness", "fa": "آمادگی عملیاتی CMMS" },
+  "description": { "en": "How ready the equipment is to run maintenance", "fa": "آمادگی تجهیزات برای اجرای تعمیرات" },
+  "payload": {
+    "screen": { "module": "work", "slug": "cmms-readiness" },
+    "menu": { "in": "sec.cmms", "order": 140, "key": "cmms.readiness", "title": { "en": "CMMS Readiness", "fa": "آمادگی CMMS" }, "icon": "bi-clipboard-check" },
+    "pages": {
+      "cmms-readiness": {
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "blocks": [
+                { "href": "/p/classification-coverage", "text": { "en": "Master data coverage", "fa": "پوشش داده‌ی پایه" } },
+                { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوش تعمیرات" } },
+                { "href": "/p/cmms-readiness-equipment", "text": { "en": "Equipment readiness (all classes)", "fa": "آمادگی تجهیزات (همه‌ی کلاس‌ها)" } }
+              ]
+            },
+            {
+              "source": "/d/cmms-readiness-totals",
+              "tiles": [
+                { "id": "total", "value": "totalActiveEquipment", "label": { "en": "Total active equipment", "fa": "کل تجهیزات فعال" }, "icon": "bi-box-seam" },
+                { "id": "classified", "value": "classifiedEquipment", "label": { "en": "Classified", "fa": "طبقه‌بندی‌شده" }, "icon": "bi-diagram-3" },
+                {
+                  "id": "unclassified",
+                  "value": "unclassifiedEquipment",
+                  "label": { "en": "Unclassified", "fa": "طبقه‌بندی‌نشده" },
+                  "icon": "bi-question-diamond",
+                  "settings": { "tone": "warning" }
+                },
+                {
+                  "id": "criticality",
+                  "value": "criticalityReadyEquipment",
+                  "label": { "en": "Criticality ready", "fa": "آماده از نظر بحرانیت" },
+                  "icon": "bi-shield-exclamation"
+                },
+                { "id": "strategy", "value": "strategyReadyEquipment", "label": { "en": "Strategy ready", "fa": "آماده از نظر راهبرد" }, "icon": "bi-signpost-split" },
+                { "id": "pm", "value": "pmPlanReadyEquipment", "label": { "en": "PM plan ready", "fa": "آماده از نظر برنامه PM" }, "icon": "bi-calendar-check" },
+                { "id": "jobplan", "value": "jobPlanReadyEquipment", "label": { "en": "Job plan ready", "fa": "آماده از نظر طرح کار" }, "icon": "bi-list-check" },
+                { "id": "safety", "value": "safetyReadyEquipment", "label": { "en": "Safety ready", "fa": "آماده از نظر ایمنی" }, "icon": "bi-shield-check" },
+                {
+                  "id": "execution",
+                  "value": "executionReadyEquipment",
+                  "label": { "en": "Execution ready", "fa": "آماده اجرا" },
+                  "icon": "bi-check2-circle",
+                  "settings": { "tone": "success" }
+                }
+              ]
+            },
+            { "id": "classes-title", "blocks": [{ "level": 6, "text": { "en": "Class activation backlog", "fa": "بک‌لاگ فعال‌سازی کلاس‌ها" } }] },
+            {
+              "id": "classes",
+              "grid": "/d/cmms-readiness-classes",
+              "settings": { "pageSize": 20, "height": 420 },
+              "idField": "equipmentClassId",
+              "columns": [
+                { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 240 },
+                { "key": "code", "width": 110 },
+                { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "width": 110, "type": "number" },
+                { "key": "criticalityReadyCount", "header": { "en": "Criticality", "fa": "بحرانیت" }, "width": 110, "type": "number" },
+                { "key": "strategyReadyCount", "header": { "en": "Strategy", "fa": "راهبرد" }, "width": 100, "type": "number" },
+                { "key": "pmPlanReadyCount", "header": { "en": "PM plan", "fa": "برنامه PM" }, "width": 100, "type": "number" },
+                { "key": "executionReadyCount", "header": { "en": "Execution ready", "fa": "آماده اجرا" }, "width": 130, "type": "number" },
+                { "key": "missing", "header": { "en": "Missing requirements", "fa": "نیازهای ناقص" }, "width": 420 }
+              ]
+            }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "MaintenanceMasterData.View"
+      }
+    }
+  }
+}

@@ -6,19 +6,10 @@
     var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot;
     var Grid = window.PemsGridParts = window.PemsGridParts || {};
 
-    // ---- the search box; with icon tools it is a pop-up behind its button
+    // ---- the search box, in some looks a pop-up behind its button
 
     function setUpSearch(g) {
-        var box = g.el.search, wrap = box.parentElement, timer;
-        if (!g.look.searchIcon) { wrap.parentElement.insertBefore(box, wrap); wrap.remove(); }   // the plain search box has no icon
-        if (!g.singleRow && g.look.iconTools) {
-            var text = { title: g.T.search, 'aria-label': g.T.search };
-            g.searchWrap = wrap;
-            wrap.classList.add('pems-grid__search-pop');
-            wrap.hidden = true;
-            g.el.searchBtn = slot(tpl('dg-search-btn', { button: { attrs: text } }), 'button');
-            g.el.tools.insertBefore(g.el.searchBtn, g.el.tools.firstChild);
-        }
+        var box = g.el.search, timer;
         function markSearch() { if (g.el.searchBtn) g.el.searchBtn.classList.toggle('has-query', !!box.value.trim()); }
         box.value = g.state.search;
         markSearch();
@@ -34,17 +25,17 @@
     /** Closes what is open over the list, except the named one: panel, search or pageFilters. */
     function closePopovers(g, except) {
         if (except !== 'panel') g.el.panel.hidden = true;
-        if (except !== 'search' && g.searchWrap && !g.searchWrap.hidden) { g.searchWrap.hidden = true; press(g.el.searchBtn, false); }
+        if (except !== 'search' && g.el.searchBtn && !g.el.searchWrap.hidden) { g.el.searchWrap.hidden = true; press(g.el.searchBtn, false); }
         if (except !== 'pageFilters' && g.pageFilters && !g.pageFilters.hidden) { g.pageFilters.hidden = true; press(g.el.pageFiltersBtn, false); }
     }
 
     function openSearch(g) {
-        if (g.searchWrap) { closePopovers(g, 'search'); g.searchWrap.hidden = false; press(g.el.searchBtn, true); }
+        if (g.el.searchBtn) { closePopovers(g, 'search'); g.el.searchWrap.hidden = false; press(g.el.searchBtn, true); }
         g.el.search.focus();
         g.el.search.select();
     }
 
-    function toggleSearch(g) { if (g.searchWrap.hidden) openSearch(g); else closePopovers(g); }
+    function toggleSearch(g) { if (g.el.searchWrap.hidden) openSearch(g); else closePopovers(g); }
 
     function togglePageFilters(g) {
         var open = g.pageFilters.hidden;
@@ -57,7 +48,8 @@
 
     function drawChips(g) {
         var filters = g.state.filters, box = g.el.chips, keys = Object.keys(filters).filter(function (k) { return String(filters[k] || '').trim() !== ''; });
-        if (keys.length) g.el.filtersBtn.setAttribute('data-count', String(keys.length)); else g.el.filtersBtn.removeAttribute('data-count');
+        if (keys.length && g.el.filtersBtn) g.el.filtersBtn.setAttribute('data-count', String(keys.length));
+        else if (g.el.filtersBtn) g.el.filtersBtn.removeAttribute('data-count');
         box.hidden = !keys.length;
         box.textContent = '';
         keys.forEach(function (k) {

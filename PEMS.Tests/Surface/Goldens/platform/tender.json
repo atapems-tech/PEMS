@@ -498,14 +498,6 @@
                     "id": "param:vendorKey",
                     "qualification-status": "Qualified"
                   }
-                },
-                {
-                  "name": "invited",
-                  "recordType": "core.tender-invited-vendor",
-                  "where": {
-                    "tender": "param:tenderKey",
-                    "vendor": "param:vendorKey"
-                  }
                 }
               ]
             },
@@ -535,13 +527,6 @@
                 },
                 {
                   "message": {
-                    "en": "This vendor has already been invited.",
-                    "fa": "این فروشنده قبلاً دعوت شده است."
-                  },
-                  "when": "values.invited != '0'"
-                },
-                {
-                  "message": {
                     "en": "This tender requires a currently qualified vendor.",
                     "fa": "این مناقصه به فروشنده‌ای نیاز دارد که هم‌اکنون واجد صلاحیت باشد."
                   },
@@ -553,7 +538,6 @@
               }
             },
             "values": {
-              "invited": "step:m.invited",
               "qualified": "step:m.qualified",
               "requires": "step:tender.requires-vendor-qualification",
               "status": "step:tender.tender-status",
@@ -1010,7 +994,6 @@
               "recordType": "core.procurement-communication"
             },
             "values": {
-              "communicationId": "field:communicationId",
               "packageId": "step:tender.package"
             }
           },
@@ -1024,9 +1007,6 @@
                 "responseText": "response-text"
               },
               "recordType": "core.procurement-communication-response"
-            },
-            "values": {
-              "communicationId": "field:communicationId"
             }
           },
           {
@@ -1725,14 +1705,6 @@
                     "tender": "param:tenderKey",
                     "vendor": "param:vendorKey"
                   }
-                },
-                {
-                  "name": "bids",
-                  "recordType": "core.bid",
-                  "where": {
-                    "tender": "param:tenderKey",
-                    "vendor": "param:vendorKey"
-                  }
                 }
               ]
             },
@@ -1766,13 +1738,6 @@
                     "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تایید نشده بود - نمی‌تواند پیشنهاد ثبت کند."
                   },
                   "when": "values.requires == 'true' and values.confirmed == '0'"
-                },
-                {
-                  "message": {
-                    "en": "This vendor has already submitted a bid for this tender.",
-                    "fa": "این فروشنده قبلاً برای این مناقصه پیشنهاد ثبت کرده است."
-                  },
-                  "when": "values.bids != '0'"
                 }
               ],
               "values": {
@@ -1780,7 +1745,6 @@
               }
             },
             "values": {
-              "bids": "step:m.bids",
               "confirmed": "step:m.confirmed",
               "invited": "step:m.invited",
               "requires": "step:tender.requires-vendor-qualification",
@@ -2039,9 +2003,9 @@
           "title",
           "tender-status",
           "response-deadline",
-          "requires-vendor-qualification",
           "contract",
           "package",
+          "requires-vendor-qualification",
           "awarded-bid"
         ],
         "lookups": [
@@ -2175,10 +2139,10 @@
           "tender-number",
           "title",
           "tender-status",
-          "issue-date",
           "response-deadline",
           "contract",
-          "package"
+          "package",
+          "issue-date"
         ],
         "lookups": [
           {

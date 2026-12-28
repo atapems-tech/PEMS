@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Barcode", "fa": "بارکد" },
-  "description": {
-    "en": "The definitions of barcode, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های بارکد، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "barcode" },
     "shared": {

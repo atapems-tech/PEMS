@@ -40,13 +40,8 @@
         { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
         { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
       ],
-      "state-in-words": {
-        "as": "w",
-        "handler": "values.compute",
-        "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
-        "values": { "state": "step:a.state" }
-      },
-      "chosen-assessment": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }]
+      "chosen-assessment": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }],
+      "the-assessment": { "as": "a", "handler": "record.read", "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." } }
     },
     "menu": {
       "in": "sec.cmms",
@@ -116,7 +111,7 @@
         "columns": [
           { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 160 },
           { "key": "equipmentClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 180 },
-          { "key": "frameworkVersion", "header": { "en": "Framework", "fa": "چارچوب" }, "width": 110 },
+          { "key": "frameworkVersion", "width": 110 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" } },
           { "key": "proposedClass", "header": { "en": "Proposed class", "fa": "کلاس پیشنهادی" } },
           { "key": "preparedBy", "width": 150 },
@@ -164,7 +159,7 @@
             {
               "compute": {
                 "let": { "class-a-from": "settings['reliability.settings']['criticality-a-from']", "class-b-from": "settings['reliability.settings']['criticality-b-from']" },
-                "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= let.class-a-from, 'A', if(row.calculatedMaxScore >= let.class-b-from, 'B', 'C')))"
+                "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', row.calculatedMaxScore >= let.class-a-from, 'A', row.calculatedMaxScore >= let.class-b-from, 'B', 'C')"
               }
             },
             { "texts": { "statusText": { "of": "state", "texts": "reliability.criticality-assessment.state" } } }
@@ -184,7 +179,9 @@
           "criticality-assessment-classes": {
             "title": { "en": "Equipment classes, for the names of the assessments", "fa": "کلاس‌های تجهیز، برای نام‌ها در ارزیابی‌ها" },
             "permission": "CriticalityAssessment.View",
-            "parameters": { "recordType": "assets.equipment-class", "fields": ["name"], "permission": "CriticalityAssessment.View" }
+            "opensRows": true,
+            "recordType": "assets.equipment-class",
+            "fields": ["name"]
           },
           "criticality-assessment-rows": {
             "use": "assessment-as-stored",
@@ -226,27 +223,18 @@
             {
               "as": "one",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.found == 'true'",
-                    "message": {
-                      "en": "This equipment already has an open assessment (DRAFT/UNDER_REVIEW).",
-                      "fa": "یک ارزیابی باز (DRAFT/UNDER_REVIEW) از قبل برای این تجهیز وجود دارد."
-                    }
+              "refuse": [
+                {
+                  "when": "values.found == 'true'",
+                  "message": {
+                    "en": "This equipment already has an open assessment (DRAFT/UNDER_REVIEW).",
+                    "fa": "یک ارزیابی باز (DRAFT/UNDER_REVIEW) از قبل برای این تجهیز وجود دارد."
                   }
-                ],
-                "values": { "ok": "'true'" }
-              },
+                }
+              ],
               "values": { "found": "step:open.found" }
             },
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "writes": ["equipment", "rationale"],
-              "parameters": { "gate": "create", "defaults": { "prepared-by": "$user" } }
-            }
+            { "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "defaults": { "prepared-by": "$user" } }
           ]
         },
         "columns": 1,
@@ -264,13 +252,7 @@
           "success": { "en": "Evidence added.", "fa": "شاهد اضافه شد." },
           "redirect": "/p/criticality-assessment-details?id={id}",
           "steps": [
-            {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Edit"
-            },
-            { "use": "state-in-words" },
+            { "use": "the-assessment", "permission": "CriticalityAssessment.Edit" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -281,15 +263,18 @@
                 },
                 { "when": "isEmpty(values.text)", "message": { "en": "The description of the evidence is required.", "fa": "توضیح شاهد الزامی است." } }
               ],
-              "compute": { "source": "if(isEmpty(values.source), 'Other', values.source)" },
-              "values": { "state": "step:a.state", "status": "step:w.status", "text": "field:description", "source": "field:sourceType" }
+              "compute": { "source": "given(values.source, 'Other')" },
+              "values": { "state": "step:a.state", "status": "step:a.state.stored", "text": "field:description", "source": "field:sourceType" }
             },
             {
               "as": "new",
               "handler": "record.create",
-              "writes": ["source-identifier", "reference", "description"],
-              "parameters": { "recordType": "reliability.criticality-evidence", "gate": "create", "map": ["assessment", "sourceType"] },
-              "values": { "id": "literal:", "assessment": "field:id", "sourceType": "step:c.source" }
+              "recordType": "reliability.criticality-evidence",
+              "id": "literal:",
+              "gate": "create",
+              "values": { "assessment": "field:id", "sourceType": "step:c.source" },
+              "map": ["assessment", "sourceType"],
+              "writes": ["source-identifier", "reference", "description"]
             }
           ]
         },
@@ -317,13 +302,7 @@
           "success": { "en": "The assessment was approved and published to EquipmentCriticality.", "fa": "ارزیابی تایید و در EquipmentCriticality منتشر شد." },
           "redirect": "/p/criticality-assessment-details?id={id}",
           "steps": [
-            {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Approve"
-            },
-            { "use": "state-in-words" },
+            { "use": "the-assessment", "permission": "CriticalityAssessment.Approve" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -360,7 +339,7 @@
               },
               "values": {
                 "state": "step:a.state",
-                "status": "step:w.status",
+                "status": "step:a.state.stored",
                 "preparer": "step:a.prepared-by",
                 "actor": "context:userName",
                 "version": "step:a.framework-version",
@@ -373,8 +352,11 @@
               "as": "k",
               "handler": "values.compute",
               "compute": {
-                "class": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C'))",
-                "risk": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'High', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'Medium', 'Low'))"
+                "let": {
+                  "class": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C')"
+                },
+                "class": "let.class",
+                "risk": "pick(let.class, 'A', 'High', 'B', 'Medium', 'Low')"
               },
               "values": { "top": "step:c.top" }
             },
@@ -423,39 +405,20 @@
       "criticality-assessment-reject": {
         "title": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" },
         "submitLabel": { "en": "Reject", "fa": "رد" },
-        "step": { "take": "reject", "permission": "CriticalityAssessment.Approve" },
-        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
-        "redirect": "/p/criticality-assessment-details?id={id}",
-        "save": {
+        "step": {
+          "take": "reject",
           "permission": "CriticalityAssessment.Approve",
-          "steps": [
+          "deny": [
             {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Approve"
-            },
-            { "use": "state-in-words" },
-            {
-              "as": "c",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.state != 'under-review'",
-                    "message": {
-                      "en": "Only an UNDER_REVIEW assessment can be rejected (current status: {status}).",
-                      "fa": "فقط ارزیابی UNDER_REVIEW قابل‌رد است (وضعیت فعلی: {status})."
-                    }
-                  }
-                ],
-                "values": { "ok": "'true'" }
-              },
-              "values": { "state": "step:a.state", "status": "step:w.status" }
+              "when": "row.state != 'under-review'",
+              "message": {
+                "en": "Only an UNDER_REVIEW assessment can be rejected (current status: {= upper(replace(row.state, '-', '_'))}).",
+                "fa": "فقط ارزیابی UNDER_REVIEW قابل‌رد است (وضعیت فعلی: {= upper(replace(row.state, '-', '_'))})."
+              }
             }
           ]
         },
-        "columns": 1,
+        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
         "fields": [{ "use": "chosen-assessment" }]
       },
       "criticality-assessment-set-scores": {
@@ -466,13 +429,7 @@
           "success": { "en": "Scores saved.", "fa": "امتیازها ثبت شد." },
           "redirect": "/p/criticality-assessment-details?id={id}",
           "steps": [
-            {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Edit"
-            },
-            { "use": "state-in-words" },
+            { "use": "the-assessment", "permission": "CriticalityAssessment.Edit" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -499,7 +456,7 @@
               },
               "values": {
                 "state": "step:a.state",
-                "status": "step:w.status",
+                "status": "step:a.state.stored",
                 "safety": "field:safetyScore",
                 "production": "field:productionScore",
                 "environment": "field:environmentScore"
@@ -508,8 +465,9 @@
             {
               "as": "save",
               "handler": "record.update",
-              "writes": ["safety-score", "production-score", "environment-score", "rationale"],
-              "parameters": { "gate": "score", "permission": "CriticalityAssessment.Edit" }
+              "gate": "score",
+              "permission": "CriticalityAssessment.Edit",
+              "writes": ["safety-score", "production-score", "environment-score", "rationale"]
             }
           ]
         },
@@ -527,17 +485,9 @@
         "submitLabel": { "en": "Submit", "fa": "ارسال" },
         "step": { "take": "submit", "permission": "CriticalityAssessment.Edit" },
         "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
-        "redirect": "/p/criticality-assessment-details?id={id}",
         "save": {
-          "permission": "CriticalityAssessment.Edit",
           "steps": [
-            {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Edit"
-            },
-            { "use": "state-in-words" },
+            { "use": "the-assessment", "permission": "CriticalityAssessment.Edit" },
             {
               "as": "e",
               "handler": "record.read",
@@ -576,7 +526,7 @@
               "compute": { "now": "now()" },
               "values": {
                 "state": "step:a.state",
-                "status": "step:w.status",
+                "status": "step:a.state.stored",
                 "evidence": "step:e.found",
                 "safety": "step:a.safety-score",
                 "production": "step:a.production-score",
@@ -587,12 +537,13 @@
               "as": "date",
               "handler": "record.update",
               "when": "isEmpty(steps.a['assessment-date'])",
-              "parameters": { "gate": "submit", "permission": "CriticalityAssessment.Edit", "map": { "date": "assessment-date" } },
+              "gate": "submit",
+              "permission": "CriticalityAssessment.Edit",
+              "map": { "date": "assessment-date" },
               "values": { "date": "step:c.now" }
             }
           ]
         },
-        "columns": 1,
         "fields": [{ "use": "chosen-assessment" }]
       }
     },
@@ -610,13 +561,13 @@
                 { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" } },
                 { "key": "equipmentClass", "label": { "en": "Class", "fa": "کلاس" } },
                 "statusText",
-                { "key": "frameworkVersion", "label": { "en": "Framework", "fa": "چارچوب" } },
-                { "key": "assessmentDate", "label": { "en": "Assessment date", "fa": "تاریخ ارزیابی" }, "type": "date" },
+                "frameworkVersion",
+                { "key": "assessmentDate", "type": "date" },
                 "preparedBy",
                 "reviewedBy",
                 "approvedBy",
                 { "key": "approvedAt", "label": { "en": "Approved at", "fa": "تاریخ تأیید" }, "type": "date" },
-                { "key": "reasonForChange", "label": { "en": "Reason for change", "fa": "دلیل تغییر" }, "wide": true }
+                { "key": "reasonForChange", "wide": true }
               ]
             },
             {
@@ -760,17 +711,15 @@
       "criticality-assessment-published": {
         "title": { "en": "Published criticality per class", "fa": "بحرانیت منتشرشده در هر کلاس" },
         "permission": "CriticalityAssessment.View",
-        "parameters": {
-          "recordType": "assets.equipment-criticality",
-          "where": { "is-active": true },
-          "measures": [
-            { "name": "all", "fn": "count" },
-            { "name": "classA", "fn": "count", "where": { "criticality-class": "A" } },
-            { "name": "classB", "fn": "count", "where": { "criticality-class": "B" } },
-            { "name": "classC", "fn": "count", "where": { "criticality-class": "C" } }
-          ],
-          "permission": "CriticalityAssessment.View"
-        }
+        "opensRows": true,
+        "recordType": "assets.equipment-criticality",
+        "where": { "is-active": true },
+        "measures": [
+          { "name": "all", "fn": "count" },
+          { "name": "classA", "fn": "count", "where": { "criticality-class": "A" } },
+          { "name": "classB", "fn": "count", "where": { "criticality-class": "B" } },
+          { "name": "classC", "fn": "count", "where": { "criticality-class": "C" } }
+        ]
       },
       "criticality-assessment-dashboard": {
         "title": { "en": "Criticality assessment dashboard", "fa": "ارزیابی بحرانی‌بودن Dashboard" },

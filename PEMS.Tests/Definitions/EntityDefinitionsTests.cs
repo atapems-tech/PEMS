@@ -337,19 +337,19 @@ public sealed class EntityDefinitionsTests
         {
             var (scopes, db) = Setup(allow);
             await using var ctx = PemsDbContextFactory.CreateInMemory(db);
-            ctx.Crews.AddRange(new Crew { CrewId = 1, Code = "C1", Name = "Day" }, new Crew { CrewId = 2, Code = "C2", Name = "Night" });
+            ctx.Set<Crew>().AddRange(new Crew { CrewId = 1, Code = "C1", Name = "Day" }, new Crew { CrewId = 2, Code = "C2", Name = "Night" });
             await ctx.SaveChangesAsync();
             return (new EntityDeleteAction(scopes, Crews), db);
         }
         var (refused, kept) = await Crew(p => p != "Crews.Delete");   // the right to edit is not the right to delete
         Assert.False(await refused.MayAsync(Act("2"), CancellationToken.None));
         Assert.False((await refused.ExecuteAsync(Act("2"), CancellationToken.None)).Ok);
-        using (var ctx = PemsDbContextFactory.CreateInMemory(kept)) Assert.Equal(2, ctx.Crews.Count());
+        using (var ctx = PemsDbContextFactory.CreateInMemory(kept)) Assert.Equal(2, ctx.Set<Crew>().Count());
 
         var (delete, open) = await Crew(_ => true);
         Assert.Empty(delete.ValidateParameters(Act("1").Parameters));
         Assert.Equal("Kept.", (await delete.ExecuteAsync(Act("1"), CancellationToken.None)).FormError!.Resolve(new CultureInfo("en")));
         Assert.True((await delete.ExecuteAsync(Act("2"), CancellationToken.None)).Ok);
-        using (var ctx = PemsDbContextFactory.CreateInMemory(open)) Assert.Equal(["C1"], ctx.Crews.Select(c => c.Code));
+        using (var ctx = PemsDbContextFactory.CreateInMemory(open)) Assert.Equal(["C1"], ctx.Set<Crew>().Select(c => c.Code));
     }
 }

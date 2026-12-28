@@ -27,7 +27,6 @@ public abstract class FlowStep(IServiceScopeFactory scopes, string key) : Defini
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
-        errors.ExpectOnly(parameters, CatalogInputs.Of("action:" + Key), "", $"a parameter of {Key}");
         CheckFlow(parameters, errors);
         if (parameters?[Flow] is null) errors.Required("/" + Flow, "flow is the address (module.flow) of the flow beside the record.");
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
@@ -96,10 +95,12 @@ public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : FlowStep
     protected override string Result => "cancelled";
     protected override string? RightOf(RecordType type) => type.EditPermission;
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => Slug.IsValid(Str(parameters?[Transition])) ? base.ValidateParameters(parameters)
-            : [.. base.ValidateParameters(parameters),
-                new("/" + Transition, "required", "Def_Err_Required", "transition is the slug of the step that ends the flow (\"by\": \"step\").")];
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        base.Check(parameters, errors);
+        if (!Slug.IsValid(Str(parameters?[Transition])))
+            errors.Required("/" + Transition, "transition is the slug of the step that ends the flow (\"by\": \"step\").");
+    }
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct)
     {

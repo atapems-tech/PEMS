@@ -88,7 +88,7 @@
         "ai.table-batch",
         "ai.table-row"
       ],
-      "screens": ["core.ai-insights", "core.knowledge-base", "core.relationship-explorer", "core.relationship-gap-report"]
+      "screens": ["ai.insights", "ai.knowledge-base", "ai.relationship-explorer", "ai.relationship-gap-report"]
     },
     "access": {
       "extracted-from-files": {
@@ -215,8 +215,6 @@
             "as": "f",
             "handler": "record.read",
             "recordType": "ai.file",
-            "id": "field:id",
-            "match": { "id": "id" },
             "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
             "gate": "analyse",
             "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"

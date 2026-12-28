@@ -84,8 +84,8 @@
           { "key": "cycleNumber", "width": 80 },
           { "key": "decision", "width": 120 },
           { "key": "findings", "width": 320 },
-          { "key": "failureModeCode", "header": { "en": "Failure Mode", "fa": "حالت خرابی" } },
-          { "key": "failureCauseCode", "header": { "en": "Failure Cause", "fa": "علت خرابی" } },
+          "failureModeCode",
+          "failureCauseCode",
           { "key": "respondedDate", "width": 150, "header": { "en": "Responded Date", "fa": "تاریخ پاسخ" } }
         ],
         "args": { "id": "findings", "title": null },
@@ -119,7 +119,7 @@
                 { "name": "answered", "recordType": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } },
                 { "name": "mine", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId", "discipline": "param:discipline" } }
               ],
-              "values": { "workOrderId": "field:workOrderId", "discipline": "step:me.discipline" }
+              "values": { "discipline": "step:me.discipline" }
             },
             {
               "as": "answer",
@@ -142,7 +142,7 @@
                 }
               ],
               "compute": { "decision": "values.decision" },
-              "values": { "decision": "field:decision", "mine": "step:review.mine", "referred": "step:review.referred", "answered": "step:review.answered" }
+              "values": { "step:review": ["mine", "referred", "answered"] }
             },
             {
               "handler": "workflow.transition",
@@ -154,7 +154,7 @@
             {
               "handler": "record.create",
               "writes": ["findings"],
-              "parameters": { "map": ["discipline", "decision", { "order": "work-order", "mode": "failure-mode-code", "cause": "failure-cause-code" }] },
+              "map": ["discipline", "decision", { "order": "work-order", "mode": "failure-mode-code", "cause": "failure-cause-code" }],
               "values": {
                 "order": "field:workOrderId",
                 "discipline": "step:me.discipline",
@@ -166,7 +166,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           { "field": "decision", "maxLength": null },
           { "field": "findings", "label": { "en": "Findings / explanation", "fa": "یافته / توضیح" }, "kind": "textarea", "maxLength": 2000, "span": 2 },
           { "field": "failure-mode-code", "label": { "en": "Failure mode (from this discipline, optional)", "fa": "حالت خرابی (از دید این دیسیپلین - اختیاری)" } },

@@ -10,11 +10,7 @@
       "slug": "staff-evaluation",
       "titleField": "number",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "services-staff-evaluation",
-        "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }],
-        "views": [{ "key": "services-staff-evaluation" }]
-      }
+      "legacy": { "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }], "views": ["services-staff-evaluation"] }
     },
     "menu": { "in": "services", "order": 54, "key": "services-staff-evaluation" },
     "fields": [
@@ -60,20 +56,14 @@
             },
             "redirect": "/services/staff-evaluation",
             "steps": [
+              { "as": "row", "handler": "record.create", "defaults": { "evaluator": "$user" } },
               {
-                "as": "row",
-                "handler": "record.create",
-                "parameters": { "map": ["period", "staff-name", "position", "note"], "required": ["period", "staff-name", "position"], "defaults": { "evaluator": "$user" } }
-              },
-              {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.staff-evaluation-line",
-                  "source": { "recordType": "services.staff-criterion", "order": "display-order" },
-                  "map": { "id": "criterion", "max-score": "max-score", "display-order": "item-order" },
-                  "parent": "evaluation"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.staff-evaluation-line",
+                "source": { "recordType": "services.staff-criterion", "order": "display-order" },
+                "map": { "id": "criterion", "max-score": "max-score", "display-order": "item-order" },
+                "parent": "evaluation",
                 "values": { "parentId": "step:row.id" }
               }
             ]

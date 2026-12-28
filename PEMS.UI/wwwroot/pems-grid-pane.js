@@ -51,10 +51,8 @@
     // ---- the page size
 
     function setUpPageSize(g) {
-        var box = g.el.pgSize, size = String(g.cfg.pageSize);
-        if (g.S && !g.singleRow) window.PemsTemplate.options(box, g.S.pageSizes.map(function (n) { return { value: String(n), text: String(n) }; }));
-        if (!box.querySelector('option[value="' + size + '"]')) box.appendChild(tpl('dg-view-option', { option: { text: size, attrs: { value: size } } }));
-        box.value = size;
+        var box = g.el.pgSize;
+        box.value = String(g.cfg.pageSize);
         box.addEventListener('change', function () { changePageSize(g, parseInt(box.value, 10) || 50); });
     }
 
@@ -142,31 +140,11 @@
         return el;
     }
 
-    function addTool(g, template, text) {
-        var button = slot(tpl(template, { button: { attrs: { title: text, 'aria-label': text } } }), 'button');
-        Grid.plainTool(g, button, text);
-        g.el.tools.appendChild(button);
-        return button;
-    }
-
     function setUpPane(g) {
-        if (!g.S || g.singleRow) return;
-        var X = g.S.texts, body = tpl('dg-body');
-        if (g.S.previewUrl) {
-            g.el.paneBtn = addTool(g, 'dg-pane-btn', X.readingPane);
-            g.el.paneBtn.addEventListener('click', function () { togglePane(g); });
-        }
-        addTool(g, 'dg-settings-btn', X.settings);
-        g.el.scroller.parentNode.insertBefore(body, g.el.scroller);
-        slot(body, 'main').appendChild(g.el.scroller);
-        g.pane = tpl('dg-pane', { open: X.openPage, close: { attrs: { 'aria-label': X.close, title: X.close } } });
-        g.pane.hidden = true;
-        g.pane.setAttribute('aria-label', X.readingPane);
+        if (!g.pane) return;
         var frame = slot(g.pane, 'frame');
-        frame.setAttribute('title', X.readingPane);
         frame.addEventListener('load', function () { window.PemsDialog.plain(frame); });
         slot(g.pane, 'close').addEventListener('click', function () { closePane(g); g.el.scroller.focus(); });
-        body.appendChild(g.pane);
     }
 
     // ---- the Settings panel
@@ -204,6 +182,6 @@
 
     Object.assign(Grid, {
         setUpPrefs: setUpPrefs, loadPrefs: loadPrefs, setUpPageSize: setUpPageSize, previewOf: previewOf, paneOn: paneOn, showPane: showPane,
-        closePane: closePane, paneButton: paneButton, setUpPane: setUpPane, drawSettings: drawSettings
+        closePane: closePane, togglePane: togglePane, paneButton: paneButton, setUpPane: setUpPane, drawSettings: drawSettings
     });
 })();

@@ -36,17 +36,15 @@
     }
 
     function drawChart(c, rows) {
-        var look = c.look, canvas = chartPart(c, 'canvas');
+        var canvas = chartPart(c, 'canvas');
         c.nodes = [{ id: ROOT, parentId: null, title: chartText(c, 'root'), kind: 'Group' }].concat(Logic.nodes(rows, c.source, ROOT));
         showState(c, 'viewport');
         canvas.replaceChildren();
         c.chart = new d3.OrgChart()
             .container(canvas).data(c.nodes).nodeId(function (d) { return d.id; }).parentNodeId(function (d) { return d.parentId; })
             .svgHeight(canvas.clientHeight || 520)
-            .nodeWidth(function () { return look.nodeWidth || 230; }).nodeHeight(function () { return look.nodeHeight || 118; })
-            .duration(look.duration || 350).layout(look.layout || 'top').compact(c.compact).pagingStep(function () { return look.pagingStep || 5; })
-            .initialExpandLevel(look.initialExpandLevel || 2)
-            .connections((look.connections || []).map(function (line) { return { from: line.from, to: line.to, label: line.label || '' }; }))
+            .nodeWidth(function () { return 230; }).nodeHeight(function () { return 118; })
+            .duration(350).layout('top').compact(c.compact).pagingStep(function () { return 5; }).initialExpandLevel(2)
             .nodeContent(function (d) { return nodeHtml(c, d); }).buttonContent(buttonHtml)
             .onNodeClick(function (d) { selectNode(c, (d.data || d).id); }).render();
         c.chart.fit();
@@ -136,7 +134,7 @@
 
     // ---- the tools
 
-    function image(c) { return c.chart.imageName(c.look.imageName || 'organization-chart'); }
+    function image(c) { return c.chart.imageName('organization-chart'); }
 
     var TOOLS = {
         fit: function (c) { c.chart.fit(); },
@@ -177,8 +175,8 @@
     function startChart(root) {
         if (root.dataset.pemsReady) return;
         root.dataset.pemsReady = '1';
-        var rows = jsonAttribute(root, 'data-rows'), look = jsonAttribute(root, 'data-presentation') || {};
-        var c = { root: root, look: look, compact: look.compact !== false, mode: 'all', rows: [], nodes: [], choices: [], chart: null };
+        var rows = jsonAttribute(root, 'data-rows');
+        var c = { root: root, compact: true, mode: 'all', rows: [], nodes: [], choices: [], chart: null };
         c.source = rows ? Logic.rowsSource(rows, root.getAttribute('data-rows-url'))
             : Logic.treeSource(root.getAttribute('data-tree-url'), root.getAttribute('data-details-url-template'));
         if (!window.d3 || !d3.OrgChart) { showState(c, 'error', chartText(c, 'error')); return; }

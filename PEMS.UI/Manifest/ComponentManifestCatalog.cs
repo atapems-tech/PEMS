@@ -61,6 +61,8 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         var errors = new List<OptionsError>();
         if (instance is JsonObject withLook)
         {
+            foreach (var pointer in FormerInputs.TakeOut(key, withLook))
+                errors.Add(Make(pointer, "unknown-property", "The component no longer has this input; take it out."));
             // SCRUM-1024: a definition written before the rename keeps its look
             ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));
             // SCRUM-936: one name check for every component, also those that declare the option as their own look (data grid, stepper); null means none.
@@ -97,6 +99,7 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
     /// <summary>Validates, then turns the options JSON into the parameter dictionary the component renderer takes.</summary>
     public IDictionary<string, object?> ToParameters(string key, string optionsJson)
     {
+        if (JsonNode.Parse(optionsJson) is JsonObject stored && FormerInputs.TakeOut(key, stored).Count > 0) optionsJson = stored.ToJsonString();
         var check = Validate(key, optionsJson);
         if (!check.IsValid) throw new ArgumentException("The options are not valid for '" + key + "': "
             + string.Join("; ", check.Errors.Select(e => e.Pointer + " " + e.Code)), nameof(optionsJson));

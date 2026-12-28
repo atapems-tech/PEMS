@@ -11,7 +11,6 @@ PEMS.Persistence/Configurations/ConditionPriorityMappingConfiguration.cs | clean
 PEMS.Persistence/Configurations/ContextModel.cs | ok | c33081c2a5 |  | SCRUM-1398
 PEMS.Persistence/Configurations/ContractConfiguration.cs | clean | bf976cf23a |  | 
 PEMS.Persistence/Configurations/CorrespondentConfigurations.cs | clean | 9965957351 |  | 
-PEMS.Persistence/Configurations/CrewConfigurations.cs | clean | 523bb64aea |  | 
 PEMS.Persistence/Configurations/DatabaseUpdateRunConfiguration.cs | clean | 0b2cd8f932 |  | 
 PEMS.Persistence/Configurations/DefinitionConfigurations.cs | clean | b24b8ed97e |  | 
 PEMS.Persistence/Configurations/DefinitionGrantConfiguration.cs | clean | d4ae45d7dc |  | 
@@ -23,7 +22,7 @@ PEMS.Persistence/Configurations/EntityShortcuts.cs | clean | 28269fa492 |  |
 PEMS.Persistence/Configurations/EquipmentClassificationIndexConfiguration.cs | clean | aafe03343b |  | 
 PEMS.Persistence/Configurations/EquipmentCriticalityConfiguration.cs | clean | 659695736c |  | 
 PEMS.Persistence/Configurations/EvaluationProfileConfigurations.cs | clean | 23bd6e7c77 |  | 
-PEMS.Persistence/Configurations/FailureTaxonomyConfigurations.cs | clean | f126b61e69 |  | 
+PEMS.Persistence/Configurations/FailureTaxonomyConfigurations.cs | clean | 8d7b09846d |  | 
 PEMS.Persistence/Configurations/FindingConfiguration.cs | clean | 460455c21c |  | 
 PEMS.Persistence/Configurations/GridSavedViewConfiguration.cs | clean | cb48d63028 |  | 
 PEMS.Persistence/Configurations/InventoryReservationRequisitionConfigurations.cs | clean | 3e2b465384 |  | 
@@ -36,8 +35,8 @@ PEMS.Persistence/Configurations/LicenseConfigurations.cs | clean | 9c386e9e13 | 
 PEMS.Persistence/Configurations/MOCConfiguration.cs | clean | fc91e0ae9a |  | 
 PEMS.Persistence/Configurations/MaintenanceMasterDataConfigurations.cs | clean | 59abc51705 |  | 
 PEMS.Persistence/Configurations/MaintenanceStrategyCMConfiguration.cs | clean | ba27604c4c |  | 
-PEMS.Persistence/Configurations/MaintenanceStrategyRcmConfigurations.cs | clean | 63cc66ce12 |  | 
-PEMS.Persistence/Configurations/MaintenanceWorkforceConfigurations.cs | clean | 9b495ffba9 |  | 
+PEMS.Persistence/Configurations/MaintenanceStrategyRcmConfigurations.cs | clean | 09cc2ccf5a |  | 
+PEMS.Persistence/Configurations/MaintenanceWorkforceConfigurations.cs | clean | 81519481b1 |  | 
 PEMS.Persistence/Configurations/Mapping.cs | clean | 045a588655 |  | 
 PEMS.Persistence/Configurations/MaterialMasterConfigurations.cs | clean | 63d05f08b6 |  | 
 PEMS.Persistence/Configurations/ModelSeed.cs | clean | 1db65dbdfe |  | 
@@ -48,7 +47,7 @@ PEMS.Persistence/Configurations/NumberingSchemeConfiguration.cs | clean | db28e6
 PEMS.Persistence/Configurations/NumberingSequenceConfiguration.cs | clean | d846c46d6b |  | 
 PEMS.Persistence/Configurations/OperationsFoundationConfigurations.cs | clean | 7500466a7a |  | 
 PEMS.Persistence/Configurations/OrganizationStructureConfigurations.cs | clean | 910d46a39a |  | 
-PEMS.Persistence/Configurations/PartCatalogueConfigurations.cs | clean | a30dfa9431 |  | 
+PEMS.Persistence/Configurations/PartCatalogueConfigurations.cs | clean | 751ce03f84 |  | 
 PEMS.Persistence/Configurations/PasswordHistoryEntryConfiguration.cs | clean | 7313c7481d |  | 
 PEMS.Persistence/Configurations/ProcurementConfigurations.cs | clean | 268b96effc |  | 
 PEMS.Persistence/Configurations/ProductionConfigurations.cs | clean | 8eb1068655 |  | 
@@ -59,17 +58,14 @@ PEMS.Persistence/Configurations/QCConfigurations.cs | clean | 65b875c31d |  |
 PEMS.Persistence/Configurations/QualificationCertificationConfigurations.cs | clean | 5c246ca0c6 |  | 
 PEMS.Persistence/Configurations/RcmFmeaConfigurations.cs | clean | 9743ee24ec |  | 
 PEMS.Persistence/Configurations/ReferenceDataRowStateConfiguration.cs | clean | ab4c17ab59 |  | 
-PEMS.Persistence/Configurations/ReliabilityIndexConfiguration.cs | clean | dba89e3961 |  | 
+PEMS.Persistence/Configurations/ReliabilityIndexConfiguration.cs | clean | 946114ae73 |  | 
 PEMS.Persistence/Configurations/SecurityEventConfiguration.cs | clean | 97fabee86b |  | 
-PEMS.Persistence/Configurations/SkillConfigurations.cs | clean | be62983412 |  | 
+PEMS.Persistence/Configurations/SkillConfigurations.cs | clean | 2d4259faf1 |  | 
 PEMS.Persistence/Configurations/StorageProviderConfiguration.cs | clean | 85025e30c1 |  | 
-PEMS.Persistence/Configurations/TableExtractionConfigurations.cs | clean | e3f9e8b162 |  | 
 PEMS.Persistence/Configurations/TechnicalQueryConfiguration.cs | clean | 3f6ebfafe4 |  | 
 PEMS.Persistence/Configurations/TenderConfigurations.cs | clean | 471532b4a2 |  | 
 PEMS.Persistence/Configurations/VendorConfiguration.cs | clean | 7f02bdd372 |  | 
 PEMS.Persistence/Configurations/WarehouseStockConfigurations.cs | clean | 86d50f5818 |  | 
 PEMS.Persistence/Configurations/WorkOrderChangeLogConfiguration.cs | clean | 42a85bdd54 |  | 
-PEMS.Persistence/Configurations/WorkOrderDisciplineReviewConfigurations.cs | clean | 1348a9d324 |  | 
-PEMS.Persistence/Configurations/WorkOrderStatusHistoryConfiguration.cs | clean | ce91f0c9e0 |  | 
 PEMS.Persistence/Configurations/WorkRequestConfiguration.cs | clean | ced7165f3a |  | 
 PEMS.Persistence/Configurations/WorkflowConfigurations.cs | clean | a2b0ad7edc |  | 

@@ -37,7 +37,7 @@ public static partial class ModelFlows
         WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 ORDER BY [id] DESC;
         """;
 
-    public const int MaxComment = 4000;   // the old engine's comment length
+    public const int MaxComment = 4000;
 
     /// <summary>The most transitions one posted list (<c>a,b,c</c>) names.</summary>
     public const int MaxListed = 30;
@@ -117,13 +117,7 @@ public static partial class ModelFlows
         if (transition.Gate is { } gate
             && (recordId is not { } gateId || !await RecordGates.AllowsAsync(services, Db(), type, gate, gateId, roles, userName, ct)))
             return new(false, true, RecordGates.MessageOf(type, gate));
-        // the step's own refusals over the record and the user (organization domain, steps already taken), each with its message
-        if (transition.Deny is { } deny
-            && transition.Denied(row, await FlowUser.ForStepAsync(Db(), type, recordId, userName, roles, FlowUser.Whens(deny).ToList(), ct)) is { } denied)
-        {
-            var read = RefusalTexts.DenyRoots(RecordPosting.Shown(row), new Dictionary<string, string?>(), FlowUser.Of(userName, roles));
-            return new(false, true, await RefusalTexts.FillAsync(services, type, denied, read, "row", ct));
-        }
+        if (await DeniedAsync(services, Db(), type, transition, row, recordId, roles, userName, ct) is { } denied) return denied;
         if (ModelFlowActors.Needs(transition))
         {
             if (parties is null)
@@ -131,10 +125,7 @@ public static partial class ModelFlows
                 if (recordId is not { } id || await ForAsync(services, type, ct) is not { } flow) return NotSetUpCheck();
                 parties = await ModelFlowActors.PartiesAsync(Db(), flow, type, id, userName, ct, transition.FromResponsible);
             }
-            // on a responsible status, the no-employee rule, the initiator and the candidates first
-            if (transition.FromResponsible && ModelFlowActors.MayAct(transition, parties.Task, parties.Actor, parties.Initiator) is { } candidate)
-                return candidate;
-            if (ModelFlowActors.Refusal(transition, parties) is { } sod) return sod;
+            if (RefusalOf(transition, parties) is { } sod) return sod;
         }
         // the condition reads user.employee and user.discipline too (read only when it names them)
         if (transition.Condition is { Length: > 0 } condition)
@@ -152,10 +143,25 @@ public static partial class ModelFlows
         if (transition.Authority is { } authority && await ModelFlowAuthority.CheckAsync(services, authority, row, roles, ct) is { } unauthorized)
             return unauthorized;
         // a step that belongs to an approval beside the record waits for it; the last question, so the reasons above are told first
-        if (transition.Beside is { } beside
-            && (recordId is not { } besideId ? NotSetUpText : await beside.RefusalAsync(services, type, besideId, ct)) is { } waits) return new(false, true,
-            waits);
-        return FlowCheck.Yes;
+        if (transition.Beside is not { } beside) return FlowCheck.Yes;
+        var waits = recordId is { } besideId ? await beside.RefusalAsync(services, type, besideId, ct) : NotSetUpText;
+        return waits is null ? FlowCheck.Yes : new(false, true, waits);
+    }
+
+    // on a responsible status, the no-employee rule, the initiator and the candidates first
+    private static FlowCheck? RefusalOf(FlowTransition transition, FlowParties parties)
+        => (transition.FromResponsible ? ModelFlowActors.MayAct(transition, parties.Task, parties.Actor, parties.Initiator) : null)
+            ?? ModelFlowActors.Refusal(transition, parties);
+
+    // the step's own refusals over the record and the user (organization domain, steps already taken), each with its message
+    private static async Task<FlowCheck?> DeniedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, FlowTransition transition,
+        IReadOnlyDictionary<string, object?> row, int? id, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
+    {
+        if (transition.Deny is not { } deny
+            || transition.Denied(row, await FlowUser.ForStepAsync(db, type, id, userName, roles, FlowUser.Whens(deny).ToList(), ct)) is not { } denied)
+            return null;
+        var read = RefusalTexts.DenyRoots(RecordPosting.Shown(row), new Dictionary<string, string?>(), FlowUser.Of(userName, roles));
+        return new(false, true, await RefusalTexts.FillAsync(services, type, denied, read, "row", ct));
     }
 
     /// <summary>Null when the record is of the step's lifecycle (<see cref="FlowTransition.Lifecycle"/>: <c>flow</c> has a start row, <c>legacy</c> has none);
@@ -219,12 +225,7 @@ public static partial class ModelFlows
         if (choice.Transition is not { } transition)
             return ask?.SkipUnavailable == true ? ActionOutcome.Done(StaysOpen) : ActionOutcome.Refused(choice.Reason!);
         comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
-        if (comment is { Length: > MaxComment })
-            return ActionOutcome.Refused("comment", EngineText("model.commentAtMostCharacters", MaxComment));
-
-        if (PEMS.Application.Common.WorkflowActionRules.ValidateAction(transition.Action, comment) is { } reason)
-            return ActionOutcome.Refused("comment", TranslatableText.Literal(reason));
-        if (transition.CommentRequired && comment is null) return ActionOutcome.Refused("comment", ModelFlowRouting.CommentNeeded);
+        if (CommentProblem(transition, comment) is { } problem) return ActionOutcome.Refused("comment", problem);
 
         // A refusal is not committed: the whole step is undone a deny rule a role of the user passes, read before the move changes the row; logged with the
         // move
@@ -240,6 +241,11 @@ public static partial class ModelFlows
             return outcome;
         }, ct);
     }
+
+    private static TranslatableText? CommentProblem(FlowTransition transition, string? comment)
+        => comment is { Length: > MaxComment } ? EngineText("model.commentAtMostCharacters", MaxComment)
+            : PEMS.Application.Common.WorkflowActionRules.ValidateAction(transition.Action, comment) is { } reason ? TranslatableText.Literal(reason)
+            : transition.CommentRequired && comment is null ? ModelFlowRouting.CommentNeeded : null;
 
     /// <summary>The step of <paramref name="listed"/> the user takes now, with the actor's and the initiator's employees; without one, why.</summary>
     private sealed record Choice(FlowTransition? Transition, int? Actor, int? Initiator, TranslatableText? Reason = null);

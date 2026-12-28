@@ -133,10 +133,6 @@ public sealed record RowOptions : FrameOptions
 {
     /// <summary>Gutter on both axes (g-N), 0 to 5.</summary>
     public string? Gap { get; init; }
-    /// <summary>Horizontal gutter (gx-N).</summary>
-    public string? GapX { get; init; }
-    /// <summary>Vertical gutter (gy-N).</summary>
-    public string? GapY { get; init; }
     public string? Css { get; init; }
 }
 
@@ -208,13 +204,11 @@ public sealed record TabOptions : FrameOptions
     public string? Css { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsTabPane"/>: one tab pane (<c>tab-pane</c>, <c>fade</c>, <c>show active</c>); the pane's blocks are the child
+/// <summary>Inputs of <see cref="PemsTabPane"/>: one tab pane (<c>tab-pane</c>, <c>active</c>); the pane's blocks are the child
 /// content.</summary>
 public sealed record TabPaneOptions : FrameOptions
 {
-    /// <summary>The pane fades in (<c>fade</c>).</summary>
-    public bool Fade { get; init; }
-    /// <summary>The visible pane (<c>active</c>, and <c>show</c> when it fades).</summary>
+    /// <summary>The visible pane.</summary>
     public bool Active { get; init; }
     public string? Css { get; init; }
 }

@@ -14,7 +14,6 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
 {
     public const string HandlerKey = "text.generate";
     public const int MaxPrompt = 8000;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("action:text.generate");
     private static readonly Regex Slot = new(@"\{([a-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["text", "answered", "model"];
@@ -22,16 +21,12 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("/prompt", "text.generate needs part and prompt."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of text.generate");
         if (Str(parameters["part"]) is not { Length: > 0 and <= 60 })
             errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
         if (Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt })
             errors.Required("/prompt", $"prompt is the wording (at most {MaxPrompt} characters), with {{value}} for a value of the step.");
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1))
             errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
-        if (parameters["maxTokens"] is { } m && WholeNumber(m) is not (>= 16 and <= 4000))
-            errors.Add(new("/maxTokens", "out-of-range", "Def_Err_Range", "maxTokens is a whole number from 16 to 4000."));
-        errors.Expect(parameters["optional"], IsYesNo, "/optional", "optional is true or false.");
         foreach (var name in new[] { "noAnswer", "failure" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
     }
 

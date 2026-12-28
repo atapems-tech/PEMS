@@ -19,7 +19,7 @@
           "orders": { "where": { "id": "param:workOrderId" } },
           "intake": { "where": { "record": "param:workOrderId" } },
           "lines": { "use": "warehouse.lines-of-intake" },
-          "site": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" }, "where": { "id": "param:warehouseId", "is-active": true } },
+          "site": { "model": "warehouse.warehouse", "fields": ["id", "code"], "where": { "id": "param:warehouseId", "is-active": true } },
           "picked": { "from": "lines", "add": { "pick": "row.unsourced" }, "when": "row.unsourced > 0" },
           "left": {
             "from": "lines",
@@ -33,13 +33,7 @@
           { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
           { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
           { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
-          {
-            "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
-            "message": {
-              "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
-              "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
-            }
-          },
+          { "use": "order-takes-material" },
           { "when": "sets.picked.size == 0", "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." } }
         ],
         "cases": [
@@ -62,8 +56,7 @@
             ]
           }
         ],
-        "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" },
-        "values": { "workOrderId": "field:workOrderId", "warehouseId": "field:warehouseId" }
+        "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" }
       },
       "warehouse": {
         "field": "warehouse",
@@ -72,22 +65,7 @@
         "placeholder": { "en": "Pick a warehouse", "fa": "انبار را انتخاب کنید" }
       },
       "id-and-reason": [{ "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true }, { "name": "reason", "maxLength": 500 }],
-      "only-employees": [
-        {
-          "when": "isEmpty(user.employee)",
-          "message": {
-            "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-            "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-          }
-        },
-        {
-          "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
-          "message": {
-            "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
-            "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
-          }
-        }
-      ],
+      "only-employees": [{ "use": "employee-needed" }, { "use": "separate-duties" }],
       "finish-intake": {
         "as": "finish",
         "handler": "workflow.transition",
@@ -97,19 +75,41 @@
         "idle": "skip",
         "values": { "recordId": "field:workOrderId", "actionType": "literal:Complete", "comment": "step:raise.comment" }
       },
-      "refuse-with-reason": {
-        "take": "cancel",
-        "comment": "reason",
-        "deny": [
-          {
-            "when": "isEmpty(user.employee)",
-            "message": {
-              "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-              "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-            }
-          }
+      "refuse-with-reason": { "take": "cancel", "comment": "reason", "deny": [{ "use": "employee-needed" }], "values": { "reason": "field:reason" } },
+      "row": {
+        "permission": "StoreRequisition.View",
+        "fields": [
+          "id",
+          "requisitionNumber",
+          "requestedDate",
+          "purpose",
+          { "name": "state", "hidden": true },
+          { "name": "warehouse", "hidden": true },
+          { "name": "requested-by", "hidden": true }
         ],
-        "values": { "reason": "field:reason" }
+        "lookups": { "warehouseCode": "warehouse.code", "requestedBy": "requested-by.{first-name} {last-name}" },
+        "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }]
+      },
+      "order-takes-material": {
+        "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
+        "message": {
+          "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
+          "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
+        }
+      },
+      "employee-needed": {
+        "when": "isEmpty(user.employee)",
+        "message": {
+          "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+          "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
+        }
+      },
+      "separate-duties": {
+        "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
+        "message": {
+          "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
+          "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
+        }
       }
     },
     "menu": {
@@ -252,10 +252,7 @@
     "list": {
       "store-requisitions": {
         "title": { "en": "Store Requisitions", "fa": "درخواست‌های انبار" },
-        "description": {
-          "en": "Internal stock requests: Draft, Submitted, Approved, Reserved, Issued, Closed (page definition)",
-          "fa": "درخواست‌های داخلی برداشت از انبار: پیش‌نویس تا بسته (تعریف صفحه)"
-        },
+        "description": { "en": "Internal stock requests: Draft, Submitted, Approved, Reserved, Issued, Closed", "fa": "درخواست‌های داخلی برداشت از انبار: پیش‌نویس تا بسته" },
         "layout": "detail-page",
         "permission": "StoreRequisition.View",
         "columns": [
@@ -309,21 +306,10 @@
           ]
         },
         "rows": {
+          "use": "row",
           "title": { "fa": "درخواست‌های کالا", "en": "Store requisitions" },
-          "permission": "StoreRequisition.View",
-          "fields": [
-            "id",
-            "requisitionNumber",
-            "requestedDate",
-            "purpose",
-            { "name": "state", "hidden": true },
-            { "name": "warehouse", "hidden": true },
-            { "name": "requested-by", "hidden": true }
-          ],
           "where": { "is-active": true, "state": "param:status?" },
-          "sort": ["-requested-date", "-id"],
-          "lookups": { "warehouseCode": "warehouse.code", "requestedBy": "requested-by.{first-name} {last-name}" },
-          "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }]
+          "sort": ["-requested-date", "-id"]
         }
       },
       "warehouse-intake-lines": {
@@ -392,13 +378,7 @@
                 { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
                 { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
                 { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
-                {
-                  "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
-                  "message": {
-                    "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
-                    "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
-                  }
-                },
+                { "use": "order-takes-material" },
                 {
                   "when": "coalesce(number(posted.quantity), 0) == 0",
                   "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." }
@@ -444,8 +424,7 @@
           "permission": "StoreRequisition.Create",
           "success": { "fa": "درخواست کالا ایجاد شد.", "en": "The store requisition was created." },
           "redirect": "/p/store-requisitions",
-          "handler": "record.create",
-          "map": ["warehouseId", "workOrderId", "purpose"]
+          "handler": "record.create"
         },
         "reads": {
           "store-requisition-warehouses": {
@@ -477,13 +456,7 @@
               "as": "move",
               "handler": "workflow.transition",
               "deny": [
-                {
-                  "when": "isEmpty(user.employee)",
-                  "message": {
-                    "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                    "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                  }
-                },
+                { "use": "employee-needed" },
                 {
                   "when": "user.employee == row['requested-by'] and (row.state == 'submitted')",
                   "message": {
@@ -491,77 +464,55 @@
                     "en": "Separation of duties: the requester cannot approve their own requisition."
                   }
                 },
-                {
-                  "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
-                  "message": {
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
-                    "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
-                  }
-                }
+                { "use": "separate-duties" }
               ],
-              "values": { "transition": "literal:submit,approve,reserve,issue,close", "reason": "field:reason", "comment": "field:reason" }
+              "values": { "transition": "literal:submit,approve,reserve,issue,close", "comment": "field:reason" }
             }
           ]
         },
         "fields": { "use": "id-and-reason" }
       },
       "store-requisition-cancel": {
-        "columns": 1,
         "title": { "en": "Cancel a requisition", "fa": "لغو درخواست" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "use": "refuse-with-reason" },
         "save": {
           "title": { "fa": "لغو", "en": "Cancel" },
           "permission": "StoreRequisition.View",
-          "success": { "fa": "درخواست لغو شد.", "en": "The requisition was cancelled." },
-          "redirect": "/p/store-requisition-details?id={id}"
+          "success": { "fa": "درخواست لغو شد.", "en": "The requisition was cancelled." }
         },
         "fields": { "use": "id-and-reason" }
       },
       "store-requisition-close-short": {
-        "columns": 1,
         "title": { "en": "Close with a shortage", "fa": "بستن با کسری" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "use": "refuse-with-reason", "take": "close-short" },
         "save": {
           "title": { "fa": "بستن با کسری", "en": "CloseShort" },
           "permission": "StoreRequisition.View",
-          "success": { "fa": "درخواست با کسری بسته شد.", "en": "The requisition was closed with a shortage." },
-          "redirect": "/p/store-requisition-details?id={id}"
+          "success": { "fa": "درخواست با کسری بسته شد.", "en": "The requisition was closed with a shortage." }
         },
         "fields": { "use": "id-and-reason" }
       },
       "store-requisition-issue-all": {
-        "columns": 1,
         "title": { "en": "Issue everything reserved", "fa": "تحویل همه‌ی رزرو" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "reason": "field:reason" } },
-        "save": {
-          "title": { "fa": "تحویل همه", "en": "IssueAll" },
-          "permission": "StoreRequisition.View",
-          "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." },
-          "redirect": "/p/store-requisition-details?id={id}"
-        },
+        "save": { "title": { "fa": "تحویل همه", "en": "IssueAll" }, "permission": "StoreRequisition.View", "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." } },
         "fields": { "use": "id-and-reason" }
       },
       "store-requisition-reject": {
-        "columns": 1,
         "title": { "en": "Reject a requisition", "fa": "رد درخواست" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "use": "refuse-with-reason", "take": "reject" },
-        "save": {
-          "title": { "fa": "رد", "en": "Reject" },
-          "permission": "StoreRequisition.View",
-          "success": { "fa": "درخواست رد شد.", "en": "The requisition was rejected." },
-          "redirect": "/p/store-requisition-details?id={id}"
-        },
+        "save": { "title": { "fa": "رد", "en": "Reject" }, "permission": "StoreRequisition.View", "success": { "fa": "درخواست رد شد.", "en": "The requisition was rejected." } },
         "fields": { "use": "id-and-reason" }
       }
     },
     "detail": {
       "store-requisition-details": {
         "title": { "en": "Store requisition", "fa": "درخواست انبار" },
-        "description": { "en": "One requisition: status flow, lines, quantities and history (page definition)", "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه (تعریف صفحه)" },
+        "description": { "en": "One requisition: status flow, lines, quantities and history", "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه" },
         "permission": "StoreRequisition.View",
         "parts": {
           "content": [
@@ -602,33 +553,19 @@
         },
         "reads": {
           "store-requisition-detail": {
+            "use": "row",
             "title": { "fa": "درخواست کالا", "en": "Store requisition" },
-            "permission": "StoreRequisition.View",
-            "fields": [
-              "id",
-              "requisitionNumber",
-              "requestedDate",
-              "purpose",
-              { "name": "state", "hidden": true },
-              { "name": "warehouse", "hidden": true },
-              { "name": "requested-by", "hidden": true },
-              { "name": "approved-by", "hidden": true },
-              { "name": "work-order", "hidden": true }
-            ],
             "where": { "id": "param:id" },
-            "lookups": {
-              "warehouseCode": "warehouse.code",
-              "requestedBy": "requested-by.{first-name} {last-name}",
-              "approvedBy": "approved-by.{first-name} {last-name}",
-              "workOrder": "work-order.work-order-number"
-            },
-            "computed": [
-              { "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" },
-              {
-                "name": "nextStatus",
-                "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')"
-              }
-            ]
+            "lookups": { "approvedBy": "approved-by.{first-name} {last-name}", "workOrder": "work-order.work-order-number" },
+            "more": {
+              "fields": [{ "name": "approved-by", "hidden": true }, { "name": "work-order", "hidden": true }],
+              "computed": [
+                {
+                  "name": "nextStatus",
+                  "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')"
+                }
+              ]
+            }
           }
         }
       }
@@ -636,7 +573,7 @@
     "views": {
       "warehouse-intake": {
         "title": { "en": "Warehouse intake", "fa": "دریافت انبار" },
-        "description": { "en": "The stock lines of one work order: source them from a warehouse (page definition)", "fa": "اقلام انباری یک دستور کار: تأمین از انبار (تعریف صفحه)" },
+        "description": { "en": "The stock lines of one work order: source them from a warehouse", "fa": "اقلام انباری یک دستور کار: تأمین از انبار" },
         "permission": "StoreRequisition.View",
         "layout": "detail-page",
         "parts": {
@@ -654,7 +591,7 @@
               "id": "state",
               "record": "/d/warehouse-intake-header",
               "inputId": "warehouse-intake-state",
-              "bindings": { "record": { "source": "/d/warehouse-intake-header", "idField": "workOrderId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/warehouse-intake-header", "idField": "workOrderId" } },
               "fields": [{ "key": "requestedDate", "label": { "en": "requested", "fa": "درخواست در" }, "type": "datetime" }],
               "notices": [
                 { "text": { "en": "Waiting for the warehouse", "fa": "در انتظار انبار" }, "when": "isOpen", "tone": "warning", "icon": "bi-hourglass-split" },
@@ -693,7 +630,7 @@
               "id": "after-lines",
               "record": "/d/warehouse-intake-header",
               "inputId": "warehouse-intake-after",
-              "bindings": { "record": { "source": "/d/warehouse-intake-header", "idField": "workOrderId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/warehouse-intake-header", "idField": "workOrderId" } },
               "fields": [],
               "notices": [
                 {
@@ -789,12 +726,7 @@
         "permission": "StoreRequisition.View",
         "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." },
         "redirect": "/p/store-requisition-details?id={id}",
-        "step": {
-          "take": "issue",
-          "comment": "reason",
-          "deny": { "use": "only-employees" },
-          "values": { "reason": "field:reason", "line": "field:lineId", "quantity": "field:quantity" }
-        }
+        "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "field": ["reason", "quantity"], "line": "field:lineId" } }
       },
       "store-requisition-set-approved": {
         "title": { "fa": "تعیین مقدار تأییدشده", "en": "Set the approved quantity" },
@@ -804,13 +736,7 @@
         "step": {
           "take": "set-approved",
           "deny": [
-            {
-              "when": "isEmpty(user.employee)",
-              "message": {
-                "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-              }
-            },
+            { "use": "employee-needed" },
             {
               "when": "row.state != 'submitted'",
               "message": {

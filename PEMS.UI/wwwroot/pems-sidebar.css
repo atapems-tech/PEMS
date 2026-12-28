@@ -26,12 +26,9 @@
     .pems-sidebar:hover .nav-section-chevron, .pems-sidebar:focus-within .nav-section-chevron { display: inline-block; }
     .pems-sidebar:not(:hover):not(:focus-within) .pems-sb-search, .pems-sidebar:not(:hover):not(:focus-within) .pems-sb-status { display: none; }
 }
-@media (min-width: 992px) and (prefers-reduced-motion: reduce) {
-    .pems-sidebar { transition: none; }
-}
 .pems-sidebar { overflow-y: auto; border-inline-end: 1px solid var(--pems-sidebar-line); width: var(--sidebar-width);
     background: var(--pems-navy-dark); color: var(--pems-sidebar-link); flex-shrink: 0; padding: 14px 0 40px 0;
-    transition: margin-left .2s ease-in-out, width .2s ease-in-out, padding .2s ease-in-out; overflow-x: hidden; }
+    transition: width .2s ease-in-out, padding .2s ease-in-out; overflow-x: hidden; }
 .pems-sidebar .nav-link { border-inline-start: 3px solid transparent; transition: all 0.15s; }
 .pems-sidebar .collapse .nav-link { padding-inline-start: 36px; }
 /* a sub item keeps the wide end only from left to right */
@@ -62,10 +59,6 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link { padding-inline-end: 20px; }
 .pems-sidebar .nav-subitem { padding-inline-end: 46px; font-size: 13px; }
 .pems-sidebar .nav-subheading { padding: 10px 20px 4px 20px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
     color: var(--pems-sidebar-subheading); }
-@media (max-width: 991px) {
-    .pems-sidebar.pems-opened { box-shadow: -8px 0 24px var(--pems-sidebar-shadow-open); }
-    .pems-sidebar { position: fixed; top: 60px; bottom: 0; z-index: 1040; overflow-y: auto; }
-}
 .sidebar-toggle-btn { display: inline-flex; align-items: center; justify-content: center; border: none; background: transparent; font-size: 20px;
     color: var(--pems-primary); cursor: pointer; width: 36px; height: 36px; border-radius: 8px; transition: background 0.2s; }
 .sidebar-toggle-btn:hover { background: var(--pems-bg); }
@@ -105,6 +98,3 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active { backgro
 [data-theme="turquoise"] .pems-sidebar .nav-link.active i { color: var(--pems-turquoise-bright); opacity: 1; }
 [data-theme="turquoise"] .pems-sidebar .nav-link.active::after { content: ""; position: absolute; inset-inline-end: 14px; top: 50%; width: 10px;
     height: 10px; margin-top: -5px; pointer-events: none; background: var(--pems-star-gold) center / contain no-repeat; }
-@media (prefers-reduced-motion: reduce) {
-    [data-theme="turquoise"] .pems-sidebar .nav-link { transition: none !important; }
-}

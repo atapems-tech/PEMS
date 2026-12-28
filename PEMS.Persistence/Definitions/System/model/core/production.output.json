@@ -10,21 +10,7 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "output", "titleField": "quantity" },
-    "shared": {
-      "output": {
-        "gate": "create",
-        "map": {
-          "productionRunId": "run",
-          "materialItemId": "material",
-          "batchId": "batch",
-          "quantity": "quantity",
-          "uomId": "uom",
-          "outputClassification": "classification",
-          "notes": "notes",
-          "employeeId": "employee"
-        }
-      }
-    },
+    "shared": { "output": { "gate": "create", "map": ["*", { "productionRunId": "run", "materialItemId": "material", "batchId": "batch", "employeeId": "employee" }] } },
     "storage": {
       "adopt": {
         "entity": "ProductionOutput",
@@ -131,29 +117,11 @@
         ],
         "args": { "id": "outputs", "idField": "productionOutputId" },
         "rows": {
+          "use": "production.lines-of-a-run",
           "title": { "en": "Production: Run outputs", "fa": "تولید: Run outputs" },
-          "parameters": {
-            "fields": ["run", "material", "batch", "quantity", "uomId", "classification", "inventory-transaction", "employeeId", "transactionDate", "notes"],
-            "sort": ["-id"],
-            "lookups": [
-              { "name": "materialText", "field": "material", "label": "material-code" },
-              { "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View" },
-              { "name": "uomText", "field": "uom", "label": "code" },
-              { "name": "employeeText", "field": "employee", "label": "{first-name} {last-name}" }
-            ],
-            "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
-            "permission": "Production.View",
-            "as": {
-              "material": "materialText",
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "materialItemId": "material",
-              "productionBatchId": "batch",
-              "outputClassification": "classification",
-              "inventoryTransactionId": "inventory-transaction",
-              "productionOutputId": "id"
-            }
+          "parameters": { "as": { "productionBatchId": "batch", "outputClassification": "classification", "productionOutputId": "id" } },
+          "more": {
+            "parameters": { "fields": ["batch", "classification"], "lookups": [{ "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View" }] }
           }
         }
       }
@@ -171,13 +139,12 @@
             {
               "as": "made",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "production.batch",
-                "gate": "create",
-                "map": { "orderId": "order", "productionRunId": "run", "materialItemId": "material", "uomId": "uom" }
-              },
-              "values": { "id": "literal:", "orderId": "step:run.order" },
-              "when": "isEmpty(values.productionBatchId)"
+              "when": "isEmpty(values.productionBatchId)",
+              "recordType": "production.batch",
+              "id": "literal:",
+              "gate": "create",
+              "map": { "orderId": "order", "productionRunId": "run", "materialItemId": "material", "uomId": "uom" },
+              "values": { "orderId": "step:run.order" }
             },
             {
               "as": "given",
@@ -270,8 +237,9 @@
             {
               "as": "link",
               "handler": "record.update",
-              "parameters": { "map": { "ledger": "inventory-transaction" } },
-              "values": { "id": "field:productionOutputId", "ledger": "step:post.ledger" }
+              "id": "field:productionOutputId",
+              "map": { "ledger": "inventory-transaction" },
+              "values": { "ledger": "step:post.ledger" }
             }
           ]
         },

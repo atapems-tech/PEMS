@@ -234,7 +234,10 @@
               "recordType": "quality.itp-line"
             },
             "values": {
+              "description": "field:description",
               "id": "field:lineItemId",
+              "inspector": "field:inspector",
+              "result": "field:result",
               "transition": "literal:fail"
             },
             "when": "values.result != 'Acceptable'"
@@ -262,7 +265,6 @@
               "recordType": "quality.ncr"
             },
             "values": {
-              "comment": "field:comment",
               "id": "field:id",
               "transition": "literal:approve"
             },
@@ -276,6 +278,7 @@
             },
             "values": {
               "comment": "field:comment",
+              "decision": "field:decision",
               "id": "field:id",
               "transition": "literal:reject"
             },
@@ -385,7 +388,11 @@
               "recordType": "quality.ncr"
             },
             "values": {
+              "correctiveAction": "field:correctiveAction",
+              "disposition": "field:disposition",
               "id": "field:id",
+              "preventiveAction": "field:preventiveAction",
+              "rootCause": "field:rootCause",
               "transition": "literal:disposition,disposition-critical"
             }
           }

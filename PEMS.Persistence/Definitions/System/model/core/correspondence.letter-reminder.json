@@ -153,12 +153,7 @@
           "redirect": "/p/letter-reminders",
           "steps": [
             { "as": "letter", "handler": "record.read", "recordType": "correspondence.letter", "id": "field:letterId" },
-            {
-              "as": "reminder",
-              "handler": "record.create",
-              "id": "literal:",
-              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": ["letterId", "remindAt", "note"] }
-            }
+            { "as": "reminder", "handler": "record.create", "id": "literal:", "defaults": { "owner": "$userId", "is-done": false } }
           ]
         },
         "columns": 1,

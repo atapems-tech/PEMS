@@ -1,89 +1,47 @@
-// PEMS.UI data grid. <div data-pems-grid data-config="{...}"> is written by <pems-data-grid>; every text and column comes from the config.
+// PEMS.UI data grid. PemsDataGrid.razor writes <div data-pems-grid data-config="{...}"> with its whole frame: the toolbar, the parts of the page that stand
+// in it, the pager. This script fills the rows and answers the buttons; every column comes from the config.
 // The rows are read from cfg.url one page at a time (GET ?page=&pageSize=&sort=&q=&f.col=op:value -> { items, total }) and only the rows in view are
 // written, so 100,000 rows stay smooth (the scroll height is total x row height; browsers hold about 10 million pixels, some 250,000 rows).
-// All markup is a registered script template (dg-*) that the scripts fill. Logical properties only, so the same grid works right to left.
+// What it adds is a registered script template (dg-*). Logical properties only, so the same grid works right to left.
 //
 // This file starts a grid and is loaded after its parts, which share window.PemsGridParts. Every part function takes the grid `g`: its definition (cfg,
 // texts T, settings S), its elements (el), its columns (cols) and its state (the query in `state`, the loaded pages, the selection, the cursor).
 //   -columns  columns, header, kept layout      -data     query, pages, requests       -rows    the rows in view, height, status, pager
 //   -cells    one maker per column type         -cards    the variant "cards"
 //   -actions  row actions, opening a row        -bulk     selection and bulk actions   -filters search, chips, facets
-//   -views    panels and saved views            -dock     what moves into the toolbar  -pane    reading pane, settings        -keys shortcuts
+//   -views    panels and saved views            -pane     reading pane, settings       -keys    shortcuts
 (function () {
     'use strict';
 
-    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot;
+    var Dom = window.PemsDom, slot = Dom.slot;
     var Grid = window.PemsGridParts;
 
-    // What a variant turns on; a variant that is not listed, or none, is the plain grid: text buttons, the filter row shown, the plain search box, and the
-    // filters and counts of the page where the page puts them.
-    //   iconTools: buttons with icons only; filterToggle: the filter row behind its button; searchIcon: the search box with its icon;
-    //   dock: the page filters, the one-row count strip and the create button move into the grid;
-    //   summaryToggle: a one-row strip that starts hidden behind the "Summary counts" button of the grid it is docked in.
-    var VARIANTS = {
-        minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true },
-        embedded: { iconTools: true, filterToggle: true, searchIcon: true },
-        collapsible: { summaryToggle: true }
-    };
-    var PARTS = ['scroller', 'head', 'spacer', 'status', 'panel', 'bulk', 'search', 'chips', 'facets', 'pager', 'pgInfo', 'pgSize',
-        'prevBtn', 'nextBtn', 'firstBtn', 'lastBtn', 'filtersBtn', 'pageFiltersBtn', 'summaryBtn'];
-
-    function lookOf(variant) { return VARIANTS[variant] || {}; }
+    // the parts of the frame by their data-slot; a list has only the buttons its look and its definition give it
+    var PARTS = ['scroller', 'head', 'filters', 'spacer', 'rows', 'status', 'panel', 'bulk', 'search', 'searchWrap', 'chips', 'facets', 'pager', 'pgInfo',
+        'pgSize', 'prevBtn', 'nextBtn', 'firstBtn', 'lastBtn', 'searchBtn', 'pageFiltersBtn', 'filtersBtn', 'columnsBtn', 'exportBtn', 'paneBtn', 'pane'];
 
     /** The grid object of an element: its definition and its state before the first answer. */
     function gridOf(root) {
         var cfg = JSON.parse(root.getAttribute('data-config'));
         var g = {
-            root: root, cfg: cfg, T: cfg.texts, S: cfg.settings || null, look: lookOf(cfg.variant),
-            singleRow: cfg.pageSize === 1, fitViewport: cfg.fit === 'viewport',
+            root: root, shell: root.querySelector('.pems-grid__shell'), el: {}, cfg: cfg, T: cfg.texts, S: cfg.settings || null,
+            singleRow: cfg.pageSize === 1, fitViewport: cfg.fit === 'viewport', bulkBottom: cfg.bulkPosition === 'bottom',
             stateKey: 'PemsGrid.state.' + root.id, viewsKey: cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null,
             cols: cfg.columns.map(function (c) { return Grid.columnOf(c, cfg); }), offsets: {},
             state: { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' },
             pages: {}, inflight: {}, total: null, failed: false, generation: 0, abort: null, logicalPage: 1, small: null,
-            selection: {}, allMatching: false, cursor: -1, 
-            pane: null, paneItem: null, server: { views: [], roles: [], loaded: false }
+            selection: {}, allMatching: false, cursor: -1, paneItem: null, server: { views: [], roles: [], loaded: false }
         };
+        PARTS.forEach(function (name) { g.el[name] = slot(g.shell, name); });
+        g.pane = g.el.pane;
+        g.pageFilters = g.shell.querySelector('.pems-grid__pf-pop');
+        g.summary = g.shell.querySelector('.pems-grid__summary-dock');
         g.defaults = { cols: Grid.layoutOf(g.cols), density: g.state.density };   // what "Reset columns" brings back
         return g;
     }
 
-    /** A toolbar button of the plain grid shows its text; with icon tools the icon stays and the text is its label. */
-    function plainTool(g, button, text) {
-        if (g.look.iconTools) return;
-        button.textContent = text;
-        button.classList.remove('pems-grid__tool-icon');
-        button.removeAttribute('title');
-    }
-
-    function buildShell(g) {
-        var T = g.T, el = g.el = {};
-        function named(text) { return { attrs: { title: text, 'aria-label': text } }; }
-        g.shell = tpl('dg-root', {
-            search: { attrs: { placeholder: T.search, 'aria-label': T.search } }, clearBtn: T.clearSelection, pgLabel: T.pageSize || '',
-            filtersBtn: named(T.filter), columnsBtn: named(T.columns), densityBtn: named(T.density), viewsBtn: named(T.views), exportBtn: named(T.export),
-            firstBtn: named(T.first || 'First page'), prevBtn: named(T.previous || 'Previous page'),
-            nextBtn: named(T.next || 'Next page'), lastBtn: named(T.last || 'Last page')
-        });
-        g.root.appendChild(g.shell);
-        PARTS.forEach(function (name) { el[name] = slot(g.shell, name); });
-        el.filterRow = slot(g.shell, 'filters');
-        el.rowsBox = slot(g.shell, 'rows');
-        el.toolbar = g.shell.querySelector('.pems-grid__toolbar');
-        el.tools = g.shell.querySelector('.pems-grid__tools');
-        if (T.pageSize) el.pgSize.setAttribute('aria-label', T.pageSize);
-        [['columnsBtn', T.columns], ['densityBtn', T.density], ['viewsBtn', T.views], ['exportBtn', T.export]].forEach(function (b) {
-            plainTool(g, slot(g.shell, b[0]), b[1]);
-        });
-        if (!g.look.filterToggle) { el.filterRow.hidden = false; el.filtersBtn.hidden = true; }
-        if (!g.cfg.exportUrl) slot(g.shell, 'exportBtn').remove();
-        if (!g.viewsKey) slot(g.shell, 'viewsBtn').remove();
-    }
-
     function setUpHeight(g) {
-        if (!g.singleRow) { Grid.setHeight(g, g.cfg.height + 'px'); return; }
-        g.root.classList.add('pems-grid--single-row');
-        if (g.cols.some(function (c) { return c.type === 'actions'; })) g.root.classList.add('pems-grid--action-bar');
-        Grid.setHeight(g, 'auto', 'none');
+        if (g.singleRow) Grid.setHeight(g, 'auto', 'none'); else Grid.setHeight(g, g.cfg.height + 'px');
     }
 
     // ---- the buttons of the toolbar, the pager and the bulk bar, by their data-act
@@ -95,7 +53,8 @@
         searchToggle: function (g) { Grid.toggleSearch(g); },
         pageFilters: function (g) { Grid.togglePageFilters(g); },
         summary: function (g, button) { g.summary.hidden = !g.summary.hidden; Grid.press(button, !g.summary.hidden); },
-        filters: function (g, button) { g.el.filterRow.hidden = !g.el.filterRow.hidden; Grid.press(button, !g.el.filterRow.hidden); },
+        filters: function (g, button) { g.el.filters.hidden = !g.el.filters.hidden; Grid.press(button, !g.el.filters.hidden); },
+        pane: function (g) { Grid.togglePane(g); },
         columns: togglePanel, density: togglePanel, views: togglePanel, settings: togglePanel,
         export: function (g, link) { link.setAttribute('href', Dom.withQuery(g.cfg.exportUrl, Grid.query(g, 0).toString())); },
         clearSel: function (g) { Grid.clearSelection(g); Grid.draw(g); },
@@ -120,16 +79,10 @@
         root.setAttribute('data-pems-grid-ready', '');
         var g = gridOf(root);
         Grid.setUpPrefs(g);
-        buildShell(g);
         Grid.setUpPageSize(g);
         Grid.setUpSearch(g);
         setUpHeight(g);
-        // the order of these is the order of the buttons in the toolbar
-        Grid.dockPage(g);
-        Grid.setUpBulk(g);
         Grid.setUpPane(g);
-        Grid.dockLinks(g);
-        Grid.dockNavigation(g);
         var kept = Grid.store(g.stateKey);
         if (kept) Grid.applyView(g, kept, true);
         wireGrid(g);
@@ -143,6 +96,5 @@
         };
     }
 
-    Object.assign(Grid, { lookOf: lookOf, plainTool: plainTool });
     window.PemsGrid = { init: initGrid, scan: Dom.mount('[data-pems-grid]', initGrid, '[data-pems-grid-ready]') };
 })();

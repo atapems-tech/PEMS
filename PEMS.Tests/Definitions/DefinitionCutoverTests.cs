@@ -56,11 +56,12 @@ public sealed class DefinitionCutoverTests
             return (new DefinitionService(db, Kinds, new DefinitionLimits(), store), store, db);
         }
 
-        // SCRUM-1245 moved the layouts into code (RegisteredDefinitions); these tests ship, customise and upgrade a layout, so the registered layouts join the package here, as files did
+        // these tests ship, customise and upgrade a definition with a row of its own: the layouts, without the module that holds them
         public IReadOnlyList<ShippedDefinition> PackageItems() =>
         [
-            .. SystemDefinitionSeeder.LoadContainers(Package),
-            .. RegisteredDefinitions.All.Where(e => e.Kind == "layout").Select(e => new ShippedDefinition(e.Kind, e.Key, RegisteredDefinitions.AppKey, e.TitleJson, e.DescriptionJson, e.PayloadJson)),
+            .. SystemDefinitionSeeder.LoadContainers(Package).Where(p => (p.Kind, p.Key) != ("module", "admin")),
+            .. TestSupport.ShippedDefinitions.All("layout", Package)
+                .Select(d => new ShippedDefinition(d.Kind, d.Key, d.AppKey, d.Envelope["title"]!.ToJsonString(), d.Envelope["description"]?.ToJsonString(), d.PayloadJson)),
         ];
     }
 
@@ -283,8 +284,8 @@ public sealed class DefinitionCutoverTests
         Assert.True(created.Success);
         var result = await f.NewService().Service.ShipAsync(items.Where(x => x.Kind == layout.Kind && x.Key == layout.Key).ToList(), "system");
         Assert.Equal((0, 0, 1), (result.Created, result.Upgraded, result.CustomerOwned));
-        // the customer's draft stays unpublished, nothing was shipped over it; SCRUM-1245: with no stored row the store serves the layout registered in code
-        Assert.Equal(RegisteredDefinitions.Get(layout.Kind, layout.Key, layout.AppKey), await store.GetPublishedAsync(layout.Kind, layout.Key, layout.AppKey));
+        // the customer's draft stays unpublished, nothing was shipped over it
+        Assert.Null(await store.GetPublishedAsync(layout.Kind, layout.Key, layout.AppKey));
     }
 
     [Fact]

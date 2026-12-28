@@ -9,7 +9,7 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Security;
 
-/// <summary>Password history (SCRUM-412 / #382). A new password must differ from the current one and from the last <see cref="Count"/> replaced ones, on
+/// <summary>Password history. A new password must differ from the current one and from the last <see cref="Count"/> replaced ones, on
 /// every path that sets a password: the forced first change, a voluntary change, the administrator reset, the second-administrator reset, a recovery code and
 /// break-glass. One mechanism, no per-controller code: <see cref="PasswordHistoryValidator"/> refuses the password, <see cref="PemsUserManager"/> records the
 /// replaced hash. Setting: Authentication:Password:HistoryCount (0 turns the rule off).</summary>

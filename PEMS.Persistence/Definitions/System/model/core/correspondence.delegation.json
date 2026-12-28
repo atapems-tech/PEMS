@@ -155,7 +155,7 @@
           }
         ],
         "buttonsWidth": 120,
-        "args": { "id": "given", "idField": "letterDelegationId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
+        "args": { "id": "given", "idField": "letterDelegationId", "dockLinks": { "from": "new", "icons": ["bi-plus-lg"] } },
         "rows": {
           "permission": "Correspondence.View",
           "fields": ["id", "delegate", "fromDate", "toDate", "note", "active"],
@@ -207,7 +207,6 @@
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/letter-delegations",
           "handler": "record.create",
-          "map": ["fromDate", "toDate", "note", { "delegateUserId": "delegate" }],
           "defaults": { "delegator": "$userId", "active": true },
           "after": [
             {
@@ -217,7 +216,8 @@
               "text": { "fa": "{actor}: {from-date} تا {to-date}", "en": "{actor}: {from-date} to {to-date}" },
               "link": "/p/letters?folder=Delegated"
             }
-          ]
+          ],
+          "map": ["fromDate", "toDate", "note", { "delegateUserId": "delegate" }]
         },
         "reads": {
           "cartable-delegate-options": {

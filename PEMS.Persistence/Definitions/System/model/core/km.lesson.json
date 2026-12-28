@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "درس‌آموخته", "en": "Lesson learned" },
   "payload": {
-    "model": { "module": "km", "slug": "lesson", "titleField": "subject", "workflow": "approval", "legacy": { "recordType": "km-lesson" } },
+    "model": { "module": "km", "slug": "lesson", "titleField": "subject", "workflow": "approval", "legacy": true },
     "menu": {
       "links": [
         { "in": "km", "order": 80, "title": { "en": "Expert review", "fa": "ارزیابی خبرگان" }, "icon": "bi-star-half", "page": "km-lesson-review" },
@@ -124,7 +124,7 @@
           { "key": "code", "width": 120 },
           { "key": "subject", "header": { "fa": "موضوع", "en": "Subject" }, "width": 280 },
           { "key": "kind", "width": 130 },
-          { "key": "sourceKind" },
+          "sourceKind",
           { "key": "rank", "header": { "fa": "رتبه", "en": "Rank" }, "width": 90 },
           { "key": "categoryLabel", "header": { "fa": "دسته", "en": "Category" }, "width": 200 }
         ],
@@ -146,7 +146,7 @@
       "km-lessons": {
         "title": { "fa": "درس‌آموخته‌ها", "en": "Lessons learned" },
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "subject", "width": 220 },
           "kind",
           "sourceKind",
@@ -156,9 +156,9 @@
           { "key": "rank", "width": 120 },
           "speed",
           { "key": "categoryLabel", "width": 200 },
-          { "key": "unit" },
+          "unit",
           "followUpOwner",
-          { "key": "status" },
+          "status",
           { "key": "isActive", "width": 90 }
         ],
         "width": 150,

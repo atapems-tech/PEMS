@@ -18,11 +18,7 @@
           "storageLocation": "storage-location",
           "unit": "unit"
         },
-        "recordType": "warehouse.spare-part",
-        "required": [
-          "part-number",
-          "part-name"
-        ]
+        "recordType": "warehouse.spare-part"
       },
       "redirect": "/p/spare-parts",
       "success": {

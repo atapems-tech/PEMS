@@ -49,9 +49,9 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : Defi
         => (invocation.Values.GetValueOrDefault("transition") is { Length: > 0 } transition ? transition
             : invocation.Values.GetValueOrDefault("actionType"))?.Trim();
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = EntityJson.CheckDeny(parameters?["deny"]).ToList();
+        errors.AddRange(EntityJson.CheckDeny(parameters?["deny"]));
         RecordFields.CheckKey(parameters, errors);
         FlowStep.CheckFlow(parameters, errors);
         foreach (var name in new[] { "idle", "unavailable" })
@@ -64,7 +64,6 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : Defi
             errors.WrongType("/version", "version is the name of the posted row version.");
         if (parameters?["stale"] is { } stale) DataSourceDefinitionKind.CheckLabel(stale, "/stale", errors);
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
-        return errors;
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -172,15 +171,21 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         var current = flow.Status(flow.Current(storedStatus));
         var entries = part is null or "stages" or "instance" && current?.SlaHours is not null
             ? await ModelFlowActors.OpenEntriesAsync(db, type, id, current.Slug, ct) : [];
-        // two lifecycles: the statuses of the record's own; the current stage names the permissions its steps wait for, the instance the version of the flow
-        var started = !flow.Transitions.Any(t => t.Lifecycle is not null) || await ModelFlowActors.StartedAsync(db, flow, type, id, ct);
-        var shown = flow.Transitions.Any(t => t.Lifecycle is not null) && part is null or "stages" ? flow.StatusesOf(started) : null;
-        var published = part is null or "instance"
-            ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct) : null;
-        var waiting = current is null ? [] : WaitingFor(type, flow, current.Slug);
-        var info = new FlowInfo(TextOf(published?.TitleJson, request.Culture), published?.VersionNumber, waiting, shown) { Started = started };
+        var info = await InfoAsync(services, db, flow, type, id, part, current?.Slug, request.Culture, ct);
         var rows = Rows(flow, id, storedStatus, request.Culture, part, checks, history, actors, entries, info: info);
         return (rows, rows.Count);
+    }
+
+    // two lifecycles: the statuses of the record's own; the current stage names the permissions its steps wait for, the instance the version of the flow
+    private static async Task<FlowInfo> InfoAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? part,
+        string? current, string culture, CancellationToken ct)
+    {
+        var two = flow.Transitions.Any(t => t.Lifecycle is not null);
+        var started = !two || await ModelFlowActors.StartedAsync(db, flow, type, id, ct);
+        var published = part is null or "instance"
+            ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct) : null;
+        return new FlowInfo(TextOf(published?.TitleJson, culture), published?.VersionNumber, current is null ? [] : WaitingFor(type, flow, current),
+            two && part is null or "stages" ? flow.StatusesOf(started) : null) { Started = started };
     }
 
     private static async Task<List<(FlowTransition Transition, FlowCheck Check)>> ChecksAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow,
@@ -311,7 +316,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         var from = TitleOf(flow, h.GetValueOrDefault("from-status"), culture);
         var to = TitleOf(flow, h.GetValueOrDefault("to-status"), culture);
         var by = h.GetValueOrDefault("created-by") as string;
-        // A row carried over from the old engine that matches no transition keeps its old action name (Return, AutoSkip,...); it is no start.
+        // A row marked legacy that matches no transition shows the action name it was stored with (Return, AutoSkip,...); it is no start.
         var act = slug is null ? h.GetValueOrDefault("legacy") is true ? h.GetValueOrDefault("action") as string ?? "" : null
             : transition?.Action is { } own ? h.GetValueOrDefault("action") as string ?? own : null;
         var (title, tone) = act is not null ? WorkflowComponents.Taken(act, LanguageOf(culture) == "fa")

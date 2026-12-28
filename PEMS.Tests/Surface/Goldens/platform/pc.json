@@ -11,19 +11,13 @@
             "as": "approver",
             "handler": "record.save",
             "parameters": {
-              "deny": [
-                {
-                  "message": {
-                    "en": "Already exists.",
-                    "fa": "قبلاً ثبت شده است."
-                  },
-                  "when": "row['is-active'] == true"
-                }
-              ],
               "key": [
                 "step-key",
                 "employee"
               ],
+              "keyWhere": {
+                "is-active": false
+              },
               "map": {
                 "employeeId": "employee",
                 "isActive": "is-active",
@@ -35,8 +29,7 @@
             "values": {
               "employeeId": "field:approverEmployeeId",
               "id": "literal:",
-              "isActive": "literal:true",
-              "stepKey": "field:stepKey"
+              "isActive": "literal:true"
             }
           }
         ]
@@ -77,13 +70,9 @@
               "recordType": "part-catalogue.commodity-responsible"
             },
             "values": {
-              "commodityGroupId": "field:commodityGroupId",
               "employeeId": "field:responsibleEmployeeId",
               "id": "literal:",
-              "isActive": "literal:true",
-              "positionId": "field:positionId",
-              "priority": "field:priority",
-              "responsibilityKey": "field:responsibilityKey"
+              "isActive": "literal:true"
             }
           }
         ]
@@ -1017,7 +1006,6 @@
               "recordType": "part-catalogue.request"
             },
             "values": {
-              "comment": "field:comment",
               "id": "field:id",
               "partNumber": "step:v.number",
               "transition": "step:v.transition"
@@ -16302,7 +16290,8 @@
               "section": {
                 "en": "Request Information",
                 "fa": "اطلاعات درخواست"
-              }
+              },
+              "type": "bool"
             },
             "isCritical": {
               "key": "isCritical",
@@ -16313,7 +16302,8 @@
               "section": {
                 "en": "Request Information",
                 "fa": "اطلاعات درخواست"
-              }
+              },
+              "type": "bool"
             },
             "issuedQty": {
               "key": "issuedQty",

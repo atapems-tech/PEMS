@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Warehouse", "fa": "انبار" },
-  "description": {
-    "en": "The definitions of warehouse, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های انبار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "warehouse", "enabled": true },
     "shared": {
@@ -30,28 +26,6 @@
           "requisitionNumbers": "coalesce(got.short, '')",
           "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
           "intakeOpen": "sets.intake.size > 0"
-        }
-      },
-      "supplies-of-intake": {
-        "from": "linked",
-        "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
-        "when": "not isEmpty(head)",
-        "add": {
-          "let": {
-            "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
-          },
-          "quantity": "coalesce(row.approved, row.requested)",
-          "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)",
-          "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
-        },
-        "sort": ["id"],
-        "group": {
-          "by": ["need"],
-          "measures": {
-            "quantity": { "fn": "sum", "expr": "row.quantity" },
-            "full": { "fn": "join", "expr": "row.full", "separator": "; " },
-            "short": { "fn": "join", "expr": "row.short", "separator": ", " }
-          }
         }
       },
       "toggle": {
@@ -104,7 +78,24 @@
           "by": { "field": "id", "set": "linked", "column": "requisition" }
         },
         "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" } },
-        "supplies": { "use": "warehouse.supplies-of-intake" },
+        "supplies": {
+          "from": "linked",
+          "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
+          "when": "not isEmpty(head)",
+          "add": {
+            "let": {
+              "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
+            },
+            "quantity": "coalesce(row.approved, row.requested)",
+            "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)",
+            "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
+          },
+          "sort": ["id"],
+          "group": {
+            "by": ["need"],
+            "measures": { "quantity": "sum", "full": { "fn": "join", "expr": "row.full", "separator": "; " }, "short": { "fn": "join", "expr": "row.short", "separator": ", " } }
+          }
+        },
         "intake": {
           "model": "admin.workflow-task",
           "fields": { "id": "id", "status": "status" },
@@ -121,6 +112,16 @@
         "target": "warehouse.storage-location",
         "targetLabel": "code",
         "labelWith": "model"
+      },
+      "history-rows": {
+        "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
+        "sort": ["-changed-date"],
+        "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}" }],
+        "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
+      },
+      "master-entity": {
+        "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
+        "fields": { "Code": "read-write", "Name": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
       }
     },
     "contents": {
@@ -146,7 +147,7 @@
         "warehouse.warehouse"
       ],
       "flows": ["warehouse.irn", "warehouse.irn-hold-resolution", "warehouse.store-requisition", "warehouse.warehouse-intake"],
-      "screens": ["core.inventory", "core.inventory-master-data"]
+      "screens": ["warehouse.inventory", "warehouse.master-data"]
     },
     "access": {
       "master-data": {
@@ -279,42 +280,9 @@
         "payload": {
           "module": "Warehouse",
           "entities": {
-            "MaterialUOM": {
-              "key": "MaterialUOMId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "Description": "read-write",
-                "ConversionFactor": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
-            },
-            "MaterialCategory": {
-              "key": "MaterialCategoryId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "Description": "read-write",
-                "ParentCategoryId": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
-            },
-            "StorageLocation": {
-              "key": "StorageLocationId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "WarehouseId": "read-write",
-                "ParentLocationId": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
-            },
+            "MaterialUOM": { "use": "master-entity", "key": "MaterialUOMId", "fields": { "Description": "read-write", "ConversionFactor": "read-write" } },
+            "MaterialCategory": { "use": "master-entity", "key": "MaterialCategoryId", "fields": { "Description": "read-write", "ParentCategoryId": "read-write" } },
+            "StorageLocation": { "use": "master-entity", "key": "StorageLocationId", "fields": { "WarehouseId": "read-write", "ParentLocationId": "read-write" } },
             "MaterialItem": {
               "key": "MaterialItemId",
               "permissions": { "read": "MaterialItem.View" },
@@ -364,11 +332,7 @@
                 "CreatedDate": "read-write"
               }
             },
-            "Warehouse": {
-              "key": "WarehouseId",
-              "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-              "fields": { "Code": "read-write", "Name": "read-write", "Description": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
-            },
+            "Warehouse": { "use": "master-entity", "key": "WarehouseId", "fields": { "Description": "read-write" } },
             "MaterialStock": {
               "key": "MaterialStockId",
               "permissions": { "read": "MaterialItem.View" },
@@ -451,11 +415,6 @@
         "label": "name"
       }
     },
-    "settings": {
-      "linkTargets": {
-        "warehouse.irn-hold-resolution": "/p/irn-details?id={id}",
-        "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}"
-      }
-    }
+    "settings": { "linkTargets": { "warehouse.irn-hold-resolution": "/p/irn-details?id={id}", "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}" } }
   }
 }

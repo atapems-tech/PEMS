@@ -81,8 +81,17 @@ public sealed class OrganizationEmployeeShippedTests
         var placed = Step(action, "assignment");
         Assert.Equal("literal:true", (string?)placed["values"]!["primary"]);
         Assert.Equal("literal:Primary", (string?)placed["values"]!["type"]);
-        Assert.Equal(new[] { "values.positionActive == 'false'", "values.personActive == 'false'", "number(values.holders) > 0" }, placed["parameters"]!["deny"]!.AsArray().Select(d => (string?)d!["when"]));
+        Assert.Equal(new[] { "values.positionActive == 'false'", "values.personActive == 'false'" }, placed["parameters"]!["deny"]!.AsArray().Select(d => (string?)d!["when"]));
+        OnePerActive("organization.assignment", "position");
         Assert.Contains("!isEmpty(values.positionId)", (string?)placed["when"]);
+    }
+
+    /// <summary>A rule of the model says it, so every way to write the row asks it.</summary>
+    internal static void OnePerActive(string model, params string[] fields)
+    {
+        var rule = ShippedDefinitions.Payload("model", model)["unique"]!.AsArray().Single(r => fields.SequenceEqual(r!["fields"]!.AsArray().Select(f => (string)f!)))!;
+        Assert.True((bool)rule["where"]!["is-active"]!);
+        Assert.NotNull(rule["message"]!["fa"]);
     }
 
     [Theory]

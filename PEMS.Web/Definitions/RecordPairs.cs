@@ -16,13 +16,11 @@ namespace PEMS.Web.Definitions;
 public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-pairs"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const int MaxRows = 40;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-pairs");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-pairs");
         errors.ExpectWhere(parameters["where"], "/where");
         if (parameters["sort"] is { } sort
             && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))))))
@@ -71,32 +69,38 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : Definitio
                 .Select(r => (r.Id!.Value, r.Label)).ToList();
         if (rows.Count < 2) return ([], 0);
 
-        var joined = new HashSet<(int, int)>();
         var pair = Json("pair")!;
         var pairs = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(pair["recordType"]), ct);
-        var from = Str(pair["from"]) ?? ""; var to = Str(pair["to"]) ?? "";
-        if (pairs is not null && RecordFields.Of(pairs, from) is not null && RecordFields.Of(pairs, to) is not null
-            && await RecordAccess.CanReadAsync(services, pairs, request.Roles, ct))
-        {
-            pairs = await RecordRowAccess.BindAsync(services, pairs, request.Roles, ct);
-            var pairParameters = new List<object?>();
-            var pairFilter = new RecordFilter(pairs, pairParameters);
-            RecordRowAccess.Apply(pairFilter, pairs, request.Roles, request.UserName);
-            await pairFilter.WhereAsync(services, pair["where"] as JsonObject, request.Asked, request.UserName, ct);
-            pairFilter.Add($"{RecordSql.Column(pairs, from)} IN ({string.Join(", ", rows.Select(r => pairFilter.Param(r.Item1)))})");
-            foreach (var row in await RecordDb.RowsAsync(db,
-                $"SELECT {RecordSql.Column(pairs, from)}, {RecordSql.Column(pairs, to)} FROM {RecordSql.Quoted(pairs.Key)}{pairFilter.Sql};", pairParameters,
-                ["from", "to"], ct))
-                if (RecordLookups.Id(row["from"]) is { } f && RecordLookups.Id(row["to"]) is { } t) joined.Add((f, t));
-        }
+        var joined = pairs is null ? [] : await JoinedAsync(services, db, pairs, pair, rows.Select(r => r.Item1), request, ct);
         var id = request.Parameters.GetValueOrDefault("id") is { } idName && RecordLookups.Id(request.Asked(idName)) is { } asked ? (object)asked : null;
         var cells = Cells(rows, joined, id);
         return (cells.Cast<object>().ToList(), cells.Count);
     }
+
+    // the pairs of the model that joins the rows, as the reader sees them; none when it is not set up or not readable
+    private static async Task<HashSet<(int, int)>> JoinedAsync(IServiceProvider services, PEMSDbContext db, RecordType pairs, JsonObject pair,
+        IEnumerable<int> ids, GridDataRequest request, CancellationToken ct)
+    {
+        var joined = new HashSet<(int, int)>();
+        var from = Str(pair["from"]) ?? ""; var to = Str(pair["to"]) ?? "";
+        if (RecordFields.Of(pairs, from) is null || RecordFields.Of(pairs, to) is null || !await RecordAccess.CanReadAsync(services, pairs, request.Roles, ct))
+            return joined;
+        pairs = await RecordRowAccess.BindAsync(services, pairs, request.Roles, ct);
+        var parameters = new List<object?>();
+        var filter = new RecordFilter(pairs, parameters);
+        RecordRowAccess.Apply(filter, pairs, request.Roles, request.UserName);
+        await filter.WhereAsync(services, pair["where"] as JsonObject, request.Asked, request.UserName, ct);
+        filter.Add($"{RecordSql.Column(pairs, from)} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})");
+        foreach (var row in await RecordDb.RowsAsync(db,
+            $"SELECT {RecordSql.Column(pairs, from)}, {RecordSql.Column(pairs, to)} FROM {RecordSql.Quoted(pairs.Key)}{filter.Sql};", parameters,
+            ["from", "to"], ct))
+            if (RecordLookups.Id(row["from"]) is { } f && RecordLookups.Id(row["to"]) is { } t) joined.Add((f, t));
+        return joined;
+    }
 }
 
 /// <summary>One row about the reader (see the head of the file).</summary>
-public sealed class UserRowProvider(IServiceScopeFactory scopes) : DefinitionHandler("user-row", CatalogInputs.Of("source:user-row")), IGridDataProvider
+public sealed class UserRowProvider(IServiceScopeFactory scopes) : DefinitionHandler("user-row"), IGridDataProvider
 {
     /// <summary>What a reader may see of their own employee record here.</summary>
     public static readonly IReadOnlyList<string> EmployeeFields = ["PersonnelCode", "FirstName", "LastName", "Position", "Email", "Phone", "PhotoPath",

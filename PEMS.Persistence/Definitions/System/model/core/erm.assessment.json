@@ -6,12 +6,12 @@
   "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
   "description": { "fa": "امتیازهای ذاتی و باقیمانده‌ی تاریخ‌دار یک ردیف.", "en": "Dated inherent and residual scores of a register row." },
   "payload": {
-    "model": { "module": "erm", "slug": "assessment", "titleField": "kind", "legacy": { "recordType": "erm-assessment" } },
+    "model": { "module": "erm", "slug": "assessment", "titleField": "kind", "legacy": true },
     "menu": { "in": "erm", "order": 7, "key": "erm-assessment-link" },
     "fields": [
       { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },
       { "slug": "assessed-on", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "required": true },
-      { "slug": "kind", "type": "choice", "list": "erm-assessment-kind", "required": true },
+      { "slug": "kind", "type": "choice", "list": "erm.assessment-kind", "required": true },
       { "slug": "severity", "type": "number", "required": true, "min": 1, "max": 5 },
       { "slug": "probability", "type": "number", "title": { "fa": "احتمال", "en": "Probability" }, "required": true, "min": 1, "max": 5 },
       {
@@ -23,8 +23,8 @@
       {
         "slug": "level",
         "type": "choice",
-        "list": "erm-level",
-        "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
+        "list": "erm.level",
+        "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW')",
         "settings": "erm.criteria"
       },
       { "slug": "assessor", "type": "user", "title": { "fa": "ارزیاب", "en": "Assessor" } }
@@ -45,7 +45,7 @@
       "erm-assessment-grid": {
         "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
         "table": "def:related-table",
-        "columns": [{ "key": "assessedOn", "header": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "type": "date" }, "kind", "severity", "probability", "rpn", "level"],
+        "columns": [{ "key": "assessedOn", "type": "date" }, "kind", "severity", "probability", "rpn", "level"],
         "args": { "id": "erm-entry-assessment" }
       }
     },

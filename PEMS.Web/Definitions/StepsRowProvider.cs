@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 // Steps-row, a data source of ONE row that read steps work out (the values a form starts with, the head of a page), in the words of action.steps. Only steps
 // that read are allowed (ReadHandlers): the source never writes, so it runs without a transaction.
 
-public sealed class StepsRowProvider(IServiceProvider services) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:steps-row")), IGridDataProvider,
+public sealed class StepsRowProvider(IServiceProvider services) : DefinitionHandler(ProviderKey), IGridDataProvider,
     IAccessGate<GridDataRequest>
 {
     public const string ProviderKey = "steps-row";

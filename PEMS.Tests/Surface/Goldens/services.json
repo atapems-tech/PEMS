@@ -122,11 +122,7 @@
                 "inspection-date": "inspection-date",
                 "note": "note"
               },
-              "recordType": "services.accommodation-inspection",
-              "required": [
-                "inspection-date",
-                "block"
-              ]
+              "recordType": "services.accommodation-inspection"
             }
           },
           {
@@ -413,12 +409,7 @@
                 "staff-name": "staff-name",
                 "week-start": "week-start"
               },
-              "recordType": "services.cleaning-checklist",
-              "required": [
-                "week-start",
-                "staff-name",
-                "area"
-              ]
+              "recordType": "services.cleaning-checklist"
             }
           },
           {
@@ -555,15 +546,7 @@
                 "work-time": "work-time",
                 "worker-count": "worker-count"
               },
-              "recordType": "services.day-labour-request",
-              "required": [
-                "unit",
-                "worker-count",
-                "from-date",
-                "to-date",
-                "work-time",
-                "description"
-              ]
+              "recordType": "services.day-labour-request"
             }
           }
         ]
@@ -841,11 +824,7 @@
                 "meal": "meal",
                 "note": "note"
               },
-              "recordType": "services.kitchen-inspection",
-              "required": [
-                "inspection-date",
-                "meal"
-              ]
+              "recordType": "services.kitchen-inspection"
             }
           },
           {
@@ -1275,12 +1254,7 @@
                 "period": "period",
                 "staff-name": "staff-name"
               },
-              "recordType": "services.pantry-checklist",
-              "required": [
-                "period",
-                "staff-name",
-                "pantry"
-              ]
+              "recordType": "services.pantry-checklist"
             }
           },
           {
@@ -1532,10 +1506,6 @@
               },
               "recordType": "services.quota-delivery",
               "required": [
-                "period",
-                "delivery-date",
-                "location",
-                "receiver-name",
                 "receiver"
               ]
             }
@@ -1620,11 +1590,7 @@
                 "planned-participants": "planned-participants",
                 "venue": "venue"
               },
-              "recordType": "services.sport-activity-plan",
-              "required": [
-                "activity-date",
-                "activity"
-              ]
+              "recordType": "services.sport-activity-plan"
             }
           }
         ]
@@ -2039,12 +2005,7 @@
                 "position": "position",
                 "staff-name": "staff-name"
               },
-              "recordType": "services.staff-evaluation",
-              "required": [
-                "period",
-                "staff-name",
-                "position"
-              ]
+              "recordType": "services.staff-evaluation"
             }
           },
           {
@@ -2230,14 +2191,7 @@
                 "return-origin": "return-origin",
                 "unit": "unit"
               },
-              "recordType": "services.taxi-request",
-              "required": [
-                "for-person",
-                "unit",
-                "out-origin",
-                "out-destination",
-                "out-at"
-              ]
+              "recordType": "services.taxi-request"
             }
           }
         ]
@@ -2287,11 +2241,7 @@
                 "travel-kind": "travel-kind",
                 "unit": "unit"
               },
-              "recordType": "services.travel-cost-claim",
-              "required": [
-                "unit",
-                "travel-kind"
-              ]
+              "recordType": "services.travel-cost-claim"
             }
           }
         ]
@@ -2493,14 +2443,7 @@
                 "use-from": "use-from",
                 "vehicle-type": "vehicle-type"
               },
-              "recordType": "services.vehicle-request",
-              "required": [
-                "vehicle-type",
-                "unit",
-                "use-from",
-                "origin",
-                "destination"
-              ]
+              "recordType": "services.vehicle-request"
             }
           }
         ]
@@ -61125,7 +61068,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values.result == 'approved' and lookups.group['flight-quota-per-year'] != null and counts.used >= lookups.group['flight-quota-per-year']"
+            "when": "values.result == 'approved' and counts.used >= lookups.group['flight-quota-per-year']"
           },
           {
             "counts": [
@@ -61153,7 +61096,7 @@
             "missing": false,
             "settings": "services.settings",
             "show": {},
-            "when": "values.result == 'approved' and lookups.group['flight-quota-per-year'] == null and settings['flight-quota-per-year'] != null and counts.used >= settings['flight-quota-per-year']"
+            "when": "values.result == 'approved' and lookups.group['flight-quota-per-year'] == null and counts.used >= settings['flight-quota-per-year']"
           }
         ],
         "write": {
@@ -61786,7 +61729,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values.score != null and values['max-score'] != null and values.score > values['max-score']"
+            "when": "values.score > values['max-score']"
           }
         ],
         "write": {

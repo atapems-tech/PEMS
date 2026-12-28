@@ -42,7 +42,7 @@ public sealed partial class KindDesigner
 
             if (SetSize(field, kind, maxLength, precision, scale) is { } size) return size;
             if (was is not null && ChangeType(root, published!, was, field, Clean(values), draftType) is { } unconfirmed) return unconfirmed;
-            if (kind != "choice" && kind != draftType) field.Remove("choices");   // SCRUM-1420: a text field may have choices too
+            if (kind != "choice" && kind != draftType) field.Remove("choices");   // a text field may have choices too
             if (kind == "lookup")
             {
                 var to = Clean(target) ?? Str(now?["target"]);
@@ -167,8 +167,8 @@ public sealed partial class KindDesigner
     /// <summary>Whether a text or a decimal of the same type holds less than before.</summary>
     private static bool Narrower(JsonObject was, JsonObject now)
     {
-        static int Number(JsonObject field, string name, int without) => field[name] is JsonValue v && v.TryGetValue<int>(out var n) ? n : without;
-        static int Text(JsonObject field) => Number(field, "maxLength", Bool(field["multiline"]) ? int.MaxValue : 200);
+        static int Number(JsonObject field, string name, int without) => WholeNumber(field[name]) ?? without;
+        static int Text(JsonObject field) => Number(field, "maxLength", On(field["multiline"]) ? int.MaxValue : 200);
         static (int Whole, int Scale) Decimal(JsonObject field) => (Number(field, "precision", 18) - Number(field, "scale", 2), Number(field, "scale", 2));
         return Str(now["type"]) switch
         {
@@ -179,7 +179,7 @@ public sealed partial class KindDesigner
     }
 
     internal static string ChoiceLines(JsonNode? choices)
-        => string.Join("\n", (choices as JsonArray ?? []).OfType<JsonObject>().Where(c => !Bool(c["retired"])).Select(c =>
+        => string.Join("\n", (choices as JsonArray ?? []).OfType<JsonObject>().Where(c => !On(c["retired"])).Select(c =>
         {
             var (en, fa) = Texts(c["title"]);
             return $"{en} | {fa} | {Str(c["slug"])}";

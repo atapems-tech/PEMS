@@ -455,14 +455,7 @@
               "recordType": "reliability.condition-point"
             },
             "values": {
-              "alarmHigh": "field:alarmHigh",
-              "alarmLow": "field:alarmLow",
-              "description": "field:description",
-              "equipmentId": "field:equipmentId",
-              "id": "literal:",
-              "tag": "field:tag",
-              "unit": "field:unit",
-              "variableType": "field:variableType"
+              "id": "literal:"
             }
           }
         ]
@@ -572,18 +565,6 @@
             }
           },
           {
-            "as": "words",
-            "handler": "values.compute",
-            "parameters": {
-              "texts": {
-                "note": {
-                  "en": "[Engineering review asked for on {{at}} by {{by}}; evaluation before: {{before}}]",
-                  "fa": "[بازبینی مهندسی درخواست شد در {{at}} توسط {{by}}؛ ارزیابی پیشین: {{before}}]"
-                }
-              }
-            }
-          },
-          {
             "as": "c",
             "handler": "values.compute",
             "parameters": {
@@ -596,6 +577,12 @@
                   "when": "values.status == 'RequiresEngineeringReview'"
                 }
               ],
+              "texts": {
+                "words": {
+                  "en": "[Engineering review asked for on {{at}} by {{by}}; evaluation before: {{before}}]",
+                  "fa": "[بازبینی مهندسی درخواست شد در {{at}} توسط {{by}}؛ ارزیابی پیشین: {{before}}]"
+                }
+              },
               "values": {
                 "notes": "if(isEmpty(values.notes), '', values.notes + '\\n') + fillTokens(values.words, 'at', replace(left(now(), 16), 'T', ' '), 'by', coalesce(values.by, '-'), 'before', coalesce(values.status, '-'))",
                 "status": "'RequiresEngineeringReview'"
@@ -604,8 +591,7 @@
             "values": {
               "by": "context:userName",
               "notes": "step:r.notes",
-              "status": "step:r.evaluation-status",
-              "words": "step:words.note"
+              "status": "step:r.evaluation-status"
             }
           },
           {
@@ -756,9 +742,9 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "alarm": "if((not isEmpty(values.low) and number(values.value) < number(values.low)) or (not isEmpty(values.high) and number(values.value) > number(values.high)), 'true', 'false')",
-                "source": "if(isEmpty(values.source), 'Manual', values.source)",
-                "status": "if(isEmpty(values.status), 'NotEvaluated', values.status)"
+                "alarm": "number(values.value) < number(values.low) or number(values.value) > number(values.high)",
+                "source": "given(values.source, 'Manual')",
+                "status": "given(values.status, 'NotEvaluated')"
               }
             },
             "values": {
@@ -19637,6 +19623,8 @@
     ],
     "menu": [
       "reliability.criticality-assessment-model-menu",
+      "reliability.dashboard-screen-menu",
+      "reliability.rcm-fmea-screen-menu",
       "reliability.settings-model-menu"
     ],
     "model": [

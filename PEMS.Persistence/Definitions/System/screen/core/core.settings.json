@@ -57,49 +57,49 @@
                       "icon": "bi-people",
                       "title": { "en": "Users", "fa": "کاربران" },
                       "text": { "en": "Create logins and assign roles.", "fa": "ایجاد ورود و تخصیص نقش." },
-                      "links": [{ "href": "/p/users", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/users" }]
                     },
                     {
                       "icon": "bi-person-badge",
                       "title": { "en": "Employees", "fa": "کارکنان" },
                       "text": { "en": "Manage employee records, department & discipline.", "fa": "مدیریت پرونده کارکنان، دپارتمان و دیسپلین." },
-                      "links": [{ "href": "/p/employees", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/employees" }]
                     },
                     {
                       "icon": "bi-building",
                       "title": { "en": "Departments", "fa": "دپارتمان‌ها" },
                       "text": { "en": "Organizational departments.", "fa": "دپارتمان‌های سازمان." },
-                      "links": [{ "href": "/p/departments", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/departments" }]
                     },
                     {
                       "icon": "bi-diagram-3",
                       "title": { "en": "Disciplines", "fa": "دیسپلین‌ها" },
                       "text": { "en": "Engineering discipline list & import aliases.", "fa": "فهرست دیسپلین‌های مهندسی و نام‌های مستعار ایمپورت." },
-                      "links": [{ "href": "/p/discipline-workspaces", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/discipline-workspaces" }]
                     },
                     {
                       "icon": "bi-sliders",
                       "title": { "en": "Permission Matrix", "fa": "ماتریس مجوزها" },
                       "text": { "en": "What each role can create, edit, and approve.", "fa": "هر نقش چه چیزی را می‌تواند ایجاد، ویرایش و تأیید کند." },
-                      "links": [{ "href": "/p/permission-matrix", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/permission-matrix" }]
                     },
                     {
                       "icon": "bi-shield-check",
                       "title": { "en": "Roles", "fa": "نقش‌ها" },
                       "text": { "en": "System roles list.", "fa": "فهرست نقش‌های سیستم." },
-                      "links": [{ "href": "/p/roles", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/roles" }]
                     },
                     {
                       "icon": "bi-signpost-split",
                       "title": { "en": "Routing Rules", "fa": "قوانین مسیریابی" },
                       "text": { "en": "AI Intake auto-routing configuration.", "fa": "پیکربندی مسیریابی خودکار دریافت هوشمند." },
-                      "links": [{ "href": "/p/routing-rules", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/routing-rules" }]
                     },
                     {
                       "icon": "bi-clock-history",
                       "title": { "en": "Audit Log", "fa": "گزارش ممیزی" },
                       "text": { "en": "Full history of who changed what.", "fa": "تاریخچه کامل اینکه چه کسی چه چیزی را تغییر داده است." },
-                      "links": [{ "href": "/p/audit-log", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/audit-log" }]
                     },
                     {
                       "icon": "bi-hdd-network",
@@ -108,7 +108,7 @@
                         "en": "Local, Network Share, FTP & SFTP storage destinations (uploads do not use them yet).",
                         "fa": "مقصدهای ذخیره‌سازی محلی، اشتراک شبکه، FTP و SFTP (بارگذاری فایل هنوز از آن‌ها استفاده نمی‌کند)."
                       },
-                      "links": [{ "href": "/p/storage-providers", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/storage-providers" }]
                     },
                     {
                       "icon": "bi-signpost-2",
@@ -117,7 +117,7 @@
                         "en": "Which module/document type is meant for which provider (uploads do not use it yet).",
                         "fa": "هر ماژول یا نوع سند برای کدام ارائه‌دهنده در نظر گرفته شده است (بارگذاری فایل هنوز از آن استفاده نمی‌کند)."
                       },
-                      "links": [{ "href": "/p/storage-routing", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/storage-routing" }]
                     }
                   ]
                 }

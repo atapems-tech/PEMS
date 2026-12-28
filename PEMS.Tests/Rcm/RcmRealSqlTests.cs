@@ -132,12 +132,12 @@ public class RcmRealSqlTests
         Assert.Null(planAfter[pMismatch.MaintenancePlanId].MaintenanceStrategyAssignmentId);
         Assert.Equal(s1.MaintenanceStrategyId, planAfter[pMismatch.MaintenancePlanId].MaintenanceStrategyId);
 
-        Assert.Equal(4, await ctx.MaintenanceStrategyHistories.CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
+        Assert.Equal(4, await ctx.Set<MaintenanceStrategyHistory>().CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
 
         // Idempotent: اجرای دوباره هیچ ردیف/تخصیص/تاریخچه‌ی اضافه نمی‌سازد و مقادیر را تغییر نمی‌دهد
         await RunMigrationAsync(ctx);
         Assert.Equal(4, await ctx.MaintenanceStrategyAssignments.CountAsync(a => ids.Contains(a.MaintenanceStrategyId)));
-        Assert.Equal(4, await ctx.MaintenanceStrategyHistories.CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
+        Assert.Equal(4, await ctx.Set<MaintenanceStrategyHistory>().CountAsync(h => ids.Contains(h.MaintenanceStrategyId) && h.Action == "Created"));
         var again = await ctx.MaintenanceStrategies.AsNoTracking().SingleAsync(s => s.MaintenanceStrategyId == s2.MaintenanceStrategyId);
         Assert.Equal("Draft", again.Status);
     }

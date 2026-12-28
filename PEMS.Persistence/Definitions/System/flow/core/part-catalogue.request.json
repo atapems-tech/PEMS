@@ -65,7 +65,7 @@
           "where": { "step-key": "{step}" },
           "set": { "status": "'Active'", "activated-date": "now()", "assigned-employee": "posted.candidate" }
         },
-        { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] },
+        { "use": "notices-done" },
         {
           "kind": "notify",
           "to": [{ "candidates": true }],
@@ -171,26 +171,11 @@
           "message": { "fa": "برای تجهیز جدید حداقل یک ردیف تجهیز متنی وارد کنید.", "en": "For a new equipment, enter at least one equipment line as text." },
           "counts": { "lines": { "recordType": "part-catalogue.request-equipment", "parent": "request" } }
         },
+        { "use": "drawing-needed", "when": "isEmpty(values['manufacturer-part-number']) and values.manufacturer == null and let.only-position" },
         {
-          "let": {
-            "only-position": "counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')"
-          },
-          "when": "isEmpty(values['manufacturer-part-number']) and values.manufacturer == null and let.only-position",
-          "message": { "fa": "ارجاع Pos/Item نیازمند پیوست نقشه یا سند است.", "en": "A Pos/Item reference needs a drawing or document attachment." },
-          "counts": {
-            "drawings": { "recordType": "part-catalogue.request-attachment", "parent": "request", "where": { "is-active": true, "kind": { "in": ["Drawing", "Document"] } } }
-          }
-        },
-        {
-          "let": {
-            "only-position": "counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')"
-          },
+          "use": "drawing-needed",
           "when": "isEmpty(values['manufacturer-part-number']) and not (lookups.maker['is-local'] == true) and let.only-position",
-          "message": { "fa": "ارجاع Pos/Item نیازمند پیوست نقشه یا سند است.", "en": "A Pos/Item reference needs a drawing or document attachment." },
-          "lookups": { "maker": "manufacturer" },
-          "counts": {
-            "drawings": { "recordType": "part-catalogue.request-attachment", "parent": "request", "where": { "is-active": true, "kind": { "in": ["Drawing", "Document"] } } }
-          }
+          "lookups": { "maker": "manufacturer" }
         },
         {
           "when": "values['request-type'] == 'Change' and isEmpty(values['existing-part-number'])",
@@ -251,7 +236,29 @@
             }
           }
         }
-      ]
+      ],
+      "drawing-needed": {
+        "let": {
+          "only-position": "counts.drawings == 0 and matches(upper(coalesce(values['free-format-text'], '')), '(.*\\\\W)?(POS|ITEM)[\\\\s.:#\\\\-]*(NO|NR|NUMBER)?[\\\\s.:#\\\\-]*\\\\d.*')"
+        },
+        "message": { "fa": "ارجاع Pos/Item نیازمند پیوست نقشه یا سند است.", "en": "A Pos/Item reference needs a drawing or document attachment." },
+        "counts": {
+          "drawings": { "recordType": "part-catalogue.request-attachment", "parent": "request", "where": { "is-active": true, "kind": { "in": ["Drawing", "Document"] } } }
+        }
+      },
+      "submitted": {
+        "kind": "create-record",
+        "model": "part-catalogue.request-approval",
+        "field": "request",
+        "values": { "step-key": "null", "actor": "user.employee", "comment": "null", "from-status": "record.status", "to-status": "'InApproval'", "action-date": "now()" }
+      },
+      "sent-back": {
+        "kind": "create-record",
+        "model": "part-catalogue.request-approval",
+        "field": "request",
+        "values": { "step-key": "record['current-step-key']", "actor": "user.employee", "comment": "step.comment", "from-status": "record.status", "action-date": "now()" }
+      },
+      "notices-done": { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] }
     },
     "facts": {
       "SectionNeedsSpareReview": { "lookup": "section", "field": "requires-spare-parts-review", "none": true },
@@ -265,7 +272,7 @@
         "slug": "returned",
         "title": { "fa": "برگشت برای اصلاح", "en": "Returned" },
         "enter": [
-          { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] },
+          { "use": "notices-done" },
           {
             "kind": "notify",
             "to": [{ "employee": "requester" }],
@@ -363,7 +370,7 @@
             "first": { "order": "id", "desc": true },
             "set": { "to-status": "'Completed'" }
           },
-          { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] },
+          { "use": "notices-done" },
           {
             "kind": "notify",
             "to": [{ "employee": "requester" }],
@@ -379,7 +386,7 @@
         "title": { "fa": "لغوشده", "en": "Cancelled" },
         "final": true,
         "enter": [
-          { "kind": "resolve-notifications", "types": ["PartCatalogueRequest", "model:part-catalogue.request"] },
+          { "use": "notices-done" },
           {
             "kind": "notify",
             "to": [{ "employee": "requester" }],
@@ -403,20 +410,7 @@
         "guards": { "use": "complete-request" },
         "route": { "otherwise": "block", "states": ["ORGANIZATION_RESOLUTION_REQUIRED"], "reason": "routing-block-reason", "explain": "PartCatalogue.Admin" },
         "effects": [
-          {
-            "kind": "create-record",
-            "model": "part-catalogue.request-approval",
-            "field": "request",
-            "values": {
-              "step-key": "null",
-              "action": "'Submit'",
-              "actor": "user.employee",
-              "comment": "null",
-              "from-status": "record.status",
-              "to-status": "'InApproval'",
-              "action-date": "now()"
-            }
-          },
+          { "use": "submitted", "values": { "action": "'Submit'" } },
           { "use": "new-steps" },
           { "kind": "set-field", "field": "submitted-date", "value": "now" },
           { "kind": "set-field", "field": "routing-block-reason" },
@@ -434,20 +428,7 @@
         "guards": { "use": "complete-request" },
         "route": { "otherwise": "block-again", "states": ["ORGANIZATION_RESOLUTION_REQUIRED"], "reason": "routing-block-reason", "explain": "PartCatalogue.Admin" },
         "effects": [
-          {
-            "kind": "create-record",
-            "model": "part-catalogue.request-approval",
-            "field": "request",
-            "values": {
-              "step-key": "null",
-              "action": "'Resubmit'",
-              "actor": "user.employee",
-              "comment": "null",
-              "from-status": "record.status",
-              "to-status": "'InApproval'",
-              "action-date": "now()"
-            }
-          },
+          { "use": "submitted", "values": { "action": "'Resubmit'" } },
           { "use": "new-steps" },
           { "kind": "set-field", "field": "routing-block-reason" },
           { "kind": "set-field", "field": "status", "value": "InApproval" }
@@ -482,20 +463,7 @@
         "inbox": false,
         "route": { "states": ["ORGANIZATION_RESOLUTION_REQUIRED"], "explain": "PartCatalogue.Admin" },
         "effects": [
-          {
-            "kind": "create-record",
-            "model": "part-catalogue.request-approval",
-            "field": "request",
-            "values": {
-              "step-key": "null",
-              "action": "'RetryRouting'",
-              "actor": "user.employee",
-              "comment": "null",
-              "from-status": "record.status",
-              "to-status": "'InApproval'",
-              "action-date": "now()"
-            }
-          },
+          { "use": "submitted", "values": { "action": "'RetryRouting'" } },
           { "use": "new-steps" },
           { "kind": "set-field", "field": "routing-block-reason" },
           { "kind": "set-field", "field": "status", "value": "InApproval" }
@@ -661,20 +629,7 @@
         "to": "returned",
         "comment": "required",
         "effects": [
-          {
-            "kind": "create-record",
-            "model": "part-catalogue.request-approval",
-            "field": "request",
-            "values": {
-              "step-key": "record['current-step-key']",
-              "action": "'Return'",
-              "actor": "user.employee",
-              "comment": "step.comment",
-              "from-status": "record.status",
-              "to-status": "'Returned'",
-              "action-date": "now()"
-            }
-          },
+          { "use": "sent-back", "values": { "action": "'Return'", "to-status": "'Returned'" } },
           {
             "kind": "create-record",
             "model": "part-catalogue.request-note",
@@ -707,20 +662,7 @@
         "gate": "cancel",
         "inbox": false,
         "effects": [
-          {
-            "kind": "create-record",
-            "model": "part-catalogue.request-approval",
-            "field": "request",
-            "values": {
-              "step-key": "record['current-step-key']",
-              "action": "'Cancel'",
-              "actor": "user.employee",
-              "comment": "step.comment",
-              "from-status": "record.status",
-              "to-status": "'Cancelled'",
-              "action-date": "now()"
-            }
-          },
+          { "use": "sent-back", "values": { "action": "'Cancel'", "to-status": "'Cancelled'" } },
           { "use": "stop-active-step" },
           { "kind": "set-field", "field": "status", "value": "Cancelled" },
           { "kind": "set-field", "field": "completed-date", "value": "now" },

@@ -44,9 +44,7 @@
       }
     ],
     "legacy": {
-      "workflow": "productivity-saving",
-      "recordType": "productivity-saving",
-      "stages": { "check": "check", "finance": "finance" },
+      "stages": ["check", "finance"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "check",

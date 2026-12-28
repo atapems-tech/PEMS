@@ -57,22 +57,10 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
         var index = await WorkbenchRows.SectionsAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), ct);
         var members = index.All.Where(h => !h.SameRow && (kind.Length == 0 || h.Definition.Kind == kind)
             && (appKey.Length == 0 || h.Definition.AppKey == appKey)).ToList();
-        if (members.Count > 0)
-        {
-            var containers = new Dictionary<(string, string, string), DefinitionSummary>();
-            foreach (var of in members.Select(h => h.ContainerKind).Distinct(StringComparer.Ordinal).ToList())
-                foreach (var c in (await RowsAsync(of, null, null)).Items) containers[(c.AppKey, c.Kind, c.Key)] = c;
-            foreach (var held in members)
-            {
-                var d = held.Definition;
-                var archived = found.Remove((d.AppKey, d.Kind, d.Key), out var own) && own!.Row.HasDraft;
-                if (!containers.TryGetValue((held.ContainerAppKey, held.ContainerKind, held.ContainerKey), out var container)) continue;
-                var served = new ServedDefinition(container with { HasDraft = container.HasDraft || archived }, held);
-                if (search.Length == 0 || d.Key.Contains(search, StringComparison.OrdinalIgnoreCase)
-                    || Titles(served.Summary.TitleJson).Any(t => t.Contains(search, StringComparison.OrdinalIgnoreCase)))
-                    found[(d.AppKey, d.Kind, d.Key)] = served;
-            }
-        }
+        var containers = new Dictionary<(string, string, string), DefinitionSummary>();
+        foreach (var of in members.Select(h => h.ContainerKind).Distinct(StringComparer.Ordinal).ToList())
+            foreach (var c in (await RowsAsync(of, null, null)).Items) containers[(c.AppKey, c.Kind, c.Key)] = c;
+        foreach (var held in members) AddMember(found, held, containers, search);
         var matching = found.Where(f => reference.Length == 0 || $"{f.Key.AppKey}:{f.Key.Kind}:{f.Key.Key}" == reference)
             .OrderBy(f => f.Key.Kind, StringComparer.Ordinal).ThenBy(f => f.Key.Key, StringComparer.Ordinal).ThenBy(f => f.Key.AppKey, StringComparer.Ordinal)
                 .Select(f => f.Value).ToList();
@@ -93,6 +81,19 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
             });
         }
         return (rows, matching.Count);
+    }
+
+    /// <summary>A definition inside a container stands in place of a row of its own; a draft of that row shows on it.</summary>
+    private static void AddMember(Dictionary<(string AppKey, string Kind, string Key), ServedDefinition> found, HeldDefinition held,
+        IReadOnlyDictionary<(string, string, string), DefinitionSummary> containers, string search)
+    {
+        var d = held.Definition;
+        var archived = found.Remove((d.AppKey, d.Kind, d.Key), out var own) && own!.Row.HasDraft;
+        if (!containers.TryGetValue((held.ContainerAppKey, held.ContainerKind, held.ContainerKey), out var container)) return;
+        var served = new ServedDefinition(container with { HasDraft = container.HasDraft || archived }, held);
+        if (search.Length == 0 || d.Key.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || Titles(served.Summary.TitleJson).Any(t => t.Contains(search, StringComparison.OrdinalIgnoreCase)))
+            found[(d.AppKey, d.Kind, d.Key)] = served;
     }
 
     /// <summary>The texts of a title in every language it has (a title inside a container may be stored with escapes, so its JSON cannot be

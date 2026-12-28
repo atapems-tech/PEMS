@@ -61,9 +61,6 @@
                 "status": "Open"
               }
             },
-            "values": {
-              "mrId": "field:mrId"
-            },
             "when": "values.status == 'issue'"
           },
           {
@@ -627,6 +624,10 @@
           },
           {
             "hidden": true,
+            "name": "completed-date"
+          },
+          {
+            "hidden": true,
             "name": "manufacturer-part-number"
           },
           {
@@ -636,10 +637,6 @@
           {
             "hidden": true,
             "name": "old-manufacturer-part-number"
-          },
-          {
-            "hidden": true,
-            "name": "completed-date"
           }
         ],
         "limit": 60,

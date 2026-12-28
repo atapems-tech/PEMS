@@ -29,7 +29,7 @@
           "model": "documents.idc-referral",
           "match": { "document": "id", "discipline": "param:discipline" },
           "set": {
-            "status": "if(posted.decision == 'approve', 'Approve', if(posted.decision == 'comment', 'Comment', 'Reject'))",
+            "status": "if(posted.decision == 'approve', 'Approve', posted.decision == 'comment', 'Comment', 'Reject')",
             "comment": "step.comment",
             "responded-by": "user.employee",
             "responded-date": "now()"
@@ -40,7 +40,7 @@
         "letter-type": "'Internal'",
         "letter-number": "'REJ-' + record['document-no'] + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8))",
         "subject": "fillTokens(step.texts.subject, 'number', record['document-no'])",
-        "body": "if(isEmpty(trim(step.comment)), step.texts.none, step.comment)",
+        "body": "given(step.comment, step.texts.none)",
         "priority": "'High'",
         "state": "'sent'",
         "letter-date": "now()",

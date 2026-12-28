@@ -72,9 +72,11 @@
             {
               "as": "new",
               "handler": "record.create",
+              "id": "literal:",
               "writes": ["criticality-class", "risk-level", "safety-impact", "production-impact", "environment-impact", "description"],
-              "parameters": { "gate": "assess", "map": ["equipment"] },
-              "values": { "id": "literal:", "equipment": "field:equipmentId" }
+              "gate": "assess",
+              "map": ["equipment"],
+              "values": { "equipment": "field:equipmentId" }
             }
           ]
         },

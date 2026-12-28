@@ -49,7 +49,6 @@ public partial class PEMSDbContext
     public DbSet<GridSavedView> GridSavedViews { get; set; }
 
     public DbSet<NavigationMenuItem> NavigationMenuItems { get; set; }
-    public DbSet<AIDocumentClassification> AIDocumentClassifications { get; set; }
     public DbSet<Document> Documents { get; set; }
     public DbSet<ContractDocument> ContractDocuments { get; set; }
     public DbSet<MaintenanceDocument> MaintenanceDocuments { get; set; }
@@ -75,7 +74,6 @@ public partial class PEMSDbContext
     public DbSet<EquipmentTag> EquipmentTags { get; set; }
     public DbSet<Instrument> Instruments { get; set; }
     public DbSet<CalibrationHistory> CalibrationHistories { get; set; }
-    public DbSet<TableExtractionRow> TableExtractionRows { get; set; }
     public DbSet<IOPoint> IOPoints { get; set; }
     public DbSet<ControlLoop> ControlLoops { get; set; }
     public DbSet<Alarm> Alarms { get; set; }
@@ -89,13 +87,10 @@ public partial class PEMSDbContext
     public DbSet<EquipmentCriticality> EquipmentCriticalities { get; set; }
     public DbSet<MaintenanceStrategy> MaintenanceStrategies { get; set; }
     public DbSet<MaintenanceStrategyAssignment> MaintenanceStrategyAssignments { get; set; }
-    public DbSet<MaintenanceStrategyHistory> MaintenanceStrategyHistories { get; set; }
     public DbSet<MaintenancePlan> MaintenancePlans { get; set; }
     public DbSet<WorkOrder> WorkOrders { get; set; }
-    public DbSet<MaintenanceHistory> MaintenanceHistories { get; set; }
     public DbSet<SparePart> SpareParts { get; set; }
     public DbSet<MaintenanceSpareUsage> MaintenanceSpareUsages { get; set; }
-    public DbSet<FailureRecord> FailureRecords { get; set; }
 
     public DbSet<MaterialCategory> MaterialCategories { get; set; }
     public DbSet<MaterialUOM> MaterialUOMs { get; set; }
@@ -106,7 +101,6 @@ public partial class PEMSDbContext
     public DbSet<InventoryTransaction> InventoryTransactions { get; set; }
 
     public DbSet<PartCatalogueRequestAttribute> PartCatalogueRequestAttributes { get; set; }
-    public DbSet<KpiTarget> KpiTargets { get; set; }
     public DbSet<WorkOrderMaterial> WorkOrderMaterials { get; set; }
     public DbSet<MrsImportBatch> MrsImportBatches { get; set; }
     public DbSet<MrsImportRow> MrsImportRows { get; set; }
@@ -135,18 +129,13 @@ public partial class PEMSDbContext
     public DbSet<MaintenanceTask> MaintenanceTasks { get; set; }
     public DbSet<JobPlanRequiredSkill> JobPlanRequiredSkills { get; set; }
     public DbSet<JobPlanRequiredMaterial> JobPlanRequiredMaterials { get; set; }
-    public DbSet<WorkOrderTask> WorkOrderTasks { get; set; }
 
     public DbSet<WorkRequest> WorkRequests { get; set; }
-    public DbSet<WorkRequestStatusHistory> WorkRequestStatusHistories { get; set; }
     public DbSet<Permit> Permits { get; set; }
     public DbSet<RoleModuleAction> RoleModuleActions { get; set; }
-    public DbSet<IsolationPoint> IsolationPoints { get; set; }
-    public DbSet<GasTest> GasTests { get; set; }
     public DbSet<ShiftHandover> ShiftHandovers { get; set; }
     public DbSet<ShiftHandoverItem> ShiftHandoverItems { get; set; }
     public DbSet<ShiftHandoverStatusHistory> ShiftHandoverStatusHistories { get; set; }
-    public DbSet<PermitExecutionRequirement> PermitExecutionRequirements { get; set; }
     public DbSet<WebAuthnCredential> WebAuthnCredentials { get; set; }
     public DbSet<InspectionRecord> InspectionRecords { get; set; }
     public DbSet<Transmittal> Transmittals { get; set; }
@@ -199,29 +188,20 @@ public partial class PEMSDbContext
 
     public DbSet<ConditionPriorityMapping> ConditionPriorityMappings { get; set; }
 
-    public DbSet<BarcodeIdentity> BarcodeIdentities { get; set; }
-
     public DbSet<StorageProvider> StorageProviders { get; set; }
     public DbSet<StorageRoute> StorageRoutes { get; set; }
     public DbSet<Team> Teams { get; set; }
     public DbSet<TeamMember> TeamMembers { get; set; }
-    public DbSet<Crew> Crews { get; set; }
 
     public DbSet<EmployeeAssignment> EmployeeAssignments { get; set; }
 
     public DbSet<Skill> Skills { get; set; }
-    public DbSet<RequiredSkill> RequiredSkills { get; set; }
 
     public DbSet<Qualification> Qualifications { get; set; }
     public DbSet<Certification> Certifications { get; set; }
 
-    public DbSet<EmployeeLaborRate> EmployeeLaborRates { get; set; }
     public DbSet<WorkOrderLabor> WorkOrderLabors { get; set; }
 
-    public DbSet<WorkOrderDisciplineReferral> WorkOrderDisciplineReferrals { get; set; }
-    public DbSet<WorkOrderDisciplineFinding> WorkOrderDisciplineFindings { get; set; }
-
-    public DbSet<WorkOrderStatusHistory> WorkOrderStatusHistories { get; set; }
     public DbSet<WorkOrderChangeLog> WorkOrderChangeLogs { get; set; }
 
     // The tables of the approvals before the flows of the models: kept to be read (their approvals moved, ModelFlowCutover). Nothing starts or decides in them.

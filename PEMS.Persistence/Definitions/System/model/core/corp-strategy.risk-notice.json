@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "اعلام برنامه به ریسک", "en": "Programme risk notice" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "risk-notice", "titleField": "unit-strategy", "legacy": { "recordType": "corp-strategy-risk-notice" } },
+    "model": { "module": "corp-strategy", "slug": "risk-notice", "titleField": "unit-strategy", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 47, "key": "corp-strategy-risk-notice-link" },
     "fields": [
       {
@@ -62,13 +62,7 @@
       "corp-strategy-risk-notice-grid": {
         "title": { "fa": "اعلام برنامه به ریسک", "en": "Programme risk notice" },
         "table": "def:related-table",
-        "columns": [
-          "total",
-          { "key": "scorecardShare", "header": { "fa": "سهم وزن کارت (درصد)", "en": "Scorecard share (%)" }, "type": "number" },
-          "mandatory",
-          "watch",
-          { "key": "sentOn", "header": { "fa": "تاریخ اعلام", "en": "Sent on" }, "type": "date" }
-        ],
+        "columns": ["total", { "key": "scorecardShare", "type": "number" }, "mandatory", "watch", { "key": "sentOn", "type": "date" }],
         "width": 160,
         "args": { "id": "corp-strategy-unit-strategy-risk-notice" }
       }

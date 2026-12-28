@@ -36,8 +36,11 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
             || await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct);
     }
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => catalog.Get(Str(parameters?["entity"])) is { } entity ? Check(entity, parameters!) : [NoEntity(catalog)];
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        if (catalog.Get(Str(parameters?["entity"])) is { } entity) errors.AddRange(Check(entity, parameters!));
+        else errors.Add(NoEntity(catalog));
+    }
 }
 
 /// <summary>A new row: <c>map</c> (form field to property), <c>required</c>, <c>unique</c> (<c>{ fields, message }</c>, text compared without case) and

@@ -12,11 +12,7 @@
           "description": "description",
           "name": "name"
         },
-        "recordType": "warehouse.warehouse",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "warehouse.warehouse"
       },
       "redirect": "/p/warehouses",
       "success": {

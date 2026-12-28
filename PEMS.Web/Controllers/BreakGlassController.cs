@@ -16,7 +16,7 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>SCRUM-356 / ۳۵۳.۳: بازیابی break-glass روی سرور. صفحه فقط وقتی پاسخ می‌دهد که فایل درخواست (کمتر از ۱۵ دقیقه) در پوشه‌ی تعریف‌شده باشد - یا مسیر
+/// <summary>بازیابی break-glass روی سرور. صفحه فقط وقتی پاسخ می‌دهد که فایل درخواست (کمتر از ۱۵ دقیقه) در پوشه‌ی تعریف‌شده باشد - یا مسیر
 /// توکن فروشنده صریحاً روشن باشد - و درخواست از localhost یا شبکه‌ی مدیریتی بیاید؛ در غیر این صورت 404.</summary>
 [AllowAnonymous]
 [EnableRateLimiting(RecoveryRateLimiting.PolicyName)]
@@ -26,7 +26,7 @@ public class BreakGlassController : Controller
     private readonly IBreakGlassService _breakGlass;
     private readonly BreakGlassOptions _options;
     private readonly IStringLocalizer<SharedResource> _localizer;
-    private readonly CodePages _pages;   // SCRUM-1370: AcceptedPages/account-reset.json
+    private readonly CodePages _pages;   // AcceptedPages/account-reset.json
 
     public BreakGlassController(IBreakGlassService breakGlass, BreakGlassOptions options, IStringLocalizer<SharedResource> localizer, CodePages pages)
     {

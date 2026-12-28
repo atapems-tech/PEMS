@@ -34,33 +34,33 @@ public static partial class RecordRowAccess
             CheckForWhom(rule, at, errors);
             if (rule["where"] is null) continue;
             if (rule["where"] is not JsonObject where) { errors.WrongType($"{at}/where", "where is an object: field to value."); continue; }
-            foreach (var (name, value) in where)
-            {
-                if (name == Exists) { ValidateExists(value, type, $"{at}/where/{Exists}", errors); continue; }
-                if (ValidateMore(name, value, type, $"{at}/where/{name}", errors)) continue;   // $or, activeEmployee, a path
-                if (RecordFields.Of(type, name) is not { } field)
-                    { errors.UnknownField($"{at}/where/{name}", $"'{name}' is not a field of the record type."); continue; }
-                // a department id; A discipline id; A user or employee id
-                if (Str(value) is UserDepartment or UserDisciplines or UserId or UserEmployee)
-                {
-                    if (field.Type is not ("lookup" or "number"))
-                        errors.WrongType($"{at}/where/{name}", $"{Str(value)} fits a lookup or number field that holds an id.");
-                    continue;
-                }
-                if (IsEmptyTest(value) is not null) continue;
-                bool Fits(JsonNode? v) => v is null || Str(v) is User
-                    || v is JsonValue && RecordValues.Convert(field, AsText(v)!, null) is not EntityJson.NotConvertible;
-                foreach (var v in Values(value))
-                    if (!Fits(v))
-                        errors.WrongType($"{at}/where/{name}",
-                            "A value is a value of the field, \"$user\", \"$userId\", \"$userEmployee\", \"$userDepartment\", \"$userDisciplines\", null, { "
-                            + "\"in\": [ ... ] }, { \"notIn\": [ ... ] } or { \"null\": true | false }.");
-                if (value is JsonObject o && (o.Count != 1 || (o["in"] ?? o["notIn"]) is not JsonArray list || list.Count is 0 or > MaxInValues))
-                    errors.WrongType($"{at}/where/{name}",
-                        $"An in list is {{ \"in\": [ 1 to {MaxInValues} values ] }} or {{ \"notIn\": [ 1 to {MaxInValues} values ] }}; an empty test is {{ "
-                        + $"\"null\": true | false }}.");
-            }
+            foreach (var (name, value) in where) CheckCondition(name, value, type, $"{at}/where/{name}", errors);
         }
+    }
+
+    private static void CheckCondition(string name, JsonNode? value, RecordType type, string at, List<DefinitionFieldError> errors)
+    {
+        if (name == Exists) { ValidateExists(value, type, at, errors); return; }
+        if (ValidateMore(name, value, type, at, errors)) return;   // $or, activeEmployee, a path
+        if (RecordFields.Of(type, name) is not { } field) { errors.UnknownField(at, $"'{name}' is not a field of the record type."); return; }
+        // a department id; A discipline id; A user or employee id
+        if (Str(value) is UserDepartment or UserDisciplines or UserId or UserEmployee)
+        {
+            if (field.Type is not ("lookup" or "number")) errors.WrongType(at, $"{Str(value)} fits a lookup or number field that holds an id.");
+            return;
+        }
+        if (IsEmptyTest(value) is not null) return;
+        bool Fits(JsonNode? v) => v is null || Str(v) is User
+            || v is JsonValue && RecordValues.Convert(field, AsText(v)!, null) is not EntityJson.NotConvertible;
+        foreach (var v in Values(value))
+            if (!Fits(v))
+                errors.WrongType(at,
+                    "A value is a value of the field, \"$user\", \"$userId\", \"$userEmployee\", \"$userDepartment\", \"$userDisciplines\", null, { "
+                    + "\"in\": [ ... ] }, { \"notIn\": [ ... ] } or { \"null\": true | false }.");
+        if (value is JsonObject o && (o.Count != 1 || (o["in"] ?? o["notIn"]) is not JsonArray list || list.Count is 0 or > MaxInValues))
+            errors.WrongType(at,
+                $"An in list is {{ \"in\": [ 1 to {MaxInValues} values ] }} or {{ \"notIn\": [ 1 to {MaxInValues} values ] }}; an empty test is {{ "
+                + $"\"null\": true | false }}.");
     }
 
     private static void CheckForWhom(JsonObject rule, string at, List<DefinitionFieldError> errors)

@@ -25,7 +25,6 @@
     "list": {
       "uoms": {
         "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },
-        "description": { "en": "Units of measure list (page definition)", "fa": "فهرست واحدهای اندازه‌گیری (تعریف صفحه)" },
         "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, "conversionFactor", { "key": "isActive", "width": 100 }],
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
@@ -33,7 +32,6 @@
         "args": { "idField": "materialUOMId" },
         "rows": {
           "title": { "en": "Units of measure rows", "fa": "ردیف‌های واحدهای اندازه‌گیری" },
-          "description": { "en": "The rows of the units of measure grid", "fa": "ردیف‌های جدول واحدهای اندازه‌گیری" },
           "as": ["conversionFactor", "isActive", { "materialUOMId": "id" }],
           "search": ["code", "name", "description"]
         }
@@ -46,35 +44,25 @@
           { "key": "code" },
           { "key": "name", "width": 240 },
           { "key": "description", "width": 300 },
-          { "key": "conversionFactor", "header": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "type": "number" },
+          { "key": "conversionFactor", "type": "number" },
           { "key": "isActive", "width": 100 }
         ],
         "buttons": [{ "key": "edit", "url": "/f/uoms/{id}" }, { "key": "toggle", "url": "/a/uoms-toggle" }],
         "buttonsWidth": 280,
-        "args": { "id": "imd-uoms", "idField": "materialUOMId" }
+        "args": { "id": "imd-uoms", "idField": "materialUOMId" },
+        "actions": { "uoms-toggle": { "use": "warehouse.toggle", "redirect": "/p/uoms" } }
       }
     },
     "form": {
       "uoms": {
         "name": { "en": "Create unit of measure", "fa": "ایجاد واحد اندازه‌گیری" },
-        "description": {
-          "en": "Create unit of measure / Edit unit of measure (one form, create and edit modes)",
-          "fa": "ایجاد واحد اندازه‌گیری / ویرایش واحد اندازه‌گیری (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "openIn": "dialog",
           "title": { "en": "New unit of measure", "fa": "واحد اندازه‌گیری جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create unit of measure", "fa": "ایجاد واحد اندازه‌گیری" },
-          "save": {
-            "success": { "en": "Unit of measure created.", "fa": "واحد اندازه‌گیری ایجاد شد." },
-            "redirect": "/p/uoms",
-            "handler": "record.create",
-            "gate": "create",
-            "map": ["code", "name", "description"],
-            "required": ["code", "name"]
-          }
+          "save": { "success": { "en": "Unit of measure created.", "fa": "واحد اندازه‌گیری ایجاد شد." }, "redirect": "/p/uoms", "handler": "record.create", "gate": "create" }
         },
         "edit": {
           "title": { "en": "Edit unit of measure", "fa": "ویرایش واحد اندازه‌گیری" },
@@ -84,13 +72,12 @@
             "success": { "en": "Unit of measure saved.", "fa": "واحد اندازه‌گیری ذخیره شد." },
             "redirect": "/p/uoms",
             "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "description"], "required": ["name"] }
+            "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [{ "field": "code", "maxLength": 30 }, "name", { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
-    },
-    "actions": { "uoms-toggle": { "use": "warehouse.toggle", "redirect": "/p/uoms" } }
+    }
   }
 }

@@ -22,6 +22,7 @@ import derived_words
 import grant_shapes
 import model_sections as ms
 import model_targets
+import named_choices
 import part_shapes
 import shared_pieces
 import step_shapes
@@ -238,7 +239,7 @@ def bring_members(docs: dict[str, dict], records: dict[str, str], chosen: set[st
 def lengthened(doc: dict) -> dict:
     """The container with its short members (shorten.py) written out as members."""
     doc = ms.titled(doc)
-    payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole(doc["payload"]).items()}
+    payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole(doc["payload"], doc["key"]).items()}
     for section, key, member, _ in ms.held(ms.Model(doc["key"], doc), doc):
         payload.setdefault(section, {})[key] = member
     return {**doc,
@@ -314,7 +315,9 @@ def convert_modules(modules: list[str]) -> None:
 def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
     """Everything the containers serve: each definition by kind and key, each menu link by its key, and what a container says beside them."""
     out, unpacked = {}, {path: cv.unpack(doc) for path, doc in containers.items()}
-    tables = {DEF + d["key"]: d["payload"]["instances"][0] for held in unpacked.values() for d in held if d["kind"] == "component"}
+    held_by = named_choices.choices(containers)
+    tables = {DEF + d["key"]: d["payload"]["instances"][0] for held in unpacked.values() for d in held if d["kind"] == "component"
+        and ms.ASKED in d["payload"]["parameters"]}   # the lists of the models; a component every page fills itself is not one
 
     def drawn(part: dict) -> dict:
         shown = tables.get(part.get("component"))
@@ -323,6 +326,7 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
                                            "inputs": {**shown["inputs"], "url": shown["inputs"]["url"].removesuffix(ASKED) + asked}}
 
     for path, doc in containers.items():
+        written_out = {d["key"] for d in unpacked[path]}
         held = [{**d,
             "payload": {**d["payload"],
             "regions": {n: [drawn(p) for p in parts] if isinstance(parts, list) else parts for n, parts in d["payload"]["regions"].items()}}}
@@ -332,54 +336,16 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
         for d in [*({**p, "kind": "page", "key": k, "appKey": doc.get("appKey", "core")} for k, p in pages.items()), *(d for d in held if d["kind"] != "page")]:
             if (d["kind"], d["key"]) in out:
                 raise cv.ConvertError(f"{d['kind']} {d['key']} stands twice ({path})")
-            out[(d["kind"], d["key"])] = d
+            out[(d["kind"], d["key"])] = {**d, "payload": named_choices.whole(d["payload"], held_by)} if d["kind"] in ("page", "form") else d
         for place in places(doc):
             out[("menu link", place.get("key") or next(place[t] for t in cv.MENU_TARGETS if t in place))] = place
         rest = {k: v for k, v in doc["payload"].items() if k not in MEMBERS and not (k == "menu" and doc["kind"] != "module")
             and not (k == "access" and doc["kind"] == "module")}   # each model it is for has it written out
         if doc["kind"] == "model":
-            rest = {k: {n: v for n, v in x.items() if not isinstance(v, dict)} if k in ms.SECTIONS else x for k, x in rest.items()}
+            # an entry the model reader completes itself (its list, details and form) is compared as it is written
+            rest = {k: {n: v for n, v in x.items() if n not in written_out} if k in ms.SECTIONS else x for k, x in rest.items()}
         out[("container", path)] = {**doc, "payload": {k: v for k, v in rest.items() if v != {}}}
     return out
-
-
-def compare(ref: str) -> int:
-    """Prints what differs from the revision; a moved screen and its line in the module are what this conversion is for, so they are counted and not told as a
-    difference."""
-    from spare import lean   # it reads this module
-    before, now = lean(given(load(ref))), lean(given(load()))
-    moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now
-        and ("page", cv.origin_of(before[(kind, key)]).get("key")) in now}
-    names = {key.split("/")[-1][:-5] for key in moved}
-    for (kind, _), doc in before.items():
-        if kind == "container" and doc["kind"] == "module" and (doc["payload"].get("contents") or {}).get("screens"):
-            doc["payload"]["contents"]["screens"] = [s for s in doc["payload"]["contents"]["screens"] if s not in names]
-    differ = [at for at in sorted({*before, *now}) if not ms.same(before.get(at), now.get(at)) and not (at[0] == "container" and at[1] in moved)]
-    for at in differ:
-        print("DIFFERENT", *at, "" if at in before and at in now else "(new)" if at in now else "(gone)")
-    print(f"{len(now)} compared with {ref}: {dict(Counter(k for k, _ in now))}; {len(moved)} screens moved; {len(differ)} differences")
-    return 1 if differ else 0
-
-
-def stays() -> None:
-    docs = load()
-    used, rows, count = users(docs), [], Counter()
-    for path, doc in docs.items():
-        if doc["kind"] != "model":
-            continue
-        for (section, key), reason in convert_model(doc, used)[1].items():
-            by = sorted({u if isinstance(u, str) else f"{u[0][:-1]} {u[1]}" for u in used.get((section, key), set())})
-            more = f" and {len(by) - 3} more" if len(by) > 3 else ""
-            named = ": " + ", ".join(by[:3]) + more if by else ""
-            rows.append(f"| {doc['key']} | {section} | `{key}` | {reason}{named} |")
-            count[(section, reason)] += 1
-    lines = ["# Old members the models still have (SCRUM-1328)", "",
-        "Written by `python tools/unify/readable.py --stays`; do not edit. A source or action stays a member of its model when more than the pages "
-        "and forms of that model use it.", "",
-             "| Section | Reason | Count |", "|---|---|---|", *(f"| {s} | {r} | {n} |" for (s, r), n in sorted(count.items())), "",
-             "| Model | Section | Key | Reason |", "|---|---|---|---|", *rows]
-    (cv.HERE / "old-members.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    print(dict(count))
 
 
 def main() -> int:
@@ -389,6 +355,7 @@ def main() -> int:
     ap.add_argument("--stays", action="store_true")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    from compared import compare, stays   # they read this module
     if a.convert:
         convert_modules(a.convert)
     if a.stays:

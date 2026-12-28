@@ -6,7 +6,7 @@ namespace PEMS.Web.Definitions;
 
 // The grid data source calendar: the reporting period a page asks for, as rows, so a report made of definitions (rows-pipeline) can count within it and show
 // its empty months.
-public sealed class CalendarProvider() : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:calendar")), IGridDataProvider
+public sealed class CalendarProvider() : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const string ProviderKey = "calendar", Custom = "Custom";
     public const int MaxMonths = 60;

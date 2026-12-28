@@ -30617,7 +30617,7 @@
             "formula": "choices['map-status'].fa"
           },
           "priority": {
-            "formula": "if(values['loss-risk'] >= settings['risk-first-from'], 1, if(values['loss-risk'] >= settings['risk-second-from'], 2, 3))",
+            "formula": "if(values['loss-risk'] >= settings['risk-first-from'], 1, values['loss-risk'] >= settings['risk-second-from'], 2, 3)",
             "formulaSettings": "km.limits"
           },
           "title": {},
@@ -30787,7 +30787,7 @@
           },
           "successor": {},
           "transferPriority": {
-            "formula": "if(values['remaining-years'] < settings['years-first-under'], 1, if(values['remaining-years'] <= settings['years-second-up-to'], 2, 3))",
+            "formula": "if(values['remaining-years'] < settings['years-first-under'], 1, values['remaining-years'] <= settings['years-second-up-to'], 2, 3)",
             "formulaSettings": "km.limits"
           },
           "transferStatus": {
@@ -31238,7 +31238,7 @@
           },
           "runningCost": {},
           "savingScore": {
-            "formula": "if((values['adjusted-saving']) >= settings['saving-tier4'], settings['saving-points4'], if((values['adjusted-saving']) >= settings['saving-tier3'], settings['saving-points3'], (if((values['adjusted-saving']) >= settings['saving-tier2'], settings['saving-points2'], if((values['adjusted-saving']) >= settings['saving-tier1'], settings['saving-points1'], 0)))))",
+            "formula": "if((values['adjusted-saving']) >= settings['saving-tier4'], settings['saving-points4'], (values['adjusted-saving']) >= settings['saving-tier3'], settings['saving-points3'], (if((values['adjusted-saving']) >= settings['saving-tier2'], settings['saving-points2'], (values['adjusted-saving']) >= settings['saving-tier1'], settings['saving-points1'], 0)))",
             "formulaSettings": "km.settings"
           },
           "sentToHrOn": {},
@@ -31309,7 +31309,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values.score != null and lookups.criterion['max-score'] != null and values.score > lookups.criterion['max-score']"
+            "when": "values.score > lookups.criterion['max-score']"
           }
         ],
         "write": {

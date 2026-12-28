@@ -96,10 +96,7 @@
                 "vdrSubmissionId": "submission",
                 "zone": "zone"
               },
-              "recordType": "vdr.comment",
-              "required": [
-                "comment-text"
-              ]
+              "recordType": "vdr.comment"
             },
             "values": {
               "attachment": "step:att.id",
@@ -110,7 +107,6 @@
               "pageNumber": "field:pageNumber",
               "pinX": "field:pinX",
               "pinY": "field:pinY",
-              "raisedByName": "field:raisedByName",
               "reference": "field:reference",
               "requiredAction": "field:requiredAction",
               "severity": "field:severity",
@@ -170,19 +166,12 @@
                 "x": "pin-x",
                 "y": "pin-y"
               },
-              "recordType": "vdr.comment",
-              "required": [
-                "comment-text"
-              ]
+              "recordType": "vdr.comment"
             },
             "values": {
               "id": "literal:",
-              "note": "field:note",
-              "page": "field:page",
               "vdrItemId": "step:sub.vdr-item",
-              "vdrSubmissionId": "step:sub.id",
-              "x": "field:x",
-              "y": "field:y"
+              "vdrSubmissionId": "step:sub.id"
             }
           }
         ]
@@ -405,7 +394,6 @@
               "recordType": "vdr.item"
             },
             "values": {
-              "disciplineCodeRaw": "field:disciplineCodeRaw",
               "documentClass": "field:documentClass",
               "documentDescription": "field:documentDescription",
               "documentNumber": "field:documentNumber",
@@ -512,54 +500,28 @@
       "parameters": {
         "steps": [
           {
-            "as": "active",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item is deactivated - no review step is possible on it.",
-                "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "is-active": true
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId"
-            }
-          },
-          {
-            "as": "free",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item {number} is on hold - release the hold first.",
-                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "on-hold": false
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId",
-              "number": "step:active.document-number"
-            }
-          },
-          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This VDR item is deactivated - no review step is possible on it.",
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
+                  },
+                  "when": "row['is-active'] == false"
+                },
+                {
+                  "message": {
+                    "en": "This VDR item {row.document-number} is on hold - release the hold first.",
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                  },
+                  "when": "row['on-hold'] == true"
+                }
+              ],
               "recordType": "vdr.item"
             },
             "values": {
-              "comment": "field:comment",
               "decision": "literal:approve",
               "id": "field:vdrItemId",
               "transition": "literal:discipline-approve"
@@ -581,50 +543,25 @@
       "parameters": {
         "steps": [
           {
-            "as": "active",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item is deactivated - no review step is possible on it.",
-                "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "is-active": true
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId"
-            }
-          },
-          {
-            "as": "free",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item {number} is on hold - release the hold first.",
-                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "on-hold": false
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId",
-              "number": "step:active.document-number"
-            }
-          },
-          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This VDR item is deactivated - no review step is possible on it.",
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
+                  },
+                  "when": "row['is-active'] == false"
+                },
+                {
+                  "message": {
+                    "en": "This VDR item {row.document-number} is on hold - release the hold first.",
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                  },
+                  "when": "row['on-hold'] == true"
+                }
+              ],
               "recordType": "vdr.item"
             },
             "values": {
@@ -650,50 +587,25 @@
       "parameters": {
         "steps": [
           {
-            "as": "active",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item is deactivated - no review step is possible on it.",
-                "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "is-active": true
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId"
-            }
-          },
-          {
-            "as": "free",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item {number} is on hold - release the hold first.",
-                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "on-hold": false
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId",
-              "number": "step:active.document-number"
-            }
-          },
-          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This VDR item is deactivated - no review step is possible on it.",
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
+                  },
+                  "when": "row['is-active'] == false"
+                },
+                {
+                  "message": {
+                    "en": "This VDR item {row.document-number} is on hold - release the hold first.",
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                  },
+                  "when": "row['on-hold'] == true"
+                }
+              ],
               "recordType": "vdr.item"
             },
             "values": {
@@ -813,7 +725,7 @@
                     "en": "A reason is required.",
                     "fa": "دلیل الزامی است."
                   },
-                  "when": "isEmpty(trim(values.reason))"
+                  "when": "isEmpty(values.reason)"
                 },
                 {
                   "message": {
@@ -1438,12 +1350,10 @@
             },
             "values": {
               "area": "field:area",
-              "attachmentId": "field:attachmentId",
               "disciplineId": "field:disciplineId",
               "documentNumber": "field:documentNumber",
               "documentTypeCode": "field:documentTypeCode",
-              "projectId": "field:projectId",
-              "vendorName": "field:vendorName"
+              "projectId": "field:projectId"
             }
           }
         ]
@@ -1462,50 +1372,25 @@
       "parameters": {
         "steps": [
           {
-            "as": "active",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item is deactivated - no review step is possible on it.",
-                "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "is-active": true
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId"
-            }
-          },
-          {
-            "as": "free",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item {number} is on hold - release the hold first.",
-                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "on-hold": false
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId",
-              "number": "step:active.document-number"
-            }
-          },
-          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This VDR item is deactivated - no review step is possible on it.",
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
+                  },
+                  "when": "row['is-active'] == false"
+                },
+                {
+                  "message": {
+                    "en": "This VDR item {row.document-number} is on hold - release the hold first.",
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                  },
+                  "when": "row['on-hold'] == true"
+                }
+              ],
               "recordType": "vdr.item"
             },
             "values": {
@@ -1540,7 +1425,7 @@
                     "en": "A reason is required.",
                     "fa": "دلیل الزامی است."
                   },
-                  "when": "isEmpty(trim(values.reason))"
+                  "when": "isEmpty(values.reason)"
                 },
                 {
                   "message": {
@@ -1684,50 +1569,25 @@
       "parameters": {
         "steps": [
           {
-            "as": "active",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item is deactivated - no review step is possible on it.",
-                "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "is-active": true
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId"
-            }
-          },
-          {
-            "as": "free",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "id"
-              },
-              "missing": {
-                "en": "This VDR item {number} is on hold - release the hold first.",
-                "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
-              },
-              "recordType": "vdr.item",
-              "where": {
-                "on-hold": false
-              }
-            },
-            "values": {
-              "id": "field:vdrItemId",
-              "number": "step:active.document-number"
-            }
-          },
-          {
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
+              "deny": [
+                {
+                  "message": {
+                    "en": "This VDR item is deactivated - no review step is possible on it.",
+                    "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست."
+                  },
+                  "when": "row['is-active'] == false"
+                },
+                {
+                  "message": {
+                    "en": "This VDR item {row.document-number} is on hold - release the hold first.",
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                  },
+                  "when": "row['on-hold'] == true"
+                }
+              ],
               "recordType": "vdr.item"
             },
             "values": {
@@ -1978,6 +1838,7 @@
               "recordType": "vdr.item"
             },
             "values": {
+              "disciplineIds": "field:disciplineIds",
               "id": "field:vdrItemId",
               "purposeOfIssueCode": "field:purposeOfIssueCode",
               "revisionNo": "field:revisionNo",
@@ -2328,7 +2189,7 @@
             "fn": "count",
             "name": "overdue",
             "where": {
-              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row['planned-first-issue-date'] < now()",
+              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
               "notExists": {
                 "match": {
                   "vdr-item": "id"
@@ -2342,7 +2203,7 @@
             "name": "slaOverdue",
             "where": {
               "exists": {
-                "expr": "(row['vendor-issued-date'] != null and row['comment-date'] == null and now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])) or (row['comment-date'] != null and row['reply-sheet-date'] == null and now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days']))",
+                "expr": "(row['comment-date'] == null and now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])) or (row['reply-sheet-date'] == null and now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days']))",
                 "match": {
                   "vdr-item": "id"
                 },
@@ -2543,7 +2404,7 @@
             "texts": "vdr.item.workflow-status"
           },
           {
-            "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
             "name": "overdue"
           },
           {
@@ -2807,7 +2668,7 @@
             "texts": "vdr.item.workflow-status"
           },
           {
-            "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
             "name": "overdue"
           },
           {
@@ -3057,7 +2918,7 @@
             "name": "returnDue"
           },
           {
-            "expression": "if((row['comment-date'] == null and row.contractorDue != null), if(now() > row.contractorDue, 'contractorLate', 'contractor'), if((row['reply-sheet-date'] == null and row.returnDue != null), if(now() > row.returnDue, 'returnLate', 'return'), null))",
+            "expression": "if((row['comment-date'] == null and row.contractorDue != null), if(now() > row.contractorDue, 'contractorLate', 'contractor'), (row['reply-sheet-date'] == null and row.returnDue != null), if(now() > row.returnDue, 'returnLate', 'return'))",
             "name": "dueKind"
           },
           {
@@ -3186,7 +3047,7 @@
             "fn": "count",
             "name": "overdue",
             "where": {
-              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row['planned-first-issue-date'] < now()",
+              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
               "notExists": {
                 "match": {
                   "vdr-item": "id"
@@ -9370,7 +9231,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "disciplineText"
+                "en": "Discipline",
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,
@@ -9593,7 +9455,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "disciplineText"
+                "en": "Discipline",
+                "fa": "دیسیپلین"
               },
               "hidden": false,
               "hideZero": false,

@@ -128,7 +128,9 @@ public sealed class DefinitionStudioTests
                       "order-raise": { "fields": [ "code" ], "actionKey": "order-raise" },
                       "order-note": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "code": "code" } } } ] } },
                       "order-steps": { "fields": [ { "field": "code" } ], "save": { "steps": [ { "handler": "record.create", "writes": [ "code" ] }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } },
-                      "order-first": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "map": { "code": "code" } } }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } } } }
+                      "order-first": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "map": { "code": "code" } } }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } },
+                      "order-asked": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create" } ] } },
+                      "order-flat": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.update", "map": [ "code" ] } ] } } } }
         """;
 
     private const string Stored = Model + "@stored";
@@ -154,6 +156,11 @@ public sealed class DefinitionStudioTests
         Assert.Equal("""["code"]""", (await world.DraftAsync("model"))["form"]!["order-steps"]!["save"]!["steps"]![0]!["writes"]!.ToJsonString());
         Done(await world.Studio.AddLineAsync(Stored, "/form/order-first/fields", "amount", User));   // SCRUM-1430: of two records it makes, the one of the model gets the field
         Assert.Equal([["amount", "code"], ["note"]], ((JsonArray)(await world.DraftAsync("model"))["form"]!["order-first"]!["save"]!["steps"]!).Select(s => ((JsonObject)s!["parameters"]!["map"]!).Select(f => f.Key).Order().ToArray()));
+        Done(await world.Studio.AddLineAsync(Stored, "/form/order-asked/fields", "amount", User));   // it saves what the form asks: nothing else to change
+        Done(await world.Studio.AddLineAsync(Stored, "/form/order-flat/fields", "amount", User));
+        var forms = (await world.DraftAsync("model"))["form"]!;
+        Assert.Equal("""[{"handler":"record.create"}]""", forms["order-asked"]!["save"]!["steps"]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"code":"code","amount":"amount"}"""), forms["order-flat"]!["save"]!["steps"]![0]!["map"]));
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-raise/fields", "amount", User)).Success);   // an action of its own
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-note/fields", "amount", User)).Success);    // it writes a record of another model
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order/fields", "amount", User)).Success);      // twice

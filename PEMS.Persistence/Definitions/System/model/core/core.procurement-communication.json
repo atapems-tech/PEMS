@@ -172,7 +172,7 @@
         "submitLabel": { "en": "Respond", "fa": "پاسخ" },
         "columns": 1,
         "fields": [
-          { "field": "package", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "optionsFrom": null },
+          { "field": "package", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" } },
           { "use": "communication" },
           { "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }
         ]

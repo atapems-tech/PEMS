@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import convert as cv   # noqa: E402
 import model_sections as ms   # noqa: E402
 import readable   # noqa: E402
+import short_labels   # noqa: E402
 import shorten   # noqa: E402
 
 T = lambda en, fa: {"en": en, "fa": fa}   # noqa: E731
@@ -127,10 +128,10 @@ class ConvertTests(unittest.TestCase):
             if "columns" in container:
                 self.assertEqual(ms.whole_storage(container["payload"])["storage"]["adopt"]["columns"], container["columns"])
             if "fields" in container:   # the titles the names and the values give
-                self.assertEqual(ms.whole(container["payload"])["fields"], container["fields"])
+                self.assertEqual(ms.whole(container["payload"], container["key"])["fields"], container["fields"])
             long = readable.lengthened({k: v for k, v in container.items() if k not in ("gives", "columns", "fields")})
             short = shorten.shorten(long, readable.users({"x": long}))
-            self.assertEqual(ms.norm(readable.lengthened(short)), ms.norm(long), "shortened, it gives the same")
+            self.assertTrue(shorten.same_documents(long, short), "shortened, it gives the same")
             self.assertLess(len(ms.norm(short["payload"])), len(ms.norm(long["payload"])))
             if "fields" in container:
                 self.assertEqual({k: short["payload"][k] for k in ("fields", "views")}, {k: container["payload"][k] for k in ("fields", "views")},
@@ -151,12 +152,12 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual([ms.standard(n) for n in ("status", "statusText", "project-id", "title-fa", "Id", "caliber", None)],
                          [ms.STANDARD["status"], ms.STANDARD["status"], ms.STANDARD["project"], ms.STANDARD["titleFa"], None, None, None])
         for field in ({"slug": "status", "title": T("State", "وضعیت")}, {"slug": "caliber", "title": T("Size", "اندازه")}, {"slug": "status", "title": None}):
-            self.assertEqual(shorten.bare_field(field), field)
-        self.assertEqual(shorten.bare_field({"slug": "status", "title": ms.STANDARD["status"],
+            self.assertEqual(short_labels.bare_field(field), field)
+        self.assertEqual(short_labels.bare_field({"slug": "status", "title": ms.STANDARD["status"],
             "choices": [{"slug": "a", "value": "A", "title": T("A", "A")}, {"slug": "b", "title": T("b", "b")}]}),
                          {"slug": "status", "choices": [{"slug": "a", "value": "A"}, {"slug": "b", "title": T("b", "b")}]})
         kept = {"key": "status", "type": "badge"}   # a column without a header stays as it is: the grid heads it
-        self.assertEqual(shorten.short_column(ms.Model("shop.x", doc("screen", "shop.x", {})), kept, None), kept)
+        self.assertEqual(short_labels.short_column(ms.Model("shop.x", doc("screen", "shop.x", {})), kept, None), kept)
 
     def test_a_page_leaves_the_texts_of_its_container_out_and_gets_them_back(self):
         screen = doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines"}, "pages": {

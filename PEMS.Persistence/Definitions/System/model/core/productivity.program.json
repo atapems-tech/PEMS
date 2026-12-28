@@ -12,7 +12,6 @@
       "titleField": "program-title",
       "workflow": "program",
       "legacy": {
-        "recordType": "productivity-program",
         "choices": [{ "column": "programType", "field": "program-type", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-programs", "columns": { "programTypeName": "program-type", "programType": "program-type" } }]
       }

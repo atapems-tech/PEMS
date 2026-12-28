@@ -145,6 +145,15 @@ else
     private bool IsRunStart(int i) => IsTabRun(i) && !IsLink(i - 1);
     private IEnumerable<ContentBlock> RunFrom(int i) { for (var j = i; IsLink(j); j++) yield return Options.Blocks[j]; }
     private IEnumerable<(ContentBlock Block, int Index)> Indexed() => Options.Blocks.Select((x, i) => (x, i));
+    /// <summary>The link blocks as links of a toolbar, with the class each has among the blocks: one of a row of links, or one alone.</summary>
+    internal static List<GridLink> LinksOf(ContentBlocksOptions options)
+    {
+        var blocks = options.Blocks;
+        bool Link(int i) => i >= 0 && i < blocks.Count && blocks[i].Type == "link";
+        return blocks.Select((block, i) => (block, i)).Where(b => Link(b.i) && SafeHref(b.block.Href) is not null)
+            .Select(b => new GridLink(b.block.Href!, b.block.Text ?? TranslatableText.Empty, Join(Link(b.i - 1) || Link(b.i + 1) ? "nav-link" : "link-primary",
+                b.block.Css), null)).ToList();
+    }
     /// <summary>The links of a run as tabs: the block, its safe path and whether it is the current page; a link without a safe path is left out.</summary>
     private IEnumerable<(ContentBlock Tab, string Href, bool Active)> TabsFrom(int i)
         => RunFrom(i).Select(t => (Tab: t, Href: SafeHref(t.Href))).Where(t => t.Href is not null)

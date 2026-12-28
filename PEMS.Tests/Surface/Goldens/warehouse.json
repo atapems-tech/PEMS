@@ -315,10 +315,6 @@
                   "model": "warehouse.unit"
                 }
               }
-            },
-            "values": {
-              "warehouseId": "field:warehouseId",
-              "workOrderId": "field:workOrderId"
             }
           },
           {
@@ -685,8 +681,6 @@
             },
             "values": {
               "quantity": "field:quantity",
-              "warehouseId": "field:warehouseId",
-              "workOrderId": "field:workOrderId",
               "workOrderMaterialId": "field:workOrderMaterialId"
             }
           },
@@ -10416,7 +10410,9 @@
       "warehouse-intake-source-line"
     ],
     "menu": [
+      "warehouse.inventory-screen-menu",
       "warehouse.irn-model-menu",
+      "warehouse.master-data-screen-menu",
       "warehouse.material-item-model-menu",
       "warehouse.movement-model-menu",
       "warehouse.replenishment-model-menu",

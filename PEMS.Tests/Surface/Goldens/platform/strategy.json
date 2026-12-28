@@ -1764,9 +1764,6 @@
               }
             },
             "values": {
-              "overrideIntervalDays": "field:overrideIntervalDays",
-              "overrideJustification": "field:overrideJustification",
-              "overrideTaskNote": "field:overrideTaskNote",
               "tag": "step:tag.tag-number"
             }
           },
@@ -1995,7 +1992,6 @@
             },
             "values": {
               "actionType": "literal:Approve",
-              "comment": "field:comment",
               "id": "field:id",
               "recordId": "field:id"
             }
@@ -2124,7 +2120,6 @@
             },
             "values": {
               "actionType": "literal:Reject",
-              "comment": "field:comment",
               "id": "field:id",
               "recordId": "field:id"
             }
@@ -3762,10 +3757,10 @@
         "fields": [
           "tag-number",
           "name",
-          "equipment-type",
           "equipment-class",
-          "discipline",
-          "functional-location"
+          "functional-location",
+          "equipment-type",
+          "discipline"
         ],
         "permission": "MaintenanceStrategy.Approve",
         "recordType": "assets.equipment",
@@ -4853,7 +4848,6 @@
         "fields": [
           "plan-number",
           "title",
-          "next-due-date",
           {
             "hidden": true,
             "name": "equipment"
@@ -4861,7 +4855,8 @@
           {
             "hidden": true,
             "name": "strategy"
-          }
+          },
+          "next-due-date"
         ],
         "lookups": [
           {
@@ -10431,7 +10426,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Assigned Date",
+                "en": "Assigned date",
                 "fa": "تاریخ تخصیص"
               },
               "hidden": false,
@@ -10499,7 +10494,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Override Justification",
+                "en": "Override justification",
                 "fa": "توجیه استثنا"
               },
               "hidden": false,
@@ -10668,7 +10663,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Assigned Date",
+                "en": "Assigned date",
                 "fa": "تاریخ تخصیص"
               },
               "hidden": false,
@@ -10736,7 +10731,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Override Justification",
+                "en": "Override justification",
                 "fa": "توجیه استثنا"
               },
               "hidden": false,
@@ -11304,7 +11299,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Plan Number",
+                "en": "Plan number",
                 "fa": "شماره برنامه"
               },
               "hidden": false,
@@ -11404,7 +11399,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Plan Number",
+                "en": "Plan number",
                 "fa": "شماره برنامه"
               },
               "hidden": false,
@@ -11519,7 +11514,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Approved At",
+                "en": "Approved at",
                 "fa": "زمان تأیید"
               },
               "hidden": false,
@@ -11614,7 +11609,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Approved At",
+                "en": "Approved at",
                 "fa": "زمان تأیید"
               },
               "hidden": false,
@@ -12205,41 +12200,12 @@
               "width": 90
             },
             "consequence": {
-              "actions": [],
-              "filterable": true,
               "header": {
                 "en": "Consequence",
                 "fa": "پیامد"
               },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
               "key": "consequence",
-              "labels": {
-                "Environmental": {
-                  "en": "Environmental",
-                  "fa": "زیست‌محیطی"
-                },
-                "Hidden": {
-                  "en": "Hidden",
-                  "fa": "پنهان"
-                },
-                "NonOperational": {
-                  "en": "Non-operational",
-                  "fa": "غیرعملیاتی"
-                },
-                "Operational": {
-                  "en": "Operational",
-                  "fa": "عملیاتی"
-                },
-                "Safety": {
-                  "en": "Safety",
-                  "fa": "ایمنی"
-                }
-              },
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
+              "labels": "maintenance.strategy.consequence-category",
               "tones": {
                 "Environmental": "warning",
                 "Operational": "info",
@@ -12300,45 +12266,12 @@
               "width": 200
             },
             "frequency": {
-              "actions": [],
-              "filterable": true,
               "header": {
                 "en": "Frequency",
                 "fa": "تناوب"
               },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
               "key": "frequency",
-              "labels": {
-                "Daily": {
-                  "en": "Daily",
-                  "fa": "روزانه"
-                },
-                "Monthly": {
-                  "en": "Monthly",
-                  "fa": "ماهانه"
-                },
-                "Quarterly": {
-                  "en": "Quarterly",
-                  "fa": "سه‌ماهه"
-                },
-                "SemiAnnual": {
-                  "en": "Semi-annual",
-                  "fa": "شش‌ماهه"
-                },
-                "Weekly": {
-                  "en": "Weekly",
-                  "fa": "هفتگی"
-                },
-                "Yearly": {
-                  "en": "Yearly",
-                  "fa": "سالانه"
-                }
-              },
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
+              "labels": "maintenance.strategy.frequency",
               "type": "badge",
               "width": 110
             },
@@ -12377,45 +12310,12 @@
               "width": 110
             },
             "status": {
-              "actions": [],
-              "filterable": true,
               "header": {
                 "en": "Status",
                 "fa": "وضعیت"
               },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
               "key": "status",
-              "labels": {
-                "Active": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
-                "Approved": {
-                  "en": "Approved",
-                  "fa": "تاییدشده"
-                },
-                "Draft": {
-                  "en": "Draft",
-                  "fa": "پیش‌نویس"
-                },
-                "InReview": {
-                  "en": "In review",
-                  "fa": "در حال بازبینی"
-                },
-                "Retired": {
-                  "en": "Retired",
-                  "fa": "بایگانی‌شده"
-                },
-                "Superseded": {
-                  "en": "Superseded",
-                  "fa": "جایگزین‌شده"
-                }
-              },
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
+              "labels": "maintenance.strategy.status",
               "tones": {
                 "Active": "success",
                 "Approved": "info",
@@ -12426,49 +12326,12 @@
               "width": 120
             },
             "strategyType": {
-              "actions": [],
-              "filterable": true,
               "header": {
-                "en": "Strategy Type",
+                "en": "Strategy type",
                 "fa": "نوع استراتژی"
               },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
               "key": "strategyType",
-              "labels": {
-                "CBM": {
-                  "en": "Condition-based (on-condition)",
-                  "fa": "مبتنی بر وضعیت"
-                },
-                "Corrective": {
-                  "en": "Corrective",
-                  "fa": "اصلاحی"
-                },
-                "FailureFinding": {
-                  "en": "Failure-finding",
-                  "fa": "کشف خرابی پنهان"
-                },
-                "Predictive": {
-                  "en": "Predictive",
-                  "fa": "پیش‌بینانه"
-                },
-                "Preventive": {
-                  "en": "Preventive (scheduled restoration/discard)",
-                  "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)"
-                },
-                "Redesign": {
-                  "en": "Redesign",
-                  "fa": "بازطراحی"
-                },
-                "RunToFailure": {
-                  "en": "Run to failure",
-                  "fa": "اجرا تا خرابی"
-                }
-              },
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
+              "labels": "maintenance.strategy.strategy-type",
               "type": "badge",
               "width": 130
             },
@@ -12573,41 +12436,12 @@
               "width": 90
             },
             "consequence": {
-              "actions": [],
-              "filterable": true,
               "header": {
                 "en": "Consequence",
                 "fa": "پیامد"
               },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
               "key": "consequence",
-              "labels": {
-                "Environmental": {
-                  "en": "Environmental",
-                  "fa": "زیست‌محیطی"
-                },
-                "Hidden": {
-                  "en": "Hidden",
-                  "fa": "پنهان"
-                },
-                "NonOperational": {
-                  "en": "Non-operational",
-                  "fa": "غیرعملیاتی"
-                },
-                "Operational": {
-                  "en": "Operational",
-                  "fa": "عملیاتی"
-                },
-                "Safety": {
-                  "en": "Safety",
-                  "fa": "ایمنی"
-                }
-              },
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
+              "labels": "maintenance.strategy.consequence-category",
               "tones": {
                 "Environmental": "warning",
                 "Operational": "info",
@@ -12668,45 +12502,12 @@
               "width": 200
             },
             "frequency": {
-              "actions": [],
-              "filterable": true,
               "header": {
                 "en": "Frequency",
                 "fa": "تناوب"
               },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
               "key": "frequency",
-              "labels": {
-                "Daily": {
-                  "en": "Daily",
-                  "fa": "روزانه"
-                },
-                "Monthly": {
-                  "en": "Monthly",
-                  "fa": "ماهانه"
-                },
-                "Quarterly": {
-                  "en": "Quarterly",
-                  "fa": "سه‌ماهه"
-                },
-                "SemiAnnual": {
-                  "en": "Semi-annual",
-                  "fa": "شش‌ماهه"
-                },
-                "Weekly": {
-                  "en": "Weekly",
-                  "fa": "هفتگی"
-                },
-                "Yearly": {
-                  "en": "Yearly",
-                  "fa": "سالانه"
-                }
-              },
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
+              "labels": "maintenance.strategy.frequency",
               "type": "badge",
               "width": 110
             },
@@ -12745,45 +12546,12 @@
               "width": 110
             },
             "status": {
-              "actions": [],
-              "filterable": true,
               "header": {
                 "en": "Status",
                 "fa": "وضعیت"
               },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
               "key": "status",
-              "labels": {
-                "Active": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
-                "Approved": {
-                  "en": "Approved",
-                  "fa": "تاییدشده"
-                },
-                "Draft": {
-                  "en": "Draft",
-                  "fa": "پیش‌نویس"
-                },
-                "InReview": {
-                  "en": "In review",
-                  "fa": "در حال بازبینی"
-                },
-                "Retired": {
-                  "en": "Retired",
-                  "fa": "بایگانی‌شده"
-                },
-                "Superseded": {
-                  "en": "Superseded",
-                  "fa": "جایگزین‌شده"
-                }
-              },
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
+              "labels": "maintenance.strategy.status",
               "tones": {
                 "Active": "success",
                 "Approved": "info",
@@ -12794,49 +12562,12 @@
               "width": 120
             },
             "strategyType": {
-              "actions": [],
-              "filterable": true,
               "header": {
-                "en": "Strategy Type",
+                "en": "Strategy type",
                 "fa": "نوع استراتژی"
               },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
               "key": "strategyType",
-              "labels": {
-                "CBM": {
-                  "en": "Condition-based (on-condition)",
-                  "fa": "مبتنی بر وضعیت"
-                },
-                "Corrective": {
-                  "en": "Corrective",
-                  "fa": "اصلاحی"
-                },
-                "FailureFinding": {
-                  "en": "Failure-finding",
-                  "fa": "کشف خرابی پنهان"
-                },
-                "Predictive": {
-                  "en": "Predictive",
-                  "fa": "پیش‌بینانه"
-                },
-                "Preventive": {
-                  "en": "Preventive (scheduled restoration/discard)",
-                  "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)"
-                },
-                "Redesign": {
-                  "en": "Redesign",
-                  "fa": "بازطراحی"
-                },
-                "RunToFailure": {
-                  "en": "Run to failure",
-                  "fa": "اجرا تا خرابی"
-                }
-              },
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
+              "labels": "maintenance.strategy.strategy-type",
               "type": "badge",
               "width": 130
             },
@@ -12875,6 +12606,9 @@
         }
       },
       "permission": "MaintenanceStrategy.View",
+      "problems": {
+        "Instance \"list.grid\": The options are not valid for 'data-grid': /columns/0/header type; /columns/1/header type; /columns/2/header type; /columns/2/labels type; /columns/3/header type; /columns/4/header type; /columns/4/labels type; /columns/5/header type; /columns/5/labels type; /columns/6/header type; /columns/6/labels type; /columns/7/header type; /columns/8/header type; /columns/9/header type; /columns/10/header type; /texts/search type; /texts/columns type; /texts/density type; /texts/compact type; /texts/comfortable type; /texts/export type; /texts/views type; /texts/saveView type; /texts/viewName type; /texts/loading type; /texts/empty type; /texts/error type; /texts/rows type; /texts/selected type; /texts/selectAllMatching type; /texts/clearSelection type; /texts/filter type; /texts/delete type (Parameter 'optionsJson')": true
+      },
       "route": "strategy-list",
       "title": {
         "en": "Maintenance strategies",
@@ -13238,7 +12972,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Plan Number",
+                "en": "Plan number",
                 "fa": "شماره برنامه"
               },
               "hidden": false,
@@ -13320,7 +13054,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Plan Number",
+                "en": "Plan number",
                 "fa": "شماره برنامه"
               },
               "hidden": false,

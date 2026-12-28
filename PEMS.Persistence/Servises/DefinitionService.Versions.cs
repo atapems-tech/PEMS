@@ -58,7 +58,7 @@ public sealed partial class DefinitionService
 
     private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload)
     {
-        if (DefinitionMembers.ContainerErrors(kind, canonicalPayload, _kinds, _limits) is { } errors) return errors;   // SCRUM-1315
+        if (DefinitionMembers.ContainerErrors(kind, canonicalPayload, _kinds, _limits) is { } errors) return errors;
         return _kinds.TryGetValue(kind, out var k) ? k.Validate(canonicalPayload, _limits) : [UnknownKind("/kind", kind)];
     }
 
@@ -203,8 +203,8 @@ public sealed partial class DefinitionService
     {
         if (!await SaveAsync(ct)) return DetailOutcome.Stale();
         if (evictKind != null) _store.Evict(evictKind);
-        if (alsoEvict != null) _store.Evict(alsoEvict);   // SCRUM-1315: the container an old-key publish went into
-        if (evictKind != null && def.PublishedVersion is { } published)   // a publish or a rollback: SCRUM-1252, what follows it
+        if (alsoEvict != null) _store.Evict(alsoEvict);   // the container an old-key publish went into
+        if (evictKind != null && def.PublishedVersion is { } published)   // what follows a publish or a rollback
         {
             var targets = new List<(string Kind, string Key)> { (def.Kind, def.Key) };
             // A container's head under another kind or key (a flow's workflow, a model's record type) is published with it, so what follows its publish

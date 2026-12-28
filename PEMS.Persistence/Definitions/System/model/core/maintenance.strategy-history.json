@@ -65,13 +65,21 @@
         "set": { "override-status": "'Approved'", "override-approved-by": "values.employee", "override-approved-at": "now()" },
         "values": { "employee": "context:employeeId" }
       },
-      "assignment": { "field": "assignment", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true, "optionsFrom": null },
+      "assignment": { "field": "assignment", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true },
       "comment": { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null },
-      "fields-of-decision": [
-        { "use": "assignment" },
-        { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "optionsFrom": null },
-        { "use": "comment" }
-      ]
+      "fields-of-decision": [{ "use": "assignment" }, { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number" }, { "use": "comment" }],
+      "override-decided": {
+        "as": "v",
+        "handler": "values.compute",
+        "refuse": [
+          { "when": "values.held != 'Pending'", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } },
+          {
+            "when": "not isEmpty(values.employee) and values.employee == values.requestedBy",
+            "message": { "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد.", "en": "Separation of duties: you cannot approve or reject your own work." }
+          }
+        ],
+        "values": { "held": "step:a.override-status", "requestedBy": "step:a.override-requested-by", "employee": "context:employeeId" }
+      }
     },
     "storage": {
       "adopt": {
@@ -144,18 +152,7 @@
           "redirect": "/p/strategy-details?id={strategyId}",
           "steps": [
             { "use": "read-assignment" },
-            {
-              "as": "v",
-              "handler": "values.compute",
-              "refuse": [
-                { "when": "values.held != 'Pending'", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } },
-                {
-                  "when": "not isEmpty(values.employee) and values.employee == values.requestedBy",
-                  "message": { "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد.", "en": "Separation of duties: you cannot approve or reject your own work." }
-                }
-              ],
-              "values": { "held": "step:a.override-status", "requestedBy": "step:a.override-requested-by", "employee": "context:employeeId" }
-            },
+            { "use": "override-decided" },
             { "use": "decide" },
             { "use": "still-pending" },
             { "use": "read-tag" },
@@ -176,17 +173,10 @@
           "steps": [
             { "use": "read-assignment" },
             {
-              "as": "v",
-              "handler": "values.compute",
-              "refuse": [
-                { "when": "values.held != 'Pending'", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } },
-                {
-                  "when": "not isEmpty(values.employee) and values.employee == values.requestedBy",
-                  "message": { "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد.", "en": "Separation of duties: you cannot approve or reject your own work." }
-                },
-                { "when": "isEmpty(values.comment)", "message": { "fa": "هنگام رد، نوشتن توضیح الزامی است.", "en": "A comment is required when rejecting." } }
-              ],
-              "values": { "held": "step:a.override-status", "requestedBy": "step:a.override-requested-by", "employee": "context:employeeId" }
+              "use": "override-decided",
+              "more": {
+                "refuse": [{ "when": "isEmpty(values.comment)", "message": { "fa": "هنگام رد، نوشتن توضیح الزامی است.", "en": "A comment is required when rejecting." } }]
+              }
             },
             { "use": "decide", "set": { "override-status": "'Rejected'" } },
             { "use": "still-pending" },
@@ -231,12 +221,7 @@
                 "why": "trim(values.overrideJustification)",
                 "summary": "coalesce(values.tag, '') + ': interval=' + (isEmpty(values.overrideIntervalDays) ? '-' : values.overrideIntervalDays)"
               },
-              "values": {
-                "overrideIntervalDays": "field:overrideIntervalDays",
-                "overrideTaskNote": "field:overrideTaskNote",
-                "overrideJustification": "field:overrideJustification",
-                "tag": "step:tag.tag-number"
-              }
+              "values": { "tag": "step:tag.tag-number" }
             },
             {
               "as": "done",
@@ -253,14 +238,14 @@
                 "override-approved-by": "null",
                 "override-approved-at": "null"
               },
-              "values": { "note": "step:v.note", "why": "step:v.why", "employee": "context:employeeId" }
+              "values": { "step:v": ["note", "why"], "employee": "context:employeeId" }
             },
             { "use": "log", "values": { "action": "literal:OverrideRequested", "summary": "step:v.summary", "note": "step:v.why" } }
           ]
         },
         "fields": [
           { "use": "assignment" },
-          { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "optionsFrom": null },
+          { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number" },
           { "name": "overrideIntervalDays", "kind": "number", "label": { "en": "Interval (days)", "fa": "فاصله (روز)" }, "min": 1 },
           { "name": "overrideTaskNote", "kind": "textarea", "label": { "en": "Task note", "fa": "یادداشت وظیفه" }, "maxLength": 1000, "span": 2 },
           {
@@ -314,7 +299,7 @@
             },
             {
               "handler": "record.create",
-              "parameters": { "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number", "note": "comment" }] },
+              "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number", "note": "comment" }],
               "values": {
                 "action": "literal:Retired",
                 "version": "step:s.version-number",

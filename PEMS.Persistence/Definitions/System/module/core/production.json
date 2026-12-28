@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 2,
   "title": { "en": "Production", "fa": "تولید" },
-  "description": {
-    "en": "The definitions of production, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های تولید، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "production" },
     "shared": {
@@ -146,6 +142,31 @@
           { "permission": "Production.ReleaseHold" },
           { "permission": "Production.Delete" }
         ]
+      },
+      "lines-of-a-run": {
+        "parameters": {
+          "fields": ["run", "material", "quantity", "uomId", "inventory-transaction", "employeeId", "transactionDate", "notes"],
+          "sort": ["-id"],
+          "lookups": [
+            { "name": "materialText", "field": "material", "label": "material-code" },
+            { "name": "uomText", "field": "uom", "label": "code" },
+            { "name": "employeeText", "field": "employee", "label": "{first-name} {last-name}" }
+          ],
+          "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
+          "permission": "Production.View",
+          "as": {
+            "material": "materialText",
+            "uom": "uomText",
+            "employee": "employeeText",
+            "productionRunId": "run",
+            "materialItemId": "material",
+            "inventoryTransactionId": "inventory-transaction"
+          }
+        }
+      },
+      "run-line-entity": {
+        "permissions": { "read": "Production.View" },
+        "fields": { "ProductionRunId": "read", "Quantity": "read", "UomId": "read", "EmployeeId": "read", "TransactionDate": "read", "Notes": "read" }
       }
     },
     "permissions": {
@@ -211,26 +232,11 @@
               }
             },
             "ProductionOutput": {
+              "use": "run-line-entity",
               "key": "ProductionOutputId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "ProductionRunId": "read",
-                "MaterialItemId": "read",
-                "ProductionBatchId": "read",
-                "Quantity": "read",
-                "UomId": "read",
-                "OutputClassification": "read",
-                "InventoryTransactionId": "read",
-                "EmployeeId": "read",
-                "TransactionDate": "read",
-                "Notes": "read"
-              }
+              "fields": { "MaterialItemId": "read", "ProductionBatchId": "read", "OutputClassification": "read", "InventoryTransactionId": "read" }
             },
-            "ProductionLoss": {
-              "key": "ProductionLossId",
-              "permissions": { "read": "Production.View" },
-              "fields": { "ProductionRunId": "read", "Quantity": "read", "UomId": "read", "LossCategory": "read", "EmployeeId": "read", "TransactionDate": "read", "Notes": "read" }
-            },
+            "ProductionLoss": { "use": "run-line-entity", "key": "ProductionLossId", "fields": { "LossCategory": "read" } },
             "ProductionRecipeItem": {
               "key": "ProductionRecipeItemId",
               "permissions": { "read": "Production.View", "create": "Production.Edit" },
@@ -318,19 +324,9 @@
               "fields": { "ProductionOrderId": "read", "ProductionRunId": "read", "EventType": "read", "EventDate": "read", "EmployeeId": "read", "Details": "read" }
             },
             "ProductionInput": {
+              "use": "run-line-entity",
               "key": "ProductionInputId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "ProductionRunId": "read",
-                "MaterialItemId": "read",
-                "Quantity": "read",
-                "UomId": "read",
-                "SourceProductionBatchId": "read",
-                "InventoryTransactionId": "read",
-                "EmployeeId": "read",
-                "TransactionDate": "read",
-                "Notes": "read"
-              }
+              "fields": { "MaterialItemId": "read", "SourceProductionBatchId": "read", "InventoryTransactionId": "read" }
             },
             "ProductionRecipe": {
               "key": "ProductionRecipeId",
@@ -355,7 +351,6 @@
       "production-governance": {
         "version": 1,
         "title": { "fa": "تولید: تفکیک وظایف", "en": "Production: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
         "payload": {
           "module": "Production",
           "permissions": [
@@ -425,7 +420,7 @@
         "production.work-center"
       ],
       "flows": ["production.batch", "production.order", "production.run"],
-      "screens": ["core.production-dashboard", "core.report-operations"]
+      "screens": ["production.dashboard", "production.report"]
     },
     "access": {
       "runs": {

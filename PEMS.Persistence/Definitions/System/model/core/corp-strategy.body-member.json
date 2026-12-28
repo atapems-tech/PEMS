@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "عضو نهاد", "en": "Body member" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "body-member", "titleField": "post", "legacy": { "recordType": "corp-strategy-body-member" } },
+    "model": { "module": "corp-strategy", "slug": "body-member", "titleField": "post", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 14, "key": "corp-strategy-body-member-link" },
     "fields": [
       { "slug": "body", "type": "lookup", "title": { "fa": "نهاد", "en": "Body" }, "target": "corp-strategy.governance-body", "required": true },
@@ -36,7 +36,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "عضو نهاد جدید", "en": "New body member" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: عضو نهاد", "en": "Edit: Body member" }, "actionKey": "corp-strategy-body-member-update", "warnOnLeave": true },
-        "fields": [{ "name": "body", "optionsFrom": "corp-strategy-governance-body-options" }, "post", "post-fa", "body-role", "body-role-fa", "basis", "basis-fa"]
+        "fields": ["body", "post", "post-fa", "body-role", "body-role-fa", "basis", "basis-fa"]
       }
     },
     "detail": {

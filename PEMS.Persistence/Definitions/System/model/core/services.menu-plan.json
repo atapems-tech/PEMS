@@ -10,7 +10,6 @@
       "slug": "menu-plan",
       "titleField": "menu",
       "legacy": {
-        "recordType": "services-menu-plan",
         "choices": [
           { "column": "mealId", "field": "meal", "recordType": "services-meal", "value": "code" },
           { "column": "approvalId", "field": "approval", "recordType": "services-menu-approval", "value": "code" }

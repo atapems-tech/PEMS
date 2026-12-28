@@ -10,7 +10,6 @@
       "slug": "vehicle-handover",
       "titleField": "plate",
       "legacy": {
-        "recordType": "services-vehicle-handover",
         "choices": [{ "column": "directionId", "field": "direction", "recordType": "services-handover-direction", "value": "code" }],
         "views": [{ "key": "services-vehicle-handover", "columns": { "directionName": "direction" } }]
       }

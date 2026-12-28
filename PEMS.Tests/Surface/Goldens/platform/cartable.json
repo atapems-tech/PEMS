@@ -2405,45 +2405,20 @@
           "slugFrozen": false
         },
         "density": {
-          "autoFocus": false,
-          "columnToggles": false,
           "default": "normal",
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Row density",
             "fa": "تراکم ردیف‌ها"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "density",
-          "options": [
-            {
-              "label": {
-                "en": "Comfortable",
-                "fa": "راحت"
-              },
-              "value": "normal"
-            },
-            {
-              "label": {
-                "en": "Compact",
-                "fa": "فشرده"
-              },
-              "value": "compact"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "correspondence.cartable-setting.density",
+            "only": [
+              "normal",
+              "compact"
+            ]
+          }
         },
         "frozenColumns": {
           "autoFocus": false,
@@ -2671,45 +2646,20 @@
           "slugFrozen": false
         },
         "density": {
-          "autoFocus": false,
-          "columnToggles": false,
           "default": "normal",
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Row density",
             "fa": "تراکم ردیف‌ها"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "density",
-          "options": [
-            {
-              "label": {
-                "en": "Comfortable",
-                "fa": "راحت"
-              },
-              "value": "normal"
-            },
-            {
-              "label": {
-                "en": "Compact",
-                "fa": "فشرده"
-              },
-              "value": "compact"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "correspondence.cartable-setting.density",
+            "only": [
+              "normal",
+              "compact"
+            ]
+          }
         },
         "frozenColumns": {
           "autoFocus": false,

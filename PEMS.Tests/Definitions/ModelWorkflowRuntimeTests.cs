@@ -130,7 +130,7 @@ public sealed class ModelWorkflowRuntimeTests
         var args = JsonNode.Parse((await flowing.GetPublishedAsync("page", "desk.ticket._detail"))!.PayloadJson)!["args"]!;
         Assert.Equal(("/d/desk.ticket.workflow?f.id={{params.id|url}}", "/a/desk.ticket.transition"), ((string?)args["workflowUrl"], (string?)args["workflowAction"]));
 
-        var details = JsonNode.Parse(RegisteredDefinitions.Get("component", "entity-details")!.PayloadJson)!;   // the template has the optional workflow part
+        var details = JsonNode.Parse(ShippedComponents.Payload("entity-details"))!;   // the template has the optional workflow part
         Assert.NotNull(details["parameters"]!["workflowUrl"]);
         Assert.Contains(details["regions"]!["content"]!.AsArray(), i => (string?)i!["component"] == "def:entity-workflow");
     }

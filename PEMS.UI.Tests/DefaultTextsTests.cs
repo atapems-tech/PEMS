@@ -66,6 +66,18 @@ public sealed class DefaultTextsTests
         Assert.Throws<KeyNotFoundException>(() => DefaultTexts.Text("no.such.text"));
     }
 
+    /// <summary>A text two places share is written at one of them; the other says where it stands, and both give the same.</summary>
+    [Fact]
+    public void A_text_is_written_once()
+    {
+        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(UiScripts.Root, "PEMS.UI.Abstractions", "default-texts.json")));
+        var written = new[] { "columns", "rowActions", "texts" }.SelectMany(group => file.RootElement.GetProperty(group).EnumerateObject()
+            .Where(text => text.Value.ValueKind == JsonValueKind.Object)
+            .Select(text => (Key: $"{group}.{text.Name}", Text: (text.Value.GetProperty("en").GetString(), text.Value.GetProperty("fa").GetString()))));
+        Assert.Empty(written.GroupBy(w => w.Text).Where(same => same.Count() > 1).Select(same => string.Join(" = ", same.Select(w => w.Key))));
+        Assert.Equal(DefaultTexts.ColumnHeader("status", null), DefaultTexts.Text("stagedImport.status"));
+    }
+
     /// <summary>SCRUM-1445: a changed text stands before the shipped one, a language left out keeps its words, and one that cannot be filled is not
     /// used.</summary>
     [Fact]
@@ -83,6 +95,22 @@ public sealed class DefaultTextsTests
             Assert.Equal(DefaultTexts.In(DefaultTexts.Shipped(Key)!, "en").Replace("{0}", "why"), DefaultTexts.Format(Key, "why").Texts["en"]);
         }
         finally { DefaultTexts.Change(new Dictionary<string, TranslatableText>()); }
+    }
+
+    [Fact]
+    public void The_standard_header_of_a_column_and_label_of_a_row_action_are_changed_like_every_text()
+    {
+        Assert.Contains("columns.status", DefaultTexts.Keys);
+        try
+        {
+            DefaultTexts.Change(new Dictionary<string, TranslatableText> { ["columns.failureMode"] = TranslatableText.Of(("en", "Defect")), ["rowActions.down"] = TranslatableText.Of(("en", "Lower")) });
+            var header = DefaultTexts.ColumnHeader("failureMode", null)!;
+            Assert.Equal(("Defect", DefaultTexts.In(DefaultTexts.Shipped("columns.failureMode")!, "fa")), (header.Texts["en"], header.Texts["fa"]));
+            Assert.Equal("Lower", DefaultTexts.RowActionLabel("down")!.Texts["en"]);
+        }
+        finally { DefaultTexts.Change(new Dictionary<string, TranslatableText>()); }
+        Assert.Null(DefaultTexts.ColumnHeader(null, null));
+        Assert.Null(DefaultTexts.RowActionLabel("no-such-action"));
     }
 
     /// <summary>SCRUM-1279: every key the engines ask for (<c>DefaultTexts.Text/Format/Find</c>, <c>ChangeSetText.Of</c>, the action conventions' <c>Std</c>) is in the resource.

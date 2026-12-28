@@ -60,11 +60,7 @@
           "name": "name",
           "transmittalCode": "transmittal-code"
         },
-        "recordType": "organization.discipline",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "organization.discipline"
       },
       "redirect": "/p/disciplines",
       "success": {

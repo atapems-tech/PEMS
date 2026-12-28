@@ -31,7 +31,7 @@ public sealed partial class DefinitionStudio(IDefinitionService definitions, IFi
             if (ListOf(root, list, null).Items is not { } items || BySlug(items, slug) is not { } item) return Gone;
             if (published is not null && Slug.SlugsIn(ListOf(published, list, null).Items).Contains(slug, StringComparer.Ordinal))
             {
-                if (Bool(item["retired"])) item.Remove("retired"); else item["retired"] = true;
+                if (On(item["retired"])) item.Remove("retired"); else item["retired"] = true;
                 return null;
             }
             items.Remove(item);

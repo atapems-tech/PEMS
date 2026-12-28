@@ -36,9 +36,7 @@
       }
     ],
     "legacy": {
-      "workflow": "productivity-benchmark",
-      "recordType": "productivity-benchmark",
-      "stages": { "approval": "approval", "reporting": "reporting" },
+      "stages": ["approval", "reporting"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "approval",

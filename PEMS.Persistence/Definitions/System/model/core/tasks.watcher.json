@@ -43,22 +43,17 @@
             {
               "handler": "record.save",
               "id": "literal:",
-              "parameters": {
-                "gate": "watch",
-                "key": ["item", "employee"],
-                "onExisting": "keep",
-                "remove": "values.watch == 'false'",
-                "map": ["itemId", "employeeId"],
-                "deny": [{ "when": "isEmpty(values.employeeId)", "message": { "fa": "حساب شما به کارمندی متصل نیست.", "en": "Your account is not linked to an employee." } }]
-              },
-              "values": { "itemId": "field:id", "watch": "field:watch", "employeeId": "context:employeeId" }
+              "gate": "watch",
+              "key": ["item", "employee"],
+              "onExisting": "keep",
+              "remove": "values.watch == 'false'",
+              "deny": [{ "when": "isEmpty(values.employeeId)", "message": { "fa": "حساب شما به کارمندی متصل نیست.", "en": "Your account is not linked to an employee." } }],
+              "values": { "itemId": "field:id", "watch": "field:watch", "employeeId": "context:employeeId" },
+              "map": ["itemId", "employeeId"]
             }
           ]
         },
-        "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }
-        ]
+        "fields": [{ "use": "tasks.task-id" }, { "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }]
       }
     }
   }

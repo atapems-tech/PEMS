@@ -9,8 +9,7 @@ namespace PEMS.Web.Definitions;
 // definitions reaches the search without a provider class of its own.
 
 // A search may also name the field the search's project narrows by ("project": "project", a lookup or number field: with a project chosen only its rows are
-// found) and several sub-label fields ("subLabel": ["title", "risk-level", "status"]: their texts joined by " — ", a choice or status shown by its title), so a
-// module's own search provider is no longer needed.
+// found) and several sub-label fields ("subLabel": ["title", "risk-level", "status"]: their texts joined by " — ", a choice or status shown by its title).
 
 /// <summary>The search input of a model: the text fields searched, the label and sub-label of a hit, a fixed filter, the local page a hit opens ({id}) and the
 /// group title.</summary>
@@ -121,22 +120,38 @@ public static class RecordSearch
             && !(weights is JsonArray list && o["fields"] is JsonArray searchedFields && list.Count == searchedFields.Count
             && list.All(n => n is JsonValue v && v.TryGetValue<double>(out var d) && d is > 0 and <= 10)))
             errors.WrongType("/search/weights", "search.weights lists one number above 0 (up to 10) for each field of search.fields, in the same order.");
-        // label and subLabel may name one field per language ({ "fa": field, "en": field })
+        CheckLabels(o, type, errors);
+        if (o["icon"] is { } iconNode && (Str(iconNode) is not { } icon || !System.Text.RegularExpressions.Regex.IsMatch(icon, "^bi-[a-z0-9-]{1,60}$")))
+            errors.WrongType("/search/icon", "search.icon is a bootstrap-icons class, for example bi-life-preserver.");
+        CheckAddress(o, type, errors);
+        if (o["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/search/title", errors);
+        if (o["where"] is null) return;
+        if (o["where"] is not JsonObject where) { errors.WrongType("/search/where", "search.where is an object: field to value."); return; }
+        if (o["type"] is not null) { RecordSearchTyped.CheckWhere(where, type, errors); return; }   // a typed search reads the conditions of a record source
+        CheckWhere(where, type, errors);
+    }
+
+    // label and subLabel may name one field per language ({ "fa": field, "en": field })
+    private static void CheckLabels(JsonObject o, RecordType type, List<DefinitionFieldError> errors)
+    {
         foreach (var k in new[] { "label", "subLabel" })
+        {
             if (o[k] is JsonObject byLanguage)
             {
                 foreach (var (lang, fieldNode) in byLanguage)
                     if (lang is not ("fa" or "en") || Str(fieldNode) is not { } langField || RecordFields.Of(type, langField) is null)
                         errors.UnknownField($"/search/{k}/{lang}", $"search.{k} by language names a field of the record type for fa and en.");
             }
-        if (o["icon"] is { } iconNode && (Str(iconNode) is not { } icon || !System.Text.RegularExpressions.Regex.IsMatch(icon, "^bi-[a-z0-9-]{1,60}$")))
-            errors.WrongType("/search/icon", "search.icon is a bootstrap-icons class, for example bi-life-preserver.");
-        foreach (var k in new[] { "label", "subLabel" })
             if (o[k] is { } n && n is not JsonArray && n is not JsonObject
                 && !(k == "label" && RecordSearchTyped.LabelTemplate(Str(n)) is { } parts && parts.All(f => RecordSearchTyped.IsField(type, f)))
                 && (Str(n) is not { } name || RecordFields.Of(type, name) is null))
                 errors.UnknownField($"/search/{k}", $"search.{k} is a field of the record type.");
-        // a model's hit opens its detail /m/x/{id} when url is left out
+        }
+    }
+
+    // a model's hit opens its detail /m/x/{id} when url is left out
+    private static void CheckAddress(JsonObject o, RecordType type, List<DefinitionFieldError> errors)
+    {
         if (!RecordSearchTyped.OwnAddress(o, type) && o["url"] is not null
             && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
             || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}")
@@ -144,11 +159,6 @@ public static class RecordSearch
             || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
             errors.Required("/search/url", "search.url is a local address with {id} or {field} of the record type ({field|url} escaped; a raw {field} may not "
                 + "be the first part of the address, where a value could turn it into //host), for example /p/x-view?id={id}.");
-        if (o["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/search/title", errors);
-        if (o["where"] is null) return;
-        if (o["where"] is not JsonObject where) { errors.WrongType("/search/where", "search.where is an object: field to value."); return; }
-        if (o["type"] is not null) { RecordSearchTyped.CheckWhere(where, type, errors); return; }   // a typed search reads the conditions of a record source
-        CheckWhere(where, type, errors);
     }
 
     private static void CheckSubLabels(JsonArray subLabels, RecordType type, List<DefinitionFieldError> errors)

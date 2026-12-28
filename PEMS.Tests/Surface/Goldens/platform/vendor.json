@@ -15,10 +15,7 @@
           "name": "name",
           "vendorCode": "vendor-code"
         },
-        "recordType": "core.vendor",
-        "required": [
-          "name"
-        ]
+        "recordType": "core.vendor"
       },
       "redirect": "/p/vendors",
       "success": {

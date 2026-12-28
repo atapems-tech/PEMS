@@ -10,7 +10,7 @@
       "module": "indicators",
       "slug": "value",
       "titleField": "period",
-      "legacy": { "recordType": "indicators-value", "views": [{ "key": "indicators-values", "columns": { "indicatorIdName": "indicator" } }] }
+      "legacy": { "views": [{ "key": "indicators-values", "columns": { "indicatorIdName": "indicator" } }] }
     },
     "menu": { "in": "indicators", "order": 2, "key": "indicators-values", "title": { "en": "Values", "fa": "مقادیر" } },
     "fields": [
@@ -32,7 +32,7 @@
           "period",
           { "key": "value", "width": 120 },
           "entered-by",
-          { "key": "is-active", "width": 90 }
+          { "key": "is-active", "header": { "en": "Active", "fa": "فعال" }, "width": 90 }
         ],
         "args": { "id": "indicators.value", "newPermission": "indicators.value.write" },
         "page": { "permission": "indicators.value.read" }

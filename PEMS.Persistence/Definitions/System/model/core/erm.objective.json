@@ -6,7 +6,7 @@
   "title": { "fa": "ساختار شکست اهداف", "en": "Objective breakdown structure" },
   "description": { "fa": "اهدافی که ریسک‌ها به آن‌ها پیوند می‌خورند.", "en": "Objectives that risks are linked to." },
   "payload": {
-    "model": { "module": "erm", "slug": "objective", "titleField": "title", "legacy": { "recordType": "erm-objective" } },
+    "model": { "module": "erm", "slug": "objective", "titleField": "title", "legacy": true },
     "menu": { "in": "erm", "order": 3, "key": "erm-objective-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "required": true },
@@ -17,12 +17,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "list": {
       "erm-objective": {
-        "columns": [
-          { "key": "code" },
-          { "key": "treeLabel", "header": { "fa": "عنوان", "en": "Title" }, "width": 320, "sortable": false, "filterable": false },
-          "parentName",
-          "isActive"
-        ],
+        "columns": ["code", { "key": "treeLabel", "header": { "fa": "عنوان", "en": "Title" }, "width": 320, "sortable": false, "filterable": false }, "parentName", "isActive"],
         "buttons": ["edit", { "key": "add-under", "label": { "fa": "افزودن زیرمجموعه", "en": "Add under" }, "url": "/f/erm-objective?parentId={id}" }, "toggle"],
         "new": { "fa": "جدید: ساختار شکست اهداف", "en": "New: Objective breakdown structure" },
         "rows": {

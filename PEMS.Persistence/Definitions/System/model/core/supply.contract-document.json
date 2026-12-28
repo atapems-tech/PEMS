@@ -66,9 +66,9 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
-      "gates": { "create": { "permission": "Contracts.Edit" } }
+      "gates": { "create": { "permission": "Contracts.Edit" } },
+      "derived": "none"
     },
     "list": {
       "contract-documents": {
@@ -108,19 +108,14 @@
               "handler": "record.read",
               "recordType": "supply.contract",
               "match": { "id": "contractId" },
-              "missing": { "en": "The contract was not found.", "fa": "قرارداد پیدا نشد." },
-              "values": { "contractId": "field:contractId" }
+              "missing": { "en": "The contract was not found.", "fa": "قرارداد پیدا نشد." }
             },
             {
               "as": "doc",
               "handler": "record.create",
-              "writes": ["contract", "document-no", "title", "document-type", "clause-reference"],
-              "parameters": {
-                "gate": "create",
-                "required": ["contract", "project", "document-no", "title", "document-type"],
-                "defaults": { "document-kind": "Contract" },
-                "map": ["projectId"]
-              },
+              "gate": "create",
+              "defaults": { "document-kind": "Contract" },
+              "map": ["*", "projectId"],
               "values": { "projectId": "step:c.project" }
             },
             {
@@ -135,7 +130,7 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "optionsFrom": null },
+          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
           { "field": "document-no", "kind": "text", "maxLength": 100, "span": null },
           { "field": "title", "kind": "text", "maxLength": 300, "span": null },
           { "field": "document-type", "kind": "text", "maxLength": 100, "span": null },

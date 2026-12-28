@@ -41,7 +41,7 @@
           "permission": "Erm.Approve"
         }
       ],
-      "choices-by-code": { "kind": "provider", "provider": "record-options", "value": "code", "label": "title" },
+      "by-code": { "value": "code" },
       "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }
     },
     "contents": {

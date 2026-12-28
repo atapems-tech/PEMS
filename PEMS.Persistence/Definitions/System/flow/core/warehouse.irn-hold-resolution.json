@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "رفع Hold دریافت کالا", "en": "Goods receipt - Hold resolution" },
   "payload": {
-    "flow": {
-      "slug": "irn-hold-resolution",
-      "of": "warehouse.irn",
-      "origin": { "kind": "workflow", "key": "warehouse.irn-hold-resolution", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "irn-hold-resolution", "of": "warehouse.irn" },
     "statuses": [
       { "slug": "holdresolution", "title": { "fa": "تعیین تکلیف کالای نگه‌داشته", "en": "HoldResolution" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
@@ -24,7 +20,7 @@
       "module": "IRN",
       "context": "HoldResolution",
       "objectTypes": ["IrnHold"],
-      "stages": { "holdresolution": "holdresolution" },
+      "stages": ["holdresolution"],
       "completed": "completed",
       "returned": "holdresolution",
       "cancelled": "cancelled"

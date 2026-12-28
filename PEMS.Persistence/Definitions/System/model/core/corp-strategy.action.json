@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "اقدام", "en": "Action" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "action", "titleField": "title", "legacy": { "recordType": "corp-strategy-action" } },
+    "model": { "module": "corp-strategy", "slug": "action", "titleField": "title", "legacy": true },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 43, "key": "corp-strategy-action-link", "page": "corp-strategy-action" },
@@ -63,17 +63,7 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-action": {
-        "columns": [
-          { "key": "code" },
-          "microObjectiveName",
-          "title",
-          { "key": "titleFa" },
-          "endDate",
-          "actionOwner",
-          "stepWeight",
-          "costTotal",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["code", "microObjectiveName", "title", "titleFa", "endDate", "actionOwner", "stepWeight", "costTotal", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "اقدام جدید", "en": "New action" },
@@ -89,13 +79,13 @@
         "title": { "fa": "اقدام", "en": "Action" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           "title",
           "titleFa",
           { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "type": "date" },
-          { "key": "actionOwner", "header": { "fa": "مسئول", "en": "Owner" } },
-          { "key": "stepWeight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "type": "number" },
-          { "key": "costTotal", "header": { "fa": "جمع هزینه‌ها (ریال)", "en": "Total cost (rial)" }, "type": "number" }
+          "actionOwner",
+          { "key": "stepWeight", "type": "number" },
+          { "key": "costTotal", "type": "number" }
         ],
         "width": 160,
         "args": { "id": "corp-strategy-micro-objective-action" }

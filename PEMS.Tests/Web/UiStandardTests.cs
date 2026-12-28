@@ -35,7 +35,7 @@ public class UiStandardTests
     [Fact]
     public void Layout_LoadsBootstrapBundle_BeforePemsUi()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
 
         var bootstrap = layout.IndexOf("bootstrap.bundle.min.js", StringComparison.Ordinal);
         var pemsUi = layout.IndexOf("~/js/pems-ui.js", StringComparison.Ordinal);
@@ -58,7 +58,7 @@ public class UiStandardTests
     [Fact]
     public void Layout_RendersContextDrawerOutsideTheTopbarHeader_AndOnlyTheButtonInside()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
         var open = layout.IndexOf("<header class=\"pems-topbar\">", StringComparison.Ordinal);
         var close = layout.IndexOf("</header>", open, StringComparison.Ordinal);
         Assert.True(open >= 0 && close > open);
@@ -72,7 +72,7 @@ public class UiStandardTests
     [Fact]
     public void TopbarHeader_ContainsNoOffcanvasOrModalMarkup()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
         var open = layout.IndexOf("<header class=\"pems-topbar\">", StringComparison.Ordinal);
         var header = layout.Substring(open, layout.IndexOf("</header>", open, StringComparison.Ordinal) - open);
 
@@ -86,7 +86,7 @@ public class UiStandardTests
     {
         Assert.False(File.Exists(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_ContextualHelpDrawer.cshtml")));
         Assert.False(File.Exists(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_ContextualHelpButton.cshtml")));
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
         // SCRUM-1250 (wave 2f): the addresses, icon and texts of both components come from the settings.context of a module definition (ModuleSettings), so the tags carry those inputs
         // and show only when a module has the settings; the layout names no module and no address of one.
         Assert.Contains("<pems-context-button context-key=\"@(ViewData[\"ContextKey\"] as string)\" icon=\"@contextButtonIcon\" texts=\"@contextTexts\" />", layout);
@@ -144,7 +144,7 @@ public class UiStandardTests
     [Fact]
     public void Topbar_ShowsTheUserNameBlockOnlyFromMd_SoItCannotOverflowAt576To767()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        var layout = StyleSheets.Layout;
 
         Assert.Contains("d-none d-md-flex flex-column text-start", layout);
         Assert.DoesNotContain("d-none d-sm-flex flex-column text-start", layout);

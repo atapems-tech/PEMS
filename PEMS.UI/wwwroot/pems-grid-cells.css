@@ -77,7 +77,6 @@
 .pems-grid__more-btn:active { transform: scale(0.96); }
 .pems-grid__more-btn:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-    .pems-grid__more[open] > .pems-grid__more-menu { animation: none; }
     .pems-grid__more-btn:active { transform: none; }
 }
 .pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__cell:not(:has(.pems-grid__actions)) { display: none; }
@@ -124,6 +123,5 @@
 .pems-grid__card-foot { display: flex; align-items: center; gap: 0.5rem; margin-block-start: auto; padding-block-start: 0.35rem; }
 .pems-grid__card-btn { display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 0.5rem; font-weight: 500; }
 @media (prefers-reduced-motion: reduce) {
-    .pems-grid__card { transition: none; }
     .pems-grid__card:hover { transform: none; }
 }

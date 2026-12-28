@@ -10,7 +10,6 @@
       "slug": "pantry-checklist-line",
       "titleField": "remarks",
       "legacy": {
-        "recordType": "services-pantry-checklist-line",
         "choices": [{ "column": "frequencyId", "field": "frequency", "recordType": "services-frequency", "value": "code" }],
         "views": [{ "key": "services-pantry-checklist-line", "columns": { "itemName": "item", "frequencyName": "frequency" } }]
       }

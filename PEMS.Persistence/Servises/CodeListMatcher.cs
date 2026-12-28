@@ -51,8 +51,8 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
         if (_loaded.TryGetValue(key, out var done)) return done;
         _specs ??= await ModuleSettings.NodesAsync(definitions, ModuleSettings.CodeMatchers, ct);
         Loaded? loaded = null;
-        if (_specs.TryGetValue(key, out var node) && node is JsonObject spec && Str(spec["entity"]) is { } entity && Str(spec["code"]) is { } code
-            && Str(spec["name"]) is { } name)
+        if (_specs.TryGetValue(key, out var node) && node is JsonObject spec && Word(spec["entity"]) is { } entity && Word(spec["code"]) is { } code
+            && Word(spec["name"]) is { } name)
         {
             var steps = (spec["steps"] as JsonArray ?? []).Select(Str).OfType<string>().Where(Steps.Contains).ToList();
             var clr = db.Model.GetEntityTypes().FirstOrDefault(e => e.ClrType.Name == entity && !e.HasSharedClrType)?.ClrType;
@@ -61,7 +61,7 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
             {
                 var task = (Task<IReadOnlyList<Row>?>)typeof(CodeListMatcher)
                     .GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(clr)
-                    .Invoke(this, [keyProperty.Name, code, name, Str(spec["aliases"]), Str(spec["active"]), ct])!;
+                    .Invoke(this, [keyProperty.Name, code, name, Word(spec["aliases"]), Word(spec["active"]), ct])!;
                 if (await task is { } rows) loaded = new Loaded(steps, rows);
             }
         }
@@ -82,6 +82,4 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
                 aliasInfo?.GetValue(r)?.ToString() ?? ""))
             .OrderBy(r => r.Id).ToList();
     }
-
-    private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
 }

@@ -61,7 +61,7 @@ public sealed class OrganizationTeamShippedTests
         Assert.Equal(new[] { "SystemAdmin", "EngineeringManager" }, gates["all-disciplines"]!["roles"]!.AsArray().Select(r => (string?)r));
         Assert.Equal("$userDisciplines", (string?)gates["own-discipline"]!["where"]![path]);
         Assert.Equal(new[] { "all-disciplines", "own-discipline" }, gates["scope"]!["anyOf"]!.AsArray().Select(r => (string?)r));
-        Assert.Equal("You may not do this.", (string?)gates["scope"]!["message"]!["en"]);
+        Assert.Null(gates["scope"]!["message"]);   // the engine says "You may not do this."
     }
 
     [Fact]
@@ -92,8 +92,9 @@ public sealed class OrganizationTeamShippedTests
     {
         var steps = Steps("team-position-assign");
         Assert.Equal("number(values.primaries) == 0 ? 'Primary' : 'Secondary'", (string?)steps.Single(s => (string?)s["as"] == "kind")["parameters"]!["values"]!["type"]);
-        Assert.Equal(new[] { "values.positionActive == 'false'", "values.personActive == 'false'", "number(values.holders) > 0" },
+        Assert.Equal(new[] { "values.positionActive == 'false'", "values.personActive == 'false'" },
             steps.Single(s => Handler(s) == "record.create")["parameters"]!["deny"]!.AsArray().Select(d => (string?)d!["when"]));
+        OrganizationEmployeeShippedTests.OnePerActive("organization.assignment", "position");
         // moving a person ends the old assignment before the new one is written, in one transaction
         var move = Steps("team-position-move-employee");
         Assert.True(move.FindIndex(s => Handler(s) == "record.update-where") < move.FindIndex(s => Handler(s) == "record.create"));

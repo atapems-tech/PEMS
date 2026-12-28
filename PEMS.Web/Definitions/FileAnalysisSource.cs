@@ -14,7 +14,6 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
     IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     public const string ProviderKey = "file-analysis";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:file-analysis");
     private static readonly string[] Roots = ["param"];
 
     private static readonly string[] Ways = ["ask", "table"];
@@ -22,7 +21,6 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("/source", "source is the key of the grid data source that names the file."); return; }
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of file-analysis");
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
         var shared = parameters["setup"] is not null;   // what is left out is given by the other source
         if (shared && !IsSlug(parameters["setup"])) errors.WrongType("/setup", "setup is the key of another file-analysis data source.");

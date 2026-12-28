@@ -11,7 +11,6 @@
       "slug": "evidence-question",
       "titleField": "question",
       "legacy": {
-        "recordType": "productivity-evidence-question",
         "choices": [{ "column": "evidenceState", "field": "evidence-state", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-evidence-questions", "columns": { "evidenceStateName": "evidence-state", "evidenceState": "evidence-state" } }]
       }

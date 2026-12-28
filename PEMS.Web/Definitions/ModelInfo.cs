@@ -84,6 +84,9 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
     /// <summary>The field or template that labels the row a lookup points to (<see cref="RecordField.TargetLabel"/>); null: the title of its model.</summary>
     public string? TargetLabel { get; init; }
 
+    /// <summary>The value list of a choice field without choices of its own (<see cref="RecordField.List"/>).</summary>
+    public string? List { get; init; }
+
     /// <summary>The label and choices of the target are read with the model's read right (<c>"labelWith": "model"</c>).</summary>
     public bool LabelByModel { get; init; }
 
@@ -106,6 +109,9 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     /// <summary>The module that holds the model's definition (<see cref="PublishedDefinition.Module"/>); the module of the address is the start of its
     /// key.</summary>
     public string? HeldBy { get; init; }
+
+    /// <summary>What <c>m.x.options</c> says besides the model: <c>value</c>, <c>label</c> and <c>order</c>.</summary>
+    public JsonObject? Options { get; init; }
 
     /// <summary>A system column a list or a detail page may show (is-active, created-at, updated-at) as a field of the page; null for any other name.</summary>
     public static ModelFieldInfo? SystemField(string name)
@@ -178,7 +184,8 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             {
                 Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(),
                     WriteRoles = field.WriteRoles?.ToList(),
-                ShortLabel = shortLabel, Filter = field.Filter, TargetLabel = field.TargetLabel, LabelByModel = field.LabelByModel, Format = field.Format,
+                ShortLabel = shortLabel, Filter = field.Filter, TargetLabel = field.TargetLabel, List = field.List, LabelByModel = field.LabelByModel,
+                Format = field.Format,
                     Images = field.Images,
                 Tree = field.TreeDepth is not null,
             });
@@ -189,7 +196,8 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         var hash = HashOf(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", labels));
         return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash)
         {
-            HeldBy = model.Module, Rights = ModelRights.Of(root), NamedPermissions = ModelRights.NamedOf(root), System = ModelSystemTables.IsSystem(root),
+            HeldBy = model.Module, Options = root["options"] as JsonObject, Rights = ModelRights.Of(root), NamedPermissions = ModelRights.NamedOf(root),
+            System = ModelSystemTables.IsSystem(root),
             Everyone = ModelOpenAccess.Of(root), DerivedOff = ModelDerivedOff.Of(root),
         };
     }

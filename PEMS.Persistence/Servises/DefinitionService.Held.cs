@@ -125,7 +125,7 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// SCRUM-767 (one owner per definition): a definition a container's payload brings in while another container holds it, at its place there: only one of
+    /// A definition a container's payload brings in while another container holds it, at its place there: only one of
     /// the two would be served, and which one would depend on their order (<see cref="DefinitionSectionIndex"/>). Not when the draft of
     /// <paramref name="together"/> that holds it takes it out (it moves), and not for one the published version already gives.
     /// </summary>
@@ -208,7 +208,7 @@ public sealed partial class DefinitionService
         return (fold, sectioned, headProblem);
     }
 
-    /// <summary>SCRUM-1315 (the old-key edit path): a publish of an old (kind, key) that a stored container holds is routed into that container: the
+    /// <summary>A publish of an old (kind, key) that a stored container holds is routed into that container: the
     /// published payload is put back in its place (<see cref="PutBack"/>) and the container gets a new published version in the same save, so the engines,
     /// which read the container, serve the edit. Null when no container holds the row; a problem when the container has an open draft or the payload cannot
     /// be put back.</summary>

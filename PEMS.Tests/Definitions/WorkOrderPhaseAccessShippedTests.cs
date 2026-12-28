@@ -507,7 +507,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
 
     private List<Post> Posts((int SkillId, int MaterialId) c) => new()
     {
-        new("AddRequiredSkill", "RequiredSkills", (ctl, id) => ctl.AddRequiredSkill(id, c.SkillId, "Basic", 2), id => Ctx.RequiredSkills.CountAsync(x => x.WorkOrderId == id), Converted: true),
+        new("AddRequiredSkill", "RequiredSkills", (ctl, id) => ctl.AddRequiredSkill(id, c.SkillId, "Basic", 2), id => Ctx.Set<RequiredSkill>().CountAsync(x => x.WorkOrderId == id), Converted: true),
         new("AddRequiredMaterial", "RequiredMaterials", (ctl, id) => ctl.AddRequiredMaterial(id, c.MaterialId, 3), id => Ctx.WorkOrderMaterials.CountAsync(x => x.WorkOrderId == id), Converted: true),
         new("AddSpareUsage", "SpareParts", (ctl, id) => ctl.AddSpareUsage(id, c.MaterialId, 1, 10, "reason"), id => Ctx.MaintenanceSpareUsages.CountAsync(x => x.WorkOrderId == id), Converted: true),
     };
@@ -578,14 +578,14 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         foreach (var (phase, id) in phases)
         {
             // داده‌ی فرزند موجود برای حذف/برگشت/چک‌لیست
-            Ctx.RequiredSkills.Add(new RequiredSkill { WorkOrderId = id, SkillId = catalog.SkillId, CreatedDate = DateTime.Now });
+            Ctx.Set<RequiredSkill>().Add(new RequiredSkill { WorkOrderId = id, SkillId = catalog.SkillId, CreatedDate = DateTime.Now });
             Ctx.WorkOrderMaterials.Add(new WorkOrderMaterial { WorkOrderId = id, MaterialItemId = catalog.MaterialId, RequiredQuantity = 1 });
             var task = new WorkOrderTask { WorkOrderId = id, TaskNumber = 1, Title = "T", IsCompleted = false };
-            Ctx.WorkOrderTasks.Add(task);
+            Ctx.Set<WorkOrderTask>().Add(task);
             var usage = new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = catalog.MaterialId, Quantity = 2, UnitCost = 10, TotalCost = 20, IsActive = true };
             Ctx.MaintenanceSpareUsages.Add(usage);
             await Ctx.SaveChangesAsync();
-            var skillId = Ctx.RequiredSkills.Single(x => x.WorkOrderId == id).RequiredSkillId;
+            var skillId = Ctx.Set<RequiredSkill>().Single(x => x.WorkOrderId == id).RequiredSkillId;
             var materialId = Ctx.WorkOrderMaterials.Single(x => x.WorkOrderId == id).WorkOrderMaterialId;
 
             var ctl = BuildController(DisciplineHead);
@@ -603,27 +603,27 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
             var skillsOpen = WorkOrderMatrix.Level("RequiredSkills", phase) == PhaseLevel.Edit;
             if (!skillsOpen)
             {
-                await Rejected(() => ctl.RemoveRequiredSkill(skillId, id), async () => await Ctx.RequiredSkills.AnyAsync(x => x.RequiredSkillId == skillId), "RemoveRequiredSkill");
+                await Rejected(() => ctl.RemoveRequiredSkill(skillId, id), async () => await Ctx.Set<RequiredSkill>().AnyAsync(x => x.RequiredSkillId == skillId), "RemoveRequiredSkill");
                 await Rejected(() => ctl.RemoveRequiredMaterial(materialId, id), async () => await Ctx.WorkOrderMaterials.AnyAsync(x => x.WorkOrderMaterialId == materialId), "RemoveRequiredMaterial");
                 Assert.NotNull(ctl.TempData["Error"]);
             }
             else
             {
                 await ctl.RemoveRequiredSkill(skillId, id); await ctl.RemoveRequiredMaterial(materialId, id);          // Created: مجاز
-                Assert.False(await Ctx.RequiredSkills.AnyAsync(x => x.RequiredSkillId == skillId)); Assert.False(await Ctx.WorkOrderMaterials.AnyAsync(x => x.WorkOrderMaterialId == materialId));
+                Assert.False(await Ctx.Set<RequiredSkill>().AnyAsync(x => x.RequiredSkillId == skillId)); Assert.False(await Ctx.WorkOrderMaterials.AnyAsync(x => x.WorkOrderMaterialId == materialId));
             }
 
             var tasksOpen = phase == "Execution";
             if (!tasksOpen)
             {
-                await Rejected(() => ctl.CompleteTask(task.WorkOrderTaskId, id), async () => !(await Ctx.WorkOrderTasks.AsNoTracking().SingleAsync(x => x.WorkOrderTaskId == task.WorkOrderTaskId)).IsCompleted, "CompleteTask");
+                await Rejected(() => ctl.CompleteTask(task.WorkOrderTaskId, id), async () => !(await Ctx.Set<WorkOrderTask>().AsNoTracking().SingleAsync(x => x.WorkOrderTaskId == task.WorkOrderTaskId)).IsCompleted, "CompleteTask");
                 task.IsCompleted = true; await Ctx.SaveChangesAsync();
-                await Rejected(() => ctl.ReopenTask(task.WorkOrderTaskId, id), async () => (await Ctx.WorkOrderTasks.AsNoTracking().SingleAsync(x => x.WorkOrderTaskId == task.WorkOrderTaskId)).IsCompleted, "ReopenTask");
+                await Rejected(() => ctl.ReopenTask(task.WorkOrderTaskId, id), async () => (await Ctx.Set<WorkOrderTask>().AsNoTracking().SingleAsync(x => x.WorkOrderTaskId == task.WorkOrderTaskId)).IsCompleted, "ReopenTask");
             }
             else
             {
                 await ctl.CompleteTask(task.WorkOrderTaskId, id);
-                Assert.True((await Ctx.WorkOrderTasks.AsNoTracking().SingleAsync(x => x.WorkOrderTaskId == task.WorkOrderTaskId)).IsCompleted);
+                Assert.True((await Ctx.Set<WorkOrderTask>().AsNoTracking().SingleAsync(x => x.WorkOrderTaskId == task.WorkOrderTaskId)).IsCompleted);
             }
 
             // برگشت قطعه: Editable فقط در Execution؛ در Completion/Verification اصلاح (با دلیل و مجوز) و در Closed ممنوع. بدون مبدأ Issue برگشت در سرویس رد می‌شود - فقط ممنوعیت فاز سنجیده می‌شود
@@ -713,7 +713,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
 
     private async Task<int> SeedRateAsync(int employeeId, decimal rate = 100, decimal overtime = 150)
     {
-        Ctx.EmployeeLaborRates.AddRange(
+        Ctx.Set<EmployeeLaborRate>().AddRange(
             new EmployeeLaborRate { EmployeeId = employeeId, RateType = "Normal", Rate = rate, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true },
             new EmployeeLaborRate { EmployeeId = employeeId, RateType = "Overtime", Rate = overtime, EffectiveFrom = DateTime.Today.AddYears(-1), IsActive = true });
         await Ctx.SaveChangesAsync();
@@ -769,8 +769,8 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         var originalRate = Ctx.WorkOrderLabors.Single().Rate;
 
         // نرخ بعداً تغییر می‌کند؛ رکورد قبلی نباید عوض شود
-        foreach (var r in Ctx.EmployeeLaborRates.ToList()) r.IsActive = false;
-        Ctx.EmployeeLaborRates.Add(new EmployeeLaborRate { EmployeeId = emp, RateType = "Normal", Rate = 999, EffectiveFrom = DateTime.Today.AddDays(-1), IsActive = true });
+        foreach (var r in Ctx.Set<EmployeeLaborRate>().ToList()) r.IsActive = false;
+        Ctx.Set<EmployeeLaborRate>().Add(new EmployeeLaborRate { EmployeeId = emp, RateType = "Normal", Rate = 999, EffectiveFrom = DateTime.Today.AddDays(-1), IsActive = true });
         await Ctx.SaveChangesAsync();
 
         await Do(id, "record-completion", Executor, null, Data()); await Do(id, "send-verification", Executor);     // → Verification (وضعیت Completed)
@@ -806,7 +806,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
 
         decimal Labor() => Ctx.WorkOrderLabors.AsNoTracking().Where(l => l.WorkOrderId == id).Sum(l => l.LaborCost);
         decimal Spares() => Ctx.MaintenanceSpareUsages.AsNoTracking().Where(s => s.WorkOrderId == id).Sum(s => s.TotalCost ?? 0);
-        var history = await Ctx.MaintenanceHistories.AsNoTracking().SingleAsync(m => m.WorkOrderId == id);
+        var history = await Ctx.Set<MaintenanceHistory>().AsNoTracking().SingleAsync(m => m.WorkOrderId == id);
         Assert.Equal(300 + 50, Labor() + Spares());
         Assert.Equal(Labor() + Spares(), history.Cost);                                                   // MaintenanceHistory = مجموع نهایی منجمد
         var frozenLabor = Labor(); var frozenSpares = Spares(); var frozenStock = Ctx.MaterialStocks.AsNoTracking().Sum(s => s.OnHandQuantity);
@@ -822,8 +822,8 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         }
 
         Assert.Equal(frozenLabor, Labor()); Assert.Equal(frozenSpares, Spares()); Assert.Equal(frozenStock, Ctx.MaterialStocks.AsNoTracking().Sum(s => s.OnHandQuantity));
-        Assert.Equal(history.Cost, (await Ctx.MaintenanceHistories.AsNoTracking().SingleAsync(m => m.WorkOrderId == id)).Cost);
-        Assert.Empty(Ctx.RequiredSkills.Where(x => x.WorkOrderId == id));
+        Assert.Equal(history.Cost, (await Ctx.Set<MaintenanceHistory>().AsNoTracking().SingleAsync(m => m.WorkOrderId == id)).Cost);
+        Assert.Empty(Ctx.Set<RequiredSkill>().Where(x => x.WorkOrderId == id));
         Assert.True(await Ctx.WorkOrderChangeLogs.CountAsync(l => l.WorkOrderId == id && l.Outcome == "Denied" && l.IsSecurityEvent && l.WorkOrderStatus == "Closed") >= 8);   // Executor و DisciplineHead × ۴ عمل؛ Manager پیش از دروازه به‌خاطر نبود WorkOrder.Edit Forbid می‌شود
     }
 
@@ -872,30 +872,30 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     {
         var a = await CreateAsync(); var b = await CreateAsync();
         var catalog = await SeedCatalogAsync();
-        Ctx.RequiredSkills.Add(new RequiredSkill { WorkOrderId = b, SkillId = catalog.SkillId, CreatedDate = DateTime.Now });
+        Ctx.Set<RequiredSkill>().Add(new RequiredSkill { WorkOrderId = b, SkillId = catalog.SkillId, CreatedDate = DateTime.Now });
         Ctx.WorkOrderMaterials.Add(new WorkOrderMaterial { WorkOrderId = b, MaterialItemId = catalog.MaterialId, RequiredQuantity = 1 });
         await Ctx.SaveChangesAsync();
         var ctl = BuildController(DisciplineHead);
 
-        await ctl.RemoveRequiredSkill(Ctx.RequiredSkills.Single().RequiredSkillId, a);                   // رکورد WO دیگر، با workOrderId خودِ من
+        await ctl.RemoveRequiredSkill(Ctx.Set<RequiredSkill>().Single().RequiredSkillId, a);                   // رکورد WO دیگر، با workOrderId خودِ من
         await ctl.RemoveRequiredMaterial(Ctx.WorkOrderMaterials.Single().WorkOrderMaterialId, a);
 
-        Assert.Single(Ctx.RequiredSkills); Assert.Single(Ctx.WorkOrderMaterials);
+        Assert.Single(Ctx.Set<RequiredSkill>()); Assert.Single(Ctx.WorkOrderMaterials);
     }
 
     [Fact]
     public async Task Removing_required_skill_and_material_is_audited_with_before_values_when_allowed()
     {
         var id = await CreateAsync(); var catalog = await SeedCatalogAsync();
-        Ctx.RequiredSkills.Add(new RequiredSkill { WorkOrderId = id, SkillId = catalog.SkillId, MinimumProficiencyLevel = "Basic", PlannedHours = 3, CreatedDate = DateTime.Now });
+        Ctx.Set<RequiredSkill>().Add(new RequiredSkill { WorkOrderId = id, SkillId = catalog.SkillId, MinimumProficiencyLevel = "Basic", PlannedHours = 3, CreatedDate = DateTime.Now });
         Ctx.WorkOrderMaterials.Add(new WorkOrderMaterial { WorkOrderId = id, MaterialItemId = catalog.MaterialId, RequiredQuantity = 4 });
         await Ctx.SaveChangesAsync();
         var ctl = BuildController(DisciplineHead);
 
-        await ctl.RemoveRequiredSkill(Ctx.RequiredSkills.Single().RequiredSkillId, id);
+        await ctl.RemoveRequiredSkill(Ctx.Set<RequiredSkill>().Single().RequiredSkillId, id);
         await ctl.RemoveRequiredMaterial(Ctx.WorkOrderMaterials.Single().WorkOrderMaterialId, id);
 
-        Assert.Empty(Ctx.RequiredSkills); Assert.Empty(Ctx.WorkOrderMaterials);
+        Assert.Empty(Ctx.Set<RequiredSkill>()); Assert.Empty(Ctx.WorkOrderMaterials);
         var logs = await Ctx.WorkOrderChangeLogs.AsNoTracking().Where(l => l.Action == "Remove" && l.Outcome == "Allowed").ToListAsync();
         Assert.Contains(logs, l => l.Section == "RequiredSkills" && l.BeforeValue!.Contains("Level=Basic") && l.BeforeValue.Contains("PlannedHours=3"));
         Assert.Contains(logs, l => l.Section == "RequiredMaterials" && l.BeforeValue!.Contains("RequiredQuantity=4"));
@@ -926,7 +926,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         Assert.True(ok.Success, ok.Error);
         Assert.Equal(("Completed", "verification"), ((await Wo(id)).Status, StepOf(id)));
         Assert.Contains(Book.Of(Model, id), e => e.Step == "reopen" && e.Employee == Manager.EmployeeId && e.Comment == "wrong spare part quantity");
-        Assert.Contains(await Ctx.WorkOrderStatusHistories.AsNoTracking().Where(h => h.WorkOrderId == id).ToListAsync(),
+        Assert.Contains(await Ctx.Set<WorkOrderStatusHistory>().AsNoTracking().Where(h => h.WorkOrderId == id).ToListAsync(),
             h => h.FromStatus == "Closed" && h.ToStatus == "Completed" && h.Reason == "Reopened: wrong spare part quantity");
         var log = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.Section == "WorkOrder" && l.Outcome == "Allowed");
         Assert.Equal("Closed", log.BeforeValue); Assert.Contains("Completed", log.AfterValue); Assert.Equal("wrong spare part quantity", log.Reason);
@@ -939,7 +939,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         // and the flow goes on to the end; the maintenance history keeps its one row
         await Do(id, "verify", Verifier); await Do(id, "close", Approver);
         Assert.Equal("Closed", (await Wo(id)).Status);
-        Assert.Equal(1, await Ctx.MaintenanceHistories.CountAsync(m => m.WorkOrderId == id));
+        Assert.Equal(1, await Ctx.Set<MaintenanceHistory>().CountAsync(m => m.WorkOrderId == id));
     }
 
     [Fact]
@@ -1020,8 +1020,8 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         var exec = await CreateAsync("Corrective"); await RunToInProgressAsync(exec);
         foreach (var id in new[] { created, exec })
         {
-            Ctx.RequiredSkills.Add(new RequiredSkill { WorkOrderId = id, SkillId = catalog.SkillId, MinimumProficiencyLevel = "Basic", PlannedHours = 2 });
-            Ctx.WorkOrderTasks.AddRange(new WorkOrderTask { WorkOrderId = id, TaskNumber = 2, Title = "Second", IsCompleted = true }, new WorkOrderTask { WorkOrderId = id, TaskNumber = 1, Title = "First" });
+            Ctx.Set<RequiredSkill>().Add(new RequiredSkill { WorkOrderId = id, SkillId = catalog.SkillId, MinimumProficiencyLevel = "Basic", PlannedHours = 2 });
+            Ctx.Set<WorkOrderTask>().AddRange(new WorkOrderTask { WorkOrderId = id, TaskNumber = 2, Title = "Second", IsCompleted = true }, new WorkOrderTask { WorkOrderId = id, TaskNumber = 1, Title = "First" });
             Ctx.MaintenanceSpareUsages.AddRange(new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = catalog.MaterialId, Quantity = 2, IsActive = true },
                 new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = catalog.MaterialId, Quantity = 3, ReturnedQuantity = 3, IsActive = true },
                 new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = catalog.MaterialId, Quantity = 9, IsActive = false });

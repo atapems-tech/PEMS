@@ -15,7 +15,6 @@
       "titleField": "subject",
       "workflow": "benchmark",
       "legacy": {
-        "recordType": "productivity-benchmark",
         "choices": [{ "column": "benchmarkType", "field": "benchmark-type", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-benchmarks", "columns": { "benchmarkTypeName": "benchmark-type", "benchmarkType": "benchmark-type" } }]
       }

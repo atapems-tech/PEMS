@@ -153,20 +153,8 @@ public static partial class RecordRules
         if (Asked(type, set, deleting) is not { } rules)
             return [new RecordRule("true", JsonSerializer.SerializeToNode(RefusalTexts.NotSetUp, PemsJson.Options), null, null, [])];
         if (rules.Count == 0) return broken;
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
         var settings = await SettingsAsync(services, db, rules.Select(r => r.Settings), ct);
-        // the rows the lookup fields of this record point to, per rule
-        var lookups = new Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>();
-        foreach (var rule in rules.Where(r => r.Lookups.Count > 0))
-        {
-            var found = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
-            foreach (var (name, fieldName) in rule.Lookups)
-                if (type.Field(fieldName)?.Target is { } target && await registry.GetAsync(target, ct) is { } targetType
-                    && RecordLookups.Id(Convert.ToString(row.GetValueOrDefault(fieldName), CultureInfo.InvariantCulture)) is { } targetId
-                    && await RecordFields.RowAsync(db, targetType, targetId, ct) is { } targetRow)
-                    found[name] = targetRow;
-            lookups[rule] = found;
-        }
+        var lookups = await LookupRowsAsync(services.GetRequiredService<RecordTypeRegistry>(), db, type, rules, row, ct);
         var counts = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
         foreach (var rule in rules.Where(r => r.Counts.Count > 0))
         {
@@ -185,6 +173,25 @@ public static partial class RecordRules
             broken.Add(Told(rule, roots, now, hidden, await RefusalTexts.TitledAsync(services, type, ct)));
         }
         return broken;
+    }
+
+    // the rows the lookup fields of this record point to, per rule
+    private static async Task<Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>> LookupRowsAsync(
+        RecordTypeRegistry registry, PEMSDbContext db, RecordType type, IEnumerable<RecordRule> rules, IReadOnlyDictionary<string, object?> row,
+        CancellationToken ct)
+    {
+        var lookups = new Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>();
+        foreach (var rule in rules.Where(r => r.Lookups.Count > 0))
+        {
+            var found = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
+            foreach (var (name, fieldName) in rule.Lookups)
+                if (type.Field(fieldName)?.Target is { } target && await registry.GetAsync(target, ct) is { } targetType
+                    && RecordLookups.Id(Convert.ToString(row.GetValueOrDefault(fieldName), CultureInfo.InvariantCulture)) is { } targetId
+                    && await RecordFields.RowAsync(db, targetType, targetId, ct) is { } targetRow)
+                    found[name] = targetRow;
+            lookups[rule] = found;
+        }
+        return lookups;
     }
 
     private static async Task<object?> CountedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordRuleCount c,

@@ -12,9 +12,9 @@ else if (Options.Collapsible)
     <div @attributes="Options.Attributes" class="@Join("pems-thread-wrap", Options.Css)" id="@ThreadId">
         <div class="pems-thread__tools d-flex gap-2 mb-2 d-print-none">
             <button type="button" class="btn btn-sm btn-outline-secondary" data-pems-click="open-all" data-pems-target="@("#" + ThreadId + " details")"
-                data-pems-open="true">@Locale.Text(Options.ExpandAll)</button>
+                data-pems-open="true">@Locale.Text(ExpandAll)</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-pems-click="open-all" data-pems-target="@("#" + ThreadId + " details")"
-                data-pems-open="false">@Locale.Text(Options.CollapseAll)</button>
+                data-pems-open="false">@Locale.Text(CollapseAll)</button>
         </div>
         <ul class="pems-thread">
             @foreach (var c in Options.Comments.OrderBy(x => x.When)) { @Folded(c, false) }
@@ -28,6 +28,8 @@ else
     </ul>
 }
 @code {
+    private static readonly TranslatableText ExpandAll = TranslatableText.Of(("en", "Expand all"), ("fa", "باز کردن همه"));
+    private static readonly TranslatableText CollapseAll = TranslatableText.Of(("en", "Collapse all"), ("fa", "بستن همه"));
     [Parameter, EditorRequired] public CommentsThreadOptions Options { get; set; } = default!;
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
     private readonly string _fallbackId = "thread-" + Guid.NewGuid().ToString("N")[..8];

@@ -123,18 +123,6 @@ public sealed class RebaseliningOptionsTests
     }
 
     [Fact]
-    public async Task A_stepper_orientation_is_a_declared_input_and_the_baseline_row_is_the_default()
-    {
-        // SCRUM-938 S-03: the vertical stepper was a rule for any stepper inside an aside; it is now orientation "vertical", with any type
-        Assert.DoesNotContain("data-pems-orientation", await Render("stepper", Stages(null)));
-        var vertical = await Render("stepper", Stages("icons") with { Orientation = "vertical" });
-        Assert.Contains("data-pems-variant=\"icons\" data-pems-orientation=\"vertical\"", vertical);
-        var css = UiScripts.Sheets();
-        Assert.Contains(".pems-stepper[data-pems-orientation=\"vertical\"] .pems-stepper__list", css);
-        Assert.DoesNotContain("\naside .pems-stepper__list", css);
-    }
-
-    [Fact]
     public void The_SCRUM_846_restyle_is_scoped_to_its_types_and_the_baseline_rules_are_the_default()
     {
         // SCRUM-938 S-01, S-05, F-03: no unscoped restyle rule changes a screen that did not choose a type

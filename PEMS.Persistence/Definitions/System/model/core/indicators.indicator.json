@@ -14,7 +14,6 @@
       "slug": "indicator",
       "titleField": "name",
       "legacy": {
-        "recordType": "indicators-indicator",
         "choices": [
           { "column": "direction", "field": "direction-choice", "recordType": "indicators-option", "value": "code" },
           { "column": "period", "field": "period-choice", "recordType": "indicators-option", "value": "code" },
@@ -112,7 +111,7 @@
           { "key": "period-choice_label", "sortable": false, "filterable": false },
           { "key": "target", "width": 120 },
           { "key": "approval-choice_label", "sortable": false, "filterable": false },
-          { "key": "is-active", "width": 90 }
+          { "key": "is-active", "header": { "en": "Active", "fa": "فعال" }, "width": 90 }
         ],
         "args": { "id": "indicators.indicator", "newPermission": "indicators.indicator.write" },
         "page": { "permission": "indicators.indicator.read" }

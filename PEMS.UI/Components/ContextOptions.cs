@@ -40,7 +40,6 @@ public sealed record ContextDrawerOptions : FrameOptions
     public string Icon { get; init; } = "bi-info-circle";
     public TranslatableText Title { get; init; } = TranslatableText.Of(("en", "Details"), ("fa", "جزئیات"));
     public TranslatableText CloseLabel { get; init; } = TranslatableText.Of(("en", "Close"), ("fa", "بستن"));
-    public TranslatableText LoadingLabel { get; init; } = TranslatableText.Of(("en", "Loading..."), ("fa", "در حال بارگذاری..."));
     public TranslatableText NoContentText { get; init; } = TranslatableText.Of(("en", "Nothing is recorded for this page yet."),
         ("fa", "هنوز چیزی برای این صفحه ثبت نشده."));
     public TranslatableText BrowseText { get; init; } = TranslatableText.Of(("en", "Browse all"), ("fa", "مرور همه"));

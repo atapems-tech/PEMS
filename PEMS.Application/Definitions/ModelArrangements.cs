@@ -77,6 +77,8 @@ public static class ModelArrangements
     {
         private readonly string _address = "/" + model.Replace('.', '/');
         private readonly JsonObject _actions = new();
+        // the saves of the form as a form of a page writes them: by its way, or of the form itself
+        private readonly JsonObject _saves = new();
 
         public List<SectionedDefinition> Give(string section, JsonObject entry)
         {
@@ -92,18 +94,18 @@ public static class ModelArrangements
             var description = entry.ContainsKey("description") ? entry["description"] : title;
             var version = WholeNumber(entry["version"]) ?? 1;
             return [new(DefinitionSections.Screen, key, screen.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at),
-                .. Actions(title)];
+                .. Actions(title, entry["fields"])];
         }
 
-        // the actions, written as every other entry writes them
-        private IEnumerable<SectionedDefinition> Actions(JsonObject title)
+        // the actions, written as every other entry writes them; a save knows the fields the form asks
+        private IEnumerable<SectionedDefinition> Actions(JsonObject title, JsonNode? asked)
         {
-            if (_actions.Count == 0) return [];
+            if (_actions.Count + _saves.Count == 0) return [];
+            var held = Lines.Over(_saves, [new("name", title), new("fields", _saves.Count == 0 ? new JsonArray() : asked), new("actions", _actions)]);
             var alone = new JsonObject
             {
                 [DefinitionSections.Model] = payload[DefinitionSections.Model]!.DeepClone(), ["fields"] = payload["fields"]?.DeepClone(),
-                [ModelSections.Form] = new JsonObject { ["held"] = new JsonObject { ["name"] = title.DeepClone(), ["fields"] = new JsonArray(),
-                    ["actions"] = _actions } },
+                [ModelSections.Form] = new JsonObject { ["held"] = held },
             };
             var problems = new List<DefinitionFieldError>();
             var given = ModelSections.Read(alone, problems).Where(d => d.Kind == "action").Select(d => d with { Pointer = at }).ToList();
@@ -170,15 +172,17 @@ public static class ModelArrangements
         private JsonObject Form(JsonObject entry)
         {
             var form = new JsonObject { ["openIn"] = "dialog", ["columns"] = 2 };
-            JsonObject Way(IEnumerable<KeyValuePair<string, JsonNode?>> written, string name, JsonNode? save)
+            JsonObject Way(IEnumerable<KeyValuePair<string, JsonNode?>> written, string name, JsonNode? save, string? mode = null)
             {
                 var way = Lines.Over(new() { ["actionKey"] = save is null ? model + ".save" : name }, written.Where(p => p.Key != "save"));
-                if (save is not null) _actions[Word(way["actionKey"]) ?? name] = save.DeepClone();
+                if (save is null) return way;
+                var saved = Lines.Over([], way.Where(p => p.Key is "actionKey" or "fields").Append(new("save", save)));
+                if (mode is null) Lines.Over(_saves, saved); else _saves[mode] = saved;
                 return way;
             }
             if (Modes.Any(entry.ContainsKey))
                 form["modes"] = new JsonObject(Modes.Where(entry.ContainsKey)
-                    .Select(m => KeyValuePair.Create(m, entry[m] is JsonObject way ? Way(way, model + "." + m, way["save"]) : entry[m]?.DeepClone())));
+                    .Select(m => KeyValuePair.Create(m, entry[m] is JsonObject way ? Way(way, model + "." + m, way["save"], m) : entry[m]?.DeepClone())));
             // a form of one way is headed by its title
             else Lines.Over(form, Way(entry.Where(p => p.Key == "actionKey"), key, entry["save"]).Append(new("title", entry["title"])));
             Lines.Over(form, entry.Where(p => !Own.Contains(p.Key) && !OfScreen.Contains(p.Key) && !Modes.Contains(p.Key)));

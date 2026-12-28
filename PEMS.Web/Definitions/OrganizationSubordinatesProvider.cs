@@ -12,9 +12,6 @@ public sealed class OrganizationSubordinatesProvider(IServiceScopeFactory scopes
 {
     public const string ProviderKey = "organization-subordinates";
 
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => NoParameters(parameters, $"{ProviderKey}: it has none");
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         if (request.UserName is not { } userName) return ([], 0);

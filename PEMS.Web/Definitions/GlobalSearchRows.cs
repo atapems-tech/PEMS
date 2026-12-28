@@ -12,7 +12,6 @@ public sealed class GlobalSearchRowsProvider(IServiceScopeFactory scopes) : Defi
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.ExpectOnly(parameters ?? [], CatalogInputs.Of("source:" + Key), "");
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

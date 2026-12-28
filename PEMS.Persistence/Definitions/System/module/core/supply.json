@@ -70,7 +70,45 @@
         "approval",
         "notes"
       ],
-      "mr-id": { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true }
+      "mr-id": { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+      "question-answered": {
+        "as": "answered",
+        "handler": "record.update",
+        "recordType": "core.procurement-communication",
+        "id": "field:communicationId",
+        "map": ["responseText", "responseDate", "actionStatus", { "respondedBy": "responded-by-name" }],
+        "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
+      },
+      "direct-demand": {
+        "handler": "record.create-rows",
+        "recordType": "supply.demand",
+        "args": { "id": "param:id" },
+        "compute": {
+          "source-row": "row.id",
+          "material-item": "row.item",
+          "description": "row.description",
+          "quantity": "row.quantity",
+          "uom-id": "row.unit",
+          "status": "'Open'",
+          "raised-at": "now()",
+          "raised-by-employee": "values.employee",
+          "raised-by-user": "values.user"
+        },
+        "start": { "flow": "supply.pre-procurement" },
+        "values": { "employee": "context:employeeId", "user": "context:userName" }
+      },
+      "package-answered": {
+        "when": "values.type == 'Response' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ')",
+        "handler": "record.update",
+        "parameters": { "map": { "stage": "stage", "status": "package-status" } },
+        "values": { "stage": "literal:Response", "status": "literal:InProgress" }
+      },
+      "package-in-clarification": {
+        "when": "(values.type == 'TechnicalClarification' or values.type == 'EngineeringQuestion') and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry')",
+        "handler": "record.update",
+        "parameters": { "map": { "stage": "stage", "status": "package-status" } },
+        "values": { "stage": "literal:TechnicalClarification", "status": "literal:InProgress" }
+      }
     },
     "contents": {
       "models": [
@@ -114,7 +152,7 @@
         "supply.pre-procurement",
         "supply.purchase-order-approval"
       ],
-      "screens": ["core.report-procurement"]
+      "screens": ["supply.report"]
     },
     "access": {
       "suppliers": {
@@ -436,7 +474,6 @@
       "contracts-governance": {
         "version": 1,
         "title": { "fa": "قرارداد: تفکیک وظایف", "en": "Contracts: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
         "payload": {
           "module": "Contracts",
           "matrix": [
@@ -469,7 +506,6 @@
       "procurement-package-governance": {
         "version": 1,
         "title": { "fa": "Procurement Package: تفکیک وظایف", "en": "Procurement packages: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
         "payload": {
           "module": "ProcurementPackage",
           "permissions": [
@@ -488,7 +524,6 @@
       "purchase-order-governance": {
         "version": 1,
         "title": { "fa": "Purchase Order: تفکیک وظایف", "en": "Purchase orders: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
         "payload": {
           "module": "PurchaseOrder",
           "permissions": [
@@ -539,9 +574,7 @@
         "supply.purchase-order-approval": "/p/purchase-order-details?id={id}",
         "supply.contract-finalization": "/p/contract-details?id={id}"
       },
-      "documentTargets": {
-        "ContractDocument": { "address": "/p/contract-details?id={id}", "id": "ContractId" }
-      }
+      "documentTargets": { "ContractDocument": { "address": "/p/contract-details?id={id}", "id": "ContractId" } }
     }
   }
 }

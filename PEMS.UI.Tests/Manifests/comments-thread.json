@@ -88,34 +88,6 @@
       "collapsible": {
         "type": "boolean"
       },
-      "expandAll": {
-        "oneOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "object",
-            "minProperties": 1,
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        ]
-      },
-      "collapseAll": {
-        "oneOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "object",
-            "minProperties": 1,
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        ]
-      },
       "attributes": {
         "type": [
           "object",
@@ -193,8 +165,6 @@
     "id",
     "comments",
     "empty",
-    "expandAll",
-    "collapseAll",
     "attributes"
   ]
 }

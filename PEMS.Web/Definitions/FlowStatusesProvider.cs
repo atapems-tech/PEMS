@@ -4,14 +4,13 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The live statuses of a model's published flow, in the order the flow lists them, as grid data for an administration page.</summary>
-public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : DefinitionHandler("flow-statuses", CatalogInputs.Of("source:flow-statuses")),
+public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : DefinitionHandler("flow-statuses"),
     IGridDataProvider
 {
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]) ?? "", out _, out _))
             errors.Required("/recordType", "recordType is the model the flow belongs to (module.model).");
-        errors.Expect(parameters?["responsible"], IsYesNo, "/responsible", "responsible is true or false.");
     }
 
     public static IReadOnlyList<Dictionary<string, object?>> Rows(ModelFlow flow, bool responsibleOnly, string? culture)

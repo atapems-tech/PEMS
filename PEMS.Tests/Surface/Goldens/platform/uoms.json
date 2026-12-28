@@ -12,11 +12,7 @@
           "description": "description",
           "name": "name"
         },
-        "recordType": "warehouse.unit",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "warehouse.unit"
       },
       "redirect": "/p/uoms",
       "success": {

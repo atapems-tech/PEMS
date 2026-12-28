@@ -3,21 +3,17 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
-using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
 // The rows of grid data sources as nested JSON for a script of a page (a chart, a picker).
-public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
+public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "rows-tree";
     public const int MaxDepth = 4, MaxLists = 5, MaxPass = 10;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-tree"), ListProperties = CatalogInputs.Of("source:rows-tree.list");
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
-
-    /// <summary>A tree has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -33,9 +29,9 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
     {
         errors.ExpectOnly(level, allowed, at, "an input of rows-tree here");
         if (!IsSlug(level["source"])) errors.Required(at + "/source", "source is the key of a grid data source.");
-        foreach (var name in new[] { "id", "parent", "children", "on" })
+        foreach (var name in new[] { "id", "parent", "on" })
             if (level[name] is { } column && !IsName(column))
-                errors.InvalidName($"{at}/{name}", $"{name} is a column of the rows (children: the name of the new list).");
+                errors.InvalidName($"{at}/{name}", $"{name} is a column of the rows.");
         if (level["id"] is null && (level["parent"] is not null || level["lists"] is not null))
             errors.Required(at + "/id", "id is the column a parent or a list points to.");
         if (level["lists"] is not { } lists) return;
@@ -50,14 +46,16 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
         }
     }
 
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+        => await ReadAsync(services, parameters, request, ct) is { } tree ? new() { Json = tree } : FileReply.Refused;
+
     /// <summary>The nested rows for the signed-in user; null when the first source refuses the user.</summary>
-    public static async Task<JsonArray?> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request,
-        IReadOnlyDictionary<string, string?> query, CancellationToken ct)
+    private static async Task<JsonArray?> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
     {
         var executor = services.GetRequiredService<DataSourceExecutor>();
         if (await executor.AccessAsync(Str(parameters["source"]) ?? "", request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok)
             return null;
-        var passed = RowsUnionProvider.Passed(EntityJson.Names(parameters["pass"]).ToList(), query);
+        var passed = RowsUnionProvider.Passed(EntityJson.Names(parameters["pass"]).ToList(), request.Query);
         var rows = new Dictionary<string, IReadOnlyList<JsonObject>>(StringComparer.Ordinal);
         async Task ReadLevelAsync(JsonObject level, string at, IReadOnlyList<KeyValuePair<string, string?>> values)
         {
@@ -77,7 +75,6 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
     private static ILookup<string, JsonNode?> Level(JsonObject level, string at, Func<string, IReadOnlyList<JsonObject>> rowsOf)
     {
         string? id = Str(level["id"]), parent = Str(level["parent"]), on = at.Length == 0 ? null : Str(level["on"]);
-        var children = Str(level["children"]) ?? "children";
         var lists = (level["lists"] as JsonObject ?? []).Where(l => l.Value is JsonObject)
             .ToDictionary(l => l.Key, l => Level((JsonObject)l.Value!, $"{at}/{l.Key}", rowsOf), StringComparer.Ordinal);
         var rows = rowsOf(at);
@@ -89,7 +86,7 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
             var made = (JsonObject)row.DeepClone();
             var own = id is null ? "" : Text(row, id);
             foreach (var (name, found) in lists) made[name] = new JsonArray([.. found[own].Select(n => n!.DeepClone())]);
-            if (below is not null) made[children] = new JsonArray([.. below[own].Select(Finish)]);
+            if (below is not null) made["children"] = new JsonArray([.. below[own].Select(Finish)]);
             return made;
         }
         var roots = below is null ? rows : rows.Where(r => Text(r, parent!) is var p && (p.Length == 0 || !ids.Contains(p)));

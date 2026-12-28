@@ -68,7 +68,7 @@
             {
               "handler": "record.update",
               "writes": ["requires-spare-parts-review", "is-active"],
-              "parameters": { "map": { "confirm": "routing-needs-confirmation" } },
+              "map": { "confirm": "routing-needs-confirmation" },
               "values": { "confirm": "literal:false" }
             }
           ]

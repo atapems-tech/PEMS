@@ -95,14 +95,7 @@
         "title": { "en": "Part number generation", "fa": "تولید شماره‌ی قطعه" },
         "name": { "en": "Save the part number settings", "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "permission": "PartCatalogue.Admin",
-          "success": { "en": "Saved.", "fa": "ذخیره شد." },
-          "redirect": "/p/pc-admin",
-          "handler": "record.save",
-          "gate": "admin",
-          "map": ["partNoGenerationMethod", "partNoFormat"]
-        },
+        "save": { "permission": "PartCatalogue.Admin", "success": { "en": "Saved.", "fa": "ذخیره شد." }, "redirect": "/p/pc-admin", "handler": "record.save", "gate": "admin" },
         "columns": 1,
         "fields": [
           {

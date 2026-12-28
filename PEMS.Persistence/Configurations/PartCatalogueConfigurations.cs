@@ -27,12 +27,3 @@ public sealed class WorkflowActorResponsibilityPositionConfiguration() : Mapping
     b.Restrict(x => x.Position);
     b.HasIndex(x => new { x.WorkflowActorResponsibilityId, x.PositionId }).IsUnique();
 });
-
-/// <summary>The table of the model reliability.kpi-target: one row for each KPI key.</summary>
-public sealed class KpiTargetConfiguration() : Mapping<KpiTarget>(b =>
-{
-    b.Length(60, x => x.KpiKey);
-    b.HasIndex(x => x.KpiKey).IsUnique();
-    b.Property(x => x.TargetValue).HasPrecision(18, 4);
-    b.Property(x => x.WarnValue).HasPrecision(18, 4);
-});

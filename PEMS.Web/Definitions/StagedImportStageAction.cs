@@ -18,7 +18,6 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     public const string BatchRecordType = "staged-import-batch";
     public const string RowRecordType = "staged-import-row";
     public const int DefaultMaxRows = 5000;
-    public const int AbsoluteMaxRows = 20000;
 
     private static readonly Regex FolderRegex = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
 
@@ -45,8 +44,6 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         if (parameters["defaults"] is JsonObject defaults) RecordFields.CheckNames(defaults.Select(d => d.Key), "/defaults", errors);
         if (parameters["folder"] is { } folder && (Str(folder) is not { } name || !FolderRegex.IsMatch(name)))
             errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", "folder must contain lower-case letters, digits, /, _ or -."));
-        errors.ExpectRange(parameters["skipRows"], 0, 10, "/skipRows", "skipRows must be between 0 and 10.");
-        errors.ExpectRange(parameters["maxRows"], 1, AbsoluteMaxRows, "/maxRows", $"maxRows must be between 1 and {AbsoluteMaxRows}.");
         errors.ExpectRedirect(parameters);
         StagedImportProfile.Validate(parameters, errors);   // the v2 properties of the profile
     }

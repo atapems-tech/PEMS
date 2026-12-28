@@ -42,41 +42,8 @@ public sealed partial class StepsAction
     {
         var steps = invocation.Parameters?["steps"] as JsonArray ?? [];
         var useTransaction = !Off(invocation.Parameters?["transaction"]);
-        var handlers = Handlers();
         var kept = new List<Func<Task>>();
-
-        async Task<ActionOutcome> RunSteps()
-        {
-            kept.Clear();   // a repeated transaction starts again
-            var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
-            ActionOutcome? last = null;
-            ActionSecret? secret = null;   // the value a step shows once is shown by the action
-            foreach (var node in steps.OfType<JsonObject>())
-            {
-                var handler = handlers[Str(node["handler"])!];
-                try { if (!Runs(Str(node["when"]), invocation.Values, returned)) continue; }   // skipped, not refused
-                catch (PEMS.Application.Expressions.ExpressionException e)
-                {
-                    var step = $"the step {Str(node["as"]) ?? handler.Key} of an action";
-                    return BrokenConditions.Refused(services, e, step, invocation.Values.GetValueOrDefault("id"));
-                }
-                if (!DefinitionRoles.HasOne(handler.AllowedRoles, invocation.Roles))
-                    return ActionOutcome.NotPermitted;
-
-                var values = await ValuesOfAsync(node, invocation, returned, ct);
-                var call = invocation with { Values = values, Parameters = node["parameters"] as JsonObject };
-                if (On(node[AfterRefusal])) { kept.Add(() => handler.ExecuteAsync(call, ct)); continue; }
-                var outcome = await handler.ExecuteAsync(call, ct);
-                if (!outcome.Ok) return outcome;                      // the first refusal stops everything; the transaction is rolled back by the runner
-                var alias = Str(node["as"]);
-                if (alias is not null && outcome.Returned is not null)
-                    foreach (var (key, value) in outcome.Returned) returned[alias + "." + key] = value;
-                last = outcome;
-                secret ??= outcome.Secret;
-            }
-            return ActionOutcome.Done(last?.Message, last?.Redirect, returned) with { Secret = secret };
-        }
-
+        Task<ActionOutcome> RunSteps() => RunStepsAsync(steps, invocation, kept, ct);
         var nested = ActionScope.Running;
         ActionOutcome result;
         try { result = useTransaction && !nested ? await transaction.RunAsync(RunSteps, ct) : await RunSteps(); }
@@ -90,6 +57,39 @@ public sealed partial class StepsAction
             if (nested) KeepForCaller(step);
             else await SideWork.TryAsync(services.GetService<ILoggerFactory>(), "A step after a refusal", step);
         return result;
+    }
+
+    private async Task<ActionOutcome> RunStepsAsync(JsonArray steps, ActionInvocation invocation, List<Func<Task>> kept, CancellationToken ct)
+    {
+        var handlers = Handlers();
+        kept.Clear();   // a repeated transaction starts again
+        var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
+        ActionOutcome? last = null;
+        ActionSecret? secret = null;   // the value a step shows once is shown by the action
+        foreach (var node in steps.OfType<JsonObject>())
+        {
+            var handler = handlers[Str(node["handler"])!];
+            try { if (!Runs(Str(node["when"]), invocation.Values, returned)) continue; }   // skipped, not refused
+            catch (PEMS.Application.Expressions.ExpressionException e)
+            {
+                var step = $"the step {Str(node["as"]) ?? handler.Key} of an action";
+                return BrokenConditions.Refused(services, e, step, invocation.Values.GetValueOrDefault("id"));
+            }
+            if (!DefinitionRoles.HasOne(handler.AllowedRoles, invocation.Roles))
+                return ActionOutcome.NotPermitted;
+
+            var values = await ValuesOfAsync(node, invocation, returned, ct);
+            var call = invocation with { Values = values, Parameters = node["parameters"] as JsonObject };
+            if (On(node[AfterRefusal])) { kept.Add(() => handler.ExecuteAsync(call, ct)); continue; }
+            var outcome = await handler.ExecuteAsync(call, ct);
+            if (!outcome.Ok) return outcome;                      // the first refusal stops everything; the transaction is rolled back by the runner
+            var alias = Str(node["as"]);
+            if (alias is not null && outcome.Returned is not null)
+                foreach (var (key, value) in outcome.Returned) returned[alias + "." + key] = value;
+            last = outcome;
+            secret ??= outcome.Secret;
+        }
+        return ActionOutcome.Done(last?.Message, last?.Redirect, returned) with { Secret = secret };
     }
 
     private async Task<Dictionary<string, string?>> ValuesOfAsync(JsonObject node, ActionInvocation invocation,

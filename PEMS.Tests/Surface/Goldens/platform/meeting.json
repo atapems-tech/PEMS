@@ -14,10 +14,7 @@
           "external-name": "external-name",
           "meeting": "meeting"
         },
-        "recordType": "tasks.attendee",
-        "required": [
-          "meeting"
-        ]
+        "recordType": "tasks.attendee"
       },
       "redirect": "/p/meeting-details?id={meeting}",
       "success": {
@@ -39,11 +36,7 @@
           "projectId": "project",
           "title": "title"
         },
-        "recordType": "tasks.meeting",
-        "required": [
-          "title",
-          "meeting-date"
-        ]
+        "recordType": "tasks.meeting"
       },
       "redirect": "/p/meetings",
       "success": {
@@ -105,7 +98,7 @@
         },
         "computed": [
           {
-            "expression": "row['due-date'] != null and row['due-date'] < today() and row.status != 'completed' and row.status != 'cancelled'",
+            "expression": "row['due-date'] < today() and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {

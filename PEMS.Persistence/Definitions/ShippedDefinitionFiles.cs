@@ -72,9 +72,9 @@ public static class ShippedDefinitionFiles
         foreach (var file in files)
         {
             if (Read(file) is not { } envelope || !IsSectioned(envelope)) continue;
-            var kind = Str(envelope["kind"])!;
-            var key = Str(envelope["key"]) ?? Path.GetFileNameWithoutExtension(file);
-            var appKey = Str(envelope["appKey"]) ?? "core";
+            var kind = Word(envelope["kind"])!;
+            var key = Word(envelope["key"]) ?? Path.GetFileNameWithoutExtension(file);
+            var appKey = Word(envelope["appKey"]) ?? "core";
             var container = DefinitionSections.Expand(kind, key, (JsonObject)envelope["payload"]!, pieces);
             foreach (var held in container.Definitions)
             {
@@ -82,7 +82,7 @@ public static class ShippedDefinitionFiles
                 var made = new JsonObject
                 {
                     ["kind"] = held.Kind, ["key"] = held.Key, ["appKey"] = held.AppKey ?? appKey,
-                    ["version"] = held.Version ?? (envelope["version"] is JsonValue v && v.TryGetValue<int>(out var n) && n > 0 ? n : 1),
+                    ["version"] = held.Version ?? (WholeNumber(envelope["version"]) is { } n and > 0 ? n : 1),
                     ["title"] = title is null ? null : JsonNode.Parse(title),
                 };
                 if (description is not null) made["description"] = JsonNode.Parse(description);
@@ -105,7 +105,7 @@ public static class ShippedDefinitionFiles
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private static bool IsSectioned(JsonObject envelope)
-        => Str(envelope["kind"]) is { } kind && DefinitionSections.IsContainerKind(kind) && envelope["payload"] is JsonObject payload
+        => Word(envelope["kind"]) is { } kind && DefinitionSections.IsContainerKind(kind) && envelope["payload"] is JsonObject payload
             && DefinitionSections.IsSectioned(kind, payload);
 
     private static JsonObject? Read(string file)
@@ -113,6 +113,4 @@ public static class ShippedDefinitionFiles
         try { return JsonNode.Parse(System.IO.File.ReadAllText(file, Encoding.UTF8)) as JsonObject; }
         catch (Exception ex) when (ex is JsonException or IOException) { return null; }
     }
-
-    private static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
 }

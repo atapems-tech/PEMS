@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "افق زمانی", "en": "Horizon" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "horizon", "titleField": "title", "legacy": { "recordType": "corp-strategy-horizon" } },
+    "model": { "module": "corp-strategy", "slug": "horizon", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" }, "legacy": true },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
@@ -15,7 +15,6 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy.horizon.list": { "title": { "fa": "افق زمانی", "en": "Horizon" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
-    },
-    "sources": { "corp-strategy-horizon-options": { "title": { "fa": "گزینه‌های افق زمانی", "en": "Horizon options" }, "use": "corp-strategy.choices-in-their-order" } }
+    }
   }
 }

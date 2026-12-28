@@ -57,9 +57,9 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-      "gates": { "create": { "permission": "Production.Edit" } }
+      "gates": { "create": { "permission": "Production.Edit" } },
+      "derived": "none"
     },
     "list": {
       "production-recipe-items": {
@@ -110,16 +110,7 @@
           "redirect": "/p/production-recipes",
           "handler": "record.create",
           "gate": "create",
-          "map": [
-            "productionRecipeId",
-            "itemType",
-            "unit",
-            "scrapAllowancePercent",
-            "isCritical",
-            "notes",
-            { "sequence": "sequence-no", "componentCode": "material-code", "componentName": "material-name", "quantityPerBaseOutput": "standard-quantity-per-base" }
-          ],
-          "required": ["production-recipe", "material-code", "material-name", "standard-quantity-per-base"],
+          "required": ["standard-quantity-per-base"],
           "defaults": { "item-type": "RawMaterial" },
           "deny": [
             {
@@ -133,7 +124,7 @@
           ]
         },
         "fields": [
-          { "field": "production-recipe", "kind": "number", "label": { "en": "Recipe ID", "fa": "شناسه فرمول" }, "optionsFrom": null },
+          { "field": "production-recipe", "label": { "en": "Recipe ID", "fa": "شناسه فرمول" }, "kind": "number" },
           { "field": "sequence-no", "name": "sequence", "min": null },
           { "field": "material-code", "name": "componentCode" },
           { "field": "material-name", "name": "componentName" },

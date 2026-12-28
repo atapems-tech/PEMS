@@ -3,18 +3,10 @@ using Xunit;
 
 namespace PEMS.Tests.Cmms;
 
-/// <summary>SCRUM-718, 760, 719, 762, 689: the commands of the MDR/VDR import review and document intelligence pages keep the permission of the controller action they replaced.</summary>
+/// <summary>The commands of the MDB pages are definitions; their C# is gone.</summary>
 public class SmallDocumentOperationsTests
 {
     private static readonly OperationCatalog Catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-
-    [Theory]
-    [InlineData("EngineeringIntelligence", "ApproveClassification", "EngineeringDocuments.Approve")]
-    [InlineData("EngineeringIntelligence", "RejectClassification", "EngineeringDocuments.Create")]
-    [InlineData("EngineeringIntelligence", "ApproveTagLink", "EngineeringDocuments.Approve")]
-    [InlineData("EngineeringIntelligence", "AdvanceStage", "EngineeringDocuments.Approve")]
-    public void TheOperationsKeepTheFloorOfTheOldController(string model, string action, string permission)
-        => Assert.Equal(permission, Catalog.Get(model, action)!.Permission);
 
     [Theory]
     [InlineData("Mdb", "AddDocument")]

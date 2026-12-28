@@ -73,9 +73,6 @@
                   ]
                 }
               }
-            },
-            "values": {
-              "mrId": "field:mrId"
             }
           },
           {
@@ -491,9 +488,6 @@
                   ]
                 }
               }
-            },
-            "values": {
-              "mrId": "field:mrId"
             }
           },
           {

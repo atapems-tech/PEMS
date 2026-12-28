@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Cmms;
 
@@ -106,7 +107,7 @@ public class WorkOrderDisciplineScopeTests : WorkOrderGovernanceTestBase
         {
             EmployeeId = emp, RateType = "Normal", Rate = rate, EffectiveFrom = DateTime.Today.AddDays(from), EffectiveTo = to is { } days ? DateTime.Today.AddDays(days) : null, IsActive = active,
         };
-        Ctx.EmployeeLaborRates.AddRange(Rate(80, -100, -50), Rate(100, -49, null), Rate(120, -10, null), Rate(300, 5, null), Rate(500, -5, null, active: false));
+        Ctx.Set<EmployeeLaborRate>().AddRange(Rate(80, -100, -50), Rate(100, -49, null), Rate(120, -10, null), Rate(300, 5, null), Rate(500, -5, null, active: false));
         await Ctx.SaveChangesAsync();
 
         foreach (var (day, rate) in new[] { (0, 120m), (-20, 100m), (-60, 80m) })

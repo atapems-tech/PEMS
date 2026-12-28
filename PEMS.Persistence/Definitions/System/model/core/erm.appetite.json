@@ -6,12 +6,12 @@
   "title": { "fa": "اشتهای ریسک", "en": "Risk appetite" },
   "description": { "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.", "en": "Appetite statement per area with level and acceptance indicator." },
   "payload": {
-    "model": { "module": "erm", "slug": "appetite", "titleField": "area", "workflow": "approval", "legacy": { "recordType": "erm-appetite" } },
+    "model": { "module": "erm", "slug": "appetite", "titleField": "area", "workflow": "approval", "legacy": true },
     "menu": { "in": "erm", "order": 5, "key": "erm-appetite-link" },
     "fields": [
       { "slug": "area", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 200, "required": true, "twin": "area-fa" },
       { "slug": "area-fa", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 200, "required": true },
-      { "slug": "level", "type": "choice", "list": "erm-appetite-level", "title": { "fa": "سطح اشتها", "en": "Appetite level" }, "required": true },
+      { "slug": "level", "type": "choice", "list": "erm.appetite-level", "title": { "fa": "سطح اشتها", "en": "Appetite level" }, "required": true },
       { "slug": "statement", "title": { "fa": "بیانیه (انگلیسی)", "en": "Statement (English)" }, "multiline": true, "twin": "statement-fa" },
       { "slug": "statement-fa", "title": { "fa": "بیانیه (فارسی)", "en": "Statement (Persian)" }, "multiline": true },
       { "slug": "indicator", "title": { "fa": "شاخص پذیرش (انگلیسی)", "en": "Acceptance indicator (English)" }, "maxLength": 400, "twin": "indicator-fa" },
@@ -21,7 +21,7 @@
     ],
     "list": {
       "erm-appetite": {
-        "columns": [{ "key": "area", "width": 280 }, "level", "indicator", { "key": "status" }],
+        "columns": [{ "key": "area", "width": 280 }, "level", "indicator", "status"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اشتهای ریسک", "en": "New: Risk appetite" },
         "rows": {

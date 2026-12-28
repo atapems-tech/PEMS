@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "سمت عامل", "en": "Factor side" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "factor-side", "titleField": "title", "legacy": { "recordType": "corp-strategy-factor-side" } },
+    "model": { "module": "corp-strategy", "slug": "factor-side", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" }, "legacy": true },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
@@ -15,7 +15,6 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy.factor-side.list": { "title": { "fa": "سمت عامل", "en": "Factor side" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
-    },
-    "sources": { "corp-strategy-factor-side-options": { "title": { "fa": "گزینه‌های سمت عامل", "en": "Factor side options" }, "use": "corp-strategy.choices-in-their-order" } }
+    }
   }
 }

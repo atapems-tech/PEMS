@@ -33,17 +33,6 @@
         "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
         "values": { "poKey": "field:id" }
       },
-      "line-of-requisition": {
-        "requisition-item": "source.id",
-        "description": "left(source.description, 500)",
-        "quantity": "coalesce(source.quantity, 0)",
-        "unit-price": "0",
-        "required-date": "values.requiredDate",
-        "is-stock-line": "source['material-item'] != null || source['catalogue-request'] != null",
-        "tender": "values.tenderId",
-        "bid": "values.bidId",
-        "warehouse-id": "source.demandWarehouse"
-      },
       "read-line": {
         "as": "line",
         "handler": "record.read",
@@ -52,7 +41,6 @@
         "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
         "values": { "lineKey": "field:lineId" }
       },
-      "authority-level": { "is-active": true, "min-amount": { "lte": "param:total" }, "$or": [{ "max-amount": { "null": true } }, { "max-amount": { "gte": "param:total" } }] },
       "open-requisitions": {
         "is-active": true,
         "state": { "notIn": ["closed", "cancelled"] },
@@ -72,8 +60,7 @@
         "match": { "id": "mrId" },
         "where": { "use": "open-requisitions" },
         "optional": true,
-        "permission": "PurchaseOrder.{right}",
-        "values": { "mrId": "field:mrId" }
+        "permission": "PurchaseOrder.{right}"
       },
       "award-of-requisition": {
         "as": "award",
@@ -104,7 +91,17 @@
             "permission": "PurchaseOrder.{right}"
           },
           "map": ["unit", "part-number", "material-item", "catalogue-request"],
-          "values": { "use": "line-of-requisition" },
+          "values": {
+            "requisition-item": "source.id",
+            "description": "left(source.description, 500)",
+            "quantity": "coalesce(source.quantity, 0)",
+            "unit-price": "0",
+            "required-date": "values.requiredDate",
+            "is-stock-line": "source['material-item'] != null || source['catalogue-request'] != null",
+            "tender": "values.tenderId",
+            "bid": "values.bidId",
+            "warehouse-id": "source.demandWarehouse"
+          },
           "empty": { "en": "Every item of this MR is already on a purchase order.", "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند." }
         },
         "values": { "parentId": "step:po.id", "requiredDate": "step:mr.required-date", "tenderId": "step:award.id", "bidId": "step:award.awarded-bid" }
@@ -115,6 +112,28 @@
           "en": "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
           "fa": "از این MR نمی‌توان سفارش خرید ساخت: باید به تدارکات ارسال شده باشد (و در کارتابل تدارکات پذیرفته شده باشد) یا از کارتابل تدارکات ساخته شده باشد."
         }
+      },
+      "authority-rule": {
+        "as": "rule",
+        "handler": "record.read",
+        "recordType": "core.po-authority-rule",
+        "match": { "currency": "currency" },
+        "optional": true,
+        "order": "level",
+        "where": { "is-active": true, "min-amount": { "lte": "param:total" }, "$or": [{ "max-amount": { "null": true } }, { "max-amount": { "gte": "param:total" } }] },
+        "permission": "PurchaseOrder.Edit",
+        "values": { "currency": "step:c.currency" }
+      },
+      "draft-only": {
+        "when": "values.state != 'draft'",
+        "message": {
+          "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
+          "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
+        }
+      },
+      "waits-for-approval": {
+        "when": "values.state != 'submitted'",
+        "message": { "en": "The PO is not waiting for approval (current status: {state}).", "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})." }
       }
     },
     "menu": {
@@ -211,7 +230,7 @@
     "list": {
       "purchase-orders": {
         "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" },
-        "description": { "en": "Purchase orders with status and value (page definition)", "fa": "سفارش‌های خرید با وضعیت و مبلغ (تعریف صفحه)" },
+        "description": { "en": "Purchase orders with status and value", "fa": "سفارش‌های خرید با وضعیت و مبلغ" },
         "permission": "PurchaseOrder.View",
         "columns": [
           { "key": "poNumber", "header": { "en": "PO", "fa": "سفارش" }, "width": 140 },
@@ -268,11 +287,7 @@
           "success": { "en": "The purchase order was created as a Draft.", "fa": "سفارش خرید به‌صورت پیش‌نویس ساخته شد." },
           "redirect": "/p/purchase-orders",
           "steps": [
-            {
-              "as": "po",
-              "handler": "record.create",
-              "parameters": { "gate": "create", "map": ["poNumber", "projectId", "vendorId", "contractId", "description", "value"] }
-            },
+            { "as": "po", "handler": "record.create", "gate": "create", "map": ["*", "vendorId"] },
             {
               "as": "made",
               "handler": "access.record",
@@ -341,8 +356,9 @@
             {
               "as": "po",
               "handler": "record.create",
-              "parameters": { "gate": "create", "map": ["poNumber", "projectId", "vendorId", "description", "currency", { "mrId": "requisition-id" }] },
-              "values": { "projectId": "step:mr.project-id", "description": "step:c.description", "currency": "step:c.currency" }
+              "gate": "create",
+              "map": ["*", "projectId", "vendorId", "description"],
+              "values": { "step:c": ["description", "currency"], "projectId": "step:mr.project-id" }
             },
             { "use": "award-of-requisition", "with": { "right": "Create" } },
             { "use": "lines-of-requisition", "with": { "right": "Create" } },
@@ -361,7 +377,22 @@
           { "name": "vendorId", "kind": "select", "required": true, "optionsFrom": "po-vendors", "searched": true },
           { "field": "currency", "required": true },
           { "field": "po-number", "label": { "en": "PO number (blank = automatic)", "fa": "شماره سفارش (خالی = خودکار)" }, "required": null }
-        ]
+        ],
+        "reads": {
+          "po-requisitions": {
+            "title": { "en": "Requisitions that may feed an order", "fa": "MRهای قابل تبدیل به سفارش" },
+            "permission": "PurchaseOrder.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "parameters": {
+              "recordType": "supply.material-requisition",
+              "value": "id",
+              "label": "{mr-number} - {description}",
+              "where": { "use": "open-requisitions" },
+              "permission": "PurchaseOrder.View"
+            }
+          }
+        }
       },
       "po-add-lines": {
         "columns": 1,
@@ -379,13 +410,7 @@
               "as": "c",
               "handler": "values.compute",
               "refuse": [
-                {
-                  "when": "values.state != 'draft'",
-                  "message": {
-                    "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
-                    "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
-                  }
-                },
+                { "use": "draft-only" },
                 { "use": "requisition-not-open" },
                 {
                   "when": "text(values.mrProject) != text(values.poProject)",
@@ -403,7 +428,7 @@
             },
             { "use": "award-of-requisition", "with": { "right": "Edit" } },
             { "use": "lines-of-requisition", "with": { "right": "Edit" }, "values": { "parentId": "field:id" } },
-            { "as": "link", "handler": "record.update", "when": "steps.c.link == 'true'", "parameters": { "gate": "edit", "map": { "mrId": "requisition-id" } } }
+            { "as": "link", "handler": "record.update", "when": "steps.c.link == 'true'", "gate": "edit" }
           ]
         },
         "fields": [{ "use": "order" }, { "field": "requisition-id", "name": "mrId", "optionsFrom": "po-requisitions", "required": true }]
@@ -423,10 +448,7 @@
               "handler": "values.compute",
               "parameters": {
                 "refuse": [
-                  {
-                    "when": "values.state != 'submitted'",
-                    "message": { "en": "The PO is not waiting for approval (current status: {state}).", "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})." }
-                  },
+                  { "use": "waits-for-approval" },
                   {
                     "when": "isEmpty(values.role)",
                     "message": {
@@ -470,14 +492,12 @@
         "fields": [{ "use": "order" }]
       },
       "po-issue": {
-        "columns": 1,
         "title": { "en": "Issue the order", "fa": "صدور سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "issue",
         "save": {
           "permission": "PurchaseOrder.Approve",
           "success": { "en": "The purchase order was issued.", "fa": "سفارش خرید صادر شد." },
-          "redirect": "/p/purchase-order-details?id={id}",
           "steps": [
             { "as": "may", "handler": "access.check", "resource": "PurchaseOrder", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:id" } },
             {
@@ -539,10 +559,7 @@
               "as": "c",
               "handler": "values.compute",
               "refuse": [
-                {
-                  "when": "values.state != 'submitted'",
-                  "message": { "en": "The PO is not waiting for approval (current status: {state}).", "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})." }
-                },
+                { "use": "waits-for-approval" },
                 {
                   "let": { "role-valid": "values.curFound == 'true' && lower(text(values.curActive)) == 'true' && lower(coalesce(values.curRole, '')) == lower(values.role)" },
                   "when": "!isEmpty(values.role) && let.role-valid && !hasRole(values.role)",
@@ -619,13 +636,11 @@
                 "routed": "isEmpty(values.role) ? 'false' : 'true'"
               },
               "values": {
-                "state": "step:po.state",
+                "step:po": ["state", "currency", "value"],
                 "role": "step:po.approver-role",
                 "curFound": "step:cur.found",
                 "curActive": "step:cur.is-active",
-                "curRole": "step:cur.approver-role",
-                "currency": "step:po.currency",
-                "value": "step:po.value"
+                "curRole": "step:cur.approver-role"
               }
             },
             {
@@ -636,21 +651,12 @@
               "transition": "cancel",
               "values": { "recordId": "field:id", "reason": "literal:Re-routed: the routed role is no longer a valid approver" }
             },
-            {
-              "as": "rule",
-              "handler": "record.read",
-              "recordType": "core.po-authority-rule",
-              "match": { "currency": "currency" },
-              "optional": true,
-              "order": "level",
-              "where": { "use": "authority-level" },
-              "permission": "PurchaseOrder.Edit",
-              "values": { "currency": "step:c.currency", "total": "step:c.total" }
-            },
+            { "use": "authority-rule", "values": { "total": "step:c.total" } },
             {
               "as": "route",
               "handler": "record.update",
-              "parameters": { "gate": "edit", "map": { "ruleId": "authority-rule", "role": "approver-role" } },
+              "gate": "edit",
+              "map": { "ruleId": "authority-rule", "role": "approver-role" },
               "values": { "ruleId": "step:rule.id", "role": "step:rule.approver-role" }
             },
             { "use": "ask-approver" }
@@ -673,18 +679,12 @@
               "as": "c",
               "handler": "values.compute",
               "refuse": [
-                {
-                  "when": "values.state != 'draft'",
-                  "message": {
-                    "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
-                    "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
-                  }
-                },
+                { "use": "draft-only" },
                 { "when": "number(values.lines) == 0", "message": { "en": "A purchase order needs at least one line.", "fa": "سفارش خرید دست‌کم یک ردیف لازم دارد." } },
                 { "when": "isEmpty(trim(coalesce(values.currency, '')))", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }
               ],
               "compute": { "currency": "upper(trim(values.currency))" },
-              "values": { "state": "step:po.state", "lines": "step:n.lines", "currency": "step:po.currency" }
+              "values": { "step:po": ["state", "currency"], "lines": "step:n.lines" }
             },
             {
               "as": "link",
@@ -711,17 +711,7 @@
               "handler": "record.measure",
               "measures": [{ "name": "total", "recordType": "core.po-line", "where": { "order": "param:id" }, "measure": "sum", "expr": "row.quantity * row['unit-price']" }]
             },
-            {
-              "as": "rule",
-              "handler": "record.read",
-              "recordType": "core.po-authority-rule",
-              "match": { "currency": "currency" },
-              "optional": true,
-              "order": "level",
-              "where": { "use": "authority-level" },
-              "permission": "PurchaseOrder.Edit",
-              "values": { "currency": "step:c.currency", "total": "step:sum.total" }
-            },
+            { "use": "authority-rule", "values": { "total": "step:sum.total" } },
             {
               "as": "move",
               "handler": "workflow.transition",
@@ -756,10 +746,7 @@
     },
     "detail": {
       "purchase-order-details": {
-        "description": {
-          "en": "The order: lines, approval route, receiving and inspection release (page definition)",
-          "fa": "سفارش: اقلام، مسیر تأیید، دریافت و آزادسازی بازرسی (تعریف صفحه)"
-        },
+        "description": { "en": "The order: lines, approval route, receiving and inspection release", "fa": "سفارش: اقلام، مسیر تأیید، دریافت و آزادسازی بازرسی" },
         "permission": "PurchaseOrder.View",
         "parts": {
           "content": [
@@ -767,7 +754,7 @@
               "id": "record",
               "record": "/d/purchase-order-detail",
               "inputId": "po-record",
-              "bindings": { "record": { "source": "/d/purchase-order-detail", "idField": "poId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/purchase-order-detail", "idField": "poId" } },
               "fields": [
                 {
                   "key": "poNumber",
@@ -791,9 +778,9 @@
                   "section": { "en": "Approval", "fa": "تأیید" },
                   "sectionIcon": "bi-shield-check"
                 },
-                { "key": "approverRole", "label": { "en": "Approver role", "fa": "نقش تأییدکننده" } },
+                "approverRole",
                 { "key": "authorityLevel", "label": { "en": "Authority level", "fa": "سطح اختیار" }, "type": "number" },
-                { "key": "submittedBy", "label": { "en": "Submitted by", "fa": "ارسال‌کننده" } },
+                "submittedBy",
                 { "key": "submittedAt", "label": { "en": "Submitted", "fa": "ارسال" }, "type": "date" },
                 "approvedBy",
                 { "key": "approvedAt", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
@@ -951,51 +938,36 @@
               { "name": "ownOrderNote", "expression": "row.state == 'submitted' && let.approver && let.own" }
             ],
             "as": { "poId": "id", "materialRequisitionId": "requisition-id" }
+          },
+          "purchase-order-lines": {
+            "title": { "en": "Purchase order lines", "fa": "ردیف‌های سفارش خرید" },
+            "permission": "PurchaseOrder.View",
+            "recordType": "core.po-line",
+            "fields": [
+              "id",
+              "lineNo",
+              "description",
+              "partNumber",
+              "quantity",
+              "unit",
+              "unitPrice",
+              "requiredDate",
+              "isStockLine",
+              "freeTextReason",
+              { "name": "material-item", "hidden": true },
+              { "name": "catalogue-request", "hidden": true },
+              { "name": "commodity-group-id", "hidden": true },
+              { "name": "warehouse-id", "hidden": true }
+            ],
+            "where": { "order": "param:id" },
+            "sort": ["line-no", "id"],
+            "lookups": { "commodityGroup": "commodity-group-id.{code} - {description}", "warehouse": "warehouse-id.code" },
+            "computed": [
+              { "name": "inCatalogue", "expression": "row['material-item'] != null || row['catalogue-request'] != null" },
+              { "name": "lineAmount", "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)" }
+            ],
+            "as": { "purchaseOrderLineId": "id" }
           }
-        }
-      }
-    },
-    "sources": {
-      "purchase-order-lines": {
-        "title": { "en": "Purchase order lines", "fa": "ردیف‌های سفارش خرید" },
-        "permission": "PurchaseOrder.View",
-        "recordType": "core.po-line",
-        "fields": [
-          "id",
-          "lineNo",
-          "description",
-          "partNumber",
-          "quantity",
-          "unit",
-          "unitPrice",
-          "requiredDate",
-          "isStockLine",
-          "freeTextReason",
-          { "name": "material-item", "hidden": true },
-          { "name": "catalogue-request", "hidden": true },
-          { "name": "commodity-group-id", "hidden": true },
-          { "name": "warehouse-id", "hidden": true }
-        ],
-        "where": { "order": "param:id" },
-        "sort": ["line-no", "id"],
-        "lookups": { "commodityGroup": "commodity-group-id.{code} - {description}", "warehouse": "warehouse-id.code" },
-        "computed": [
-          { "name": "inCatalogue", "expression": "row['material-item'] != null || row['catalogue-request'] != null" },
-          { "name": "lineAmount", "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)" }
-        ],
-        "as": { "purchaseOrderLineId": "id" }
-      },
-      "po-requisitions": {
-        "title": { "en": "Requisitions that may feed an order", "fa": "MRهای قابل تبدیل به سفارش" },
-        "permission": "PurchaseOrder.View",
-        "kind": "provider",
-        "provider": "record-options",
-        "parameters": {
-          "recordType": "supply.material-requisition",
-          "value": "id",
-          "label": "{mr-number} - {description}",
-          "where": { "use": "open-requisitions" },
-          "permission": "PurchaseOrder.View"
         }
       }
     },
@@ -1012,13 +984,7 @@
             "as": "c",
             "handler": "values.compute",
             "refuse": [
-              {
-                "when": "values.state != 'draft'",
-                "message": {
-                  "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
-                  "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
-                }
-              },
+              { "use": "draft-only" },
               {
                 "when": "isEmpty(values.quantity) || number(values.quantity) <= 0",
                 "message": { "en": "The quantity must be greater than zero.", "fa": "مقدار باید بیشتر از صفر باشد." }
@@ -1070,18 +1036,7 @@
           {
             "as": "c",
             "handler": "values.compute",
-            "parameters": {
-              "refuse": [
-                {
-                  "when": "values.state != 'draft'",
-                  "message": {
-                    "en": "Lines can be changed only while the PO is a draft (current status: {state}).",
-                    "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
-                  }
-                }
-              ],
-              "values": { "ok": "'true'" }
-            },
+            "parameters": { "refuse": [{ "use": "draft-only" }], "values": { "ok": "'true'" } },
             "values": { "state": "step:po.state" }
           },
           { "as": "gone", "handler": "record.delete", "recordType": "core.po-line", "id": "field:lineId" }

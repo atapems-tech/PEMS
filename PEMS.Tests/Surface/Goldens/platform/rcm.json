@@ -27,7 +27,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
+                "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))"
               }
             },
             "values": {
@@ -46,10 +46,7 @@
                   },
                   "when": "values.state != 'draft'"
                 }
-              ],
-              "values": {
-                "ok": "'true'"
-              }
+              ]
             },
             "values": {
               "state": "step:analysis.state",
@@ -75,12 +72,9 @@
             "values": {
               "consequenceCategory": "field:consequenceCategory",
               "decisionType": "field:decisionType",
-              "fmeaItemId": "field:fmeaItemId",
               "id": "literal:",
               "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
-              "rationale": "field:rationale",
-              "rcmAnalysisId": "field:rcmAnalysisId",
-              "recommendedPMTemplateId": "field:recommendedPMTemplateId"
+              "rationale": "field:rationale"
             }
           }
         ]
@@ -116,6 +110,7 @@
               "recordType": "reliability.rcm-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:rcmAnalysisId",
               "transition": "literal:approve"
             }
@@ -151,8 +146,6 @@
               "recordType": "reliability.rcm-analysis"
             },
             "values": {
-              "equipmentClassId": "field:equipmentClassId",
-              "fmeaAnalysisId": "field:fmeaAnalysisId",
               "id": "literal:"
             }
           }
@@ -278,10 +271,10 @@
                 }
               ],
               "values": {
-                "consequence": "if((lower(trim(text(values.consequence)))) in (['safety','ایمنی']), 'Safety', if((lower(trim(text(values.consequence)))) in (['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست']), 'Environmental', if((lower(trim(text(values.consequence)))) in (['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی']), 'NonOperational', if((lower(trim(text(values.consequence)))) in (['hidden','پنهان']), 'Hidden', 'Operational'))))",
-                "fromCode": "if((lower(trim(text(values.code)))) in (['pm','preventive','پیشگیرانه']), 'Preventive', if((lower(trim(text(values.code)))) in (['pdm','predictive','پیش‌بینانه','پیش‌بینی']), 'Predictive', if((lower(trim(text(values.code)))) in (['cbm','مبتنی بر وضعیت','پایش وضعیت']), 'CBM', if((lower(trim(text(values.code)))) in (['cm','corrective','اصلاحی']), 'Corrective', (if((lower(trim(text(values.code)))) in (['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی']), 'RunToFailure', if((lower(trim(text(values.code)))) in (['failure_finding','failure-finding','failurefinding','failure finding']), 'FailureFinding', if((lower(trim(text(values.code)))) in (['redesign','بازطراحی']), 'Redesign', ''))))))))",
-                "fromDecision": "if((lower(trim(text(values.decision)))) in (['pm','preventive','پیشگیرانه']), 'Preventive', if((lower(trim(text(values.decision)))) in (['pdm','predictive','پیش‌بینانه','پیش‌بینی']), 'Predictive', if((lower(trim(text(values.decision)))) in (['cbm','مبتنی بر وضعیت','پایش وضعیت']), 'CBM', if((lower(trim(text(values.decision)))) in (['cm','corrective','اصلاحی']), 'Corrective', (if((lower(trim(text(values.decision)))) in (['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی']), 'RunToFailure', if((lower(trim(text(values.decision)))) in (['failure_finding','failure-finding','failurefinding','failure finding']), 'FailureFinding', if((lower(trim(text(values.decision)))) in (['redesign','بازطراحی']), 'Redesign', ''))))))))",
-                "shown": "if(isEmpty(values.code), values.decision, values.code)"
+                "consequence": "if((lower(trim(text(values.consequence)))) in (['safety','ایمنی']), 'Safety', (lower(trim(text(values.consequence)))) in (['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست']), 'Environmental', (lower(trim(text(values.consequence)))) in (['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی']), 'NonOperational', (lower(trim(text(values.consequence)))) in (['hidden','پنهان']), 'Hidden', 'Operational')",
+                "fromCode": "if((lower(trim(text(values.code)))) in (['pm','preventive','پیشگیرانه']), 'Preventive', (lower(trim(text(values.code)))) in (['pdm','predictive','پیش‌بینانه','پیش‌بینی']), 'Predictive', (lower(trim(text(values.code)))) in (['cbm','مبتنی بر وضعیت','پایش وضعیت']), 'CBM', (lower(trim(text(values.code)))) in (['cm','corrective','اصلاحی']), 'Corrective', (if((lower(trim(text(values.code)))) in (['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی']), 'RunToFailure', (lower(trim(text(values.code)))) in (['failure_finding','failure-finding','failurefinding','failure finding']), 'FailureFinding', (lower(trim(text(values.code)))) in (['redesign','بازطراحی']), 'Redesign', '')))",
+                "fromDecision": "if((lower(trim(text(values.decision)))) in (['pm','preventive','پیشگیرانه']), 'Preventive', (lower(trim(text(values.decision)))) in (['pdm','predictive','پیش‌بینانه','پیش‌بینی']), 'Predictive', (lower(trim(text(values.decision)))) in (['cbm','مبتنی بر وضعیت','پایش وضعیت']), 'CBM', (lower(trim(text(values.decision)))) in (['cm','corrective','اصلاحی']), 'Corrective', (if((lower(trim(text(values.decision)))) in (['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی']), 'RunToFailure', (lower(trim(text(values.decision)))) in (['failure_finding','failure-finding','failurefinding','failure finding']), 'FailureFinding', (lower(trim(text(values.decision)))) in (['redesign','بازطراحی']), 'Redesign', '')))",
+                "shown": "given(values.code, values.decision)"
               }
             },
             "values": {
@@ -310,14 +303,14 @@
                     "en": "By the RCM decision logic (SAE JA1011) a run-to-failure or corrective strategy is not allowed for the consequence {consequence}.",
                     "fa": "طبق منطق تصمیم RCM (SAE JA1011) برای پیامد {consequence} استراتژی اجرا تا خرابی یا اصلاحی مجاز نیست."
                   },
-                  "when": "values.consequence in ['Safety','Environmental','Hidden'] and if(isEmpty(values.type), values.other, values.type) in ['RunToFailure','Corrective']"
+                  "when": "values.consequence in ['Safety','Environmental','Hidden'] and given(values.type, values.other) in ['RunToFailure','Corrective']"
                 }
               ],
               "values": {
                 "comment": "'From approved RCM Decision #' + text(values.id)",
-                "hidden": "if(values.consequence == 'Hidden', 'true', 'false')",
+                "hidden": "values.consequence == 'Hidden'",
                 "note": "trim('Applied by ' + text(values.actor) + ' from RCM Decision #' + text(values.id) + ' (approved by ' + text(values.by) + ' on ' + left(text(values.at), 10) + '). ' + text(values.why))",
-                "type": "if(isEmpty(values.type), values.other, values.type)"
+                "type": "given(values.type, values.other)"
               }
             },
             "values": {
@@ -428,7 +421,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "id": "if(isEmpty(values.old), values.new, values.old)"
+                "id": "given(values.old, values.new)"
               }
             },
             "values": {
@@ -495,7 +488,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "id": "if(isEmpty(values.old), values.new, values.old)",
+                "id": "given(values.old, values.new)",
                 "title": "text(values.name) + ' (from RCM Decision #' + text(values.id) + ')'"
               }
             },
@@ -540,7 +533,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "id": "if(isEmpty(values.now), values.new, values.now)"
+                "id": "given(values.now, values.new)"
               }
             },
             "values": {
@@ -640,6 +633,7 @@
               "recordType": "reliability.rcm-decision"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:rcmDecisionId",
               "transition": "literal:approve"
             }
@@ -695,7 +689,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))"
+                "status": "if(values.state == 'draft', 'DRAFT', values.state == 'under-review', 'UNDER_REVIEW', upper(values.state))"
               }
             },
             "values": {
@@ -714,10 +708,7 @@
                   },
                   "when": "values.state != 'draft'"
                 }
-              ],
-              "values": {
-                "ok": "'true'"
-              }
+              ]
             },
             "values": {
               "state": "step:analysis.state",
@@ -787,20 +778,9 @@
             "values": {
               "cause": "step:first.cause",
               "consequence": "step:mode.consequence",
-              "detectability": "field:detectability",
-              "detectionMethod": "field:detectionMethod",
               "effect": "step:mode.effect",
-              "existingControl": "field:existingControl",
-              "failureModeId": "field:failureModeId",
-              "fmeaAnalysisId": "field:fmeaAnalysisId",
-              "functionalFailureId": "field:functionalFailureId",
               "id": "literal:",
-              "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
-              "mechanism": "step:way.mechanism",
-              "occurrence": "field:occurrence",
-              "recommendedAction": "field:recommendedAction",
-              "severity": "field:severity",
-              "standardReferenceId": "field:standardReferenceId"
+              "mechanism": "step:way.mechanism"
             }
           }
         ]
@@ -836,6 +816,7 @@
               "recordType": "reliability.fmea-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:fmeaAnalysisId",
               "transition": "literal:approve"
             }
@@ -869,7 +850,7 @@
                     "en": "The title of the FMEA analysis is required.",
                     "fa": "عنوان تحلیل FMEA الزامی است."
                   },
-                  "when": "isEmpty(trim(text(values.title)))"
+                  "when": "isEmpty(text(values.title))"
                 }
               ],
               "gate": "create",
@@ -881,10 +862,7 @@
               "recordType": "reliability.fmea-analysis"
             },
             "values": {
-              "description": "field:description",
-              "equipmentClassId": "field:equipmentClassId",
-              "id": "literal:",
-              "title": "field:title"
+              "id": "literal:"
             }
           }
         ]
@@ -920,6 +898,7 @@
               "recordType": "reliability.fmea-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:fmeaAnalysisId",
               "transition": "literal:reject"
             }
@@ -957,6 +936,7 @@
               "recordType": "reliability.fmea-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:fmeaAnalysisId",
               "transition": "literal:submit"
             }
@@ -983,12 +963,7 @@
           "functionalRequirementId": "functional-requirement",
           "title": "title"
         },
-        "recordType": "reliability.functional-failure",
-        "required": [
-          "functional-requirement",
-          "code",
-          "title"
-        ]
+        "recordType": "reliability.functional-failure"
       },
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
@@ -1011,11 +986,6 @@
           "title": "title"
         },
         "recordType": "reliability.functional-requirement",
-        "required": [
-          "equipment-class",
-          "code",
-          "title"
-        ],
         "unique": [
           {
             "fields": [
@@ -1059,6 +1029,7 @@
               "recordType": "reliability.rcm-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:rcmAnalysisId",
               "transition": "literal:reject"
             }
@@ -1096,6 +1067,7 @@
               "recordType": "reliability.rcm-analysis"
             },
             "values": {
+              "equipmentClassId": "field:equipmentClassId",
               "id": "field:rcmAnalysisId",
               "transition": "literal:submit"
             }
@@ -1674,8 +1646,8 @@
           },
           {
             "compute": {
-              "downtime": "if(isEmpty(trim(text(row.code))), row.allDowntime, row.modeDowntime)",
-              "failures": "if(isEmpty(trim(text(row.code))), row.allFailures, row.modeFailures)",
+              "downtime": "if(isEmpty(text(row.code)), row.allDowntime, row.modeDowntime)",
+              "failures": "if(isEmpty(text(row.code)), row.allFailures, row.modeFailures)",
               "reasons": "(if(row.failures >= settings['reliability.settings']['repeat-failures-min'], 'RepeatFailure,', '')) + (if(row.failures >= settings['reliability.settings']['frequent-failures-min'], 'HighFailureFrequency,', '')) + (if(row.failures > 0 and row.downtime >= settings['reliability.settings']['downtime-hours-high'], 'HighDowntime', ''))"
             }
           },
@@ -1765,7 +1737,7 @@
         "stages": [
           {
             "compute": {
-              "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
+              "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))"
             }
           },
           {
@@ -1876,7 +1848,7 @@
           },
           {
             "compute": {
-              "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))",
+              "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState))",
               "status": "upper(row.state)"
             }
           },
@@ -2070,7 +2042,7 @@
         "stages": [
           {
             "compute": {
-              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', if(row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState)))",
+              "analysisStatus": "if(row.analysisState == 'draft', 'DRAFT', row.analysisState == 'under-review', 'UNDER_REVIEW', upper(row.analysisState))",
               "riskPriorityNumber": "if(row.severity == null or row.occurrence == null or row.detectability == null, null, row.severity * row.occurrence * row.detectability)"
             }
           }
@@ -2092,7 +2064,7 @@
         "stages": [
           {
             "compute": {
-              "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
+              "status": "if(row.state == 'draft', 'DRAFT', row.state == 'under-review', 'UNDER_REVIEW', upper(row.state))"
             }
           },
           {
@@ -2642,7 +2614,7 @@
         "stages": [
           {
             "compute": {
-              "codes": "if(isEmpty(row.modeCode), text(row.failureMode), if(isEmpty(row.failureMode) or lower(row.failureMode) == lower(row.modeCode), row.modeCode, row.modeCode + '||' + row.failureMode))"
+              "codes": "if(isEmpty(row.modeCode), text(row.failureMode), isEmpty(row.failureMode) or lower(row.failureMode) == lower(row.modeCode), row.modeCode, row.modeCode + '||' + row.failureMode)"
             }
           },
           {

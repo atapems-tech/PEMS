@@ -218,7 +218,6 @@
     },
     "form": {
       "failure-mode": {
-        "description": { "en": "New failure mode / Failure mode (one form, create and edit modes)", "fa": "حالت خرابی جدید / حالت خرابی (یک فرم، حالت ایجاد و ویرایش)" },
         "create": {
           "title": { "en": "New failure mode", "fa": "حالت خرابی جدید" },
           "save": {

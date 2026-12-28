@@ -105,9 +105,9 @@ public sealed class StrategyPagesShippedTests
     [Fact]
     public void The_tag_page_reads_the_assignments_plans_and_open_work_orders_of_the_tag()
     {
-        Assert.Equal("""{"equipment":"param:equipmentId","is-active":true}""", Parameters("strategy-tag-assignments")["where"]!.ToJsonString());
-        Assert.Equal("""{"equipment":"param:equipmentId","is-active":true}""", Parameters("strategy-tag-plans")["where"]!.ToJsonString());
-        Assert.Equal("""{"equipment":"param:equipmentId","is-active":true,"status":{"in":["Open","Assigned","InProgress","OnHold","Completed"]}}""", Parameters("strategy-tag-work-orders")["where"]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"equipment":"param:equipmentId","is-active":true}"""), Parameters("strategy-tag-assignments")["where"]!));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"equipment":"param:equipmentId","is-active":true}"""), Parameters("strategy-tag-plans")["where"]!));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"equipment":"param:equipmentId","is-active":true,"status":{"in":["Open","Assigned","InProgress","OnHold","Completed"]}}"""), Parameters("strategy-tag-work-orders")["where"]!));
         Assert.Equal(("next-due-date", "-created-at"), ((string?)Parameters("strategy-tag-plans")["sort"]![0], (string?)Parameters("strategy-tag-work-orders")["sort"]![0]));
         Assert.All(new[] { "strategy-tag-plans", "strategy-tag-work-orders" }, s => Assert.True((bool)Parameters(s)["allRows"]!));
     }
@@ -160,8 +160,8 @@ public sealed class StrategyPagesShippedTests
         // the coded columns keep their code (sorted and filtered by it) and the page shows the text
         var columns = Objects(ShippedDefinitions.Payload("page", "strategy-list")).Where(o => o["width"] is not null).ToDictionary(o => (string)o["key"]!);
         foreach (var coded in new[] { "strategyType", "consequence", "frequency", "status" }) Assert.Equal("badge", (string?)columns[coded]["type"]);
-        Assert.Equal("Run to failure", (string?)columns["strategyType"]["labels"]!["RunToFailure"]!["en"]);
-        Assert.Equal(6, columns["status"]["labels"]!.AsObject().Count);
+        Assert.Equal("maintenance.strategy.strategy-type", (string?)columns["strategyType"]["labels"]);   // the titles of the field itself
+        Assert.Equal("maintenance.strategy.status", (string?)columns["status"]["labels"]);
     }
 
     [Theory]

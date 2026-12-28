@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "تنظیمات استراتژی", "en": "Strategy settings" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "settings", "titleField": "title", "legacy": { "recordType": "corp-strategy-settings" } },
+    "model": { "module": "corp-strategy", "slug": "settings", "titleField": "title", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 48, "key": "corp-strategy-settings-link" },
     "fields": [
       { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
@@ -65,17 +65,7 @@
     ],
     "list": {
       "corp-strategy-settings": {
-        "columns": [
-          "title",
-          { "key": "titleFa" },
-          "mandatoryTotal",
-          "mandatoryShare",
-          "watchTotal",
-          "achievedThreshold",
-          "nearThreshold",
-          "swotAlpha",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["title", "titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "تنظیمات استراتژی جدید", "en": "New strategy settings" },

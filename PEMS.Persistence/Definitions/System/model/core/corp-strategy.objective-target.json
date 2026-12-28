@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "هدف سالانه", "en": "Yearly target" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "objective-target", "titleField": "objective", "legacy": { "recordType": "corp-strategy-objective-target" } },
+    "model": { "module": "corp-strategy", "slug": "objective-target", "titleField": "objective", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 34, "key": "corp-strategy-objective-target-link" },
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
@@ -29,7 +29,7 @@
       "corp-strategy-objective-target-grid": {
         "title": { "fa": "هدف سالانه", "en": "Yearly target" },
         "table": "def:related-table",
-        "columns": [{ "key": "planYear", "header": { "fa": "سال برنامه", "en": "Plan year" }, "type": "number" }, "target"],
+        "columns": [{ "key": "planYear", "type": "number" }, "target"],
         "width": 160,
         "args": { "id": "corp-strategy-objective-objective-target" }
       }

@@ -21,8 +21,7 @@ public sealed partial class PageRenderer
         Observe(render.Id, instance, null, null);   // the container of a component definition; its parts follow
         var definition = await store.GetPublishedAsync("component", key, render.AppKey, render.Ct);
         if (definition is null) { render.Problem($"the component definition \"{key}\" does not exist."); return; }
-        var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, ComponentSettings.Options(instance), render.Id,
-            RegisteredOf(definition));
+        var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, ComponentSettings.Options(instance), render.Id);
         foreach (var child in children.OfType<JsonObject>()) await WriteInstanceAsync(child, render, html, depth + 1);
     }
 
@@ -54,7 +53,7 @@ public sealed partial class PageRenderer
         if (!await _bindings.ApplyAsync(render, bindings, options, searches: depth == 0)) yield break;
         if (bindings["each"] is not JsonObject each)
         {
-            yield return await MarkupAsync(component, manifest, options, render.Culture);
+            yield return await MarkupAsync(component, manifest, options, render);
             yield break;
         }
         if (await _bindings.EachAsync(render, each) is not { } rows) yield break;
@@ -63,7 +62,7 @@ public sealed partial class PageRenderer
         {
             var own = (JsonObject)options.DeepClone();
             PageBindings.ApplyMap(own, map, PageBindings.AsText(row));   // as a record: every value is text, so it fits a text option
-            yield return await MarkupAsync(component, manifest, own, render.Culture);
+            yield return await MarkupAsync(component, manifest, own, render);
         }
     }
 
@@ -76,11 +75,11 @@ public sealed partial class PageRenderer
         else if (ComponentManifestCatalog.Declares(manifest, "values")) options["values"] = row;
     }
 
-    private async Task<string> MarkupAsync(string component, ComponentManifest manifest, JsonObject options, CultureInfo culture)
+    private Task<string> MarkupAsync(string component, ComponentManifest manifest, JsonObject options, PageRender render)
     {
         string? Look(string option) => ComponentManifestCatalog.Declares(manifest, option) ? null : ComponentLook.Of(options, option);
-        var html = await renderer.RenderAsync(component, catalog.ToParameters(component, options.ToJsonString()), culture);
-        return ComponentLook.Stamp(html, Look(ComponentLook.Variant), Look(ComponentLook.Size), Look(ComponentLook.Css));
+        return render.Parts.WriteAsync(component, catalog.ToParameters(component, options.ToJsonString()),
+            new PartLook(Look(ComponentLook.Variant), Look(ComponentLook.Size), Look(ComponentLook.Css)), render.At);
     }
 
     /// <summary>A colour of the chart palette by its token (primary, secondary, tertiary, positive, negative, warning, neutral, accent); another value is used

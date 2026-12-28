@@ -7,6 +7,17 @@
   "description": { "fa": "افت‌های یک اجرا روی جدول ProductionLosses با دسته‌ی آن.", "en": "The losses of a run on the ProductionLosses table with their category." },
   "payload": {
     "model": { "module": "production", "slug": "loss", "titleField": "quantity" },
+    "shared": {
+      "row": {
+        "parameters": {
+          "fields": ["quantity", "uomId", "category", "employeeId", "transactionDate", "notes"],
+          "sort": ["-id"],
+          "lookups": { "uomText": "uom.code", "employeeText": "employee.{first-name} {last-name}" },
+          "permission": "Production.View",
+          "as": { "uom": "uomText", "employee": "employeeText", "lossCategory": "category", "productionLossId": "id" }
+        }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "ProductionLoss",
@@ -72,16 +83,7 @@
           { "key": "notes", "width": 260 }
         ],
         "args": { "id": "losses", "idField": "productionLossId" },
-        "rows": {
-          "parameters": {
-            "fields": ["quantity", "uomId", "category", "employeeId", "transactionDate", "notes"],
-            "sort": ["-id"],
-            "lookups": { "uomText": "uom.code", "employeeText": "employee.{first-name} {last-name}" },
-            "limit": 10,
-            "permission": "Production.View",
-            "as": { "uom": "uomText", "employee": "employeeText", "lossCategory": "category", "productionLossId": "id" }
-          }
-        }
+        "rows": { "use": "row", "parameters": { "limit": 10 } }
       },
       "production-run-losses": {
         "title": { "en": "Losses", "fa": "افت‌ها" },
@@ -96,14 +98,10 @@
         ],
         "args": { "id": "losses", "idField": "productionLossId" },
         "rows": {
+          "use": "row",
           "title": { "en": "Production: Run losses", "fa": "تولید: Run losses" },
-          "parameters": {
-            "fields": ["run", "quantity", "uomId", "category", "employeeId", "transactionDate", "notes"],
-            "sort": ["-id"],
-            "lookups": { "uomText": "uom.code", "employeeText": "employee.{first-name} {last-name}" },
-            "permission": "Production.View",
-            "as": { "uom": "uomText", "employee": "employeeText", "productionRunId": "run", "lossCategory": "category", "productionLossId": "id" }
-          }
+          "parameters": { "as": { "productionRunId": "run" } },
+          "more": { "parameters": { "fields": ["run"] } }
         }
       }
     },
@@ -115,7 +113,7 @@
           "use": "production.recorded-on-a-run",
           "with": {
             "success": { "en": "The loss was recorded.", "fa": "افت ثبت شد." },
-            "map": ["quantity", "uomId", "notes", "employeeId", { "productionRunId": "run", "lossCategory": "category" }],
+            "map": ["*", "employeeId", { "productionRunId": "run" }],
             "event": "LossRecorded",
             "details": "text:{quantity} ({lossCategory})"
           }

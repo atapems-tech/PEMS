@@ -58,20 +58,11 @@
             {
               "as": "tag",
               "handler": "record.save",
-              "parameters": {
-                "key": ["tag-number"],
-                "keyWhere": { "is-active": true },
-                "onExisting": "keep",
-                "map": ["tagNumber", "equipment", "tagType", "area", "service", "description"]
-              },
-              "values": {
-                "tagNumber": "step:t.tag-number",
-                "equipment": "field:equipmentId",
-                "tagType": "step:t.tag-type",
-                "area": "step:t.area",
-                "service": "step:t.service",
-                "description": "step:t.description"
-              }
+              "key": ["tag-number"],
+              "keyWhere": { "is-active": true },
+              "onExisting": "keep",
+              "map": ["tagNumber", "equipment", "tagType", "area", "service", "description"],
+              "values": { "step:t": ["area", "service", "description"], "tagNumber": "step:t.tag-number", "equipment": "field:equipmentId", "tagType": "step:t.tag-type" }
             },
             {
               "handler": "record.update-where",

@@ -77,12 +77,6 @@
           "null"
         ]
       },
-      "orientation": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "hideWhenEmpty": {
         "type": "boolean"
       },
@@ -145,7 +139,6 @@
   },
   "settings": [
     "variant",
-    "orientation",
     "size",
     "css"
   ],

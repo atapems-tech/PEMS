@@ -58,15 +58,6 @@ public sealed class TeamMemberConfiguration() : Mapping<TeamMember>(builder =>
     builder.Restrict(x => x.Employee, x => x.Role);
 });
 
-public sealed class EmployeeLaborRateConfiguration() : Mapping<EmployeeLaborRate>(builder =>
-{
-    builder.Length(20, x => x.RateType);
-    builder.Length(10, x => x.Currency);
-    builder.Stored("decimal(18,2)", x => x.Rate);
-
-    builder.Restrict(x => x.Employee);
-});
-
 public sealed class WorkOrderLaborConfiguration() : Mapping<WorkOrderLabor>(builder =>
 {
     builder.Stored("decimal(10,2)", x => x.RegularHours, x => x.OvertimeHours);

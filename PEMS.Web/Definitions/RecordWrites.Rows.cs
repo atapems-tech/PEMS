@@ -23,12 +23,41 @@ public static partial class RecordWrites
             && row.GetValueOrDefault(f.Name) is null or "");
         foreach (var f in type.Fields.Where(f => f.Rollup is { Measure: "count" or "sum" }))
             row[f.Name] = f.Type == "decimal" ? 0m : 0;   // a new record has no children yet
+        var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName) };
+        var (columns, values) = ColumnsOf(type, row, numbered, parameters);
+        var output = "INSERTED." + RecordSql.Column(type, "id");
+        if (numbered is not null)
+        {
+            var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, Clock.Now)
+                : RecordNumbering.Prefix(numbered.Numbering!, Clock.Now, tokens);
+            var prefixParam = RecordDb.Param(parameters, prefix);
+            var scope = RecordNumbering.ScopeWhere(type, numbered, row, parameters);   // numberingScope, the sequence per document
+            columns.Add(RecordSql.Column(type, numbered.Name));
+            values.Add(RecordNumbering.NextSql(type, numbered, prefixParam, prefix.Length, scope));
+            output += ", INSERTED." + RecordSql.Column(type, numbered.Name);
+        }
+        var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";
+        var names = numbered is null ? new[] { "id" } : new[] { "id", numbered.Name };
+        // the base row, then the child row
+        var inserted = type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split
+            ? await RecordAudit.InsertSplitAsync(db, type, split, columns, values, parameters, numbered is null ? null
+                : RecordSql.Column(type, numbered.Name), numbered?.Name, userName, ct)
+            : await RecordAudit.InsertAsync(db, type, sql, parameters, names, userName, ct);
+        row["id"] = RecordDb.IdOf(inserted);
+        if (numbered is not null) row[numbered.Name] = inserted[numbered.Name];
+        await RecordSideRows.WriteAsync(db, type, (int)row["id"]!, row, userName, ct);
+        return null;
+    }
+
+    // the columns of a new row and what each gets, without the numbered field; the first parameter is the name of the user
+    private static (List<string> Columns, List<string> Values) ColumnsOf(RecordType type, Dictionary<string, object?> row, RecordField? numbered,
+        List<object?> parameters)
+    {
         // Two fields may read one column (the text of a status and the flow over it): the column is named once, by the flow's status field, else by the first
         // field
         var status = ModelFlow.StatusField(type)?.Name;
         var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).OrderBy(r => r.Key == status ? 0 : 1).ToList();
         var named = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName) };
         var columns = new List<string>();
         var values = new List<string>();
         void Set(string column, string value) { columns.Add(column); values.Add(value); }
@@ -43,30 +72,11 @@ public static partial class RecordWrites
             // only the columns the table has
             if (ModelAdoptions.HasSystem(type, "is-active") && !row.ContainsKey("is-active"))
                 Set(RecordSql.Column(type, "is-active"), "1");
-            // local time, as the entity's own services
-            if (ModelAdoptions.HasSystem(type, "created-at")) Set(RecordSql.Column(type, "created-at"), ModelAdoptions.Now(type));
+            // local time, as the entity's own services; a table that keeps one time only keeps that of the last change
+            if (new[] { "created-at", "updated-at" }.FirstOrDefault(s => ModelAdoptions.HasSystem(type, s)) is { } stamp)
+                Set(RecordSql.Column(type, stamp), ModelAdoptions.Now(type));
         }
-        var output = "INSERTED." + RecordSql.Column(type, "id");
-        if (numbered is not null)
-        {
-            var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, Clock.Now)
-                : RecordNumbering.Prefix(numbered.Numbering!, Clock.Now, tokens);
-            var prefixParam = RecordDb.Param(parameters, prefix);
-            var scope = RecordNumbering.ScopeWhere(type, numbered, row, parameters);   // numberingScope, the sequence per document
-            Set(RecordSql.Column(type, numbered.Name), RecordNumbering.NextSql(type, numbered, prefixParam, prefix.Length, scope));
-            output += ", INSERTED." + RecordSql.Column(type, numbered.Name);
-        }
-        var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";
-        var names = numbered is null ? new[] { "id" } : new[] { "id", numbered.Name };
-        // the base row, then the child row
-        var inserted = type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split
-            ? await RecordAudit.InsertSplitAsync(db, type, split, columns, values, parameters, numbered is null ? null
-                : RecordSql.Column(type, numbered.Name), numbered?.Name, userName, ct)
-            : await RecordAudit.InsertAsync(db, type, sql, parameters, names, userName, ct);
-        row["id"] = RecordDb.IdOf(inserted);
-        if (numbered is not null) row[numbered.Name] = inserted[numbered.Name];
-        await RecordSideRows.WriteAsync(db, type, (int)row["id"]!, row, userName, ct);
-        return null;
+        return (columns, values);
     }
 
     /// <summary>Inserts working rows of the engine (the lines of a staged file) in their order, many in one statement. They are no records of their own, so

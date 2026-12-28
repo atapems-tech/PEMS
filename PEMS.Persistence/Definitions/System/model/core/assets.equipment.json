@@ -12,7 +12,6 @@
     "model": { "module": "assets", "slug": "equipment", "titleField": "tag-number" },
     "shared": {
       "batch": { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
-      "documents": { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
       "read-equipment": {
         "as": "now",
         "handler": "record.read",
@@ -20,21 +19,48 @@
         "match": { "id": "id" },
         "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
       },
-      "criticality": {
-        "name": "criticalityClass",
-        "recordType": "assets.equipment-criticality",
-        "parent": "equipment",
-        "on": "id",
-        "where": { "is-active": true },
-        "everyRow": true,
-        "measure": "latest",
-        "field": "criticality-class"
-      },
       "parents": {
         "as": "m",
         "handler": "record.measure",
-        "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
-        "values": { "parentEquipmentId": "field:parentEquipmentId" }
+        "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }]
+      },
+      "row": {
+        "fields": ["id", "tagNumber", "name", "equipmentType", "project", "discipline", "status", "manufacturer", "model", "area"],
+        "lookups": [
+          { "name": "projectName", "field": "project", "label": "project-name" },
+          { "name": "disciplineName", "field": "discipline", "label": "name" },
+          { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }
+        ],
+        "counts": [
+          {
+            "name": "criticalityClass",
+            "recordType": "assets.equipment-criticality",
+            "parent": "equipment",
+            "on": "id",
+            "where": { "is-active": true },
+            "everyRow": true,
+            "measure": "latest",
+            "field": "criticality-class"
+          },
+          { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
+        ],
+        "as": { "equipmentId": "id" }
+      },
+      "point-count": { "recordType": "reliability.condition-reading", "parent": "point", "on": "id", "everyRow": true },
+      "not-own-parent": {
+        "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
+        "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
+      },
+      "valid-parent": {
+        "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
+        "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
+      },
+      "import-rights": {
+        "stage": "EquipmentImport.Create",
+        "commit": "EquipmentImport.Approve",
+        "discard": "EquipmentImport.Delete",
+        "reject": "EquipmentImport.Approve",
+        "read": "EquipmentImport.View"
       }
     },
     "menu": {
@@ -160,7 +186,7 @@
     "list": {
       "cmms-readiness-equipment": {
         "title": { "en": "Equipment readiness", "fa": "آمادگی تجهیزات" },
-        "description": { "en": "Readiness of each equipment (page definition)", "fa": "آمادگی هر تجهیز (تعریف صفحه)" },
+        "description": { "en": "Readiness of each equipment", "fa": "آمادگی هر تجهیز" },
         "permission": "MaintenanceMasterData.View",
         "columns": [
           "tagNumber",
@@ -266,23 +292,18 @@
           ]
         },
         "rows": {
+          "use": "row",
           "key": "equipment-grid",
-          "fields": ["id", "tagNumber", "name", "equipmentType", "project", "discipline", "status", "serial-number", "manufacturer", "model", "area", "functional-location"],
           "where": { "is-active": true },
           "sort": ["tag-number", "id"],
           "search": ["tag-number", "name", "equipment-type", "manufacturer", "serial-number"],
-          "lookups": [
-            { "name": "projectName", "field": "project", "label": "project-name" },
-            { "name": "disciplineName", "field": "discipline", "label": "name" },
-            { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }
-          ],
-          "counts": [
-            { "use": "criticality" },
-            { "use": "documents" },
-            { "name": "vdrItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-            { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
-          ],
-          "as": { "equipmentId": "id" }
+          "more": {
+            "fields": ["serial-number", "functional-location"],
+            "counts": [
+              { "name": "vdrItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+              { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
+            ]
+          }
         },
         "reads": {
           "equipment-discipline-counts": {
@@ -380,7 +401,6 @@
     "form": {
       "equipment": {
         "warnOnLeave": true,
-        "description": { "en": "New equipment / Edit equipment (one form, create and edit modes)", "fa": "تجهیز جدید / ویرایش تجهیز (یک فرم، حالت ایجاد و ویرایش)" },
         "create": {
           "openIn": "dialog",
           "title": { "en": "New equipment", "fa": "تجهیز جدید" },
@@ -404,8 +424,6 @@
             "success": { "en": "Equipment created.", "fa": "تجهیز ایجاد شد." },
             "redirect": "/p/equipments",
             "handler": "record.create",
-            "map": ["tagNumber", "name", "equipmentType", "projectId", "disciplineId", "manufacturer", "model", "serialNumber", "description"],
-            "required": ["tag-number", "name", "equipment-type", "project", "discipline"],
             "defaults": { "status": "Active" }
           }
         },
@@ -439,14 +457,8 @@
                     "when": "isEmpty(trim(coalesce(values.tagNumber, ''))) or isEmpty(trim(coalesce(values.name, ''))) or isEmpty(trim(coalesce(values.equipmentType, '')))",
                     "message": { "en": "Tag number, name and equipment type are required.", "fa": "شماره تگ، نام و نوع تجهیز الزامی است." }
                   },
-                  {
-                    "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
-                    "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
-                  },
-                  {
-                    "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
-                    "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
-                  }
+                  { "use": "not-own-parent" },
+                  { "use": "valid-parent" }
                 ],
                 "compute": {
                   "tagNumber": "trim(coalesce(values.tagNumber, ''))",
@@ -459,38 +471,14 @@
                   "pidNumber": "trim(coalesce(values.pidNumber, ''))",
                   "description": "trim(coalesce(values.description, ''))"
                 },
-                "values": {
-                  "parentEquipmentId": "field:parentEquipmentId",
-                  "equipmentId": "field:equipmentId",
-                  "parents": "step:m.parents",
-                  "tagNumber": "field:tagNumber",
-                  "name": "field:name",
-                  "equipmentType": "field:equipmentType",
-                  "manufacturer": "field:manufacturer",
-                  "model": "field:model",
-                  "status": "field:status",
-                  "area": "field:area",
-                  "pidNumber": "field:pidNumber",
-                  "description": "field:description",
-                  "was": "step:now.status"
-                }
+                "values": { "parents": "step:m.parents", "was": "step:now.status" }
               },
               {
                 "handler": "record.update",
+                "id": "field:equipmentId",
                 "writes": ["project", "discipline", "functional-location", "parent-equipment", "installation-date"],
-                "parameters": { "map": ["tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"] },
-                "values": {
-                  "id": "field:equipmentId",
-                  "tagNumber": "step:v.tagNumber",
-                  "name": "step:v.name",
-                  "equipmentType": "step:v.equipmentType",
-                  "manufacturer": "step:v.manufacturer",
-                  "model": "step:v.model",
-                  "status": "step:v.status",
-                  "area": "step:v.area",
-                  "pidNumber": "step:v.pidNumber",
-                  "description": "step:v.description"
-                }
+                "map": ["tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"],
+                "values": { "step:v": ["tagNumber", "name", "equipmentType", "manufacturer", "model", "status", "area", "pidNumber", "description"] }
               }
             ]
           }
@@ -586,7 +574,7 @@
         "fields": [
           { "use": "batch" },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
-          { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "optionsFrom": null }
+          { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60 }
         ]
       },
       "equipment-assign-foundation": {
@@ -604,18 +592,9 @@
             {
               "as": "v",
               "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
-                  "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
-                },
-                {
-                  "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
-                  "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
-                }
-              ],
+              "refuse": [{ "use": "not-own-parent" }, { "use": "valid-parent" }],
               "compute": { "parent": "values.parentEquipmentId" },
-              "values": { "parentEquipmentId": "field:parentEquipmentId", "equipmentId": "field:equipmentId", "parents": "step:m.parents" }
+              "values": { "parents": "step:m.parents" }
             },
             { "handler": "record.update", "id": "field:equipmentId", "writes": ["functional-location", "parent-equipment", "installation-date"] }
           ]
@@ -677,7 +656,7 @@
                   "mono": true,
                   "hrefTemplate": "/p/equipment-passport?id={{parentEquipmentId}}"
                 },
-                { "key": "installationDate", "label": { "en": "Installation Date", "fa": "تاریخ نصب" }, "type": "date" },
+                { "key": "installationDate", "type": "date" },
                 {
                   "key": "childEquipmentCount",
                   "label": { "en": "Equipment Hierarchy", "fa": "ساختار درختی تجهیزات" },
@@ -865,7 +844,7 @@
               "card": { "title": { "en": "Reliability", "fa": "قابلیت اطمینان" } },
               "tab": { "key": "maintenance", "label": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" }, "icon": "bi-tools", "showCount": true, "countInTab": false },
               "settings": { "variant": "minimal" },
-              "bindings": { "record": { "source": "/d/rel-equipment", "idField": "id", "id": "{{params.id}}", "showWhen": "record.failureCount > 0" } },
+              "bindings": { "record": { "source": "/d/rel-equipment", "showWhen": "record.failureCount > 0" } },
               "fields": [
                 { "key": "mtbfHours", "label": { "en": "MTBF (h)", "fa": "MTBF (ساعت)" } },
                 { "key": "mttrHours", "label": { "en": "MTTR (h)", "fa": "MTTR (ساعت)" } },
@@ -1016,70 +995,14 @@
             "recordType": null
           },
           "equipment-head": {
+            "use": "row",
             "title": { "en": "Head of the equipment page", "fa": "سربرگ صفحه تجهیز" },
             "description": {
               "en": "One equipment with its place, parent, criticality, calibration status and the numbers of its lists.",
               "fa": "یک تجهیز با محل، والد، اهمیت، وضعیت کالیبراسیون و تعداد هر یک از فهرست‌هایش."
             },
-            "fields": [
-              "id",
-              "tagNumber",
-              "name",
-              "equipmentType",
-              "project",
-              "discipline",
-              "manufacturer",
-              "model",
-              "status",
-              "description",
-              "area",
-              "pid-number",
-              "functionalLocationId",
-              "parentEquipmentId",
-              "installationDate"
-            ],
             "where": { "id": "param:id" },
             "limit": 1,
-            "lookups": [
-              { "name": "projectName", "field": "project", "label": "project-name" },
-              { "name": "disciplineName", "field": "discipline", "label": "name" },
-              { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true },
-              { "name": "parentEquipmentTagNumber", "field": "parent-equipment", "label": "tag-number" }
-            ],
-            "counts": [
-              {
-                "name": "childEquipmentCount",
-                "recordType": "assets.equipment",
-                "parent": "parent-equipment",
-                "on": "id",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              { "use": "criticality" },
-              { "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "everyRow": true },
-              {
-                "name": "nextCalibrationDue",
-                "recordType": "assets.instrument",
-                "parent": "equipment",
-                "on": "id",
-                "everyRow": true,
-                "measure": "latest",
-                "field": "next-calibration-due"
-              },
-              { "use": "documents" },
-              { "name": "vDRItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-              { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "everyRow": true },
-              { "name": "mOCCount", "recordType": "moc.change", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-              { "name": "nCRCount", "recordType": "quality.ncr", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-              {
-                "name": "tQCount",
-                "recordType": "documents.technical-query",
-                "parent": "related-equipment",
-                "on": "id",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
             "sourceCounts": [
               { "name": "mRCount", "source": "equipment-mrs", "match": { "id": "id" } },
               { "name": "workRequestsCount", "source": "equipment-work-requests", "match": { "id": "id" } }
@@ -1105,7 +1028,43 @@
                 "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK')))"
               }
             ],
-            "as": { "equipmentId": "id", "pIDNumber": "pid-number" }
+            "as": { "pIDNumber": "pid-number" },
+            "more": {
+              "fields": ["description", "pid-number", "functionalLocationId", "parentEquipmentId", "installationDate"],
+              "lookups": [{ "name": "parentEquipmentTagNumber", "field": "parent-equipment", "label": "tag-number" }],
+              "counts": [
+                {
+                  "name": "childEquipmentCount",
+                  "recordType": "assets.equipment",
+                  "parent": "parent-equipment",
+                  "on": "id",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                },
+                { "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "everyRow": true },
+                {
+                  "name": "nextCalibrationDue",
+                  "recordType": "assets.instrument",
+                  "parent": "equipment",
+                  "on": "id",
+                  "everyRow": true,
+                  "measure": "latest",
+                  "field": "next-calibration-due"
+                },
+                { "name": "vDRItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+                { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "everyRow": true },
+                { "name": "mOCCount", "recordType": "moc.change", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+                { "name": "nCRCount", "recordType": "quality.ncr", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+                {
+                  "name": "tQCount",
+                  "recordType": "documents.technical-query",
+                  "parent": "related-equipment",
+                  "on": "id",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                }
+              ]
+            }
           },
           "equipment-condition-monitoring": {
             "title": { "en": "Condition monitoring of the equipment in short", "fa": "پایش وضعیت تجهیز در یک نگاه" },
@@ -1201,7 +1160,7 @@
             "fields": ["variableType", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipment", "hidden": true }],
             "where": { "is-active": true, "equipment": "param:id" },
             "counts": [
-              { "name": "readingCount", "recordType": "reliability.condition-reading", "parent": "point", "on": "id", "everyRow": true },
+              { "use": "point-count", "name": "readingCount" },
               {
                 "name": "lastReadingDate",
                 "recordType": "reliability.condition-reading",
@@ -1212,26 +1171,8 @@
                 "order": "reading-date",
                 "everyRow": true
               },
-              {
-                "name": "lastValue",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "on": "id",
-                "measure": "latest",
-                "field": "value",
-                "order": "reading-date",
-                "everyRow": true
-              },
-              {
-                "name": "lastIsAlarm",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "on": "id",
-                "measure": "latest",
-                "field": "is-alarm",
-                "order": "reading-date",
-                "everyRow": true
-              },
+              { "use": "point-count", "name": "lastValue", "measure": "latest", "field": "value", "order": "reading-date" },
+              { "use": "point-count", "name": "lastIsAlarm", "measure": "latest", "field": "is-alarm", "order": "reading-date" },
               {
                 "name": "lastStatus",
                 "recordType": "reliability.condition-reading",
@@ -1242,16 +1183,7 @@
                 "order": "reading-date",
                 "everyRow": true
               },
-              {
-                "name": "lastReadingId",
-                "recordType": "reliability.condition-reading",
-                "parent": "point",
-                "on": "id",
-                "measure": "latest",
-                "field": "id",
-                "order": "reading-date",
-                "everyRow": true
-              },
+              { "use": "point-count", "name": "lastReadingId", "measure": "latest", "field": "id", "order": "reading-date" },
               { "name": "cbmStrategyCount", "recordType": "maintenance.strategy", "parent": "condition-point", "where": { "is-active": true }, "everyRow": true }
             ],
             "allRows": true,
@@ -1513,9 +1445,7 @@
                   "jalali": { "en": "Jalali", "fa": "شمسی" },
                   "gregorian": { "en": "Gregorian", "fa": "میلادی" },
                   "uncategorized": { "en": "Uncategorized", "fa": "دسته‌بندی نشده" },
-                  "moreItems": { "en": "and {0} more", "fa": "و {0} مورد دیگر" },
-                  "collapse": { "en": "Collapse", "fa": "بستن" },
-                  "expand": { "en": "Expand", "fa": "باز کردن" }
+                  "moreItems": { "en": "and {0} more", "fa": "و {0} مورد دیگر" }
                 }
               }
             }
@@ -1860,13 +1790,7 @@
           "lookups": { "discipline": { "match": ["code", "aliases", "name", "loose"], "code": "Code", "name": "Name", "aliases": "ImportAliases", "else": "first" } },
           "previewTitle": "{tag-number}",
           "previewSubtitle": "{name} | {equipment-type} | {area}",
-          "permissions": {
-            "stage": "EquipmentImport.Create",
-            "commit": "EquipmentImport.Approve",
-            "discard": "EquipmentImport.Delete",
-            "reject": "EquipmentImport.Approve",
-            "read": "EquipmentImport.View"
-          }
+          "permissions": { "use": "import-rights" }
         },
         "success": { "en": "The workbook was staged; review the rows before the commit.", "fa": "فایل مرحله‌بندی شد؛ پیش از ثبت ردیف‌ها را بازبینی کنید." }
       },
@@ -1926,13 +1850,7 @@
           "identityKey": ["project", "tag-number"],
           "existing": "skip",
           "previewTitle": "{tag-number}",
-          "permissions": {
-            "stage": "EquipmentImport.Create",
-            "commit": "EquipmentImport.Approve",
-            "discard": "EquipmentImport.Delete",
-            "reject": "EquipmentImport.Approve",
-            "read": "EquipmentImport.View"
-          }
+          "permissions": { "use": "import-rights" }
         },
         "success": {
           "en": "The scan is done: every new tag is chosen; exclude the ones that must not be created. Names and types are placeholders to edit afterwards.",

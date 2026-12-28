@@ -421,7 +421,7 @@
           },
           {
             "compute": {
-              "AvgReferralCompletionDays": "if(row.average == null, null, if(contains(text(round(row.average, 1)), '.'), text(round(row.average, 1)), text(round(row.average, 1)) + '.0'))"
+              "AvgReferralCompletionDays": "if(row.average == null, null, contains(text(round(row.average, 1)), '.'), text(round(row.average, 1)), text(round(row.average, 1)) + '.0')"
             }
           },
           {
@@ -2172,7 +2172,7 @@
             "fn": "count",
             "name": "OverdueCount",
             "where": {
-              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row['planned-first-issue-date'] < now()",
+              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
               "notExists": {
                 "match": {
                   "vdr-item": "id"

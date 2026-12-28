@@ -58,9 +58,7 @@
       }
     ],
     "legacy": {
-      "workflow": "productivity-assessment",
-      "recordType": "productivity-assessment",
-      "stages": { "scoring": "scoring", "consensus": "consensus", "approval": "approval" },
+      "stages": ["scoring", "consensus", "approval"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "scoring",

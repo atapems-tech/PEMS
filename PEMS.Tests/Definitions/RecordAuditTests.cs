@@ -96,7 +96,8 @@ public sealed class RecordAuditTests
     [Fact]
     public void The_statement_of_the_audit_rows_takes_four_values_a_row()
     {
-        var sql = RecordAudit.InsertSql(2);
+        var (sql, parameters) = RecordAudit.Insert([new("Note", "1", "Insert", null), new("Note", "2", "Update", "a: b -> c")], "ali");
+        Assert.Equal(["Note", "1", "Insert", null, "Note", "2", "Update", "a: b -> c"], parameters.Skip(3));
         Assert.Contains("(VALUES (@p3, @p4, @p5, @p6), (@p7, @p8, @p9, @p10))", sql, StringComparison.Ordinal);
         Assert.DoesNotContain("@p11", sql, StringComparison.Ordinal);
         Assert.True(3 + RecordAudit.MaxRows * 4 <= 2100);

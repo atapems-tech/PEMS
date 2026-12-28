@@ -130,7 +130,7 @@ public static partial class SlugWorkflowShape
         Flags(s, at, errors, "initial", "final", "retired", "aside");
         if (s["tone"] is { } tone && !Tones.Contains(Str(tone) ?? ""))
             errors.WrongPattern(at + "/tone", "tone is one of " + string.Join(", ", Tones) + ".");
-        // the old stage's TimeoutHours and EscalationRole (escalation is never executed, as in the old engine; the role is data for the inbox)
+        // the hours a stage may take and the role it is escalated to (escalation is never executed; the role is data for the inbox)
         if (s["slaHours"] is { } sla && !IsHours(sla)) errors.OutOfRange(at + "/slaHours", $"slaHours is a whole number of hours from 1 to {MaxSlaHours}.");
         errors.Expect(s["escalationRole"], role => Str(role) is { Length: > 0 and <= 256 }, at + "/escalationRole", "escalationRole is a role name.");
         if (s["responsible"] is { } owner)

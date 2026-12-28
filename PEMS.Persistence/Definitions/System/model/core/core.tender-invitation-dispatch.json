@@ -180,74 +180,68 @@
                 "body": "replace(replace(replace(let.body, '{Deadline}', values.deadline), '{Requirements}', let.requirements), '{Company}', values.company)"
               },
               "values": {
-                "subject": "step:x.subject",
-                "body": "step:x.body",
+                "step:t": ["issueDate", "deadline", "requirements", "company"],
+                "step:x": ["subject", "body"],
                 "number": "step:tender.tender-number",
                 "title": "step:tender.title",
-                "package": "step:package.package-number",
-                "issueDate": "step:t.issueDate",
-                "deadline": "step:t.deadline",
-                "requirements": "step:t.requirements",
-                "company": "step:t.company"
+                "package": "step:package.package-number"
               }
             },
             {
               "as": "rows",
               "handler": "record.createFrom",
-              "parameters": {
-                "source": {
-                  "recordType": "core.vendor",
-                  "order": "name",
-                  "where": {
-                    "exists": { "model": "core.tender-invited-vendor", "match": { "vendor": "id" }, "where": { "tender": "param:tenderId", "is-active": true } },
-                    "$when": [
-                      { "param": "one", "where": { "id": "param:vendorIds" } },
-                      {
-                        "param": "all",
-                        "where": {
-                          "notExists": {
-                            "model": "core.tender-invitation-dispatch",
-                            "match": { "vendor": "id" },
-                            "where": { "tender": "param:tenderId" },
-                            "expr": "row['dispatch-status'] == 'Sent' or row['dispatch-status'] == 'Queued'"
-                          },
-                          "$or": [
-                            {
-                              "notExists": {
-                                "model": "core.tender-invitation-dispatch",
-                                "match": { "vendor": "id" },
-                                "where": { "tender": "param:tenderId", "dispatch-status": "Skipped" }
-                              }
-                            },
-                            {
-                              "let": { "mail": "trim(row['contact-email'])", "host": "after(let.mail, '@')" },
-                              "$expr": "len(let.mail) > 3 and len(let.mail) <= 256 and len(before(let.mail, '@')) > 0 and contains(let.host, '.') and !startsWith(let.host, '.') and !contains(let.host, '@') and !contains(let.mail, ' ')"
+              "source": {
+                "recordType": "core.vendor",
+                "order": "name",
+                "where": {
+                  "exists": { "model": "core.tender-invited-vendor", "match": { "vendor": "id" }, "where": { "tender": "param:tenderId", "is-active": true } },
+                  "$when": [
+                    { "param": "one", "where": { "id": "param:vendorIds" } },
+                    {
+                      "param": "all",
+                      "where": {
+                        "notExists": {
+                          "model": "core.tender-invitation-dispatch",
+                          "match": { "vendor": "id" },
+                          "where": { "tender": "param:tenderId" },
+                          "expr": "row['dispatch-status'] == 'Sent' or row['dispatch-status'] == 'Queued'"
+                        },
+                        "$or": [
+                          {
+                            "notExists": {
+                              "model": "core.tender-invitation-dispatch",
+                              "match": { "vendor": "id" },
+                              "where": { "tender": "param:tenderId", "dispatch-status": "Skipped" }
                             }
-                          ]
-                        }
+                          },
+                          {
+                            "let": { "mail": "trim(row['contact-email'])", "host": "after(let.mail, '@')" },
+                            "$expr": "len(let.mail) > 3 and len(let.mail) <= 256 and len(before(let.mail, '@')) > 0 and contains(let.host, '.') and !startsWith(let.host, '.') and !contains(let.host, '@') and !contains(let.mail, ' ')"
+                          }
+                        ]
                       }
-                    ]
-                  },
-                  "permission": "Tender.Edit"
+                    }
+                  ]
                 },
-                "map": { "name": "to-name" },
-                "values": {
-                  "let": {
-                    "can-mail": "matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256"
-                  },
-                  "tender": "values.tenderId",
-                  "vendor": "source.id",
-                  "to-address": "isEmpty(source['contact-email']) ? '-' : left(trim(source['contact-email']), 256)",
-                  "to-name": "left(coalesce(source['contact-name'], source.name), 256)",
-                  "subject": "left(replace(values.subject, '{Vendor}', coalesce(source['contact-name'], source.name)), 400)",
-                  "body": "replace(values.body, '{Vendor}', coalesce(source['contact-name'], source.name))",
-                  "dispatch-status": "let.can-mail ? 'Queued' : 'Skipped'",
-                  "last-error": "let.can-mail ? '' : values.noAddress",
-                  "queued-at": "values.stamp"
-                },
-                "defaults": { "queued-by": "$user", "attempts": 0 }
+                "permission": "Tender.Edit"
               },
-              "values": { "all": "step:t.all", "one": "step:t.one", "stamp": "step:t.stamp", "subject": "step:m.subject", "body": "step:m.body", "noAddress": "step:x.noAddress" }
+              "map": { "name": "to-name" },
+              "compute": {
+                "let": {
+                  "can-mail": "matches(coalesce(trim(source['contact-email']), ''), '[^@\\\\s]+@[^@\\\\s.][^@\\\\s]*\\\\.[^@\\\\s]*') and len(trim(source['contact-email'])) <= 256"
+                },
+                "tender": "values.tenderId",
+                "vendor": "source.id",
+                "to-address": "isEmpty(source['contact-email']) ? '-' : left(trim(source['contact-email']), 256)",
+                "to-name": "left(coalesce(source['contact-name'], source.name), 256)",
+                "subject": "left(replace(values.subject, '{Vendor}', coalesce(source['contact-name'], source.name)), 400)",
+                "body": "replace(values.body, '{Vendor}', coalesce(source['contact-name'], source.name))",
+                "dispatch-status": "let.can-mail ? 'Queued' : 'Skipped'",
+                "last-error": "let.can-mail ? '' : values.noAddress",
+                "queued-at": "values.stamp"
+              },
+              "defaults": { "queued-by": "$user", "attempts": 0 },
+              "values": { "step:m": ["subject", "body"], "step:t": ["all", "one", "stamp"], "noAddress": "step:x.noAddress" }
             },
             {
               "as": "n",
@@ -307,7 +301,7 @@
               "id": "field:tenderId",
               "action": "SendInvitations",
               "text": "Queued: {queued}\nSkipped (no email): {skipped}",
-              "values": { "queued": "step:c.queued", "skipped": "step:c.skipped" }
+              "values": { "step:c": ["queued", "skipped"] }
             },
             {
               "handler": "record.note",
@@ -316,7 +310,7 @@
               "id": "field:tenderId",
               "action": "ResendInvitations",
               "text": "Queued: {queued}\nSkipped (no email): {skipped}\nVendor: {vendorIds}",
-              "values": { "queued": "step:c.queued", "skipped": "step:c.skipped" }
+              "values": { "step:c": ["queued", "skipped"] }
             }
           ]
         },

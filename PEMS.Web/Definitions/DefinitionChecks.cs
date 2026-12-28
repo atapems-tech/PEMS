@@ -120,20 +120,10 @@ internal static class DefinitionChecks
     /// of a page").</summary>
     public static void ExpectOnly(this List<DefinitionFieldError> errors, JsonObject? node, CatalogInputs declared, string at,
         string what = "a property here")
-    {
-        foreach (var name in declared.Unknown(node ?? [])) errors.Unknown($"{at}/{name}", $"'{name}' is not {what}.");
-    }
+        => errors.AddRange(declared.Refused(node, at, what));
 
     /// <summary>The value as an object that has only the names the catalog declares; null for any other value.</summary>
     public static JsonObject? Fit(this CatalogInputs inputs, JsonNode? node) => node is JsonObject o && !inputs.Unknown(o).Any() ? o : null;
-
-    /// <summary>The check of a part that takes no parameters: every given one is refused.</summary>
-    public static IReadOnlyList<DefinitionFieldError> NoParameters(JsonObject? parameters, string of)
-    {
-        var errors = new List<DefinitionFieldError>();
-        foreach (var (name, _) in parameters ?? []) errors.Unknown("/" + name, $"'{name}' is not a parameter of {of}.");
-        return errors;
-    }
 
     /// <summary>Refuses an expression that does not compile over <paramref name="roots"/>, with the compiler's own words. True when it does.</summary>
     public static bool CheckExpression(this List<DefinitionFieldError> errors, string source, IReadOnlyCollection<string>? roots, string at)

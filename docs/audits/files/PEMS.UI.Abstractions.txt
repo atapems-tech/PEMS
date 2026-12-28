@@ -2,7 +2,7 @@
 PEMS.UI.Abstractions/BkChartSpec.cs | clean | a2da7e90e0 |  | 
 PEMS.UI.Abstractions/ColumnDescriptor.cs | clean | fa6f0dc685 |  | 
 PEMS.UI.Abstractions/ComponentSettings.cs | clean | 5cc534516c |  | 
-PEMS.UI.Abstractions/DefaultTexts.cs | clean | 8c15d27a33 |  | 
+PEMS.UI.Abstractions/DefaultTexts.cs | ok | ac310c5a0a |  | SCRUM-1486
 PEMS.UI.Abstractions/FieldDescriptor.cs | clean | c147c1cd7b |  | 
 PEMS.UI.Abstractions/FieldMask.cs | clean | d77e8806c8 |  | 
 PEMS.UI.Abstractions/FormDefinition.cs | clean | 03240f9f8f |  | 
@@ -13,3 +13,5 @@ PEMS.UI.Abstractions/TranslatableTextJsonConverter.cs | clean | de7d9bdb8c |  |
 PEMS.UI.Abstractions/ValueAsText.cs | clean | b2df00add4 |  | 
 PEMS.UI.Abstractions/ValueKind.cs | clean | 935a827a45 |  | 
 PEMS.UI.Abstractions/ViewDescriptor.cs | clean | 8854469fca |  | 
+PEMS.UI.Abstractions/component-settings.json | ok | c60afd290d |  | SCRUM-1486
+PEMS.UI.Abstractions/default-texts.json | ok | 46fd69d22a |  | SCRUM-1486

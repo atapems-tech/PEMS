@@ -79,7 +79,7 @@
                 }
               ],
               "values": {
-                "category": "if(isEmpty(values.read), 'Other', values.read)"
+                "category": "given(values.read, 'Other')"
               }
             },
             "values": {
@@ -141,9 +141,9 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "level": "if(number(values.high) > 0, 'High', if(number(values.medium) > 0, 'Medium', 'Low'))",
+                "level": "if(number(values.high) > 0, 'High', number(values.medium) > 0, 'Medium', 'Low')",
                 "stage": "if(number(values.high) == 0 and number(values.medium) > 0, 'PendingEngineeringReview', 'PendingManualClassification')",
-                "target": "if(isEmpty(values.routed), 'Unrouted', values.routed)"
+                "target": "given(values.routed, 'Unrouted')"
               }
             },
             "values": {
@@ -434,11 +434,11 @@
                 }
               ],
               "values": {
-                "by": "if(isEmpty(values.vendor), 'Unknown Vendor', values.vendor)",
-                "docType": "if(isEmpty(values.type), 'Other', values.type)",
+                "by": "given(values.vendor, 'Unknown Vendor')",
+                "docType": "given(values.type, 'Other')",
                 "number": "if(not isEmpty(values.ending) and endsWith(lower(values.file), lower(values.ending)), left(values.file, len(values.file) - len(values.ending)), values.file)",
-                "project": "if(isEmpty(values.projectId), values.own, values.projectId)",
-                "rev": "if(isEmpty(values.revision), '00', values.revision)"
+                "project": "given(values.projectId, values.own)",
+                "rev": "given(values.revision, '00')"
               }
             },
             "values": {
@@ -532,7 +532,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "made": "if(isEmpty(values.doc), coalesce(values.vdr, ''), values.doc)"
+                "made": "given(values.doc, coalesce(values.vdr, ''))"
               }
             },
             "values": {

@@ -11,7 +11,7 @@
       "slug": "project",
       "titleField": "project-title",
       "workflow": "project",
-      "legacy": { "recordType": "productivity-project", "views": [{ "key": "productivity-projects", "columns": { "inputIdName": "input", "stageIdName": "stage" } }] }
+      "legacy": { "views": [{ "key": "productivity-projects", "columns": { "inputIdName": "input", "stageIdName": "stage" } }] }
     },
     "menu": { "in": "productivity", "order": 9, "key": "productivity-projects", "title": { "en": "Improvement projects", "fa": "پروژه‌های بهبود" } },
     "fields": [
@@ -208,7 +208,7 @@
                 { "key": "adjusted", "header": { "en": "Adjusted net saving", "fa": "صرفه‌ی خالص تعدیل‌شده" }, "width": 160 },
                 { "key": "finance-result_label", "header": { "en": "Finance result", "fa": "نتیجه‌ی مالی" }, "width": 160 },
                 { "key": "confirmed-amount", "header": { "en": "Confirmed amount", "fa": "مبلغ تأییدشده" }, "width": 160 },
-                { "key": "status_label", "width": 160 }
+                { "key": "status_label", "header": { "en": "Status", "fa": "وضعیت" }, "width": 160 }
               ]
             },
             {
@@ -219,7 +219,7 @@
                 { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
                 { "key": "description", "header": { "en": "Description", "fa": "شرح" }, "width": 160 },
                 { "key": "result-choice_label", "header": { "en": "Result", "fa": "نتیجه" }, "width": 160 },
-                { "key": "status_label", "width": 160 }
+                { "key": "status_label", "header": { "en": "Status", "fa": "وضعیت" }, "width": 160 }
               ]
             }
           ]

@@ -11,7 +11,6 @@
       "slug": "program-step",
       "titleField": "activity",
       "legacy": {
-        "recordType": "productivity-program-step",
         "choices": [
           { "column": "kotterStep", "field": "kotter-step", "recordType": "productivity-option", "value": "code" },
           { "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }
