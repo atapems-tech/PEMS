@@ -718,7 +718,7 @@
       "context": { "type": "string", "description": { "en": "The key of the context of the page.", "fa": "کلید زمینه‌ی صفحه." } },
       "details": { "$ref": "#/inputs/page.details", "description": { "en": "The details block of the page: title, description, payload.", "fa": "بلوک جزئیات صفحه: title، description و payload." } },
       "grant": { "type": "string", "description": { "en": "The key of the row grant that opens the page.", "fa": "کلید مجوز ردیفی که صفحه را باز می‌کند." } },
-      "frame": { "type": "string", "type": "string", "enum": ["card", "showcase"], "description": { "en": "The frame around the page: card (a small card alone on the screen) or showcase (the card beside the name and features of the product); left out, the main frame with the menu.", "fa": "قاب صفحه: card (یک کارت کوچک تنها روی صفحه) یا showcase (کارت در کنار نام و ویژگی‌های محصول)؛ بدون آن، قاب اصلی با منو." } }
+      "frame": { "type": "string", "enum": ["card", "showcase"], "description": { "en": "The frame around the page: card (a small card alone on the screen) or showcase (the card beside the name and features of the product); left out, the main frame with the menu.", "fa": "قاب صفحه: card (یک کارت کوچک تنها روی صفحه) یا showcase (کارت در کنار نام و ویژگی‌های محصول)؛ بدون آن، قاب اصلی با منو." } }
     } },
     "page.instance.card": { "type": "object", "description": { "en": "The card around a part.", "fa": "کارت دور یک بخش." }, "properties": {
       "title": { "type": ["object", "string"], "description": { "en": "The title of the card: a word or a text in each language.", "fa": "عنوان کارت: یک واژه یا متنی به هر زبان." } }
@@ -3146,7 +3146,7 @@
     "action:record.apply-rules.tier": { "type": "object", "description": {"en": "One group of rules that compare the same fields.", "fa": "یک گروه قاعده که فیلدهای یکسانی را مقایسه می‌کنند."}, "properties": {
       "name": {"type": "string", "description": {"en": "The name of the tier, as a match may write it.", "fa": "نام گروه، همان‌گونه که تطابق آن را می‌نویسد."}},
       "label": {"type": "string", "description": {"en": "The name of the tier in an explanation (its name when left out).", "fa": "نام گروه در توضیح (اگر نباشد، همان name)."}},
-      "do": {"type": "string", "type": "string", "enum": ["fill", "suggest"], "description": {"en": "fill writes the record; suggest only makes a suggestion a person decides on.", "fa": "fill رکورد را پر می‌کند؛ suggest فقط پیشنهادی می‌سازد که یک نفر درباره‌اش تصمیم می‌گیرد."}},
+      "do": {"type": "string", "enum": ["fill", "suggest"], "description": {"en": "fill writes the record; suggest only makes a suggestion a person decides on.", "fa": "fill رکورد را پر می‌کند؛ suggest فقط پیشنهادی می‌سازد که یک نفر درباره‌اش تصمیم می‌گیرد."}},
       "match": {"type": "object", "description": {"en": "The compared fields: field to equals or starts.", "fa": "فیلدهای مقایسه‌شده: فیلد به equals یا starts."}},
       "rules": {"type": "array", "items": {"$ref": "#/inputs/action:record.apply-rules.rule"}, "description": {"en": "The rules of the tier.", "fa": "قاعده‌های گروه."}}
     } },
