@@ -60,51 +60,51 @@
           ]
         },
         "layout": "detail-page",
-        "permission": "Production.View"
-      }
-    },
-    "sources": {
-      "production-open-order-count": {
-        "title": { "fa": "سفارش‌های باز", "en": "Open orders" },
         "permission": "Production.View",
-        "recordType": "production.order",
-        "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
-        "measures": [{ "name": "activeOrderCount", "fn": "count" }]
-      },
-      "production-released-order-count": {
-        "title": { "fa": "سفارش‌های Release‌شده", "en": "Released orders" },
-        "permission": "Production.View",
-        "recordType": "production.order",
-        "where": { "is-active": true, "status": "released" },
-        "measures": [{ "name": "releasedOrderCount", "fn": "count" }]
-      },
-      "production-active-run-count": {
-        "title": { "fa": "اجراهای فعال", "en": "Active runs" },
-        "permission": "Production.View",
-        "recordType": "production.run",
-        "where": { "status": { "in": ["in-progress", "paused"] } },
-        "measures": [{ "name": "activeRunCount", "fn": "count" }]
-      },
-      "production-held-run-count": {
-        "title": { "fa": "اجراهای معلق", "en": "Held runs" },
-        "permission": "Production.View",
-        "recordType": "production.run",
-        "where": { "status": "on-hold" },
-        "measures": [{ "name": "heldRunCount", "fn": "count" }]
-      },
-      "production-output-today": {
-        "title": { "fa": "خروجی امروز", "en": "Today's output" },
-        "permission": "Production.View",
-        "recordType": "production.output",
-        "where": { "transaction-date": { "gte": "$today" } },
-        "measures": [{ "name": "todaysOutputQuantity", "fn": "sum", "field": "quantity" }]
-      },
-      "production-loss-today": {
-        "title": { "fa": "افت امروز", "en": "Today's loss" },
-        "permission": "Production.View",
-        "recordType": "production.loss",
-        "where": { "transaction-date": { "gte": "$today" } },
-        "measures": [{ "name": "todaysLossQuantity", "fn": "sum", "field": "quantity" }]
+        "reads": {
+          "production-open-order-count": {
+            "title": { "fa": "سفارش‌های باز", "en": "Open orders" },
+            "permission": "Production.View",
+            "recordType": "production.order",
+            "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
+            "measures": [{ "name": "activeOrderCount", "fn": "count" }]
+          },
+          "production-released-order-count": {
+            "title": { "fa": "سفارش‌های Release‌شده", "en": "Released orders" },
+            "permission": "Production.View",
+            "recordType": "production.order",
+            "where": { "is-active": true, "status": "released" },
+            "measures": [{ "name": "releasedOrderCount", "fn": "count" }]
+          },
+          "production-active-run-count": {
+            "title": { "fa": "اجراهای فعال", "en": "Active runs" },
+            "permission": "Production.View",
+            "recordType": "production.run",
+            "where": { "status": { "in": ["in-progress", "paused"] } },
+            "measures": [{ "name": "activeRunCount", "fn": "count" }]
+          },
+          "production-held-run-count": {
+            "title": { "fa": "اجراهای معلق", "en": "Held runs" },
+            "permission": "Production.View",
+            "recordType": "production.run",
+            "where": { "status": "on-hold" },
+            "measures": [{ "name": "heldRunCount", "fn": "count" }]
+          },
+          "production-output-today": {
+            "title": { "fa": "خروجی امروز", "en": "Today's output" },
+            "permission": "Production.View",
+            "recordType": "production.output",
+            "where": { "transaction-date": { "gte": "$today" } },
+            "measures": [{ "name": "todaysOutputQuantity", "fn": "sum", "field": "quantity" }]
+          },
+          "production-loss-today": {
+            "title": { "fa": "افت امروز", "en": "Today's loss" },
+            "permission": "Production.View",
+            "recordType": "production.loss",
+            "where": { "transaction-date": { "gte": "$today" } },
+            "measures": [{ "name": "todaysLossQuantity", "fn": "sum", "field": "quantity" }]
+          }
+        }
       }
     }
   }

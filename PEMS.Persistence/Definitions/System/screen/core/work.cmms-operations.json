@@ -85,80 +85,84 @@
           ]
         },
         "layout": "detail-page",
-        "permission": "WorkOrder.View"
-      }
-    },
-    "sources": {
-      "cmms-ops-pm": {
-        "title": { "en": "PM compliance", "fa": "تطابق PM" },
-        "recordType": "work.work-order",
-        "where": { "maintenance-plan": { "null": false } },
-        "measures": [
-          { "name": "total", "fn": "count" },
-          { "name": "compliantCount", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] <= row['due-date']" } },
-          { "name": "completedLateCount", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] > row['due-date']" } },
-          {
-            "name": "overdueCount",
-            "fn": "count",
-            "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] < today()" }
+        "permission": "WorkOrder.View",
+        "reads": {
+          "cmms-ops-pm": {
+            "title": { "en": "PM compliance", "fa": "تطابق PM" },
+            "recordType": "work.work-order",
+            "where": { "maintenance-plan": { "null": false } },
+            "measures": [
+              { "name": "total", "fn": "count" },
+              { "name": "compliantCount", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] <= row['due-date']" } },
+              {
+                "name": "completedLateCount",
+                "fn": "count",
+                "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] > row['due-date']" }
+              },
+              {
+                "name": "overdueCount",
+                "fn": "count",
+                "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] < today()" }
+              },
+              {
+                "name": "notYetDueCount",
+                "fn": "count",
+                "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] >= today()" }
+              },
+              { "name": "determined", "fn": "expr", "expr": "measures.compliantCount + measures.completedLateCount + measures.overdueCount" },
+              { "name": "percent", "fn": "expr", "expr": "measures.determined == 0 ? null : round(measures.compliantCount * 100 / measures.determined, 1)" },
+              {
+                "name": "dataStatus",
+                "fn": "expr",
+                "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < settings['maintenance.settings']['ready-from-plans'] ? 'PARTIAL' : 'READY'))"
+              },
+              {
+                "name": "compliancePercent",
+                "fn": "expr",
+                "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
+              }
+            ],
+            "maxRows": 200000
           },
-          {
-            "name": "notYetDueCount",
-            "fn": "count",
-            "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] >= today()" }
+          "cmms-ops-type-summary": {
+            "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع تعمیرات" },
+            "recordType": "work.work-order",
+            "measures": [
+              { "name": "total", "fn": "count" },
+              { "name": "emergency", "fn": "count", "where": { "work-order-type": "Emergency" } },
+              { "name": "percent", "fn": "expr", "expr": "measures.total == 0 ? null : round(measures.emergency * 100 / measures.total, 1)" },
+              { "name": "dataStatus", "fn": "expr", "expr": "measures.total == 0 ? 'NOT_READY' : 'READY'" },
+              {
+                "name": "emergencyWorkRatio",
+                "fn": "expr",
+                "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
+              }
+            ],
+            "maxRows": 200000
           },
-          { "name": "determined", "fn": "expr", "expr": "measures.compliantCount + measures.completedLateCount + measures.overdueCount" },
-          { "name": "percent", "fn": "expr", "expr": "measures.determined == 0 ? null : round(measures.compliantCount * 100 / measures.determined, 1)" },
-          {
-            "name": "dataStatus",
-            "fn": "expr",
-            "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < settings['maintenance.settings']['ready-from-plans'] ? 'PARTIAL' : 'READY'))"
+          "cmms-ops-wo-totals": {
+            "title": { "en": "Work order totals", "fa": "جمع‌های دستورکارها" },
+            "recordType": "work.work-order",
+            "where": { "is-active": true },
+            "measures": [
+              { "name": "workOrderTotal", "fn": "count" },
+              { "name": "workOrderOverdue", "fn": "count", "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "due-date": { "lt": "$now" } } }
+            ],
+            "maxRows": 200000
           },
-          {
-            "name": "compliancePercent",
-            "fn": "expr",
-            "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
+          "cmms-ops-wr-totals": {
+            "title": { "en": "Work request totals", "fa": "جمع‌های درخواست‌های کار" },
+            "parameters": {
+              "recordType": "work.work-request",
+              "where": { "is-active": true },
+              "measures": [
+                { "name": "workRequestTotal", "fn": "count" },
+                { "name": "workRequestPendingAction", "fn": "count", "where": { "status": { "in": ["submitted", "under-review", "approved"] } } }
+              ],
+              "maxRows": 200000,
+              "permission": "WorkOrder.View"
+            }
           }
-        ],
-        "maxRows": 200000
-      },
-      "cmms-ops-type-summary": {
-        "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع تعمیرات" },
-        "recordType": "work.work-order",
-        "measures": [
-          { "name": "total", "fn": "count" },
-          { "name": "emergency", "fn": "count", "where": { "work-order-type": "Emergency" } },
-          { "name": "percent", "fn": "expr", "expr": "measures.total == 0 ? null : round(measures.emergency * 100 / measures.total, 1)" },
-          { "name": "dataStatus", "fn": "expr", "expr": "measures.total == 0 ? 'NOT_READY' : 'READY'" },
-          {
-            "name": "emergencyWorkRatio",
-            "fn": "expr",
-            "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
-          }
-        ],
-        "maxRows": 200000
-      },
-      "cmms-ops-wo-totals": {
-        "title": { "en": "Work order totals", "fa": "جمع‌های دستورکارها" },
-        "recordType": "work.work-order",
-        "where": { "is-active": true },
-        "measures": [
-          { "name": "workOrderTotal", "fn": "count" },
-          { "name": "workOrderOverdue", "fn": "count", "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "due-date": { "lt": "$now" } } }
-        ],
-        "maxRows": 200000
-      },
-      "cmms-ops-wr-totals": {
-        "title": { "en": "Work request totals", "fa": "جمع‌های درخواست‌های کار" },
-        "parameters": {
-          "recordType": "work.work-request",
-          "where": { "is-active": true },
-          "measures": [
-            { "name": "workRequestTotal", "fn": "count" },
-            { "name": "workRequestPendingAction", "fn": "count", "where": { "status": { "in": ["submitted", "under-review", "approved"] } } }
-          ],
-          "maxRows": 200000,
-          "permission": "WorkOrder.View"
         }
       }
     }
