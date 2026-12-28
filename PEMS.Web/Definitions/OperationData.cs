@@ -71,7 +71,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     public sealed record Invoked(bool Allowed, bool NoInput, object? Answer);
 
     /// <summary>Calls the operation (permission, roles, arguments from the context, the literals and the query) and gives back the raw answer: the one place a
-    /// read answer is produced for rows, choices and files.</summary>
+    /// read answer is produced for rows and choices.</summary>
     public async Task<Invoked> InvokeAsync(IReadOnlyDictionary<string, string?> parameters, string culture, IReadOnlyCollection<string> roles, string? userName,
         CancellationToken ct, IReadOnlyDictionary<string, string?>? query = null)
     {

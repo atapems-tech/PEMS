@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
-using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -16,7 +15,7 @@ namespace PEMS.Web.Definitions;
 // "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } }, "flags": { "hasVisual": { "recordType": "help.visual",
 // "parent": "article", "where": { "is-published": true } } }, "found": "found" } } It is served by GET /x/{key} (the file host).
 
-public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IDataSourceProvider,
+public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IFileSource,
     IAccessGate<DataSourceRequest>
 {
     /// <summary>The gate the surface asks: the read right of the model the parameters name (the read itself checks it again with the row access).</summary>
@@ -27,9 +26,6 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     public const int MaxNames = 30, MaxLists = 5, MaxListRows = 50;
     private static readonly Regex JsonName = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)(\|url)?\}", RegexOptions.Compiled);
-
-    /// <summary>An object source has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
     private static void CheckMap(JsonNode? node, string at, bool required, List<DefinitionFieldError> errors)
     {
@@ -149,8 +145,11 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         return await RecordDb.RowsAsync(db, sql, parameters, ["id", .. names.Where(n => n != "id")], ct);
     }
 
-    /// <summary>The object of the request; null when the reader may not read the model (the host answers 403).</summary>
-    internal static async Task<JsonObject?> ReadAsync(IServiceProvider services, JsonObject p, DataSourceRequest request, CancellationToken ct)
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+        => await ReadAsync(services, parameters, request, ct) is { } record ? new() { Json = record } : FileReply.Refused;
+
+    /// <summary>The object of the request; null when the reader may not read the model.</summary>
+    private static async Task<JsonObject?> ReadAsync(IServiceProvider services, JsonObject p, DataSourceRequest request, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct))

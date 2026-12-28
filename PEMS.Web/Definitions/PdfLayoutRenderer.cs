@@ -121,7 +121,7 @@ public static class PdfLayoutRenderer
 
     private static float Num(JsonNode? n, float fallback) => n is JsonValue v && v.TryGetValue<double>(out var d) ? (float)d : fallback;
 
-    /// <summary>The datasets are the answers of the read operations as JSON (an object is one row); <paramref name="culture"/> picks the texts and the
+    /// <summary>The datasets are rows as JSON; <paramref name="culture"/> picks the texts and the
     /// direction of a layout whose direction is <c>auto</c>.</summary>
     public static byte[] Render(JsonObject layout, IReadOnlyDictionary<string, JsonArray> data, CultureInfo culture)
     {
@@ -306,21 +306,34 @@ public static class PdfLayoutRenderer
     }
 }
 
-/// <summary>The data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (name to a read operation:
-/// model, action, args with param:x from the query), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>.</summary>
-public sealed class PdfLayoutProvider(OperationReader reader) : DefinitionHandler("pdf"), IDataSourceProvider
+/// <summary>The data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (<see
+/// cref="FileDatasets"/>, by name), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>.</summary>
+public sealed class PdfLayoutProvider() : DefinitionHandler("pdf"), IFileSource
 {
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var datasets = parameters?["datasets"] as JsonObject ?? [];
-        foreach (var (name, spec) in datasets)
-        {
-            // the rows of a grid data source
-            if (FileDatasets.IsSource(spec)) { FileDatasets.Check((JsonObject)spec!, "/datasets/" + name, errors); continue; }
-            foreach (var e in reader.Validate(spec as JsonObject)) errors.Add(new($"/datasets/{name}{e.Pointer}", e.Code, e.MessageKey, e.Message));
-        }
+        FileDatasets.Check(datasets, errors);
         errors.AddRange(PdfLayoutRenderer.Validate(parameters?["layout"] as JsonObject, datasets.Select(d => d.Key).ToList()));
     }
 
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
+    /// <summary>The document: every dataset is read with the rights of the user (one that is refused refuses the file), then the layout is drawn.</summary>
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+    {
+        var data = new Dictionary<string, JsonArray>(StringComparer.Ordinal);
+        foreach (var (name, spec) in parameters["datasets"] as JsonObject ?? [])
+        {
+            if (spec is not JsonObject dataset) continue;
+            var (status, rows) = await FileDatasets.ReadAsync(services, dataset, request, ct);
+            if (status != DataStatus.Ok) return new(status);
+            data[name] = rows;
+        }
+        data.TryAdd(FileDatasets.Site, FileDatasets.SiteRow(services.GetRequiredService<IConfiguration>()));
+        if (parameters["layout"] is not JsonObject layout) return FileReply.Missing;
+        var culture = CultureInfo.CurrentUICulture;
+        var bytes = PdfLayoutRenderer.Render(layout, data, culture);
+        if (Str(parameters["disposition"]) == "inline") return new() { File = new(bytes, "application/pdf", null, Inline: true) };
+        var file = Regex.Replace(PdfLayoutRenderer.FillText(Str(parameters["fileName"]) ?? "", data, culture), @"[^\w.\- ]", "_");
+        return new() { File = new(bytes, "application/pdf", (string.IsNullOrWhiteSpace(file) ? "document" : file) + ".pdf") };
+    }
 }

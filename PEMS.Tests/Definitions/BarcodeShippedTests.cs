@@ -239,10 +239,10 @@ public sealed class BarcodeShippedTests
         Assert.NotEmpty(provider.ValidateParameters(Json("""{ "source": "a", "code": "b", "format": "gif" }""")));
 
         var row = ShippedRows.Row(("code", "PEMS-BR-TESTCODE1234"), ("kind", "QR"));
-        var svg = CodeImageProvider.Picture(Json("""{ "code": "code", "symbology": "kind" }"""), row)!.Value;
-        Assert.Equal(("image/svg+xml", "PEMS-BR-TESTCODE1234.svg"), (svg.ContentType, svg.FileName));
+        var svg = CodeImageProvider.Picture(Json("""{ "code": "code", "symbology": "kind" }"""), row)!;
+        Assert.Equal(("image/svg+xml", "PEMS-BR-TESTCODE1234.svg"), (svg.ContentType, svg.Name));
         Assert.Contains("<svg", System.Text.Encoding.UTF8.GetString(svg.Bytes));
-        Assert.Equal(new byte[] { 0x89, (byte)'P', (byte)'N', (byte)'G' }, CodeImageProvider.Picture(Json("""{ "code": "code", "format": "png" }"""), row)!.Value.Bytes[..4]);
+        Assert.Equal(new byte[] { 0x89, (byte)'P', (byte)'N', (byte)'G' }, CodeImageProvider.Picture(Json("""{ "code": "code", "format": "png" }"""), row)!.Bytes[..4]);
         Assert.Null(CodeImageProvider.Picture(Json("""{ "code": "nothing" }"""), row));
     }
 

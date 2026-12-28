@@ -3,21 +3,17 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
-using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
 // The rows of grid data sources as nested JSON for a script of a page (a chart, a picker).
-public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
+public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "rows-tree";
     public const int MaxDepth = 4, MaxLists = 5, MaxPass = 10;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:rows-tree"), ListProperties = CatalogInputs.Of("source:rows-tree.list");
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_]{0,63}$", RegexOptions.Compiled);
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
-
-    /// <summary>A tree has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -50,14 +46,16 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
         }
     }
 
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+        => await ReadAsync(services, parameters, request, ct) is { } tree ? new() { Json = tree } : FileReply.Refused;
+
     /// <summary>The nested rows for the signed-in user; null when the first source refuses the user.</summary>
-    public static async Task<JsonArray?> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request,
-        IReadOnlyDictionary<string, string?> query, CancellationToken ct)
+    private static async Task<JsonArray?> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
     {
         var executor = services.GetRequiredService<DataSourceExecutor>();
         if (await executor.AccessAsync(Str(parameters["source"]) ?? "", request.Culture, request.Roles, request.UserName, "core", ct) != DataStatus.Ok)
             return null;
-        var passed = RowsUnionProvider.Passed(EntityJson.Names(parameters["pass"]).ToList(), query);
+        var passed = RowsUnionProvider.Passed(EntityJson.Names(parameters["pass"]).ToList(), request.Query);
         var rows = new Dictionary<string, IReadOnlyList<JsonObject>>(StringComparer.Ordinal);
         async Task ReadLevelAsync(JsonObject level, string at, IReadOnlyList<KeyValuePair<string, string?>> values)
         {

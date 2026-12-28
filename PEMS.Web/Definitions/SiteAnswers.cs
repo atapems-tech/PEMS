@@ -2,20 +2,16 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
-using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// Two answers of GET /x/{key} (FileHostController) that need no operation. rows-json: the rows of a grid data source as JSON, for the scripts of a page.
-public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
+// Two answers of GET /x/{key} (FileHostController). rows-json: the rows of a grid data source as JSON, for the scripts of a page.
+public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "rows-json";
     public const int DefaultRows = 50, MaxRows = 500;
     private static readonly Regex Name = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled),
         Slot = new(@"\{([A-Za-z][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
-
-    /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -42,21 +38,21 @@ public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSo
             return row;
         }).ToList();
 
-    /// <summary>The answer (null: nothing to answer, a 404), or that the source refuses this reader.</summary>
-    public static async Task<(object? Answer, bool Refused)> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request,
-        CancellationToken ct)
+    public Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+        => ReadAsync(services, parameters, request, ct);
+
+    public static async Task<FileReply> ReadAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
     {
         var given = new Dictionary<string, string?>(request.Query ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase);
-        if (RowsPipelineProvider.Filters(parameters["args"] as JsonObject, given) is not { } filters) return (null, false);
+        if (RowsPipelineProvider.Filters(parameters["args"] as JsonObject, given) is not { } filters) return FileReply.Missing;
         var first = On(parameters["first"]);
         var max = first ? 1 : WholeNumber(parameters["maxRows"]) ?? DefaultRows;
         filters.Add(new("pageSize", max.ToString(CultureInfo.InvariantCulture)));
         var result = await services.GetRequiredService<DataSourceExecutor>()
             .QueryAsync(Str(parameters["source"])!, filters, request.Culture, request.Roles, request.UserName, "core", ct);
-        if (result.Status == DataStatus.Forbidden) return (null, true);
-        if (result.Status != DataStatus.Ok) return (null, false);
+        if (result.Status != DataStatus.Ok) return result.Status == DataStatus.Forbidden ? FileReply.Refused : FileReply.Missing;
         var rows = WithTexts((result.Items ?? []).Take(max), parameters["texts"] as JsonObject);
-        return (first ? rows.FirstOrDefault() : rows, false);
+        return !first ? new() { Json = rows } : rows.Count > 0 ? new() { Json = rows[0] } : FileReply.Missing;
     }
 }
 
@@ -70,12 +66,9 @@ public interface ILinkTarget
 }
 
 /// <summary>Leads on to the page of a registered <see cref="ILinkTarget"/> (see the head of the file).</summary>
-public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : DefinitionHandler(ProviderKey), IDataSourceProvider
+public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "link-to";
-
-    /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -92,6 +85,9 @@ public sealed class LinkToProvider(IEnumerable<ILinkTarget> targets) : Definitio
     /// <summary>The path when it stays on this site (no open redirect), else null. Pure.</summary>
     public static string? Local(string? path) => !string.IsNullOrWhiteSpace(path) && path.StartsWith('/') && !path.StartsWith("//", StringComparison.Ordinal)
         && !path.Contains('\\') ? path : null;
+
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
+        => await PathAsync(services, parameters, request, ct) is { } path ? new() { Path = path } : FileReply.Missing;
 
     /// <summary>The path to go to; null when there is none.</summary>
     public static async Task<string?> PathAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)

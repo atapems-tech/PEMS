@@ -20,7 +20,7 @@ public sealed partial class PartCatalogueRequestShippedTests
     private static JsonObject Module => ShippedDefinitions.ContainerPayload("module", "part-catalogue");
     private static ModelFlow Flow() { var head = ShippedFlows.Head(Key); return ModelFlow.Parse(head.Key, head.PayloadJson)!; }
 
-    [GeneratedRegex("\"(?:operation|operation-options|operation-file|operation\\.invoke|function\\.call)\"")]
+    [GeneratedRegex("\"(?:operation|operation-options|operation\\.invoke|function\\.call)\"")]
     private static partial Regex CallsCode();
 
     // ---- the route

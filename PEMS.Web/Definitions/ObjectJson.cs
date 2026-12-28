@@ -3,14 +3,13 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
-using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
 // Object-json, an answer of GET /x/{key} (FileHostController): one JSON object put together from grid data sources, for a script of a page that wants all its
 // data at once. Of a part that is not a text: "when" the part is empty (null, or no rows) while the expression does not hold; "permission" one Module.Action or
 // several, of which the reader holds at least one; else the part is empty.
-public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
+public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IFileSource
 {
     public const string ProviderKey = "object-json";
     public const int MaxParts = 60, MaxDepth = 4, MaxRows = 500, DefaultRows = 200;
@@ -19,9 +18,6 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
         Permission = new(@"^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*$", RegexOptions.Compiled);
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:object-json"), PartInputs = CatalogInputs.Of("object-json.part"),
         FromInputs = CatalogInputs.Of("object-json.from");
-
-    /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -115,11 +111,10 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
         IReadOnlyDictionary<string, object?> User, IReadOnlyDictionary<string, object?> Site, IReadOnlyCollection<string> Held, List<string> Failed,
             ILogger? Logger, CancellationToken Ct);
 
-    /// <summary>The object (null: a source of an unnamed part could not be read, a 404), or that such a source refuses this reader.</summary>
-    public static async Task<(IReadOnlyDictionary<string, object?>? Answer, bool Refused)> ReadAsync(IServiceProvider services, JsonObject parameters,
-        DataSourceRequest request, CancellationToken ct)
+    /// <summary>The object; none when a source of an unnamed part could not be read.</summary>
+    public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)
     {
-        if (parameters["object"] is not JsonObject parts) return (null, false);
+        if (parameters["object"] is not JsonObject parts) return FileReply.Missing;
         var given = new Dictionary<string, string?>(request.Query ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase);
         var site = ValuesComputeStep.Site(services.GetService<IConfiguration>());
         site["now"] = Clock.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
@@ -133,9 +128,9 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
         {
             var answer = await ObjectAsync(reading, parts, null, null);
             if (Str(parameters["failed"]) is { } property) answer[property] = failed;
-            return (answer, false);
+            return new() { Json = answer };
         }
-        catch (PartFailedException ex) { return (null, ex.Status == DataStatus.Forbidden); }
+        catch (PartFailedException ex) { return ex.Status == DataStatus.Forbidden ? FileReply.Refused : FileReply.Missing; }
     }
 
     // every text that may ask hasPermission: the parts, their when, columns and lists
