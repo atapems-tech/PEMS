@@ -222,7 +222,7 @@
                 { "key": "openWorkOrders", "label": { "en": "Open work orders", "fa": "دستور کار باز" } },
                 { "key": "totalCost", "label": { "en": "Total cost", "fa": "هزینه کل" } },
                 { "key": "manufacturerModel", "label": { "en": "Manufacturer / model", "fa": "سازنده / مدل" } },
-                { "key": "functionalLocation", "label": { "en": "Functional location", "fa": "محل عملکردی" } },
+                { "key": "functionalLocation" },
                 { "key": "functionalLocationText", "label": { "en": "Functional location (raw text, legacy)", "fa": "محل عملکردی (متن خام)" }, "wide": null },
                 { "key": "maintenanceClass", "wide": null },
                 { "key": "commissioningDate", "type": "date" },

@@ -273,7 +273,7 @@
           { "key": "material", "width": 320 },
           "warehouse",
           { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
-          { "key": "unreservedDemand", "header": { "en": "Unreserved demand", "fa": "تقاضای رزروشده‌نشده" }, "width": 150, "type": "number" },
+          { "key": "unreservedDemand", "width": 150, "type": "number" },
           { "key": "shortage", "header": { "en": "Shortage", "fa": "کمبود" }, "type": "number" },
           {
             "key": "status",
@@ -482,7 +482,7 @@
                 { "key": "usable", "label": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
                 { "key": "onHand", "label": { "en": "On hand", "fa": "موجودی" }, "type": "number" },
                 { "key": "reserved", "label": { "en": "Reserved", "fa": "رزرو" }, "type": "number" },
-                { "key": "grossDemand", "label": { "en": "Gross demand", "fa": "تقاضای کل" }, "type": "number" },
+                { "key": "grossDemand", "type": "number" },
                 { "key": "covered", "label": { "en": "Covered by reservations", "fa": "پوشش با رزرو" }, "type": "number" },
                 { "key": "shortage", "label": { "en": "Shortage", "fa": "کمبود" }, "type": "number" },
                 { "key": "blockingIssues", "label": { "en": "Why not definitive", "fa": "علت غیرقطعی بودن" }, "wide": true },
@@ -491,9 +491,9 @@
                 { "key": "lastRunCompleted", "label": { "en": "Calculated to", "fa": "محاسبه تا" }, "type": "date" },
                 { "key": "stockUpdated", "label": { "en": "Stock updated", "fa": "به‌روزرسانی موجودی" }, "type": "date" },
                 { "key": "demandChanged", "label": { "en": "Demand changed", "fa": "تغییر تقاضا" }, "type": "date" },
-                { "key": "dismissedAt", "label": { "en": "Dismissed at", "fa": "زمان رد" }, "type": "date" },
-                { "key": "dismissedReason", "label": { "en": "Dismissal reason", "fa": "دلیل رد" }, "wide": true },
-                { "key": "closedReason", "label": { "en": "Closed reason", "fa": "دلیل بسته شدن" }, "wide": true }
+                { "key": "dismissedAt", "type": "date" },
+                { "key": "dismissedReason", "wide": true },
+                { "key": "closedReason", "wide": true }
               ]
             },
             {

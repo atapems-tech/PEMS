@@ -192,7 +192,7 @@
                 { "key": "quantity", "type": null },
                 "uom",
                 { "key": "producedDate", "label": { "en": "Produced", "fa": "تولید" }, "type": "date" },
-                { "key": "qualityStatus", "label": { "en": "Quality status", "fa": "وضعیت کیفیت" } },
+                { "key": "qualityStatus" },
                 { "key": "qualityStatusReason", "label": { "en": "Reason", "fa": "دلیل" } },
                 { "key": "qualityStatusChangedBy", "label": { "en": "Changed by", "fa": "تغییر توسط" } },
                 { "key": "qualityStatusChangedDate", "label": { "en": "Changed", "fa": "تاریخ تغییر" }, "type": "date" },

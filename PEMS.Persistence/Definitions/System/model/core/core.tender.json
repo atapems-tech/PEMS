@@ -225,7 +225,7 @@
           { "key": "tenderNumber", "header": { "en": "Tender", "fa": "مناقصه" } },
           { "key": "title", "width": 260 },
           { "key": "status", "width": 120 },
-          { "key": "awardedBid", "header": { "fa": "پیشنهاد برنده", "en": "Awarded bid" }, "width": 180 },
+          { "key": "awardedBid", "width": 180 },
           { "key": "awardedDate", "header": { "en": "Awarded", "fa": "تاریخ" }, "width": 130, "type": "date" },
           { "key": "contractId", "header": { "en": "Contract id", "fa": "قرارداد" }, "width": 110, "type": "number" }
         ],

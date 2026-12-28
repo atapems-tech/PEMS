@@ -41,7 +41,7 @@
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
           { "key": "severityIdName", "header": { "fa": "شدت", "en": "Severity" } },
-          { "key": "actionOwner", "header": { "fa": "مسئول اقدام", "en": "Action owner" } },
+          { "key": "actionOwner" },
           { "key": "dueDate", "header": { "fa": "مهلت", "en": "Due date" }, "type": "date" },
           "closed"
         ],

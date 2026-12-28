@@ -133,7 +133,6 @@
                 { "name": "warehouseId", "kind": "select", "options": [], "source": "/d/inventory-warehouses-filter", "valueField": "warehouseId", "labelField": "code" },
                 {
                   "name": "transactionType",
-                  "label": { "en": "Type", "fa": "نوع" },
                   "kind": "select",
                   "source": "/d/warehouse.movement.transaction-type.options",
                   "allText": { "en": "All types", "fa": "همه‌ی نوع‌ها" }

@@ -44,7 +44,7 @@
           { "key": "code" },
           { "key": "name", "width": 240 },
           { "key": "description", "width": 300 },
-          { "key": "conversionFactor", "header": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "type": "number" },
+          { "key": "conversionFactor", "type": "number" },
           { "key": "isActive", "width": 100 }
         ],
         "buttons": [{ "key": "edit", "url": "/f/uoms/{id}" }, { "key": "toggle", "url": "/a/uoms-toggle" }],

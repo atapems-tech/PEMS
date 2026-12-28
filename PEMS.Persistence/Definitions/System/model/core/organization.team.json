@@ -325,7 +325,7 @@
                 { "key": "code", "width": 110 },
                 { "key": "name", "width": 200 },
                 { "field": "kind", "width": 100 },
-                { "key": "supervisor", "header": { "en": "Supervisor", "fa": "سرپرست" }, "width": 180 },
+                { "field": "supervisor", "width": 180 },
                 { "field": "members", "width": 90, "type": "number" },
                 { "key": "positions", "header": { "en": "Positions", "fa": "سمت‌ها" }, "width": 100, "type": "number" },
                 { "key": "vacantPositions", "header": { "en": "Vacant", "fa": "خالی" }, "width": 90, "type": "number" },

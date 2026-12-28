@@ -58,8 +58,8 @@
           { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
           "item",
           "quantity",
-          { "key": "unitOfMeasure", "header": { "fa": "واحد سنجش", "en": "Unit of measure" } },
-          { "key": "needDate", "header": { "fa": "تاریخ نیاز", "en": "Need date" }, "type": "date" },
+          { "key": "unitOfMeasure" },
+          { "key": "needDate", "type": "date" },
           { "key": "estimatedValue", "type": "number" },
           "priority",
           { "key": "packageIdName", "header": { "fa": "بسته‌ی برنامه", "en": "Plan package" } }

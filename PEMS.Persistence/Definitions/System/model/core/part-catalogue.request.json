@@ -1665,23 +1665,14 @@
                   "label": { "en": "Existing part number (change)", "fa": "شماره‌ی قطعه‌ی موجود (تغییر)" },
                   "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                 },
-                {
-                  "key": "planningMethod",
-                  "label": { "en": "Planning method", "fa": "روش برنامه‌ریزی" },
-                  "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" },
-                  "sectionIcon": "bi-box-seam"
-                },
-                { "key": "minimumStock", "label": { "en": "Minimum stock", "fa": "حداقل موجودی" }, "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
+                { "key": "planningMethod", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" }, "sectionIcon": "bi-box-seam" },
+                { "key": "minimumStock", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
                 {
                   "key": "maxConsumptionRate",
                   "label": { "en": "Max consumption rate", "fa": "حداکثر نرخ مصرف" },
                   "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" }
                 },
-                {
-                  "key": "firstPurchaseQuantity",
-                  "label": { "en": "First purchase quantity", "fa": "مقدار خرید اول" },
-                  "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" }
-                },
+                { "key": "firstPurchaseQuantity", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
                 { "key": "issuedQty", "label": { "en": "Issued quantity", "fa": "مقدار صادره" }, "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
                 { "key": "stockGrade", "label": { "en": "Stock grade", "fa": "درجه‌ی موجودی" }, "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
                 { "key": "wantedReceiptDate", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },

@@ -121,21 +121,9 @@
             {
               "id": "filters",
               "filters": [
-                {
-                  "name": "listVersionId",
-                  "label": { "fa": "نسخه‌ی AVL", "en": "AVL version" },
-                  "kind": "select",
-                  "source": "/d/avl-versions-grid",
-                  "valueField": "id",
-                  "labelField": "edition"
-                },
+                { "name": "listVersionId", "kind": "select", "source": "/d/avl-versions-grid", "valueField": "id", "labelField": "edition" },
                 { "name": "discipline", "kind": "select", "source": "/d/core.avl-entry.discipline.options" },
-                {
-                  "name": "approvalStatus",
-                  "label": { "fa": "وضعیت تأیید", "en": "Approval status" },
-                  "kind": "select",
-                  "source": "/d/core.avl-entry.approval-status.options"
-                },
+                { "name": "approvalStatus", "kind": "select", "source": "/d/core.avl-entry.approval-status.options" },
                 { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "source": "/d/core.avl-entry.match-status.options" }
               ],
               "inputId": "avl-filters",

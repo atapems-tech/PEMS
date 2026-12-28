@@ -152,13 +152,13 @@
           { "key": "equipmentName", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 200 },
           { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" } },
           "discipline",
-          { "key": "suggestedClass", "header": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "width": 180 },
+          { "key": "suggestedClass", "width": 180 },
           { "key": "confidence", "width": 100 },
           { "key": "source", "width": 110 },
           { "key": "reason", "width": 260 },
           { "key": "status", "width": 100 },
           { "key": "reviewedBy", "width": 120 },
-          { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 110, "type": "date" },
+          { "key": "reviewedAt", "width": 110, "type": "date" },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 110, "type": "date" }
         ],
         "args": { "id": "queue", "url": "/d/classification-review-queue" }

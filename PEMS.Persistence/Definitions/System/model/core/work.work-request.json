@@ -684,7 +684,7 @@
                 "failureEffect",
                 { "key": "downtimeHours", "label": { "en": "Downtime hours", "fa": "ساعت توقف" } },
                 { "key": "reportedCondition", "wide": null },
-                { "key": "suggestedDiscipline", "label": { "en": "Suggested discipline", "fa": "دیسیپلین پیشنهادی" } },
+                { "key": "suggestedDiscipline" },
                 "isEmergency",
                 "isHseRelated",
                 { "key": "risk", "label": { "en": "Risk", "fa": "ریسک" } },

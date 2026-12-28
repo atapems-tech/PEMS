@@ -30,7 +30,7 @@
         "vendorName",
         { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
         { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
-        { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
+        { "key": "receivedBy" },
         { "key": "receivingDate", "type": "date" },
         "notes"
       ],
