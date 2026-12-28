@@ -85,10 +85,7 @@ public static class RecordWhere
     /// column.</summary>
     internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? EntityKeyTable(string name)
     {
-        if (Model is null || EntityTable(name) is not { } table) return null;
-        var key = Model.GetEntityTypes()
-            .FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindPrimaryKey()?.Properties;
-        return key is { Count: 1 } && table.Columns.TryGetValue(key[0].Name, out var column) ? (table.Table, column, table.Columns) : null;
+        return EntityTable(name) is { Key: { } key } table ? (table.Table, key, table.Columns) : null;
     }
 
     /// <summary>The own fields a where reads (the keys, the first part of a path, the own side of an exists match, the entries of the groups of <c>$or</c>):

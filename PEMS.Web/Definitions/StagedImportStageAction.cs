@@ -127,7 +127,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             if (field is not { Type: "lookup", Target: { } listKey }) return (null, Unreadable(name));
             if (StagedImportEntities.ByColumns(field, spec))
             {
-                if (entities.Problem(field, spec) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates)
+                if (await entities.ProblemAsync(field, spec, ct) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates)
                     return (null, Unreadable(name));
                 result[key] = StagedImportUse.Normalised(candidates, spec);
                 continue;

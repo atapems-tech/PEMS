@@ -1,13 +1,12 @@
 using System.Globalization;
-using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Uploads;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 using QuestPDF.Infrastructure;
 
@@ -171,13 +170,12 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         if (catalog.Get(Str(row["entity"])) is not { IsWritten: true } entity)
             { errors.Add(new("/row/entity", "unknown-entity", "Def_Err_UnknownEntity", "The entity is not registered.")); return; }
         var owner = Str(row["owner"]);
-        var ownerType = owner is null ? null : entity.ClrType.GetProperty(owner)?.PropertyType;
+        var ownerType = entity.Columns.GetValueOrDefault(owner ?? "");
         if (ownerType is null || (Nullable.GetUnderlyingType(ownerType) ?? ownerType) != typeof(int))
             errors.UnknownField("/row/owner", $"owner is a whole-number property of {entity.Name} holding the user's id.");
         if (row["user"] is { } user && Str(user) is not ("employee" or "user")) errors.WrongType("/row/user", "user is employee or user.");
         var property = Str(row["property"]);
-        var target = property is null || property == entity.KeyProperty || property == owner ? null : entity.ClrType.GetProperty(property);
-        if (target?.SetMethod is null || target.PropertyType != typeof(string) || target.IsSecret())
+        if (property is null || property == entity.KeyProperty || property == owner || entity.Columns.GetValueOrDefault(property) != typeof(string))
             errors.UnknownField("/row/property", $"property is a text property of {entity.Name}, not its key or owner.");
     }
 
@@ -188,15 +186,14 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         var field = Str(p!["field"])!;
         var folder = Str(p["folder"])!;
         var row = p["row"] as JsonObject;
-        var entity = row is null ? null : catalog.Get(Str(row["entity"]))!;
         var drawn = Str(p["source"]) == "drawn";
 
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        object? target = null;
+        (TableRows Table, int Id)? target = null;
         if (row is not null)
         {
-            target = await OwnRowAsync(db, entity!.ClrType, row, invocation.UserName, ct);
+            target = await OwnRowAsync(db, Str(row["entity"])!, row, invocation.UserName, ct);
             if (target is null)
                 return ActionOutcome.Refused(p["noRow"]?.Deserialize<TranslatableText>(PemsJson.Options)
                     ?? EngineText("file.noRecordYoursFoundSave"));
@@ -207,11 +204,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         var images = scope.ServiceProvider.GetRequiredService<IProtectedImageStore>();
         using var content = new MemoryStream(bytes);
         var url = await images.SaveAsync(folder, name, content);
-        if (row is not null)
-        {
-            entity!.ClrType.GetProperty(Str(row["property"])!)!.SetValue(target, url);
-            await db.SaveChangesAsync(ct);
-        }
+        if (target is { } own) await own.Table.UpdateAsync(own.Id, new Dictionary<string, object?> { [Str(row!["property"])!] = url }, ct);
         return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["url"] = url });
     }
 
@@ -245,19 +238,12 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         return (copy.ToArray(), check.FileName ?? UploadPolicy.SafeFileName(file.FileName), null);
     }
 
-    private static async Task<object?> OwnRowAsync(PEMSDbContext db, Type entity, JsonObject row, string? userName, CancellationToken ct)
+    /// <summary>The user's own row of a table; null for a user without one.</summary>
+    private static async Task<(TableRows Table, int Id)?> OwnRowAsync(PEMSDbContext db, string entity, JsonObject row, string? userName, CancellationToken ct)
     {
         var user = await EntityUser.OfAsync(db, userName, ct);
-        if ((Str(row["user"]) == "user" ? user.UserId : user.EmployeeId) is not { } id) return null;
-        var ownedBy = typeof(ImageSaveAction).GetMethod(nameof(OwnedByAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity);
-        return await (Task<object?>)ownedBy.Invoke(null, [db, Str(row["owner"])!, id, ct])!;
-    }
-
-    private static async Task<object?> OwnedByAsync<T>(PEMSDbContext db, string owner, int id, CancellationToken ct) where T : class
-    {
-        var x = System.Linq.Expressions.Expression.Parameter(typeof(T), "x");
-        var member = System.Linq.Expressions.Expression.Property(x, owner);
-        var body = System.Linq.Expressions.Expression.Equal(member, System.Linq.Expressions.Expression.Constant(id, member.Type));
-        return await db.Set<T>().Where(System.Linq.Expressions.Expression.Lambda<Func<T, bool>>(body, x)).Take(2).SingleOrDefaultAsync(ct);
+        if ((Str(row["user"]) == "user" ? user.UserId : user.EmployeeId) is not { } id || await db.TableAsync(entity, ct) is not { } table) return null;
+        var owned = await table.ReadAsync([Str(row["property"])!], new Dictionary<string, object?> { [Str(row["owner"])!] = id }, ct);
+        return owned.Count == 0 ? null : (table, table.KeyOf(owned.Single()));
     }
 }

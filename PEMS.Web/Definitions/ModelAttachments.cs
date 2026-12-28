@@ -126,12 +126,12 @@ public static class ModelAttachments
     /// <summary>The record id the file holds in the link column <paramref name="link"/>; null when the column is empty or not a link.</summary>
     public static int? LinkOf(IStoredFile attachment, string link) => LinkProperty(link)?.GetValue(attachment) as int?;
 
-    /// <summary>Whether the file fills a foreign key of the file table to an owning record, other than the columns <paramref name="facts"/> that name no owner
+    /// <summary>Whether the file fills a column of the file table with the number of an owning record, other than the columns <paramref name="facts"/> that name no owner
     /// (<c>own</c>). When no published model has claimed such a file (its module is switched off, or the model is not published), nobody can say who may read
     /// the record, so the file is closed.</summary>
-    public static bool HasRecord(Microsoft.EntityFrameworkCore.Metadata.IModel model, IStoredFile attachment, IReadOnlyCollection<string> facts)
-        => model.FindEntityType(FileType)!.GetForeignKeys().SelectMany(k => k.Properties)
-            .Any(p => !facts.Contains(p.Name) && LinkOf(attachment, p.Name) is not null);
+    public static bool HasRecord(IStoredFile attachment, IReadOnlyCollection<string> facts)
+        => FileType.GetProperties().Select(p => p.Name)
+            .Any(name => name != nameof(IStoredFile.RoutedEntityId) && !facts.Contains(name) && LinkOf(attachment, name) is not null);
 
     /// <summary>The records that own <paramref name="attachment"/> by the models that declare attachments (model key, record id): one for each published model
     /// whose link column the file fills. Pure: <paramref name="models"/> are (model key, published payload).</summary>

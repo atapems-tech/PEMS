@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Configurations;
+using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Context;
@@ -193,6 +194,9 @@ public partial class PEMSDbContext
 
     /// <summary>Replaced password hashes for the password-history rule; hashes only.</summary>
     public DbSet<PasswordHistoryEntry> PasswordHistory { get; set; }
+
+    /// <summary>The rows of the table a definition names; null when the word stands for none.</summary>
+    public virtual Task<TableRows?> TableAsync(string? name, CancellationToken ct = default) => SqlTableRows.OfAsync(this, name, ct);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

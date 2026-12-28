@@ -19,7 +19,8 @@ import sys
 import convert as cv
 
 OLD = "entity:"
-MAP = json.loads((cv.ROOT / "PEMS.Application/Definitions/old-targets.json").read_text(encoding="utf-8"))
+# the words of the tables without a model are left as they are
+MAP = {word: words for word, words in json.loads((cv.ROOT / "PEMS.Application/Definitions/old-targets.json").read_text(encoding="utf-8")).items() if "model" in words}
 WORD = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 PART = re.compile(r"\{([^{}]*)\}")
 # lookup.Column or lookup.{A} {B} in a text that names fields; the lookup is a field, so it starts with a small letter

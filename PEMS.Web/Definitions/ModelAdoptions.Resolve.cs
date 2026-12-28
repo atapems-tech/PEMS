@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -91,9 +92,9 @@ public static partial class ModelAdoptions
     {
         if (type.Adopt is not { } adopt) return (null, []);
         var where = $"model {type.Key}: adopt";
-        if (AdoptedTables.Refused(type.Key, adopt, catalog, model) is { } refused) return (null, [$"{where}: {refused}"]);
+        if (AdoptedTables.Refused(type.Key, adopt, model) is { } refused) return (null, [$"{where}: {refused}"]);
         if (adopt.Store is { } named) return ResolveTable(type, adopt, named, model, where, present);   // no entity, the definition names the table
-        if (catalog.Get(adopt.Entity) is not { } entity || model.FindEntityType(entity.ClrType) is not { } efType || efType.GetTableName() is not { } tableName)
+        if (catalog.Get(adopt.Entity) is not { } entity || NamedTable.ClassOf(model, entity.Name) is not { } efType || efType.GetTableName() is not { } tableName)
             return (null, [$"{where}: '{adopt.Entity}' is not a mapped entity of the catalog."]);
         var store = StoreObjectIdentifier.Table(tableName, efType.GetSchema());
         var problems = new List<string>();
@@ -102,7 +103,7 @@ public static partial class ModelAdoptions
         IEntityType? baseType = null;
         if (adopt.Base is { } baseName)
         {
-            baseType = catalog.Get(baseName) is { } baseEntity ? model.FindEntityType(baseEntity.ClrType) : null;
+            baseType = NamedTable.ClassOf(model, baseName);
             if (baseType?.GetTableName() is not { } baseTable || efType.BaseType != baseType || TableName(baseType) == TableName(efType))
                 return (null, [$"{where}: '{baseName}' is not the mapped base entity of {entity.Name} with a table of its own."]);
             baseStore = StoreObjectIdentifier.Table(baseTable, baseType.GetSchema());

@@ -1,4 +1,4 @@
-using System.Reflection;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -81,7 +81,7 @@ public static class ReferenceDataCatalog
         if (published is null) return Kept(list, await ApplyAsync(db, list, null, ct));
         try { return Kept(list, await ApplyPayloadAsync(db, list, published.PayloadJson, ct)); }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FormatException or InvalidCastException
-            or OverflowException or DbUpdateException)
+            or OverflowException or DbUpdateException or DbException)
         {
             db.ChangeTracker.Clear();   // nothing of the failed list is saved with what follows
             services.GetService<ILoggerFactory>()?.CreateLogger("ReferenceDataCatalog")
@@ -114,49 +114,14 @@ public static class ReferenceDataCatalog
     public static Task<ReferenceDataApplyResult> ApplyAsync(PEMSDbContext db, string list, string? folder = null, CancellationToken ct = default)
         => ApplyPayloadAsync(db, list, LoadPayload(list, folder), ct);
 
-    /// <summary>The list names its table; a customized copy from before that input takes the table of the shipped list.</summary>
-    private static async Task<ReferenceDataApplyResult> ApplyPayloadAsync(PEMSDbContext db, string list, string payload, CancellationToken ct)
+    /// <summary>The list names its table; a customized copy from before an input of it takes what the shipped list says.</summary>
+    private static Task<ReferenceDataApplyResult> ApplyPayloadAsync(PEMSDbContext db, string list, string payload, CancellationToken ct)
     {
-        var table = ReferenceTable.Of(payload) ?? ReferenceTable.Of(LoadPayload(list))
+        ReferenceTable? today = Shipped.Value.FirstOrDefault(s => s.Key == list).Value;
+        var table = ReferenceTable.Of(payload) ?? today
             ?? throw new ArgumentException($"The reference data list '{list}' names no table.", nameof(list));
-        var apply = typeof(ReferenceDataCatalog).GetMethod(nameof(ApplyTableAsync),
-            BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(Entity(db, table.Entity).ClrType);
-        return await (Task<ReferenceDataApplyResult>)apply.Invoke(null, [db, list, payload, table, ct])!;
-    }
-
-    private static async Task<ReferenceDataApplyResult> ApplyTableAsync<T>(PEMSDbContext db, string list, string payload, ReferenceTable table,
-        CancellationToken ct) where T : class, new()
-    {
-        List<ReferenceLookup> Targets(IReadOnlyDictionary<string, ReferenceTarget> named) => named.Select(t =>
-        {
-            var entity = Entity(db, t.Value.Entity);
-            return new ReferenceLookup(t.Key, entity.ClrType, t.Value.Code, entity.FindPrimaryKey()!.Properties.Single().Name) { Aliases = t.Value.Aliases,
-                Active = t.Value.Active, Optional = t.Value.Optional };
-        }).ToList();
-        void OnCreate(T row)
-        {
-            Set(row, "IsSystemDefault", true);   // the product's own row
-            foreach (var (name, value) in table.Defaults)
-                if (!Set(row, name, value)) throw new InvalidOperationException($"'{name}' is not a property of {typeof(T).Name} (list '{list}').");
-        }
-        var binding = new ReferenceListBinding<T>(list, table.Key, Property<T>("IsActive")?.Name, OnCreate, table.MatchBy, Targets(table.Lookups)) 
-        {
-            AddOnly = table.AddOnly, WhenNone = table.WhenNone, OnlyEmpty = table.OnlyEmpty, FillEmpty = table.FillEmpty, Name = table.Name,
-                Aliases = table.Aliases, Links = Targets(table.Links),
-        };
-        return await new ReferenceDataApplier(db).ApplyAsync(payload, binding, ct);
-    }
-
-    private static Microsoft.EntityFrameworkCore.Metadata.IEntityType Entity(PEMSDbContext db, string name)
-        => db.Model.GetEntityTypes().FirstOrDefault(e => e.ClrType.Name == name)
-            ?? throw new InvalidOperationException($"'{name}' is not an entity of the database.");
-
-    private static PropertyInfo? Property<T>(string name) => typeof(T).GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
-
-    private static bool Set<T>(T row, string name, object value)
-    {
-        if (Property<T>(name) is not { } property) return false;
-        property.SetValue(row, value is string text ? ReferenceDataApplier.Parse(text, property.PropertyType) : value);
-        return true;
+        var links = table.Links.ToDictionary(l => l.Key, l => l.Value.Through is null && today?.Links.GetValueOrDefault(l.Key) is { } link
+            ? l.Value with { Through = link.Through } : l.Value);
+        return new ReferenceDataApplier(db).ApplyAsync(list, payload, table with { Links = links }, ct);
     }
 }

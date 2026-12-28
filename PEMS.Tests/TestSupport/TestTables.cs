@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Common;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Tests.TestSupport;
 
@@ -48,6 +49,9 @@ public sealed class TestTables(DbContextOptions<PEMSDbContext> options) : PEMSDb
     public DbSet<TeamMember> TeamMembers { get; set; }
     public DbSet<WorkOrderLabor> WorkOrderLabors { get; set; }
     public DbSet<LetterReferral> LetterReferrals { get; set; }
+
+    public override async Task<TableRows?> TableAsync(string? name, CancellationToken ct = default)
+        => Database.IsInMemory() ? ClassRows.Of(this, name) : await base.TableAsync(name, ct);
 }
 
 public sealed class AIDocumentClassification

@@ -93,7 +93,7 @@ public sealed class SecretColumnsTests
     public void A_secret_column_is_refused_when_the_definition_is_checked_and_when_its_table_is_registered(string payload)
     {
         var errors = new List<DefinitionFieldError>();
-        AdoptedSecrets.Check(JsonNode.Parse(payload)!["adopt"], new EntityCatalog(), Database, errors);
+        AdoptedSecrets.Check(JsonNode.Parse(payload)!["adopt"], Database, errors);
         var error = Assert.Single(errors);
         Assert.Equal(("/adopt", "secret-column"), (error.Pointer, error.Code));
         Assert.Contains("cannot adopt a secret column", error.Message, StringComparison.Ordinal);
@@ -116,7 +116,7 @@ public sealed class SecretColumnsTests
     {
         var payload = Model("\"password_hash\"").Replace("\"name\": \"AspNetUsers\", \"key\": \"Id\"", table, StringComparison.Ordinal);
         var errors = new List<DefinitionFieldError>();
-        AdoptedTables.Check(JsonNode.Parse(payload)!["adopt"], new EntityCatalog(), Database, errors);
+        AdoptedTables.Check(JsonNode.Parse(payload)!["adopt"], Database, errors);
         var error = Assert.Single(errors);
         Assert.Equal(("/adopt", "foreign-schema"), (error.Pointer, error.Code));
         Assert.Contains(name, error.Message, StringComparison.Ordinal);
@@ -151,7 +151,7 @@ public sealed class SecretColumnsTests
     {
         var connection = new OneRowConnection();
         await using var db = Context(connection);
-        Assert.Empty(await AdoptedTables.NoTableAsync(db, [ModelRecords.Parse("secretqa", "known", Model("\"UserName\""))], new EntityCatalog(), default));
+        Assert.Empty(await AdoptedTables.NoTableAsync(db, [ModelRecords.Parse("secretqa", "known", Model("\"UserName\""))], default));
         Assert.Empty(connection.Asked);
     }
 
@@ -159,10 +159,10 @@ public sealed class SecretColumnsTests
     public void An_entity_of_the_catalog_and_every_shipped_model_adopt_no_secret()
     {
         var byEntity = JsonNode.Parse("""{ "entity": "ApplicationUser", "columns": { "note": "SecurityStamp" }, "system": {} }""");
-        Assert.Equal(["ApplicationUser.SecurityStamp"], AdoptedSecrets.Of(ModelAdoption.Parse(byEntity)!, EntityCatalog.Default(), Database));
+        Assert.Equal(["ApplicationUser.SecurityStamp"], AdoptedSecrets.Of(ModelAdoption.Parse(byEntity)!, Database));
         var shipped = ShippedDefinitions.All("model").Select(m => ModelAdoption.Parse(m.Payload["adopt"])).OfType<ModelAdoption>().ToList();
         Assert.True(shipped.Count > 200);
-        Assert.Empty(shipped.SelectMany(a => AdoptedSecrets.Of(a, EntityCatalog.Default(), Database)));
+        Assert.Empty(shipped.SelectMany(a => AdoptedSecrets.Of(a, Database)));
     }
 
     // ---------------------------------------------------------------- nor is one read

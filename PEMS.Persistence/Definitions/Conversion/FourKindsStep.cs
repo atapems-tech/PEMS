@@ -52,7 +52,10 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
 
     private async Task<StoredNames> NamesAsync(CancellationToken ct)
     {
-        var names = new StoredNames { Tables = Db.Model.GetEntityTypes().Select(t => t.ClrType.Name).ToHashSet(StringComparer.Ordinal) };
+        var names = new StoredNames
+        {
+            Tables = Db.Model.GetEntityTypes().Select(t => t.ClrType.Name).Concat(NamedTable.WithoutClass.Keys).ToHashSet(StringComparer.Ordinal),
+        };
         foreach (var d in await Db.Definitions.AsNoTracking().Where(d => (d.Kind == DefinitionSections.Model || d.Kind == DefinitionSections.Module)
             && d.PublishedVersion != null).Select(d => new { d.Kind, d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct))
             if (ServedDefinitions.Parse(d.PayloadJson) is { } payload) names.Learn(d.Kind, d.Key, payload);

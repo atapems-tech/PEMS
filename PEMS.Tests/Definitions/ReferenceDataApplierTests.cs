@@ -20,7 +20,10 @@ public sealed class ReferenceDataApplierTests
     private static string Uom(params (string Code, string Name)[] rows)
         => "{ \"list\": \"material-uom\", \"owner\": \"platform\", \"rows\": [" + string.Join(",", rows.Select(r => $"{{ \"key\": \"{r.Code}\", \"values\": {{ \"name\": \"{r.Name}\" }} }}")) + "] }";
 
-    private static ReferenceListBinding<MaterialUOM> Binding => new("material-uom", nameof(MaterialUOM.Code), nameof(MaterialUOM.IsActive), e => e.CreatedDate = DateTime.Now);
+    private static ReferenceTable Table(string table) => ReferenceTable.Of($"{{ \"table\": {table} }}")!;
+
+    private static Task<ReferenceDataApplyResult> UomAsync(PEMSDbContext db, params (string Code, string Name)[] rows)
+        => new ReferenceDataApplier(db).ApplyAsync("material-uom", Uom(rows), Table("""{ "entity": "MaterialUOM", "key": "Code" }"""));
 
     public static IEnumerable<object[]> Lists() => ReferenceDataCatalog.ListKeys.Select(l => new object[] { l });
 
@@ -99,7 +102,8 @@ public sealed class ReferenceDataApplierTests
     private static string Templates(params (string Key, string Name, string Subject)[] rows)
         => "{ \"list\": \"letter-template\", \"owner\": \"application\", \"rows\": [" + string.Join(",", rows.Select(r => $"{{ \"key\": \"{r.Key}\", \"values\": {{ \"name\": \"{r.Name}\", \"letterType\": \"Internal\", \"subject\": \"{r.Subject}\", \"isActive\": true }} }}")) + "] }";
 
-    private static ReferenceListBinding<LetterTemplate> ByName => new("letter-template", null, nameof(LetterTemplate.IsActive), null, [nameof(LetterTemplate.Name), nameof(LetterTemplate.LetterType)]);
+    private static Task<ReferenceDataApplyResult> TemplatesAsync(PEMSDbContext db, string payload, string by = """, "matchBy": ["name", "letterType"]""")
+        => new ReferenceDataApplier(db).ApplyAsync("letter-template", payload, Table($$"""{ "entity": "LetterTemplate"{{by}} }"""));
 
     [Fact]
     public async Task A_list_matched_by_a_natural_key_adds_once_and_never_brings_back_what_the_customer_changed()
@@ -112,7 +116,7 @@ public sealed class ReferenceDataApplierTests
         await db.SaveChangesAsync();
         var payload = Templates(("request", "Request", "Req"), ("notice", "Notice", "Note"), ("report", "Report", "Rep"));
 
-        var first = await new ReferenceDataApplier(db).ApplyAsync(payload, ByName);
+        var first = await TemplatesAsync(db, payload);
         Assert.Equal((1, 0, 1), (first.Inserted, first.Updated, first.Adopted));
         Assert.Equal(["notice: subject"], first.UpstreamChanged);
         Assert.Equal(4, await db.LetterTemplates.CountAsync());
@@ -122,22 +126,23 @@ public sealed class ReferenceDataApplierTests
         (await db.LetterTemplates.SingleAsync(t => t.Name == "Request" && t.LetterType == "Internal")).IsActive = false;
         (await db.LetterTemplates.SingleAsync(t => t.Name == "Report")).Name = "Weekly report";
         await db.SaveChangesAsync();
-        var again = await new ReferenceDataApplier(db).ApplyAsync(Templates(("request", "Request", "Req 2"), ("notice", "Notice", "Note"), ("report", "Report", "Rep")), ByName);
+        var again = await TemplatesAsync(db, Templates(("request", "Request", "Req 2"), ("notice", "Notice", "Note"), ("report", "Report", "Rep")));
         Assert.Equal((0, 0, 0, 0), (again.Inserted, again.Updated, again.Adopted, again.Retired));
         Assert.Equal(4, await db.LetterTemplates.CountAsync());
         Assert.False((await db.LetterTemplates.SingleAsync(t => t.Name == "Request" && t.LetterType == "Internal")).IsActive);
         db.LetterTemplates.Remove(await db.LetterTemplates.SingleAsync(t => t.Name == "Weekly report"));
         await db.SaveChangesAsync();
-        Assert.Equal(0, (await new ReferenceDataApplier(db).ApplyAsync(payload, ByName)).Inserted);
+        Assert.Equal(0, (await TemplatesAsync(db, payload)).Inserted);
         Assert.Equal(3, await db.LetterTemplates.CountAsync());
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(db).ApplyAsync(payload, new ReferenceListBinding<LetterTemplate>("letter-template", null)));   // neither a key nor MatchBy
-        await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(db).ApplyAsync(payload, new ReferenceListBinding<LetterTemplate>("letter-template", null, MatchBy: ["Priority"])));   // not a value of the list
+        await Assert.ThrowsAsync<InvalidOperationException>(() => TemplatesAsync(db, payload, ""));   // neither a key nor MatchBy
+        await Assert.ThrowsAsync<InvalidOperationException>(() => TemplatesAsync(db, payload, """, "matchBy": ["priority"]"""));   // not a value of the list
     }
 
     // SCRUM-1192: a value that names another table's row by its code
-    private static ReferenceListBinding<MaintenanceGroup> Groups => new("maintenance-group", nameof(MaintenanceGroup.Code), nameof(MaintenanceGroup.IsActive),
-        Lookups: [new ReferenceLookup("disciplineId", typeof(Discipline), nameof(Discipline.Code), nameof(Discipline.DisciplineId))]);
+    private static Task<ReferenceDataApplyResult> GroupsAsync(PEMSDbContext db, string payload, string value = "disciplineId")
+        => new ReferenceDataApplier(db).ApplyAsync("maintenance-group", payload,
+            Table($$$"""{ "entity": "MaintenanceGroup", "key": "Code", "lookups": { "{{{value}}}": { "entity": "Discipline" } } }"""));
 
     private static string GroupRows(params (string Code, string Discipline)[] rows)
         => "{ \"list\": \"maintenance-group\", \"owner\": \"platform\", \"rows\": [" + string.Join(",", rows.Select(r => $"{{ \"key\": \"{r.Code}\", \"values\": {{ \"name\": \"Group {r.Code}\", \"disciplineId\": \"{r.Discipline}\", \"isActive\": true }} }}")) + "] }";
@@ -149,18 +154,17 @@ public sealed class ReferenceDataApplierTests
         db.Disciplines.AddRange(new Discipline { DisciplineId = 3, Code = "MECH", Name = "Mechanical" }, new Discipline { DisciplineId = 4, Code = "ELEC", Name = "Electrical" });
         await db.SaveChangesAsync();
 
-        var first = await new ReferenceDataApplier(db).ApplyAsync(GroupRows(("G1", "mech"), ("G2", "ELEC"), ("G3", "NOPE")), Groups);
+        var first = await GroupsAsync(db, GroupRows(("G1", "mech"), ("G2", "ELEC"), ("G3", "NOPE")));
         Assert.Equal(2, first.Inserted);
         Assert.Equal(["G3: disciplineId 'NOPE'"], first.Unresolved);                       // skipped and reported, never written with a null key
         Assert.Equal(3, (await db.MaintenanceGroups.SingleAsync(g => g.Code == "G1")).DisciplineId);   // the code, in any case, is the discipline's key
         Assert.False(await db.MaintenanceGroups.AnyAsync(g => g.Code == "G3"));
 
-        var again = await new ReferenceDataApplier(db).ApplyAsync(GroupRows(("G1", "MECH"), ("G2", "GONE")), Groups);
+        var again = await GroupsAsync(db, GroupRows(("G1", "MECH"), ("G2", "GONE")));
         Assert.Equal((0, 0, 0), (again.Inserted, again.Updated, again.Retired));              // G2 now names a missing code: left as it is, not retired
         Assert.Equal(["G2: disciplineId 'GONE'"], again.Unresolved);
         Assert.True((await db.MaintenanceGroups.SingleAsync(g => g.Code == "G2")).IsActive);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(db).ApplyAsync(GroupRows(("G1", "MECH")),
-            Groups with { Lookups = [new ReferenceLookup("parentId", typeof(Discipline), "Code", "DisciplineId")] }));   // not a value of the list
+        await Assert.ThrowsAsync<InvalidOperationException>(() => GroupsAsync(db, GroupRows(("G1", "MECH")), "parentId"));   // not a value of the list
     }
 
     [Fact]
@@ -226,26 +230,24 @@ public sealed class ReferenceDataApplierTests
     public async Task A_row_deleted_in_its_table_comes_back_and_is_still_the_products()   // SCRUM-1397: it was remembered a second time, which the unique index of the states refuses
     {
         var db = Db();
-        var applier = new ReferenceDataApplier(db);
-        await applier.ApplyAsync(Uom(("KG", "Kilogram"), ("LT", "Liter")), Binding);
+        await UomAsync(db, ("KG", "Kilogram"), ("LT", "Liter"));
         db.MaterialUOMs.Remove(await db.MaterialUOMs.SingleAsync(x => x.Code == "KG"));
         await db.SaveChangesAsync();
 
-        Assert.Equal(1, (await applier.ApplyAsync(Uom(("KG", "Kilogram"), ("LT", "Liter")), Binding)).Inserted);
+        Assert.Equal(1, (await UomAsync(db, ("KG", "Kilogram"), ("LT", "Liter"))).Inserted);
         Assert.Equal(["KG", "LT"], (await db.ReferenceDataRowStates.ToListAsync()).Select(s => s.RowKey).Order(StringComparer.Ordinal));
-        Assert.Equal(1, (await applier.ApplyAsync(Uom(("KG", "Kilogramme"), ("LT", "Liter")), Binding)).Updated);
+        Assert.Equal(1, (await UomAsync(db, ("KG", "Kilogramme"), ("LT", "Liter"))).Updated);
     }
 
     [Fact]
     public async Task A_customer_edit_survives_an_update_and_is_reported_as_upstream_changed()
     {
         var db = Db();
-        var applier = new ReferenceDataApplier(db);
-        await applier.ApplyAsync(Uom(("KG", "Kilogram"), ("LT", "Liter")), Binding);
+        await UomAsync(db, ("KG", "Kilogram"), ("LT", "Liter"));
         (await db.MaterialUOMs.SingleAsync(x => x.Code == "KG")).Name = "Kilo (our name)";
         await db.SaveChangesAsync();
 
-        var result = await applier.ApplyAsync(Uom(("KG", "Kilogramme"), ("LT", "Litre")), Binding);
+        var result = await UomAsync(db, ("KG", "Kilogramme"), ("LT", "Litre"));
 
         Assert.Equal("Kilo (our name)", (await db.MaterialUOMs.SingleAsync(x => x.Code == "KG")).Name);
         Assert.Equal("Litre", (await db.MaterialUOMs.SingleAsync(x => x.Code == "LT")).Name);   // unedited: updated by us
@@ -260,7 +262,7 @@ public sealed class ReferenceDataApplierTests
         db.MaterialUOMs.Add(new MaterialUOM { Code = "KG", Name = "Our kilo", IsActive = true });
         await db.SaveChangesAsync();
 
-        var result = await new ReferenceDataApplier(db).ApplyAsync(Uom(("KG", "Kilogram")), Binding);
+        var result = await UomAsync(db, ("KG", "Kilogram"));
 
         Assert.Equal("Our kilo", (await db.MaterialUOMs.SingleAsync()).Name);
         Assert.Equal((0, 0, 0), (result.Inserted, result.Updated, result.Adopted));
@@ -273,10 +275,9 @@ public sealed class ReferenceDataApplierTests
         var db = Db();
         db.MaterialUOMs.Add(new MaterialUOM { Code = "kg", Name = "Kilogram", IsActive = true });   // an install made by the old seeder, other case of the key
         await db.SaveChangesAsync();
-        var applier = new ReferenceDataApplier(db);
 
-        var first = await applier.ApplyAsync(Uom(("KG", "Kilogram")), Binding);
-        var second = await applier.ApplyAsync(Uom(("KG", "Kilogramme")), Binding);
+        var first = await UomAsync(db, ("KG", "Kilogram"));
+        var second = await UomAsync(db, ("KG", "Kilogramme"));
 
         Assert.Equal((0, 1), (first.Inserted, first.Adopted));
         Assert.Equal(1, second.Updated);
@@ -287,12 +288,11 @@ public sealed class ReferenceDataApplierTests
     public async Task A_row_the_product_stops_shipping_is_retired_not_deleted_and_a_customer_row_stays()
     {
         var db = Db();
-        var applier = new ReferenceDataApplier(db);
-        await applier.ApplyAsync(Uom(("KG", "Kilogram"), ("LT", "Liter")), Binding);
+        await UomAsync(db, ("KG", "Kilogram"), ("LT", "Liter"));
         db.MaterialUOMs.Add(new MaterialUOM { Code = "OURS", Name = "Ours", IsActive = true });
         await db.SaveChangesAsync();
 
-        var result = await applier.ApplyAsync(Uom(("KG", "Kilogram")), Binding);
+        var result = await UomAsync(db, ("KG", "Kilogram"));
 
         Assert.Equal(1, result.Retired);
         Assert.False((await db.MaterialUOMs.SingleAsync(x => x.Code == "LT")).IsActive);
@@ -303,8 +303,9 @@ public sealed class ReferenceDataApplierTests
     [Fact]
     public async Task A_list_with_an_unknown_property_is_refused()
     {
-        var bad = "{ \"list\": \"material-uom\", \"owner\": \"platform\", \"rows\": [ { \"key\": \"KG\", \"values\": { \"colour\": \"red\" } } ] }";
-        await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(Db()).ApplyAsync(bad, Binding));
+        var bad = Uom(("KG", "red")).Replace("\"name\"", "\"colour\"");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(Db()).ApplyAsync("material-uom", bad,
+            Table("""{ "entity": "MaterialUOM", "key": "Code" }""")));
     }
 
     // SCRUM-1250 (N9): the lists are read from the definition store

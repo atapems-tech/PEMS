@@ -167,7 +167,8 @@ public sealed partial record RecordPhaseAccess
             if (o["log"] is JsonObject log)
             {
                 errors.ExpectOnly(log, PhaseInputs.Log, At + "/log");
-                if (!Tables.Value.TryGetValue(Str(log["entity"]) ?? "", out var entity))
+                var entity = EntityCatalog.Tables.GetValueOrDefault(Str(log["entity"]) ?? "");
+                if (entity is null)
                     errors.Add(new(At + "/log/entity", "unknown-entity", "Def_Err_UnknownEntity", "entity is the entity of the change log."));
                 var map = log["map"] as JsonObject ?? [];
                 foreach (var (property, source) in map)
@@ -176,9 +177,8 @@ public sealed partial record RecordPhaseAccess
                         { errors.Add(new($"{At}/log/map/{property}", "wrong-source", "Def_Err_Type",
                             $"A log value is one of: {string.Join(", ", LogValues.Keys)}.")); continue; }
                     if (entity is null) continue;
-                    var target = entity.GetProperty(property);
-                    if (target is not { CanWrite: true } || target.IsSecret()
-                        || (Nullable.GetUnderlyingType(target.PropertyType) ?? target.PropertyType) != given)
+                    var target = entity.Columns.GetValueOrDefault(property);
+                    if (target is null || (Nullable.GetUnderlyingType(target) ?? target) != given)
                         errors.Unknown($"{At}/log/map/{property}", $"'{property}' is not a {given.Name} property of {entity.Name}.");
                 }
                 var sources = map.Select(m => Str(m.Value)).ToHashSet();

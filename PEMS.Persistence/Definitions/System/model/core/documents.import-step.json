@@ -15,7 +15,7 @@
         "entity": "DocumentWorkflow",
         "table": { "name": "DocumentWorkflows", "key": "WorkflowId" },
         "columns": { "action": "ActionType", "by": "ActionById" },
-        "system": { "is-active": null, "created-at": "ActionDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": { "is-active": "IsActive", "created-at": "ActionDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [

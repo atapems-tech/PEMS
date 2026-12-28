@@ -72,13 +72,12 @@ public sealed class Wave2gGenericPartsTests
     [Fact]
     public void The_shipped_matchers_name_entities_and_properties_of_the_product()
     {
-        var db = PemsDbContextFactory.CreateInMemory("w2g-shape-" + Guid.NewGuid());
         foreach (var (key, node) in ShippedDefinitions.Settings("codeMatchers"))
         {
             var spec = node!.AsObject();
-            var entity = db.Model.GetEntityTypes().Single(e => e.ClrType.Name == (string)spec["entity"]!);
+            var table = EntityCatalog.Default().Get((string)spec["entity"]!)!;
             foreach (var property in new[] { "code", "name", "aliases", "active" }.Select(p => (string?)spec[p]).OfType<string>())
-                Assert.NotNull(entity.ClrType.GetProperty(property));
+                Assert.Contains(property, table.Readable);
             Assert.All(spec["steps"]!.AsArray(), step => Assert.Contains((string)step!, CodeListSteps.All));
         }
     }

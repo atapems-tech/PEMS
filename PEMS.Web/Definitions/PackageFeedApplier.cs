@@ -1,9 +1,7 @@
-using System.ComponentModel.DataAnnotations;
-using System.Reflection;
 using System.Text.Json.Nodes;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Migration;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
@@ -57,9 +55,9 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
             try { data = ReadDataFile(files[set.File]); }
             catch (PackageRefusedException ex) { return new FeedApplyResult(false, false, results, $"{set.File}: {ex.Message}"); }
 
-            var method = typeof(PackageFeedApplier)
-                .GetMethod(nameof(PlanAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(entity.ClrType);
-            var planned = await (Task<(FeedPlan Plan, Func<Task> Write)>)method.Invoke(this, [db, entity, set.Mode, data.keys, data.rows, ct])!;
+            if (await db.TableAsync(entity.Name, ct) is not { } table)
+                return new FeedApplyResult(false, false, results, $"The database has no table '{entity.Name}'.");
+            var planned = await PlanAsync(table, entity, set.Mode, data.keys, data.rows, ct);
             results.Add(new FeedDataSetResult(entity.Name, set.Mode, planned.Plan.Count(FeedRowAction.Add), planned.Plan.Count(FeedRowAction.Change),
                 planned.Plan.Count(FeedRowAction.Skip), planned.Plan.Rows.Where(r => r.Action == FeedRowAction.Refuse).ToList()));
             if (planned.Plan.Count(FeedRowAction.Add) > 0
@@ -78,75 +76,51 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
         var outcome = await transaction.RunAsync(async () =>
         {
             foreach (var write in steps) await write();
-            await db.SaveChangesAsync(ct);
             return ActionOutcome.Done();
         }, ct);
         return outcome.Ok ? new FeedApplyResult(true, true, results, null)
             : new FeedApplyResult(false, false, results, "The feed could not be written; nothing was changed.");
     }
 
-    private async Task<(FeedPlan Plan, Func<Task> Write)> PlanAsync<T>(PEMSDbContext db, EntityRegistration entity, string mode,
-        IReadOnlyList<string> keyFields, IReadOnlyList<IReadOnlyDictionary<string, string?>> rows, CancellationToken ct) where T : class
+    private static async Task<(FeedPlan Plan, Func<Task> Write)> PlanAsync(TableRows table, EntityRegistration entity, string mode,
+        IReadOnlyList<string> keyFields, IReadOnlyList<IReadOnlyDictionary<string, string?>> rows, CancellationToken ct)
     {
-        var props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance).ToDictionary(p => p.Name, StringComparer.Ordinal);
-        string Text(T row, string name) => EntityJson.Show(props[name].GetValue(row));
-
-        var existingRows = await db.Set<T>().ToListAsync(ct);
-        var byKey = new Dictionary<string, T>(StringComparer.Ordinal);
-        foreach (var r in existingRows)
+        var byKey = new Dictionary<string, Dictionary<string, object?>>(StringComparer.Ordinal);
+        foreach (var stored in await table.ReadAsync(ct))
         {
-            var k = FeedPlanner.KeyOf(keyFields.Where(props.ContainsKey).ToDictionary(f => f, f => (string?)Text(r, f)), keyFields);
-            if (k.Length > 0) byKey.TryAdd(k, r);
+            var key = FeedPlanner.KeyOf(keyFields.Where(stored.ContainsKey).ToDictionary(f => f, f => (string?)EntityJson.Show(stored[f])), keyFields);
+            if (key.Length > 0) byKey.TryAdd(key, stored);
         }
-        var existing = byKey.ToDictionary(p => p.Key,
-            p => (IReadOnlyDictionary<string, string?>)props.Keys.ToDictionary(n => n, n => (string?)Text(p.Value, n)), StringComparer.Ordinal);
+        var existing = byKey.ToDictionary(p => p.Key, p => (IReadOnlyDictionary<string, string?>)p.Value.ToDictionary(c => c.Key,
+            c => (string?)EntityJson.Show(c.Value), StringComparer.Ordinal), StringComparer.Ordinal);
 
-        string? Validate(IReadOnlyDictionary<string, string?> row)
+        var plan = FeedPlanner.Plan(entity.Name, mode, rows, keyFields, existing, row => row.Select(f =>
+            !entity.Writable.Contains(f.Key) && !keyFields.Contains(f.Key) ? $"'{f.Key}' is not a field a feed may write."
+                : !table.Columns.TryGetValue(f.Key, out var column) ? $"'{f.Key}' is not a field of {entity.Name}."
+                : Refusal(column, f.Value)).FirstOrDefault(e => e is not null));
+        async Task Write()
         {
-            var probe = Activator.CreateInstance<T>();
-            foreach (var (name, value) in row)
+            foreach (var planned in plan.Rows)
             {
-                if (!entity.Writable.Contains(name) && !keyFields.Contains(name)) return $"'{name}' is not a field a feed may write.";
-                if (!props.TryGetValue(name, out var pi)) return $"'{name}' is not a field of {entity.Name}.";
-                var converted = EntityJson.Convert(pi.PropertyType, value);
-                if (converted is EntityJson.NotConvertible) return $"'{name}' has a value that does not fit.";
-                // The validation attributes of the property (MaxLength, StringLength, Range, Required) judge the value, as they do for the screens; only the
-                // fields the row carries are judged
-                var problems = new List<ValidationResult>();
-                if (!Validator.TryValidateProperty(converted, new ValidationContext(probe) { MemberName = name }, problems))
-                    return $"'{name}': {problems[0].ErrorMessage}";
+                var row = rows[planned.Row - 1];
+                if (planned.Action == FeedRowAction.Add) await table.InsertAsync(Typed(row, table), ct);
+                else if (planned.Action == FeedRowAction.Change && byKey.TryGetValue(planned.Key, out var stored))
+                    await table.UpdateAsync(table.KeyOf(stored), Typed(row.Where(f => planned.ChangedFields.Contains(f.Key)), table), ct);
             }
-            return null;
-        }
-
-        var plan = FeedPlanner.Plan(entity.Name, mode, rows, keyFields, existing, Validate);
-        Task Write()
-        {
-            foreach (var rp in plan.Rows)
-            {
-                var row = rows[rp.Row - 1];
-                if (rp.Action == FeedRowAction.Add)
-                {
-                    var created = Activator.CreateInstance<T>();
-                    Fill(created, row, props);
-                    db.Add(created);
-                }
-                else if (rp.Action == FeedRowAction.Change && byKey.TryGetValue(rp.Key, out var current))
-                    Fill(current, row.Where(f => rp.ChangedFields.Contains(f.Key)).ToDictionary(f => f.Key, f => f.Value), props);
-            }
-            return Task.CompletedTask;
         }
         return (plan, Write);
     }
 
-    private static void Fill(object target, IReadOnlyDictionary<string, string?> row, IReadOnlyDictionary<string, PropertyInfo> props)
-    {
-        foreach (var (name, value) in row)
+    /// <summary>Why a column does not take a text; null when it does.</summary>
+    private static string? Refusal(TableColumn column, string? text)
+        => EntityJson.Convert(column.Type, text) switch
         {
-            if (!props.TryGetValue(name, out var property)) continue;
-            if (EntityJson.Convert(property.PropertyType, value) is { } converted && converted is not EntityJson.NotConvertible)
-                EntityJson.SetValue(property, target, converted);
-            else if (string.IsNullOrWhiteSpace(value)) EntityJson.SetValue(property, target, null);
-        }
-    }
+            EntityJson.NotConvertible => $"'{column.Name}' has a value that does not fit.",
+            null when column is { IsRequired: true, IsText: true } => $"'{column.Name}' needs a value.",
+            string value when value.Length > column.MaxLength => $"'{column.Name}' is longer than {column.MaxLength} characters.",
+            _ => null,
+        };
+
+    private static Dictionary<string, object?> Typed(IEnumerable<KeyValuePair<string, string?>> row, TableRows table)
+        => row.ToDictionary(f => f.Key, f => EntityJson.Convert(table.Column(f.Key).Type, f.Value), StringComparer.Ordinal);
 }

@@ -119,7 +119,7 @@ public sealed class RecordPhaseAccessTests
         Assert.Equal(["Draft", "Working", "Ready", "Checked", "Done"], access.Phases.Select(p => p.Key));
         Assert.Equal(["Lines", "Hours"], access.Parts.Keys);
         Assert.Equal(("status", "Desk.Correct"), (access.Status, access.CorrectPermission));
-        Assert.Equal(typeof(WorkOrderChangeLog), access.Log!.Entity);
+        Assert.Equal("WorkOrderChangeLog", access.Log!.Entity);
         Assert.Equal("Ticket", access.Denial!.Resource);
         Assert.Equal(PhaseLevel.Edit, access.Parts["Lines"].In("Draft"));
         Assert.Equal(PhaseLevel.Read, access.Parts["Lines"].In("Ready"));      // the default of the part

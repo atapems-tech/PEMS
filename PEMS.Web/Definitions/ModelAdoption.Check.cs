@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 
@@ -38,7 +37,7 @@ public static partial class ModelAdoptions
             if (!IsPlace()) return;
             var columns = adopt["columns"] as JsonObject ?? [];
             // base names the catalog entity that is the mapped base type of the adopted one (its base table holds part of the columns)
-            if (!_tableOnly && adopt["base"] is { } baseNode && !IsBaseOf(catalog.Get(Str(baseNode))?.ClrType, _entity!.ClrType))
+            if (!_tableOnly && adopt["base"] is { } baseNode && !IsBase(catalog.Get(Str(baseNode))))
                 errors.Add(new($"{At}/base", "unknown-entity", "Def_Err_UnknownEntity",
                     EngineBoth("model.baseCatalogEntityInheritsFrom", Label)));
             foreach (var (slug, type) in fieldTypes.Where(f => columns.ContainsKey(f.Key)))   // a field without an entry has a column of its own
@@ -48,7 +47,9 @@ public static partial class ModelAdoptions
             SystemColumns();
         }
 
-        private static bool IsBaseOf(Type? parent, Type type) => parent is not null && parent != type && parent.IsAssignableFrom(type);
+        // the entity of the first part of the rows: the adopted one has all its columns
+        private bool IsBase(EntityRegistration? parent)
+            => parent is not null && parent.Name != _entity!.Name && parent.Columns.Keys.All(_entity.Columns.ContainsKey);
 
         private void NotAllowed(string at, string message) => errors.Add(new(at, "not-allowed", "Def_Err_Type", message));
 
@@ -76,11 +77,11 @@ public static partial class ModelAdoptions
 
         private static bool AreIdentifiers(params string?[] names) => names.All(AdoptedStore.IsIdentifier);
 
-        private PropertyInfo? Property(string name) => _entity?.ClrType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+        private Type? TypeOf(string name) => _entity?.Columns.GetValueOrDefault(name);
 
         // the column or property a map names: a CLR property of the right type for an entity, a plain identifier for a table (its type is the field's)
         private bool Named(string? name, Func<Type, bool> fits)
-            => _tableOnly ? AdoptedStore.IsIdentifier(name) : name is not null && Property(name)?.PropertyType is { } type && IsScalar(type) && fits(type);
+            => _tableOnly ? AdoptedStore.IsIdentifier(name) : name is not null && TypeOf(name) is { } type && IsScalar(type) && fits(type);
 
         private void Column(string slug, string? type, JsonNode? map, IReadOnlyList<string> targets)
         {
@@ -96,7 +97,7 @@ public static partial class ModelAdoptions
                 errors.Required(at, EngineBoth("model.fieldMappedProperty", slug, Label));
             else if (!Named(name, _ => true))
                 errors.Unknown(at, EngineBoth("model.notMappedProperty", name, Label));
-            else if (!_tableOnly && Property(name)!.PropertyType is var clr && !Fits(type, clr))
+            else if (!_tableOnly && TypeOf(name)! is var clr && !Fits(type, clr))
                 errors.WrongType(at, EngineBoth("model.fieldDoesNotFit", slug, type, name, clr.Name));
         }
 
@@ -247,7 +248,7 @@ public static partial class ModelAdoptions
                 NotAllowed($"{At}/write", EngineBoth("model.catalogWritesAdoptionReadOnly", Label));
         }
 
-        private bool IsVersion(string? name) => _tableOnly ? AdoptedStore.IsIdentifier(name) : name is not null
-            && Property(name)?.PropertyType == typeof(byte[]);
+        // a row version is none of the columns a definition reads
+        private bool IsVersion(string? name) => AdoptedStore.IsIdentifier(name) && TypeOf(name!) is null;
     }
 }

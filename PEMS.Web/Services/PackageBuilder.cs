@@ -78,9 +78,8 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
             {
                 if (!registration.Writable.Contains(name) && !keys.Contains(name))
                     return T($"بسته‌ی داده نمی‌تواند در فیلد «{name}» بنویسد.", $"'{name}' is not a field a feed may write.");
-                var pi = registration.ClrType.GetProperty(name);
-                if (pi is null) return T($"«{name}» فیلدی از {registration.Name} نیست.", $"'{name}' is not a field of {registration.Name}.");
-                if (EntityJson.Convert(pi.PropertyType, value) is EntityJson.NotConvertible)
+                if (!registration.Columns.TryGetValue(name, out var type)) return T($"«{name}» فیلدی از {registration.Name} نیست.", $"'{name}' is not a field of {registration.Name}.");
+                if (EntityJson.Convert(type, value) is EntityJson.NotConvertible)
                     return T($"مقدار «{name}» با فیلد آن نمی‌خواند.", $"'{name}' has a value that does not fit.");
             }
             return null;
