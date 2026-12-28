@@ -99,6 +99,33 @@ public sealed class ModelUniqueSqlTests
     }
 
     [Fact]
+    public async Task A_rule_of_its_own_rows_lets_a_row_beside_them_repeat_the_values()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", """
+            { "fields": [
+                { "slug": "category", "type": "text", "maxLength": 30, "title": { "fa": "دسته", "en": "Category" } },
+                { "slug": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
+                { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } } ],
+              "unique": [ { "fields": [ "category" ], "where": { "is-active": true, "name": { "in": ["main", "first"] } }, "own": true, "whenChanged": true } ] }
+            """));
+        Assert.True((await h.CreateAsync("ticket", Map, Values("a", "1", "main"))).Ok);
+        var side = await h.CreateAsync("ticket", Map, Values("a", "2", "side"));
+        Assert.True(side.Ok);   // it is no main one
+        Assert.False((await h.CreateAsync("ticket", Map, Values("a", "3", "first"))).Ok);
+        Dictionary<string, string?> Of(string name) => new(Values("a", "2", name), StringComparer.Ordinal) { ["id"] = side.Returned!["id"] };
+        Assert.True((await h.UpdateAsync("ticket", Map, Of("aside"))).Ok);
+        Assert.False((await h.UpdateAsync("ticket", Map, Of("main"))).Ok);   // it becomes one, though its category stays
+    }
+
+    [Theory]
+    [InlineData("""{ "name": "a", "code": { "in": ["1"] }, "category": { "not": null } }""", true)]
+    [InlineData("""{ "code": { "gt": 1 } }""", false)]
+    [InlineData("{ }", false)]
+    public void A_rule_of_its_own_rows_has_a_where_a_row_answers_itself(string where, bool ok)
+        => Assert.Equal(ok, !new ModelDefinitionKind().Validate(Ticket.Replace("\"ignoreEmpty\": true,", $"\"own\": true, \"where\": {where},", StringComparison.Ordinal), new DefinitionLimits())
+            .Any(e => e.Pointer == "/unique/0/own"));
+
+    [Fact]
     public async Task CreateFrom_checks_unique_per_row()
     {
         await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket), ("template", Template));

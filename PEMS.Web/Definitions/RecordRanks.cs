@@ -243,6 +243,10 @@ public static class RecordRanks
         return true;
     }
 
+    /// <summary>Whether <see cref="Matches"/> can answer for <paramref name="where"/>: another operator asks the database.</summary>
+    public static bool IsMatch(JsonNode? where) => where is JsonObject { Count: > 0 } fields && fields.All(f => f.Value is not JsonObject o
+        || o.Count == 1 && o.First() is { Key: "ne" or "not", Value: null or JsonValue } or { Key: "in" or "notIn", Value: JsonArray });
+
     private static bool Same(object? a, object? b)
     {
         var (x, y) = (Text(a), Text(b));

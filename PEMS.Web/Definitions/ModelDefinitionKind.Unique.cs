@@ -26,6 +26,8 @@ public sealed partial class ModelDefinitionKind
             if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
             errors.Expect(rule["ignoreEmpty"], IsYesNo, $"/unique/{i}/ignoreEmpty", EngineBoth("record.ignoreemptyTrueOrFalse"));
             errors.Expect(rule["whenChanged"], IsYesNo, $"/unique/{i}/whenChanged", EngineBoth("record.whenchangedTrueOrFalse"));
+            errors.Expect(rule["own"], own => IsYesNo(own) && RecordRanks.IsMatch(rule["where"]), $"/unique/{i}/own",
+                "own is true beside a where of values, in, notIn or not: the rule is asked only for a row that holds the where itself.");
             if (rule[RecordRules.SetProperty] is { } set && !RecordRules.IsSetName(Str(set)))
                 errors.InvalidName($"/unique/{i}/{RecordRules.SetProperty}",
                     "set names the rule set a create or an update asks for: small letters, digits and -.");
