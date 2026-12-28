@@ -646,33 +646,13 @@
         "title": { "fa": "راهنمای بهره‌وری و تحول", "en": "Help articles: Productivity and transformation" },
         "payload": {
           "list": "productivity-help",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
+          "use": "help.articles-of-a-module",
           "ensure": [
             {
               "recordType": "help.category",
               "key": "productivity",
               "values": { "name": "Productivity and transformation", "name-fa": "بهره‌وری و تحول", "icon": "bi-graph-up-arrow", "display-order": 900 }
             }
-          ],
-          "columns": [
-            "key",
-            "category",
-            "article-type",
-            "display-order",
-            "relevant-roles",
-            "title",
-            "title-fa",
-            "summary",
-            "summary-fa",
-            "content",
-            "content-fa",
-            "keywords",
-            "keywords-fa",
-            "links.related"
           ],
           "rows": [
             [

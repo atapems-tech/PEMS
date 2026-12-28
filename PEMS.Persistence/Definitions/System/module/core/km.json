@@ -892,11 +892,7 @@
         "title": { "fa": "راهنمای مراجع فرآیندها", "en": "Help articles: Process references" },
         "payload": {
           "list": "km-help",
-          "owner": "platform",
-          "recordType": "help.article",
-          "keyField": "code",
-          "retire": { "field": "is-published", "value": "false" },
-          "defaults": { "is-published": "true" },
+          "use": "help.articles-of-a-module",
           "ensure": [
             {
               "recordType": "help.category",
