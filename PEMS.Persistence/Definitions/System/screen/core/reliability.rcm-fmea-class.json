@@ -14,7 +14,7 @@
               "id": "record",
               "record": "/d/rcm-fmea-class-rows",
               "inputId": "rcm-class-record",
-              "bindings": { "record": { "source": "/d/rcm-fmea-class-rows", "idField": "equipmentClassId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/rcm-fmea-class-rows", "idField": "equipmentClassId" } },
               "fields": [
                 { "key": "name", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
                 "code",

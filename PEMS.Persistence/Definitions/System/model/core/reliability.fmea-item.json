@@ -129,15 +129,7 @@
                 "gate": "create",
                 "map": ["*", "cause", "mechanism", "effect", "consequence", { "fmeaAnalysisId": "analysis", "standardReferenceId": "standard-reference" }]
               },
-              "values": {
-                "id": "literal:",
-                "fmeaAnalysisId": "field:fmeaAnalysisId",
-                "standardReferenceId": "field:standardReferenceId",
-                "cause": "step:first.cause",
-                "mechanism": "step:way.mechanism",
-                "effect": "step:mode.effect",
-                "consequence": "step:mode.consequence"
-              }
+              "values": { "id": "literal:", "cause": "step:first.cause", "mechanism": "step:way.mechanism", "effect": "step:mode.effect", "consequence": "step:mode.consequence" }
             }
           ]
         },

@@ -46,10 +46,8 @@
             {
               "as": "kpi",
               "handler": "rows.read",
-              "source": "kpi-catalog",
-              "args": { "key": "param:key" },
-              "first": { "found": "key", "unit": "unit", "direction": "direction" },
-              "values": { "key": "field:key" }
+              "values": { "key": "field:key" },
+              "parameters": { "source": "kpi-catalog", "args": { "key": "param:key" }, "first": { "found": "key", "unit": "unit", "direction": "direction" } }
             },
             {
               "as": "typed",

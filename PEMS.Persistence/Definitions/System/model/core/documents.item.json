@@ -3329,14 +3329,7 @@
               "component": "file-preview",
               "settings": { "variant": "modal" },
               "inputs": { "id": "eng-doc-viewer", "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}", "saveUrl": "/a/eng-doc-comment-pin" },
-              "bindings": {
-                "record": {
-                  "source": "/d/eng-doc-preview?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "id": "{{params.id}}",
-                  "map": { "src": "src", "title": "title", "fileId": "id" }
-                }
-              },
+              "bindings": { "record": { "source": "/d/eng-doc-preview?f.id={{params.id|url}}", "map": { "src": "src", "title": "title", "fileId": "id" } } },
               "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip", "showCount": true }
             },
             { "id": "files", "tab": { "key": "files" }, "component": "def:eng-doc-files", "inputs": { "asked": "?f.id={{params.id|url}}" } },

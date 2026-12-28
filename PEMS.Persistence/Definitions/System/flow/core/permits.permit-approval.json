@@ -5,11 +5,7 @@
   "version": 1,
   "title": { "fa": "تایید Permit to Work", "en": "Permit to work approval" },
   "payload": {
-    "flow": {
-      "slug": "permit-approval",
-      "of": "permits.permit",
-      "origin": { "kind": "workflow", "key": "permits.permit-approval", "props": ["slug", "of", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "permit-approval", "of": "permits.permit" },
     "statuses": [
       { "slug": "hse-review", "title": { "fa": "بازبینی HSE", "en": "HSEReview" }, "initial": true },
       { "slug": "maintenance-approval", "title": { "fa": "تأیید نگهداری", "en": "MaintenanceApproval" } },

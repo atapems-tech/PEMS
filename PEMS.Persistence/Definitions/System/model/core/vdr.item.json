@@ -1413,14 +1413,7 @@
                   { "label": "-" }
                 ]
               },
-              "bindings": {
-                "record": {
-                  "source": "/d/vdr-head",
-                  "idField": "id",
-                  "id": "{{params.id}}",
-                  "map": { "items.1.label": "vendor", "items.1.href": "vendorHref", "items.2.label": "documentNumber" }
-                }
-              }
+              "bindings": { "record": { "source": "/d/vdr-head", "map": { "items.1.label": "vendor", "items.1.href": "vendorHref", "items.2.label": "documentNumber" } } }
             },
             {
               "id": "hero",
@@ -1505,14 +1498,7 @@
               "component": "file-preview",
               "settings": { "variant": "modal" },
               "inputs": { "id": "vdr-viewer", "annotationsUrl": "/d/vdr-pins?f.id={{params.id|url}}", "saveUrl": "/a/vdr-comment-pin" },
-              "bindings": {
-                "record": {
-                  "source": "/d/vdr-preview?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "id": "{{params.id}}",
-                  "map": { "src": "src", "title": "title", "fileId": "fileId" }
-                }
-              },
+              "bindings": { "record": { "source": "/d/vdr-preview?f.id={{params.id|url}}", "map": { "src": "src", "title": "title", "fileId": "fileId" } } },
               "tab": { "key": "files" }
             },
             {

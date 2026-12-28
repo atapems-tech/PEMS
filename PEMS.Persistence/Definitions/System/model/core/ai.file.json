@@ -804,7 +804,7 @@
               "id": "head",
               "record": "/d/table-extraction-analysis",
               "inputId": "table-extraction-head",
-              "bindings": { "record": { "source": "/d/table-extraction-analysis", "idField": "id", "id": "{{params.attachmentId}}" } },
+              "bindings": { "record": { "source": "/d/table-extraction-analysis", "id": "{{params.attachmentId}}" } },
               "fields": [
                 "file",
                 { "key": "error", "label": { "en": "Error", "fa": "خطا" }, "wide": true },
@@ -1288,7 +1288,7 @@
               "id": "record",
               "record": "/d/intake-detail",
               "inputId": "intake-record",
-              "bindings": { "record": { "source": "/d/intake-detail", "idField": "attachmentId", "id": "{{params.id}}" } },
+              "bindings": { "record": { "source": "/d/intake-detail", "idField": "attachmentId" } },
               "fields": [
                 { "key": "fileName", "wide": true },
                 "project",
