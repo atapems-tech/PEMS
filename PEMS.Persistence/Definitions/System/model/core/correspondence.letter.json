@@ -2523,17 +2523,17 @@
             {
               "as": "tag",
               "handler": "values.compute",
-              "compute": { "id": "given(values.chosen, values.known, values.made)" },
+              "compute": { "tagId": "given(values.chosen, values.known, values.made)" },
               "values": { "chosen": "step:chosen.id", "known": "step:known.id", "made": "step:made.id" }
             },
             {
               "handler": "record.save",
-              "when": "not isEmpty(steps.tag.id)",
+              "when": "not isEmpty(steps.tag.tagId)",
               "recordType": "correspondence.letter-tag",
               "key": ["letter", "tag"],
               "onExisting": "keep",
               "map": { "letterId": "letter", "tagId": "tag" },
-              "values": { "letterId": "field:letterId", "tagId": "step:tag.id" }
+              "values": { "letterId": "field:letterId", "tagId": "step:tag.tagId" }
             }
           ]
         },

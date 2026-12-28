@@ -7,7 +7,12 @@
   "description": { "fa": "گردش کار ماژول مدیریت استراتژیک", "en": "Workflow of the strategic management module" },
   "payload": {
     "flow": { "slug": "approval", "model": "macro-strategy" },
-    "statuses": [{ "use": "corp-strategy.states-of-a-council" }],
+    "statuses": [
+      { "slug": "committee-review", "title": { "fa": "بررسی کمیته", "en": "Committee review" }, "initial": true },
+      { "slug": "council-approval", "title": { "fa": "تصویب شورا", "en": "Council approval" } },
+      { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+      { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+    ],
     "transitions": [{ "use": "corp-strategy.committee-then-council" }],
     "legacy": {
       "workflow": "corp-strategy-macro-approval",

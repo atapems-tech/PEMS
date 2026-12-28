@@ -10,7 +10,12 @@
   },
   "payload": {
     "flow": { "slug": "rcm-analysis", "model": "rcm-analysis" },
-    "statuses": [{ "use": "reliability.states-of-an-analysis" }],
+    "statuses": [
+      { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
+      { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بازبینی" } },
+      { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
+      { "slug": "superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" }, "final": true }
+    ],
     "transitions": [
       { "use": "reliability.submitted-for-review" },
       {

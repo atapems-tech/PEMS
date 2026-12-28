@@ -128,13 +128,7 @@
           "refusal": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." }
         },
         "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." }
-      },
-      "states-of-an-analysis": [
-        { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
-        { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بازبینی" } },
-        { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
-        { "slug": "superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" }, "final": true }
-      ]
+      }
     },
     "access": {
       "functions-of-an-asset": {
