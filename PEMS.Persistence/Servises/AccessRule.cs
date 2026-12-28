@@ -39,15 +39,15 @@ public static class AccessRule
         if (granted.Count == 0)
             return Refuse($"هیچ‌کدام از نقش‌های کاربر مجوز «{right}» ندارند.", $"None of the roles of the user has the permission \"{right}\".");
         if (granted.Find(InScope) is not { } role)
-            return Refuse($"نقش‌های کاربر مجوز «{right}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد.",
-                $"The roles of the user have the permission \"{right}\" only in a scope that does not match this request.", AccessDecisionReason.DeniedByScope);
+            return AccessDecision.Deny(AccessDecisionReason.DeniedByScope,
+                T($"نقش‌های کاربر مجوز «{right}» را فقط در محدوده‌ی خاصی دارند ", $"The roles of the user have the permission \"{right}\" only ")
+                    + T("که با درخواست فعلی مطابقت ندارد.", "in a scope that does not match this request."));
         return AccessDecision.Allow(role.Name, role.Scope is null ? T($"از طریق نقش «{role.Name}»", $"Through the role \"{role.Name}\"")
             : T($"از طریق نقش «{role.Name}» (محدوده: {role.Scope})", $"Through the role \"{role.Name}\" (scope: {role.Scope})"), role.Scope, role.ScopeValue);
 
         bool InScope(HeldRole r) => r.Scope is null or "Global"
             || context is not null && context.TryGetValue(r.Scope, out var asked) && string.Equals(asked, r.ScopeValue, StringComparison.OrdinalIgnoreCase);
-        static AccessDecision Refuse(string fa, string en, AccessDecisionReason reason = AccessDecisionReason.DeniedByRole)
-            => AccessDecision.Deny(reason, T(fa, en));
+        static AccessDecision Refuse(string fa, string en) => AccessDecision.Deny(AccessDecisionReason.DeniedByRole, T(fa, en));
     }
 
     /// <summary>The users a right was given to through a role, for a list of people, a notification or a rule about another person. The administrator is one of

@@ -6,8 +6,8 @@
       "key": "roles-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
-        "model": "Roles"
+        "action": "CreateRole",
+        "model": "Users"
       },
       "redirect": "/p/permission-matrix",
       "success": {
@@ -21,11 +21,11 @@
       "key": "roles-delete",
       "kind": "action",
       "parameters": {
-        "action": "Delete",
+        "action": "DeleteRole",
         "args": {
           "id": "field:id"
         },
-        "model": "Roles"
+        "model": "Users"
       },
       "redirect": "/p/roles",
       "success": {

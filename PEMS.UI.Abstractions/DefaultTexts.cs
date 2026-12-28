@@ -17,7 +17,8 @@ public static class DefaultTexts
     // where the standard header of a column and the standard label of a row action stand among the texts: columns.status, rowActions.edit
     private const string Columns = "columns", RowActions = "rowActions";
 
-    private sealed record Resources(Dictionary<string, TranslatableText> Texts, Dictionary<string, string> RowActionIcons, Dictionary<string, FlowActLook> FlowActs);
+    private sealed record Resources(Dictionary<string, TranslatableText> Texts, Dictionary<string, string> RowActionIcons,
+        Dictionary<string, FlowActLook> FlowActs);
 
     private static readonly Resources Data = Load();
 

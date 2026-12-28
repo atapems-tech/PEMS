@@ -118,8 +118,8 @@
             "success": { "en": "Role deleted.", "fa": "نقش حذف شد." },
             "redirect": "/p/roles",
             "handler": "operation.invoke",
-            "model": "Roles",
-            "action": "Delete",
+            "model": "Users",
+            "action": "DeleteRole",
             "args": { "id": "field:id" }
           }
         }
@@ -230,8 +230,8 @@
           "success": { "en": "Role created.", "fa": "نقش ایجاد شد." },
           "redirect": "/p/permission-matrix",
           "handler": "operation.invoke",
-          "model": "Roles",
-          "action": "Create"
+          "model": "Users",
+          "action": "CreateRole"
         },
         "fields": [
           {

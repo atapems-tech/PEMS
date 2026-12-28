@@ -89,10 +89,10 @@ public interface IUserAdminPageService
     Task<List<UserAuditRowDto>> AuditRowsAsync(int userId);
 
     /// <summary>A new role without any permission.</summary>
-    [PEMS.Application.Common.PemsOperation("Roles", "Create", Roles = "SystemAdmin")]
+    [PEMS.Application.Common.PemsOperation("Users", "CreateRole", Roles = "SystemAdmin")]
     Task<UserSaveResult> CreateRoleAsync(string name, string? displayName, string? description);
 
     /// <summary>Removes a role that is neither built in nor still used.</summary>
-    [PEMS.Application.Common.PemsOperation("Roles", "Delete", Roles = "SystemAdmin")]
+    [PEMS.Application.Common.PemsOperation("Users", "DeleteRole", Roles = "SystemAdmin")]
     Task<UserSaveResult> DeleteRoleAsync(int id);
 }
