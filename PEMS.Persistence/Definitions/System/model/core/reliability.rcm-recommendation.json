@@ -43,7 +43,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "RcmReviewRecommendations", "key": "RcmReviewRecommendationId" },
-        "same": ["equipment", "evidence", "repeat-failure-count", "window-days", "status", "generated-date", "reviewed-by", "reviewed-at", "review-notes"],
         "columns": {
           "strategy": "MaintenanceStrategyId",
           "decision": "RCMDecisionId",

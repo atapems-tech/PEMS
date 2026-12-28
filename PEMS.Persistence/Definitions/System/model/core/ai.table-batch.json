@@ -23,7 +23,7 @@
     "storage": {
       "adopt": {
         "table": { "name": "TableExtractionBatches", "key": "TableExtractionBatchId" },
-        "columns": { "file": "SourceAttachmentId", "file-name": "SourceFileName", "method": "ExtractionMethod", "total-rows": "TotalRows", "staged-by": "CreatedById" },
+        "columns": { "file": "SourceAttachmentId", "file-name": "SourceFileName", "method": "ExtractionMethod", "staged-by": "CreatedById" },
         "system": { "use": "ai.system-columns" },
         "write": true
       }

@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "Sprint",
         "table": { "name": "Sprints", "key": "SprintId" },
-        "same": ["work-space", "name", "goal", "start-date", "end-date", "completed-date"],
         "columns": { "status": { "column": "State", "values": { "future": "Future", "active": "Active", "closed": "Closed" } } },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

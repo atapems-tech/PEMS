@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ContractDisciplineReview",
         "table": { "name": "ContractDisciplineReviews", "key": "ContractDisciplineReviewId" },
-        "same": ["contract", "is-required", "reviewer", "decision", "comment", "review-date"],
         "columns": { "discipline": "DisciplineRole" },
         "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }

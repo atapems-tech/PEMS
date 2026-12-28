@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "KpiTargets", "key": "KpiTargetId" },
-        "same": ["kpi-key", "target-value", "warn-value"],
         "columns": { "enabled": "IsActive" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": "ModifiedDate", "updated-by": null },
         "write": true

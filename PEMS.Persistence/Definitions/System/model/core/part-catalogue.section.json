@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueSection",
         "table": { "name": "PartCatalogueSections", "key": "SectionId" },
-        "same": ["code", "name-fa", "sort-order", "requires-spare-parts-review", "routing-needs-confirmation"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

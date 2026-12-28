@@ -14,7 +14,7 @@
       "adopt": {
         "entity": "LetterStar",
         "table": { "name": "LetterStars", "key": "LetterStarId" },
-        "columns": { "letter": "LetterId", "user": "ApplicationUserId" },
+        "columns": { "user": "ApplicationUserId" },
         "system": { "use": "correspondence.system-columns" },
         "write": true
       }

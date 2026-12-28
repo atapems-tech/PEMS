@@ -73,7 +73,6 @@
       "adopt": {
         "entity": "EmployeeAssignment",
         "table": { "name": "EmployeeAssignments", "key": "EmployeeAssignmentId" },
-        "same": ["position", "employee", "start-date", "end-date", "is-primary", "assignment-type", "notes"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

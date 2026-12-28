@@ -44,21 +44,6 @@
       "adopt": {
         "entity": "Employee",
         "table": { "name": "Employees", "key": "EmployeeId" },
-        "same": [
-          "personnel-code",
-          "first-name",
-          "last-name",
-          "department",
-          "discipline",
-          "email",
-          "phone",
-          "personnel-type",
-          "vendor",
-          "hire-date",
-          "location",
-          "shift",
-          "home-address"
-        ],
         "columns": { "legacy-position": "PositionId", "job-title": "Position", "signature": "SignaturePath" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

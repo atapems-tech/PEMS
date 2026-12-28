@@ -54,7 +54,6 @@
       "adopt": {
         "entity": "Position",
         "table": { "name": "Positions", "key": "PositionId" },
-        "same": ["position-code", "title", "description", "department", "parent-position", "team", "sort-order"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

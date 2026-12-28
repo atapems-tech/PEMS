@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "MaintenanceHistory",
         "table": { "name": "MaintenanceHistories", "key": "MaintenanceHistoryId" },
-        "same": ["equipment", "work-order", "execution-date", "finding", "action-taken", "technician", "duration-hours", "cost", "description"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

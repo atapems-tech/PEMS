@@ -147,7 +147,6 @@
       "adopt": {
         "entity": "PurchaseOrder",
         "table": { "name": "PurchaseOrders", "key": "PoId" },
-        "same": ["po-number", "description", "value", "currency", "submitted-at", "authority-rule", "approver-role", "approved-at", "rejection-reason"],
         "columns": {
           "project-id": "ProjectId",
           "vendor-id": "VendorId",

@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "MaterialRequisitionQuotation",
         "table": { "name": "MaterialRequisitionQuotations", "key": "MRQId" },
-        "same": ["vendor-name", "inquiry-date", "quoted-amount", "currency", "quotation-status", "notes"],
         "columns": {
           "mrq-number": "MRQNumber",
           "requisition": "MRId",

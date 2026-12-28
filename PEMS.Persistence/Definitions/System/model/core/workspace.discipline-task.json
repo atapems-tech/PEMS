@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "DisciplineTasks", "key": "DisciplineTaskId" },
-        "same": ["discipline", "project", "title", "description", "type", "responsible-employee", "due-date", "status", "completed-date"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

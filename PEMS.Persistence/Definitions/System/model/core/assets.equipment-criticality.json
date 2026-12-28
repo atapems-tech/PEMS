@@ -15,7 +15,6 @@
       "adopt": {
         "table": { "name": "EquipmentCriticalities", "key": "EquipmentCriticalityId" },
         "entity": "EquipmentCriticality",
-        "same": ["equipment", "criticality-class", "risk-level", "safety-impact", "production-impact", "environment-impact", "description"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

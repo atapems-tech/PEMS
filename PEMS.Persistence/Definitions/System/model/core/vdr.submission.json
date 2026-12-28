@@ -19,17 +19,6 @@
       "adopt": {
         "entity": "VDRSubmission",
         "table": { "name": "VDRSubmissions", "key": "VDRSubmissionId" },
-        "same": [
-          "revision-no",
-          "vendor-transmittal-no",
-          "client-transmittal-no",
-          "client-transmittal",
-          "review-category",
-          "reply-sheet-no",
-          "reply-sheet-date",
-          "ftp-uploaded-date",
-          "ftp-remote-path"
-        ],
         "columns": {
           "vdr-item": "VDRItemId",
           "vendor-issued-date": "VendorActualIssuedDate",

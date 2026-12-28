@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ProductionProducts", "key": "ProductionProductId" },
-        "same": ["code", "name", "grade", "category", "default-unit", "notes"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

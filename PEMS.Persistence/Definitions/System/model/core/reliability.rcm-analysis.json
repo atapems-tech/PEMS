@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "RCMAnalyses", "key": "RCMAnalysisId" },
-        "same": ["equipment-class", "revision", "prepared-by", "reviewed-by", "approved-by", "approved-at"],
         "columns": {
           "fmea-analysis": "FMEAAnalysisId",
           "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } }

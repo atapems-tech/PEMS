@@ -22,7 +22,6 @@
       "adopt": {
         "entity": "ProductionRun",
         "table": { "name": "ProductionRuns", "key": "ProductionRunId" },
-        "same": ["run-number", "start-date", "end-date", "equipment", "notes", "hold-reason", "cancellation-reason"],
         "columns": {
           "order": "ProductionOrderId",
           "status": {

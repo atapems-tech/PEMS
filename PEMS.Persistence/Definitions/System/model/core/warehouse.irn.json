@@ -61,7 +61,6 @@
       "adopt": {
         "entity": "IrnReceipt",
         "table": { "name": "IrnReceipts", "key": "IrnReceiptId" },
-        "same": ["irn-number", "vendor", "receiving-date", "warehouse", "purchase-order", "received-by", "notes"],
         "columns": {
           "state": {
             "column": "Status",

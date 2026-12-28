@@ -15,7 +15,6 @@
       "adopt": {
         "entity": "JobPlan",
         "table": { "name": "JobPlans", "key": "JobPlanId" },
-        "same": ["job-plan-number", "title", "scope", "estimated-duration-hours", "safety-requirements", "equipment-class", "permit-required"],
         "columns": { "loto-required": "LOTORequired" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

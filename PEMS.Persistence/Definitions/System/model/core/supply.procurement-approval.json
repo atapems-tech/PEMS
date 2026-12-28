@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ProcurementApproval",
         "table": { "name": "ProcurementApprovals", "key": "ProcurementApprovalId" },
-        "same": ["approver-name", "decision", "comment", "approval-date"],
         "columns": { "package": "ProcurementPackageId" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }

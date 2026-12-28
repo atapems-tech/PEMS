@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaterialUOMs", "key": "MaterialUOMId" },
-        "same": ["code", "name", "description", "conversion-factor"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

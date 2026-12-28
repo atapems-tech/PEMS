@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "SoDPolicy",
         "table": { "name": "SoDPolicies", "key": "SoDPolicyId" },
-        "same": ["permission-a", "permission-b", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

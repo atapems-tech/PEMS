@@ -37,15 +37,7 @@
       "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null }
     },
     "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
-    "storage": {
-      "adopt": {
-        "entity": "WorkSpace",
-        "table": { "name": "WorkSpaces", "key": "WorkSpaceId" },
-        "same": ["key", "name", "name-fa", "description", "owner-department"],
-        "system": { "use": "tasks.system-columns" },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "WorkSpace", "table": { "name": "WorkSpaces", "key": "WorkSpaceId" }, "system": { "use": "tasks.system-columns" }, "write": true } },
     "fields": [
       { "slug": "key", "maxLength": 10, "normalize": ["trim", "upper"] },
       { "slug": "name", "maxLength": 150, "normalize": ["trim"], "twin": "name-fa", "required": true },

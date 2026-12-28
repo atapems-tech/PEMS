@@ -187,24 +187,6 @@
       "adopt": {
         "entity": "TaskItem",
         "table": { "name": "TaskItems", "key": "TaskItemId" },
-        "same": [
-          "title",
-          "description",
-          "assigned-by-name",
-          "due-date",
-          "priority",
-          "related-type",
-          "related-id",
-          "completed-date",
-          "completion-note",
-          "work-space",
-          "item-key",
-          "work-item-status",
-          "start-date",
-          "sprint",
-          "rank",
-          "story-points"
-        ],
         "columns": {
           "assigned-to": "AssignedToEmployeeId",
           "assigned-by-user": "AssignedByApplicationUserId",

@@ -29,27 +29,6 @@
       "adopt": {
         "entity": "Contract",
         "table": { "name": "Contracts", "key": "ContractId" },
-        "same": [
-          "contract-no",
-          "project",
-          "vendor",
-          "scope-of-work",
-          "contract-value",
-          "current-value",
-          "currency",
-          "start-date",
-          "end-date",
-          "approved-date",
-          "approved-by",
-          "signed-date",
-          "signed-by",
-          "effective-date",
-          "criticality-class",
-          "requires-inspection",
-          "completed-date",
-          "terminated-date",
-          "termination-reason"
-        ],
         "columns": {
           "state": {
             "column": "Status",

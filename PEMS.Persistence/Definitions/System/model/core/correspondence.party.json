@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "CorrespondentParty",
         "table": { "name": "CorrespondentParties", "key": "CorrespondentPartyId" },
-        "same": ["name", "code", "party-type", "vendor", "is-provisional"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       },

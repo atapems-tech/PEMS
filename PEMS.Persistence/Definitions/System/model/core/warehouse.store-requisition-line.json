@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "StoreRequisitionLine",
         "table": { "name": "StoreRequisitionLines", "key": "StoreRequisitionLineId" },
-        "same": ["store-requisition", "material-item", "requested-quantity", "approved-quantity", "issued-quantity"],
         "columns": { "uom": "UomId", "work-order-material": "WorkOrderMaterialId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

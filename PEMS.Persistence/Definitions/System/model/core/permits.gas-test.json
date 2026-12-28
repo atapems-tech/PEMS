@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "GasTest",
         "table": { "name": "GasTests", "key": "GasTestId" },
-        "same": ["permit", "equipment", "functional-location", "location", "tested-at", "instrument-tag", "valid-until", "invalidation-reason"],
         "columns": {
           "tester": "TesterEmployeeId",
           "instrument-calibration-due": "InstrumentCalibrationDueDate",

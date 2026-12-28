@@ -33,7 +33,6 @@
       "adopt": {
         "entity": "EquipmentClassificationSuggestion",
         "table": { "name": "EquipmentClassificationSuggestions", "key": "EquipmentClassificationSuggestionId" },
-        "same": ["equipment", "confidence", "source", "reason", "status", "reviewed-by", "reviewed-at", "review-comment"],
         "columns": { "suggested-class": "SuggestedEquipmentClassId" },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

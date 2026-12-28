@@ -40,7 +40,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "HelpVisuals", "key": "HelpVisualId" },
-        "same": ["visual-type", "display-order", "is-published", "caption-fa", "legend-fa", "related-help-key"],
         "columns": {
           "article": "HelpArticleId",
           "source-category": "SourceWorkflowCategory",

@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ControlLoop",
         "table": { "name": "ControlLoops", "key": "LoopId" },
-        "same": ["loop-number", "description", "process-area", "controller-type", "controller-system", "instrument"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

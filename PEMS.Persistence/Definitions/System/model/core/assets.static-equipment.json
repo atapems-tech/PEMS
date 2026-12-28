@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "StaticEquipment",
         "table": { "name": "StaticEquipments", "key": "StaticEquipmentId" },
-        "same": ["mechanical-equipment", "equipment-type", "volume", "design-pressure", "design-temperature", "material", "orientation", "code-standard", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

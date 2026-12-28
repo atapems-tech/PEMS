@@ -57,7 +57,6 @@
       "adopt": {
         "entity": "ProcurementPackage",
         "table": { "name": "ProcurementPackages", "key": "ProcurementPackageId" },
-        "same": ["package-number", "project", "discipline", "title", "description", "stage", "criticality-class", "risk-level", "requires-inspection", "closed-date"],
         "columns": { "package-status": "Status" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

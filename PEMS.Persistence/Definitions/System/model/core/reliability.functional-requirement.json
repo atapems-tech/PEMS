@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "functional-requirement", "titleField": "title" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "FunctionalRequirements", "key": "FunctionalRequirementId" },
-        "same": ["equipment-class", "code", "title", "description", "required-function"],
-        "write": true,
-        "system": { "use": "reliability.system-columns" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "FunctionalRequirements", "key": "FunctionalRequirementId" }, "write": true, "system": { "use": "reliability.system-columns" } } },
     "fields": [
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class", "required": true },
       { "slug": "code", "maxLength": 50, "required": true },

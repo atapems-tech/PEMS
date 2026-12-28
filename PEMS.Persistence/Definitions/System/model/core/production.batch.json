@@ -15,7 +15,6 @@
       "adopt": {
         "entity": "ProductionBatch",
         "table": { "name": "ProductionBatches", "key": "ProductionBatchId" },
-        "same": ["batch-number", "quantity", "uom", "produced-date", "quality-status-reason", "quality-status-changed-date", "quality-status-changed-by", "notes"],
         "columns": {
           "order": "ProductionOrderId",
           "run": "ProductionRunId",

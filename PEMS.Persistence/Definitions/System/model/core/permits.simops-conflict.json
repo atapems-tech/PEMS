@@ -37,7 +37,6 @@
       "adopt": {
         "entity": "SimopsConflict",
         "table": { "name": "SimopsConflicts", "key": "SimopsConflictId" },
-        "same": ["permit-a", "permit-b", "severity", "assessed-date", "resolved-date", "resolution-notes", "accepted-date", "acceptance-justification"],
         "columns": {
           "basis": "ConflictBasis",
           "state": { "column": "Status", "values": { "potential": "Potential", "confirmed": "Confirmed", "resolved": "Resolved", "accepted-risk": "AcceptedRisk" } },

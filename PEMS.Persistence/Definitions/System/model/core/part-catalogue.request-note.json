@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueRequestNote",
         "table": { "name": "PartCatalogueRequestNotes", "key": "RequestNoteId" },
-        "same": ["text", "step-key"],
         "columns": { "request": "PartCatalogueRequestId", "author": "AuthorEmployeeId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

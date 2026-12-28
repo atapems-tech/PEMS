@@ -21,7 +21,6 @@
       "adopt": {
         "entity": "ContractApprovalAuthorityRule",
         "table": { "name": "ContractApprovalAuthorityRules", "key": "ContractApprovalAuthorityRuleId" },
-        "same": ["min-value", "max-value", "criticality-class", "description", "priority"],
         "columns": { "approver-role": "RequiredApproverRole" },
         "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": "CreatedDate" }

@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "EngineeringRelationships", "key": "EngineeringRelationshipId" },
-        "same": ["source-type", "source-id", "target-type", "target-id", "relationship-type", "confidence", "review-status"],
         "columns": { "ai-proposed": "IsAIProposed" },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

@@ -43,20 +43,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "DocumentAttachments", "key": "AttachmentId" },
-        "same": [
-          "document",
-          "letter",
-          "file-name",
-          "file-extension",
-          "file-path",
-          "file-size",
-          "mime-type",
-          "uploaded-by",
-          "intake-stage",
-          "routed-module",
-          "file-role",
-          "file-hash"
-        ],
         "columns": {
           "project": "IntakeProjectId",
           "routed-id": "RoutedEntityId",

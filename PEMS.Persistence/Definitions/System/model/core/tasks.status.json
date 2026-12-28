@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "WorkItemStatus",
         "table": { "name": "WorkItemStatuses", "key": "WorkItemStatusId" },
-        "same": ["work-space", "name", "name-fa", "category", "sort-order"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

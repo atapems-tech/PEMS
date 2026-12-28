@@ -10,7 +10,6 @@
       "adopt": {
         "entity": "DocumentAttachment",
         "table": { "name": "DocumentAttachments", "key": "AttachmentId" },
-        "same": ["letter", "file-name", "file-path", "file-extension", "file-size", "mime-type"],
         "columns": { "ai-status": "AIStatus" },
         "system": { "is-active": "IsActive", "created-at": "UploadDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

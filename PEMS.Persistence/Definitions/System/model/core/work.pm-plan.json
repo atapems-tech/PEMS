@@ -78,23 +78,6 @@
       "adopt": {
         "entity": "MaintenancePlan",
         "table": { "name": "MaintenancePlans", "key": "MaintenancePlanId" },
-        "same": [
-          "plan-number",
-          "title",
-          "equipment",
-          "job-plan",
-          "trigger-type",
-          "interval-days",
-          "meter-type",
-          "meter-interval",
-          "last-execution-meter-reading",
-          "next-due-meter-reading",
-          "schedule-mode",
-          "last-execution-date",
-          "last-completion-date",
-          "next-due-date",
-          "description"
-        ],
         "columns": { "strategy": "MaintenanceStrategyId", "strategy-assignment": "MaintenanceStrategyAssignmentId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

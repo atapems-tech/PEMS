@@ -14,22 +14,6 @@
       "adopt": {
         "entity": "NetDemandRun",
         "table": { "name": "NetDemandRuns", "key": "NetDemandRunId" },
-        "same": [
-          "request-key",
-          "started-at",
-          "completed-at",
-          "status",
-          "failure-message",
-          "calculator-version",
-          "results-evaluated",
-          "created",
-          "updated",
-          "unchanged",
-          "closed",
-          "auto-reopened",
-          "not-definitive",
-          "not-definitive-summary"
-        ],
         "columns": { "requested-by": "RequestedByEmployeeId", "not-comparable": "NotComparableNoWarehouse" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

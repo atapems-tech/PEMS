@@ -10,18 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ProductionRecipeItems", "key": "ProductionRecipeItemId" },
-        "same": [
-          "production-recipe",
-          "sequence-no",
-          "material-code",
-          "material-name",
-          "item-type",
-          "standard-quantity-per-base",
-          "unit",
-          "scrap-allowance-percent",
-          "is-critical",
-          "notes"
-        ],
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

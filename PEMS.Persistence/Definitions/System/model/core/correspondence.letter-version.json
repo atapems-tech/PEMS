@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "LetterVersion",
         "table": { "name": "LetterVersions", "key": "LetterVersionId" },
-        "same": ["letter", "version-no", "subject", "body", "reason", "saved-date"],
         "columns": { "saved-by": "SavedByUserId" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

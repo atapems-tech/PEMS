@@ -68,7 +68,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ConditionMonitoringPoints", "key": "ConditionMonitoringPointId" },
-        "same": ["equipment", "variable-type", "tag", "unit", "evaluation-profile", "description"],
         "columns": { "alarm-low": "AlarmThresholdLow", "alarm-high": "AlarmThresholdHigh" },
         "system": { "use": "reliability.system-columns" },
         "write": true

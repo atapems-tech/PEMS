@@ -22,7 +22,6 @@
       "adopt": {
         "entity": "Meeting",
         "table": { "name": "Meetings", "key": "MeetingId" },
-        "same": ["title", "meeting-date", "location", "organizer-name", "project", "meeting-type", "contract", "agenda", "minutes-notes", "status"],
         "columns": { "package": "ProcurementPackageId" },
         "system": { "use": "tasks.system-columns" },
         "write": true

@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "DocumentWorkflow",
         "table": { "name": "DocumentWorkflows", "key": "WorkflowId" },
-        "same": ["document", "from-status", "to-status", "comment"],
         "columns": { "action": "ActionType", "by": "ActionById" },
         "system": { "is-active": null, "created-at": "ActionDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

@@ -43,7 +43,6 @@
       "adopt": {
         "entity": "EquipmentClass",
         "table": { "name": "EquipmentClasses", "key": "EquipmentClassId" },
-        "same": ["code", "name", "name-fa", "description", "display-order", "is-system-default"],
         "columns": { "parent": "ParentEquipmentClassId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

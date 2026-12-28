@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "CriticalityAssessmentEvidences", "key": "CriticalityAssessmentEvidenceId" },
-        "same": ["source-type", "source-identifier", "reference", "description"],
         "columns": { "assessment": "CriticalityAssessmentId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": null },
         "write": true

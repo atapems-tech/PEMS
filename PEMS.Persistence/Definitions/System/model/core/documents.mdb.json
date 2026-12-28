@@ -22,7 +22,6 @@
       "adopt": {
         "entity": "ManufacturerDataBook",
         "table": { "name": "ManufacturerDataBooks", "key": "MDBId" },
-        "same": ["planned-final-issue-date", "hard-copy-count", "hard-copy-shipped-date", "soft-copy-delivered-date", "notes"],
         "columns": {
           "equipment-id": "EquipmentId",
           "vendor-id": "VendorId",

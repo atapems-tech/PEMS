@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "FMEAItems", "key": "FMEAItemId" },
-        "same": ["functional-failure", "failure-mode", "detection-method", "existing-control", "recommended-action", "severity", "occurrence", "detectability"],
         "columns": {
           "analysis": "FMEAAnalysisId",
           "cause": "FailureCauseId",

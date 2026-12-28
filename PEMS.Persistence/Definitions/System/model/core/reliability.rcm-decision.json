@@ -24,7 +24,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "RCMDecisions", "key": "RCMDecisionId" },
-        "same": ["decision-type", "rationale", "consequence-category", "approved-by", "approved-at"],
         "columns": {
           "analysis": "RCMAnalysisId",
           "item": "FMEAItemId",

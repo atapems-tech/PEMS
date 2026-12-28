@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueRequestStep",
         "table": { "name": "PartCatalogueRequestSteps", "key": "RequestStepId" },
-        "same": ["step-key", "step-order", "status", "skip-reason", "assigned-employee", "activated-date", "decided-date"],
         "columns": { "request": "PartCatalogueRequestId" },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

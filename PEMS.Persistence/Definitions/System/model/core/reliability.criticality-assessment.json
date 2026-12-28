@@ -53,20 +53,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "CriticalityAssessments", "key": "CriticalityAssessmentId" },
-        "same": [
-          "equipment",
-          "framework-version",
-          "assessment-date",
-          "prepared-by",
-          "reviewed-by",
-          "approved-by",
-          "approved-at",
-          "safety-score",
-          "production-score",
-          "environment-score",
-          "rationale",
-          "reason-for-change"
-        ],
         "columns": {
           "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } },
           "superseded-by": "SupersededByAssessmentId"

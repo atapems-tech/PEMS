@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "DocumentIdcReferral",
         "table": { "name": "DocumentIdcReferrals", "key": "DocumentIdcReferralId" },
-        "same": ["document", "discipline", "status", "comment", "responded-by", "responded-date"],
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

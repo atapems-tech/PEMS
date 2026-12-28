@@ -26,30 +26,7 @@
       "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor", "DocumentController", "ContractManager"]
     },
     "storage": {
-      "adopt": {
-        "entity": "TechnicalQuery",
-        "table": { "name": "TechnicalQueries", "key": "TechnicalQueryId" },
-        "same": [
-          "query-number",
-          "query-type",
-          "project",
-          "discipline",
-          "subject",
-          "related-equipment",
-          "raised-date",
-          "required-response-date",
-          "status",
-          "priority",
-          "description",
-          "related-document",
-          "raised-by",
-          "response-text",
-          "responded-by",
-          "responded-date"
-        ],
-        "system": { "use": "documents.system-columns" },
-        "write": true
-      },
+      "adopt": { "entity": "TechnicalQuery", "table": { "name": "TechnicalQueries", "key": "TechnicalQueryId" }, "system": { "use": "documents.system-columns" }, "write": true },
       "attachments": { "link": "TechnicalQueryId", "folder": "technical-queries", "profile": "attachment", "maxFileMb": 20 }
     },
     "fields": [

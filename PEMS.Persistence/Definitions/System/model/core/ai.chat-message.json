@@ -20,13 +20,7 @@
       "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"]
     },
     "storage": {
-      "adopt": {
-        "table": { "name": "ChatMessages", "key": "ChatMessageId" },
-        "same": ["role", "content"],
-        "columns": { "owner": "UserId" },
-        "system": { "use": "ai.system-columns" },
-        "write": true
-      }
+      "adopt": { "table": { "name": "ChatMessages", "key": "ChatMessageId" }, "columns": { "owner": "UserId" }, "system": { "use": "ai.system-columns" }, "write": true }
     },
     "fields": [
       { "slug": "owner", "type": "number", "title": { "en": "User", "fa": "کاربر" }, "required": true },

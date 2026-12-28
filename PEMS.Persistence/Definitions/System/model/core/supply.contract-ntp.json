@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ContractNTP",
         "table": { "name": "ContractNTPs", "key": "ContractNTPId" },
-        "same": ["contract", "issued-by", "issued-date", "effective-start-date", "status", "reference", "attachment-id"],
         "columns": { "ntp-number": "NTPNumber" },
         "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }

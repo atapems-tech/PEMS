@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "MeetingAttendee",
         "table": { "name": "MeetingAttendees", "key": "MeetingAttendeeId" },
-        "same": ["meeting", "employee", "external-name", "is-required", "attended"],
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

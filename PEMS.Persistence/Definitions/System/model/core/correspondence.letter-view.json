@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "LetterViewLog",
         "table": { "name": "LetterViewLogs", "key": "LetterViewLogId" },
-        "same": ["letter", "user", "user-name", "view-count"],
         "columns": { "first-viewed": "FirstViewedDate", "last-viewed": "LastViewedDate" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

@@ -14,18 +14,6 @@
       "adopt": {
         "entity": "MaterialReservation",
         "table": { "name": "MaterialReservations", "key": "MaterialReservationId" },
-        "same": [
-          "material-item",
-          "warehouse",
-          "quantity",
-          "issued-quantity",
-          "status",
-          "work-order",
-          "store-requisition",
-          "store-requisition-line",
-          "reserved-by",
-          "reserved-date"
-        ],
         "columns": { "maintenance-plan": "MaintenancePlanId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

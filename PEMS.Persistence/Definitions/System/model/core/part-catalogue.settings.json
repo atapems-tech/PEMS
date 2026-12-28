@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueSettings",
         "table": { "name": "PartCatalogueSettings", "key": "PartCatalogueSettingsId" },
-        "same": ["part-no-generation-method", "part-no-format"],
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }
       }
     },

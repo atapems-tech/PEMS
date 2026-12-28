@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ProcurementCommunicationResponse",
         "table": { "name": "ProcurementCommunicationResponses", "key": "ProcurementCommunicationResponseId" },
-        "same": ["response-text", "responded-by-name", "response-date"],
         "columns": { "communication": "ProcurementCommunicationId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

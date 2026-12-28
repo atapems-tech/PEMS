@@ -24,7 +24,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "FMEAAnalyses", "key": "FMEAAnalysisId" },
-        "same": ["equipment-class", "title", "description", "revision", "analysis-date", "prepared-by", "reviewed-by", "approved-by", "approved-at"],
         "columns": {
           "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } },
           "superseded-by": "SupersededByAnalysisId"

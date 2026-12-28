@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "DocumentHold",
         "table": { "name": "DocumentHolds", "key": "DocumentHoldId" },
-        "same": ["document", "reason", "release-date", "release-reason", "responsible-discipline"],
         "columns": { "hold-by": "HoldByEmployeeId", "release-by": "ReleaseByEmployeeId" },
         "write": true,
         "system": { "is-active": null, "created-at": "HoldDate", "created-by": null, "updated-at": null, "updated-by": null }

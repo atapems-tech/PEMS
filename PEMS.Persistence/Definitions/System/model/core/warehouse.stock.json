@@ -36,17 +36,6 @@
       "adopt": {
         "entity": "MaterialStock",
         "table": { "name": "MaterialStocks", "key": "MaterialStockId" },
-        "same": [
-          "material-item",
-          "warehouse",
-          "storage-location",
-          "on-hand-quantity",
-          "reserved-quantity",
-          "minimum-quantity",
-          "maximum-quantity",
-          "reorder-point",
-          "last-updated"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

@@ -112,7 +112,6 @@
       "adopt": {
         "entity": "ProcurementDemand",
         "table": { "name": "ProcurementDemands", "key": "ProcurementDemandId" },
-        "same": ["source-type", "description", "quantity", "status", "raised-at", "material-item", "work-order", "decision-reason", "decided-at"],
         "columns": {
           "source-requisition": "SourceId",
           "source-row": "SourceId",

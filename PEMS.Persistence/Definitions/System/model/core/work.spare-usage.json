@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceSpareUsages", "key": "MaintenanceSpareUsageId" },
-        "same": ["work-order", "material-item", "quantity", "unit-cost", "total-cost", "returned-quantity", "usage-date"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

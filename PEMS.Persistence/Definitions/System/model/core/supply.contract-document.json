@@ -32,7 +32,6 @@
             ]
           }
         },
-        "same": ["contract", "document-no", "title", "document-type", "clause-reference", "status", "project", "document-kind"],
         "columns": { "ai-stage": "AIWorkflowStage", "frozen": "IsFrozen", "on-hold": "IsOnHold" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

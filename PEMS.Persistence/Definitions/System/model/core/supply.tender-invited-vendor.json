@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "TenderInvitedVendor",
         "table": { "name": "TenderInvitedVendors", "key": "TenderInvitedVendorId" },
-        "same": ["tender", "vendor", "invited-date", "qualification-confirmed"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

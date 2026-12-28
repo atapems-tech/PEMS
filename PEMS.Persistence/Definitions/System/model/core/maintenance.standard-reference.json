@@ -13,20 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "StandardReferences", "key": "StandardReferenceId" },
-        "same": [
-          "code",
-          "organization",
-          "standard-number",
-          "title",
-          "title-fa",
-          "category",
-          "description",
-          "is-system-default",
-          "edition",
-          "effective-from",
-          "effective-to",
-          "status"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

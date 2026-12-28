@@ -24,7 +24,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "StorageRoutes", "key": "StorageRouteId" },
-        "same": ["module", "document-type", "storage-provider", "relative-root-path", "is-enabled", "is-default", "priority"],
         "write": false,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

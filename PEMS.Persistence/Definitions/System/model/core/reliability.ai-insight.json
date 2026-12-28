@@ -43,7 +43,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AIReliabilityInsights", "key": "AIReliabilityInsightId" },
-        "same": ["equipment", "equipment-class", "model-name", "confidence", "review-comment", "generated-date"],
         "columns": {
           "type": "InsightType",
           "suggestion": "SuggestionText",

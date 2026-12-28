@@ -31,7 +31,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderLabors", "key": "WorkOrderLaborId" },
-        "same": ["work-order", "employee", "team", "work-date", "regular-hours", "overtime-hours", "rate", "overtime-rate", "labor-cost", "notes"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

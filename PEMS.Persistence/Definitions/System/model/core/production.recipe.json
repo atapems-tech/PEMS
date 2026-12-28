@@ -17,18 +17,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "ProductionRecipes", "key": "ProductionRecipeId" },
-        "same": [
-          "code",
-          "name",
-          "production-product",
-          "product-code",
-          "product-name",
-          "version-number",
-          "manufacturing-mode",
-          "base-output-quantity",
-          "base-output-unit",
-          "notes"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

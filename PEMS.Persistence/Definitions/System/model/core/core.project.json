@@ -12,7 +12,6 @@
       "adopt": {
         "entity": "Project",
         "table": { "name": "Projects", "key": "ProjectId" },
-        "same": ["project-code", "project-name", "client-name", "status", "end-date", "job-number", "location", "plant-code", "start-date", "unit-code"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

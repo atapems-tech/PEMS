@@ -123,7 +123,6 @@
       "adopt": {
         "entity": "StoreRequisition",
         "table": { "name": "StoreRequisitions", "key": "StoreRequisitionId" },
-        "same": ["requisition-number", "warehouse", "work-order", "requested-by", "requested-date", "purpose", "approved-by", "approved-date"],
         "columns": {
           "state": {
             "column": "Status",

@@ -15,7 +15,6 @@
       "adopt": {
         "entity": "ProductionOutput",
         "table": { "name": "ProductionOutputs", "key": "ProductionOutputId" },
-        "same": ["quantity", "uom", "employee", "transaction-date", "notes"],
         "columns": {
           "run": "ProductionRunId",
           "material": "MaterialItemId",

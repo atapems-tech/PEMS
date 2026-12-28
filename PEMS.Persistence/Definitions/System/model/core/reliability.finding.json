@@ -10,26 +10,7 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "finding", "titleField": "description" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "Findings", "key": "FindingId" },
-        "same": [
-          "equipment",
-          "condition-reading",
-          "inspection-record",
-          "observed-at",
-          "description",
-          "recommended-action",
-          "condition",
-          "failure-mode",
-          "failure-cause",
-          "work-request",
-          "status"
-        ],
-        "write": true,
-        "system": { "use": "reliability.system-columns" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "Findings", "key": "FindingId" }, "write": true, "system": { "use": "reliability.system-columns" } } },
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
       { "slug": "condition-reading", "type": "lookup", "title": { "en": "Condition reading", "fa": "قرائت" }, "target": "reliability.condition-reading" },

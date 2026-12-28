@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "WorkItemStatusTransition",
         "table": { "name": "WorkItemStatusTransitions", "key": "WorkItemStatusTransitionId" },
-        "same": ["work-space", "from-status", "to-status"],
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

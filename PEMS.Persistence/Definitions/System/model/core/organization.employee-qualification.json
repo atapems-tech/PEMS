@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "EmployeeQualification",
         "table": { "name": "EmployeeQualifications", "key": "EmployeeQualificationId" },
-        "same": ["employee", "qualification", "issuer", "issue-date", "expiry-date", "evidence-document-path"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

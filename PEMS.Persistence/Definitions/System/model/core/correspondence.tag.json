@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "Tag",
         "table": { "name": "Tags", "key": "TagId" },
-        "same": ["name", "color", "sort-order"],
         "columns": { "parent": "ParentTagId", "owner": "OwnerUserId", "creator": "CreatedById" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

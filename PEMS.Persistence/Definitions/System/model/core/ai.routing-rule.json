@@ -21,7 +21,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "RoutingRules", "key": "RoutingRuleId" },
-        "same": ["target-module", "description"],
         "columns": { "category": "DocumentCategory", "auto-route": "AllowAutoRouting" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

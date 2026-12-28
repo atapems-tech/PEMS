@@ -15,19 +15,6 @@
       "adopt": {
         "entity": "MechanicalEquipment",
         "table": { "name": "MechanicalEquipments", "key": "MechanicalEquipmentId" },
-        "same": [
-          "equipment",
-          "tag-number",
-          "equipment-type",
-          "design-pressure",
-          "design-temperature",
-          "operating-pressure",
-          "operating-temperature",
-          "material",
-          "manufacturer",
-          "model",
-          "description"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

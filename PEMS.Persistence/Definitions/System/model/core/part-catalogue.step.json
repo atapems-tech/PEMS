@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueWorkflowStep",
         "table": { "name": "PartCatalogueWorkflowSteps", "key": "WorkflowStepId" },
-        "same": ["step-key", "step-order", "name-en", "name-fa", "kind", "approver-source", "condition-key", "needs-confirmation"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

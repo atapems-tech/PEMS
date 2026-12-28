@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ProductionDowntimeEvent",
         "table": { "name": "ProductionDowntimeEvents", "key": "ProductionDowntimeEventId" },
-        "same": ["equipment", "start-time", "end-time", "description", "source-work-request"],
         "columns": { "run": "ProductionRunId", "work-center": "ProductionWorkCenterId", "cause": "CauseCategory" },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

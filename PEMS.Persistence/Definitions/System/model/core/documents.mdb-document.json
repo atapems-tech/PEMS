@@ -30,7 +30,6 @@
       "adopt": {
         "entity": "MDBDocument",
         "table": { "name": "MDBDocuments", "key": "MDBDocumentId" },
-        "same": ["document", "title", "dvd-volume-no", "is-not-applicable", "notes"],
         "columns": { "mdb": "MDBId", "part": { "column": "Part", "values": { "a": "A", "b": "B", "c": "C" } } },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

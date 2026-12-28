@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "SecurityEvents", "key": "SecurityEventId" },
-        "same": ["event-type", "method", "result", "failure-reason", "actor-user-name", "target-user-name", "ip-address", "occurred-at-utc", "forwarded-to-siem-at"],
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }

@@ -24,7 +24,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "FailureModes", "key": "FailureModeId" },
-        "same": ["code", "name", "name-fa", "description", "equipment-class", "display-order"],
         "columns": {
           "system-default": "IsSystemDefault",
           "causes": { "links": "FailureModeCause", "key": "FailureModeId", "value": "FailureCauseId", "table": "FailureModeCauses" },

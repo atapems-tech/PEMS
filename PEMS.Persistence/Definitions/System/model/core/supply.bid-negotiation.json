@@ -14,20 +14,6 @@
       "adopt": {
         "entity": "BidNegotiation",
         "table": { "name": "BidNegotiations", "key": "BidNegotiationId" },
-        "same": [
-          "bid",
-          "round-no",
-          "participants",
-          "previous-value",
-          "negotiated-value",
-          "commercial-changes",
-          "technical-changes",
-          "contractual-changes",
-          "justification",
-          "supporting-document-reference",
-          "approved-by",
-          "approved-date"
-        ],
         "columns": { "negotiation-status": "Status" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

@@ -53,7 +53,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "BarcodeIdentities", "key": "BarcodeIdentityId" },
-        "same": ["code", "symbology", "target-type", "target-id", "status", "print-count", "disabled-by", "disable-reason", "revoked-by", "revoke-reason"],
         "columns": {
           "generated-by": "CreatedById",
           "last-printed-at": "LastPrintedDate",

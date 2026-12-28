@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueRequestAttachment",
         "table": { "name": "PartCatalogueRequestAttachments", "key": "RequestAttachmentId" },
-        "same": ["file-name", "storage-key", "content-type", "file-size", "file-hash", "kind"],
         "columns": { "request": "PartCatalogueRequestId", "uploaded-by": "UploadedByEmployeeId" },
         "system": { "is-active": "IsActive", "created-at": "UploadedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

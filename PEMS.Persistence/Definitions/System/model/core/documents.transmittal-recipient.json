@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "TransmittalRecipient",
         "table": { "name": "TransmittalRecipients", "key": "TransmittalRecipientId" },
-        "same": ["transmittal", "name", "recipient-type", "organization", "response-required", "acknowledged-at", "acknowledged-by", "acknowledgement-note"],
         "write": true,
         "system": { "use": "documents.system-columns" }
       }

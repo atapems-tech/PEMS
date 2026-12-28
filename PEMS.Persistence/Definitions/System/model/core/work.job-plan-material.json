@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "JobPlanRequiredMaterials", "key": "JobPlanRequiredMaterialId" },
-        "same": ["job-plan", "material-item", "required-quantity"],
         "columns": { "uom": "UomId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

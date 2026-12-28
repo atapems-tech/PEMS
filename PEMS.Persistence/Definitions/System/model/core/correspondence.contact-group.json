@@ -15,7 +15,6 @@
         "entity": "LetterContactGroup",
         "table": { "name": "LetterContactGroups", "key": "LetterContactGroupId" },
         "columns": {
-          "name": "Name",
           "owner": "OwnerUserId",
           "employees": {
             "links": "LetterContactGroupMember",

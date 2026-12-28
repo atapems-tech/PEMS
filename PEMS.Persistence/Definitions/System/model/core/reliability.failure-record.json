@@ -117,7 +117,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "FailureRecords", "key": "FailureRecordId" },
-        "same": ["equipment", "work-order", "failure-date", "root-cause", "corrective-action", "downtime-hours", "description"],
         "columns": { "mode": "FailureModeId", "mode-text": "FailureMode", "cause": "FailureCauseId", "cause-text": "FailureCause", "effect": "FailureEffect" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": false

@@ -126,21 +126,6 @@
       "adopt": {
         "entity": "Permit",
         "table": { "name": "Permits", "key": "PermitId" },
-        "same": [
-          "permit-number",
-          "permit-type",
-          "title",
-          "description",
-          "equipment",
-          "functional-location",
-          "work-order",
-          "priority",
-          "valid-from",
-          "valid-to",
-          "closed-date",
-          "cancellation-reason",
-          "revocation-reason"
-        ],
         "columns": {
           "requested-by": "RequestedByEmployeeId",
           "issuer": "PermitIssuerEmployeeId",

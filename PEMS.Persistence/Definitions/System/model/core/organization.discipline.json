@@ -24,7 +24,6 @@
       "adopt": {
         "entity": "Discipline",
         "table": { "name": "Disciplines", "key": "DisciplineId" },
-        "same": ["name", "code", "description", "import-aliases", "transmittal-code"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

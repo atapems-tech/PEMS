@@ -16,7 +16,6 @@
       "adopt": {
         "entity": "ProductionOrder",
         "table": { "name": "ProductionOrders", "key": "ProductionOrderId" },
-        "same": ["order-number", "planned-quantity", "uom", "equipment", "notes", "cancellation-reason", "hold-reason"],
         "columns": {
           "material": "MaterialItemId",
           "product": "ProductionProductId",

@@ -13,25 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "StorageProviders", "key": "StorageProviderId" },
-        "same": [
-          "name",
-          "code",
-          "provider-type",
-          "host",
-          "port",
-          "username",
-          "root-path",
-          "base-url",
-          "use-ssl",
-          "use-passive-mode",
-          "allow-read",
-          "allow-write",
-          "allow-delete",
-          "is-enabled",
-          "is-default",
-          "last-health-status",
-          "last-health-check-at"
-        ],
         "write": false,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

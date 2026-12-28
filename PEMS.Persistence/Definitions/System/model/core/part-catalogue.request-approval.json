@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueRequestApproval",
         "table": { "name": "PartCatalogueRequestApprovals", "key": "RequestApprovalId" },
-        "same": ["step-key", "action", "comment", "from-status", "to-status", "action-date"],
         "columns": { "request": "PartCatalogueRequestId", "actor": "ActorEmployeeId" },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

@@ -13,27 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "TableExtractionRows", "key": "TableExtractionRowId" },
-        "same": [
-          "tag-number",
-          "description",
-          "junction-box",
-          "terminal",
-          "cable-no",
-          "marshalling-cabinet",
-          "marshalling-terminal",
-          "system-cabinet",
-          "io-card",
-          "io-channel",
-          "io-address",
-          "dcs-tag-no",
-          "loop-no",
-          "system",
-          "signal-class",
-          "remarks",
-          "match-status",
-          "review-comment",
-          "reviewed-by"
-        ],
         "columns": {
           "batch": "TableExtractionBatchId",
           "raw-extra": "RawExtraJson",

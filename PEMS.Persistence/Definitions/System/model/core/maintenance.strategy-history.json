@@ -84,7 +84,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceStrategyHistories", "key": "MaintenanceStrategyHistoryId" },
-        "same": ["version-number", "action", "from-status", "to-status", "changes-summary", "comment", "actor-name", "timestamp", "actor-employee"],
         "columns": { "strategy": "MaintenanceStrategyId", "assignment": "MaintenanceStrategyAssignmentId" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

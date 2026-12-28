@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "MrsImportBatches", "key": "MrsImportBatchId" },
-        "same": ["source-file-name", "source-sheet", "status", "total-rows", "import-date"],
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }

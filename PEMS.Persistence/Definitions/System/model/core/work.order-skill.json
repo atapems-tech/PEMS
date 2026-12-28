@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "RequiredSkill",
         "table": { "name": "RequiredSkills", "key": "RequiredSkillId" },
-        "same": ["work-order", "skill", "planned-hours"],
         "columns": { "minimum-level": "MinimumProficiencyLevel" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

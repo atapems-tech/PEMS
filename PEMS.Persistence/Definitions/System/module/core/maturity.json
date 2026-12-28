@@ -77,14 +77,12 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "assessment", "sub-process", "current-level", "target-level"],
               "rows": [
-                {
-                  "key": "DEMO-MA-1-R1",
-                  "values": { "assessment": "DEMO-MA-1", "sub-process": "Self-assessment and benchmarking", "current-level": 2, "target-level": 3 }
-                },
-                { "key": "DEMO-MA-1-R2", "values": { "assessment": "DEMO-MA-1", "sub-process": "Continuous improvement", "current-level": 2, "target-level": 3 } },
-                { "key": "DEMO-MA-1-R3", "values": { "assessment": "DEMO-MA-1", "sub-process": "Transformation", "current-level": 1, "target-level": 2 } },
-                { "key": "DEMO-MA-1-R4", "values": { "assessment": "DEMO-MA-1", "sub-process": "Maturity and review", "current-level": 2, "target-level": 3 } }
+                ["DEMO-MA-1-R1", "DEMO-MA-1", "Self-assessment and benchmarking", 2, 3],
+                ["DEMO-MA-1-R2", "DEMO-MA-1", "Continuous improvement", 2, 3],
+                ["DEMO-MA-1-R3", "DEMO-MA-1", "Transformation", 1, 2],
+                ["DEMO-MA-1-R4", "DEMO-MA-1", "Maturity and review", 2, 3]
               ]
             }
           ]

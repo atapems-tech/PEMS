@@ -78,91 +78,78 @@
           "list": "letter-template",
           "owner": "application",
           "table": { "entity": "LetterTemplate", "matchBy": ["name", "letterType"] },
+          "columns": ["key", "name", "letterType", "subject", "body", "priority", "confidentialityLevel", "isActive"],
           "rows": [
-            {
-              "key": "request",
-              "values": {
-                "name": "Request / درخواست",
-                "letterType": "Internal",
-                "subject": "درخواست: ",
-                "body": "<p>با سلام و احترام،</p><p>بدین‌وسیله از شما درخواست می‌شود در خصوص ................ اقدام لازم را تا تاریخ ................ انجام دهید.</p><p><strong>توضیحات:</strong></p><ul><li>................</li></ul><p>پیشاپیش از همکاری شما سپاسگزارم.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "Normal",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "information-bulletin",
-              "values": {
-                "name": "Information Bulletin / اطلاع‌رسانی",
-                "letterType": "Internal",
-                "subject": "اطلاع‌رسانی: ",
-                "body": "<p>با سلام و احترام،</p><p>به اطلاع می‌رساند که ................</p><p><strong>نکات کلیدی:</strong></p><ul><li>................</li><li>................</li></ul><p>این نامه صرفاً جهت اطلاع است و نیاز به پاسخ ندارد.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "Normal",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "policy-notice",
-              "values": {
-                "name": "Policy Notice / ابلاغ سیاست",
-                "letterType": "Internal",
-                "subject": "ابلاغ سیاست: ",
-                "body": "<p>با سلام و احترام،</p><p>سیاست/دستورالعمل «................» از تاریخ ................ لازم‌الاجرا است.</p><p><strong>دامنه‌ی اجرا:</strong> ................</p><p><strong>الزامات:</strong></p><ol><li>................</li><li>................</li></ol><p>خواهشمند است همکاران در واحد خود اطلاع‌رسانی و اجرای آن را پیگیری کنند.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "High",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "approval",
-              "values": {
-                "name": "Approval / درخواست تایید",
-                "letterType": "Internal",
-                "subject": "درخواست تایید: ",
-                "body": "<p>با سلام و احترام،</p><p>خواهشمند است نسبت به بررسی و تایید ................ اقدام فرمایید.</p><p><strong>خلاصه:</strong> ................</p><p><strong>پیوست‌ها:</strong> ................</p><p>منتظر اعلام نظر شما تا تاریخ ................ هستم.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "High",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "recommendation",
-              "values": {
-                "name": "Recommendation / پیشنهاد",
-                "letterType": "Internal",
-                "subject": "پیشنهاد: ",
-                "body": "<p>با سلام و احترام،</p><p><strong>وضع موجود:</strong> ................</p><p><strong>پیشنهاد:</strong> ................</p><p><strong>مزایا:</strong></p><ul><li>................</li></ul><p><strong>هزینه/زمان تقریبی:</strong> ................</p><p>در صورت موافقت، اقدامات بعدی هماهنگ خواهد شد.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "Normal",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            },
-            {
-              "key": "formal-notice",
-              "values": {
-                "name": "Formal Notice / ابلاغیه‌ی رسمی",
-                "letterType": "Internal",
-                "subject": "ابلاغیه: ",
-                "body": "<p>به: همکاران محترم</p><p>ابلاغیه‌ی شماره‌ی ................ به شرح زیر ابلاغ می‌شود:</p><ol><li>................</li><li>................</li></ol><p>این ابلاغیه از تاریخ ................ لازم‌الاجرا است و دریافت آن باید تایید شود.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "High",
-                "confidentialityLevel": "Confidential",
-                "isActive": true
-              }
-            },
-            {
-              "key": "status-report",
-              "values": {
-                "name": "Status Report / گزارش وضعیت",
-                "letterType": "Internal",
-                "subject": "گزارش وضعیت: ",
-                "body": "<p>با سلام و احترام،</p><p><strong>دوره‌ی گزارش:</strong> ................</p><p><strong>اقدامات انجام‌شده:</strong></p><ul><li>................</li></ul><p><strong>اقدامات در دست انجام:</strong></p><ul><li>................</li></ul><p><strong>مسائل و ریسک‌ها:</strong> ................</p><p><strong>برنامه‌ی دوره‌ی بعد:</strong> ................</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
-                "priority": "Normal",
-                "confidentialityLevel": "Internal",
-                "isActive": true
-              }
-            }
+            [
+              "request",
+              "Request / درخواست",
+              "Internal",
+              "درخواست: ",
+              "<p>با سلام و احترام،</p><p>بدین‌وسیله از شما درخواست می‌شود در خصوص ................ اقدام لازم را تا تاریخ ................ انجام دهید.</p><p><strong>توضیحات:</strong></p><ul><li>................</li></ul><p>پیشاپیش از همکاری شما سپاسگزارم.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
+              "Normal",
+              "Internal",
+              true
+            ],
+            [
+              "information-bulletin",
+              "Information Bulletin / اطلاع‌رسانی",
+              "Internal",
+              "اطلاع‌رسانی: ",
+              "<p>با سلام و احترام،</p><p>به اطلاع می‌رساند که ................</p><p><strong>نکات کلیدی:</strong></p><ul><li>................</li><li>................</li></ul><p>این نامه صرفاً جهت اطلاع است و نیاز به پاسخ ندارد.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
+              "Normal",
+              "Internal",
+              true
+            ],
+            [
+              "policy-notice",
+              "Policy Notice / ابلاغ سیاست",
+              "Internal",
+              "ابلاغ سیاست: ",
+              "<p>با سلام و احترام،</p><p>سیاست/دستورالعمل «................» از تاریخ ................ لازم‌الاجرا است.</p><p><strong>دامنه‌ی اجرا:</strong> ................</p><p><strong>الزامات:</strong></p><ol><li>................</li><li>................</li></ol><p>خواهشمند است همکاران در واحد خود اطلاع‌رسانی و اجرای آن را پیگیری کنند.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
+              "High",
+              "Internal",
+              true
+            ],
+            [
+              "approval",
+              "Approval / درخواست تایید",
+              "Internal",
+              "درخواست تایید: ",
+              "<p>با سلام و احترام،</p><p>خواهشمند است نسبت به بررسی و تایید ................ اقدام فرمایید.</p><p><strong>خلاصه:</strong> ................</p><p><strong>پیوست‌ها:</strong> ................</p><p>منتظر اعلام نظر شما تا تاریخ ................ هستم.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
+              "High",
+              "Internal",
+              true
+            ],
+            [
+              "recommendation",
+              "Recommendation / پیشنهاد",
+              "Internal",
+              "پیشنهاد: ",
+              "<p>با سلام و احترام،</p><p><strong>وضع موجود:</strong> ................</p><p><strong>پیشنهاد:</strong> ................</p><p><strong>مزایا:</strong></p><ul><li>................</li></ul><p><strong>هزینه/زمان تقریبی:</strong> ................</p><p>در صورت موافقت، اقدامات بعدی هماهنگ خواهد شد.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
+              "Normal",
+              "Internal",
+              true
+            ],
+            [
+              "formal-notice",
+              "Formal Notice / ابلاغیه‌ی رسمی",
+              "Internal",
+              "ابلاغیه: ",
+              "<p>به: همکاران محترم</p><p>ابلاغیه‌ی شماره‌ی ................ به شرح زیر ابلاغ می‌شود:</p><ol><li>................</li><li>................</li></ol><p>این ابلاغیه از تاریخ ................ لازم‌الاجرا است و دریافت آن باید تایید شود.</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
+              "High",
+              "Confidential",
+              true
+            ],
+            [
+              "status-report",
+              "Status Report / گزارش وضعیت",
+              "Internal",
+              "گزارش وضعیت: ",
+              "<p>با سلام و احترام،</p><p><strong>دوره‌ی گزارش:</strong> ................</p><p><strong>اقدامات انجام‌شده:</strong></p><ul><li>................</li></ul><p><strong>اقدامات در دست انجام:</strong></p><ul><li>................</li></ul><p><strong>مسائل و ریسک‌ها:</strong> ................</p><p><strong>برنامه‌ی دوره‌ی بعد:</strong> ................</p><p>{{SenderName}}<br>{{SenderTitle}} – {{SenderDepartment}}<br>{{Date}}</p>",
+              "Normal",
+              "Internal",
+              true
+            ]
           ]
         }
       }

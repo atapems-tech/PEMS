@@ -28,7 +28,6 @@
       "adopt": {
         "entity": "ShiftHandover",
         "table": { "name": "ShiftHandovers", "key": "ShiftHandoverId" },
-        "same": ["shift-label", "handover-date", "status", "prepared-date", "acknowledged-date", "completed-date", "incoming-employee", "notes", "outgoing-employee"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }

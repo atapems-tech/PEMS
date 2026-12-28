@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "DocumentTagLinks", "key": "DocumentTagLinkId" },
-        "same": ["review-status", "confidence"],
         "columns": { "document": "DocumentId", "tag": "EquipmentTagId", "ai-proposed": "IsAIProposed" },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

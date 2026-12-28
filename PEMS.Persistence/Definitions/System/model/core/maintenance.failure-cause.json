@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "FailureCauses", "key": "FailureCauseId" },
-        "same": ["code", "name", "name-fa", "display-order"],
         "columns": {
           "system-default": "IsSystemDefault",
           "mechanisms": { "links": "FailureCauseMechanism", "key": "FailureCauseId", "value": "FailureMechanismId", "table": "FailureCauseMechanisms" }

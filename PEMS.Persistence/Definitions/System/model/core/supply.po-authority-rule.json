@@ -25,7 +25,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "PurchaseOrderAuthorityRules", "key": "PurchaseOrderAuthorityRuleId" },
-        "same": ["level", "min-amount", "max-amount", "currency", "approver-role", "description"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

@@ -14,7 +14,7 @@
       "adopt": {
         "entity": "WorkItemLink",
         "table": { "name": "WorkItemLinks", "key": "WorkItemLinkId" },
-        "columns": { "source": "SourceTaskItemId", "link-type": "LinkType", "target": "TargetTaskItemId" },
+        "columns": { "source": "SourceTaskItemId", "target": "TargetTaskItemId" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

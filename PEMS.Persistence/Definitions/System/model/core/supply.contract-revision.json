@@ -14,20 +14,6 @@
       "adopt": {
         "entity": "ContractRevision",
         "table": { "name": "ContractRevisions", "key": "ContractRevisionId" },
-        "same": [
-          "contract",
-          "revision-no",
-          "change-type",
-          "previous-value",
-          "new-value",
-          "reason",
-          "change-description",
-          "requested-by",
-          "requested-date",
-          "approved-by",
-          "approved-date",
-          "status"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
       }

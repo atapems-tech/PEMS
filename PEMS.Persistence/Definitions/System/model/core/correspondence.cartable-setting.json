@@ -11,7 +11,6 @@
       "adopt": {
         "entity": "LetterUserSetting",
         "table": { "name": "LetterUserSettings", "key": "LetterUserSettingId" },
-        "same": ["density", "hidden-columns", "frozen-columns", "confirm-trash", "page-size"],
         "columns": { "owner": "ApplicationUserId", "view": "DefaultView", "open-preview": "OpenPreviewPane", "mark-read": "MarkReadOnOpen" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": "UpdatedDate", "updated-by": null },
         "write": true

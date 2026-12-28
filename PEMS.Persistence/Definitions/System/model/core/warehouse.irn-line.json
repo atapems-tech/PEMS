@@ -14,22 +14,6 @@
       "adopt": {
         "entity": "IrnReceiptLine",
         "table": { "name": "IrnReceiptLines", "key": "IrnReceiptLineId" },
-        "same": [
-          "material-item",
-          "received-quantity",
-          "accepted-quantity",
-          "rejected-quantity",
-          "hold-quantity",
-          "uom",
-          "notes",
-          "rejection-action",
-          "hold-accepted-quantity",
-          "hold-rejected-quantity",
-          "hold-resolved-at",
-          "storage-location",
-          "hold-resolution-notes",
-          "rejection-decided-at"
-        ],
         "columns": { "irn": "IrnReceiptId", "hold-resolved-by": "HoldResolvedByUserName", "order-line": "PurchaseOrderLineId", "rejection-decided-by": "RejectionDecidedByUserName" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

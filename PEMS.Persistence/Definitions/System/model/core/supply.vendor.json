@@ -34,24 +34,6 @@
       "adopt": {
         "entity": "Vendor",
         "table": { "name": "Vendors", "key": "VendorId" },
-        "same": [
-          "name",
-          "vendor-code",
-          "country",
-          "contact-name",
-          "contact-email",
-          "contact-phone",
-          "risk-level",
-          "risk-score",
-          "risk-assessed-date",
-          "qualification-status",
-          "qualification-category",
-          "qualification-effective-date",
-          "qualification-expiry-date",
-          "qualification-evidence-reference",
-          "qualification-reviewed-by",
-          "qualification-notes"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

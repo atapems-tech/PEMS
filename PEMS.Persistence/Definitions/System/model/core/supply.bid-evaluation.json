@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "BidEvaluation",
         "table": { "name": "BidEvaluations", "key": "BidEvaluationId" },
-        "same": ["bid", "evaluation-type", "evaluator", "discipline-role", "decision", "comment", "evaluation-date"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

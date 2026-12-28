@@ -96,7 +96,6 @@
       "adopt": {
         "entity": "PurchaseOrderLine",
         "table": { "name": "PurchaseOrderLines", "key": "PurchaseOrderLineId" },
-        "same": ["line-no", "description", "quantity", "material-item", "tender", "inspection-released-at"],
         "columns": { "order": "PoId", "warehouse-id": "WarehouseId", "inspection-plan": "InspectionTestPlanId" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }

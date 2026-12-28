@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "TransmittalItem",
         "table": { "name": "TransmittalItems", "key": "TransmittalItemId" },
-        "same": ["transmittal", "document", "revision-no", "remarks", "snapshot-file-name", "snapshot-file-hash", "snapshot-file-size"],
         "columns": { "revision-id": "DocumentRevisionId", "attachment-id": "DocumentAttachmentId" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }

@@ -11,20 +11,6 @@
       "adopt": {
         "entity": "IsolationPoint",
         "table": { "name": "IsolationPoints", "key": "IsolationPointId" },
-        "same": [
-          "permit",
-          "equipment",
-          "asset",
-          "functional-location",
-          "energy-type",
-          "location",
-          "normal-state",
-          "lock-number",
-          "tag-number",
-          "isolated-date",
-          "verified-date",
-          "deisolated-date"
-        ],
         "columns": {
           "required-state": "RequiredIsolationState",
           "method": "IsolationMethod",

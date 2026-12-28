@@ -27,7 +27,6 @@
       "adopt": {
         "entity": "LetterRoutingRule",
         "table": { "name": "LetterRoutingRules", "key": "LetterRoutingRuleId" },
-        "same": ["name", "sort-order", "apply-tag", "match-count"],
         "columns": {
           "owner": "OwnerUserId",
           "active": "IsActive",

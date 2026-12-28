@@ -136,7 +136,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "HelpArticles", "key": "HelpArticleId" },
-        "same": ["code", "article-type", "help-key", "relevant-roles", "display-order", "is-published"],
         "columns": {
           "category": "HelpCategoryId",
           "title": {

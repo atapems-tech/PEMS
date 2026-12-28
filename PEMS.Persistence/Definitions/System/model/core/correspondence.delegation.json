@@ -24,7 +24,6 @@
       "adopt": {
         "entity": "LetterDelegation",
         "table": { "name": "LetterDelegations", "key": "LetterDelegationId" },
-        "same": ["from-date", "to-date", "note"],
         "columns": { "delegator": "DelegatorUserId", "delegate": "DelegateUserId", "active": "IsActive", "revoked-at": "RevokedDate" },
         "system": { "use": "correspondence.system-columns" },
         "write": true

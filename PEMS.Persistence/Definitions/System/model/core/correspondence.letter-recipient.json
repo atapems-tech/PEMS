@@ -10,7 +10,6 @@
       "adopt": {
         "entity": "LetterRecipient",
         "table": { "name": "LetterRecipients", "key": "LetterRecipientId" },
-        "same": ["letter", "employee", "department", "external-name", "is-read", "read-date"],
         "columns": { "type": "RecipientType" },
         "system": { "use": "correspondence.system-columns" },
         "write": true

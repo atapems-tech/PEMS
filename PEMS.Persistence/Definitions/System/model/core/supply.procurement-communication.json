@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "ProcurementCommunication",
         "table": { "name": "ProcurementCommunications", "key": "ProcurementCommunicationId" },
-        "same": ["type", "subject", "body", "vendor", "raised-by-name", "raised-date", "action-status", "response-text", "responded-by-name", "response-date"],
         "columns": { "package": "ProcurementPackageId", "tender": "TenderId", "attachment": "AttachmentId" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

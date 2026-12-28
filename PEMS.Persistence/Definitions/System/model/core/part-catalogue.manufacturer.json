@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueManufacturer",
         "table": { "name": "PartCatalogueManufacturers", "key": "ManufacturerId" },
-        "same": ["name", "normalized-name", "is-local", "is-wrong"],
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }

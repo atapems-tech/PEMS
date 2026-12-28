@@ -99,25 +99,6 @@
       "adopt": {
         "entity": "Equipment",
         "table": { "name": "Equipments", "key": "EquipmentId" },
-        "same": [
-          "tag-number",
-          "name",
-          "equipment-type",
-          "project",
-          "discipline",
-          "manufacturer",
-          "model",
-          "serial-number",
-          "status",
-          "description",
-          "area",
-          "functional-location",
-          "parent-equipment",
-          "installation-date",
-          "equipment-class",
-          "classification-confidence",
-          "classification-source"
-        ],
         "columns": { "pid-number": "PIDNumber", "mr-number-raw": "MRNumberRaw", "po-number-raw": "PONumberRaw", "related-mr": "RelatedMRId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": "ModifiedBy" }

@@ -71,20 +71,6 @@
       "adopt": {
         "entity": "Tender",
         "table": { "name": "Tenders", "key": "TenderId" },
-        "same": [
-          "tender-number",
-          "title",
-          "issue-date",
-          "response-deadline",
-          "requires-vendor-qualification",
-          "technical-requirements",
-          "commercial-requirements",
-          "inspection-requirements",
-          "contractual-requirements",
-          "awarded-bid",
-          "awarded-date",
-          "awarded-by"
-        ],
         "columns": { "package": "ProcurementPackageId", "tender-status": "Status", "contract": "ContractId" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

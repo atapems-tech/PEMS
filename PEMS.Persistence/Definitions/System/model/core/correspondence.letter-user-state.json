@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "LetterUserState",
         "table": { "name": "LetterUserStates", "key": "LetterUserStateId" },
-        "same": ["letter", "trashed-date", "purged-date", "archived-date"],
         "columns": { "user": "ApplicationUserId", "trashed": "IsTrashed", "purged": "IsPurged", "archived": "IsArchived", "changed-date": "UpdatedDate" },
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

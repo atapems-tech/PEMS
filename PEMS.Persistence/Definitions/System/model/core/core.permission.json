@@ -11,7 +11,7 @@
       "adopt": {
         "table": { "name": "Permissions", "key": "PermissionId" },
         "write": false,
-        "columns": { "name": "Name", "action": "ActionName" },
+        "columns": { "action": "ActionName" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

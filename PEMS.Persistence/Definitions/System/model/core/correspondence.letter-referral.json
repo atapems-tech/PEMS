@@ -23,7 +23,6 @@
       "adopt": {
         "entity": "LetterReferral",
         "table": { "name": "LetterReferrals", "key": "LetterReferralId" },
-        "same": ["letter", "instructions", "due-date", "status", "is-read", "read-date", "response-note", "completed-date"],
         "columns": { "employee": "ReferredToEmployeeId", "department": "ReferredToDepartmentId", "referred-by": "ReferredByName", "referral-letter": "ReferralLetterId" },
         "system": { "is-active": null, "created-at": "ReferredDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "EvaluationLimits", "key": "EvaluationLimitId" },
-        "same": ["evaluation-profile", "status", "low-value", "high-value", "low-inclusive", "high-inclusive"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

@@ -86,10 +86,11 @@
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
+              "columns": ["key", "indicator", "period", "value", "entered-by"],
               "rows": [
-                { "key": "DEMO-IND-1-2030", "values": { "indicator": "DEMO-IND-01", "period": "2030", "value": 210, "entered-by": "demo.owner1" } },
-                { "key": "DEMO-IND-1-2031", "values": { "indicator": "DEMO-IND-01", "period": "2031", "value": 260, "entered-by": "demo.owner1" } },
-                { "key": "DEMO-IND-2-2030Q4", "values": { "indicator": "DEMO-IND-02", "period": "2030-Q4", "value": 70, "entered-by": "demo.owner1" } }
+                ["DEMO-IND-1-2030", "DEMO-IND-01", "2030", 210, "demo.owner1"],
+                ["DEMO-IND-1-2031", "DEMO-IND-01", "2031", 260, "demo.owner1"],
+                ["DEMO-IND-2-2030Q4", "DEMO-IND-02", "2030-Q4", 70, "demo.owner1"]
               ]
             }
           ]

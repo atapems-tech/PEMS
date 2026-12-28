@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "TenderInvitationDispatch",
         "table": { "name": "TenderInvitationDispatches", "key": "TenderInvitationDispatchId" },
-        "same": ["tender", "vendor", "to-address", "to-name", "subject", "body", "attempts", "last-error", "queued-at", "sent-at"],
         "columns": { "dispatch-status": "Status", "queued-by": "QueuedByUserName" },
         "write": true,
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

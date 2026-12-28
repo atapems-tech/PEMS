@@ -42,24 +42,6 @@
       "adopt": {
         "entity": "MaterialItem",
         "table": { "name": "MaterialItems", "key": "MaterialItemId" },
-        "same": [
-          "material-code",
-          "material-type",
-          "description",
-          "long-description",
-          "category",
-          "discipline",
-          "uom",
-          "vendor",
-          "manufacturer",
-          "manufacturer-part-number",
-          "specification",
-          "model",
-          "size",
-          "material-grade",
-          "is-stock-item",
-          "is-critical"
-        ],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

@@ -44,20 +44,6 @@
       "adopt": {
         "entity": "NonConformanceReport",
         "table": { "name": "NonConformanceReports", "key": "NonConformanceReportId" },
-        "same": [
-          "project",
-          "equipment",
-          "description",
-          "root-cause",
-          "corrective-action",
-          "preventive-action",
-          "raised-by",
-          "raised-date",
-          "dispositioned-by",
-          "dispositioned-date",
-          "closed-by",
-          "closed-date"
-        ],
         "columns": {
           "ncr-number": "NCRNumber",
           "discipline": "QCDisciplineId",

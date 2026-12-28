@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "LetterTemplate",
         "table": { "name": "LetterTemplates", "key": "LetterTemplateId" },
-        "same": ["name", "letter-type", "subject", "body", "priority"],
         "columns": { "confidentiality": "ConfidentialityLevel" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

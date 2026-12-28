@@ -127,16 +127,17 @@
           "owner": "platform",
           "recordType": "permits.execution-requirement",
           "addMissing": ["permit-type"],
+          "columns": ["key", "permit-type", "require-isolation", "require-gas-test"],
           "rows": [
-            { "key": "confined-space", "values": { "permit-type": "Confined Space", "require-isolation": true, "require-gas-test": true } },
-            { "key": "hot-work", "values": { "permit-type": "Hot Work", "require-isolation": false, "require-gas-test": true } },
-            { "key": "line-breaking", "values": { "permit-type": "Line Breaking", "require-isolation": true, "require-gas-test": true } },
-            { "key": "electrical", "values": { "permit-type": "Electrical", "require-isolation": true, "require-gas-test": false } },
-            { "key": "cold-work", "values": { "permit-type": "Cold Work", "require-isolation": false, "require-gas-test": false } },
-            { "key": "working-at-height", "values": { "permit-type": "Working at Height", "require-isolation": false, "require-gas-test": false } },
-            { "key": "excavation", "values": { "permit-type": "Excavation", "require-isolation": false, "require-gas-test": false } },
-            { "key": "radiography", "values": { "permit-type": "Radiography", "require-isolation": false, "require-gas-test": false } },
-            { "key": "other", "values": { "permit-type": "Other", "require-isolation": false, "require-gas-test": false } }
+            ["confined-space", "Confined Space", true, true],
+            ["hot-work", "Hot Work", false, true],
+            ["line-breaking", "Line Breaking", true, true],
+            ["electrical", "Electrical", true, false],
+            ["cold-work", "Cold Work", false, false],
+            ["working-at-height", "Working at Height", false, false],
+            ["excavation", "Excavation", false, false],
+            ["radiography", "Radiography", false, false],
+            ["other", "Other", false, false]
           ]
         }
       },
@@ -147,12 +148,8 @@
           "owner": "platform",
           "recordType": "permits.gas-limit",
           "addMissing": ["parameter", "permit-type"],
-          "rows": [
-            { "key": "o2", "values": { "parameter": "O2", "unit": "%VOL", "min-value": 19.5, "max-value": 23.5 } },
-            { "key": "lel", "values": { "parameter": "LEL", "unit": "%LEL", "max-value": 10 } },
-            { "key": "h2s", "values": { "parameter": "H2S", "unit": "PPM", "max-value": 10 } },
-            { "key": "co", "values": { "parameter": "CO", "unit": "PPM", "max-value": 35 } }
-          ]
+          "columns": ["key", "parameter", "unit", "min-value", "max-value"],
+          "rows": [["o2", "O2", "%VOL", 19.5, 23.5], ["lel", "LEL", "%LEL", null, 10], ["h2s", "H2S", "PPM", null, 10], ["co", "CO", "PPM", null, 35]]
         }
       },
       "permits-gas-validity": {
@@ -172,12 +169,13 @@
           "owner": "platform",
           "recordType": "permits.simops-rule",
           "addMissing": ["permit-type-a", "permit-type-b"],
+          "columns": ["key", "permit-type-a", "permit-type-b", "severity"],
           "rows": [
-            { "key": "hot-work-confined-space", "values": { "permit-type-a": "Hot Work", "permit-type-b": "Confined Space", "severity": "High" } },
-            { "key": "hot-work-line-breaking", "values": { "permit-type-a": "Hot Work", "permit-type-b": "Line Breaking", "severity": "High" } },
-            { "key": "hot-work-excavation", "values": { "permit-type-a": "Hot Work", "permit-type-b": "Excavation", "severity": "Medium" } },
-            { "key": "electrical-line-breaking", "values": { "permit-type-a": "Electrical", "permit-type-b": "Line Breaking", "severity": "Medium" } },
-            { "key": "radiography-hot-work", "values": { "permit-type-a": "Radiography", "permit-type-b": "Hot Work", "severity": "High" } }
+            ["hot-work-confined-space", "Hot Work", "Confined Space", "High"],
+            ["hot-work-line-breaking", "Hot Work", "Line Breaking", "High"],
+            ["hot-work-excavation", "Hot Work", "Excavation", "Medium"],
+            ["electrical-line-breaking", "Electrical", "Line Breaking", "Medium"],
+            ["radiography-hot-work", "Radiography", "Hot Work", "High"]
           ]
         }
       }

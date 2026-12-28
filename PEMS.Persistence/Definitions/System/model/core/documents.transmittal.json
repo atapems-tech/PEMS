@@ -15,20 +15,6 @@
       "adopt": {
         "entity": "Transmittal",
         "table": { "name": "Transmittals", "key": "TransmittalId" },
-        "same": [
-          "transmittal-no",
-          "description",
-          "transmittal-date",
-          "sent-date",
-          "sent-by",
-          "response-required",
-          "response-due-date",
-          "response-received-date",
-          "response-note",
-          "cancelled-date",
-          "cancelled-reason",
-          "cancelled-by"
-        ],
         "columns": {
           "project-id": "ProjectId",
           "from-party": "From",

@@ -14,11 +14,16 @@
       "adopt": {
         "entity": "PartCatalogueRequest",
         "table": { "name": "PartCatalogueRequests", "key": "PartCatalogueRequestId" },
-        "same": ["status", "manufacturer-part-number", "supplier-part-number", "old-manufacturer-part-number", "completed-date"],
         "columns": {
           "part-number": "AssignedPartNumber",
           "uom": "UnitOfMeasureId",
-          "description": { "child": "PartCatalogueRequestAttribute", "key": "PartCatalogueRequestId", "where": { "Name": "FREE FORMAT TEXT" }, "column": "Value", "table": "PartCatalogueRequestAttributes" }
+          "description": {
+            "child": "PartCatalogueRequestAttribute",
+            "key": "PartCatalogueRequestId",
+            "where": { "Name": "FREE FORMAT TEXT" },
+            "column": "Value",
+            "table": "PartCatalogueRequestAttributes"
+          }
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

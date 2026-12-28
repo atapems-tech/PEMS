@@ -10,7 +10,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "JobPlanRequiredSkills", "key": "JobPlanRequiredSkillId" },
-        "same": ["job-plan", "skill", "planned-hours"],
         "columns": { "minimum-level": "MinimumProficiencyLevel" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

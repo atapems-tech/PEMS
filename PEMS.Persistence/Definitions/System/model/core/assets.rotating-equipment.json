@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "RotatingEquipment",
         "table": { "name": "RotatingEquipments", "key": "RotatingEquipmentId" },
-        "same": ["mechanical-equipment", "equipment-type", "flow-rate", "head", "driver-type", "bearing-type", "lubrication-type", "description"],
         "columns": { "speed-rpm": "SpeedRPM", "power-kw": "PowerKW" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

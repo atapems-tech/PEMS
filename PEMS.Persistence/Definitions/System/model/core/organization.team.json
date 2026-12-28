@@ -31,7 +31,6 @@
       "adopt": {
         "entity": "Team",
         "table": { "name": "Teams", "key": "TeamId" },
-        "same": ["code", "name", "maintenance-group", "parent-team", "node-kind", "shift"],
         "columns": { "supervisor": "SupervisorEmployeeId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

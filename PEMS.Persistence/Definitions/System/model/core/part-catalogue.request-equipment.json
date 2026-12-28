@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "PartCatalogueRequestEquipment",
         "table": { "name": "PartCatalogueRequestEquipment", "key": "RequestEquipmentId" },
-        "same": ["equipment", "equipment-text", "installed-quantity"],
         "columns": { "request": "PartCatalogueRequestId" },
         "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

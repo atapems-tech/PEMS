@@ -15,7 +15,6 @@
       "adopt": {
         "entity": "WorkOrderMaterial",
         "table": { "name": "WorkOrderMaterials", "key": "WorkOrderMaterialId" },
-        "same": ["work-order", "material-item", "required-quantity", "supply-code"],
         "columns": { "uom": "UomId" },
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

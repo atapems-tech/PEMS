@@ -24,7 +24,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AspNetRoles", "key": "Id" },
-        "same": ["name", "display-name", "description", "domain", "category", "is-system-role", "sort-order"],
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -80,9 +79,7 @@
           "as": { "displayName": "display-name", "id": "id" },
           "search": ["name", "display-name"],
           "sort": ["name"],
-          "counts": [
-            { "name": "configuredModules", "recordType": "core.role-permission-grant", "parent": "role", "where": { "is-active": true, "permission.action": "View" } }
-          ]
+          "counts": [{ "name": "configuredModules", "recordType": "core.role-permission-grant", "parent": "role", "where": { "is-active": true, "permission.action": "View" } }]
         }
       },
       "roles": {

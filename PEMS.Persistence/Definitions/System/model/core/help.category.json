@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "HelpCategories", "key": "HelpCategoryId" },
-        "same": ["code", "name-fa", "display-order"],
         "columns": { "name": "NameEn", "icon": "IconCssClass" },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true

@@ -13,7 +13,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "WorkRequestStatusHistories", "key": "WorkRequestStatusHistoryId" },
-        "same": ["work-request", "from-status", "to-status", "changed-by", "changed-date", "reason"],
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

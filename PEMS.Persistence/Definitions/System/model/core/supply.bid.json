@@ -15,18 +15,6 @@
       "adopt": {
         "entity": "Bid",
         "table": { "name": "Bids", "key": "BidId" },
-        "same": [
-          "bid-number",
-          "tender",
-          "vendor",
-          "submitted-date",
-          "original-value",
-          "currency",
-          "negotiated-value",
-          "final-value",
-          "technical-submission-reference",
-          "commercial-submission-reference"
-        ],
         "columns": { "bid-status": "Status" },
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }

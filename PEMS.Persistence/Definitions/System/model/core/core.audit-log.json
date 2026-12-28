@@ -11,7 +11,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AuditLogs", "key": "AuditLogId" },
-        "same": ["entity-name", "entity-key-value", "action", "changed-fields-summary", "user-id", "user-name", "timestamp"],
         "columns": { "is-ai-assisted": "IsAIAssisted" },
         "write": false,
         "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }

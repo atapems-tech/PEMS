@@ -13,7 +13,7 @@
     "storage": {
       "adopt": {
         "table": { "name": "PredictiveMaintenanceResults", "key": "PredictiveMaintenanceResultId" },
-        "columns": { "model": "PredictiveMaintenanceModelId", "equipment": "EquipmentId" },
+        "columns": { "model": "PredictiveMaintenanceModelId" },
         "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
         "write": false
       }

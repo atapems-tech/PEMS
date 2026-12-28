@@ -18,26 +18,6 @@
       "adopt": {
         "entity": "DocumentComment",
         "table": { "name": "DocumentComments", "key": "DocumentCommentId" },
-        "same": [
-          "comment-no",
-          "sheet",
-          "zone",
-          "reference",
-          "required-action",
-          "due-date",
-          "comment-text",
-          "action-status",
-          "attachment",
-          "response-text",
-          "response-date",
-          "reply-attachment",
-          "closed-date",
-          "page-number",
-          "pin-x",
-          "pin-y",
-          "marks-revision-required",
-          "triggered-revision"
-        ],
         "columns": {
           "vdr-item": "DocumentId",
           "submission": "VDRSubmissionId",

@@ -13,11 +13,7 @@
     "shared": {
       "check-phase": { "use": "work.part-check", "with": { "part": "JobPlanTasks", "action": "Edit", "row": "workOrderTaskId" } },
       "log-phase": { "use": "work.part-note", "with": { "part": "JobPlanTasks", "action": "Edit", "row": "workOrderTaskId" } },
-      "change": {
-        "permission": "WorkOrder.Edit",
-        "deny": [{ "use": "work.of-another-order" }],
-        "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" }
-      },
+      "change": { "permission": "WorkOrder.Edit", "deny": [{ "use": "work.of-another-order" }], "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" } },
       "fields": [
         { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
         { "name": "workOrderTaskId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }
@@ -27,7 +23,6 @@
       "adopt": {
         "entity": "WorkOrderTask",
         "table": { "name": "WorkOrderTasks", "key": "WorkOrderTaskId" },
-        "same": ["work-order", "task-number", "title", "description", "is-completed", "completed-by"],
         "columns": { "completed-at": "CompletedDate" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

@@ -14,7 +14,6 @@
     "storage": {
       "adopt": {
         "table": { "name": "AspNetUsers", "key": "Id" },
-        "same": ["user-name", "full-name"],
         "columns": { "employee-id": "EmployeeId" },
         "write": false,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

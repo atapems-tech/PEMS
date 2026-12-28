@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "MaintenanceGroup",
         "table": { "name": "MaintenanceGroups", "key": "MaintenanceGroupId" },
-        "same": ["code", "name", "discipline", "description", "is-system-default"],
         "columns": { "parent-group": "ParentMaintenanceGroupId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true

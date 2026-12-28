@@ -43,7 +43,6 @@
       "adopt": {
         "entity": "SparePart",
         "table": { "name": "SpareParts", "key": "SparePartId" },
-        "same": ["part-number", "part-name", "manufacturer", "storage-location", "quantity-on-hand", "reorder-point", "description", "min-stock-level", "model", "unit"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

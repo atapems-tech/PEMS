@@ -14,7 +14,6 @@
       "adopt": {
         "entity": "VendorQualificationHistory",
         "table": { "name": "VendorQualificationHistories", "key": "VendorQualificationHistoryId" },
-        "same": ["vendor", "previous-status", "new-status", "category", "effective-date", "expiry-date", "evidence-reference", "changed-by", "change-date", "reason"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }

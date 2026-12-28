@@ -15,7 +15,6 @@
       "adopt": {
         "entity": "FunctionalLocation",
         "table": { "name": "FunctionalLocations", "key": "FunctionalLocationId" },
-        "same": ["code", "name", "plant", "area", "unit", "parent", "description"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
