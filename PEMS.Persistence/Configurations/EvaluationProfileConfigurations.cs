@@ -3,7 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>FKهای پروفایل به جداول مرجع اختیاری و Restrict هستند (همان قرارداد FailureTaxonomyConfigurations): رکورد پایش وضعیت هرگز به‌خاطر حذف پروفایل ناپدید نمی‌شود.</summary>
+/// <summary>The links of a profile to the master lists are optional and never cascade: no condition reading goes because its profile was deleted.</summary>
 public sealed class EvaluationProfileConfiguration() : Mapping<EvaluationProfile>(builder =>
 {
     builder.HasIndex(x => x.Code).IsUnique();

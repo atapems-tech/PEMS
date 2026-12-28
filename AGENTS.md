@@ -17,7 +17,7 @@ The pattern is **DEC: Data -> Engines -> Components**. Growing an engine or a co
 | a definition that calls module C# (`operation.invoke`, `function.call`, `computed` with a module query) | the same need as fields, formulas, rollups, sources and actions of the model |
 | a definition that reads or writes through the old engines (`entity.*` handlers, `entity*` providers, a new approval on the old workflow runtime): it goes around the rules and rights of the model (SCRUM-1398, 1399) | the `record.*` handlers and `record*` providers on the **model** of the table; the **flow** of the model |
 | a module, table or entity name, or `if (module == ...)`, in an engine or component | an input that the definition fills |
-| an `EntityCatalogDefaults` row, entity class or `DbSet` for a table a model uses | `storage.adopt.table` in the model (`name`, `key`, `columns`): no C# at all |
+| an entity class or `DbSet` for a table a model uses | `storage.adopt.table` in the model (`name`, `key`, `columns`): no C# at all |
 | a page or markup for one screen | a component of `PEMS.UI`, or a new variant or input of one |
 | the old code moved to another place | the definition, then delete the old code; moving is not progress |
 

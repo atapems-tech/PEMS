@@ -14,9 +14,8 @@ namespace PEMS.Web.Services;
 /// runner's open change set, so they go through the same check and admin publish as an edit made on this site. The steps that are not definitions keep their
 /// path: the schema update (with its backup) of an install or update, and the data sets of a feed.</summary>
 public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log, PackageFeedApplier feeds,
-    IDatabaseUpdateService updates, IDefinitionPackages packages, TimeProvider? clock = null) : IMigratorCenter
+    IDatabaseUpdateService updates, IDefinitionPackages packages) : IMigratorCenter
 {
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     public async Task<MigratorResult> InspectAsync(byte[] package, string actor)
     {
         var read = packages.Read(package);
@@ -134,7 +133,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         db.AppliedPackages.Add(new AppliedPackage
         {
             PackageHash = hash, Kind = manifest.Kind.ToString().ToLowerInvariant(), Version = manifest.ToVersion, Succeeded = succeeded,
-            Summary = summary.Length > 1000 ? summary[..1000] : summary, BackupPoint = backup, AppliedBy = actor, AppliedAtUtc = _clock.GetUtcNow().UtcDateTime,
+            Summary = summary.Length > 1000 ? summary[..1000] : summary, BackupPoint = backup, AppliedBy = actor, AppliedAtUtc = Clock.UtcNow,
         });
         await db.SaveChangesAsync();
         log.LogInformation("Migrator run by {Actor}: package {Hash} {Result}", actor, hash[..12], succeeded ? "applied" : "failed");

@@ -26,7 +26,7 @@ public class SparePart : BaseEntity
 
     public string? StorageLocation { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public bool IsActive { get; set; } = true;
 

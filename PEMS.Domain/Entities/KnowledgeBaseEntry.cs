@@ -15,7 +15,7 @@ public class KnowledgeBaseEntry : BaseEntity
 
     public string EmbeddingJson { get; set; } = string.Empty;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public DateTime? UpdatedDate { get; set; }
 }

@@ -24,15 +24,12 @@ public class NavigationMenuService : INavigationMenuService
     private readonly PEMSDbContext _ctx;
     private readonly IMemoryCache _cache;
     private readonly PEMS.Application.Definitions.HydrationCache? _hydration;
-    private readonly TimeProvider _clock;
 
-    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.HydrationCache? hydration = null,
-        TimeProvider? clock = null)
+    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.HydrationCache? hydration = null)
     {
         _ctx = ctx;
         _cache = cache;
         _hydration = hydration;   // the visible-menu results of every permission set are dropped when the menu changes
-        _clock = clock ?? TimeProvider.System;
     }
 
     public static bool IsValidIcon(string? icon) => string.IsNullOrEmpty(icon) || IconPattern.IsMatch(icon);
@@ -163,7 +160,7 @@ public class NavigationMenuService : INavigationMenuService
         row.Icon = Trim(input.Icon);
         row.BadgeKey = Trim(input.BadgeKey);
         row.IsActive = input.IsActive;
-        row.ModifiedDate = _clock.GetLocalNow().LocalDateTime;
+        row.ModifiedDate = Clock.Now;
 
         return await SaveAsync(ct);
     }
@@ -184,7 +181,7 @@ public class NavigationMenuService : INavigationMenuService
         for (var i = 0; i < siblings.Count; i++)
         {
             var order = (i + 1) * 10;
-            if (siblings[i].SortOrder != order) { siblings[i].SortOrder = order; siblings[i].ModifiedDate = _clock.GetLocalNow().LocalDateTime; }
+            if (siblings[i].SortOrder != order) { siblings[i].SortOrder = order; siblings[i].ModifiedDate = Clock.Now; }
         }
         return await SaveAsync(ct);
     }

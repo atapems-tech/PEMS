@@ -202,6 +202,12 @@ public static class RecordFields
     public static bool IsUtc(RecordType type, string name)
         => type.Adopt is null && type.Field(name) is null && name is ("created-at" or "updated-at");
 
+    /// <summary>A stored value as the reader's clock shows it.</summary>
+    public static object? Local(RecordType type, string name, object? stored) => stored is DateTime at && IsUtc(type, name) ? Clock.Local(at) : stored;
+
+    /// <summary>A value a reader or a definition gives, as the column keeps it.</summary>
+    public static object? Stored(RecordType type, string name, object? given) => given is DateTime at && IsUtc(type, name) ? Clock.Utc(at) : given;
+
     public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
 
     /// <summary>Every column of a row: the system columns, then the fields.</summary>

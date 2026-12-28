@@ -243,9 +243,7 @@ public static partial class ModelAdoptions
             // no such column; a name left out is still refused
             foreach (var slug in (write ? SystemSlugs : Required).Where(slug => !system.ContainsKey(slug)))
                 errors.Required($"{At}/system/{slug}", EngineBoth(write ? "model.writableMapsColumn" : "model.adoptedMapsColumn", slug));
-            if (write && _entity is { } entity
-                && (entity.Writable.Count > 0 || entity.CreatePermission is not null || entity.EditPermission is not null
-                || entity.DeletePermission is not null))
+            if (write && _entity is { IsWritten: true })
                 NotAllowed($"{At}/write", EngineBoth("model.catalogWritesAdoptionReadOnly", Label));
         }
 

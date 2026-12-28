@@ -253,8 +253,9 @@ public sealed class SecretColumnsTests
     [Fact]
     public void The_catalog_takes_no_secret_to_read_or_to_write()
     {
-        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<ApplicationUser>("Id", e => e.Readable("PasswordHash")));
-        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<StorageProvider>("StorageProviderId", e => e.Writable("EncryptedPassword")));
+        var errors = new List<DefinitionFieldError>();
+        EntityCatalog.Check(JsonNode.Parse("""{ "entities": { "StorageProvider": { "fields": ["EncryptedPassword"] } } }""")!.AsObject(), errors);
+        Assert.Equal("/entities/StorageProvider/fields", Assert.Single(errors).Pointer);
         Assert.All(EntityCatalog.Default().Names, n => Assert.DoesNotContain(EntityCatalog.Default().Get(n)!.Readable, p => p is "PasswordHash" or "SecurityStamp" or "EncryptedPassword"));
     }
 

@@ -31,7 +31,7 @@ public class MOC : BaseEntity
     public Equipment? RelatedEquipment { get; set; }
 
     public int? RequestedById { get; set; }
-    public DateTime RequestedDate { get; set; } = DateTime.Now;
+    public DateTime RequestedDate { get; set; } = Clock.Now;
 
     public string? RiskAssessmentText { get; set; }
     public int? RiskAssessedById { get; set; }
@@ -58,7 +58,7 @@ public class MOC : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<DocumentAttachment> Attachments { get; set; } = new List<DocumentAttachment>();
 }

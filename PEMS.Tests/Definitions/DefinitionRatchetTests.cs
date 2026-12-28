@@ -79,10 +79,9 @@ public sealed class DefinitionRatchetTests
     {
         var root = new JsonObject
         {
-            ["note"] = "Baseline of PEMS.Tests/Definitions/DefinitionRatchetTests (SCRUM-611): every Razor view and the action count of every controller. Only lower it by converting to definitions; raise it with PEMS_WRITE_RATCHET=1 and a reason in the pull request. entityEngine (SCRUM-1398): the platform tables without a model that definitions still read or write through the entity handlers; the list only gets shorter.",
+            ["note"] = "Baseline of PEMS.Tests/Definitions/DefinitionRatchetTests (SCRUM-611): every Razor view and the action count of every controller. Only lower it by converting to definitions; raise it with PEMS_WRITE_RATCHET=1 and a reason in the pull request.",
             ["views"] = new JsonArray(snapshot.Views.Select(v => (JsonNode?)v).ToArray()),
             ["actions"] = new JsonObject(snapshot.Actions.OrderBy(a => a.Key, StringComparer.Ordinal).Select(a => KeyValuePair.Create(a.Key, (JsonNode?)a.Value))),
-            [EntityEngine] = new JsonArray(EntityEngineUses().Select(u => (JsonNode?)u).ToArray()),
         };
         File.WriteAllText(BaselinePath, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n");
     }
@@ -95,8 +94,6 @@ public sealed class DefinitionRatchetTests
         var problems = Compare(Load(), current, Exempt());
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems) + Environment.NewLine + "If code is really the right answer, run with PEMS_WRITE_RATCHET=1 and explain in the pull request.");
     }
-
-    private const string EntityEngine = "entityEngine";
 
     /// <summary>SCRUM-1398: every source, action or step of the shipped definitions that reads or writes a table past the models: "handler or provider, table, definition".</summary>
     private static List<string> EntityEngineUses()
@@ -112,14 +109,8 @@ public sealed class DefinitionRatchetTests
     }
 
     [Fact]
-    public void No_definition_reads_or_writes_a_table_past_the_models_beyond_the_listed_ones()
-    {
-        var root = (JsonObject)JsonNode.Parse(File.ReadAllText(BaselinePath))!;
-        var known = ((JsonArray)root[EntityEngine]!).Select(u => (string)u!).ToList();
-        var added = EntityEngineUses().Except(known).ToList();
-        Assert.True(added.Count == 0, "Use the model of the table (record, record-options, record-aggregate, record.*), or adopt the table with storage.adopt.table: " + string.Join(Environment.NewLine, added));
-        Assert.True(known.Count <= 3, "The list of the tables without a model only gets shorter.");
-    }
+    public void No_definition_reads_or_writes_a_table_past_the_models()
+        => Assert.Empty(EntityEngineUses());   // use the model of the table (record, record-options, record.*), or adopt the table with storage.adopt.table
 
     // ---- the gate itself (no files needed)
 

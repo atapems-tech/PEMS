@@ -24,7 +24,6 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     private readonly bool _backupBeforeUpdate;
     private readonly string? _backupDirectory;
     private readonly DefinitionInstall? _install;
-    private readonly TimeProvider _clock;
 
     /// <param name="migrationCommandTimeoutMinutes">Setting Database:MigrationCommandTimeoutMinutes; the host always passes it. The default exists only so
     /// tests can build the service without the settings.</param>
@@ -34,7 +33,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     /// folder.</param>
     /// <param name="install">what follows the schema, the definitions of this version; null in a test of the schema alone.</param>
     public DatabaseUpdateService(PEMSDbContext db, ILogger<DatabaseUpdateService> logger, int migrationCommandTimeoutMinutes = 10,
-        bool backupBeforeUpdate = false, string? backupDirectory = null, DefinitionInstall? install = null, TimeProvider? clock = null)
+        bool backupBeforeUpdate = false, string? backupDirectory = null, DefinitionInstall? install = null)
     {
         _db = db;
         _logger = logger;
@@ -42,7 +41,6 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         _backupBeforeUpdate = backupBeforeUpdate;
         _backupDirectory = string.IsNullOrWhiteSpace(backupDirectory) ? null : backupDirectory.Trim();
         _install = install;
-        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<DatabaseUpdateStatusDto> GetStatusAsync(CancellationToken ct = default)
@@ -173,7 +171,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         var install = status.State == DatabaseSetupState.FirstRun;
         var run = new DatabaseUpdateRun
         {
-            StartedAtUtc = _clock.GetUtcNow().UtcDateTime, Trigger = trigger, Mode = install ? "FirstRun" : "Update", PerformedBy = performedBy,
+            StartedAtUtc = Clock.UtcNow, Trigger = trigger, Mode = install ? "FirstRun" : "Update", PerformedBy = performedBy,
             FromMigration = status.LastAppliedMigration, ToMigration = status.LastAppliedMigration
         };
         // The rollback point of an update is a backup taken right before it. An install has nothing to lose.
@@ -250,7 +248,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
                             + T("تنظیم Database:BackupDirectory را پر کنید.", "set Database:BackupDirectory."));
             }
 
-            var file = BackupFilePath(directory, connection.Database, _clock.GetUtcNow().UtcDateTime);
+            var file = BackupFilePath(directory, connection.Database, Clock.UtcNow);
             await using var command = connection.CreateCommand();
             command.CommandTimeout = _migrationCommandTimeoutMinutes * 60;
             command.CommandText = "BACKUP DATABASE @database TO DISK = @file WITH COPY_ONLY, INIT, CHECKSUM";
@@ -328,7 +326,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     {
         try
         {
-            run.CompletedAtUtc = _clock.GetUtcNow().UtcDateTime;
+            run.CompletedAtUtc = Clock.UtcNow;
             _db.DatabaseUpdateRuns.Add(run);
             await _db.SaveChangesAsync(ct);
         }

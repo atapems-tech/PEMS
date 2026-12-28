@@ -183,136 +183,31 @@
         }
       },
       "supply-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Supply",
           "entities": {
             "ContractApprovalAuthorityRule": {
-              "key": "ContractApprovalAuthorityRuleId",
-              "roles": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] },
-              "fields": {
-                "MinValue": "read-write",
-                "MaxValue": "read-write",
-                "CriticalityClass": "read-write",
-                "RequiredApproverRole": "read-write",
-                "Description": "read-write",
-                "Priority": "read-write",
-                "IsActive": "read-write"
-              }
+              "roles": ["SystemAdmin"],
+              "fields": ["MinValue", "MaxValue", "CriticalityClass", "RequiredApproverRole", "Description", "Priority", "IsActive"]
             },
-            "MaterialRequisitionQuotation": {
-              "key": "MRQId",
-              "permissions": { "read": "MaterialRequisition.View" },
-              "fields": {
-                "MRId": "read-write",
-                "MRQNumber": "read-write",
-                "ProcurementPackageId": "read",
-                "VendorName": "read-write",
-                "QuotedAmount": "read",
-                "QuotationStatus": "read-write",
-                "ApprovalStatus": "read",
-                "IsActive": "write",
-                "CreatedDate": "write"
-              },
-              "grants": [
-                {
-                  "permission": "ProcurementPackage.View",
-                  "fields": ["MRId", "MRQNumber", "ProcurementPackageId", "VendorName", "QuotedAmount", "QuotationStatus", "ApprovalStatus"]
-                }
-              ]
-            },
+            "MaterialRequisitionQuotation": { "fields": ["MRId", "MRQNumber", "VendorName", "QuotationStatus", "IsActive", "CreatedDate"] },
             "MaterialRequisition": {
-              "key": "MRId",
-              "permissions": { "read": "MaterialRequisition.View" },
-              "fields": {
-                "MRNumber": "read-write",
-                "ProjectId": "read-write",
-                "ProcurementPackageId": "read-write",
-                "DisciplineId": "read-write",
-                "EquipmentTagNumber": "read",
-                "Description": "read-write",
-                "RequiredDate": "read",
-                "ResponsibleEngineerId": "read",
-                "Status": "read-write",
-                "RelatedDocumentId": "read",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              },
-              "grants": [
-                { "permission": "Relationship.View", "fields": ["MRNumber", "EquipmentTagNumber"] },
-                { "permission": "PreProcurement.View", "fields": ["MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId"] },
-                { "permission": "ProcurementPackage.Edit", "fields": ["MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId"] },
-                { "permission": "ProcurementPackage.View", "fields": ["MRNumber", "Description", "Status", "RequiredDate", "IsActive", "ProcurementPackageId"] },
-                { "permission": "DisciplineWorkspace.View", "fields": ["DisciplineId", "ProjectId", "MRNumber", "Status"] },
-                { "permission": "Correspondence.Create", "fields": ["MRNumber", "CreatedDate"] }
-              ]
+              "fields": ["MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "Description", "Status", "IsActive", "CreatedDate"]
             },
             "ContractDocument": {
-              "key": "DocumentId",
-              "permissions": { "read": "Contracts.View", "create": "Contracts.Edit" },
-              "fields": {
-                "ContractId": "read-write",
-                "DocumentNo": "read-write",
-                "Title": "read-write",
-                "DocumentType": "read-write",
-                "ClauseReference": "read-write",
-                "Status": "read-write",
-                "CreatedDate": "read",
-                "ProjectId": "write",
-                "DocumentKind": "write"
-              }
+              "create": "Contracts.Edit",
+              "fields": ["ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "ProjectId", "DocumentKind"]
             },
             "Vendor": {
-              "key": "VendorId",
-              "permissions": { "read": "Vendors.View", "create": "Vendors.Create", "edit": "Vendors.Edit" },
-              "fields": {
-                "Name": "read-write",
-                "VendorCode": "read-write",
-                "Country": "read-write",
-                "ContactName": "read-write",
-                "ContactEmail": "read-write",
-                "ContactPhone": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write",
-                "RiskLevel": "read-write",
-                "RiskScore": "read-write",
-                "RiskAssessedDate": "read-write",
-                "QualificationStatus": "read",
-                "QualificationCategory": "read",
-                "QualificationEffectiveDate": "read",
-                "QualificationExpiryDate": "read",
-                "QualificationEvidenceReference": "read",
-                "QualificationNotes": "read"
-              },
-              "grants": [
-                { "permission": "PurchaseOrder.Create", "fields": ["Name", "IsActive"] },
-                { "permission": "IRN.Create", "fields": ["Name", "IsActive"] },
-                { "permission": "ProcurementPackage.Edit", "fields": ["Name", "IsActive"] },
-                { "permission": "Tender.Edit", "fields": ["Name", "IsActive"] },
-                { "permission": "Tender.View", "fields": ["Name"] },
-                { "permission": "MDB.View", "fields": ["Name", "IsActive"] },
-                { "permission": "VDR.View", "fields": ["Name"] },
-                { "permission": "MaterialItem.View", "fields": ["Name"] },
-                { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["Name", "IsActive"] }
+              "create": "Vendors.Create",
+              "edit": "Vendors.Edit",
+              "fields": [
+                "Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate", "RiskLevel", "RiskScore",
+                "RiskAssessedDate"
               ]
             },
-            "PurchaseOrder": {
-              "key": "PoId",
-              "permissions": { "read": "PurchaseOrder.View" },
-              "fields": {
-                "PoNumber": "read-write",
-                "ProjectId": "read-write",
-                "VendorId": "read-write",
-                "ContractId": "read",
-                "Description": "read",
-                "Value": "read",
-                "Currency": "read",
-                "Status": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              },
-              "grants": [{ "permission": "Relationship.View", "fields": ["PoNumber"] }, { "permission": "IRN.Create", "fields": ["PoNumber", "VendorId", "Status", "IsActive"] }]
-            }
+            "PurchaseOrder": { "fields": ["PoNumber", "ProjectId", "VendorId", "Status", "IsActive", "CreatedDate"] }
           }
         }
       },

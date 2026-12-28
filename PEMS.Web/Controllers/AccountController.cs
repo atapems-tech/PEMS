@@ -21,11 +21,9 @@ public class AccountController(
     ILogger<AccountController> logger,
     IWebAuthnService webAuthnService,
     IStringLocalizer<SharedResource> localizer,
-    CodePages pages,   // the pages are definitions that ship with the program (AcceptedPages/account.json)
-    TimeProvider? clock = null) : Controller
+    CodePages pages) : Controller   // the pages are definitions that ship with the program (AcceptedPages/account.json)
 {
     private readonly IStringLocalizer<SharedResource> _t = localizer;
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
     [HttpGet]
     [Authorize]
@@ -87,7 +85,7 @@ public class AccountController(
             return null;
         }
         // the temporary password of an administrator reset ends by itself; the page does not say so, and another administrator resets it again
-        if (!AdminAccountRules.IsTemporaryPasswordExpired(user.MustChangePassword, user.TemporaryPasswordExpiresAt, _clock.GetUtcNow().UtcDateTime))
+        if (!AdminAccountRules.IsTemporaryPasswordExpired(user.MustChangePassword, user.TemporaryPasswordExpiresAt, Clock.UtcNow))
             return user;
         logger.LogWarning("Login refused for {UserName}: temporary password expired.", user.UserName);
         return null;
@@ -106,7 +104,7 @@ public class AccountController(
         var result = await signInManager.PasswordSignInAsync(user.UserName!, posted["Password"]!, posted["RememberMe"] == "true", lockoutOnFailure: true);
         if (!result.Succeeded) return await RefusedSignIn(result, user, posted);
 
-        user.LastLoginDate = _clock.GetLocalNow().LocalDateTime;
+        user.LastLoginDate = Clock.Now;
         await userManager.UpdateAsync(user);
         logger.LogInformation("کاربر {UserName} وارد سیستم شد", user.UserName);
 
@@ -127,7 +125,7 @@ public class AccountController(
         var lockoutEnd = await userManager.GetLockoutEndDateAsync(user);
         logger.LogWarning("Locked-out account {UserName} attempted login. Lockout ends at {LockoutEndUtc}.", user.UserName, lockoutEnd);
         ModelState.AddModelError(string.Empty, lockoutEnd is { } end
-            ? _t["Login_Err_LockedMinutes", Math.Max(1, (int)Math.Ceiling((end - _clock.GetUtcNow()).TotalMinutes))]
+            ? _t["Login_Err_LockedMinutes", Math.Max(1, (int)Math.Ceiling((end - Clock.UtcNow).TotalMinutes))]
             : _t["Login_Err_Locked"]);
         return await SignInPage(posted);
     }

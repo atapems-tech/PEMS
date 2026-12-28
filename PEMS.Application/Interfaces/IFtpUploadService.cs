@@ -2,7 +2,6 @@ namespace PEMS.Application.Interfaces;
 
 public interface IFtpUploadService
 {
-    Task<string> UploadAsync(Stream fileStream, string fileName, string remoteFolder);
-
-    bool IsConfigured { get; }
+    /// <summary>Sends the file and gives its full path on the server.</summary>
+    Task<string> UploadAsync(Stream content, string fileName, string remoteFolder);
 }

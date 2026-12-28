@@ -5,17 +5,9 @@ namespace PEMS.Domain.Entities;
 /// <summary>A reusable preventive maintenance template on an equipment class: the source new plans are proposed or made from, never a plan itself
 /// (MaintenancePlan belongs to one equipment). Its frequency fields have the shape of those of MaintenancePlan, so making a plan copies field by
 /// field.</summary>
-public class PMTemplate : BaseEntity
+public class PMTemplate : MasterListEntity
 {
     public int PMTemplateId { get; set; }
-
-    public string Code { get; set; } = string.Empty;
-
-    public string Name { get; set; } = string.Empty;
-
-    public string? NameFa { get; set; }
-
-    public string? Description { get; set; }
 
     public int? EquipmentClassId { get; set; }
     public EquipmentClass? EquipmentClass { get; set; }
@@ -37,12 +29,4 @@ public class PMTemplate : BaseEntity
 
     public int? StandardReferenceId { get; set; }
     public StandardReference? StandardReference { get; set; }
-
-    public bool IsSystemDefault { get; set; }
-
-    public bool IsActive { get; set; } = true;
-
-    public int DisplayOrder { get; set; }
-
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
 }

@@ -76,7 +76,7 @@ public class ProcurementApprovalBreakGlassTests
     [InlineData("Tender", "Edit", false)]
     [InlineData("Equipment", "Approve", false)]                  // بای‌پس سراسری برای ماژول‌های دیگر دست‌نخورده
     public void RequiresExplicitGrant_CoversExactlyTheVerifiedSensitiveApprovals(string resource, string action, bool expected)
-        => Assert.Equal(expected, AccessControlService.RequiresExplicitGrant(resource, action));
+        => Assert.Equal(expected, AccessRule.RequiresExplicitGrant(resource, action));
 
     // ───────────────────── SystemAdmin bypass scope (role-only path) ─────────────────────
 

@@ -86,12 +86,9 @@ public sealed class PemsUserManager(
     IServiceProvider services,
     ILogger<UserManager<ApplicationUser>> logger,
     PEMSDbContext ctx,
-    IOptions<PasswordHistoryOptions> history,
-    TimeProvider? clock = null)
+    IOptions<PasswordHistoryOptions> history)
     : UserManager<ApplicationUser>(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
 {
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
-
     public override async Task<IdentityResult> UpdateAsync(ApplicationUser user)
     {
         var row = ctx.Entry(user);
@@ -128,7 +125,7 @@ public sealed class PemsUserManager(
             .Skip(count - 1)
             .ToListAsync();
         ctx.PasswordHistory.RemoveRange(older);
-        ctx.PasswordHistory.Add(new PasswordHistoryEntry { UserId = user.Id, PasswordHash = replacedHash, ReplacedAtUtc = _clock.GetUtcNow().UtcDateTime });
+        ctx.PasswordHistory.Add(new PasswordHistoryEntry { UserId = user.Id, PasswordHash = replacedHash, ReplacedAtUtc = Clock.UtcNow });
         await ctx.SaveChangesAsync();
     }
 }

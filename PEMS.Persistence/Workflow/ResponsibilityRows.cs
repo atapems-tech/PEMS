@@ -48,11 +48,12 @@ public static class ResponsibilityRows
 
     public static async Task<int> EnsureAsync(PEMSDbContext db, IEnumerable<ShippedResponsible> owners, CancellationToken ct)
     {
-        var created = 0;
-        foreach (var r in owners)
+        var wanted = owners.DistinctBy(r => r.Key, StringComparer.OrdinalIgnoreCase).ToList();
+        if (wanted.Count == 0) return 0;
+        var there = await db.WorkflowActorResponsibilities.Select(x => x.ResponsibilityKey).ToListAsync(ct);
+        var missing = wanted.ExceptBy(there, r => r.Key, StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (var r in missing)
         {
-            if (await db.WorkflowActorResponsibilities.AnyAsync(x => x.ResponsibilityKey == r.Key, ct)
-                || db.WorkflowActorResponsibilities.Local.Any(x => x.ResponsibilityKey == r.Key)) continue;
             var manager = r.Kind == ShippedResponsible.RequesterManager;
             var level = r.Level ?? 1;
             db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility
@@ -66,10 +67,9 @@ public static class ResponsibilityRows
                 SelectionStrategy = manager ? ActorSelectionStrategies.Queue : ActorSelectionStrategies.SingleActor,
                 IsActive = true,
             });
-            created++;
         }
-        if (created > 0) await db.SaveChangesAsync(ct);
-        return created;
+        if (missing.Count > 0) await db.SaveChangesAsync(ct);
+        return missing.Count;
     }
 
     /// <summary>The owners a model flow declares: each <c>responsible</c> of its statuses (an object, or a list of them) of the kind

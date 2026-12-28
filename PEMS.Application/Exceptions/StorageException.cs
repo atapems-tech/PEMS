@@ -17,14 +17,9 @@ public class StorageException : Exception
 
 public static class StorageErrorCodes
 {
-    public const string StorageProviderNotFound = "StorageProviderNotFound";
-    public const string StorageProviderDisabled = "StorageProviderDisabled";
     public const string StorageUnavailable = "StorageUnavailable";
     public const string StorageAuthenticationFailed = "StorageAuthenticationFailed";
-    public const string StoragePermissionDenied = "StoragePermissionDenied";
     public const string StoragePathInvalid = "StoragePathInvalid";
     public const string StorageWriteFailed = "StorageWriteFailed";
-    public const string StorageReadFailed = "StorageReadFailed";
-    public const string StorageDeleteFailed = "StorageDeleteFailed";
     public const string StorageConfigurationInvalid = "StorageConfigurationInvalid";
 }

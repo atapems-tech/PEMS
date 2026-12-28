@@ -3,23 +3,14 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>ماژول‌های کسب‌وکاری هرگز این Interface را مستقیم نمی‌بینند - فقط از طریق IEnterpriseFileStorageService. relativePath همیشه نسبت به RootPath همان
-/// Provider است، نه یک مسیر مطلق.</summary>
+/// <summary>A file server or folder an administrator registered.</summary>
 public interface IStorageProviderClient
 {
-    Task SaveAsync(string relativePath, Stream content, CancellationToken cancellationToken = default);
-
-    Task<Stream> OpenReadAsync(string relativePath, CancellationToken cancellationToken = default);
-
-    Task<bool> ExistsAsync(string relativePath, CancellationToken cancellationToken = default);
-
-    Task DeleteAsync(string relativePath, CancellationToken cancellationToken = default);
-
-    // طبق بند ۱۵: هرگز Exception خام از این متد بیرون نمی‌آید - همیشه یک نتیجه‌ی گام‌به‌گام
+    /// <summary>Tries the server step by step. It never throws: a failed step is in the result.</summary>
     Task<StorageHealthResultDto> TestConnectionAsync(CancellationToken cancellationToken = default);
 }
 
-/// <summary>رمزگشایی EncryptedPassword هم همین‌جا (نه در Domain/DTO) انجام می‌شود.</summary>
+/// <summary>Makes the client of a provider; the only place its password is decrypted.</summary>
 public interface IStorageProviderClientFactory
 {
     IStorageProviderClient Create(StorageProvider provider);

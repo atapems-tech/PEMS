@@ -14,15 +14,12 @@ public class StorageProviderService : IStorageProviderService
     private readonly PEMSDbContext _context;
     private readonly ICredentialProtector _credentialProtector;
     private readonly IStorageProviderClientFactory _clientFactory;
-    private readonly TimeProvider _clock;
 
-    public StorageProviderService(PEMSDbContext context, ICredentialProtector credentialProtector, IStorageProviderClientFactory clientFactory,
-        TimeProvider? clock = null)
+    public StorageProviderService(PEMSDbContext context, ICredentialProtector credentialProtector, IStorageProviderClientFactory clientFactory)
     {
         _context = context;
         _credentialProtector = credentialProtector;
         _clientFactory = clientFactory;
-        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<List<StorageProviderDto>> GetAllAsync()
@@ -182,7 +179,7 @@ public class StorageProviderService : IStorageProviderService
         var client = _clientFactory.Create(provider);
         var result = await client.TestConnectionAsync();
 
-        provider.LastHealthCheckAt = _clock.GetLocalNow().LocalDateTime;
+        provider.LastHealthCheckAt = Clock.Now;
         provider.LastHealthStatus = result.OverallStatus;
         provider.LastHealthMessage = result.Message;
         await _context.SaveChangesAsync();

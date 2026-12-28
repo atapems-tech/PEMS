@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "User", "fa": "کاربر" },
   "description": {
-    "en": "The accounts of the system, on the AspNetUsers table; read only, and only the names.",
-    "fa": "حساب‌های سامانه، روی جدول AspNetUsers؛ فقط خواندنی و فقط نام‌ها."
+    "en": "The accounts of the system, on the AspNetUsers table; read only, and to others only the names.",
+    "fa": "حساب‌های سامانه، روی جدول AspNetUsers؛ فقط خواندنی و برای دیگران فقط نام‌ها."
   },
   "payload": {
     "model": { "module": "core", "slug": "user", "titleField": "user-name" },
@@ -22,7 +22,10 @@
     "fields": [
       { "slug": "user-name", "title": { "en": "User name", "fa": "نام کاربری" }, "maxLength": 256 },
       { "slug": "full-name", "title": { "en": "Full name", "fa": "نام کامل" }, "multiline": true, "required": true },
-      { "slug": "employee-id", "type": "lookup", "target": "organization.employee" }
+      { "slug": "employee-id", "type": "lookup", "target": "organization.employee" },
+      { "slug": "email", "maxLength": 256, "title": { "en": "Email", "fa": "ایمیل" } },
+      { "slug": "last-login-date", "type": "datetime", "title": { "en": "Last sign-in", "fa": "آخرین ورود" } },
+      { "slug": "lockout-end", "type": "datetime", "title": { "en": "Locked until (UTC)", "fa": "قفل تا (UTC)" } }
     ],
     "access": {
       "everyone": ["read"],
@@ -251,7 +254,27 @@
           ],
           "content": [{ "id": "grid", "list": "data-grid", "settings": { "variant": "minimal" } }]
         },
-        "rows": { "provider": "operation", "model": "Users", "action": "Rows" },
+        "rows": {
+          "as": {
+            "userName": "user-name",
+            "fullName": "full-name",
+            "email": "email",
+            "isActive": "is-active",
+            "lastLoginDate": "last-login-date"
+          },
+          "search": ["user-name", "full-name", "email"],
+          "sort": ["user-name"],
+          "where": { "is-active": { "in": ["param:onlyActive?", true] } },
+          "counts": [
+            { "name": "roles", "recordType": "core.user-role", "parent": "user", "measure": "list", "text": "{role.name}" },
+            { "name": "adminRoles", "recordType": "core.user-role", "parent": "user", "where": { "role.name": "SystemAdmin" } },
+            { "name": "locks", "recordType": "core.user", "parent": "id", "on": "id", "where": { "lockout-end": { "gt": "$utcnow" } } }
+          ],
+          "computed": [
+            { "name": "lockedOut", "expression": "row.locks > 0" },
+            { "name": "isAdmin", "expression": "row.adminRoles > 0" }
+          ]
+        },
         "actions": {
           "users-toggle": {
             "title": { "en": "Activate or deactivate a user", "fa": "فعال یا غیرفعال کردن کاربر" },
@@ -375,7 +398,21 @@
         "title": { "en": "Export users", "fa": "خروجی کاربران" },
         "submitLabel": { "en": "Download", "fa": "دریافت" },
         "warnOnLeave": true,
-        "save": { "handler": "operation.invoke", "model": "Users", "action": "Export", "args": { "onlyActive": "field:onlyActive" } },
+        "save": {
+          "handler": "file.export",
+          "dataSource": "users-grid",
+          "format": "xlsx",
+          "fileName": "Users",
+          "dateSeparator": "_",
+          "columns": [
+            { "field": "userName", "header": { "en": "UserName", "fa": "نام کاربری" } },
+            { "field": "fullName", "header": { "en": "FullName", "fa": "نام کامل" } },
+            { "field": "email", "header": { "en": "Email", "fa": "ایمیل" } },
+            { "field": "roles", "header": { "en": "Roles", "fa": "نقش‌ها" } },
+            { "field": "isActive", "header": { "en": "IsActive", "fa": "فعال" } },
+            { "field": "lastLoginDate", "header": { "en": "LastLoginDate", "fa": "آخرین ورود" }, "format": "yyyy-MM-dd HH:mm:ss" }
+          ]
+        },
         "fields": [{ "name": "onlyActive", "kind": "switch", "label": { "en": "Only active users", "fa": "فقط کاربران فعال" } }]
       },
       "users-reset-admin": {
@@ -543,7 +580,7 @@
               "tab": { "key": "overview", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-info-circle" },
               "fields": [
                 { "key": "userName", "label": { "en": "User name", "fa": "نام کاربری" } },
-                { "key": "fullName", "label": { "en": "Full name", "fa": "نام کامل" } },
+                { "key": "fullName", "label": { "en": "Full name", "fa": "نام کامل" }, "wide": false },
                 "email",
                 "isActive",
                 { "key": "lockedOut", "label": { "en": "Locked out", "fa": "قفل‌شده" }, "type": "bool" },

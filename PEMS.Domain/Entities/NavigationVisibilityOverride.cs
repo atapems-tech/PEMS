@@ -18,7 +18,7 @@ public class NavigationVisibilityOverride
 
     public string? CreatedBy { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public string? ModifiedBy { get; set; }
 

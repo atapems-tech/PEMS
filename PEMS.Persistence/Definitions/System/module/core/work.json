@@ -178,65 +178,40 @@
         }
       },
       "work-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Work",
           "entities": {
             "ShiftHandoverItem": {
-              "key": "ShiftHandoverItemId",
-              "permissions": { "read": "ShiftHandover.View", "create": "ShiftHandover.Prepare" },
-              "fields": {
-                "ShiftHandoverId": "read-write",
-                "ItemType": "read-write",
-                "ReferenceType": "read-write",
-                "ReferenceId": "read-write",
-                "Description": "read-write",
-                "CreatedDate": "read"
-              }
+              "create": "ShiftHandover.Prepare",
+              "fields": ["ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description"]
             },
             "ShiftHandover": {
-              "key": "ShiftHandoverId",
-              "permissions": { "read": "ShiftHandover.View", "create": "ShiftHandover.Create", "edit": "ShiftHandover.Prepare" },
-              "fields": {
-                "OutgoingEmployeeId": "read-write",
-                "IncomingEmployeeId": "read-write",
-                "ShiftLabel": "read-write",
-                "HandoverDate": "read-write",
-                "Notes": "read-write",
-                "Status": "read-write",
-                "PreparedDate": "read-write",
-                "AcknowledgedDate": "read-write",
-                "CompletedDate": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
+              "create": "ShiftHandover.Create",
+              "edit": "ShiftHandover.Prepare",
+              "fields": [
+                "OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate",
+                "CompletedDate"
+              ]
             },
             "ShiftHandoverStatusHistory": {
-              "key": "ShiftHandoverStatusHistoryId",
-              "permissions": { "read": "ShiftHandover.View", "create": "ShiftHandover.Create" },
-              "fields": {
-                "ShiftHandoverId": "read-write",
-                "FromStatus": "read-write",
-                "ToStatus": "read-write",
-                "ChangedById": "read-write",
-                "ChangedDate": "read",
-                "Reason": "read-write"
-              }
+              "create": "ShiftHandover.Create",
+              "fields": ["ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"]
             },
             "MaintenanceTask": {
-              "use": "job-plan-entity",
-              "key": "MaintenanceTaskId",
-              "fields": { "TaskNumber": "read-write", "Title": "read-write", "Description": "read-write", "EstimatedDurationMinutes": "read-write", "IsActive": "read-write" }
+              "create": "JobPlan.Edit",
+              "edit": "JobPlan.Edit",
+              "fields": ["JobPlanId", "TaskNumber", "Title", "Description", "EstimatedDurationMinutes", "IsActive"]
             },
             "JobPlanRequiredSkill": {
-              "use": "job-plan-entity",
-              "key": "JobPlanRequiredSkillId",
-              "fields": { "SkillId": "read-write", "MinimumProficiencyLevel": "read-write", "PlannedHours": "read-write", "CreatedDate": "read" }
+              "create": "JobPlan.Edit",
+              "edit": "JobPlan.Edit",
+              "fields": ["JobPlanId", "SkillId", "MinimumProficiencyLevel", "PlannedHours"]
             },
             "JobPlanRequiredMaterial": {
-              "use": "job-plan-entity",
-              "key": "JobPlanRequiredMaterialId",
-              "fields": { "MaterialItemId": "read-write", "RequiredQuantity": "read-write", "UomId": "read", "CreatedDate": "read" }
+              "create": "JobPlan.Edit",
+              "edit": "JobPlan.Edit",
+              "fields": ["JobPlanId", "MaterialItemId", "RequiredQuantity"]
             }
           }
         }

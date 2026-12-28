@@ -56,7 +56,7 @@ public sealed class RecordPhaseAccessTests
             "denial": { "resource": "Ticket", "action": "Change:{part}.{action}", "reason": "A {phase} ticket ({code})." } } }
         """;
 
-    private static readonly EntityCatalog Catalog = new EntityCatalog().Add<Project>("ProjectId", b => b.Read("Desk.Read").Readable("ProjectCode", "ProjectName", "Status", "IsActive", "CreatedDate"));
+    private static readonly EntityCatalog Catalog = new EntityCatalog([EntityRegistration.Of(typeof(Project))!]);
 
     private static JsonObject Payload(Action<JsonObject>? change = null)
     {

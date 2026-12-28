@@ -13,5 +13,5 @@ public class JobPlanRequiredSkill
 
     public decimal? PlannedHours { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

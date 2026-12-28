@@ -80,7 +80,7 @@ public sealed class RecordPilotInputsTests
         filter.Fixed(JsonNode.Parse("""{ "risk": { "notIn": ["high", "low"] }, "number": { "null": false } }""")!.AsObject(), null);
         Assert.Equal(new object?[] { "high", "low" }, parameters);
         Assert.Contains("IS NOT NULL", filter.Condition, StringComparison.Ordinal);
-        Assert.Equal(3, filter.Condition.Split(" AND ").Length);
+        Assert.Equal(2, filter.Condition.Split(" AND ").Length);
 
         // a count measure of its own where: the open ones (status is not one of closed, rejected)
         var aggregate = new RecordAggregateProvider(null!);

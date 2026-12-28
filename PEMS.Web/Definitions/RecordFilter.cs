@@ -4,17 +4,24 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
 /// <summary>A WHERE clause built from definition data and the grid request: names are checked against the model, values are parameters.</summary>
-public sealed class RecordFilter(RecordType type, List<object?> parameters)
+public sealed class RecordFilter(RecordType type, Func<object?, string> param)
 {
     private readonly List<string> _conditions = [];
 
-    public string Param(object? value) => RecordDb.Param(parameters, value);
+    public RecordFilter(RecordType type, List<object?> parameters) : this(type, v => RecordDb.Param(parameters, v)) { }
+
+    /// <summary>The filter of an access rule or a gate: what cannot be read keeps no row (a list refuses it), and the models of its paths and memberships are
+    /// those <paramref name="type"/> is bound to.</summary>
+    internal bool Access { get; init; }
+
+    public string Param(object? value) => param(value);
 
     public string Sql => _conditions.Count == 0 ? "" : " WHERE " + string.Join(" AND ", _conditions);
 
@@ -39,16 +46,18 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 
     /// <summary>The column holds one of the values, any number of them: a list longer than the parameters of a statement is one parameter, read by the
     /// database.</summary>
-    public void Among(string column, IReadOnlyCollection<object?> values)
-    {
-        string AsOne()
-            => $"SELECT [value] FROM OPENJSON({Param(new JsonArray(values.Select(v => (JsonNode?)RowsPipelineStages.Text(v)).ToArray()).ToJsonString())})";
-        Add($"{column} IN ({(values.Count <= MaxListed ? string.Join(", ", values.Select(Param)) : AsOne())})");
-    }
+    public void Among(string column, IReadOnlyCollection<object?> values) => Add($"{column} IN ({Params(values)})");
+
+    private string Params(IReadOnlyCollection<object?> values) => values.Count <= MaxListed ? string.Join(", ", values.Select(Param))
+        : $"SELECT [value] FROM OPENJSON({Param(new JsonArray(values.Select(v => (JsonNode?)RowsPipelineStages.Text(v)).ToArray()).ToJsonString())})";
 
     /// <summary>The target model of each lookup a path of the where goes through (<see cref="RecordWhere.PrepareAsync"/>); null for a where without
     /// paths.</summary>
     public IReadOnlyDictionary<string, RecordType>? Targets { get; set; }
+
+    /// <summary>The model a path goes on to through <paramref name="lookup"/>; null when it is no lookup to a model this filter may read.</summary>
+    internal RecordType? Target(string lookup)
+        => Access ? RecordRowAccess.BoundTarget(type, lookup) : type.Field(lookup) is { Type: "lookup" } ? Targets?.GetValueOrDefault(lookup) : null;
 
     /// <summary>Keeps the rows the <paramref name="where"/> of a definition keeps; <paramref name="parameter"/> gives the value of a parameter it
     /// names.</summary>
@@ -57,7 +66,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 
     /// <summary>A filter of its own conditions over the same parameters: a group of <c>$or</c>, or (<paramref name="other"/>) the rows of the model a path
     /// points to.</summary>
-    internal RecordFilter Branch(RecordType? other = null) => new(other ?? type, parameters) { Targets = other is null ? Targets : null, RowsIn = RowsIn };
+    internal RecordFilter Branch(RecordType? other = null) => new(other ?? type, param) { Access = Access, Targets = other is null ? Targets : null,
+        RowsIn = RowsIn };
 
     /// <summary>The rows of other models the entries <c>inRows</c> of the where name (<see cref="RecordRowsIn"/>), looked up when the where was
     /// prepared.</summary>
@@ -66,25 +76,44 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// <summary>The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name.</summary>
     public void Fixed(JsonObject? where, string? userName)
     {
-        if (where is null) return;
-        foreach (var (name, given) in where)
-        {
-            // $or, exists, notExists, a path, a user word, linked ids
-            if (RecordWhere.Special(this, type, name, given, userName)) continue;
-            var v = RecordWhere.Dated(given);   // "$today"
-            var field = RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
-            if (v is null) { Add(RecordSql.Column(type, name) + " IS NULL"); continue; }
-            if (v is JsonObject operators) { Operators(name, operators); continue; }
-            if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsModel(target) && Str(v) is { } rowKey
-                && RecordLookups.Id(rowKey) is null && rowKey != "$user")
-            {
-                Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [id] FROM {RecordSql.Quoted(target)} WHERE [record-key] = {Param(rowKey)})");
-                continue;
-            }
-            var value = RecordValues.Convert(field, AsText(v)!, userName);
-            if (value is EntityJson.NotConvertible) throw new GridQueryException($"The value of '{name}' does not fit its type.");
-            Equal(name, value);
-        }
+        foreach (var (name, given) in where ?? [])
+            try { Entry(name, given, userName); }
+            catch (Exception unread) when (Access && unread is (GridQueryException or ExpressionException)) { Add("1 = 0"); }
+    }
+
+    private void Entry(string name, JsonNode? given, string? userName)
+    {
+        // $or, exists, notExists, a path, a user word, linked ids
+        if (RecordWhere.Special(this, type, name, given, userName)) return;
+        var v = RecordWhere.Dated(given);   // "$today"
+        var field = RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
+        if (v is null) Equal(name, null);
+        else if (v is JsonObject operators) Operators(name, field, operators, userName);
+        else if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsModel(target) && Str(v) is { } rowKey
+            && RecordLookups.Id(rowKey) is null && rowKey != RecordRowAccess.User)
+            Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [id] FROM {RecordSql.Quoted(target)} WHERE [record-key] = {Param(rowKey)})");
+        else Equal(name, Converted(name, field, AsText(v), userName));
+    }
+
+    // an access rule that names nothing ("$user" of nobody) is no question for the empty rows
+    private object? Converted(string name, RecordField field, string? text, string? userName)
+    {
+        var value = RecordValues.Convert(field, text, userName);
+        return value is EntityJson.NotConvertible || Access && value is null ? throw new GridQueryException($"The value of '{name}' does not fit its type.")
+            : RecordFields.Stored(type, name, value);
+    }
+
+    /// <summary><c>in</c> and <c>notIn</c> (which keeps an empty field). The value of a request may hold several, parted by commas; an access rule means each
+    /// value as it is written.</summary>
+    private void Listed(string name, RecordField field, bool isIn, JsonArray? given, string? userName)
+    {
+        var texts = (given ?? []).Select(v => Str(v) is RecordRowAccess.User ? userName : AsText(v));
+        if (isIn && !Access) texts = texts.SelectMany(t => (t ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        var values = texts.Select(t => field.IsText && !Access ? t ?? "" : Converted(name, field, t, userName)).ToList();
+        if (values.Count == 0) throw new GridQueryException($"The list of '{name}' takes at least one value.");
+        var column = RecordSql.Column(type, name);
+        if (isIn) Among(column, values);
+        else Add($"({column} IS NULL OR {column} NOT IN ({Params(values)}))");
     }
 
     /// <summary>The shape of a fixed <c>where</c>: an object of field names, each a plain value (or null) or the operator form (<see cref="WhereOperators"/>;
@@ -113,7 +142,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// <summary>The conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
 
-    private void Operators(string name, JsonObject operators)
+    private void Operators(string name, RecordField field, JsonObject operators, string? userName)
     {
         foreach (var (op, value) in operators)
         {
@@ -126,12 +155,12 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             // a typed code against the code of a text field, separators and case left out
             if (op is RecordCodeKey.Equal or RecordCodeKey.Has)
             {
-                if (RecordFields.Of(type, name) is not { IsText: true }) throw new GridQueryException($"'{op}' compares a text field.");
+                if (!field.IsText) throw new GridQueryException($"'{op}' compares a text field.");
                 Add(RecordCodeKey.Condition(op, RecordSql.Column(type, name), value, Param));
                 continue;
             }
-            foreach (var filter in WhereWords.Filters(name, op, value, RecordFields.IsUtc(type, name)))
-                Column(filter, [name]);
+            if (op is "in" or "notIn") Listed(name, field, op == "in", value as JsonArray, userName);
+            else Column(WhereWords.Filter(name, op, value), [name]);
         }
     }
 
@@ -144,7 +173,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         object? Value(string text)
         {
             var v = RecordValues.Convert(field, text, null);
-            return v is EntityJson.NotConvertible ? throw new GridQueryException($"'{text}' is not a value of '{name}'.") : v;
+            return v is EntityJson.NotConvertible ? throw new GridQueryException($"'{text}' is not a value of '{name}'.") : RecordFields.Stored(type, name, v);
         }
         var op = f.Op is "" ? (field.IsText ? "contains" : "eq") : f.Op;
         switch (op)

@@ -73,7 +73,7 @@ public class WorkOrder : BaseEntity
 
     public string? Description { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public bool IsActive { get; set; } = true;
 

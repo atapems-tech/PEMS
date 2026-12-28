@@ -117,17 +117,10 @@
             "title": { "en": "Delete", "fa": "حذف" },
             "success": { "en": "Role deleted.", "fa": "نقش حذف شد." },
             "redirect": "/p/roles",
-            "handler": "entity.delete",
-            "entity": "ApplicationRole",
-            "deny": [
-              {
-                "let": {
-                  "isBaseRole": "row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer']"
-                },
-                "when": "row.IsSystemRole or let.isBaseRole",
-                "message": { "en": "System roles cannot be deleted.", "fa": "نقش‌های سیستمی حذف نمی‌شوند." }
-              }
-            ]
+            "handler": "operation.invoke",
+            "model": "Users",
+            "action": "DeleteRole",
+            "args": { "id": "field:id" }
           }
         }
       },
@@ -235,15 +228,10 @@
         "description": { "en": "Create a new role", "fa": "ایجاد نقش جدید" },
         "save": {
           "success": { "en": "Role created.", "fa": "نقش ایجاد شد." },
-          "redirect": "/p/roles",
-          "handler": "entity.create",
-          "parameters": {
-            "entity": "ApplicationRole",
-            "map": { "name": "Name", "displayName": "DisplayName", "description": "Description" },
-            "required": ["Name"],
-            "unique": [{ "fields": ["Name"], "message": { "en": "A role with this name already exists.", "fa": "نقشی با این نام از قبل وجود دارد." } }],
-            "redirect": "/p/permission-matrix"
-          }
+          "redirect": "/p/permission-matrix",
+          "handler": "operation.invoke",
+          "model": "Users",
+          "action": "CreateRole"
         },
         "fields": [
           {

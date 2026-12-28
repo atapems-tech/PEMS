@@ -485,9 +485,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Engineering/ReverseTraceabilityTests.cs | ReverseTraceabilityTests | 2 |
 | in-memory | Engineering/RevisionFileBindingTests.cs | RevisionFileBindingTests | 6 |
 | in-memory | Engineering/TechnicalQueryAndMOCPagedListTests.cs | TechnicalQueryAndMOCPagedListTests | 3 |
-| in-memory | FileStorage/EnterpriseFileStorageServiceTests.cs | EnterpriseFileStorageServiceTests | 5 |
 | in-memory | FileStorage/StorageProviderServiceTests.cs | StorageProviderServiceTests | 8 |
-| in-memory | FileStorage/StorageRouteResolverTests.cs | StorageRouteResolverTests | 6 |
 | in-memory | FileStorage/StorageRouteServiceTests.cs | StorageRouteServiceTests | 4 |
 | in-memory | Grids/GridQueryTests.cs | GridQueryTests | 10 |
 | in-memory | Notifications/NotificationLifecycleTests.cs | NotificationLifecycleTests | 19 |

@@ -186,7 +186,7 @@ public static class ModelInbox
         return read.Select(r =>
         {
             var task = ModelFlowActors.Employee(r["inbox:task"]) ?? 0;
-            var entered = r["inbox:entered"] is DateTime at ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToLocalTime() : default;
+            var entered = r["inbox:entered"] is DateTime at ? Clock.Local(at) : default;
             var record = names.ToDictionary(n => n, n => r[n], StringComparer.Ordinal);
             if (type.Beside is not null) record[statusField.Name] = r["inbox:status"];
             return new InboxRow(record, task, r["inbox:status"] as string, entered, ModelFlowActors.Employee(r["inbox:initiator"]),

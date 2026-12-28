@@ -9,9 +9,8 @@ namespace PEMS.Persistence.Services;
 
 /// <summary>مدیریت الگوهای شماره‌گذاری اسناد تدارکات. تخصیص خود شماره در NumberingService است؛ این‌جا فقط الگو ذخیره، اعتبارسنجی و پیش‌نمایش می‌شود
 /// (پیش‌نمایش شمارنده را مصرف نمی‌کند).</summary>
-public sealed class NumberingSchemeService(PEMSDbContext db, IDefinitionStore definitions, TimeProvider? clock = null) : INumberingSchemeService
+public sealed class NumberingSchemeService(PEMSDbContext db, IDefinitionStore definitions) : INumberingSchemeService
 {
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     private Task<IReadOnlyDictionary<string, string>> TypesAsync() => ModuleSettings.MapAsync(definitions, ModuleSettings.NumberingTypes);
 
     public async Task<IReadOnlyList<NumberingSchemeView>> GetAllAsync()
@@ -52,7 +51,7 @@ public sealed class NumberingSchemeService(PEMSDbContext db, IDefinitionStore de
         scheme.IsActive = input.IsActive;
         scheme.AllowManualEntry = input.AllowManualEntry;
         scheme.Version += 1;
-        scheme.ModifiedDate = _clock.GetLocalNow().LocalDateTime;
+        scheme.ModifiedDate = Clock.Now;
 
         try { await db.SaveChangesAsync(); }
         catch (DbUpdateConcurrencyException) { return "Num_Err_Concurrency"; }
@@ -65,13 +64,13 @@ public sealed class NumberingSchemeService(PEMSDbContext db, IDefinitionStore de
         if (NumberingPattern.Validate(pattern, input.PadWidth, input.Calendar, input.ResetPeriod) is { } error) return (null, error);
         var scheme = new NumberingScheme { DocumentType = input.DocumentType, Pattern = pattern, PadWidth = input.PadWidth, Calendar = input.Calendar,
             ResetPeriod = input.ResetPeriod };
-        return (NumberingPattern.Format(scheme, _clock.GetLocalNow().LocalDateTime, context, 1), null);
+        return (NumberingPattern.Format(scheme, Clock.Now, context, 1), null);
     }
 
     /// <summary>The number the next document would get, without consuming it (codes shown as X when the pattern uses them).</summary>
     private async Task<string> PeekAsync(NumberingScheme scheme, NumberingContext context)
     {
-        var now = _clock.GetLocalNow().LocalDateTime;
+        var now = Clock.Now;
         var scope = NumberingPattern.ScopeKey(scheme, now, context);
         var current = await db.NumberingSequences.AsNoTracking()
             .Where(x => x.DocumentType == scheme.DocumentType && x.ScopeKey == scope).Select(x => (int?)x.CurrentValue).FirstOrDefaultAsync() ?? 0;

@@ -18,7 +18,7 @@ public sealed record DisciplineResource(int Id, string Code, string Name, string
 
     public static DisciplineResource From(DisciplineDetail d, IReadOnlyList<string> allowed) =>
         new(d.DisciplineId, d.Code, d.Name, d.Description, d.ImportAliases, d.TransmittalCode, d.IsActive,
-            DateTime.SpecifyKind(d.CreatedDate, d.CreatedDate.Kind == DateTimeKind.Utc ? DateTimeKind.Utc : DateTimeKind.Local).ToUniversalTime(), allowed);
+            Clock.Utc(d.CreatedDate), allowed);
 }
 
 /// <summary>JSON Merge Patch (RFC 7396) over the writable fields: absent = keep, null = clear (nullable fields only).</summary>

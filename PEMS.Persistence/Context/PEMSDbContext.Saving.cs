@@ -86,7 +86,7 @@ public partial class PEMSDbContext
         foreach (var entry in ChangeTracker.Entries())
         {
             if (entry.State == EntityState.Added && entry.Entity.GetType().GetProperty("CreatedDate")?.PropertyType == typeof(DateTime))
-                entry.Property("CreatedDate").CurrentValue = _clock.GetLocalNow().LocalDateTime;
+                entry.Property("CreatedDate").CurrentValue = Clock.Now;
 
             if (entry.Entity is BaseEntity)
             {
@@ -141,7 +141,7 @@ public partial class PEMSDbContext
                 ChangedFieldsSummary = p.Action == "Insert" && IsSensitive(p.Entry) ? Values(p.Entry, v => v.CurrentValue) : summary,
                 UserId = CurrentUserId,
                 UserName = ActorName.Resolve(CurrentUserName),
-                Timestamp = _clock.GetLocalNow().LocalDateTime
+                Timestamp = Clock.Now
             });
         }
     }

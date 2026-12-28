@@ -446,7 +446,6 @@
                         },
                         "kind": "password",
                         "required": true,
-                        "minLength": 6,
                         "autoComplete": "new-password"
                       },
                       {

@@ -31,8 +31,10 @@ public static class RecordKeptOption
     {
         if (request.Parameters.Json(Key) is not JsonObject keep || Param(keep) is not { } param) return options;
         if (RecordLookups.Id(request.Query?.GetValueOrDefault(param)) is not { } id) return options;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(keep["model"]), ct) is not { } type
-            || type.Field(Str(keep["field"])) is not { } field)
+        // the stored value is shown to who may read its row only
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(keep["model"]), ct) is not { } named
+            || await RecordAccess.ReaderAsync(services, named, null, request.Roles, ct) is not { } type || type.Field(Str(keep["field"])) is not { } field
+            || type.HiddenFrom(request.Roles).Contains(field.Name) || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct))
             return options;
         var row = await RecordFields.RowAsync(db, type, id, ct);
         var current = EntityJson.Show(RecordValues.Shown(row?.GetValueOrDefault(field.Name)));

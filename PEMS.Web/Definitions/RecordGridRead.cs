@@ -265,7 +265,7 @@ internal sealed class RecordGridRead
         var sql = $"SELECT {top}{string.Join(", ", _fields.Select(Read))}{from} ORDER BY {string.Join(", ", order)}{paging};";
         var rows = await RecordDb.RowsAsync(_db, sql, values, _fields, _ct);
         foreach (var row in rows)
-            foreach (var name in row.Keys.ToList()) row[name] = RecordValues.Shown(row[name]);
+            foreach (var name in row.Keys.ToList()) row[name] = RecordValues.Shown(RecordFields.Local(_type, name, row[name]));
         return rows;
     }
 

@@ -101,7 +101,7 @@ public sealed partial class DefinitionService
     private void MarkValidated(DefinitionVersion v, string actor)
     {
         v.Status = DefinitionStatus.Validated;
-        v.ValidatedAtUtc = _clock.GetUtcNow().UtcDateTime;
+        v.ValidatedAtUtc = Clock.UtcNow;
         v.ValidatedBy = actor;
     }
 
@@ -137,7 +137,7 @@ public sealed partial class DefinitionService
 
     private async Task PublishVersionAsync(Definition def, DefinitionVersion next, string actor, CancellationToken ct, bool envelopeAlreadyTouched = false)
     {
-        var now = _clock.GetUtcNow().UtcDateTime;
+        var now = Clock.UtcNow;
         if (def.PublishedVersion is { } old)
         {
             old.Status = DefinitionStatus.Retired;

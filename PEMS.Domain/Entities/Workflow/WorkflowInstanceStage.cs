@@ -21,7 +21,7 @@ public class WorkflowInstanceStage
     public string? Decision { get; set; }
     public string? Comment { get; set; }
 
-    public DateTime AssignedDate { get; set; } = DateTime.Now;
+    public DateTime AssignedDate { get; set; } = Clock.Now;
     public DateTime? ActionDate { get; set; }
 
     [MaxLength(50)]

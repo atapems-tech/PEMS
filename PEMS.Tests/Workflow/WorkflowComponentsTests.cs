@@ -18,8 +18,8 @@ public sealed class WorkflowComponentsTests
     [Fact]
     public void An_act_that_was_taken_is_told_in_the_language_of_the_page_and_an_unknown_one_by_its_name()
     {
-        Assert.Equal(("Approved", "success"), WorkflowComponents.Taken("Approve", fa: false));
-        Assert.Equal(("تأیید شد", "success"), WorkflowComponents.Taken("approve", fa: true));
-        Assert.Equal(("Escalate", "neutral"), WorkflowComponents.Taken("Escalate", fa: false));
+        Assert.Equal(("Approved", "success"), WorkflowComponents.Taken("Approve", "en"));
+        Assert.Equal(("تأیید شد", "success"), WorkflowComponents.Taken("approve", "fa"));
+        Assert.Equal(("Escalate", "neutral"), WorkflowComponents.Taken("Escalate", "en"));
     }
 }

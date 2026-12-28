@@ -90,7 +90,7 @@ public sealed class CodePagesTests
             CodePagesRig.Post(("CurrentPassword", " with space "), ("NewPassword", "short"), ("ConfirmPassword", "other"), ("IsAdmin", "true")), state));
         Assert.Equal([ "ConfirmPassword", "CurrentPassword", "NewPassword" ], posted.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(" with space ", posted["CurrentPassword"]);
-        Assert.Equal([ "ConfirmPassword", "NewPassword" ], state.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal([ "ConfirmPassword" ], state.Keys);   // the length of a password is the configured one, which the account service asks
         Assert.Equal("The new password and its confirmation do not match.", state["ConfirmPassword"]!.Errors[0].ErrorMessage);
     }
 

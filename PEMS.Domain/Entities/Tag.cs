@@ -13,7 +13,7 @@ public class Tag : BaseEntity
 
     public int? CreatedById { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public bool IsActive { get; set; } = true;
 

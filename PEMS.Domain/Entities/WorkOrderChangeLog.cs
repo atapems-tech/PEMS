@@ -36,7 +36,7 @@ public class WorkOrderChangeLog
     [MaxLength(256)]
     public string? ChangedByUserName { get; set; }
 
-    public DateTime ChangedDate { get; set; } = DateTime.Now;
+    public DateTime ChangedDate { get; set; } = Clock.Now;
 
     [MaxLength(500)]
     public string? Reason { get; set; }

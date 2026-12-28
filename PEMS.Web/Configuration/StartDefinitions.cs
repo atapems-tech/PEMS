@@ -71,7 +71,7 @@ public static class StartDefinitions
         services.AddScoped<ActionExecutor>();
         services.AddSingleton<IActionTransaction, EfActionTransaction>();
         services.AddSingleton<IStepUpVerifier, WebAuthnStepUpVerifier>();
-        // What a definition may list and create, with the permissions that guard it: a definition cannot widen access
+        // The tables a feed or an import may name, and who may write them
         services.AddSingleton(EntityCatalog.Default());
     }
 

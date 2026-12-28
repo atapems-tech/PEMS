@@ -54,7 +54,7 @@ public class Document : BaseEntity
         {
             if (PlannedDate == null) return null;
 
-            var reference = ActualDate ?? (PlannedDate < DateTime.Now ? DateTime.Now : (DateTime?)null);
+            var reference = ActualDate ?? (PlannedDate < Clock.Now ? Clock.Now : (DateTime?)null);
 
             if (reference == null) return null;
 
@@ -68,7 +68,7 @@ public class Document : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public DateTime? ModifiedDate { get; set; }
 

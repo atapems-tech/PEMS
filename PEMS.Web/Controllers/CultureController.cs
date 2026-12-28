@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace PEMS.Web.Controllers;
 
-public class CultureController(TimeProvider clock) : Controller
+public class CultureController : Controller
 {
     private static readonly HashSet<string> SupportedCultures = new(StringComparer.OrdinalIgnoreCase) { "en", "fa" };
 
@@ -22,7 +22,7 @@ public class CultureController(TimeProvider clock) : Controller
             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(normalizedCulture, normalizedCulture)),
             new CookieOptions
             {
-                Expires = clock.GetUtcNow().AddYears(1),
+                Expires = Clock.UtcNow.AddYears(1),
                 IsEssential = true,
                 HttpOnly = false,
                 SameSite = SameSiteMode.Lax,

@@ -38,7 +38,7 @@ public sealed class StorageRoutingDefinitionsTests
     public void The_page_says_what_it_does_not_affect_while_no_upload_uses_it(string model)
     {
         var web = Path.GetFullPath(Path.Combine(ShippedDefinitions.Folder, "..", "..", "..", "PEMS.Web"));
-        var users = Directory.EnumerateFiles(Path.Combine(web, "Definitions"), "*.cs").Where(f => File.ReadAllText(f).Contains("IEnterpriseFileStorageService", StringComparison.Ordinal)).ToList();
+        var users = Directory.EnumerateFiles(Path.Combine(web, "Definitions"), "*.cs").Where(f => File.ReadAllText(f).Contains("IStorageProviderClientFactory", StringComparison.Ordinal)).ToList();
         var text = ShippedDefinitions.ContainerPayload("model", model).ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         Assert.Equal(users.Count == 0, text.Contains("Uploads do not use", StringComparison.Ordinal));
         Assert.Equal(users.Count == 0, text.Contains("فایل‌های بارگذاری‌شده هنوز از این", StringComparison.Ordinal));

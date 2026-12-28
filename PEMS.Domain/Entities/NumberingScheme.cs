@@ -22,7 +22,7 @@ public class NumberingScheme : BaseEntity
 
     public int Version { get; set; } = 1;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public DateTime? ModifiedDate { get; set; }
 }

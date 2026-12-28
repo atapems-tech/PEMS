@@ -42,7 +42,7 @@ public class StorageProvider : BaseEntity
     public string? LastHealthMessage { get; set; }
 
     public bool IsActive { get; set; } = true;
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<StorageRoute> Routes { get; set; } = new List<StorageRoute>();
 }

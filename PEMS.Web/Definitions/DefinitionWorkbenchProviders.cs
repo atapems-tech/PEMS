@@ -78,7 +78,7 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
                     ["title"] = WorkbenchRows.Title(d.TitleJson, request.Culture),
                 ["origin"] = d.Origin.ToString(), ["publishedVersion"] = d.PublishedVersion, ["hasDraft"] = d.HasDraft, ["isCustomized"] = customized,
                     ["revision"] = d.Revision,
-                ["createdAt"] = d.CreatedAtUtc.ToString("s", System.Globalization.CultureInfo.InvariantCulture)
+                ["createdAt"] = Clock.Local(d.CreatedAtUtc).ToString("s", System.Globalization.CultureInfo.InvariantCulture)
             });
         }
         return (rows, matching.Count);

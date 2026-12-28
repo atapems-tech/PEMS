@@ -9,7 +9,7 @@ QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddPemsLogging();
-builder.Services.AddSingleton(TimeProvider.System);   // the one clock of the services
+builder.Services.AddSingleton(TimeProvider.System);   // the licence keeps its own seal of time; everything else reads Clock
 
 // The texts lie beside their class SharedResource, so no folder is named here: with one, no text would be found
 builder.Services.AddLocalization(options => options.ResourcesPath = "");

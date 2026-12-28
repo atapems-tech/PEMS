@@ -27,7 +27,7 @@ public class ShiftHandover : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public List<ShiftHandoverItem> Items { get; set; } = new();
 }

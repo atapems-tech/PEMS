@@ -27,7 +27,7 @@ public class TechnicalQuery : BaseEntity
     public Equipment? RelatedEquipment { get; set; }
 
     public int? RaisedById { get; set; }
-    public DateTime RaisedDate { get; set; } = DateTime.Now;
+    public DateTime RaisedDate { get; set; } = Clock.Now;
 
     public DateTime? RequiredResponseDate { get; set; }
 
@@ -43,12 +43,12 @@ public class TechnicalQuery : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<DocumentAttachment> Attachments { get; set; } = new List<DocumentAttachment>();
 
     public bool IsOverdue =>
         Status is "Open" or "Reopened" &&
         RequiredResponseDate.HasValue &&
-        RequiredResponseDate.Value < DateTime.Now;
+        RequiredResponseDate.Value < Clock.Now;
 }

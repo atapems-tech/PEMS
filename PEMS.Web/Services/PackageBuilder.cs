@@ -52,7 +52,7 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
         if (mode is not ("append" or "overwrite" or "merge"))
             return (null, null, null, none, none, T("روش باید append، overwrite یا merge باشد.", "The mode is append, overwrite or merge."));
         var registration = catalog?.Get(entity.Trim());
-        if (catalog is not null && registration is null)
+        if (catalog is not null && registration is not { IsWritten: true })
             return (null, null, null, none, none,
                 T($"بسته‌ی داده نمی‌تواند در موجودیت «{entity.Trim()}» بنویسد.", $"'{entity.Trim()}' is not an entity a feed may write."));
 

@@ -22,7 +22,7 @@ public class WorkflowHistory
     public int? UserId { get; set; }
     public string? Role { get; set; }
 
-    public DateTime ActionDate { get; set; } = DateTime.Now;
+    public DateTime ActionDate { get; set; } = Clock.Now;
     public int? DurationSeconds { get; set; }
 
     public string? IPAddress { get; set; }

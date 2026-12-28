@@ -25,7 +25,7 @@ public class WorkflowInstance
 
     public string? Priority { get; set; }
 
-    public DateTime StartDate { get; set; } = DateTime.Now;
+    public DateTime StartDate { get; set; } = Clock.Now;
     public DateTime? CompletionDate { get; set; }
 
     public int? InitiatedById { get; set; }

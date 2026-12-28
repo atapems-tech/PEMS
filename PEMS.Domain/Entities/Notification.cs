@@ -27,5 +27,5 @@ public class Notification : BaseEntity
     /// (ردیابی/ممیزی)؛ فقط از لیست فعال پنهان می‌شود. null = فعال.</summary>
     public DateTime? DismissedDate { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

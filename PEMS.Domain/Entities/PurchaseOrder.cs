@@ -31,7 +31,7 @@ public class PurchaseOrder : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public int? MaterialRequisitionId { get; set; }
     public MaterialRequisition? MaterialRequisition { get; set; }

@@ -23,7 +23,7 @@ public class WorkflowBinding
     public DateTime? EffectiveFrom { get; set; }
     public DateTime? EffectiveTo { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
     public int? CreatedById { get; set; }
     public DateTime? DeactivatedDate { get; set; }
 }

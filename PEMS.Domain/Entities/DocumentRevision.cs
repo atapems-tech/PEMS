@@ -35,7 +35,7 @@ public class DocumentRevision
 
 
     public DateTime RevisionDate { get; set; }
-        = DateTime.Now;
+        = Clock.Now;
 
 
 
@@ -68,7 +68,7 @@ public class DocumentRevision
     public int? CreatedById { get; set; }
     public Employee? CreatedBy { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public DateTime? IssuedDate { get; set; }
 

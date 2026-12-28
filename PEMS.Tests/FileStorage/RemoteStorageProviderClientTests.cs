@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Configuration;
 using PEMS.Application.Exceptions;
 using PEMS.Infrastructure.FileStorage;
+using PEMS.Persistence.Services;
 
 namespace PEMS.Tests.FileStorage;
 
@@ -35,12 +37,15 @@ public class RemoteStorageProviderClientTests
     }
 
     [Fact]
-    public async Task Sftp_SaveAsync_UnreachableHost_ThrowsStorageExceptionNotRawLibraryException()
+    public async Task The_upload_of_the_platform_goes_the_same_way_and_asks_its_settings_first()
     {
-        var client = new SftpStorageProviderClient(UnresolvableHost, 22, "user", "pass", "/root");
+        FtpUploadService Upload(params (string, string?)[] settings)
+            => new(new ConfigurationBuilder().AddInMemoryCollection(settings.ToDictionary(s => s.Item1, s => s.Item2)).Build());
 
-        await using var content = new MemoryStream(new byte[] { 1, 2, 3 });
-        await Assert.ThrowsAsync<StorageException>(() => client.SaveAsync("file.txt", content));
+        await using var content = new MemoryStream([1]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Upload(("Ftp:Host", UnresolvableHost)).UploadAsync(content, "a.pdf", "x"));
+        await Assert.ThrowsAsync<StorageException>(
+            () => Upload(("Ftp:Host", UnresolvableHost), ("Ftp:Username", "user")).UploadAsync(content, "a.pdf", "x"));
     }
 
     [Fact]

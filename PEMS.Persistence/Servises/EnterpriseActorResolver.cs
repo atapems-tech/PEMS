@@ -12,10 +12,9 @@ namespace PEMS.Persistence.Services;
 /// مجموعه‌ی نامرتب استفاده نمی‌شود؛ ترتیب انتخاب: Priority سمت، سپس EmployeeId. این کلاس گردش‌کار را اجرا نمی‌کند و داده‌ی سازمانی را تغییر نمی‌دهد. A kind
 /// or a scope this class does not know itself is a model that says it is a source of persons (<see cref="PersonSources"/>), so no module is named
 /// here.</summary>
-public partial class EnterpriseActorResolver(PEMSDbContext ctx, IPermissionService permissions, PersonSources sources, TimeProvider? clock = null)
+public partial class EnterpriseActorResolver(PEMSDbContext ctx, IPermissionService permissions, PersonSources sources)
     : IEnterpriseActorResolver
 {
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     private sealed class Raw
     {
         public int EmployeeId { get; init; }
@@ -45,7 +44,7 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IPermissionServi
 
     public async Task<ActorResolutionResult> ResolveAsync(ActorResolutionRequest req, CancellationToken ct = default)
     {
-        var now = req.AsOf ?? _clock.GetLocalNow().LocalDateTime;
+        var now = req.AsOf ?? Clock.Now;
         var result = new ActorResolutionResult { ResponsibilityKey = req.ResponsibilityKey };
 
         var cfg = await ctx.WorkflowActorResponsibilities.AsNoTracking()

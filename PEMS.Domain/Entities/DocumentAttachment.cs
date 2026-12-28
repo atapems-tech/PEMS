@@ -70,7 +70,7 @@ public class DocumentAttachment : IStoredFile
 
     public DateTime? AIProcessedDate { get; set; }
 
-    public DateTime UploadDate { get; set; } = DateTime.Now;
+    public DateTime UploadDate { get; set; } = Clock.Now;
 
     public bool IsActive { get; set; } = true;
 

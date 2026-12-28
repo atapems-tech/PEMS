@@ -3,6 +3,9 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.UI.Abstractions;
 
+/// <summary>How an act of a flow looks: the tone of its line in the history and of its button, and whether the button asks first.</summary>
+public sealed record FlowActLook(string Key, string Tone, string Button, bool Confirm);
+
 /// <summary>The standard texts the engines give a place whose meaning they know, so a definition does not repeat them.</summary>
 public static class DefaultTexts
 {
@@ -14,7 +17,8 @@ public static class DefaultTexts
     // where the standard header of a column and the standard label of a row action stand among the texts: columns.status, rowActions.edit
     private const string Columns = "columns", RowActions = "rowActions";
 
-    private sealed record Resources(Dictionary<string, TranslatableText> Texts, Dictionary<string, string> RowActionIcons);
+    private sealed record Resources(Dictionary<string, TranslatableText> Texts, Dictionary<string, string> RowActionIcons,
+        Dictionary<string, FlowActLook> FlowActs);
 
     private static readonly Resources Data = Load();
 
@@ -48,6 +52,9 @@ public static class DefaultTexts
 
     /// <summary>The icon of a grid row action that names none, by action key; null when there is no standard icon (the action shows its label).</summary>
     public static string? RowActionIcon(string? key) => key is not null && Data.RowActionIcons.TryGetValue(key, out var icon) ? icon : null;
+
+    /// <summary>The look of an act a flow names (Approve, Reject); its text is <c>flowAct.{key}</c>. Null for an act of its own.</summary>
+    public static FlowActLook? FlowAct(string? act) => Data.FlowActs.GetValueOrDefault(act ?? "");
 
     /// <summary>The last resort when a definition leaves out a text that has no standard: the key itself in both languages (the definition stays valid; the
     /// editor shows it).</summary>
@@ -108,6 +115,9 @@ public static class DefaultTexts
         var texts = Group("texts");
         foreach (var standard in new[] { Columns, RowActions })
             foreach (var (key, text) in Group(standard)) texts.Add($"{standard}.{key}", text);
-        return new Resources(texts, icons);
+        var acts = new Dictionary<string, FlowActLook>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, look) in root["flowActs"]!.AsObject())
+            acts[key] = new FlowActLook(key, (string)look!["tone"]!, (string?)look["button"] ?? (string)look["tone"]!, look["confirm"] is not null);
+        return new Resources(texts, icons, acts);
     }
 }

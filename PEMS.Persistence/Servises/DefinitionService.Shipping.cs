@@ -60,7 +60,7 @@ public sealed partial class DefinitionService
 
     private async Task ShipItemAsync(ShippedDefinition item, string canonical, string actor, Shipment done, CancellationToken ct)
     {
-        var now = _clock.GetUtcNow().UtcDateTime;
+        var now = Clock.UtcNow;
         var def = await _db.Definitions.Include(d => d.Versions)
             .FirstOrDefaultAsync(d => d.AppKey == item.AppKey && d.Kind == item.Kind && d.Key == item.Key, ct);
         if (def == null)

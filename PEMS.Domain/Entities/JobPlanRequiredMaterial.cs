@@ -13,5 +13,5 @@ public class JobPlanRequiredMaterial
     public int? UomId { get; set; }
     public MaterialUOM? Uom { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

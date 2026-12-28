@@ -277,7 +277,6 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
 
     private async Task<int> InsertAsync(EntityRegistration entity, object row, CancellationToken ct)
     {
-        entity.BeforeCreate?.Invoke(row);
         db.Add(row);
         await db.SaveChangesAsync(ct);
         var id = Convert.ToInt32(entity.ClrType.GetProperty(entity.KeyProperty)!.GetValue(row), CultureInfo.InvariantCulture);

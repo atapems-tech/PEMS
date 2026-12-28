@@ -116,9 +116,7 @@ public sealed class AssetsLocationShippedTests
         var registered = EntityCatalog.Default().Get(entity)!;
         var payload = ShippedDefinitions.Payload("action", action);
 
-        Assert.Empty(registered.Writable);
-        Assert.Null(registered.CreatePermission);
-        Assert.Null(registered.EditPermission);
+        Assert.False(registered.IsWritten);
         Assert.StartsWith("record.", payload["handler"]!.GetValue<string>());
         Assert.Equal(permission, (string?)payload["permission"]);
     }

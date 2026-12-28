@@ -18,5 +18,5 @@ public class LetterLink
     [MaxLength(100)]
     public string? TargetNumber { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

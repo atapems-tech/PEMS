@@ -750,7 +750,6 @@
   <data name="Unknown role(s): {0}" xml:space="preserve"><value>Unknown role(s): {0}</value></data>
   <data name="User updated, but some role assignments failed: {0}" xml:space="preserve"><value>User updated, but some role assignments failed: {0}</value></data>
   <data name="User updated, but the password was not changed: {0}" xml:space="preserve"><value>User updated, but the password was not changed: {0}</value></data>
-  <data name="There are more users than the safe export limit allows." xml:space="preserve"><value>There are more users than the safe export limit allows. Ask the system administrator for a batch export.</value></data>
   <data name="Temporary password" xml:space="preserve"><value>Temporary password</value></data>
   <data name="Lock/Tag" xml:space="preserve"><value>Lock/Tag</value></data>
   <data name="Isolated By" xml:space="preserve"><value>Isolated By</value></data>
@@ -864,4 +863,9 @@
   <data name="Open Batch" xml:space="preserve"><value>Open Batch</value></data>
   <data name="Adjust" xml:space="preserve"><value>Adjust</value></data>
   <data name="Transfer" xml:space="preserve"><value>Transfer</value></data>
+  <data name="A role with this name already exists." xml:space="preserve"><value>A role with this name already exists.</value></data>
+  <data name="The role was not found." xml:space="preserve"><value>The role was not found.</value></data>
+  <data name="System roles cannot be deleted." xml:space="preserve"><value>System roles cannot be deleted.</value></data>
+  <data name="This role is still used and cannot be deleted." xml:space="preserve"><value>This role is still used and cannot be deleted.</value></data>
+  <data name="The role could not be saved: {0}" xml:space="preserve"><value>The role could not be saved: {0}</value></data>
 </root>

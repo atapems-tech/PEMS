@@ -48,7 +48,7 @@ public class DocumentWorkflow
 
 
     public DateTime ActionDate { get; set; }
-        = DateTime.Now;
+        = Clock.Now;
 
 
 

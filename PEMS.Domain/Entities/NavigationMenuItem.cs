@@ -48,7 +48,7 @@ public class NavigationMenuItem : BaseEntity
 
     public bool IsSystem { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
     public DateTime? ModifiedDate { get; set; }
 }
 

@@ -175,7 +175,7 @@ public static class ModelFlowCutover
         return new CutoverHistoryRow(between.Count == 1 ? between[0].Slug : null, from, to, h.ActionType == "AutoSkip" ? "auto-skip: " + h.Comment
             : h.Comment, h.Role,
             employee is { } e ? userNames.GetValueOrDefault(e)
-                : null, DateTime.SpecifyKind(h.ActionDate, DateTimeKind.Local).ToUniversalTime(), employee, !start, h.ActionType);
+                : null, Clock.Utc(h.ActionDate), employee, !start, h.ActionType);
     }
 
     /// <summary>The problems of a flow's <c>legacy</c> block: the object types are named, and every old stage and every end it names is a status of the flow.

@@ -12,7 +12,7 @@ public class Letter : BaseEntity
 
     public string LetterNumber { get; set; } = string.Empty;
 
-    public DateTime LetterDate { get; set; } = DateTime.Now;
+    public DateTime LetterDate { get; set; } = Clock.Now;
 
     public string? Sender { get; set; }
 
@@ -120,7 +120,7 @@ public class Letter : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<DocumentAttachment> Attachments { get; set; } = new List<DocumentAttachment>();
 
