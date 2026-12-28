@@ -69,7 +69,7 @@ public class NameListsTests
           "match": { "item": "key" }, "columns": ["itemCode", "text", { "itemPlace": "place" }] } }
         """, """
         { "join": { "read": { "recordType": "shop.item", "as": { "itemCode": "code" }, "computed": [ { "name": "text", "expression": "row.code" } ],
-            "fields": ["id", "code", "place", "key"] },
+            "fields": ["id", "code", "key", "place"] },
           "match": { "item": "key" }, "columns": { "itemCode": "itemCode", "text": "text", "itemPlace": "place" } } }
         """)]
     [InlineData("""{ "union": { "read": { "recordType": "shop.item", "fields": ["id", "code"] }, "columns": { "k": "code" } } }""",

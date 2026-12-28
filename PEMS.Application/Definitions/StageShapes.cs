@@ -30,13 +30,14 @@ public static class StageShapes
 
     private static JsonObject? Names(JsonNode? written) => written is JsonArray names ? Lines.NameList(names, n => n) : null;
 
-    // id, and the fields the stage takes or matches by; not a column the read adds itself, and a second name (as) stands for its field
+    // id, and the fields the stage takes or matches by; not a column the read adds itself, and a second name (as) stands for its field; in
+    // one order, as the store keeps the names of an object in its own
     private static JsonArray Asked(JsonObject read, JsonObject columns, JsonObject? match)
     {
         var added = read.Where(p => p.Key != Fields).Select(p => p.Value).OfType<JsonArray>().SelectMany(a => a).OfType<JsonObject>()
             .Select(a => Word(a["name"])).ToHashSet(StringComparer.Ordinal);
         var second = read["as"] as JsonObject;
         var names = columns.Concat(match ?? []).Select(p => Word(p.Value)).OfType<string>().Select(n => Word(second?[n]) ?? n).Where(n => !added.Contains(n));
-        return new(names.Prepend("id").Distinct(StringComparer.Ordinal).Select(n => (JsonNode?)n).ToArray());
+        return new(names.Order(StringComparer.Ordinal).Prepend("id").Distinct(StringComparer.Ordinal).Select(n => (JsonNode?)n).ToArray());
     }
 }

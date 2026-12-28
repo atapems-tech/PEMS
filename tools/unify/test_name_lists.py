@@ -42,7 +42,7 @@ class NameLists(unittest.TestCase):
             ({"group": {"by": ["area"], "first": ["code"], "measures": {"all": {"calc": "count"}}}},
              {"group": {"by": ["area"], "measures": {"all": {"calc": "count"}, "code": {"calc": "first", "of": "code"}}}}),
             ({"join": {"read": read, "match": {"item": "key"}, "columns": ["itemCode", "text", {"itemPlace": "place"}]}},
-             {"join": {"read": {**read, "fields": ["id", "code", "place", "key"]}, "match": {"item": "key"},
+             {"join": {"read": {**read, "fields": ["id", "code", "key", "place"]}, "match": {"item": "key"},
                 "columns": {"itemCode": "itemCode", "text": "text", "itemPlace": "place"}}})):
             with self.subTest(short=short):
                 self.assertEqual([whole], ms.source(M, {"stages": [short]})["parameters"]["stages"])

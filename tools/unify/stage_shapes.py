@@ -35,7 +35,7 @@ def asked_fields(read: dict, said: dict) -> list[str]:
     """`id`, and the fields the stage takes or matches by; not a column the read adds itself, and a second name (`as`) stands for its field."""
     added = {x.get("name") for k, v in read.items() if k != "fields" and isinstance(v, list) for x in v if isinstance(x, dict)}
     second, names = read.get("as") or {}, [*said["columns"].values(), *(said.get("match") or {}).values()]
-    return list(dict.fromkeys(["id", *(n for n in (second.get(n, n) for n in names) if n not in added)]))
+    return list(dict.fromkeys(["id", *sorted(n for n in (second.get(n, n) for n in names) if n not in added)]))
 
 
 def short(stage, short_names):
@@ -50,7 +50,7 @@ def written_short(kind: str, said, short_names):
         return short_names(said, str)
     if kind in JOINED and isinstance(said.get("columns"), dict):
         read = said.get("read")
-        if isinstance(read, dict) and read.get("fields") == asked_fields(read, said):
+        if isinstance(read, dict) and isinstance(read.get("fields"), list) and sorted(read["fields"], key=str) == sorted(asked_fields(read, said)):
             said = {**said, "read": {k: v for k, v in read.items() if k != "fields"}}
         return {**said, "columns": short_names(said["columns"], str)}
     if kind == "group" and isinstance(said.get("measures"), dict):
