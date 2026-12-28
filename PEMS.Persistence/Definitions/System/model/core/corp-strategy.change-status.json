@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "change-status", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.change-status.list": { "title": { "fa": "وضعیت تغییر استراتژی", "en": "Strategy change status" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.change-status.list": { "use": "corp-strategy.list-of-values" } }
   }
 }

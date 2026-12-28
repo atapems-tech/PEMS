@@ -8,6 +8,6 @@
     "model": { "module": "erm", "slug": "declaration-result", "titleField": "title", "options": { "use": "erm.by-code" } },
     "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": { "erm.declaration-result.list": { "title": { "fa": "نتیجه‌ی اعلام برنامه", "en": "Programme declaration result" }, "use": "erm.list-of-values" } }
+    "list": { "erm.declaration-result.list": { "use": "erm.list-of-values" } }
   }
 }

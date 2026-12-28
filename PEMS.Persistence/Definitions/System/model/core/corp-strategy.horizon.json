@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "horizon", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.horizon.list": { "title": { "fa": "افق زمانی", "en": "Horizon" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.horizon.list": { "use": "corp-strategy.list-of-values" } }
   }
 }

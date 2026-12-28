@@ -26,7 +26,6 @@
     ],
     "list": {
       "services.kitchen-inspection.list": {
-        "title": { "fa": "بازرسی آشپزخانه و سالن", "en": "Kitchen and dining-hall inspection" },
         "new": { "fa": "بازرسی جدید", "en": "New inspection" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
         "columns": [{ "key": "inspection-date", "width": 120 }, { "key": "meal_label", "width": 110 }, { "key": "inspector", "width": 160 }, { "key": "note", "width": 260 }],

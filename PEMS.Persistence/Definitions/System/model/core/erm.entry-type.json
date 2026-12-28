@@ -8,6 +8,6 @@
     "model": { "module": "erm", "slug": "entry-type", "titleField": "title", "options": { "use": "erm.by-code" } },
     "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": { "erm.entry-type.list": { "title": { "fa": "نوع ردیف", "en": "Entry types" }, "use": "erm.list-of-values" } }
+    "list": { "erm.entry-type.list": { "use": "erm.list-of-values" } }
   }
 }

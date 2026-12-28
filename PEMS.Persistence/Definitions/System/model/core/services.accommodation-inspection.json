@@ -15,7 +15,6 @@
     ],
     "list": {
       "services.accommodation-inspection.list": {
-        "title": { "fa": "بازرسی اسکان", "en": "Accommodation inspection" },
         "new": { "fa": "بازرسی اسکان جدید", "en": "New accommodation inspection" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
         "width": 160,

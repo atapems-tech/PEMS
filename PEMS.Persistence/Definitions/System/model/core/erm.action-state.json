@@ -8,6 +8,6 @@
     "model": { "module": "erm", "slug": "action-state", "titleField": "title", "options": { "use": "erm.by-code" } },
     "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": { "erm.action-state.list": { "title": { "fa": "وضعیت اقدام", "en": "Action states" }, "use": "erm.list-of-values" } }
+    "list": { "erm.action-state.list": { "use": "erm.list-of-values" } }
   }
 }

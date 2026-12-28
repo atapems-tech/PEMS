@@ -54,7 +54,6 @@
     },
     "detail": {
       "productivity.program.detail": {
-        "title": { "fa": "برنامه‌ی تحول", "en": "Transformation program" },
         "parts": {
           "content": [
             {

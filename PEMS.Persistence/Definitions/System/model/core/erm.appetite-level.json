@@ -8,6 +8,6 @@
     "model": { "module": "erm", "slug": "appetite-level", "titleField": "title", "options": { "use": "erm.by-code" } },
     "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": { "erm.appetite-level.list": { "title": { "fa": "سطح اشتها", "en": "Appetite levels" }, "use": "erm.list-of-values" } }
+    "list": { "erm.appetite-level.list": { "use": "erm.list-of-values" } }
   }
 }

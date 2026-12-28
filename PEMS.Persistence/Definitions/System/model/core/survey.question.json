@@ -24,7 +24,6 @@
     ],
     "list": {
       "survey.question.list": {
-        "title": { "fa": "پرسش‌ها", "en": "Questions" },
         "buttons": ["new", "edit", "delete"],
         "sort": "item-order",
         "columns": ["questionnaire", "item-order", "group-name", "group-name-fa", "text", "text-fa", "kind", "scale-max", "weight"]

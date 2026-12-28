@@ -8,6 +8,6 @@
     "model": { "module": "erm", "slug": "direction", "titleField": "title", "options": { "use": "erm.by-code" } },
     "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": { "erm.direction.list": { "title": { "fa": "جهت شاخص", "en": "Indicator direction" }, "use": "erm.list-of-values" } }
+    "list": { "erm.direction.list": { "use": "erm.list-of-values" } }
   }
 }

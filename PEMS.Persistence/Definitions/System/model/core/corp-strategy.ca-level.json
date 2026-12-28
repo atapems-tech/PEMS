@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "ca-level", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.ca-level.list": { "title": { "fa": "سطح اقدام اصلاحی", "en": "Corrective action level" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.ca-level.list": { "use": "corp-strategy.list-of-values" } }
   }
 }

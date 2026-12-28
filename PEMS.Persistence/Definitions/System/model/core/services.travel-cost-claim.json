@@ -25,7 +25,6 @@
     ],
     "list": {
       "services.travel-cost-claim.list": {
-        "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim" },
         "new": { "fa": "هزینه‌ی ایاب‌وذهاب جدید", "en": "New travel cost claim" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and total" } }, "edit"],
         "columns": [

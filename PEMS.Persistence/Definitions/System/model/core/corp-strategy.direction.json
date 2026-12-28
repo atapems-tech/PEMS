@@ -8,6 +8,6 @@
     "model": { "module": "corp-strategy", "slug": "direction", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" } },
     "fields": [{ "use": "corp-strategy.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
-    "list": { "corp-strategy.direction.list": { "title": { "fa": "جهت شاخص", "en": "Indicator direction" }, "use": "corp-strategy.list-of-values" } }
+    "list": { "corp-strategy.direction.list": { "use": "corp-strategy.list-of-values" } }
   }
 }
