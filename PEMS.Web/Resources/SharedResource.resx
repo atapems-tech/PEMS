@@ -462,15 +462,6 @@
   <data name="Login_Err_Invalid" xml:space="preserve"><value>Invalid username or password.</value></data>
   <data name="Login_Err_LockedMinutes" xml:space="preserve"><value>The account is temporarily locked after repeated failed attempts. Try again in {0} minutes.</value></data>
   <data name="Login_Err_Locked" xml:space="preserve"><value>The account is temporarily locked after repeated failed attempts.</value></data>
-  <data name="Auth_HeroTitle" xml:space="preserve"><value>Parmis Enterprise Management System</value></data>
-  <data name="Auth_HeroDescription" xml:space="preserve"><value>Comprehensive platform to manage operations, resources, processes and performance in a secure, unified and intelligent environment.</value></data>
-  <data name="Auth_FeatureOperations" xml:space="preserve"><value>Operations</value></data>
-  <data name="Auth_FeatureResources" xml:space="preserve"><value>Resources</value></data>
-  <data name="Auth_FeaturePeople" xml:space="preserve"><value>HR Management</value></data>
-  <data name="Auth_FeatureFinance" xml:space="preserve"><value>Finance</value></data>
-  <data name="Auth_FeatureReports" xml:space="preserve"><value>Reports &amp; Analytics</value></data>
-  <data name="Auth_BrandName" xml:space="preserve"><value>Parmis Enterprise Management System</value></data>
-  <data name="Auth_Footer" xml:space="preserve"><value>Engineering Command Center</value></data>
   <data name="Part Catalogue Reports" xml:space="preserve"><value>Part Catalogue Reports</value></data>
   
   <data name="Inspection and Test Plans" xml:space="preserve"><value>Inspection and Test Plans</value></data>

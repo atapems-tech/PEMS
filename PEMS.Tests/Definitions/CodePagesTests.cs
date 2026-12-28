@@ -94,6 +94,18 @@ public sealed class CodePagesTests
         Assert.Equal("The new password and its confirmation do not match.", state["ConfirmPassword"]!.Errors[0].ErrorMessage);
     }
 
+    [Theory]
+    [InlineData("card", "en", "Engineering Command Center")]
+    [InlineData("showcase", "fa", "مرکز فرماندهی مهندسی")]
+    public async Task The_frame_stands_around_the_page_in_both_languages(string frame, string culture, string footer)
+    {
+        var html = System.Net.WebUtility.HtmlDecode((await CodePagesRig.In(culture, () =>
+            CodePagesRig.Pages().FrameAsync(frame, new Microsoft.AspNetCore.Html.HtmlString("<b>the page</b>")))).ToString());
+        Assert.Matches("<div class=\"auth-card[^\"]*\"><b>the page</b></div>", html);
+        Assert.Contains($"© {DateTime.Now.Year} PEMS — {footer}", html);
+        Assert.Contains("PEMS</", html);
+    }
+
     [Fact]
     public async Task The_store_of_the_folder_holds_only_the_folder_and_an_unknown_page_is_an_error()
     {

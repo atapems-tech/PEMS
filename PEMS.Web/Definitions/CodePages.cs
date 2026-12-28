@@ -1,7 +1,9 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using PEMS.Application.Definitions;
@@ -49,7 +51,7 @@ public sealed class CodePages(IPemsComponentRenderer renderer, ComponentManifest
     public async Task<ViewResult> ShowAsync(Controller controller, string page, CodePageData? data = null)
     {
         data ??= new CodePageData();
-        var (definition, culture) = (await PageAsync(page), CultureInfo.CurrentUICulture);
+        var definition = await PageAsync(page);
         var payload = JsonNode.Parse(definition.PayloadJson)!.AsObject();
         var values = data.Values.ToDictionary(v => v.Key, v => v.Value ?? "", StringComparer.Ordinal);
         foreach (var part in Parts(payload))
@@ -60,14 +62,36 @@ public sealed class CodePages(IPemsComponentRenderer renderer, ComponentManifest
                 foreach (var (name, value) in JsonSerializer.SerializeToNode(given, PemsJson.Options)!.AsObject()) inputs[name] = AsData(value, values);
             if (form is not null) Fill(inputs, form, data, controller, values);
         }
-        var request = new PipelineRequest("page", page, "core", culture.TwoLetterISOLanguageName, [], null, values);
-        var shown = await new PageRenderer(renderer, catalog, CodeDefinitions.Instance, antiforgery: antiforgery, http: http)
-            .RenderAsync(new ResolvedDefinition(definition, payload), request, culture);
-        // the part only: the text of a problem may repeat a value
-        foreach (var problem in shown.Problems) log.LogError("Page {Page} of the code definitions: {Part} was not drawn.", page, problem.Split(':')[0]);
+        var shown = await DrawAsync(definition, payload, values);
         controller.ViewData["Title"] = shown.Title;
         controller.ViewData["Frame"] = (string?)payload["frame"];
         return controller.View(PageView, shown);
+    }
+
+    /// <summary>The frame <paramref name="name"/> (card, showcase) around a page: the page <c>frame-{name}</c> with <paramref name="inner"/> in its region
+    /// page.</summary>
+    public async Task<IHtmlContent> FrameAsync(string name, IHtmlContent inner)
+    {
+        var definition = await PageAsync("frame-" + name);
+        using var written = new StringWriter();
+        inner.WriteTo(written, HtmlEncoder.Default);
+        var values = new Dictionary<string, string> { ["year"] = DateTime.Now.Year.ToString(CultureInfo.InvariantCulture) };
+        var frame = await DrawAsync(definition, JsonNode.Parse(definition.PayloadJson)!.AsObject(), values,
+            new Dictionary<string, string> { ["page"] = written.ToString() });
+        return new HtmlString(frame.Html);
+    }
+
+    private async Task<RenderedPage> DrawAsync(PublishedDefinition definition, JsonObject payload, Dictionary<string, string> values,
+        IReadOnlyDictionary<string, string>? drawn = null)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        var request = new PipelineRequest("page", definition.Key, "core", culture.TwoLetterISOLanguageName, [], null, values);
+        var shown = await new PageRenderer(renderer, catalog, CodeDefinitions.Instance, antiforgery: antiforgery, http: http)
+            .RenderAsync(new ResolvedDefinition(definition, payload), request, culture, drawn: drawn);
+        // the part only: the text of a problem may repeat a value
+        foreach (var problem in shown.Problems)
+            log.LogError("Page {Page} of the code definitions: {Part} was not drawn.", definition.Key, problem.Split(':')[0]);
+        return shown;
     }
 
     private static async Task<PublishedDefinition> PageAsync(string page)

@@ -25,7 +25,8 @@ public sealed partial class PageRenderer
         if (node["region"] is JsonValue region)
         {
             var name = (string)region!;
-            if (regions[name] is JsonArray instances) await WriteRegionInstancesAsync(name, instances, render, html);
+            if (render.Drawn?.GetValueOrDefault(name) is { } markup) html.Append(markup);
+            else if (regions[name] is JsonArray instances) await WriteRegionInstancesAsync(name, instances, render, html);
             else if (On(node["required"])) render.Problems.Add($"The required region \"{name}\" is empty.");
             return;
         }
