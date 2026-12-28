@@ -765,21 +765,18 @@
             "permission": "Correspondence.View",
             "where": { "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver" } }
           },
-          {
-            "permission": "Correspondence.View",
-            "where": { "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }, "confidentiality": { "in": ["Public", "Internal"] } }
-          },
+          { "permission": "Correspondence.View", "where": { "status": { "use": "correspondence.already-sent" }, "confidentiality": { "in": ["Public", "Internal"] } } },
           {
             "permission": "Correspondence.View",
             "where": {
-              "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
+              "status": { "use": "correspondence.already-sent" },
               "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee" }
             }
           },
           {
             "permission": "Correspondence.View",
             "where": {
-              "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
+              "status": { "use": "correspondence.already-sent" },
               "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee" }
             }
           }
@@ -2524,34 +2521,19 @@
               "map": ["name", "color"]
             },
             {
-              "as": "a",
-              "handler": "record.save",
-              "when": "steps.chosen.found == 'true'",
-              "recordType": "correspondence.letter-tag",
-              "key": ["letter", "tag"],
-              "onExisting": "keep",
-              "map": { "letterId": "letter", "tagId": "tag" },
-              "values": { "letterId": "field:letterId", "tagId": "step:chosen.id" }
+              "as": "tag",
+              "handler": "values.compute",
+              "compute": { "id": "given(values.chosen, values.known, values.made)" },
+              "values": { "chosen": "step:chosen.id", "known": "step:known.id", "made": "step:made.id" }
             },
             {
-              "as": "b",
               "handler": "record.save",
-              "when": "steps.known.found == 'true'",
+              "when": "not isEmpty(steps.tag.id)",
               "recordType": "correspondence.letter-tag",
               "key": ["letter", "tag"],
               "onExisting": "keep",
               "map": { "letterId": "letter", "tagId": "tag" },
-              "values": { "letterId": "field:letterId", "tagId": "step:known.id" }
-            },
-            {
-              "as": "c",
-              "handler": "record.save",
-              "when": "not isEmpty(steps.made.id)",
-              "recordType": "correspondence.letter-tag",
-              "key": ["letter", "tag"],
-              "onExisting": "keep",
-              "map": { "letterId": "letter", "tagId": "tag" },
-              "values": { "letterId": "field:letterId", "tagId": "step:made.id" }
+              "values": { "letterId": "field:letterId", "tagId": "step:tag.id" }
             }
           ]
         },
@@ -4260,6 +4242,7 @@
               ],
               "compute": {
                 "state": "if(isEmpty(values.ownerId), 'registered', 'referred')",
+                "move": "if(isEmpty(values.ownerId), 'arrive', 'arrive-referred')",
                 "letterDate": "if(values.received == today(), now(), values.received)",
                 "subject": "trim(values.subject)",
                 "body": "if(isEmpty(trim(coalesce(values.summary, ''))), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
@@ -4406,20 +4389,7 @@
               "hash": true,
               "values": { "letterId": "step:l.id" }
             },
-            {
-              "as": "arrived",
-              "handler": "workflow.transition",
-              "when": "steps.v.state == 'registered'",
-              "id": "step:l.id",
-              "values": { "transition": "literal:arrive" }
-            },
-            {
-              "as": "arrivedToOwner",
-              "handler": "workflow.transition",
-              "when": "steps.v.state == 'referred'",
-              "id": "step:l.id",
-              "values": { "transition": "literal:arrive-referred" }
-            }
+            { "as": "arrived", "handler": "workflow.transition", "id": "step:l.id", "values": { "transition": "step:v.move" } }
           ]
         },
         "reads": {
