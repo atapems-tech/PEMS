@@ -128,7 +128,7 @@
         "stepUp": { "resource": "Simops", "action": "Confirm" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:confirm" } }] },
         "record": "permitId",
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       },
       "simops-create": {
         "title": { "en": "Raise a SIMOPS conflict", "fa": "ثبت تعارض SIMOPS" },
