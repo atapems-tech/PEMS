@@ -50,7 +50,7 @@ public sealed class FlowRouteTests
         var flow = Flow();
         Assert.Equal(["NeedsReview", "Region"], flow.Facts.Select(f => f.Name));
         Assert.Equal(("needs-review", "area"), (flow.Facts[0].Field, flow.Facts[0].Lookup));
-        Assert.Equal(true, ModelFlowRouting.Plain(flow.Facts[0].None));
+        Assert.Equal(true, JsonText.Plain(flow.Facts[0].None));
         var submit = flow.Transitions.Single(t => t.Slug == "submit");
         Assert.Equal(("block", "block-reason", "Desk.Admin"), (submit.Route!.Otherwise, submit.Route.Reason, submit.Route.Explain));
         Assert.Equal(["NO_MANAGER"], submit.Route.States);

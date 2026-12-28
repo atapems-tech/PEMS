@@ -43,11 +43,9 @@ public static class RecordFollows
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal) { [follow.Field] = source.GetValueOrDefault("id") };
         foreach (var (name, node) in follow.Values)
-            row[name] = node is not JsonValue value ? null
-                : value.TryGetValue<string>(out var text)
-                    ? (EntityLabel.IsTemplate(text) ? RecordLookups.Compose(text, n => source.GetValueOrDefault(n)) is { } made && made.Trim().Length > 0
-                    ? made.Trim() : null : text)
-                : value.TryGetValue<bool>(out var flag) ? flag : value.TryGetValue<decimal>(out var number) ? number : null;
+            row[name] = Str(node) is { } text && EntityLabel.IsTemplate(text)
+                ? RecordLookups.Compose(text, n => source.GetValueOrDefault(n))?.Trim() is { Length: > 0 } made ? made : null
+                : Plain(node);
         return row;
     }
 

@@ -19,7 +19,7 @@ public static class RowsPipelineBatches
 
     /// <summary>Whether the stages give one row for each row of the source, in its order, so a page of the pipeline is the same page of its source.</summary>
     public static bool RowForRow(JsonArray stages)
-        => stages.All(s => Of(s) is var (name, value) && (Kept.Contains(name) || name == "join" && value?["many"]?.GetValue<bool>() != true));
+        => stages.All(s => Of(s) is var (name, value) && (Kept.Contains(name) || name == "join" && !On(value?["many"])));
 
     /// <summary>The group stage that puts the groups of two pages together; null when a measure needs every row of its group.</summary>
     public static JsonObject? Merge(JsonObject group)
@@ -41,7 +41,7 @@ public static class RowsPipelineBatches
         var first = stages.TakeWhile(s => Each.Contains(Of(s).Name)).Count();
         var (next, value) = Of(stages.ElementAtOrDefault(first));
         var merge = next == "group" ? Merge((JsonObject)value!) : null;
-        var most = next == "limit" ? value!.GetValue<int>() : int.MaxValue;
+        var most = next == "limit" ? WholeNumber(value)!.Value : int.MaxValue;
         if (merge is not null) first++;   // the group runs on every page too
         var each = Part(stages.Take(first));
         var held = new List<Dictionary<string, object?>>();

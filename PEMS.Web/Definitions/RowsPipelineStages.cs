@@ -38,7 +38,7 @@ public static class RowsPipelineStages
                 "unpivot" => Unpivot(rows, (JsonObject)node!),
                 "texts" => Texts(rows, (JsonObject)node!, culture),
                 "sort" => Sorted(rows, (JsonArray)node!),
-                "limit" => rows.Take(node!.GetValue<int>()).ToList(),
+                "limit" => rows.Take(WholeNumber(node)!.Value).ToList(),
                 "select" => rows.Select(r => ((JsonObject)node!).ToDictionary(c => c.Key, c => r.GetValueOrDefault(Str(c.Value)!), StringComparer.Ordinal))
                     .ToList(),
                 // they are put in before the run
@@ -101,7 +101,7 @@ public static class RowsPipelineStages
         var on = (stage["match"] as JsonObject ?? []).Select(p => (Own: p.Key, Other: Str(p.Value)!)).ToList();
         var columns = ((JsonObject)stage["columns"]!).Select(p => (Name: p.Key, Other: Str(p.Value)!)).ToList();
         var missing = Plain(stage["default"]);
-        if (stage["many"]?.GetValue<bool>() == true)   // one row per matching row; a row without a match is left out
+        if (On(stage["many"]))   // one row per matching row; a row without a match is left out
         {
             var matches = others.Select(o => (Key: Key(o, on.Select(p => p.Other)), Row: o)).Where(o => o.Key is not null)
                 .ToLookup(o => o.Key!, o => o.Row, StringComparer.OrdinalIgnoreCase);

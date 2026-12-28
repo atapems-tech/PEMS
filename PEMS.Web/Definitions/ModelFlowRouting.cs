@@ -108,9 +108,6 @@ public static class ModelFlowRouting
         return values;
     }
 
-    public static object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var flag) ? flag
-        : v.TryGetValue<decimal>(out var number) ? number : v.TryGetValue<string>(out var text) ? text : null;
-
     /// <summary>The row with the facts beside its own fields (a fact never hides a field).</summary>
     public static IReadOnlyDictionary<string, object?> With(IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> facts)
     {

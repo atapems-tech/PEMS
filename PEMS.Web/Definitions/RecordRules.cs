@@ -314,7 +314,7 @@ public static partial class RecordRules
         foreach (var (property, given) in c.Where ?? [])
         {
             if (table.Columns.GetValueOrDefault(property) is not { } column) return 0d;
-            object? value = ModelFlowRouting.Plain(given);
+            object? value = Plain(given);
             if (value is string word && word.StartsWith("lookups.", StringComparison.Ordinal))
             {
                 var path = word.Split('.');
