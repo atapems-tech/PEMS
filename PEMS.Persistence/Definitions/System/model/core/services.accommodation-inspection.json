@@ -34,7 +34,7 @@
             "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/accommodation-inspection",
             "steps": [
-              { "as": "head", "handler": "record.create", "required": ["inspection-date", "block"], "defaults": { "inspector": "$user" } },
+              { "as": "head", "handler": "record.create", "defaults": { "inspector": "$user" } },
               {
                 "as": "items",
                 "handler": "record.createFrom",

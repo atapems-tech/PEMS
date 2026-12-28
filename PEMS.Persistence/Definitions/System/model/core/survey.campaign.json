@@ -61,7 +61,7 @@
             "success": { "fa": "ثبت شد. پرسش‌های پرسشنامه در دوره کپی شد.", "en": "Saved. The questions of the questionnaire were copied to the campaign." },
             "redirect": "/survey/campaign",
             "steps": [
-              { "as": "head", "handler": "record.create", "required": ["questionnaire", "title", "period", "open-date", "close-date"] },
+              { "as": "head", "handler": "record.create" },
               {
                 "as": "questions",
                 "handler": "record.createFrom",

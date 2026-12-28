@@ -1953,7 +1953,7 @@
               "as": "d",
               "handler": "record.create",
               "gate": "create",
-              "required": ["title", "document-type", "project", "discipline"],
+              "required": ["title", "document-type", "discipline"],
               "takes": { "documentNo": { "when": "values.useManualNumber == 'true'", "permission": "EngineeringDocuments.ManualNumber" } },
               "defaults": { "revision-no": "00", "document-kind": "Engineering", "frozen": false, "on-hold": false, "ai-stage": "Uploaded", "prepared-by": "$employee" },
               "unique": [{ "fields": ["document-no"], "message": { "en": "This document number is already in use.", "fa": "این شماره‌ی مدرک قبلاً استفاده شده است." } }],
@@ -2169,7 +2169,6 @@
               "parameters": {
                 "recordType": "vdr.comment",
                 "defaults": { "action-status": "OpenComment" },
-                "required": ["comment-text"],
                 "map": {
                   "vdrItemId": "vdr-item",
                   "vdrSubmissionId": "submission",
@@ -3610,7 +3609,6 @@
                 "gate": "engEdit",
                 "map": { "vdrItemId": "vdr-item", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" },
                 "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
-                "required": ["comment-text"],
                 "values": { "vdrItemId": "step:file.document" }
               }
             ]

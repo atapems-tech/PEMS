@@ -614,7 +614,7 @@
               "parameters": {
                 "recordType": "reliability.finding",
                 "gate": "create",
-                "required": ["condition-reading", "description"],
+                "required": ["condition-reading"],
                 "map": [
                   "equipment",
                   "observedAt",

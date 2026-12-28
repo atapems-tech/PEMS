@@ -52,14 +52,7 @@
             "title": { "fa": "ثبت: درخواست آژانس", "en": "Create: Taxi request" },
             "success": { "fa": "ثبت شد.", "en": "Saved." },
             "redirect": "/services/taxi-request",
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "required": ["for-person", "unit", "out-origin", "out-destination", "out-at"],
-                "defaults": { "request-date": "$now", "requester": "$user" }
-              }
-            ]
+            "steps": [{ "as": "row", "handler": "record.create", "defaults": { "request-date": "$now", "requester": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: درخواست آژانس", "en": "Edit: Taxi request" }, "actionKey": "services.taxi-request.edit" },

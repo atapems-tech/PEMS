@@ -93,14 +93,7 @@
           "title": { "fa": "ثبت: درخواست خودرو", "en": "Create: Vehicle request" },
           "success": { "fa": "ثبت شد.", "en": "Saved." },
           "redirect": "/services/vehicle-request",
-          "steps": [
-            {
-              "as": "row",
-              "handler": "record.create",
-              "required": ["vehicle-type", "unit", "use-from", "origin", "destination"],
-              "defaults": { "request-date": "$now", "requester": "$user" }
-            }
-          ]
+          "steps": [{ "as": "row", "handler": "record.create", "defaults": { "request-date": "$now", "requester": "$user" } }]
         },
         "fields": ["vehicle-type", "unit", "use-from", "return-by", "origin", "destination", "notes"]
       }

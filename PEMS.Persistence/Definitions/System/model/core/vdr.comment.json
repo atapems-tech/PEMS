@@ -318,7 +318,6 @@
               "handler": "record.create",
               "id": "literal:",
               "defaults": { "action-status": "OpenComment", "marks-revision-required": false },
-              "required": ["comment-text"],
               "map": { "raisedByName": "raised-by", "attachment": "attachment" },
               "values": { "attachment": "step:att.id" },
               "writes": [
@@ -450,8 +449,7 @@
               "handler": "record.create",
               "id": "literal:",
               "gate": "engCreate",
-              "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
-              "required": ["comment-text"]
+              "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" }
             },
             { "as": "doc", "handler": "record.read", "recordType": "documents.item", "id": "field:documentId" },
             {
@@ -502,7 +500,6 @@
             "id": "literal:",
             "gate": "pin",
             "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
-            "required": ["comment-text"],
             "map": { "vdrItemId": "vdr-item", "vdrSubmissionId": "submission", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" },
             "values": { "vdrItemId": "step:sub.vdr-item", "vdrSubmissionId": "step:sub.id" }
           }

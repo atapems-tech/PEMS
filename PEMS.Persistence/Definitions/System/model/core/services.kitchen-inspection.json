@@ -52,7 +52,7 @@
             "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/kitchen-inspection",
             "steps": [
-              { "as": "head", "handler": "record.create", "required": ["inspection-date", "meal"], "defaults": { "inspector": "$user" } },
+              { "as": "head", "handler": "record.create", "defaults": { "inspector": "$user" } },
               {
                 "as": "items",
                 "handler": "record.createFrom",

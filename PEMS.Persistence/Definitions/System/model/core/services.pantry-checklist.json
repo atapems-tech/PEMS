@@ -39,7 +39,7 @@
             "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/pantry-checklist",
             "steps": [
-              { "as": "head", "handler": "record.create", "required": ["period", "staff-name", "pantry"], "defaults": { "officer": "$user" } },
+              { "as": "head", "handler": "record.create", "defaults": { "officer": "$user" } },
               {
                 "as": "items",
                 "handler": "record.createFrom",

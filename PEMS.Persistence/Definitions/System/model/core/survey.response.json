@@ -57,7 +57,7 @@
             "success": { "fa": "ثبت شد. از «پاسخ‌ها» به هر پرسش امتیاز دهید.", "en": "Saved. Open Answers to score each question." },
             "redirect": "/survey/response",
             "steps": [
-              { "as": "head", "handler": "record.create", "required": ["campaign"] },
+              { "as": "head", "handler": "record.create" },
               {
                 "as": "answers",
                 "handler": "record.createFrom",

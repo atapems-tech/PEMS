@@ -209,7 +209,6 @@
               "as": "wr",
               "handler": "record.create",
               "recordType": "work.work-request",
-              "required": ["title"],
               "values": {
                 "title": "step:fTexts.title",
                 "description": "step:fTexts.reported",

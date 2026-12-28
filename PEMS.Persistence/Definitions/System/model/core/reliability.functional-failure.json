@@ -60,8 +60,7 @@
           "success": { "en": "Functional failure created.", "fa": "Functional Failure ساخته شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "handler": "record.create",
-          "gate": "create",
-          "required": ["functional-requirement", "code", "title"]
+          "gate": "create"
         },
         "reads": {
           "rcm-functional-requirement-options": {

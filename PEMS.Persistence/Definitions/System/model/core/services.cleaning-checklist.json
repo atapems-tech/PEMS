@@ -39,7 +39,7 @@
             "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/cleaning-checklist",
             "steps": [
-              { "as": "head", "handler": "record.create", "required": ["week-start", "staff-name", "area"], "defaults": { "officer": "$user" } },
+              { "as": "head", "handler": "record.create", "defaults": { "officer": "$user" } },
               {
                 "as": "items",
                 "handler": "record.createFrom",

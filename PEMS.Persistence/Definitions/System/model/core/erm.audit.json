@@ -107,7 +107,6 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "required": ["audit-kind"],
                 "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
                 "values": { "reportFileKey": "step:reportFile.key" },
                 "map": [

@@ -45,14 +45,7 @@
             "title": { "fa": "ثبت: تحویل سهمیه‌ی ماهانه", "en": "Create: monthly quota delivery" },
             "success": { "fa": "ثبت شد. اقلام را از ردیف‌های آن اضافه کنید.", "en": "Saved. Add the items from the delivery's rows." },
             "redirect": "/services/quota-delivery",
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "required": ["period", "delivery-date", "location", "receiver-name", "receiver"],
-                "defaults": { "officer": "$user" }
-              }
-            ]
+            "steps": [{ "as": "row", "handler": "record.create", "required": ["receiver"], "defaults": { "officer": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" }, "actionKey": "services.quota-delivery.edit" },

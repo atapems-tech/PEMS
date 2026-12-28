@@ -54,14 +54,7 @@
               "en": "Submitted for services approval. Add the workers from the request's rows."
             },
             "redirect": "/services/day-labour-request",
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.create",
-                "required": ["unit", "worker-count", "from-date", "to-date", "work-time", "description"],
-                "defaults": { "request-date": "$now", "requester": "$user" }
-              }
-            ]
+            "steps": [{ "as": "row", "handler": "record.create", "defaults": { "request-date": "$now", "requester": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: درخواست نیروی روزمزد", "en": "Edit: Day-labour request" }, "actionKey": "services.day-labour-request.edit" },

@@ -107,7 +107,7 @@
             "title": { "fa": "برنامه‌ریزی فعالیت ورزشی", "en": "Plan a sport activity" },
             "success": { "fa": "برنامه برای مدیر خدمات ارسال شد.", "en": "Plan sent to the services manager." },
             "redirect": "/services/sport-activity-plan",
-            "steps": [{ "as": "row", "handler": "record.create", "required": ["activity-date", "activity"], "defaults": { "officer": "$user" } }]
+            "steps": [{ "as": "row", "handler": "record.create", "defaults": { "officer": "$user" } }]
           }
         },
         "edit": { "title": { "fa": "ویرایش: برنامه‌ی فعالیت ورزشی", "en": "Edit: sport activity plan" }, "actionKey": "services.sport-activity-plan.edit" },
