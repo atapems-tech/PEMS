@@ -160,8 +160,14 @@ public static partial class StagedImportClassifier
         "aliases" or "import-aliases" => c.Aliases?.Any(a => SameText(a, text)) == true,
         // the last try of the old discipline match: the text starts with the code, or holds the name, or the name holds it; the first row that does is taken
         "loose" => Loose(c, text),
+        AnyName => MatchesAny(c, text),
         _ => false,
     };
+
+    // one of its texts, without an order: a text that is the code of one row and the name of another fits both
+    private const string AnyName = "any";
+
+    private static bool MatchesAny(LookupCandidate c, string text) => Matches(c, "code", text) || Matches(c, "name", text) || Matches(c, "aliases", text);
 
     private static bool Loose(LookupCandidate c, string text) => PEMS.Application.Numbering.CodeListSteps.Near(c.Code, c.Name, text);
 
@@ -170,6 +176,9 @@ public static partial class StagedImportClassifier
     internal static bool SameText(string? a, string? b) => !string.IsNullOrWhiteSpace(a) && Key(a) == Key(b);
 
     internal static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
+
+    /// <summary>Whether a value of the file fills an empty field of the record.</summary>
+    public static bool FillsBlank(object? before, object? after) => Blank(before) && !Blank(after);
 
     private static bool Conflicts(string name, ChildRow first, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? firstGroups, ChildRow now,
         IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? groups)

@@ -73,17 +73,20 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
                 .Select(r => (Id: Convert.ToInt32(r[parentEntity.KeyProperty], CultureInfo.InvariantCulture), Code: EntityJson.Show(r[parentCodeName])))
                 .Where(x => wanted.Contains(x.Id)).ToDictionary(x => x.Id, x => x.Code);
         }
-        return rows.Select(r => new StagedImportClassifier.LookupCandidate(
-            Convert.ToInt32(r[entity.KeyProperty], CultureInfo.InvariantCulture),
-            code is null ? null : EntityJson.Show(r[code]),
-            title is null ? null : EntityJson.Show(r[title]),
-            aliases is null ? null : EntityJson.Show(r[aliases])
-                .Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-            active is null || r[active] is not false,
-            parent is not null && r[parent] is { } pv ? Convert.ToInt32(pv, CultureInfo.InvariantCulture) : null,
-            parentCodes is not null && parent is not null && r[parent] is { } pk
-                ? parentCodes.GetValueOrDefault(Convert.ToInt32(pk, CultureInfo.InvariantCulture)) : null,
-            StagedImportConfirm.AgreeValues(agree, r))).ToList();
+        return rows.Select(r => Candidate(r, entity.KeyProperty, active, (code, title, aliases, parent), agree))
+            .Select(c => c with { ParentCode = c.ParentId is { } above ? parentCodes?.GetValueOrDefault(above) : null }).ToList();
+    }
+
+    /// <summary>A row a lookup can resolve to; a name that is null is not read.</summary>
+    public static StagedImportClassifier.LookupCandidate Candidate(IReadOnlyDictionary<string, object?> row, string key, string? active,
+        (string? Code, string? Title, string? Aliases, string? Parent) names, IReadOnlyList<string> agree)
+    {
+        string? Text(string? name) => name is null ? null : EntityJson.Show(row[name]);
+        return new(Convert.ToInt32(row[key], CultureInfo.InvariantCulture), Text(names.Code), Text(names.Title),
+            Text(names.Aliases)?.Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+            active is null || row[active] is not false,
+            names.Parent is { } parent && row[parent] is { } above ? Convert.ToInt32(above, CultureInfo.InvariantCulture) : null,
+            Compared: StagedImportConfirm.AgreeValues(agree, row));
     }
 
     /// <summary>The rows of a catalog entity for <see cref="StagedImportFill"/>, in key order: the one of key <paramref name="id"/> (when given) that also

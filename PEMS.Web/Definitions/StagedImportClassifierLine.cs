@@ -278,7 +278,7 @@ public static partial class StagedImportClassifier
         {
             var (mode, keepWhenBlank) = _run.Update;
             var after = _values.GetValueOrDefault(field);
-            if (mode == Modes.FillBlanks) return Blank(before) && !Blank(after);
+            if (mode == Modes.FillBlanks) return FillsBlank(before, after);
             // the first row of `else: first` is not what the file said: a kept field keeps the record's own value
             if (keepWhenBlank.Contains(field) && (Blank(after) || _cells.Fallbacks.Contains(field) && !Blank(before))) return false;
             return !Same(before, after);

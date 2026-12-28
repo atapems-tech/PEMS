@@ -304,7 +304,7 @@ public static class StagedImportProfile
 
     private static void CheckCommit(JsonNode? node, List<DefinitionFieldError> errors)
     {
-        errors.Expect(node, v => v is JsonObject, "/commit", "commit is { mode, groupBy, parentKey, partial, auto, flush }.");
+        errors.Expect(node, v => v is JsonObject, "/commit", "commit is { mode, groupBy, parentKey, partial, action }.");
         if (node is not JsonObject commit) return;
         errors.Expect(commit["mode"], v => StagedImportCommit.Modes.Contains(Str(v) ?? ""), "/commit/mode", "commit.mode is rows, all-or-nothing or group.");
         if (Str(commit["mode"]) == StagedImportCommit.Group && commit["groupBy"] is null)

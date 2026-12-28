@@ -5,6 +5,19 @@ namespace PEMS.Web.Definitions;
 /// <summary>The cells of a row with the names the messages give them.</summary>
 public static partial class StagedImportClassifier
 {
+    /// <summary>The texts of one row as values of <paramref name="type"/>, for an import without a review. A field of <paramref name="lists"/> takes the one
+    /// active row its text names; the messages say what did not fit.</summary>
+    public static (Dictionary<string, object?> Values, IReadOnlyList<Message> Problems) ValuesOf(RecordType type, IReadOnlyDictionary<string, string> texts,
+        IReadOnlyDictionary<string, IReadOnlyList<LookupCandidate>> lists, string? userName)
+    {
+        var messages = new List<Message>();
+        var lookups = texts.Keys.Where(lists.ContainsKey).Select(name => new LookupSpec(name, [AnyName], false, null)).ToList();
+        var cells = new Cells(lookups, new HashSet<string>(), new Data(Lookups: lists, UserName: userName), messages, "", name => NameOf(type, name));
+        foreach (var (name, text) in texts) if (RecordFields.Of(type, name) is { } field) cells.Take(field, text);
+        cells.Resolve();
+        return (cells.Values, messages);
+    }
+
     /// <summary>The texts of one row or child as values of its model.</summary>
     private sealed class Cells(IReadOnlyList<LookupSpec> lookups, IReadOnlySet<string> lenient, Data data, List<Message> messages, string pool,
         Func<string, FieldName> label)

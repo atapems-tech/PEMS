@@ -119,27 +119,33 @@ public sealed class WorkbookAndImportTests
     }
 
     [Theory]
-    [InlineData("pnt", "1", null)]            // the code, without case
-    [InlineData("Deep  Blue", "2", null)]     // the name, with a double space
-    [InlineData("navy", "2", null)]           // another name
-    [InlineData("", "", null)]                // an empty cell stays empty
+    [InlineData("pnt", 1, null)]              // the code, without case
+    [InlineData("Deep  Blue", 2, null)]       // the name, with a double space
+    [InlineData("navy", 2, null)]             // another name
+    [InlineData("", null, null)]                // an empty cell stays empty
     [InlineData("Grey", null, "\"Grey\" was not found or is inactive")]
     [InlineData("Old", null, "\"Old\" was not found or is inactive")]
+    [InlineData("royal", null, "\"royal\" fits several rows")]   // another name of one row, the code of another
     [InlineData("Twin", null, "\"Twin\" fits several rows")]
-    public void A_lookup_cell_names_exactly_one_active_row(string text, string? id, string? problem)
+    public void A_lookup_cell_names_exactly_one_active_row(string text, int? id, string? problem)
     {
-        StagedImportClassifier.LookupCandidate[] colours = [new(1, "PNT", "Paint"), new(2, "B2", "Deep Blue", ["Navy"]), new(3, "C3", "Old", Active: false), new(4, "T1", "Twin"), new(5, "T2", "Twin")];
-        var (cells, wrong) = RecordImportLookups.Resolve(["code", "colour"], ["X1", text], new Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>> { ["colour"] = colours });
-        Assert.Equal(problem, wrong?.Texts["en"]);
-        if (problem is null) Assert.Equal(["X1", id!], cells);
+        StagedImportClassifier.LookupCandidate[] colours = [new(1, "PNT", "Paint"), new(2, "B2", "Deep Blue", ["Navy", "Royal"]), new(3, "C3", "Old", Active: false), new(4, "T1", "Twin"), new(5, "T2", "Twin"), new(6, "Royal", "Marine")];
+        var item = new RecordType("shop.item", [new RecordField("code", "text"), new RecordField("colour", "lookup")], "code", null, null, null, null, null, null);
+        var texts = new Dictionary<string, string> { ["code"] = "X1", ["colour"] = text };
+        var (values, problems) = StagedImportClassifier.ValuesOf(item, texts,
+            new Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>> { ["colour"] = colours }, null);
+        Assert.Equal(problem, RecordImportAction.Unnamed(problems, texts)?.Texts["en"]);
+        Assert.Equal("X1", values["code"]);
+        Assert.Equal(id, values["colour"]);
     }
 
     [Fact]
     public void Filling_a_held_row_writes_only_its_empty_fields()
     {
-        var held = new Dictionary<string, object?> { ["kind"] = "Pump", ["loop"] = "", ["system"] = null, ["interval"] = null };
-        var missing = RecordImportLookups.Missing(held, new Dictionary<string, object?> { ["kind"] = "Valve", ["loop"] = "L-1", ["system"] = null, ["interval"] = 12 });
-        Assert.Equal(["interval", "loop"], missing.Keys.Order());
+        Assert.True(StagedImportClassifier.FillsBlank("", "L-1"));
+        Assert.True(StagedImportClassifier.FillsBlank(null, 12));
+        Assert.False(StagedImportClassifier.FillsBlank("Pump", "Valve"));
+        Assert.False(StagedImportClassifier.FillsBlank(null, null));
     }
 
     // ---- record.read
