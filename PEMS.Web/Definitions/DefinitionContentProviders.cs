@@ -40,11 +40,9 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var kind = WorkbenchRows.FilterValue(request, "kind");
-        // the definitions as they are served, the ones the stored containers give included (their own rows are archived), by their old kind and key
-        var published = await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db,
-            await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct), kind == "" ? new[] { "form", "page", "menu" } : new[] { kind }, ct);
+        var published = (await WorkbenchRows.SectionsAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), ct))
+            .OfKinds(kind == "" ? ["form", "page", "menu"] : [kind]);
         var rows = new List<object>();
         foreach (var d in published)
         {
@@ -101,13 +99,12 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         using var scope = scopes.CreateScope();
         var (served, version) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
         if (served is null || version?.OwnJson is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
-        var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct);
+        var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct, stored: served.Held is null);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems,
-            at => DefinitionParts.ShortOf(served.Summary.Kind, root, at) is not null, ReadOnlyPlaces.Of(served, version));
-        // the sections of a stored container come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
-        if (JsonPointer.Segments(pointer).Count == 0 && root is JsonObject sections
-            && DefinitionCatalog.Sections.TryGetValue(served.Summary.Kind, out var order)
-            && DefinitionSections.IsSectioned(served.Summary.Kind, sections))
+            at => DefinitionParts.ShortOf(served.Summary.Kind, root, at, served.Held is null) is not null, ReadOnlyPlaces.Of(served, version));
+        // the sections of a definition come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
+        if (JsonPointer.Segments(pointer).Count == 0 && served.Held is null
+            && DefinitionCatalog.Sections.TryGetValue(served.Summary.Kind, out var order))
         {
             var places = order.Select((name, at) => (name, at)).ToDictionary(p => p.name, p => p.at, StringComparer.Ordinal);
             rows = rows.OrderBy(r => places.GetValueOrDefault((string)((Dictionary<string, object?>)r)["index"]!, int.MaxValue)).ToList();

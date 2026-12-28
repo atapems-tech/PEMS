@@ -79,7 +79,6 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
     {
         static JsonObject Storage(JsonObject model)
         {
-            if (!DefinitionSections.IsSectioned(DefinitionSections.Model, model)) return model;
             if (model["storage"] is not JsonObject storage) model["storage"] = storage = [];
             AdoptedColumns.WriteOut(storage["adopt"] as JsonObject, model["fields"]);
             StandardTexts.WriteOut(model["fields"]);

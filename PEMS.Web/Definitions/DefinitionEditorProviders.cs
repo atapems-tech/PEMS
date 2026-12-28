@@ -104,13 +104,14 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
 /// <summary>Every finding of the kind's validator for a payload, with its JSON Pointer.</summary>
 public static class DefinitionEditorProblems
 {
-    public static IReadOnlyList<DefinitionFieldError> Of(IServiceProvider services, string kind, string payload)
+    /// <summary>What the checker of a part says of its document; of a whole definition (<paramref name="stored"/>), what the checkers of all its parts say.</summary>
+    public static IReadOnlyList<DefinitionFieldError> Of(IServiceProvider services, string kind, string payload, bool stored = false)
     {
         var kinds = services.GetServices<IDefinitionKind>().ToDictionary(k => k.Key, StringComparer.Ordinal);
         var limits = services.GetService<DefinitionLimits>() ?? new DefinitionLimits();
         try
         {
-            if (DefinitionMembers.ContainerErrors(kind, payload, kinds, limits) is { } errors) return errors;
+            if (stored) return DefinitionMembers.ContainerErrors(kind, payload, kinds, limits);
             return kinds.TryGetValue(kind, out var validator) ? validator.Validate(payload, limits)
                 : [new DefinitionFieldError("/", "unknown-kind", "Def_Err_UnknownKind", $"The kind '{kind}' is not registered.")];
         }
@@ -123,11 +124,13 @@ public static class DefinitionEditorProblems
     /// <summary>The findings of the kind's validator, then those of the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>: the fields of a screen
     /// against its model).</summary>
     public static async Task<IReadOnlyList<DefinitionFieldError>> OfAsync(IServiceProvider services, DefinitionSummary definition, string payload,
-        CancellationToken ct)
+        CancellationToken ct, bool stored = false)
     {
-        var problems = Of(services, definition.Kind, payload).ToList();
-        problems.AddRange(await DefinitionMembers.KeyedErrorsAsync(definition.AppKey, definition.Kind, definition.Key, payload,
-            services.GetServices<IDefinitionKeyedCheck>().ToList(), ct));
+        var problems = Of(services, definition.Kind, payload, stored).ToList();
+        var checks = services.GetServices<IDefinitionKeyedCheck>().ToList();
+        var (appKey, kind, key) = (definition.AppKey, definition.Kind, definition.Key);
+        problems.AddRange(stored ? await DefinitionMembers.KeyedErrorsAsync(appKey, kind, key, payload, checks, ct)
+            : await DefinitionMembers.PartErrorsAsync(appKey, kind, key, payload, checks, ct));
         return problems;
     }
 
@@ -138,13 +141,14 @@ public static class DefinitionEditorProblems
         var definitions = services.GetRequiredService<IDefinitionService>();
         var (served, version) = await DefinitionEditorPayload.LoadAsync(definitions, reference, ct);
         if (served is null || version?.OwnJson is not { } document) return null;
-        var problems = (await OfAsync(services, served.Summary, served.IsMember ? document : version.RowPayload, ct)).ToList();
+        var problems = (served.IsMember ? await OfAsync(services, served.Summary, document, ct)
+            : await OfAsync(services, served.Row, version.RowPayload, ct, stored: true)).ToList();
         // what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
         if (!served.IsMember)
         {
             var published = (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson;
             problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, version.RowPayload, published));
-            if (published is not null) problems.AddRange(ReadOnlyParts.Changed(served.Row.Kind, served.Row.Key, published, version.RowPayload));
+            if (published is not null) problems.AddRange(ReadOnlyParts.Changed(served.Row.Kind, published, version.RowPayload));
         }
         return (served, version, document, problems);
     }
@@ -189,7 +193,6 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
 public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
 {
     private readonly IReadOnlyList<SectionedDefinition> _held = ServedDefinitions.Parse(payloadJson) is { } root
-        && DefinitionSections.IsSectioned(row.Kind, root)
         ? DefinitionSections.Expand(row.Kind, row.Key, root).Definitions : [];
 
     /// <summary>The member that holds the pointer, the pointer inside it and its document; null when no member does (a finding in the head already has the old

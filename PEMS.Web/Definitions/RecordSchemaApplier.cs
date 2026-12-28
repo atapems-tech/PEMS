@@ -19,10 +19,9 @@ public static class RecordSchemaApplier
         var store = services.GetRequiredService<IDefinitionStore>();
         var models = await new RecordTypeRegistry(store).ModelsAsync(ct);
         problems.AddRange(await ResolveAsync(db, models, services.GetService<EntityCatalog>(), ct));
-        problems.AddRange(await OldRecordTypes.UnconvertedAsync(store, () => HiddenTypesAsync(db, ct), ct));
         if (models.Count == 0) return problems;
         foreach (var adopted in models.Where(m => m.Adopt is not null)) await ViewAsync(db, adopted, problems, ct);
-        problems.AddRange(await CheckUsagesAsync(store, models, ct, () => HiddenTypesAsync(db, ct)));
+        problems.AddRange(await CheckUsagesAsync(store, models, ct, () => PublishedModelsAsync(db, ct)));
         // the settings and counted models of the save rules exist and have the names the rules use
         var typesByKey = models.ToDictionary(t => t.Key, StringComparer.Ordinal);
         problems.AddRange(models.SelectMany(t => RecordRules.Problems(t, typesByKey)));
@@ -93,12 +92,10 @@ public static class RecordSchemaApplier
         catch (DbException ex) { problems.Add($"model {adopted.Key}: adopt: the view over the two tables could not be made: {ex.Message}"); }
     }
 
-    private static async Task<IReadOnlySet<string>> HiddenTypesAsync(PEMSDbContext db, CancellationToken ct)
-        => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null)
-            .Select(d => new { d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct))
-            .Select(d => (d.Key, Head: JsonNode.Parse(d.PayloadJson)?["model"]))
-            .Where(d => Str(d.Head?["origin"]?["kind"]) != DerivedDataSources.RecordTypeKind)
-            .Select(d => LegacyShapes.RecordTypeOf(d.Head?["legacy"], d.Key)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+    /// <summary>The keys of all published models, also those of a module that is switched off (the store does not serve them).</summary>
+    private static async Task<IReadOnlySet<string>> PublishedModelsAsync(PEMSDbContext db, CancellationToken ct)
+        => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null).Select(d => d.Key).ToListAsync(ct))
+            .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The record names used by data sources and actions (steps included) that the models do not have.</summary>
     public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordType> types, CancellationToken ct,

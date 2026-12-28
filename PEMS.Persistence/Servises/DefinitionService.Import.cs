@@ -127,7 +127,7 @@ public sealed partial class DefinitionService
     {
         var item = items[i];
         var at = $"/items/{i}";
-        if (!Known(item.Kind)) errors.Add(UnknownKind(at + "/kind", item.Kind));
+        if (!DefinitionSections.IsContainerKind(item.Kind)) errors.Add(UnknownKind(at + "/kind", item.Kind));
         if (item.Key.Length is 0 or > 200 || !KeyPattern.IsMatch(item.Key))
             errors.Add(Err(at + "/key", "invalid-key", "Def_Err_InvalidKey", "The key is not valid.", "کلید معتبر نیست."));
         if (item.AppKey.Length is 0 or > 100 || !AppKeyPattern.IsMatch(item.AppKey))
@@ -140,7 +140,7 @@ public sealed partial class DefinitionService
         if (!string.Equals(Hash(canonical!), item.ContentHash, StringComparison.OrdinalIgnoreCase))
             errors.Add(Err(at + "/contentHash", "hash-mismatch", "Def_Err_Hash",
                 "The payload does not match its content hash; the package was changed.", "محتوا با اثر انگشت آن هم‌خوان نیست؛ بسته تغییر کرده است."));
-        if (Known(item.Kind)) errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));
+        if (DefinitionSections.IsContainerKind(item.Kind)) errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));
         if (items.Take(i).Any(o => o.AppKey == item.AppKey && o.Kind == item.Kind && o.Key == item.Key))
             errors.Add(Err(at + "/key", "duplicate-in-package", "Def_Err_Duplicate",
                 "The same definition appears twice in the package.", "یک تعریف دو بار در بسته آمده است."));

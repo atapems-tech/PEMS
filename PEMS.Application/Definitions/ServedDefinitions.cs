@@ -4,12 +4,11 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>Where a reference <c>appKey:kind:key</c> is stored: the row that is read and changed, and, when a stored container holds the definition, what it
-/// holds there.</summary>
+/// <summary>Where a reference <c>appKey:kind:key</c> is stored: the row that is read and changed, and the part of it that is meant (its head, or a member);
+/// <c>Held</c> is null for the whole row with all its sections.</summary>
 public sealed record ServedDefinition(DefinitionSummary Row, HeldDefinition? Held)
 {
-    /// <summary>True for a definition inside a container under another kind or key; false for a row of its own, also when that row is a container that is its
-    /// own head.</summary>
+    /// <summary>True for a part under another kind or key than the row's own; false for the row itself and for a head of the same name.</summary>
     public bool IsMember => Held is { SameRow: false };
 
     /// <summary>The definition as the caller asked for it: the row's state (its id, versions, draft and revision) under the definition's own kind, key and
@@ -20,14 +19,10 @@ public sealed record ServedDefinition(DefinitionSummary Row, HeldDefinition? Hel
             ?? Row.TitleJson, DescriptionJson = Held.DescriptionJson,
     };
 
-    /// <summary>The definition's own document in a payload of the row: what the container holds for it (null when that payload does not hold it).</summary>
+    /// <summary>The document that is meant in a payload of the row; null when that payload does not hold it.</summary>
     public string? DocumentIn(string payloadJson)
-    {
-        if (Held is null) return payloadJson;
-        if (ServedDefinitions.Parse(payloadJson) is not { } root || !DefinitionSections.IsSectioned(Row.Kind, root))
-            return IsMember ? Held.Definition.PayloadJson : payloadJson;
-        return DefinitionSections.Locate(Row.Kind, Row.Key, root, Held.Definition.Kind, Held.Definition.Key)?.PayloadJson;
-    }
+        => Held is null ? payloadJson : ServedDefinitions.Parse(payloadJson) is { } root
+            ? DefinitionSections.Locate(Row.Kind, Row.Key, root, Held.Definition.Kind, Held.Definition.Key)?.PayloadJson : null;
 }
 
 /// <summary>The open draft of a served definition, otherwise its published version: the row's payload, and the definition's own document in it.</summary>
@@ -43,10 +38,9 @@ public static class ServedDefinitions
 {
     public const string BadReference = "The reference is appKey:kind:key.";
 
-    /// <summary>The mark at the end of a reference (<c>appKey:kind:key@stored</c>) that asks for the row as it is stored: a container with all its sections,
-    /// not the old document it gives back as its head. The editor, its forms and the designer operations get the reference from each other, so the whole editor
-    /// then shows and changes the sections themselves (a model's <c>import</c>, a screen's <c>replaces</c>, a module's <c>contents</c>: places no old document
-    /// has).</summary>
+    /// <summary>The mark at the end of a reference (<c>appKey:kind:key@stored</c>) that asks for the row as it is stored: with all its sections, not its head
+    /// alone. The editor, its forms and the designer operations get the reference from each other, so the whole editor then shows and changes the sections
+    /// themselves (a model's <c>import</c>, a module's <c>contents</c>: places the head does not have).</summary>
     public const string StoredMark = "@stored";
 
     public static bool IsStored(string? reference) => reference is not null && reference.EndsWith(StoredMark, StringComparison.Ordinal);
@@ -64,16 +58,12 @@ public static class ServedDefinitions
             ? IsStored(reference) ? StoredAsync(definitions, appKey, kind, key, ct) : FindAsync(definitions, appKey, kind, key, drafts, ct)
             : Task.FromResult<ServedDefinition?>(null);
 
-    // The row itself, read and changed as it is stored (nothing is held: the document is the row's payload); The row that holds the definition, when it is held
-    // by another
+    // The row itself, or the row that holds the part, read and changed as it is stored
     private static async Task<ServedDefinition?> StoredAsync(IDefinitionService definitions, string appKey, string kind, string key, CancellationToken ct)
     {
         var holder = await definitions.HolderAsync(appKey, kind, key, ct) is { SameRow: false } held
             ? await definitions.FindAsync(held.ContainerAppKey, held.ContainerKind, held.ContainerKey, ct) : null;
-        var row = holder ?? await definitions.FindAsync(appKey, kind, key, ct);
-        // a container whose head keeps an old key is found by its own key too
-        if (row is null && DefinitionSections.DefaultOrigin.FirstOrDefault(o => o.Value == kind).Key is { } container)
-            row = await definitions.FindAsync(appKey, container, key, ct);
+        var row = holder ?? await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct);
         return row is null ? null : new(row, null);
     }
 
@@ -82,12 +72,14 @@ public static class ServedDefinitions
     {
         if (await definitions.HolderAsync(appKey, kind, key, ct) is { } held
             && await definitions.FindAsync(held.ContainerAppKey, held.ContainerKind, held.ContainerKey, ct) is { } container)
-        {
-            if (drafts && !held.SameRow && !container.HasDraft && await definitions.FindAsync(appKey, kind, key, ct) is { HasDraft: true } archived)
-                return new(archived, null);
             return new(container, held);
-        }
-        return await definitions.FindAsync(appKey, kind, key, ct) is { } own ? new(own, null) : null;
+        if (await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct) is not { } row) return null;
+        // a definition not published yet is edited through its head too, as its open draft has it
+        if (drafts && row.PublishedVersion is null && DefinitionSections.HeadNames.GetValueOrDefault(row.Kind) == kind
+            && await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
+            && DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson) is { } head)
+            return new(row, new(new(kind, key, appKey, draft.Info.VersionNumber, head, "", row.TitleJson), row.Kind, row.Key, row.AppKey, row.DescriptionJson));
+        return row.Kind == kind ? new(row, null) : null;
     }
 
     /// <summary>The open draft of a served definition, otherwise its published version; null when the row has neither.</summary>
@@ -117,23 +109,9 @@ public static class ServedDefinitions
         }
         if (Parse(draft.Value!.PayloadJson) is not { } root) return (false, "The draft is not a JSON object.");
         var published = (await PublishedAsync(definitions, row, ct))?.PayloadJson;
-        // the sections are changed in a draft that has them; a flat draft over a container is its head's old document alone
-        if (IsStored(reference) && DefinitionSections.IsContainerKind(row.Kind) && !DefinitionSections.IsSectioned(row.Kind, root)
-            && Parse(published) is { } stored && DefinitionSections.IsSectioned(row.Kind, stored))
-            return (false, $"The draft of the {row.Kind} {row.Key} is its old document alone: publish or discard it, then change the sections.");
-        string? problem;
-        if (served.IsMember && !DefinitionSections.IsSectioned(row.Kind, root))
-        {
-            // a flat draft over a container is its head's: it goes into the head first, so the member has its place
-            if (Parse(published) is not { } container || DefinitionSections.Head(row.Kind, row.Key, container) is not { } head)
-                return (false, $"The {row.Kind} {row.Key} has no place for this definition in its draft.");
-            if (DefinitionSections.Replace(row.Kind, container, head, root) is { } misplaced) return (false, misplaced);
-            root = container;
-        }
         var shown = published is null ? null : Parse(served.DocumentIn(published));
-        if (served.Held is { } held && DefinitionSections.IsSectioned(row.Kind, root))
-            problem = DefinitionSections.Edit(row.Kind, row.Key, root, held.Definition.Kind, held.Definition.Key, document => change(document, shown));
-        else problem = change(root, shown);
+        var problem = served.Held is { Definition: var part }
+            ? DefinitionSections.Edit(row.Kind, row.Key, root, part.Kind, part.Key, document => change(document, shown)) : change(root, shown);
         if (problem != null) return (false, problem);
         return Answer(await definitions.SaveDraftAsync(row.Id, root.ToJsonString(), summary, draft.Value.Info.Revision, actor, ct));
     }

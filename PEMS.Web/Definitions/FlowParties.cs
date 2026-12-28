@@ -73,9 +73,9 @@ public sealed class ModelFlowResponsiblesOnPublish(IServiceProvider services) : 
 {
     public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
     {
-        if (appKey != "core" || kind != PEMS.Application.Definitions.SlugKinds.Workflow || !RecordSql.IsModelKey(key, out _, out _)) return [];
-        if (await services.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>().GetPublishedAsync(kind, key, appKey, ct) is not { } published)
-            return [];
+        if (appKey != "core" || kind != PEMS.Application.Definitions.DefinitionSections.Flow || !RecordSql.IsModelKey(key, out _, out _)) return [];
+        if (await services.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>()
+            .GetPublishedAsync(PEMS.Application.Definitions.SlugKinds.Workflow, key, appKey, ct) is not { } published) return [];
         await PEMS.Persistence.Workflow.ResponsibilityRows.EnsureAsync(services.GetRequiredService<PEMSDbContext>(),
             PEMS.Persistence.Workflow.ResponsibilityRows.OfModelFlow(published.PayloadJson), ct);
         return [];

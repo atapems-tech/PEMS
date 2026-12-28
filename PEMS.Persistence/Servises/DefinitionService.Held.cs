@@ -1,5 +1,4 @@
-﻿using System.Text.Json;
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
@@ -8,16 +7,11 @@ using VersionOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Appli
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The definitions a stored container (model, flow, screen, module) holds: read and rolled back one by one, put back into the container by an edit
-/// under their old key, and kept to one owner each.</summary>
+/// <summary>The parts a stored definition holds: read, exported and rolled back one by one, and kept to one owner each.</summary>
 public sealed partial class DefinitionService
 {
     public async Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default)
         => (await _store.SectionsAsync(ct)).Find(kind, key, appKey);
-
-    /// <summary>The container that holds the old row <paramref name="def"/> (never the row itself), or null.</summary>
-    private async Task<HeldDefinition?> HeldAsync(Definition def, CancellationToken ct)
-        => await HolderAsync(def.AppKey, def.Kind, def.Key, ct) is { SameRow: false } held ? held : null;
 
     private Task<Definition?> HolderRowAsync(HeldDefinition held, bool tracking, CancellationToken ct)
         => Rows(tracking).FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
@@ -83,13 +77,13 @@ public sealed partial class DefinitionService
         if (error != null) return DetailOutcome.Invalid(new[] { error });
         if (DefinitionMembers.Changed(def.Kind, def.Key, current.PayloadJson, canonical!).Count == 0)
             return DetailOutcome.Fail(DefinitionFailure.Conflict, "already-published");
-        var errors = Check(def.Kind, canonical!).ToList();   // as an old-key publish that goes into the container (FoldAsync)
+        var errors = Check(def.Kind, canonical!).ToList();
         if (errors.Count > 0) return DetailOutcome.Invalid(errors);
 
         Touch(def, expectedEnvelopeRevision);
         var summary = $"{kind} {key}: " + (toVersion is null ? "reset to the shipped version" : $"rollback to version {toVersion}");
         var next = AddVersion(def, canonical!, summary, _clock.GetUtcNow().UtcDateTime, actor, current.DefinitionVersionId);
-        return await PublishAndTellAsync(def, next, null, actor, ct, envelopeAlreadyTouched: true);
+        return await PublishAndTellAsync(def, next, actor, ct, envelopeAlreadyTouched: true);
     }
 
     /// <inheritdoc />
@@ -110,9 +104,9 @@ public sealed partial class DefinitionService
         return Upstream(customized, upstreamChanged, shipped.VersionNumber, basedOn, published.VersionNumber, mine, product);
     }
 
-    /// <summary>The held definition in a version of its container; null when the version is not sectioned or does not hold it.</summary>
+    /// <summary>The held definition in a version of its container; null when the version does not hold it.</summary>
     private static SectionedDefinition? Located(HeldDefinition held, DefinitionVersion version)
-        => ContainerOf(held.ContainerKind, version.PayloadJson) is { } container
+        => ServedDefinitions.Parse(version.PayloadJson) is { } container
             ? DefinitionSections.Locate(held.ContainerKind, held.ContainerKey, container, held.Definition.Kind, held.Definition.Key) : null;
 
     private static string? Content(HeldDefinition held, DefinitionVersion version) => Located(held, version) is { } own ? Canonical(own.PayloadJson) : null;
@@ -132,7 +126,7 @@ public sealed partial class DefinitionService
     private async Task<IReadOnlyList<DefinitionFieldError>> HeldElsewhereAsync(Definition def, string payloadJson, IReadOnlyCollection<int> together,
         CancellationToken ct)
     {
-        if (ContainerOf(def.Kind, payloadJson) is not { } container) return [];
+        if (ServedDefinitions.Parse(payloadJson) is not { } container) return [];
         var had = def.PublishedVersion is { } now ? GivenBy(def, now.PayloadJson) : [];
         var added = DefinitionSections.Expand(def.Kind, def.Key, container).Definitions.Where(d => !had.Contains((d.AppKey ?? def.AppKey, d.Kind, d.Key)))
             .ToList();
@@ -163,129 +157,19 @@ public sealed partial class DefinitionService
         return errors;
     }
 
-    /// <summary>What a row gives with <paramref name="payloadJson"/>: a container's definitions; a flat payload itself, and what the published container
-    /// still holds (it goes into the head).</summary>
     private static HashSet<(string AppKey, string Kind, string Key)> GivenBy(Definition row, string payloadJson)
-    {
-        var ids = new HashSet<(string AppKey, string Kind, string Key)>();
-        var container = ContainerOf(row.Kind, payloadJson);
-        if (container is null)
-        {
-            ids.Add((row.AppKey, row.Kind, row.Key));
-            container = row.PublishedVersion is { } now ? ContainerOf(row.Kind, now.PayloadJson) : null;
-        }
-        if (container is not null)
-            foreach (var d in DefinitionSections.Expand(row.Kind, row.Key, container).Definitions) ids.Add((d.AppKey ?? row.AppKey, d.Kind, d.Key));
-        return ids;
-    }
-
-    /// <summary>The sections of a stored container, or null when the payload is not one (an old kind, or a model, screen or module of today's flat
-    /// shape).</summary>
-    private static JsonObject? ContainerOf(string kind, string payloadJson)
-    {
-        if (!DefinitionSections.IsContainerKind(kind)) return null;
-        try { return JsonNode.Parse(payloadJson) is JsonObject payload && DefinitionSections.IsSectioned(kind, payload) ? payload : null; }
-        catch (JsonException) { return null; }
-    }
-
-    private IEnumerable<DefinitionRef> ReferencesOf(string kind, string payloadJson)
-    {
-        if (ContainerOf(kind, payloadJson) is not { } container) return _kinds[kind].References(payloadJson);
-        return DefinitionSections.Expand(kind, "", container).Definitions.Where(h => _kinds.ContainsKey(h.Kind))
-            .SelectMany(h => _kinds[h.Kind].References(h.PayloadJson)).ToList();
-    }
-
-    private sealed record Fold(Definition Container, string Canonical, bool Own);
-
-    /// <summary>Where a payload of the old shape goes when it is published: into the container that holds its row (<see cref="FoldAsync"/>), or into the head
-    /// of the row's own container (<see cref="IntoContainer"/>: the new payload of the row). Both null: it is published as it is.</summary>
-    private async Task<(Fold? Fold, string? Sectioned, DefinitionFieldError? Problem)> PlaceAsync(Definition def,
-        DefinitionVersion version, CancellationToken ct)
-    {
-        var (fold, foldProblem) = await FoldAsync(def, version, ct);
-        if (foldProblem != null) return (null, null, foldProblem);
-        var (sectioned, headProblem) = IntoContainer(def, version.PayloadJson);
-        return (fold, sectioned, headProblem);
-    }
-
-    /// <summary>A publish of an old (kind, key) that a stored container holds is routed into that container: the
-    /// published payload is put back in its place (<see cref="PutBack"/>) and the container gets a new published version in the same save, so the engines,
-    /// which read the container, serve the edit. Null when no container holds the row; a problem when the container has an open draft or the payload cannot
-    /// be put back.</summary>
-    private async Task<(Fold? Fold, DefinitionFieldError? Problem)> FoldAsync(Definition def, DefinitionVersion version, CancellationToken ct)
-    {
-        if (await HeldAsync(def, ct) is not { } held || await HolderRowAsync(held, tracking: true, ct) is not { PublishedVersion: { } current } container)
-            return (null, null);
-        if (OpenDraft(container) != null) return (null, HolderHasDraft(container));
-        if (JsonNode.Parse(current.PayloadJson) is not JsonObject payload
-            || DefinitionSections.Locate(container.Kind, container.Key, payload, def.Kind, def.Key) is not { } place) return (null, null);
-        if (version.TitleJson is { } title) DefinitionMembers.Retitle(payload, place, title, version.DescriptionJson);
-        var (canonical, problem) = PutBack(container.Kind, payload, place, version.PayloadJson);
-        return problem != null ? (null, problem) : (new Fold(container, canonical!, place.Own), null);
-    }
-
-    private async Task<bool> ApplyFoldAsync(Fold fold, Definition from, DefinitionVersion published, string actor, CancellationToken ct)
-    {
-        var container = fold.Container;
-        var next = AddVersion(container, fold.Canonical, $"{from.Kind} {from.Key}: version {published.VersionNumber}", _clock.GetUtcNow().UtcDateTime, actor,
-            container.PublishedVersionId);
-        if (fold.Own) (next.TitleJson, next.DescriptionJson) = (published.TitleJson, published.DescriptionJson);
-        // The product's definition in a container as the product ships it gives the container as the product ships it now; one the customer changed stays the
-        // customer's
-        next.IsShipped = published.IsShipped && container is { Origin: DefinitionOrigin.System, IsCustomized: false };
-        if (next.IsShipped && !await SaveApartAsync(next, ct)) return false;
-        MarkValidated(next, actor);
-        await ReplaceReferencesAsync(next, container.Kind, ct);
-        await PublishVersionAsync(container, next, actor, ct);
-        return true;
-    }
-
-    /// <summary>A same-key row (a model, screen or module that is its own container) gets a payload of the old flat shape (a rollback to a version of before
-    /// the move, a flat draft): the flat document goes into the head of the row's container (its published version, else its shipped one; <see
-    /// cref="PutBack"/>), so the container's members stay served from it and never fall back to their archived old rows. (null, null) when the row is not
-    /// such a row or the payload is already sectioned; a container without such a head is refused before (<see cref="FlatOverContainer"/>).</summary>
-    private (string? Canonical, DefinitionFieldError? Problem) IntoContainer(Definition def, string payloadJson)
-    {
-        if (!DefinitionSections.IsContainerKind(def.Kind) || DefinitionSections.IsStoredContainer(def.Kind, payloadJson)) return (null, null);
-        var basis = new[] { def.PublishedVersion, ShippedOf(def) }.FirstOrDefault(v => v != null
-            && DefinitionSections.IsStoredContainer(def.Kind, v.PayloadJson));
-        if (basis is null || JsonNode.Parse(basis.PayloadJson) is not JsonObject container || OwnHead(def, container) is not { } head) return (null, null);
-        return PutBack(def.Kind, container, head, payloadJson);
-    }
-
-    private static SectionedDefinition? OwnHead(Definition def, JsonObject container)
-        => DefinitionSections.Head(def.Kind, def.Key, container) is { } head && head.Kind == def.Kind && head.Key == def.Key ? head : null;
-
-    private (string? Canonical, DefinitionFieldError? Problem) PutBack(string kind, JsonObject container, SectionedDefinition place, string payloadJson)
-    {
-        if (JsonNode.Parse(payloadJson) is not JsonObject flat) return (null, NotAnObject());
-        if (DefinitionSections.Replace(kind, container, place, flat) is { } problem) return (null, Err("", "container", "Def_Err_Type", problem));
-        var canonical = Canonicalize(container.ToJsonString(), out var error);
-        error ??= Check(kind, canonical!).FirstOrDefault();
-        return error != null ? (null, error) : (canonical, null);
-    }
-
-    /// <summary>The refusal of a flat payload for a container that is not its own head (a module without settings, a screen headed by a page, a model headed
-    /// by a record type): it has no place there, and published as it is it would take out every definition the container holds. Against the published
-    /// version, else the shipped one; null for a row that is published flat or has neither.</summary>
-    private static DefinitionFieldError? FlatOverContainer(Definition def, string payloadJson)
-    {
-        if (!DefinitionSections.IsContainerKind(def.Kind) || DefinitionSections.IsStoredContainer(def.Kind, payloadJson)) return null;
-        var basis = def.PublishedVersion ?? ShippedOf(def);
-        if (basis is null || ContainerOf(def.Kind, basis.PayloadJson) is not { } container) return null;
-        if (OwnHead(def, container) is not null) return null;   // it goes into the head (IntoContainer)
-        return Told("", "flat-over-container", "Def_Err_FlatOverContainer", "workbench.flatOverContainer", def.Kind, def.Key);
-    }
+        => ServedDefinitions.Parse(payloadJson) is { } payload
+            ? DefinitionSections.Expand(row.Kind, row.Key, payload).Definitions.Select(d => (d.AppKey ?? row.AppKey, d.Kind, d.Key)).ToHashSet() : [];
 
     /// <summary>
     /// What nothing reads in a container's payload (<see cref="DefinitionSections.Unread"/>), as errors in both languages: a filled
     /// section no engine reads, an unknown property in a section that is read. A place that holds the same in <paramref name="publishedJson"/> is not
-    /// named, so a row already stored is never refused for it (the start only logs it). None for a payload that is not a sectioned container.
+    /// named, so a row already stored is never refused for it (the start only logs it).
     /// </summary>
     public static IReadOnlyList<DefinitionFieldError> UnreadErrors(string kind, string payloadJson, string? publishedJson = null)
     {
-        if (ContainerOf(kind, payloadJson) is not { } payload) return [];
-        var published = publishedJson is null ? null : ContainerOf(kind, publishedJson);
+        if (ServedDefinitions.Parse(payloadJson) is not { } payload) return [];
+        var published = publishedJson is null ? null : ServedDefinitions.Parse(publishedJson);
         return DefinitionSections.Unread(kind, payload, published).Select(u => u.Section
             ? Told(u.Pointer, "unread-section", "Def_Err_UnreadSection", "workbench.unreadSection", u.Name, kind)
             : Told(u.Pointer, "unknown-property", "Def_Err_UnknownProperty", "workbench.unreadProperty", u.Name, u.Pointer.Split('/')[1], kind)).ToList();
@@ -294,7 +178,7 @@ public sealed partial class DefinitionService
     /// <summary>What a container shows and the program would lose (<see cref="LostParts"/>), as far as the published version did not. In a change set the
     /// action of another container may be new too, so nothing is said of a form that uses it.</summary>
     private async Task<IReadOnlyList<DefinitionFieldError>> LostErrorsAsync(Definition def, string payloadJson, bool inSet, CancellationToken ct)
-        => ContainerOf(def.Kind, payloadJson) is not { } payload ? []
-            : await LostParts.FindAsync(def.Kind, def.Key, payload, def.PublishedVersion is { } now ? ContainerOf(def.Kind, now.PayloadJson) : null,
+        => ServedDefinitions.Parse(payloadJson) is not { } payload ? []
+            : await LostParts.FindAsync(def.Kind, def.Key, payload, def.PublishedVersion is { } now ? ServedDefinitions.Parse(now.PayloadJson) : null,
                 async (kind, key) => inSet && kind == "action" ? null : (await _store.GetPublishedAsync(kind, key, def.AppKey, ct))?.PayloadJson);
 }

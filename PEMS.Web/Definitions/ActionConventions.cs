@@ -37,21 +37,6 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         _ => "record.delete",
     };
 
-    /// <summary>True when a stored action says no more than the convention of its key would (the shipper retires such a System row once its file is no longer
-    /// shipped).</summary>
-    public static bool IsRecordActionOfKey(string key, JsonObject root)
-    {
-        if (!TryParse(key, out var type, out var verb)) return false;
-        var handler = Str(root["handler"]);
-        var parameters = root["parameters"] as JsonObject;
-        if (handler == "action.steps" && parameters?["steps"] is JsonArray { Count: 1 } steps && steps[0] is JsonObject step)
-        {
-            handler = Str(step["handler"]);
-            parameters = step["parameters"] as JsonObject;
-        }
-        return handler == HandlerOf(verb) && Str(parameters?["recordType"]) == type;
-    }
-
     /// <summary>The action to run for <paramref name="key"/>: the stored one when it is a full action, the derived one (with the stored override merged over
     /// it) when the key is conventional, else null.</summary>
     public async Task<JsonObject?> ResolveAsync(string key, JsonObject? stored, string appKey = "core", CancellationToken ct = default)

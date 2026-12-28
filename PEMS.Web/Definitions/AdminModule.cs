@@ -7,8 +7,8 @@ using PEMS.Persistence.Seed;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary><c>admin</c> is a module like any other. At start the admin module's own models are read from the shipped files (the bootstrap), because the store
-/// that reads <c>[admin]</c> needs them first.</summary>
+/// <summary><c>admin</c> is a module like any other. The tables of its own models (change sets, schema ledger, flow tasks) are
+/// made first, from the shipped files.</summary>
 public static class AdminModule
 {
     /// <summary>The admin module's own models from the shipped package (<c>definitions-system</c> next to the application); a file the model kind refuses is

@@ -13,7 +13,7 @@ namespace PEMS.Web.Services;
 /// service of definition packages (<see cref="IDefinitionPackages"/>), and the definitions a package carries, of any kind, are imported as drafts into the
 /// runner's open change set, so they go through the same check and admin publish as an edit made on this site. The steps that are not definitions keep their
 /// path: the schema update (with its backup) of an install or update, and the data sets of a feed.</summary>
-public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log, PackageFeedApplier feeds, IDefinitionShipper shipper,
+public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log, PackageFeedApplier feeds,
     IDatabaseUpdateService updates, IDefinitionPackages packages, TimeProvider? clock = null) : IMigratorCenter
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
@@ -98,13 +98,6 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
                 if (!imported.Ok) return await RecordAsync(hash, manifest, actor, backup, false, Join(en, imported.Message.En), Join(fa, imported.Message.Fa));
                 en = Join(en, imported.Message.En);
                 fa = Join(fa, imported.Message.Fa);
-            }
-            var converted = await shipper.UpgradeStoredAsync();   // customer definitions get settings and inputs
-            if (converted > 0)
-            {
-                var done = DefaultTexts.Format("migrator.converted", converted);
-                en = Join(en, DefaultTexts.In(done, "en"));
-                fa = Join(fa, Fa(done));
             }
             return await RecordAsync(hash, manifest, actor, backup, true, en, fa);
         }

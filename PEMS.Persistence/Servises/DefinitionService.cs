@@ -12,8 +12,9 @@ using VersionOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Appli
 namespace PEMS.Persistence.Services;
 
 /// <summary>The write path of the definition store (ADR-0010/0011): draft → validated → published → retired, rollback by republishing, optimistic concurrency
-/// by revision numbers, kind validation, references, per-kind cache stamps. The REST API is its only caller. Its parts: the edits (here), the versions and
-/// their saving, the definitions a container holds, the export and import, and the shipping.</summary>
+/// by revision numbers, kind validation, references, per-kind cache stamps. It stores the four kinds only (<see
+/// cref="DefinitionSections.ContainerKinds"/>); whatever a definition is made of is a part of one of them. Here are the edits; beside it the versions and
+/// their saving, the parts a definition holds, the export and import, and the shipping.</summary>
 public sealed partial class DefinitionService : IDefinitionService, IDefinitionShipper
 {
     private static readonly Regex KeyPattern = new(@"^[a-z0-9]+([._-][a-z0-9]+)*$", RegexOptions.Compiled);
@@ -58,7 +59,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
 
     public async Task<DefinitionPageResult> ListAsync(DefinitionListQuery q, CancellationToken ct = default)
     {
-        IQueryable<Definition> rows = _db.Definitions.AsNoTracking();
+        IQueryable<Definition> rows = _db.Definitions.AsNoTracking().Where(OfFourKinds);
         if (!string.IsNullOrWhiteSpace(q.Kind)) rows = rows.Where(d => d.Kind == q.Kind);
         if (!string.IsNullOrWhiteSpace(q.AppKey)) rows = rows.Where(d => d.AppKey == q.AppKey);
         if (!string.IsNullOrWhiteSpace(q.Q)) { var t = q.Q.Trim(); rows = rows.Where(d => d.Key.Contains(t) || d.TitleJson.Contains(t)); }
@@ -123,7 +124,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var appKey = string.IsNullOrWhiteSpace(c.AppKey) ? "core" : c.AppKey.Trim();
         var kind = (c.Kind ?? "").Trim();
         var key = (c.Key ?? "").Trim();
-        if (!Known(kind)) errors.Add(UnknownKind("/kind", kind));
+        if (!DefinitionSections.IsContainerKind(kind)) errors.Add(UnknownKind("/kind", kind));
         if (key.Length is 0 or > 200 || !KeyPattern.IsMatch(key))
             errors.Add(Err("/key", "invalid-key", "Def_Err_InvalidKey", "Use lower-case letters, digits and . _ - "
                 + "(for example work-orders.list).", "حروف کوچک انگلیسی، رقم و . _ - به کار ببرید (مانند work-orders.list)."));
@@ -180,17 +181,12 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (OpenDraft(def) != null) return VersionOutcome.Fail(DefinitionFailure.Conflict, "draft-exists");
         var source = fromVersion is { } n ? def.Versions.FirstOrDefault(v => v.VersionNumber == n
             && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired) : def.PublishedVersion;
-        // An archived old row that a stored container holds opens its draft from what the container holds now (its publish goes back into the container)
-        var held = source == null && fromVersion == null ? await HeldAsync(def, ct) : null;
-        if (source == null && held == null)
+        if (source == null)
             return VersionOutcome.Fail(DefinitionFailure.Conflict, fromVersion != null ? "version-not-found" : "no-published-version");
 
         Touch(def, expectedEnvelopeRevision);
-        var draft = source != null
-            ? AddVersion(def, source.PayloadJson, $"Draft from version {source.VersionNumber}", _clock.GetUtcNow().UtcDateTime, actor,
-                source.DefinitionVersionId)
-            : AddVersion(def, held!.Definition.PayloadJson, $"Draft from the {held.ContainerKind} {held.ContainerKey}",
-                _clock.GetUtcNow().UtcDateTime, actor, null);
+        var draft = AddVersion(def, source.PayloadJson, $"Draft from version {source.VersionNumber}", _clock.GetUtcNow().UtcDateTime, actor,
+            source.DefinitionVersionId);
         if (!await SaveAsync(ct)) return VersionOutcome.Stale();
         await DraftedAsync(def, draft, actor, ct);
         return VersionOutcome.Ok(Payload(def, draft));
@@ -244,7 +240,6 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (def == null) return VersionOutcome.NotFound();
         if (OpenDraft(def) is not { } draft) return VersionOutcome.Fail(DefinitionFailure.NotFound, "no-draft");
         var errors = await DraftErrorsAsync(def, draft, together, ct);
-        if (errors.Count == 0 && (await PlaceAsync(def, draft, ct)).Problem is { } problem) errors = [problem];
         return errors.Count > 0 ? VersionOutcome.Invalid(errors) : VersionOutcome.Ok(Payload(def, draft));
     }
 
@@ -255,9 +250,8 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     {
         var payloadJson = draft.PayloadJson;
         var undoing = DefinitionPublishScope.Current is { Undoing: true };   // what comes back was published before
-        if (!undoing && FlatOverContainer(def, payloadJson) is { } flat) return [flat];
         var errors = Check(def.Kind, payloadJson).ToList();
-        if (!undoing && def.PublishedVersion is { } served) errors.AddRange(ReadOnlyParts.Changed(def.Kind, def.Key, served.PayloadJson, payloadJson));
+        if (!undoing && def.PublishedVersion is { } served) errors.AddRange(ReadOnlyParts.Changed(def.Kind, served.PayloadJson, payloadJson));
         // Only what this draft brings in
         if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));
         if (!undoing && errors.Count == 0) errors.AddRange(await LostErrorsAsync(def, payloadJson, together is { Count: > 1 }, ct));
@@ -272,17 +266,9 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (draft!.Revision != expectedDraftRevision) return DetailOutcome.Stale();
         var errors = await DraftErrorsAsync(def!, draft, DefinitionPublishScope.Current?.Drafts, ct);
         if (errors.Count > 0) return DetailOutcome.Invalid(errors);
-        var (fold, sectioned, problem) = await PlaceAsync(def!, draft, ct);
-        if (problem != null) return DetailOutcome.Invalid([problem]);
 
         Touch(draft, expectedDraftRevision);
-        if (sectioned != null)
-        {
-            draft.PayloadJson = sectioned;
-            draft.ContentHash = Hash(sectioned);
-            draft.IsShipped &= !def!.IsCustomized;   // beside the customer's parts of the container it is not the product's container
-        }
-        return await PublishAndTellAsync(def!, draft, fold, actor, ct);
+        return await PublishAndTellAsync(def!, draft, actor, ct);
     }
 
     public async Task<DetailOutcome> RollbackAsync(int id, int toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default,
@@ -297,20 +283,13 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (target.DefinitionVersionId == def.PublishedVersionId) return DetailOutcome.Fail(DefinitionFailure.Conflict, "already-published");
         var errors = Check(def.Kind, target.PayloadJson);
         if (errors.Count > 0) return DetailOutcome.Invalid(errors);
-        // A version of before the move has no place in a container the product ships without a document of its own; a container of the customer's own goes
-        // back to what it was
-        if (DefinitionPublishScope.Current is not { Undoing: true } && ShippedOf(def) is { } product
-            && DefinitionSections.IsStoredContainer(def.Kind, product.PayloadJson) && FlatOverContainer(def, target.PayloadJson) is { } flat)
-            return DetailOutcome.Invalid([flat]);
-        var (fold, restored, problem) = await PlaceAsync(def, target, ct);
-        if (problem != null) return DetailOutcome.Invalid([problem]);
 
         Touch(def, expectedEnvelopeRevision);
-        var copy = AddVersion(def, restored ?? target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}",
+        var copy = AddVersion(def, target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}",
             _clock.GetUtcNow().UtcDateTime, actor, target.DefinitionVersionId);
         copy.PayloadSchemaVersion = target.PayloadSchemaVersion;
         (copy.TitleJson, copy.DescriptionJson) = (target.TitleJson, target.DescriptionJson);
-        return await PublishAndTellAsync(def, copy, fold, actor, ct, envelopeAlreadyTouched: true);
+        return await PublishAndTellAsync(def, copy, actor, ct, envelopeAlreadyTouched: true);
     }
 
     public async Task<DetailOutcome> ResetToShippedAsync(int id, long expectedEnvelopeRevision, string actor, CancellationToken ct = default)

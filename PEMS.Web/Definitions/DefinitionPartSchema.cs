@@ -46,12 +46,14 @@ public sealed class PartSchemaReader
     private readonly JsonNode? _root;
     private readonly JsonNode? _declared;
     private readonly string _kind;
+    private readonly bool _stored;
     private readonly string _culture;
     private readonly ReadOnlyPlaces _fixed;
 
-    private PartSchemaReader(ComponentManifestCatalog? catalog, string kind, JsonNode? current, IReadOnlyList<JsonNode?> examples, JsonNode? root,
+    private PartSchemaReader(ComponentManifestCatalog? catalog, string kind, bool stored, JsonNode? current, IReadOnlyList<JsonNode?> examples, JsonNode? root,
         JsonNode? declared, string culture, ReadOnlyPlaces places)
-        => (_catalog, _kind, _current, _examples, _root, _declared, _culture, _fixed) = (catalog, kind, current, examples, root, declared, culture, places);
+        => (_catalog, _kind, _stored, _current, _examples, _root, _declared, _culture, _fixed)
+            = (catalog, kind, stored, current, examples, root, declared, culture, places);
 
     public static async Task<PartSchemaReader?> OpenAsync(IServiceProvider services, ComponentManifestCatalog? catalog, string reference, string culture,
         CancellationToken ct)
@@ -61,22 +63,21 @@ public sealed class PartSchemaReader
         var (kind, payload) = (served.Summary.Kind, version is (_, _, var held, _) ? held : null);
         var current = DefinitionEditorPayload.Parse(payload);
         var db = services.GetRequiredService<PEMSDbContext>();
-        // A container is compared with the other containers of its kind; any other definition with the definitions of its kind as they are served, the ones the
-        // stored containers give included (their own rows are archived)
-        var examples = payload is not null && DefinitionSections.IsStoredContainer(kind, payload)
+        // A definition with its sections is compared with the others of its kind; a part or a head with those the engines are served
+        var stored = served.Held is null;
+        var examples = stored
             ? await db.Definitions.AsNoTracking()
                 .Where(d => d.Kind == kind && d.PublishedVersionId != null)
                 .OrderByDescending(d => d.DefinitionId)
                 .Take(MaxExamples)
                 .Select(d => d.PublishedVersion!.PayloadJson)
                 .ToListAsync(ct)
-            : (await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, await WorkbenchRows.SectionsAsync(services, db, ct), [kind], ct))
-                .Take(MaxExamples).Select(d => d.PayloadJson).ToList();
-        // A kind's own schema first; else the catalog (the sections of a stored container, or the old document its head gives back).
+            : (await WorkbenchRows.SectionsAsync(services, db, ct)).OfKinds([kind]).Take(MaxExamples).Select(d => d.PayloadJson).ToList();
+        // A part's own schema first; else the catalog's
         var declared = services.GetServices<IDefinitionKind>().OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == kind)?.Schema;
-        return new PartSchemaReader(catalog, kind, current, examples.Select(DefinitionEditorPayload.Parse).Append(current).ToList(), declared
+        return new PartSchemaReader(catalog, kind, stored, current, examples.Select(DefinitionEditorPayload.Parse).Append(current).ToList(), declared
             ?? DefinitionCatalog.Root,
-            declared ?? DefinitionCatalog.SchemaFor(kind, current as JsonObject), culture, ReadOnlyPlaces.Of(served, version));
+            declared ?? DefinitionCatalog.SchemaFor(kind, current as JsonObject, stored), culture, ReadOnlyPlaces.Of(served, version));
     }
 
     public PartSchema At(string pointer)
@@ -85,7 +86,7 @@ public sealed class PartSchemaReader
         var schema = DefinitionSchemas.SchemaAt(_root, _declared, JsonPointer.Segments(pointer)) as JsonObject;
         var properties = PropertiesAt(pointer);
         var type = node is not null ? DefinitionValueTypes.Of(node) : TypeOf(pointer, schema);
-        var part = new PartSchema(node, type, properties) { Short = DefinitionParts.ShortOf(_kind, _current, pointer), Fixed = _fixed };
+        var part = new PartSchema(node, type, properties) { Short = DefinitionParts.ShortOf(_kind, _current, pointer, _stored), Fixed = _fixed };
         if (type != DefinitionValueTypes.Object) return part;
         var free = schema?["additionalProperties"] is JsonObject;
         if (!free && schema?["properties"] is JsonObject) return part;

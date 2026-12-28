@@ -23,32 +23,28 @@ public static class ReadOnlyParts
     public static IReadOnlyList<ReadOnlyPart> All { get; } = (DefinitionCatalog.Root["readOnly"] as JsonArray ?? []).OfType<JsonObject>()
         .Select(p => new ReadOnlyPart(Str(p["kind"])!, Str(p["at"])!, p["platform"] is not null, Str(p["reason"]?["en"])!, Str(p["reason"]?["fa"])!)).ToList();
 
-    /// <summary>The same between two versions of one row, in the shape both have; an old flat document of the head is compared as that.</summary>
-    public static IEnumerable<DefinitionFieldError> Changed(string kind, string key, string publishedJson, string draftJson)
+    /// <summary>The same between two versions of one row.</summary>
+    public static IEnumerable<DefinitionFieldError> Changed(string kind, string publishedJson, string draftJson)
     {
-        static JsonObject? Of(string? json) => json is null ? null : JsonNode.Parse(json) as JsonObject;
-        var (given, draft) = (Of(publishedJson), Of(draftJson));
-        if (given is null || draft is null || !DefinitionSections.IsContainerKind(kind)) return [];
-        if (DefinitionSections.IsSectioned(kind, given) != DefinitionSections.IsSectioned(kind, draft))
-            (given, draft) = (Of(DefinitionSections.FlatOf(kind, key, publishedJson)), Of(DefinitionSections.FlatOf(kind, key, draftJson)));
-        return given is null || draft is null ? [] : Changed(kind, given, draft, platform: false);
+        return ServedDefinitions.Parse(publishedJson) is { } given && ServedDefinitions.Parse(draftJson) is { } draft
+            ? Changed(kind, given, draft, platform: false) : [];
     }
 
     /// <summary>What <paramref name="draft"/> says otherwise than <paramref name="given"/> in a read-only place: the published version for a part of every
-    /// definition, the product's for one of a platform model. A shared piece and what it means are the same.</summary>
+    /// definition, the product's for the head of a platform model. A shared piece and what it means are the same.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, JsonObject given, JsonObject draft, bool platform)
         => Differ(kind, SharedPieces.Whole(given, []), SharedPieces.Whole(draft, []), platform);
 
     private static IEnumerable<DefinitionFieldError> Differ(string kind, JsonObject given, JsonObject draft, bool platform)
         => from part in All
            where part.Kind == kind && part.Platform == platform
-           from at in Places(part, given)
+           from at in Places(part, sectioned: !platform)
            from place in platform ? Entries(given, at) : Entries(given, at).Concat(Entries(draft, at)).DistinctBy(p => string.Join('/', p))
            where !JsonNode.DeepEquals(At(given, place), At(draft, place))
            select new DefinitionFieldError(Pointer(draft, place), "read-only", "Def_Err_Type", part.Reason(persian: false), part.Reason(persian: true));
 
     /// <summary>Where the read-only parts stand in <paramref name="document"/> (pointers as the editor has them), also those it leaves out.
-    /// <paramref name="sectioned"/>: it has the container's sections, otherwise it is the old document of the head.</summary>
+    /// <paramref name="sectioned"/>: it has the sections of the definition, otherwise it is the head.</summary>
     public static IEnumerable<(string Pointer, ReadOnlyPart Part)> In(string kind, JsonObject document, bool sectioned, JsonObject? platform)
         => from part in All
            where part.Kind == kind && (platform is not null || !part.Platform)
@@ -57,22 +53,20 @@ public static class ReadOnlyParts
            where place.Length == 1 || At(document, place[..^1]) is not null
            select (Pointer(document, place), part);
 
-    /// <summary>The stored document with every read-only part of a platform definition as <paramref name="given"/> has it.</summary>
+    /// <summary>The stored head with every read-only part of a platform definition as <paramref name="given"/> has it.</summary>
     public static JsonObject Over(string kind, JsonObject stored, JsonObject given)
     {
         var served = (JsonObject)stored.DeepClone();
-        foreach (var place in All.Where(p => p.Kind == kind && p.Platform).SelectMany(p => Places(p, given)).SelectMany(at => Entries(given, at)))
+        foreach (var place in All.Where(p => p.Kind == kind && p.Platform).SelectMany(p => Places(p, sectioned: false)).SelectMany(at => Entries(given, at)))
             Put(served, given, place);
         return served;
     }
-
-    private static IEnumerable<string[]> Places(ReadOnlyPart part, JsonObject document) => Places(part, DefinitionSections.IsSectioned(part.Kind, document));
 
     private static IEnumerable<string[]> Places(ReadOnlyPart part, bool sectioned)
     {
         var names = part.At.Split('/')[1..];
         if (sectioned) return [names];
-        if (DefinitionSections.Heads[DefinitionSections.DefaultOrigin[part.Kind]] is not { } rows) return [names[1..]];
+        if (DefinitionSections.Heads[DefinitionSections.HeadNames[part.Kind]] is not { } rows) return [names[1..]];
         return rows.Where(r => r.Value.Section == names[0] && (r.Value.Property is null || names.Length == 1 || r.Value.Property == names[1]))
             .Select(r => (string[])[r.Key, .. names.Skip(r.Value.Property is null ? 1 : 2)]);
     }

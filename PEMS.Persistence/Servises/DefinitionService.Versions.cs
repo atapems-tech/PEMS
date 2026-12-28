@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿using System.Linq.Expressions;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -18,9 +19,13 @@ public sealed partial class DefinitionService
 {
     private const string ShippedSummary = "Shipped with the product";
 
+    // Rows of before the four kinds stay in the database as they are; nothing here reads them
+    private static readonly List<string> FourKinds = [.. DefinitionSections.ContainerKinds];
+    private static readonly Expression<Func<Definition, bool>> OfFourKinds = d => FourKinds.Contains(d.Kind);
+
     private IQueryable<Definition> Rows(bool tracking)
     {
-        IQueryable<Definition> rows = _db.Definitions.Include(d => d.Versions).Include(d => d.PublishedVersion);
+        IQueryable<Definition> rows = _db.Definitions.Where(OfFourKinds).Include(d => d.Versions).Include(d => d.PublishedVersion);
         return tracking ? rows : rows.AsNoTracking();
     }
 
@@ -49,18 +54,12 @@ public sealed partial class DefinitionService
         return product != null && product.VersionNumber > (ShippedOf(def)?.VersionNumber ?? 0) ? product : null;
     }
 
-    /// <summary>A kind the store accepts: a registered kind, or one of the four container kinds (a flow has no handler of its own; what it holds is checked
-    /// by its old kind).</summary>
-    private bool Known(string kind) => _kinds.ContainsKey(kind) || DefinitionSections.IsContainerKind(kind);
-
     private static DefinitionFieldError UnknownKind(string pointer, string kind)
-        => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind.", $"«{kind}» نوع تعریف ثبت‌شده‌ای نیست.");
+        => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a definition kind; a definition is a {string.Join(", ", DefinitionSections.ContainerKinds)}.",
+            $"«{kind}» نوع تعریف نیست؛ تعریف یکی از این‌هاست: {string.Join("، ", DefinitionSections.ContainerKinds)}.");
 
     private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload)
-    {
-        if (DefinitionMembers.ContainerErrors(kind, canonicalPayload, _kinds, _limits) is { } errors) return errors;
-        return _kinds.TryGetValue(kind, out var k) ? k.Validate(canonicalPayload, _limits) : [UnknownKind("/kind", kind)];
-    }
+        => DefinitionMembers.ContainerErrors(kind, canonicalPayload, _kinds, _limits);
 
     private Task<IReadOnlyList<DefinitionFieldError>> KeyedErrorsAsync(Definition def, string payloadJson, CancellationToken ct)
         => DefinitionMembers.KeyedErrorsAsync(def.AppKey, def.Kind, def.Key, payloadJson, _keyedChecks, ct);
@@ -110,21 +109,20 @@ public sealed partial class DefinitionService
     {
         if (v.DefinitionVersionId != 0)
             _db.DefinitionReferences.RemoveRange(await _db.DefinitionReferences.Where(r => r.FromVersionId == v.DefinitionVersionId).ToListAsync(ct));
-        foreach (var r in ReferencesOf(kind, v.PayloadJson).Distinct())
+        foreach (var r in DefinitionMembers.References(kind, v.PayloadJson, _kinds))
             v.References.Add(new DefinitionReference { ToKind = r.ToKind, ToKey = r.ToKey, Role = r.Role });
     }
 
-    /// <summary>What publish and the rollbacks end with: <paramref name="version"/> is served from now on, also from the container of
-    /// <paramref name="fold"/>, it is saved, and its followers are told.</summary>
-    private async Task<DetailOutcome> PublishAndTellAsync(Definition def, DefinitionVersion version, Fold? fold, string actor, CancellationToken ct,
+    /// <summary>What publish and the rollbacks end with: <paramref name="version"/> is served from now on, it is
+    /// saved, and its followers are told.</summary>
+    private async Task<DetailOutcome> PublishAndTellAsync(Definition def, DefinitionVersion version, string actor, CancellationToken ct,
         bool envelopeAlreadyTouched = false)
     {
         MarkValidated(version, actor);
         await ReplaceReferencesAsync(version, def.Kind, ct);
         var before = def.PublishedVersion?.PayloadJson;
-        if (fold != null && !await ApplyFoldAsync(fold, def, version, actor, ct)) return DetailOutcome.Stale();
         await PublishVersionAsync(def, version, actor, ct, envelopeAlreadyTouched);
-        return await ChangedAsync(def, before, await SaveDetailAsync(def, ct, evictKind: def.Kind, alsoEvict: fold?.Container.Kind), actor, ct);
+        return await ChangedAsync(def, before, await SaveDetailAsync(def, ct, published: true), actor, ct);
     }
 
     private async Task PublishVersionAsync(Definition def, DefinitionVersion next, string actor, CancellationToken ct, bool envelopeAlreadyTouched = false)
@@ -163,8 +161,8 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// The other instances read the definitions of <paramref name="kind"/> again once this is saved. Once per save: a publish that goes into a container of
-    /// the same kind asks twice, and a second step would compare with a value the database does not have yet.
+    /// The other instances read the definitions of <paramref name="kind"/> again once this is saved. Once per save: a second step would compare with a value
+    /// the database does not have yet.
     /// </summary>
     private async Task BumpStampAsync(string kind, CancellationToken ct)
     {
@@ -191,43 +189,24 @@ public sealed partial class DefinitionService
         catch (DbUpdateException) { _db.ChangeTracker.Clear(); return false; }   // also a row someone else changed meanwhile
     }
 
-    /// <summary>Saves a new version before it is published, since the definition points at its id: retired, so that it stands beside an open draft of the
-    /// customer (one is allowed).</summary>
-    private Task<bool> SaveApartAsync(DefinitionVersion version, CancellationToken ct)
-    {
-        version.Status = DefinitionStatus.Retired;
-        return SaveAsync(ct);
-    }
-
-    private async Task<DetailOutcome> SaveDetailAsync(Definition def, CancellationToken ct, string? evictKind = null, string? alsoEvict = null)
+    private async Task<DetailOutcome> SaveDetailAsync(Definition def, CancellationToken ct, bool published = false)
     {
         if (!await SaveAsync(ct)) return DetailOutcome.Stale();
-        if (evictKind != null) _store.Evict(evictKind);
-        if (alsoEvict != null) _store.Evict(alsoEvict);   // the container an old-key publish went into
-        if (evictKind != null && def.PublishedVersion is { } published)   // what follows a publish or a rollback
+        if (published && def.PublishedVersion is { } now)   // what follows a publish or a rollback
         {
-            var targets = new List<(string Kind, string Key)> { (def.Kind, def.Key) };
-            // A container's head under another kind or key (a flow's workflow, a model's record type) is published with it, so what follows its publish
-            // follows too
-            if (ContainerOf(def.Kind, published.PayloadJson) is { } container && DefinitionSections.Head(def.Kind, def.Key, container) is { } head
-                && (head.Kind, head.Key) != (def.Kind, def.Key))
-                targets.Add((head.Kind, head.Key));
-            foreach (var (kind, key) in targets)
-                foreach (var hook in _published)
-                    await FollowAsync($"{kind} {key}", token => hook.PublishedAsync(kind, key, def.AppKey, published.PublishedBy ?? "system", token), ct);
+            _store.Evict(def.Kind);
+            foreach (var hook in _published)
+                await FollowAsync($"{def.Kind} {def.Key}", token => hook.PublishedAsync(def.Kind, def.Key, def.AppKey, now.PublishedBy ?? "system", token), ct);
         }
         return DetailOutcome.Ok(Detail(def));
     }
 
-    /// <summary>Tells what follows a publish once which definitions it changed: a container's members and head that differ, or a row of an old kind itself
-    /// (its repeated publish applies it again, as before). Not inside a change set: the set tells it for all its drafts after its transaction
+    /// <summary>Tells what follows a publish once which definitions it changed: the parts and the head that differ. Not inside a change set: the set tells it for all its drafts after its transaction
     /// committed.</summary>
     private async Task<DetailOutcome> ChangedAsync(Definition def, string? beforeJson, DetailOutcome saved, string actor, CancellationToken ct)
     {
         if (!saved.Success || _changed.Count == 0 || DefinitionPublishScope.Current is not null || def.PublishedVersion is not { } published) return saved;
-        static SectionedDefinition Itself(Definition d, string json) => new(d.Kind, d.Key, json, null, null, null, "", d.AppKey);
-        var changed = DefinitionSections.IsContainerKind(def.Kind) ? DefinitionMembers.Changed(def.Kind, def.Key, beforeJson, published.PayloadJson)
-            : [new ChangedDefinition(def.Kind, def.Key, beforeJson is null ? null : Itself(def, beforeJson), Itself(def, published.PayloadJson))];
+        var changed = DefinitionMembers.Changed(def.Kind, def.Key, beforeJson, published.PayloadJson);
         if (changed.Count == 0) return saved;
         foreach (var hook in _changed)
             await FollowAsync($"{def.Kind} {def.Key}", async token => { await hook.ChangedAsync(changed, actor, token); return []; }, ct);

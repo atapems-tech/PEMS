@@ -19,9 +19,12 @@ public sealed partial class KindDesigner
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Workflow, s, []);
         if (!check.Available) return (false, Refusal("workflow", check, "the workflows"));
-        var payload = new JsonObject { ["slug"] = s, ["model"] = modelSlug, ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray() };
+        var payload = new JsonObject
+        {
+            [DefinitionSections.Flow] = new JsonObject { ["slug"] = s, ["model"] = modelSlug }, ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray(),
+        };
         var title = new JsonObject { ["en"] = titleEn.Trim(), ["fa"] = titleFa.Trim() };
-        var created = Answer(await definitions.CreateAsync(new CreateDefinition(SlugKinds.Workflow, model.Key, model.AppKey, title.ToJsonString(), null,
+        var created = Answer(await definitions.CreateAsync(new CreateDefinition(DefinitionSections.Flow, model.Key, model.AppKey, title.ToJsonString(), null,
             payload.ToJsonString(), "Designer: workflow " + s), actor));
         if (!created.Success) return created;
         return await EditAsync(reference, actor, "Designer: the model's workflow is " + s, root => { root["workflow"] = s; return null; });

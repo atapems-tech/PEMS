@@ -28,10 +28,10 @@ public static partial class DefinitionParts
     public static bool IsPlain(JsonNode? node) => node is JsonArray list && list.All(i => Str(i) is not null);
 
     /// <summary>The property a plain text stands for in the list at (or around) <paramref name="pointer"/> of a definition, as the catalog says (its
-    /// <c>short</c>); null when a text is only a text there.</summary>
-    public static string? ShortOf(string kind, JsonNode? document, string pointer)
+    /// <c>short</c>); null when a text is only a text there. <paramref name="stored"/>: the document has all the sections of the definition.</summary>
+    public static string? ShortOf(string kind, JsonNode? document, string pointer, bool stored)
     {
-        var schema = DefinitionCatalog.SchemaFor(kind, document as JsonObject);
+        var schema = DefinitionCatalog.SchemaFor(kind, document as JsonObject, stored);
         string? At(string at) => (DefinitionSchemas.SchemaAt(DefinitionCatalog.Root, schema, JsonPointer.Segments(at)) as JsonObject)?["short"]?.ToString();
         return At(pointer) ?? (JsonPointer.Segments(pointer) is { Count: > 0 } segments && int.TryParse(segments[^1], out _) ? At(JsonPointer.Parent(pointer))
             : null);
@@ -39,13 +39,13 @@ public static partial class DefinitionParts
 
     /// <summary>A plain text on the way to <paramref name="pointer"/> that stands for a part (a column or field written by its name) becomes that part, so it
     /// can hold what is written under it.</summary>
-    public static void Grow(string kind, JsonObject root, string pointer)
+    public static void Grow(string kind, JsonObject root, string pointer, bool stored)
     {
         var segments = JsonPointer.Segments(pointer);
         for (var i = 1; i < segments.Count; i++)
         {
             var at = JsonPointer.Of(segments.Take(i));
-            if (Str(JsonPointer.Resolve(root, at)) is { } text && ShortOf(kind, root, at) is { } name)
+            if (Str(JsonPointer.Resolve(root, at)) is { } text && ShortOf(kind, root, at, stored) is { } name)
                 Put(root, at, new JsonObject { [name] = text });
         }
     }

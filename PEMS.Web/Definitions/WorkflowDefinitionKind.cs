@@ -17,8 +17,4 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
     /// <summary>The models the effects of a workflow create records of.</summary>
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
         => JsonNode.Parse(payloadJson) is JsonObject root && SlugWorkflowShape.IsSlugShape(root) ? SlugWorkflowShape.References(root) : [];
-
-    public bool Runs(string key, string payloadJson)
-        => JsonNode.Parse(payloadJson) is JsonObject root && root["statuses"] is JsonArray statuses
-            && statuses.OfType<JsonObject>().Any(s => s.ContainsKey("slug"));
 }

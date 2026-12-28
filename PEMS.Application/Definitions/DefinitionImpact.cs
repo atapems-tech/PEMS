@@ -168,7 +168,7 @@ public static class TwoPersonPublish
         var published = summary.PublishedVersion is { } number && await definitions.GetVersionAsync(id, number, ct) is { Success: true } current
             ? current.Value!.PayloadJson : null;
         return DefinitionMembers.Changed(summary.Kind, summary.Key, published, draft.Value.PayloadJson)
-            .Where(c => !membersOnly || !SlugKinds.DefinitionKinds.Contains(c.Kind, StringComparer.Ordinal))
+            .Where(c => !membersOnly || !DefinitionSections.IsContainerKind(c.Kind))
             .Where(c => NeedsSecondApprover(setting, c.Kind, c.Key, author, publisher)).Select(c => c.Kind + " " + c.Key).FirstOrDefault();
     }
 }

@@ -1326,8 +1326,8 @@
     "part.nothingAt": { "en": "There is nothing at {0}.", "fa": "در {0} چیزی نیست." },
     "part.noPlaceAt": { "en": "There is no place for a value at {0}.", "fa": "در {0} جایی برای مقدار نیست." },
     "definition.filesOnlyInDevelopment": {
-      "en": "Definitions:Ownership sets {0} to files: reading definitions from files is for Development only; this environment reads them from the database. Remove Definitions__Ownership__{{kind}}=files.",
-      "fa": "خواندن تعریف‌ها ({0}) از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Ownership__{{kind}}=files را حذف کنید."
+      "en": "Reading definitions from files is for Development only; this environment reads them from the database. Remove Definitions__Files__Serve.",
+      "fa": "خواندن تعریف‌ها از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Files__Serve را حذف کنید."
     },
     "definitionWord.fields": { "en": "Field", "fa": "فیلد" },
     "definitionWord.statuses": "columns.status",

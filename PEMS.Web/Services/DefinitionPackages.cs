@@ -153,9 +153,9 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
 
     private static PackageText Both(TranslatableText text) => new(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
 
-    /// <summary>A draft of a module, model, screen or workflow of the core app joins its author's open change set (<see cref="ChangeSetDraftTracker"/>);
-    /// other drafts are published one by one.</summary>
-    private static bool InChangeSet(DefinitionPackageItem item) => item.AppKey == "core" && AdminDefinitionTables.Holds(item.Kind);
+    /// <summary>A draft of the core app with a slug address joins its author's open change set (<see cref="ChangeSetTracker"/>); other drafts are published
+    /// one by one.</summary>
+    private static bool InChangeSet(DefinitionPackageItem item) => item.AppKey == "core" && Slug.TryParseKey(item.Kind, item.Key, out _, out _, out _);
 
     /// <summary>The open change set the imported drafts joined, or null when none did (no draft of the four kinds, or no change set tables on this
     /// database).</summary>

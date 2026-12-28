@@ -2,17 +2,16 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>Every definition file is one of four containers, <c>model</c>, <c>flow</c>, <c>screen</c> or <c>module</c>, whose <c>payload</c> is a set of named
-/// sections. Nothing is improved here: the move is mechanical, so every old address (/p, /f, /d, /a, menus, grants, history by kind and key) keeps
-/// working.</summary>
+/// <summary>The four kinds of a definition: <c>model</c>, <c>module</c>, <c>flow</c> and <c>screen</c>. A definition is a set of named sections; the pages,
+/// forms, sources, actions and other parts stand in them, and the engines read each part by its own name and key.</summary>
 public static partial class DefinitionSections
 {
     public const string Model = "model", Flow = "flow", Screen = "screen", Module = "module";
 
-    /// <summary>The four container kinds (the folder names of the shipped package).</summary>
-    public static readonly IReadOnlyList<string> ContainerKinds = [Model, Flow, Screen, Module];
+    /// <summary>The kinds, in the order they are shown (also the folder names of the shipped package). Nothing else is stored, versioned or published.</summary>
+    public static readonly IReadOnlyList<string> ContainerKinds = [Model, Module, Flow, Screen];
 
-    /// <summary>The member sections and the old kind each holds (MEMBER_KIND of the converter).</summary>
+    /// <summary>The member sections and the part each entry of one is (MEMBER_KIND of the converter).</summary>
     public static readonly IReadOnlyDictionary<string, string> Contained = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["pages"] = "page", ["forms"] = "form", ["sources"] = "data-source", ["actions"] = "action",
@@ -24,16 +23,11 @@ public static partial class DefinitionSections
     /// not read yet.</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Sections = DefinitionCatalog.Sections;
 
-    /// <summary>The mapping table (HEAD_MAP of the converter): old kind, then old payload property to (section, property in the section; null = the whole
-    /// section).</summary>
+    /// <summary>What the engines read as the head of a definition: the property they ask for and where it stands (section, property in the section; null = the
+    /// whole section). A screen's head is its own section.</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, (string Section, string? Property)>?> Heads =
         new Dictionary<string, IReadOnlyDictionary<string, (string Section, string? Property)>?>(StringComparer.Ordinal)
         {
-            ["record-type"] = Rows(("titleField", "model", "titleField"), ("fields", "fields", null), ("permissions", "access", "permissions"),
-                ("listPage", "list", "page"),
-                ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"), ("defaults", "defaults", null),
-                    ("reminders", "reminders", null),
-                ("search", "search", null)),
             ["model"] = Rows(("titleField", "model", "titleField"), ("legacy", "model", "legacy"), ("workflow", "model", "workflow"),
                 ("system", "model", "system"), ("fields", "fields", null),
                 ("indexes", "storage", "indexes"), ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"),
@@ -55,7 +49,7 @@ public static partial class DefinitionSections
                 ("link", "link", null), ("palette", "palette", null)),   // the page of a record by document type and the palette actions (ModelLinks)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"),
                 ("slug", "flow", "slug"),
-                ("model", "flow", "model"), ("of", "flow", "of"), ("start", "flow", "start"), ("stages", "statuses", null), ("statuses", "statuses", null),
+                ("model", "flow", "model"), ("of", "flow", "of"), ("start", "flow", "start"), ("statuses", "statuses", null),
                     ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null),
                 ("facts", "facts", null),   // the values the flow reads besides the record's own fields
                 ("contract", "flow", "contract")),   // what the module's definitions rely on in the workflow
@@ -72,20 +66,14 @@ public static partial class DefinitionSections
 
     public static IReadOnlyList<string> Parts(string pointer) => pointer.Length == 0 ? [] : pointer.Split('/').Skip(1).Select(Unescape).ToList();
 
-    // the head's old kind when it has no origin (a container written after the conversion): the container kind's own
-    public static readonly IReadOnlyDictionary<string, string> DefaultOrigin = new Dictionary<string, string>(StringComparer.Ordinal)
+    /// <summary>The name the engines ask the head of a kind by.</summary>
+    public static readonly IReadOnlyDictionary<string, string> HeadNames = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         [Model] = "model", [Flow] = "workflow", [Screen] = "screen", [Module] = "module",
     };
 
-    // what the converter puts in a head section besides the old document (never an old payload property)
-    private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug", "origin", "replaces" };
-
-    // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
-    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "changed", "titleField", "workflow",
-        "rules", "search", "options", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "accessOf",
-        "derivedOff", "derived", "grants", "fixed", "detailPage", "attachments", "gates", "conditions", "follows", "persons", "phaseAccess", "link", "palette",
-        "permissions", "listPage" };
+    // what a head section says of the definition itself, not of what the engines read
+    private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug" };
 
     private static readonly string[] MemberProperties = ["version", "title", "description", "payload", "appKey"];
 
@@ -94,22 +82,10 @@ public static partial class DefinitionSections
 
     public static bool IsContainerKind(string? kind) => kind is Model or Flow or Screen or Module;
 
-    /// <summary>True when <paramref name="payload"/> of a container kind is sectioned. A <c>flow</c> always is; a model, screen or module of today's flat shape
-    /// is not (old kind folders stay accepted while the files move), so it is read as it is.</summary>
-    public static bool IsSectioned(string kind, JsonObject payload) => kind switch
-    {
-        Flow => true,
-        Model => payload["rules"] is JsonObject || payload.Any(p => !FlatModel.Contains(p.Key)),
-        Screen => payload.ContainsKey(Screen) || payload.Any(p => Contained.ContainsKey(p.Key)),
-        Module => payload.Any(p => p.Key != "settings" && Sections[Module].Contains(p.Key)),   // a flat head { enabled, settings } is not a sectioned container
-        _ => false,
-    };
-
     private static JsonObject WrittenOut(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
-        => GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(
-            OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules)))))));
+        => GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(SharedPieces.Whole(payload, problems, modules)))));
 
-    /// <summary>Every definition the container gives: its head (if it has one) and the old definitions its member sections hold, in section order.</summary>
+    /// <summary>Every part the definition gives: its head (if it says anything) and what its member sections hold, in section order.</summary>
     public static SectionedContainer Expand(string kind, string key, JsonObject payload, ModulePieces? modules = null)
     {
         var problems = new List<DefinitionFieldError>();
@@ -132,16 +108,15 @@ public static partial class DefinitionSections
         {
             if (!Sections[kind].Contains(section) || payload[section] is not { } node) continue;
             if (node is not JsonObject entries)
-                { problems.Add(new("/" + section, "wrong-type", "Def_Err_Type", $"{section} maps an old key to {{ version, title, description, payload }}."));
+                { problems.Add(new("/" + section, "wrong-type", "Def_Err_Type", $"{section} maps a key to {{ version, title, description, payload }}."));
                     continue; }
             foreach (var (oldKey, value) in entries)
             {
                 var at = PlaceOf(section, oldKey);
-                if (string.IsNullOrWhiteSpace(oldKey)) { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An old key is not empty.")); continue; }
+                if (string.IsNullOrWhiteSpace(oldKey)) { problems.Add(new(at, "invalid-key", "Def_Err_Key", "A key is not empty.")); continue; }
                 if (ModelSections.IsShort(section, value)) continue;   // read by ModelSections
                 if (value is not JsonObject entry || entry["payload"] is not JsonObject held)
-                    { problems.Add(new(at, "wrong-type", "Def_Err_Type", "A held definition is { version, title, description, payload } with its old payload "
-                        + "unchanged.")); continue; }
+                    { problems.Add(new(at, "wrong-type", "Def_Err_Type", "A part is { version, title, description, payload }.")); continue; }
                 if (entry["title"] is not (null or JsonObject))
                     { problems.Add(new(at + "/title", "required", "Def_Err_Required", "title is a text in fa and en; without it the definition has the title "
                         + "of its container.")); continue; }
@@ -162,27 +137,26 @@ public static partial class DefinitionSections
         return new(kind, key, found, problems);
     }
 
-    /// <summary>The container's head: the old document it was made from (<c>origin.kind</c> under <c>origin.key</c>), its payload given back from the
-    /// sections.</summary>
+    /// <summary>The head of the definition, as the engines read it: one document made from its sections; null when they say nothing.</summary>
     public static SectionedDefinition? Head(string kind, string key, JsonObject payload, ICollection<DefinitionFieldError>? problems = null)
     {
         problems ??= new List<DefinitionFieldError>();
-        if (!IsContainerKind(kind) || payload[kind] is null) return null;
-        if (payload[kind] is not JsonObject head) { problems.Add(new("/" + kind, "wrong-type", "Def_Err_Type", $"{kind} is an object.")); return null; }
+        if (!IsContainerKind(kind)) return null;
+        if (payload[kind] is not (null or JsonObject)) { problems.Add(new("/" + kind, "wrong-type", "Def_Err_Type", $"{kind} is an object.")); return null; }
 
-        if (Origin(kind, key, head["origin"], problems) is not var (oldKind, oldKey, props)) return null;
-        var rows = Heads[oldKind];
         var flat = new JsonObject();
-        var used = new HashSet<(string, string?)>();   // a place read once (a workflow's stages and statuses are both the section statuses)
-        bool Take(string prop)
+        if (Heads[HeadNames[kind]] is { } rows)
         {
-            if (flat.ContainsKey(prop)) return true;
-            JsonNode? value;
-            if (rows is null) value = HeadOwn.Contains(prop) ? null : head[prop];
-            else if (!rows.TryGetValue(prop, out var row)) return false;
-            else if (!used.Add(row)) return true;
-            else if (row.Property is not null && payload[row.Section] is not (null or JsonObject)) return NoObject(problems, row, prop);
-            else value = row.Property is null ? payload[row.Section] : (payload[row.Section] as JsonObject)?[row.Property];
+            foreach (var (prop, row) in rows)
+                if (row.Property is not null && payload[row.Section] is not (null or JsonObject)) NoObject(problems, row, prop);
+                else Take(prop, row.Property is null ? payload[row.Section] : (payload[row.Section] as JsonObject)?[row.Property]);
+        }
+        else
+            foreach (var (prop, value) in payload[kind] as JsonObject ?? []) if (!HeadOwn.Contains(prop)) Take(prop, value);
+        return flat.Count == 0 ? null : new(HeadNames[kind], key, flat.ToJsonString(), null, null, null, "");
+
+        void Take(string prop, JsonNode? value)
+        {
             value = value?.DeepClone();
             if (prop == "legacy") value = kind == Model
                 ? LegacyShapes.OfModel(value, payload["fields"], key.Length > 0 ? key : new ModelFieldLines(payload).Model ?? "")
@@ -190,64 +164,13 @@ public static partial class DefinitionSections
             if (value is not null) flat[prop] = value;
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
             if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);
-            return true;
         }
-        foreach (var prop in props ?? new List<string>())
-            if (!Take(prop))
-                problems.Add(DefinitionFieldError.Unknown("/" + kind + "/origin/props",
-                    $"'{prop}' has no section for a {oldKind} (the mapping table of chapter 14)."));
-        if (rows is null)
-            foreach (var (prop, _) in head) Take(prop);
-        else
-            foreach (var (prop, row) in rows)
-                // A flow written without an origin names its statuses "statuses" when it is a flow of a model; "stages" is the word of the old record workflow
-                // for the same section. A record workflow's legacy is the converter's stage map
-                if (!(prop == "stages" && props is null && (head["model"] ?? head["of"]) is not null)
-                    && !(row.Section == "legacy" && oldKind == "workflow" && props is not null && !props.Contains("legacy")))
-                    Take(prop);
-        if (props is null && flat.Count == 0) return null;   // nothing in the sections (the module core: { slug } alone)
-        return new(oldKind, oldKey, flat.ToJsonString(), null, null, null, "");
-    }
-
-    /// <summary>What a head was made from: the container itself when it names no <c>origin</c>. Null for a page, which heads its own screen (it stands in
-    /// <c>pages</c>), and for an origin that is not well formed.</summary>
-    private static (string Kind, string Key, List<string>? Props)? Origin(string kind, string key, JsonNode? origin, ICollection<DefinitionFieldError> problems)
-    {
-        if (origin is null) return (DefaultOrigin[kind], key, null);
-        var from = origin as JsonObject;
-        var k = Word(from?["kind"]);
-        if (k == "page") return null;
-        if (k is not null && Word(from!["key"]) is { } ok && Heads.ContainsKey(k) && from["props"] is JsonArray list && list.All(p => Word(p) is not null))
-            return (k, ok, list.Select(p => Word(p)!).ToList());
-        problems.Add(new("/" + kind + "/origin", "wrong-type", "Def_Err_Type",
-            "origin is { kind, key, props }: the old kind (record-type, model, workflow, screen, module or page), its old key and its payload's "
-            + "property names."));
-        return null;
     }
 
     /// <summary>A section that has to be an object and is not: told once, else its content would be lost without a word.</summary>
-    private static bool NoObject(ICollection<DefinitionFieldError> problems, (string Section, string? Property) row, string prop)
+    private static void NoObject(ICollection<DefinitionFieldError> problems, (string Section, string? Property) row, string prop)
     {
         if (problems.All(p => p.Pointer != "/" + row.Section))
             problems.Add(new("/" + row.Section, "wrong-type", "Def_Err_Type", $"{row.Section} is an object: {prop} is its property {row.Property}."));
-        return true;
-    }
-
-    /// <summary>A screen container may say in its head that it replaces old screens, <c>"screen": { "slug": "staged-import-review", "replaces":
-    /// ["mdr-import-review", "other.old-slug"] }</c>.</summary>
-    public static IReadOnlyList<(string Kind, string Key)> Replaced(string kind, string key, JsonObject payload)
-    {
-        var found = new List<(string, string)>();
-        if (kind != Screen || payload[kind] is not JsonObject head || head["replaces"] is not JsonArray list) return found;
-        var module = Word(head["module"]);
-        foreach (var entry in list.Select(Word).Where(e => e is not null))
-        {
-            var (container, slug) = entry!.Contains('.', StringComparison.Ordinal) ? (entry, entry[(entry.IndexOf('.', StringComparison.Ordinal) + 1)..])
-                : (module is null ? entry : module + "." + entry, entry);
-            if (container == key) continue;   // a screen never replaces itself
-            found.Add((Screen, container));
-            if (!found.Contains(("page", slug))) found.Add(("page", slug));
-        }
-        return found;
     }
 }
