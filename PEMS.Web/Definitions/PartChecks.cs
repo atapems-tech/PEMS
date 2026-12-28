@@ -8,7 +8,7 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The kinds that can be stored today.</summary>
+/// <summary>The parts the engines read.</summary>
 public static class DefinitionPartExtensions
 {
     public static IServiceCollection AddPemsDefinitionParts(this IServiceCollection services)

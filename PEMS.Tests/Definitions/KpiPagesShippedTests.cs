@@ -13,7 +13,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class KpiPagesShippedTests
 {
     private static readonly DateTime Now = DateTime.Today.AddHours(10);   // figures read the clock, so the pipelines get the same day
-    private static readonly string[] Screens = ["work.kpi", "core.kpi-executive"];
+    private static readonly string[] Screens = ["work.kpi", "reliability.kpi-executive"];
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     private static string Day(int days) => DateTime.Today.AddDays(days).ToString("yyyy-MM-dd", Inv);

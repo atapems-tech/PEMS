@@ -37,6 +37,21 @@ public sealed class ReferenceDataApplierTests
     }
 
     [Fact]
+    public async Task A_list_that_moved_to_its_module_is_not_written_a_second_time()   // SCRUM-1497: the lists of the platform stand in their modules
+    {
+        PublishedDefinition List(string key, string payload) => new("reference-data", key, "core", 1, payload, "", "{}");
+        const string Changed = """
+            { "lists": [ { "key": "material-uom", "list": "material-uom", "owner": "platform", "rows": [ { "key": "KG", "values": { "name": "Mine" } } ] } ] }
+            """;
+        var kept = ReferenceDataCatalog.Effective([List("material-uom", ReferenceDataCatalog.LoadPayload("material-uom")), List("platform-reference-data", Changed)]);
+        Assert.Contains("Mine", Assert.Single(kept).PayloadJson, StringComparison.Ordinal);   // the lists a customer changed stay theirs
+
+        await using var db = Db();
+        await ReferenceDataCatalog.ApplyAsync(db, "material-uom");
+        Assert.Equal(await db.MaterialUOMs.CountAsync(), await db.ReferenceDataRowStates.CountAsync(s => s.ListKey == "material-uom"));   // the key as before
+    }
+
+    [Fact]
     public async Task SCRUM_1348_an_add_only_list_adds_what_is_missing_and_never_touches_a_stored_row()
     {
         var db = Db();
