@@ -57,7 +57,6 @@
       ],
       "raise-work-request": {
         "key": "raise",
-        "label": { "fa": "ثبت درخواست کار" },
         "url": "/a/inspection-raise-work-request",
         "method": "post",
         "showWhen": "row.conditionStatus == 'Alert'",
@@ -167,7 +166,7 @@
         "width": 90,
         "buttons": [
           { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" }, "url": "/p/equipment-passport?id={raw.equipmentId}" },
-          { "use": "raise-work-request", "label": { "en": "Raise Work Request" }, "tone": "danger", "icon": "bi-exclamation-triangle" }
+          { "use": "raise-work-request", "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" }, "tone": "danger", "icon": "bi-exclamation-triangle" }
         ],
         "buttonsWidth": 190,
         "args": { "idField": "inspectionRecordId" },
@@ -231,7 +230,7 @@
           { "key": "recommendation", "width": 220 }
         ],
         "width": 120,
-        "buttons": [{ "use": "raise-work-request", "label": { "en": "Raise a work request" } }],
+        "buttons": [{ "use": "raise-work-request", "label": { "en": "Raise a work request", "fa": "ثبت درخواست کار" } }],
         "buttonsWidth": 170,
         "args": { "id": "inspections", "idField": "inspectionRecordId" },
         "rows": {

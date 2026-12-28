@@ -21,7 +21,6 @@
         "values": { "handoverId": "field:id", "to": "step:upd.status", "by": "context:employeeId", "from": "step:before.status" }
       },
       "row": {
-        "title": { "fa": "تحویل شیفت" },
         "fields": ["outgoingEmployeeId", "incomingEmployeeId", "shiftLabel", "handoverDate", "status", "preparedDate", "acknowledgedDate", "completedDate"],
         "lookups": { "outgoing": "outgoing-employee.{first-name} {last-name}", "incoming": "incoming-employee.{first-name} {last-name}" },
         "as": { "shiftHandoverId": "id" }
@@ -111,7 +110,7 @@
         "rows": {
           "use": "row",
           "key": "shift-handover-list",
-          "title": { "en": "Shift handovers" },
+          "title": { "en": "Shift handovers", "fa": "تحویل شیفت" },
           "sort": ["-handover-date"],
           "where": { "is-active": true },
           "counts": [{ "name": "itemCount", "recordType": "work.shift-handover-item", "parent": "handover" }]
@@ -436,7 +435,7 @@
             { "id": "history", "component": "def:shift-handover-history", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } }
           ]
         },
-        "reads": { "shift-handover-head": { "use": "row", "title": { "en": "Shift handover" }, "more": { "fields": ["notes"] } } }
+        "reads": { "shift-handover-head": { "use": "row", "title": { "en": "Shift handover", "fa": "تحویل شیفت" }, "more": { "fields": ["notes"] } } }
       }
     }
   }
