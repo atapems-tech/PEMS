@@ -53,9 +53,9 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-      "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+      "gates": { "create": { "permission": "RCMFMEA.Edit" } },
+      "derived": "read"
     },
     "form": {
       "rcm-fmea-add-item": {
@@ -91,7 +91,6 @@
             {
               "as": "draft",
               "handler": "values.compute",
-              "values": { "state": "step:analysis.state", "status": "step:open.status" },
               "refuse": [
                 {
                   "when": "values.state != 'draft'",
@@ -100,7 +99,8 @@
                     "fa": "به تحلیل FMEA با وضعیت «{status}» نمی‌توان مورد افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
                   }
                 }
-              ]
+              ],
+              "values": { "state": "step:analysis.state", "status": "step:open.status" }
             },
             {
               "as": "first",
@@ -125,18 +125,10 @@
             {
               "as": "new",
               "handler": "record.create",
-              "writes": [
-                "failure-mode",
-                "functional-failure",
-                "detection-method",
-                "existing-control",
-                "recommended-action",
-                "severity",
-                "occurrence",
-                "detectability",
-                "strategy-type"
-              ],
-              "parameters": { "gate": "create", "map": ["cause", "mechanism", "effect", "consequence", { "fmeaAnalysisId": "analysis", "standardReferenceId": "standard-reference" }] },
+              "parameters": {
+                "gate": "create",
+                "map": ["*", "cause", "mechanism", "effect", "consequence", { "fmeaAnalysisId": "analysis", "standardReferenceId": "standard-reference" }]
+              },
               "values": {
                 "id": "literal:",
                 "fmeaAnalysisId": "field:fmeaAnalysisId",

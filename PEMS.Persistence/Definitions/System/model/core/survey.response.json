@@ -63,7 +63,7 @@
                 "handler": "record.createFrom",
                 "recordType": "survey.answer",
                 "source": { "recordType": "survey.campaign-question", "match": { "campaign": "campaign" }, "order": "item-order" },
-                "map": ["campaign", "questionnaire", "item-order", "group-name", "group-name-fa", "kind", "scale-max", { "weight": "weight", "id": "question" }],
+                "map": ["campaign", "questionnaire", "item-order", "group-name", "group-name-fa", "kind", "scale-max", "weight", { "id": "question" }],
                 "parent": "response",
                 "defaults": { "respondent": "$user" },
                 "values": { "parentId": "step:head.id" }

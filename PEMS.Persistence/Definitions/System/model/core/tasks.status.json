@@ -58,7 +58,6 @@
     },
     "access": {
       "everyone": ["read"],
-      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -75,7 +74,8 @@
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "work-item-status": "id" }, "employee": "reporter" } } },
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "work-item-status": "id" }, "userId": "assigned-by-user" } } }
         ]
-      }
+      },
+      "derived": "read"
     },
     "list": {
       "task-admin-statuses": {
@@ -112,12 +112,7 @@
       "tm-add-status": {
         "title": { "en": "Add a status", "fa": "افزودن وضعیت" },
         "submitLabel": { "en": "Add a status", "fa": "افزودن وضعیت" },
-        "save": {
-          "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
-          "redirect": "/p/task-admin-space?id={workSpaceId}",
-          "handler": "record.create",
-          "map": ["workSpaceId", "name", "nameFa", "category"]
-        },
+        "save": { "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." }, "redirect": "/p/task-admin-space?id={workSpaceId}", "handler": "record.create" },
         "fields": [
           { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
           "name",

@@ -47,7 +47,7 @@
       { "slug": "auto-route", "type": "bool", "title": { "en": "Automatic routing", "fa": "مسیریابی خودکار" }, "default": false },
       { "slug": "description", "maxLength": 500 }
     ],
-    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
+    "access": { "everyone": ["read"], "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] }, "derived": "none" },
     "list": {
       "routing-rules": {
         "title": { "en": "AI routing rules", "fa": "قواعد مسیریابی هوش مصنوعی" },
@@ -96,9 +96,9 @@
           "success": { "en": "Routing rule saved.", "fa": "قاعده‌ی مسیریابی ذخیره شد." },
           "redirect": "/p/routing-rules",
           "handler": "record.save",
-          "map": ["targetModule", "description", { "documentCategory": "category", "allowAutoRouting": "auto-route" }],
           "update": { "map": { "targetModule": "target-module", "allowAutoRouting": "auto-route", "description": "description" } },
-          "create": false
+          "create": false,
+          "map": ["*", { "documentCategory": "category", "allowAutoRouting": "auto-route" }]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [

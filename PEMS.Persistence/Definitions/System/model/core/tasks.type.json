@@ -39,7 +39,6 @@
     },
     "access": {
       "everyone": ["read"],
-      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -56,7 +55,8 @@
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "type": "id" }, "employee": "reporter" } } },
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "type": "id" }, "userId": "assigned-by-user" } } }
         ]
-      }
+      },
+      "derived": "read"
     },
     "list": {
       "task-admin-types": {
@@ -94,7 +94,6 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={workSpaceId}",
           "handler": "record.create",
-          "map": ["workSpaceId", "name", "nameFa", "icon", "isSubtask"],
           "deny": [
             {
               "when": "isEmpty(values.icon) or not matches(trim(values.icon), '^bi-[a-z0-9-]{1,40}$')",

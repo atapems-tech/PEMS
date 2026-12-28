@@ -4777,7 +4777,12 @@
                   }
                 ]
               },
-              "fields": ["sender", "receiver", { "key": "date", "type": "date" }, { "key": "responseDue", "type": "date", "label": { "en": "Response due", "fa": "مهلت پاسخ" } }]
+              "fields": [
+                "sender",
+                "receiver",
+                { "key": "date", "type": "date", "label": { "fa": "تاریخ", "en": "Date" } },
+                { "key": "responseDue", "type": "date", "label": { "en": "Response due", "fa": "مهلت پاسخ" } }
+              ]
             },
             {
               "id": "letter-body",
@@ -4819,10 +4824,10 @@
                   "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" },
                   "sectionIcon": "bi-send"
                 },
-                { "key": "type", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
+                { "key": "type", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" }, "label": { "fa": "نوع", "en": "Type" } },
                 { "key": "sender", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
                 { "key": "receiver", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
-                { "key": "date", "type": "date", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" } },
+                { "key": "date", "type": "date", "section": { "en": "Routing & metadata", "fa": "اطلاعات و مسیریابی" }, "label": { "fa": "تاریخ", "en": "Date" } },
                 {
                   "key": "reference",
                   "label": { "en": "Reference", "fa": "عطف / مرجع" },

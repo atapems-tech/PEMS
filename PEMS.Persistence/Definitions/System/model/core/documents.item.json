@@ -3285,7 +3285,7 @@
                 { "key": "projectName", "section": { "en": "Identification", "fa": "شناسایی" } },
                 { "key": "disciplineName", "section": { "en": "Identification", "fa": "شناسایی" } },
                 { "key": "area", "section": { "en": "Identification", "fa": "شناسایی" } },
-                { "key": "created", "type": "date", "section": { "en": "Identification", "fa": "شناسایی" } },
+                { "key": "created", "type": "date", "section": { "en": "Identification", "fa": "شناسایی" }, "label": { "fa": "ایجاد", "en": "Created" } },
                 { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "section": { "en": "Identification", "fa": "شناسایی" } },
                 {
                   "key": "pidOf",

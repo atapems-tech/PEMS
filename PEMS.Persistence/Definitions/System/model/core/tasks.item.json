@@ -1265,7 +1265,7 @@
                 { "key": "dueDate", "type": "date" },
                 { "key": "overdue", "type": "bool" },
                 { "key": "archived", "label": { "en": "Archived", "fa": "بایگانی‌شده" }, "type": "bool" },
-                { "key": "created", "type": "date" },
+                { "key": "created", "type": "date", "label": { "fa": "ایجاد", "en": "Created" } },
                 { "key": "completed", "label": { "en": "Completed", "fa": "تکمیل" }, "type": "date" },
                 { "key": "related", "label": { "en": "Related", "fa": "مرتبط" } },
                 { "key": "watchers", "label": { "en": "Watchers", "fa": "ناظران" }, "wide": true },

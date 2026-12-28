@@ -557,7 +557,7 @@
                 { "key": "from", "label": { "en": "From", "fa": "از" } },
                 { "key": "to", "label": { "en": "To", "fa": "به" } },
                 "purpose",
-                { "key": "created", "type": "date" },
+                { "key": "created", "type": "date", "label": { "fa": "ایجاد", "en": "Created" } },
                 { "key": "sent", "label": { "en": "Sent", "fa": "ارسال" }, "type": "date" },
                 "description",
                 { "key": "reissuedFrom", "label": { "en": "Reissued from", "fa": "صدور مجدد از" }, "hrefTemplate": "/p/transmittal-details?id={{supersedesId}}" },
