@@ -79,8 +79,9 @@ public static class ModelArrangements
 
         public List<SectionedDefinition> Give(string section, JsonObject entry)
         {
-            if ((entry["title"] ?? (entry["create"] as JsonObject)?["title"]) is not JsonObject title)
-                throw new FormatException("title is required as a text in fa and en.");
+            // without a title the screen has that of the model (SectionedDefinition.TextsIn)
+            var title = entry["title"] ?? (entry["create"] as JsonObject)?["title"];
+            if (title is not (null or JsonObject)) throw new FormatException("title is a text in fa and en.");
             var screen = new JsonObject { ["purpose"] = section };
             Lines.Over(screen, entry.Where(p => OfScreen.Contains(p.Key)));
             IEnumerable<SectionedDefinition>? beside = null;
@@ -95,14 +96,14 @@ public static class ModelArrangements
             else Arrange(entry, "fields", "name", screen);
             var description = entry.ContainsKey("description") ? entry["description"] : title;
             var version = WholeNumber(entry["version"]) ?? 1;
-            return [new(DefinitionSections.Screen, key, screen.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at),
+            return [new(DefinitionSections.Screen, key, screen.ToJsonString(), title?.ToJsonString(), description?.ToJsonString(), version, at),
                 .. beside ?? _asPage.ActionsOf(entry, title)];
         }
 
         // the entry as a form of a page writes it: without what is of the screen; a form of one way is headed by its title
-        private static JsonObject AsForm(JsonObject entry, JsonObject title)
+        private static JsonObject AsForm(JsonObject entry, JsonNode? title)
             => new(entry.Where(p => !OfScreen.Contains(p.Key) && p.Key is not ("new" or "name") && (p.Key != "title" || !Modes.Any(entry.ContainsKey)))
-                .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())).Append(KeyValuePair.Create("name", (JsonNode?)title.DeepClone())));
+                .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())).Append(KeyValuePair.Create("name", title?.DeepClone())));
 
         private void Page(string section, JsonObject entry, JsonObject screen)
         {

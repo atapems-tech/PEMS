@@ -5,6 +5,7 @@ import re
 from functools import cached_property
 from typing import NamedTuple
 
+import stage_shapes
 from section_words import DETAILS, FORM, TABLE, WORDS, details_of, inputs, line, names_of, over, own_choices, provider_of, standard, whole_field, with_options
 
 PAGES = {"list": "list-page", "detail": "detail-page", "views": "dashboard-page"}   # section -> the layout an entry has when it names none
@@ -219,13 +220,13 @@ class Model:
         names = write.get("map")
         if not isinstance(names, list) or ALL in names:
             return write
-        return {**write, "map": name_list(names, lambda n: self.slug_of(n, write.get("recordType", self.record)))}
+        return {**write, "map": stage_shapes.name_list(names, lambda n: self.slug_of(n, write.get("recordType", self.record)))}
 
     def with_names(self, asked: dict, provider: str | None) -> dict:
         """What a source reads, written out: a name in camel case in `fields` reads its field under that name (`as`), and `as` itself and
         the `columns` of a join or a union may be a list of names."""
         if isinstance(asked.get("as"), list):
-            asked = {**asked, "as": name_list(asked["as"], lambda n: self.slug_of(n, asked.get("recordType")))}
+            asked = {**asked, "as": stage_shapes.name_list(asked["as"], lambda n: self.slug_of(n, asked.get("recordType")))}
         out = dict(asked)
         if provider == "record" and isinstance(asked.get("fields"), list):
             name_of = lambda f: f.get("name") if isinstance(f, dict) else f   # noqa: E731
@@ -241,7 +242,7 @@ class Model:
                     read[slug] = {**field, "name": slug} if isinstance(field, dict) else slug
             out["fields"] = [*read.values()]
         if isinstance(asked.get("stages"), list):
-            out["stages"] = [with_columns(s) for s in asked["stages"]]
+            out["stages"] = [stage_shapes.whole(s) for s in asked["stages"]]
         return out
 
     def form_line(self, written, required=None, of_model: bool = False) -> dict:
@@ -261,16 +262,6 @@ class Model:
 
     def button(self, name: str, key: str) -> dict:
         return Places.of_page(key).button(name)
-
-
-def name_list(names: list, stands_for) -> dict:
-    """A list in place of an object of names: each name with what it stands for, and an object among them for those that say something else."""
-    return {k: v for n in names for k, v in (n if isinstance(n, dict) else {n: stands_for(n)}).items()}
-
-
-def with_columns(stage: dict) -> dict:
-    return {kind: {**said, "columns": name_list(said["columns"], str)} if kind in ("join", "union") and isinstance(said.get("columns"), list) else said
-        for kind, said in stage.items()} if isinstance(stage, dict) else stage
 
 
 def written_sources(payload: dict) -> dict[str, dict]:

@@ -1438,6 +1438,7 @@
     } },
     "pipeline.group": { "type": "object", "description": { "en": "The inputs of pipeline.group.", "fa": "ورودی‌های pipeline.group." }, "properties": {
       "by": { "type": "array", "description": { "en": "The columns whose equal values make one group.", "fa": "ستون‌هایی که مقدار یکسانشان یک گروه می‌سازد." } },
+      "first": { "type": "array", "description": { "en": "The columns that keep the value of the first row of the group under their own name; short for a measure with calc first.", "fa": "ستون‌هایی که مقدار نخستین ردیف گروه را با نام خود نگه می‌دارند؛ کوتاه‌شده‌ی measureای با calc برابر first." } },
       "measures": { "type": "object", "description": { "en": "The totals of a group: name to function, column and condition.", "fa": "جمع‌بندی‌های هر گروه: نام به تابع، ستون و شرط." } }
     } },
     "pipeline.join": { "type": "object", "description": { "en": "The inputs of pipeline.join.", "fa": "ورودی‌های pipeline.join." }, "properties": {
@@ -1448,7 +1449,7 @@
           "fa": "true برای هر ردیف هم‌خوان منبع دیگر یک ردیف می‌دهد؛ ردیف بی‌هم‌خوان کنار می‌رود."
         }
       },
-      "read": { "$ref": "#/inputs/source:record", "description": { "en": "A model read in place of source, written as a source of the provider record; in its where row:column is a value of the row. Its rights are those of the pipeline.", "fa": "خواندن یک مدل به جای source، همان ورودی‌های فراهم‌کننده record؛ در where آن row:column مقداری از ردیف است. دسترسی آن همان دسترسی pipeline است." } },
+      "read": { "$ref": "#/inputs/source:record", "description": { "en": "A model read in place of source, written as a source of the provider record; in its where row:column is a value of the row; without fields it reads id and the fields that columns and match name. Its rights are those of the pipeline.", "fa": "خواندن یک مدل به جای source، همان ورودی‌های فراهم‌کننده record؛ در where آن row:column مقداری از ردیف است؛ بدون fields شناسه و فیلدهایی خوانده می‌شود که columns و match نام می‌برند. دسترسی آن همان دسترسی pipeline است." } },
       "source": { "type": "string", "description": { "en": "The key of the grid data source whose rows are read.", "fa": "کلید منبع داده‌ای که ردیف‌هایش خوانده می‌شود." } },
       "args": { "type": "object", "description": { "en": "Filters handed to the source: its name to param:name, param:name?, literal:text, row:column (a value of the rows: the source is read once for each different value) or rows:column (the values of all the rows, asked together: for a source as large as the rows; needs match).", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name?، literal:text، row:column (مقداری از ردیف‌ها: منبع برای هر مقدار متفاوت یک بار خوانده می‌شود) یا rows:column (مقدارهای همه‌ی ردیف‌ها با هم: برای منبعی به بزرگی خود ردیف‌ها؛ match لازم دارد)." } },
       "match": { "type": "object", "description": { "en": "Which rows belong together: own column to the column of the other source.", "fa": "کدام ردیف‌ها به هم مربوط‌اند: ستون خودی به ستون منبع دیگر." } },
@@ -2608,7 +2609,7 @@
     } },
     "pipeline.union": { "type": "object", "description": { "en": "The inputs of pipeline.union.", "fa": "ورودی‌های pipeline.union." }, "properties": {
       "when": { "type": "string", "description": { "en": "A condition over param; when it does not hold the source is not read, as if it had no row.", "fa": "شرطی روی param؛ اگر برقرار نباشد منبع خوانده نمی‌شود، گویی ردیفی ندارد." } },
-      "read": { "$ref": "#/inputs/source:record", "description": { "en": "A model read in place of source, written as a source of the provider record; in its where row:column is a value of the row. Its rights are those of the pipeline.", "fa": "خواندن یک مدل به جای source، همان ورودی‌های فراهم‌کننده record؛ در where آن row:column مقداری از ردیف است. دسترسی آن همان دسترسی pipeline است." } },
+      "read": { "$ref": "#/inputs/source:record", "description": { "en": "A model read in place of source, written as a source of the provider record; in its where row:column is a value of the row; without fields it reads id and the fields that columns and match name. Its rights are those of the pipeline.", "fa": "خواندن یک مدل به جای source، همان ورودی‌های فراهم‌کننده record؛ در where آن row:column مقداری از ردیف است؛ بدون fields شناسه و فیلدهایی خوانده می‌شود که columns و match نام می‌برند. دسترسی آن همان دسترسی pipeline است." } },
       "source": { "type": "string", "description": { "en": "The key of a grid data source.", "fa": "کلید یک منبع داده‌ی جدولی." } },
       "args": { "type": "object", "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } },
       "columns": { "type": "object", "description": { "en": "The columns of the added rows: new name to the column of the source; a list for those that keep their name.", "fa": "ستون‌های ردیف‌های افزوده: نام تازه به ستون منبع؛ فهرست برای آن‌ها که نام خود را نگه می‌دارند." } }

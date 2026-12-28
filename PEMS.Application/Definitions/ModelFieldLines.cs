@@ -142,8 +142,8 @@ public sealed class ModelFieldLines
         foreach (var part in entry is JsonObject parts ? parts.Select(p => p.Value) : entry as JsonArray ?? []) WriteMaps(part);
     }
 
-    /// <summary>Writes out what a source reads: a name in camel case in <c>fields</c> reads its field under that name (<c>as</c>), and <c>as</c> itself and the
-    /// <c>columns</c> of a join or a union may be a list of names.</summary>
+    /// <summary>Writes out what a source reads: a name in camel case in <c>fields</c> reads its field under that name (<c>as</c>), <c>as</c> itself
+    /// may be a list of names, and the stages may be written short (<see cref="StageShapes"/>).</summary>
     public void WriteNames(JsonObject asked, string? provider)
     {
         if (asked["as"] is JsonArray names && NameList(names, n => SlugOf(n, Word(asked["recordType"]))) is { } seconds) asked["as"] = seconds;
@@ -162,9 +162,7 @@ public sealed class ModelFieldLines
             }
             asked["fields"] = read;
         }
-        foreach (var stage in (asked["stages"] as JsonArray ?? []).OfType<JsonObject>())
-            if ((stage["join"] ?? stage["union"]) is JsonObject other && other["columns"] is JsonArray taken && NameList(taken, n => n) is { } columns)
-                other["columns"] = columns;
+        foreach (var stage in (asked["stages"] as JsonArray ?? []).OfType<JsonObject>()) StageShapes.WriteOut(stage);
     }
 
     // A list in place of an object of names: each name with what it stands for, and an object among them for those that say something else; null when it is no

@@ -117,7 +117,7 @@ def expand(doc: dict) -> list[tuple[str, str, dict, str]]:
     for section in PURPOSES:
         for key, e in (doc["payload"].get(section) or {}).items():
             if isinstance(e, dict) and is_own(doc["payload"], section, key):
-                title = e.get("title") or e["create"]["title"]
+                title = e.get("title") or (e.get("create") or {}).get("title") or doc["title"]   # without one that of the model
                 screen, actions = screen_of(x, key, section, e, title)
                 out.append(("screen", key, ms.member({**e, "title": title}, screen, title), f"/{section}/{key}"))
                 out += [(*given, f"/{section}/{key}") for given in actions]

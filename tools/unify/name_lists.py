@@ -8,6 +8,7 @@
   no fields names them in `"as": ["issueDate"]`;
 - `"map": ["issueDate", "title"]` of a write fills `issue-date` and `title`; an object in the list holds the names that say something else;
 - `"columns": ["code", { "itemName": "name" }]` of a join or a union takes the column `code` under its own name;
+- a stage of a pipeline in the short forms of `stage_shapes.py`;
 - `legacy` of a flow names only what is not the key of its model (`adopted_columns.py`).
 
 Each container is kept short only when it gives the same documents. Standard library only.
@@ -18,6 +19,7 @@ import re
 import sys
 
 import model_sections as ms
+import stage_shapes
 from adopted_columns import short_legacy
 
 FEW = 2   # one name beside an object is no shorter than the object
@@ -38,13 +40,8 @@ def short_source(m: ms.Model, asked: dict) -> dict:
     if isinstance(second, dict) and not isinstance(fields, list):
         asked = {**asked, "as": short_names(second, lambda n: m.slug_of(n, asked.get("recordType", m.record)))}
     if isinstance(asked.get("stages"), list):
-        asked = {**asked, "stages": [short_columns(s) for s in asked["stages"]]}
+        asked = {**asked, "stages": [stage_shapes.short(s, short_names) for s in asked["stages"]]}
     return asked
-
-
-def short_columns(stage: dict) -> dict:
-    return {kind: {**said, "columns": short_names(said["columns"], str)} if kind in ("join", "union") and isinstance(said.get("columns"), dict) else said
-        for kind, said in stage.items()} if isinstance(stage, dict) else stage
 
 
 def short_names(names: dict, stands_for) -> dict | list:
