@@ -1082,7 +1082,6 @@
   "inputs": [
     "descriptor",
     "error",
-    "value",
-    "values"
+    "value"
   ]
 }
