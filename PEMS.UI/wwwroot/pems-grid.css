@@ -418,10 +418,11 @@
     flex: 1 1 auto;
     min-block-size: 14rem;
 }
-.vs-page .pems-tabs__panel > .pems-grid.pems-grid--auto-height:last-child .pems-grid__scroller,
-.lp-page > .lp-panel > .pems-grid.pems-grid--auto-height:last-child .pems-grid__scroller {
-    flex: 1 1 auto;
-    block-size: auto !important;
+.vs-page .pems-tabs__panel > .pems-grid:last-child .pems-grid__scroller,
+.lp-page > .lp-panel > .pems-grid:last-child .pems-grid__scroller {
+    flex: 1 1 0;
+    block-size: 0 !important;
+    max-block-size: none !important;
     min-block-size: 12rem;
 }
 
