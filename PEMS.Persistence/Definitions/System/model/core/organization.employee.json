@@ -707,6 +707,41 @@
             "sources": ["employee-team-history-base"],
             "pass": ["id"],
             "sort": ["-joinedDate"]
+          },
+          "employee-manager-positions": {
+            "title": { "en": "The holders of the positions", "fa": "دارندگان سمت‌ها" },
+            "provider": "record",
+            "roles": ["SystemAdmin", "EngineeringManager"],
+            "recordType": "organization.position",
+            "fields": ["title"],
+            "where": { "is-active": true },
+            "sort": ["id"],
+            "counts": [
+              {
+                "name": "managerName",
+                "recordType": "organization.assignment",
+                "parent": "position",
+                "measure": "list",
+                "text": "{employee.first-name} {employee.last-name}",
+                "where": {
+                  "is-active": true,
+                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
+                }
+              },
+              {
+                "name": "managerIds",
+                "recordType": "organization.assignment",
+                "parent": "position",
+                "measure": "list",
+                "text": "{employee}",
+                "where": {
+                  "is-active": true,
+                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
+                }
+              }
+            ]
           }
         }
       }
@@ -760,46 +795,6 @@
         "label": "{title} [{position-code}]",
         "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
         "recordType": "organization.position"
-      },
-      "employee-manager-positions": {
-        "title": { "en": "The holders of the positions", "fa": "دارندگان سمت‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "roles": ["SystemAdmin", "EngineeringManager"],
-          "parameters": {
-            "recordType": "organization.position",
-            "fields": ["title"],
-            "where": { "is-active": true },
-            "sort": ["id"],
-            "counts": [
-              {
-                "name": "managerName",
-                "recordType": "organization.assignment",
-                "parent": "position",
-                "measure": "list",
-                "text": "{employee.first-name} {employee.last-name}",
-                "where": {
-                  "is-active": true,
-                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
-                }
-              },
-              {
-                "name": "managerIds",
-                "recordType": "organization.assignment",
-                "parent": "position",
-                "measure": "list",
-                "text": "{employee}",
-                "where": {
-                  "is-active": true,
-                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
-                }
-              }
-            ]
-          }
-        }
       }
     }
   }

@@ -218,19 +218,19 @@
             "label": { "en": "Position ids (comma separated, first = highest priority)", "fa": "شناسه‌ی پست‌ها (با کاما؛ اولی بالاترین اولویت)" },
             "maxLength": 200
           }
-        ]
-      }
-    },
-    "sources": {
-      "pc-admin-responsibility-choices": {
-        "title": { "en": "Responsibilities", "fa": "مسئولیت‌ها" },
-        "permission": "PartCatalogue.Admin",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "part-catalogue.responsibility",
-        "label": "{responsibility-key} - {display-name}",
-        "order": "responsibility-key",
-        "activeOnly": false
+        ],
+        "reads": {
+          "pc-admin-responsibility-choices": {
+            "title": { "en": "Responsibilities", "fa": "مسئولیت‌ها" },
+            "permission": "PartCatalogue.Admin",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "part-catalogue.responsibility",
+            "label": "{responsibility-key} - {display-name}",
+            "order": "responsibility-key",
+            "activeOnly": false
+          }
+        }
       }
     }
   }

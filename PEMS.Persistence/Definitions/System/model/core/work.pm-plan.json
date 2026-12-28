@@ -840,7 +840,6 @@
               "refuse": [{ "use": "no-domain", "when": "isEmpty(values.domain) or isEmpty(values.own)" }],
               "compute": {
                 "now": "now()",
-                "key": "replace(replace(replace(replace(lower(collapse(text(values.consequence))), ' ', ''), '-', ''), '_', ''), '‌', '')",
                 "interval": "if(values.ostatus == 'Approved' and number(text(values.ointerval)) > 0, values.ointerval, values.interval)",
                 "note": "if(values.ostatus == 'Approved', text(values.onote), '')",
                 "from": "addHours(if(isEmpty(values.due), now(), values.due), 0)"
@@ -848,7 +847,6 @@
               "values": {
                 "domain": "step:creator.domain",
                 "own": "step:creator.discipline",
-                "consequence": "step:strategy.consequence-category",
                 "ostatus": "step:assignment.override-status",
                 "ointerval": "step:assignment.override-interval-days",
                 "onote": "step:assignment.override-task-note",
@@ -861,7 +859,7 @@
               "handler": "values.compute",
               "compute": {
                 "let": {
-                  "by-consequence": "if(values.key in ['safety', 'ایمنی', 'environmental', 'environment', 'زیستمحیطی', 'محیطزیست', 'hidden', 'پنهان'], 3, if(values.key in ['economic', 'nonoperational', 'اقتصادی', 'غیرعملیاتی'], 1, 2))",
+                  "by-consequence": "if(values.consequence in ['Safety', 'Environmental', 'Hidden'], 3, if(values.consequence == 'NonOperational', 1, 2))",
                   "by-hidden-failure": "if(values.hidden == 'true', 3, 1)",
                   "fixed": "values.mode != 'Floating' and number(text(values.interval)) > 0"
                 },
@@ -870,7 +868,8 @@
                 "first": "if(let.fixed, addHours(values.from, 24 * number(values.interval)), '')"
               },
               "values": {
-                "step:base": ["key", "interval", "from"],
+                "step:base": ["interval", "from"],
+                "consequence": "step:strategy.consequence-category",
                 "hidden": "step:strategy.is-hidden-failure",
                 "class": "step:criticality.criticality-class",
                 "mode": "step:plan.schedule-mode"
