@@ -52,7 +52,7 @@ public static partial class ModelDefaults
             case "text" when f.Choices.Count > 0:   // the choices are offered, another text a row holds stays
             case "choice":
                 field["kind"] = "select";
-                field["options"] = ChoiceOptions(f);
+                if (Lines.OptionsOf(f.List) is { } listed) field["optionsFrom"] = listed; else field["options"] = ChoiceOptions(f);
                 break;
             case "text":
                 field["kind"] = f.Multiline ? "textArea" : "text";   // a multiline text with a size is a text area too (a note of 1000 characters)

@@ -52,17 +52,18 @@ public static partial class RecordLookups
     {
         var labels = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (values.Count == 0 || source.List is null) return labels;
-        // the list may sit in a module bundle; it is found by its own key either way
-        var listJson = await ReferenceDataKind.FindAsync(services.GetRequiredService<IDefinitionStore>(), source.List, "core", ct);
-        if (listJson is null || JsonNode.Parse(listJson) is not JsonObject payload) return labels;
-        var options = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(payload["recordType"]), ct);
+        // a model is the list itself; else the list may sit in a module bundle, it is found by its own key either way
+        var byModel = RecordSql.IsModel(source.List);
+        var listJson = byModel ? null : await ReferenceDataKind.FindAsync(services.GetRequiredService<IDefinitionStore>(), source.List, "core", ct);
+        var options = await services.GetRequiredService<RecordTypeRegistry>()
+            .GetAsync(byModel ? source.List : Str(listJson is null ? null : JsonNode.Parse(listJson)?["recordType"]), ct);
         if (options is null || options.Field("code") is null) return labels;
         var shown = label.Length > 0 ? label : options.TitleField ?? "code";
         if (RecordFields.Of(options, shown) is null) throw new GridQueryException($"'{shown}' is not a field of {options.Key}.");
         if (!await RecordAccess.CanReadAsync(services, options, roles, ct)) return labels;
         var p = values.Cast<object?>().ToList();
         var where = $"{RecordSql.Column(options, "code")} IN ({RecordDb.Marks(values)})";
-        if (options.Field("list") is not null && ListName(listJson) is { } name)
+        if (options.Field("list") is not null && listJson is not null && ListName(listJson) is { } name)
             where += $" AND {RecordSql.Column(options, "list")} = {RecordDb.Param(p, name)}";
         var found = await RecordDb.RowsAsync(db,
             $"SELECT {RecordSql.Column(options, "code")}, {RecordFields.Shown(options, shown, culture)} FROM {RecordSql.Quoted(options.Key)} WHERE {where} "

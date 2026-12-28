@@ -86,11 +86,13 @@ public static partial class ModelDefaults
         });
     }
 
-    /// <summary>The option source <c>m.x.options</c> used by the lookups to the model: active rows, value the id, label the model's title field.</summary>
+    /// <summary>The option source <c>m.x.options</c> used by the lookups to the model and the choice fields whose list it is: active rows, value the id,
+    /// label the model's title field, unless the model says others (<see cref="ModelInfo.Options"/>).</summary>
     public static JsonObject Options(ModelInfo model)
     {
         var parameters = new JsonObject { ["recordType"] = model.Key };
         if (model.TitleField is { } title) parameters["label"] = title;
+        foreach (var (name, said) in model.Options ?? []) parameters[name] = said?.DeepClone();
         return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
     }
 
