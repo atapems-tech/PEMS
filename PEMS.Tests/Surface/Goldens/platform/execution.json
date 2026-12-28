@@ -294,11 +294,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -359,11 +359,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -423,11 +423,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -462,11 +462,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

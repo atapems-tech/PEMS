@@ -673,7 +673,6 @@
           }
         }
       },
-      "route": "license",
       "template": "entity-list",
       "title": {
         "en": "Licence",

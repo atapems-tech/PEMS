@@ -697,7 +697,6 @@
         }
       },
       "permission": "Setup.View",
-      "route": "quick-setup",
       "title": {
         "en": "Quick Setup",
         "fa": "راه‌اندازی سریع"

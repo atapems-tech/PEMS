@@ -504,13 +504,12 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Kind",
             "fa": "نوع"
           },
           "labelHidden": false,
-          "maxLength": 60,
           "messages": {
             "required": {
               "en": "Kind is required.",
@@ -519,11 +518,37 @@
           },
           "multiple": false,
           "name": "kind",
+          "options": [
+            {
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "value": "model"
+            },
+            {
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "value": "module"
+            },
+            {
+              "label": {
+                "en": "Workflow",
+                "fa": "گردش کار"
+              },
+              "value": "flow"
+            },
+            {
+              "label": {
+                "en": "Screen",
+                "fa": "صفحه"
+              },
+              "value": "screen"
+            }
+          ],
           "ordered": false,
-          "placeholder": {
-            "en": "page, form, action, data-source, component, route, layout, menu",
-            "fa": "page, form, action, ..."
-          },
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -539,8 +564,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "The JSON payload of the definition, checked by the kind when you save.",
-            "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود."
+            "en": "The sections of the definition as JSON, checked when you save.",
+            "fa": "بخش‌های تعریف به شکل JSON؛ هنگام ذخیره بررسی می‌شوند."
           },
           "hidden": false,
           "kind": "textArea",
@@ -746,13 +771,12 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Kind",
             "fa": "نوع"
           },
           "labelHidden": false,
-          "maxLength": 60,
           "messages": {
             "required": {
               "en": "Kind is required.",
@@ -761,11 +785,37 @@
           },
           "multiple": false,
           "name": "kind",
+          "options": [
+            {
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "value": "model"
+            },
+            {
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "value": "module"
+            },
+            {
+              "label": {
+                "en": "Workflow",
+                "fa": "گردش کار"
+              },
+              "value": "flow"
+            },
+            {
+              "label": {
+                "en": "Screen",
+                "fa": "صفحه"
+              },
+              "value": "screen"
+            }
+          ],
           "ordered": false,
-          "placeholder": {
-            "en": "page, form, action, data-source, component, route, layout, menu",
-            "fa": "page, form, action, ..."
-          },
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -781,8 +831,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "The JSON payload of the definition, checked by the kind when you save.",
-            "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود."
+            "en": "The sections of the definition as JSON, checked when you save.",
+            "fa": "بخش‌های تعریف به شکل JSON؛ هنگام ذخیره بررسی می‌شوند."
           },
           "hidden": false,
           "kind": "textArea",
@@ -1934,7 +1984,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "definition-details",
       "template": "entity-details",
       "title": {
         "en": "Definition details",
@@ -2756,7 +2805,6 @@
       "problems": {
         "Instance \"fixed\": the fill cannot be read here.": true
       },
-      "route": "definition-editor",
       "title": {
         "en": "Definition editor",
         "fa": "ویرایشگر تعریف"
@@ -2954,7 +3002,6 @@
         }
       },
       "permission": "Definitions.View",
-      "route": "definition-grants",
       "template": "entity-list",
       "title": {
         "en": "Role grants of definitions",
@@ -3318,7 +3365,6 @@
         }
       },
       "permission": "Definitions.View",
-      "route": "definition-history",
       "title": {
         "en": "Definition history",
         "fa": "تاریخچه تعریف"
@@ -3337,9 +3383,9 @@
         "grid": {
           "columnOrder": [
             "kind",
-            "owner",
             "definitions",
             "published",
+            "parts",
             "drafts",
             "versions",
             "payloadBytes"
@@ -3396,21 +3442,21 @@
               "type": "text",
               "width": 160
             },
-            "owner": {
+            "parts": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Owner",
-                "fa": "مالک"
+                "en": "Parts",
+                "fa": "بخش‌ها"
               },
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "owner",
+              "key": "parts",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "type": "number",
               "width": 120
             },
             "payloadBytes": {
@@ -3484,7 +3530,6 @@
       "problems": {
         "Instance \"size.chart\": the chart cannot be read here.": true
       },
-      "route": "definition-kinds",
       "template": "entity-list",
       "title": {
         "en": "Definition kinds and storage",
@@ -3619,7 +3664,6 @@
         }
       },
       "permission": "Definitions.View",
-      "route": "definition-sod",
       "template": "entity-list",
       "title": {
         "en": "Who may design and publish",
@@ -3856,7 +3900,6 @@
         }
       },
       "permission": "Definitions.View",
-      "route": "definition-storage",
       "template": "entity-list",
       "title": {
         "en": "Definition storage",
@@ -3986,7 +4029,6 @@
         }
       },
       "permission": "Definitions.View",
-      "route": "definition-texts",
       "template": "entity-list",
       "title": {
         "en": "Texts of the program",
@@ -4103,7 +4145,6 @@
         }
       },
       "permission": "Definitions.View",
-      "route": "definition-translations",
       "template": "entity-list",
       "title": {
         "en": "Missing translations",
@@ -4359,7 +4400,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/definitions-grid"
+            "url": "/d/definitions-grid?f.kind=opt:{{params.kind|url}}"
           }
         },
         "import": {
@@ -4394,7 +4435,6 @@
         }
       },
       "permission": "Definitions.View",
-      "route": "definition-workbench",
       "template": "entity-list",
       "title": {
         "en": "Definition workbench",
@@ -4485,6 +4525,18 @@
       "titleKey": "Definition kinds",
       "url": "/p/definition-kinds"
     },
+    "definition-studio.sidebar": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "definition-studio",
+      "rule": "Always",
+      "title": {
+        "en": "Sidebar menu",
+        "fa": "منوی کناری"
+      },
+      "titleKey": "Sidebar menu",
+      "url": "/p/definition-editor?ref=core:menu:sidebar-menu&pointer=/items"
+    },
     "definition-studio.workbench": {
       "kind": "Link",
       "order": 20,
@@ -4543,6 +4595,7 @@
       "menu": {
         "definition-studio.import": true,
         "definition-studio.kinds": true,
+        "definition-studio.sidebar": true,
         "definition-studio.workbench": true
       },
       "shows": {
@@ -4695,6 +4748,7 @@
       "menu": {
         "definition-studio.import": true,
         "definition-studio.kinds": true,
+        "definition-studio.sidebar": true,
         "definition-studio.workbench": true
       },
       "shows": {

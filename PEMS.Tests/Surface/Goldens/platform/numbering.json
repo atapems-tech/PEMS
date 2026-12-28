@@ -746,7 +746,7 @@
           "kind": "text",
           "label": {
             "en": "Material code",
-            "fa": "کد مواد"
+            "fa": "کد متریال"
           },
           "labelHidden": false,
           "maxLength": 20,
@@ -864,7 +864,7 @@
           "kind": "text",
           "label": {
             "en": "Material code",
-            "fa": "کد مواد"
+            "fa": "کد متریال"
           },
           "labelHidden": false,
           "maxLength": 20,
@@ -1006,7 +1006,7 @@
           "kind": "text",
           "label": {
             "en": "Typology code",
-            "fa": "کد تایپولوژی"
+            "fa": "کد تیپولوژی"
           },
           "labelHidden": false,
           "maxLength": 20,
@@ -1098,7 +1098,7 @@
           "kind": "text",
           "label": {
             "en": "Typology code",
-            "fa": "کد تایپولوژی"
+            "fa": "کد تیپولوژی"
           },
           "labelHidden": false,
           "maxLength": 20,
@@ -1575,7 +1575,6 @@
           }
         }
       },
-      "route": "numbering",
       "title": {
         "en": "Document numbering",
         "fa": "شماره‌گذاری اسناد"
@@ -1726,7 +1725,6 @@
           }
         }
       },
-      "route": "numbering-preview",
       "template": "entity-list",
       "title": {
         "en": "Numbering preview",
@@ -1797,7 +1795,7 @@
               "filterable": false,
               "header": {
                 "en": "Description",
-                "fa": "شرح"
+                "fa": "شرح مدرک"
               },
               "hidden": false,
               "hideZero": false,
@@ -1814,7 +1812,7 @@
               "filterable": false,
               "header": {
                 "en": "Document number",
-                "fa": "شماره‌ی مدرک"
+                "fa": "شماره مدرک"
               },
               "hidden": false,
               "hideZero": false,
@@ -1867,7 +1865,6 @@
           }
         }
       },
-      "route": "numbering-vdr",
       "template": "entity-list",
       "title": {
         "en": "VDR document numbers",

@@ -289,7 +289,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "findings",
       "title": {
         "en": "Findings",
         "fa": "یافته‌ها"

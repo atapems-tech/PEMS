@@ -1093,22 +1093,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/barcode-png": {
-      "key": "barcode-png",
-      "kind": "data-source",
-      "parameters": {
-        "args": {
-          "ids": "param:id"
-        },
-        "code": "code",
-        "format": "png",
-        "source": "barcode-labelled",
-        "symbology": "symbology"
-      },
-      "permission": "Barcode.View",
-      "provider": "code-image",
-      "serves": "provider"
-    },
     "/d/barcode-recent": {
       "key": "barcode-recent",
       "kind": "data-source",
@@ -1216,20 +1200,6 @@
       "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/barcode-resolve-json": {
-      "key": "barcode-resolve-json",
-      "kind": "data-source",
-      "parameters": {
-        "args": {
-          "code": "param:code?"
-        },
-        "first": true,
-        "source": "barcode-resolution"
-      },
-      "permission": "Barcode.View",
-      "provider": "rows-json",
-      "serves": "provider"
     },
     "/d/barcode-rows": {
       "key": "barcode-rows",
@@ -1708,11 +1678,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Barcode id",
-            "fa": "شناسه‌ی بارکد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1773,11 +1743,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Barcode id",
-            "fa": "شناسه‌ی بارکد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2019,11 +1989,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Barcode id",
-            "fa": "شناسه‌ی بارکد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2058,11 +2028,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Barcode id",
-            "fa": "شناسه‌ی بارکد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2098,11 +2068,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Barcode id",
-            "fa": "شناسه‌ی بارکد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2163,11 +2133,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Barcode id",
-            "fa": "شناسه‌ی بارکد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2228,11 +2198,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Barcode id",
-            "fa": "شناسه‌ی بارکد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2293,11 +2263,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Barcode id",
-            "fa": "شناسه‌ی بارکد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2522,7 +2492,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "barcode-bulk",
       "title": {
         "en": "Bulk generate equipment barcodes",
         "fa": "ساخت گروهی بارکد تجهیزات"
@@ -2695,7 +2664,6 @@
         }
       },
       "permission": "Barcode.View",
-      "route": "barcode-scan",
       "title": {
         "en": "Scan a barcode",
         "fa": "اسکن بارکد"
@@ -2888,7 +2856,6 @@
         }
       },
       "permission": "Barcode.View",
-      "route": "barcode-verify",
       "title": {
         "en": "Verify a barcode",
         "fa": "تطبیق بارکد"
@@ -2928,10 +2895,8 @@
       "barcode-labelled",
       "barcode-labels",
       "barcode-made",
-      "barcode-png",
       "barcode-recent",
       "barcode-resolution",
-      "barcode-resolve-json",
       "barcode-rows",
       "barcode-svg",
       "barcode-target",
@@ -3365,10 +3330,8 @@
         "/d/barcode-labelled": true,
         "/d/barcode-labels": true,
         "/d/barcode-made": true,
-        "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
-        "/d/barcode-resolve-json": true,
         "/d/barcode-rows": true,
         "/d/barcode-svg": true,
         "/d/barcode-target": true,
@@ -3954,10 +3917,8 @@
         "/d/barcode-labelled": true,
         "/d/barcode-labels": true,
         "/d/barcode-made": true,
-        "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
-        "/d/barcode-resolve-json": true,
         "/d/barcode-rows": true,
         "/d/barcode-svg": true,
         "/d/barcode-target": true,
@@ -4743,10 +4704,8 @@
         "/d/barcode-labelled": true,
         "/d/barcode-labels": true,
         "/d/barcode-made": true,
-        "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
-        "/d/barcode-resolve-json": true,
         "/d/barcode-rows": true,
         "/d/barcode-svg": true,
         "/d/barcode-target": true,
@@ -4798,10 +4757,8 @@
         "/d/barcode-label-sheet": true,
         "/d/barcode-labelled": true,
         "/d/barcode-labels": true,
-        "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
-        "/d/barcode-resolve-json": true,
         "/d/barcode-rows": true,
         "/d/barcode-svg": true,
         "/d/barcode.identity.symbology.options": true,
@@ -4841,10 +4798,8 @@
         "/d/barcode-label-sheet": true,
         "/d/barcode-labelled": true,
         "/d/barcode-labels": true,
-        "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
-        "/d/barcode-resolve-json": true,
         "/d/barcode-rows": true,
         "/d/barcode-svg": true,
         "/d/barcode.identity.symbology.options": true,
@@ -4886,10 +4841,8 @@
         "/d/barcode-label-sheet": true,
         "/d/barcode-labelled": true,
         "/d/barcode-labels": true,
-        "/d/barcode-png": true,
         "/d/barcode-recent": true,
         "/d/barcode-resolution": true,
-        "/d/barcode-resolve-json": true,
         "/d/barcode-rows": true,
         "/d/barcode-svg": true,
         "/d/barcode-target": true,

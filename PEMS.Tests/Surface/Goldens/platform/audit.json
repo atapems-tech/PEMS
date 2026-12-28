@@ -203,7 +203,6 @@
           }
         }
       },
-      "route": "audit-log",
       "template": "entity-list",
       "title": {
         "en": "Audit log",

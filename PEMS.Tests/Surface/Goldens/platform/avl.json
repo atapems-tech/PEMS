@@ -344,7 +344,7 @@
           "-created-at"
         ],
         "where": {
-          "target-record-type": "avl-entry"
+          "target-record-type": "supply.avl-entry"
         }
       },
       "provider": "record",
@@ -653,7 +653,7 @@
           "kind": "select",
           "label": {
             "en": "Vendor match status",
-            "fa": "وضعیت تطبیق"
+            "fa": "وضعیت تطبیق با فروشندگان"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1001,7 +1001,7 @@
           "kind": "select",
           "label": {
             "en": "Vendor match status",
-            "fa": "وضعیت تطبیق"
+            "fa": "وضعیت تطبیق با فروشندگان"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1159,17 +1159,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -1198,17 +1198,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -1237,17 +1237,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -1276,17 +1276,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -2058,7 +2058,7 @@
               "filterable": true,
               "header": {
                 "en": "Company / Manufacturer",
-                "fa": "شرکت / سازنده"
+                "fa": "نام شرکت / سازنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -2109,7 +2109,7 @@
               "filterable": true,
               "header": {
                 "en": "Equipment / Material group",
-                "fa": "گروه تجهیز / کالا"
+                "fa": "نام گروه تجهیز / کالا"
               },
               "hidden": false,
               "hideZero": false,
@@ -2276,7 +2276,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "avl",
       "title": {
         "en": "Oil & Gas Approved Vendor List (AVL)",
         "fa": "فهرست تأمین‌کنندگان مجاز صنعت نفت و گاز (AVL)"
@@ -2536,7 +2535,6 @@
         "Instance \"t-status\": the record cannot be read here.": true,
         "Instance \"t-valid\": the record cannot be read here.": true
       },
-      "route": "avl-import-review",
       "title": {
         "en": "Review & commit AVL import batch",
         "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت AVL"
@@ -2763,7 +2761,6 @@
         }
       },
       "permission": "Avl.View",
-      "route": "avl-imports",
       "title": {
         "en": "AVL staged import history",
         "fa": "تاریخچه‌ی ایمپورت‌های AVL"
@@ -2985,7 +2982,6 @@
         }
       },
       "permission": "Avl.View",
-      "route": "avl-versions",
       "title": {
         "en": "AVL versions & source PDFs",
         "fa": "نسخه‌ها و منابع رسمی AVL"

@@ -4466,18 +4466,18 @@
       }
     },
     "records": {
-      "maturity-assessment": {
+      "maturity.assessment": {
         "afterSave": "list",
         "fields": {
           "approver": {},
-          "assessDate": {},
+          "assess-date": {},
           "assessor": {
             "default": "$user"
           },
           "code": {
             "numbering": "MA-{jyyyy}-{seq:2}"
           },
-          "overallLevel": {
+          "overall-level": {
             "rollup": {
               "field": "current-level",
               "measure": "min",
@@ -4501,14 +4501,14 @@
           "edit": "maturity.assessment.write"
         }
       },
-      "maturity-criterion": {
+      "maturity.criterion": {
         "afterSave": "list",
         "fields": {
           "criterion": {},
-          "criterionFa": {},
+          "criterion-fa": {},
           "level": {},
           "process": {},
-          "subProcess": {}
+          "sub-process": {}
         },
         "read": {
           "permission": "maturity.criterion.read"
@@ -4519,19 +4519,19 @@
           "edit": "maturity.criterion.write"
         }
       },
-      "maturity-row": {
+      "maturity.row": {
         "afterSave": "list",
         "fields": {
           "action": {},
-          "assessmentId": {
+          "assessment": {
             "choices": [
               "km-demo-ma-01"
             ]
           },
-          "currentLevel": {},
+          "current-level": {},
           "evidence": {},
-          "subProcess": {},
-          "targetLevel": {}
+          "sub-process": {},
+          "target-level": {}
         },
         "read": {
           "permission": "maturity.row.read"

@@ -787,7 +787,6 @@
           }
         }
       },
-      "route": "dashboard-settings",
       "title": {
         "en": "Customize dashboard",
         "fa": "سفارشی‌سازی داشبورد"

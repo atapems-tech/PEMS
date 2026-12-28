@@ -810,11 +810,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -875,11 +875,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -940,11 +940,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1005,11 +1005,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1070,11 +1070,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1135,11 +1135,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1384,11 +1384,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1449,11 +1449,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1516,11 +1516,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1540,11 +1540,11 @@
         "lineId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1631,11 +1631,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1655,11 +1655,11 @@
         "lineId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1744,11 +1744,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1809,11 +1809,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1899,11 +1899,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1923,11 +1923,11 @@
         "lineId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1988,11 +1988,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Requisition id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2012,11 +2012,11 @@
         "lineId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2665,7 +2665,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "store-requisition-details",
       "title": {
         "en": "Store requisition",
         "fa": "درخواست انبار"
@@ -2775,7 +2774,7 @@
               "filterable": true,
               "header": {
                 "en": "Requested by",
-                "fa": "درخواست‌کننده"
+                "fa": "درخواست‌دهنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -2877,7 +2876,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "store-requisitions",
       "title": {
         "en": "Store Requisitions",
         "fa": "درخواست‌های انبار"

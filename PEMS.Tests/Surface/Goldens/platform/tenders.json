@@ -113,7 +113,7 @@
               "filterable": true,
               "header": {
                 "en": "Issued",
-                "fa": "انتشار"
+                "fa": "تاریخ انتشار"
               },
               "hidden": false,
               "hideZero": false,
@@ -306,7 +306,7 @@
               "filterable": true,
               "header": {
                 "en": "Issued",
-                "fa": "انتشار"
+                "fa": "تاریخ انتشار"
               },
               "hidden": false,
               "hideZero": false,
@@ -428,7 +428,6 @@
         }
       },
       "permission": "Tender.View",
-      "route": "tenders",
       "title": {
         "en": "Tenders",
         "fa": "مناقصه‌ها"

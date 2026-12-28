@@ -932,11 +932,11 @@
         "mrId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MR id",
-            "fa": "شناسه‌ی MR"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1034,7 +1034,7 @@
           "kind": "text",
           "label": {
             "en": "Vendor",
-            "fa": "فروشنده"
+            "fa": "تأمین‌کننده"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -1125,11 +1125,11 @@
         "mrId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MR id",
-            "fa": "شناسه‌ی MR"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1227,7 +1227,7 @@
           "kind": "text",
           "label": {
             "en": "Vendor",
-            "fa": "فروشنده"
+            "fa": "تأمین‌کننده"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -1264,11 +1264,11 @@
         "mrId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MR id",
-            "fa": "شناسه‌ی MR"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1372,11 +1372,11 @@
         "mrId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MR id",
-            "fa": "شناسه‌ی MR"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2063,11 +2063,11 @@
         "mrId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MR id",
-            "fa": "شناسه‌ی MR"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2087,11 +2087,11 @@
         "mrqId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Quotation id",
-            "fa": "شناسه‌ی استعلام"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2202,11 +2202,11 @@
         "mrId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MR id",
-            "fa": "شناسه‌ی MR"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2226,11 +2226,11 @@
         "mrqId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Quotation id",
-            "fa": "شناسه‌ی استعلام"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3285,7 +3285,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "mr-details",
       "title": {
         "en": "MR details",
         "fa": "جزئیات MR"
@@ -3752,7 +3751,6 @@
         }
       },
       "permission": "MaterialRequisition.View",
-      "route": "mr-quotations",
       "title": {
         "en": "MRQ Management",
         "fa": "مدیریت MRQ"

@@ -4148,7 +4148,6 @@
         "Instance \"kpi-TotalWorkOrdersInPeriod\": the record cannot be read here.": true,
         "Instance \"kpi-WorkOrderAgingDays\": the record cannot be read here.": true
       },
-      "route": "kpi",
       "title": {
         "en": "KPI dashboard",
         "fa": "داشبورد KPI"
@@ -4539,7 +4538,6 @@
         "Instance \"tiles-production\": the rows cannot be read here.": true,
         "Instance \"tiles-reliability\": the rows cannot be read here.": true
       },
-      "route": "kpi-executive",
       "title": {
         "en": "Executive KPI dashboard",
         "fa": "داشبورد مدیریتی KPI"

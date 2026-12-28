@@ -521,7 +521,6 @@
         "Instance \"k-overdue\": the record cannot be read here.": true,
         "Instance \"k-total\": the record cannot be read here.": true
       },
-      "route": "instruments",
       "title": {
         "en": "Master instrument list",
         "fa": "فهرست اصلی ابزار دقیق"

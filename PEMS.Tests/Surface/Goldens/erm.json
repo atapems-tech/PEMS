@@ -21963,7 +21963,6 @@
           }
         }
       },
-      "route": "erm-action",
       "template": "entity-list",
       "title": {
         "en": "Treatment actions",
@@ -22119,7 +22118,6 @@
           }
         }
       },
-      "route": "erm-appetite",
       "template": "entity-list",
       "title": {
         "en": "Risk appetite",
@@ -22329,7 +22327,6 @@
           }
         }
       },
-      "route": "erm-assessment",
       "template": "entity-list",
       "title": {
         "en": "Assessments",
@@ -22587,7 +22584,6 @@
           }
         }
       },
-      "route": "erm-audit",
       "template": "entity-list",
       "title": {
         "en": "Risk audits",
@@ -22761,7 +22757,6 @@
           }
         }
       },
-      "route": "erm-audit-check",
       "template": "entity-list",
       "title": {
         "en": "Audit checklist rows",
@@ -22800,7 +22795,7 @@
         "audit-check-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-audit-check?auditId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-audit-check?audit={{params.id|url}}"
           }
         },
         "audit-check.table": {
@@ -22980,7 +22975,7 @@
         "finding-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-finding?auditId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-finding?audit={{params.id|url}}"
           }
         },
         "finding.table": {
@@ -23262,7 +23257,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "erm-audit-details",
       "title": {
         "en": "Risk audits: details",
         "fa": "جزئیات ممیزی‌های ریسک"
@@ -23447,7 +23441,6 @@
           }
         }
       },
-      "route": "erm-body",
       "template": "entity-list",
       "title": {
         "en": "Governance bodies",
@@ -23481,7 +23474,7 @@
         "body-meeting-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-body-meeting?bodyId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-body-meeting?body={{params.id|url}}"
           }
         },
         "body-meeting.table": {
@@ -23686,7 +23679,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "erm-body-details",
       "title": {
         "en": "Governance bodies: details",
         "fa": "جزئیات ارکان حاکمیتی"
@@ -23841,7 +23833,6 @@
           }
         }
       },
-      "route": "erm-body-meeting",
       "template": "entity-list",
       "title": {
         "en": "Body meetings",
@@ -23997,7 +23988,6 @@
           }
         }
       },
-      "route": "erm-checklist-item",
       "template": "entity-list",
       "title": {
         "en": "Audit checklist template",
@@ -24171,7 +24161,6 @@
           }
         }
       },
-      "route": "erm-control",
       "template": "entity-list",
       "title": {
         "en": "Existing controls",
@@ -24345,7 +24334,6 @@
           }
         }
       },
-      "route": "erm-criteria",
       "template": "entity-list",
       "title": {
         "en": "Risk criteria",
@@ -25841,7 +25829,6 @@
         "Instance \"progress\": the record cannot be read here.": true,
         "Instance \"risks\": the record cannot be read here.": true
       },
-      "route": "erm-dashboard",
       "title": {
         "en": "Enterprise risk dashboard",
         "fa": "داشبورد ریسک سازمانی"
@@ -26080,7 +26067,6 @@
           }
         }
       },
-      "route": "erm-entry",
       "template": "entity-list",
       "title": {
         "en": "Risk and opportunity register",
@@ -26127,7 +26113,7 @@
         "action-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-action?entryId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-action?entry={{params.id|url}}"
           }
         },
         "action.table": {
@@ -26386,7 +26372,7 @@
         "assessment-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-assessment?entryId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-assessment?entry={{params.id|url}}"
           }
         },
         "assessment.table": {
@@ -26638,7 +26624,7 @@
         "control-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-control?entryId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-control?entry={{params.id|url}}"
           }
         },
         "control.table": {
@@ -26818,7 +26804,7 @@
         "event-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-event?entryId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-event?entry={{params.id|url}}"
           }
         },
         "event.table": {
@@ -27034,7 +27020,7 @@
         "kri-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-kri?entryId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-kri?entry={{params.id|url}}"
           }
         },
         "kri.table": {
@@ -27606,7 +27592,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "erm-entry-details",
       "title": {
         "en": "Risk and opportunity register: details",
         "fa": "جزئیات ثبت ریسک‌ها و فرصت‌ها"
@@ -27797,7 +27782,6 @@
           }
         }
       },
-      "route": "erm-event",
       "template": "entity-list",
       "title": {
         "en": "Risk events and losses",
@@ -27953,7 +27937,6 @@
           }
         }
       },
-      "route": "erm-finding",
       "template": "entity-list",
       "title": {
         "en": "Audit findings",
@@ -28163,7 +28146,6 @@
           }
         }
       },
-      "route": "erm-initiative",
       "template": "entity-list",
       "title": {
         "en": "Maturity improvement initiatives",
@@ -28446,7 +28428,6 @@
           }
         }
       },
-      "route": "erm-kri",
       "template": "entity-list",
       "title": {
         "en": "Key risk indicators",
@@ -28480,7 +28461,7 @@
         "kri-value-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-kri-value?kriId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-kri-value?kri={{params.id|url}}"
           }
         },
         "kri-value.table": {
@@ -28749,7 +28730,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "erm-kri-details",
       "title": {
         "en": "Key risk indicators: details",
         "fa": "جزئیات شاخص‌های کلیدی ریسک"
@@ -28904,7 +28884,6 @@
           }
         }
       },
-      "route": "erm-kri-value",
       "template": "entity-list",
       "title": {
         "en": "KRI values",
@@ -28952,7 +28931,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/erm-objective?parentId={id}",
+                  "url": "/f/erm-objective?parent={id}",
                   "values": {}
                 },
                 {
@@ -29072,7 +29051,6 @@
           }
         }
       },
-      "route": "erm-objective",
       "template": "entity-list",
       "title": {
         "en": "Objective breakdown structure",
@@ -29264,7 +29242,6 @@
           }
         }
       },
-      "route": "erm-programme",
       "template": "entity-list",
       "title": {
         "en": "Programme risk declarations",
@@ -29420,7 +29397,6 @@
           }
         }
       },
-      "route": "erm-quarterly",
       "template": "entity-list",
       "title": {
         "en": "Specialist quarterly reports",
@@ -29469,7 +29445,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/f/erm-rbs?parentId={id}",
+                  "url": "/f/erm-rbs?parent={id}",
                   "values": {}
                 },
                 {
@@ -29606,7 +29582,6 @@
           }
         }
       },
-      "route": "erm-rbs",
       "template": "entity-list",
       "title": {
         "en": "Risk breakdown structure",
@@ -29810,7 +29785,6 @@
           }
         }
       },
-      "route": "erm-report",
       "template": "entity-list",
       "title": {
         "en": "Risk report register",
@@ -29933,7 +29907,7 @@
         "report-line-new": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/erm-report-line?reportId={{params.id|url}}"
+            "blocks[0].href": "/f/erm-report-line?report={{params.id|url}}"
           }
         },
         "report-line.table": {
@@ -30255,7 +30229,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "erm-report-details",
       "title": {
         "en": "Risk report register: details",
         "fa": "جزئیات فهرست گزارش‌های ریسک"
@@ -30482,7 +30455,6 @@
           }
         }
       },
-      "route": "erm-report-line",
       "template": "entity-list",
       "title": {
         "en": "Report register snapshot",
@@ -30674,7 +30646,6 @@
           }
         }
       },
-      "route": "erm-unit",
       "template": "entity-list",
       "title": {
         "en": "Registering units",
@@ -30713,7 +30684,6 @@
         }
       },
       "permission": "Erm.Configure",
-      "route": "erm-value-lists",
       "title": {
         "en": "Value lists",
         "fa": "فهرست‌های مقادیر"
@@ -47168,9 +47138,9 @@
       }
     },
     "records": {
-      "erm-action": {
+      "erm.action": {
         "fields": {
-          "actionState": {
+          "action-state": {
             "choices": [
               "cancelled",
               "done",
@@ -47184,10 +47154,10 @@
             "unique": true
           },
           "description": {},
-          "descriptionFa": {},
+          "description-fa": {},
           "doer": {},
-          "dueOn": {},
-          "entryId": {
+          "due-on": {},
+          "entry": {
             "choices": [
               "fin-001",
               "its-001",
@@ -47196,12 +47166,12 @@
             ]
           },
           "evidence": {},
-          "followUpOwner": {},
+          "follow-up-owner": {},
           "progress": {
             "default": 0
           },
-          "startOn": {},
-          "unitId": {
+          "start-on": {},
+          "unit": {
             "choices": [
               "fin",
               "its",
@@ -47251,15 +47221,15 @@
           "edit": "Erm.Manage"
         }
       },
-      "erm-action-state": {
+      "erm.action-state": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47281,13 +47251,13 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-appetite": {
+      "erm.appetite": {
         "fields": {
-          "approvedOn": {},
+          "approved-on": {},
           "area": {},
-          "areaFa": {},
+          "area-fa": {},
           "indicator": {},
-          "indicatorFa": {},
+          "indicator-fa": {},
           "level": {
             "choices": [
               "averse",
@@ -47297,7 +47267,7 @@
             ]
           },
           "statement": {},
-          "statementFa": {},
+          "statement-fa": {},
           "status": {}
         },
         "read": {
@@ -47309,15 +47279,15 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-appetite-level": {
+      "erm.appetite-level": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47339,11 +47309,11 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-assessment": {
+      "erm.assessment": {
         "fields": {
-          "assessedOn": {},
+          "assessed-on": {},
           "assessor": {},
-          "entryId": {
+          "entry": {
             "choices": [
               "fin-001",
               "its-001",
@@ -47381,15 +47351,15 @@
           "edit": "Erm.Manage"
         }
       },
-      "erm-assessment-kind": {
+      "erm.assessment-kind": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47411,18 +47381,18 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-audit": {
+      "erm.audit": {
         "fields": {
-          "auditKind": {
+          "audit-kind": {
             "choices": [
               "external",
               "process",
               "unit"
             ]
           },
-          "auditedOn": {},
+          "audited-on": {},
           "auditor": {},
-          "checkAverage": {
+          "check-average": {
             "rollup": {
               "field": "score",
               "measure": "avg",
@@ -47438,7 +47408,7 @@
             "unique": true
           },
           "criteria": {},
-          "criticalFindings": {
+          "critical-findings": {
             "rollup": {
               "measure": "count",
               "parent": "audit",
@@ -47449,11 +47419,11 @@
               }
             }
           },
-          "immediateAction": {
+          "immediate-action": {
             "formula": "values['critical-findings'] > 0"
           },
           "recommendations": {},
-          "reportFile": {},
+          "report-file": {},
           "result": {
             "formula": "if(values.score >= settings['audit-very-good-from'], 'VERY_GOOD', values.score >= settings['audit-good-from'], 'GOOD', (if(values.score >= settings['audit-acceptable-from'], 'ACCEPTABLE', values.score >= settings['audit-weak-from'], 'WEAK', 'INEFFECTIVE')))",
             "formulaSettings": "erm.limits"
@@ -47462,7 +47432,7 @@
           "status": {},
           "strengths": {},
           "summary": {},
-          "unitId": {
+          "unit": {
             "choices": [
               "fin",
               "its",
@@ -47492,22 +47462,22 @@
           "edit": "Erm.Audit"
         }
       },
-      "erm-audit-check": {
+      "erm.audit-check": {
         "fields": {
           "area": {},
-          "areaFa": {},
-          "auditId": {
+          "area-fa": {},
+          "audit": {
             "choices": [
               "aud-001"
             ]
           },
           "evidence": {},
           "guide": {},
-          "guideFa": {},
+          "guide-fa": {},
           "question": {},
-          "questionFa": {},
+          "question-fa": {},
           "score": {},
-          "sortOrder": {}
+          "sort-order": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47518,15 +47488,15 @@
           "edit": "Erm.Audit"
         }
       },
-      "erm-audit-kind": {
+      "erm.audit-kind": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47548,15 +47518,15 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-audit-result": {
+      "erm.audit-result": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47578,17 +47548,17 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-body": {
+      "erm.body": {
         "fields": {
-          "chairRole": {},
-          "chairRoleFa": {},
+          "chair-role": {},
+          "chair-role-fa": {},
           "code": {
             "unique": true
           },
-          "documentRef": {},
-          "meetingsPerYear": {},
+          "document-ref": {},
+          "meetings-per-year": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47610,18 +47580,18 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-body-meeting": {
+      "erm.body-meeting": {
         "fields": {
-          "bodyId": {
+          "body": {
             "choices": [
               "bd-01",
               "bd-02"
             ]
           },
           "decisions": {},
-          "decisionsFa": {},
-          "followUp": {},
-          "meetingId": {}
+          "decisions-fa": {},
+          "follow-up": {},
+          "meeting": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47632,15 +47602,15 @@
           "edit": "Erm.Manage"
         }
       },
-      "erm-checklist-item": {
+      "erm.checklist-item": {
         "fields": {
           "area": {},
-          "areaFa": {},
+          "area-fa": {},
           "guide": {},
-          "guideFa": {},
+          "guide-fa": {},
           "question": {},
-          "questionFa": {},
-          "sortOrder": {}
+          "question-fa": {},
+          "sort-order": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47651,10 +47621,10 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-control": {
+      "erm.control": {
         "fields": {
-          "assessedOn": {},
-          "controlType": {
+          "assessed-on": {},
+          "control-type": {
             "choices": [
               "corrective",
               "detective",
@@ -47662,9 +47632,9 @@
             ]
           },
           "description": {},
-          "descriptionFa": {},
+          "description-fa": {},
           "effectiveness": {},
-          "entryId": {
+          "entry": {
             "choices": [
               "fin-001",
               "its-001",
@@ -47683,15 +47653,15 @@
           "edit": "Erm.Manage"
         }
       },
-      "erm-control-type": {
+      "erm.control-type": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47713,18 +47683,18 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-criteria": {
+      "erm.criteria": {
         "fields": {
-          "approvedOn": {},
-          "highFrom": {
+          "approved-on": {},
+          "high-from": {
             "default": 10
           },
-          "mediumFrom": {
+          "medium-from": {
             "default": 6
           },
           "status": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47735,15 +47705,15 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-declaration-result": {
+      "erm.declaration-result": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47765,15 +47735,15 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-dimension": {
+      "erm.dimension": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47795,15 +47765,15 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-direction": {
+      "erm.direction": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47825,25 +47795,25 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-entry": {
+      "erm.entry": {
         "fields": {
           "cause": {},
-          "causeFa": {},
+          "cause-fa": {},
           "code": {
             "numbering": "RSK-{jyyyy}-{seq:4}",
             "unique": true
           },
           "consequence": {},
-          "consequenceFa": {},
+          "consequence-fa": {},
           "description": {},
-          "descriptionFa": {},
-          "entryType": {
+          "description-fa": {},
+          "entry-type": {
             "choices": [
               "opportunity",
               "risk"
             ]
           },
-          "identifiedOn": {},
+          "identified-on": {},
           "level": {
             "choices": [
               "high",
@@ -47853,7 +47823,7 @@
             "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW')",
             "formulaSettings": "erm.criteria"
           },
-          "objectiveId": {},
+          "objective": {},
           "origin": {
             "choices": [
               "environmental",
@@ -47866,7 +47836,7 @@
           },
           "owner": {},
           "probability": {},
-          "rbsId": {
+          "rbs": {
             "choices": [
               "rbs-1",
               "rbs-2",
@@ -47877,7 +47847,7 @@
           "rpn": {
             "formula": "values.severity * values.probability"
           },
-          "sameAsId": {
+          "same-as": {
             "choices": [
               "fin-001",
               "its-001",
@@ -47897,14 +47867,14 @@
               "transfer"
             ]
           },
-          "targetLevel": {
+          "target-level": {
             "choices": [
               "high",
               "low",
               "medium"
             ]
           },
-          "unitId": {
+          "unit": {
             "choices": [
               "fin",
               "its",
@@ -47952,15 +47922,15 @@
           "edit": "Erm.Identify"
         }
       },
-      "erm-entry-type": {
+      "erm.entry-type": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -47982,17 +47952,17 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-event": {
+      "erm.event": {
         "fields": {
           "code": {
             "numbering": "EVT-{jyyyy}-{seq:4}",
             "unique": true
           },
           "consequence": {},
-          "consequenceFa": {},
+          "consequence-fa": {},
           "description": {},
-          "descriptionFa": {},
-          "entryId": {
+          "description-fa": {},
+          "entry": {
             "choices": [
               "fin-001",
               "its-001",
@@ -48001,9 +47971,9 @@
             ]
           },
           "lesson": {},
-          "lessonFa": {},
+          "lesson-fa": {},
           "loss": {},
-          "occurredOn": {},
+          "occurred-on": {},
           "reporter": {},
           "status": {}
         },
@@ -48027,16 +47997,16 @@
           "edit": "Erm.Identify"
         }
       },
-      "erm-finding": {
+      "erm.finding": {
         "fields": {
-          "auditId": {
+          "audit": {
             "choices": [
               "aud-001"
             ]
           },
-          "capaRef": {},
-          "dueOn": {},
-          "findingClass": {
+          "capa-ref": {},
+          "due-on": {},
+          "finding-class": {
             "choices": [
               "critical",
               "major",
@@ -48045,7 +48015,7 @@
             ]
           },
           "text": {},
-          "textFa": {}
+          "text-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -48056,15 +48026,15 @@
           "edit": "Erm.Audit"
         }
       },
-      "erm-finding-class": {
+      "erm.finding-class": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -48086,7 +48056,7 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-initiative": {
+      "erm.initiative": {
         "fields": {
           "code": {
             "numbering": "INI-{jyyyy}-{seq:3}",
@@ -48102,9 +48072,9 @@
               "technology"
             ]
           },
-          "endOn": {},
-          "fromLevel": {},
-          "initiativeState": {
+          "end-on": {},
+          "from-level": {},
+          "initiative-state": {
             "choices": [
               "cancelled",
               "done",
@@ -48117,11 +48087,11 @@
           "progress": {
             "default": 0
           },
-          "startOn": {},
+          "start-on": {},
           "title": {},
-          "titleFa": {},
-          "toLevel": {},
-          "unitId": {
+          "title-fa": {},
+          "to-level": {},
+          "unit": {
             "choices": [
               "fin",
               "its",
@@ -48150,9 +48120,9 @@
           "edit": "Erm.Manage"
         }
       },
-      "erm-kri": {
+      "erm.kri": {
         "fields": {
-          "bankCode": {},
+          "bank-code": {},
           "breach": {},
           "code": {
             "numbering": "KRI-{seq:3}",
@@ -48164,7 +48134,7 @@
               "up-good"
             ]
           },
-          "entryId": {
+          "entry": {
             "choices": [
               "fin-001",
               "its-001",
@@ -48172,7 +48142,7 @@
               "prd-001"
             ]
           },
-          "indicatorId": {
+          "indicator": {
             "choices": [
               "erm-01",
               "erm-02",
@@ -48183,10 +48153,10 @@
               "erm-07"
             ]
           },
-          "kriState": {
+          "kri-state": {
             "formula": "if((values['last-value']) == null, 'NO_DATA', (values.breach != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.breach, (values['last-value']) >= values.breach)), 'BREACH', (values.tolerance != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.tolerance, (values['last-value']) >= values.tolerance)), 'TOLERANCE', (values.warning != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.warning, (values['last-value']) >= values.warning)), 'WARNING', 'NORMAL')"
           },
-          "lastValue": {
+          "last-value": {
             "rollup": {
               "field": "value",
               "measure": "latest",
@@ -48209,9 +48179,9 @@
           },
           "target": {},
           "title": {},
-          "titleFa": {},
+          "title-fa": {},
           "tolerance": {},
-          "unitId": {
+          "unit": {
             "choices": [
               "fin",
               "its",
@@ -48241,15 +48211,15 @@
           "edit": "Erm.Manage"
         }
       },
-      "erm-kri-state": {
+      "erm.kri-state": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -48271,9 +48241,9 @@
           "edit": "Erm.Configure"
         }
       },
-      "erm-kri-value": {
+      "erm.kri-value": {
         "fields": {
-          "kriId": {
+          "kri": {
             "choices": [
               "kri-01",
               "kri-02"
@@ -48294,15 +48264,15 @@
           "edit": "Erm.Manage"
         }
       },
-      "erm-level": {
+      "erm.level": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "Erm.View"
@@ -48315,407 +48285,6 @@
             "message": {
               "en": "This code already exists.",
               "fa": "این کد قبلاً ثبت شده است."
-            }
-          }
-        ],
-        "write": {
-          "create": "Erm.Configure",
-          "delete": "Erm.Configure",
-          "edit": "Erm.Configure"
-        }
-      },
-      "erm-objective": {
-        "fields": {
-          "code": {
-            "unique": true
-          },
-          "parentId": {},
-          "title": {},
-          "titleFa": {}
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد قبلا ثبت شده است."
-            }
-          }
-        ],
-        "write": {
-          "create": "Erm.Configure",
-          "delete": "Erm.Configure",
-          "edit": "Erm.Configure"
-        }
-      },
-      "erm-origin": {
-        "afterSave": "detail",
-        "fields": {
-          "code": {
-            "unique": true
-          },
-          "displayOrder": {},
-          "title": {},
-          "titleFa": {}
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد قبلاً ثبت شده است."
-            }
-          }
-        ],
-        "write": {
-          "create": "Erm.Configure",
-          "delete": "Erm.Configure",
-          "edit": "Erm.Configure"
-        }
-      },
-      "erm-period": {
-        "afterSave": "detail",
-        "fields": {
-          "code": {
-            "unique": true
-          },
-          "displayOrder": {},
-          "title": {},
-          "titleFa": {}
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد قبلاً ثبت شده است."
-            }
-          }
-        ],
-        "write": {
-          "create": "Erm.Configure",
-          "delete": "Erm.Configure",
-          "edit": "Erm.Configure"
-        }
-      },
-      "erm-programme": {
-        "fields": {
-          "assessedOn": {},
-          "code": {
-            "unique": true
-          },
-          "declarationResult": {
-            "choices": [
-              "mandatory",
-              "watch"
-            ]
-          },
-          "declaredOn": {},
-          "highestLevel": {
-            "choices": [
-              "high",
-              "low",
-              "medium"
-            ]
-          },
-          "owner": {},
-          "perspective": {},
-          "perspectiveFa": {},
-          "title": {},
-          "titleFa": {}
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد قبلا ثبت شده است."
-            }
-          }
-        ],
-        "write": {
-          "create": "Erm.Manage",
-          "delete": "Erm.Manage",
-          "edit": "Erm.Manage"
-        }
-      },
-      "erm-quarterly": {
-        "fields": {
-          "highRisks": {},
-          "notes": {},
-          "openActions": {},
-          "quarter": {},
-          "reporter": {},
-          "status": {},
-          "unitId": {
-            "choices": [
-              "fin",
-              "its",
-              "mnt",
-              "prd"
-            ]
-          }
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "write": {
-          "create": "Erm.Identify",
-          "delete": "Erm.Manage",
-          "edit": "Erm.Identify"
-        }
-      },
-      "erm-rbs": {
-        "fields": {
-          "code": {
-            "unique": true
-          },
-          "level": {},
-          "parentId": {
-            "choices": [
-              "rbs-1",
-              "rbs-2",
-              "rbs-3",
-              "rbs-4"
-            ]
-          },
-          "title": {},
-          "titleFa": {}
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد قبلا ثبت شده است."
-            }
-          }
-        ],
-        "write": {
-          "create": "Erm.Configure",
-          "delete": "Erm.Configure",
-          "edit": "Erm.Configure"
-        }
-      },
-      "erm-report": {
-        "fields": {
-          "author": {},
-          "code": {
-            "numbering": "RPT-{jyyyy}-{seq:3}",
-            "unique": true
-          },
-          "file": {},
-          "framework": {},
-          "highCount": {
-            "rollup": {
-              "measure": "count",
-              "parent": "report",
-              "recordType": "erm.report-line",
-              "where": {
-                "is-active": true,
-                "level": "HIGH"
-              }
-            }
-          },
-          "lineCount": {
-            "rollup": {
-              "measure": "count",
-              "parent": "report",
-              "recordType": "erm.report-line",
-              "where": {
-                "is-active": true
-              }
-            }
-          },
-          "remark": {},
-          "reportDate": {},
-          "title": {},
-          "titleFa": {},
-          "validity": {
-            "choices": [
-              "current",
-              "needs-review",
-              "superseded"
-            ]
-          }
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد قبلا ثبت شده است."
-            }
-          }
-        ],
-        "write": {
-          "create": "Erm.Manage",
-          "delete": "Erm.Manage",
-          "edit": "Erm.Manage"
-        }
-      },
-      "erm-report-line": {
-        "fields": {
-          "code": {},
-          "description": {},
-          "descriptionFa": {},
-          "entryStatus": {},
-          "entryType": {
-            "choices": [
-              "opportunity",
-              "risk"
-            ]
-          },
-          "level": {
-            "choices": [
-              "high",
-              "low",
-              "medium"
-            ]
-          },
-          "reportId": {},
-          "rpn": {},
-          "strategy": {
-            "choices": [
-              "accept",
-              "avoid",
-              "enhance",
-              "exploit",
-              "reduce",
-              "transfer"
-            ]
-          },
-          "unitId": {
-            "choices": [
-              "fin",
-              "its",
-              "mnt",
-              "prd"
-            ]
-          }
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "write": {
-          "create": "Erm.Manage",
-          "delete": "Erm.Manage",
-          "edit": "Erm.Manage"
-        }
-      },
-      "erm-report-validity": {
-        "afterSave": "detail",
-        "fields": {
-          "code": {
-            "unique": true
-          },
-          "displayOrder": {},
-          "title": {},
-          "titleFa": {}
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد قبلاً ثبت شده است."
-            }
-          }
-        ],
-        "write": {
-          "create": "Erm.Configure",
-          "delete": "Erm.Configure",
-          "edit": "Erm.Configure"
-        }
-      },
-      "erm-strategy": {
-        "afterSave": "detail",
-        "fields": {
-          "code": {
-            "unique": true
-          },
-          "displayOrder": {},
-          "title": {},
-          "titleFa": {}
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد قبلاً ثبت شده است."
-            }
-          }
-        ],
-        "write": {
-          "create": "Erm.Configure",
-          "delete": "Erm.Configure",
-          "edit": "Erm.Configure"
-        }
-      },
-      "erm-unit": {
-        "fields": {
-          "category": {},
-          "categoryFa": {},
-          "code": {
-            "unique": true
-          },
-          "departmentId": {},
-          "specialistOwner": {},
-          "title": {},
-          "titleFa": {}
-        },
-        "read": {
-          "permission": "Erm.View"
-        },
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد قبلا ثبت شده است."
             }
           }
         ],
@@ -48764,6 +48333,407 @@
             "missing": false,
             "show": {},
             "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm.objective": {
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "parent": {},
+          "title": {},
+          "title-fa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm.origin": {
+        "afterSave": "detail",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "display-order": {},
+          "title": {},
+          "title-fa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm.period": {
+        "afterSave": "detail",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "display-order": {},
+          "title": {},
+          "title-fa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm.programme": {
+        "fields": {
+          "assessed-on": {},
+          "code": {
+            "unique": true
+          },
+          "declaration-result": {
+            "choices": [
+              "mandatory",
+              "watch"
+            ]
+          },
+          "declared-on": {},
+          "highest-level": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
+          "owner": {},
+          "perspective": {},
+          "perspective-fa": {},
+          "title": {},
+          "title-fa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm.quarterly": {
+        "fields": {
+          "high-risks": {},
+          "notes": {},
+          "open-actions": {},
+          "quarter": {},
+          "reporter": {},
+          "status": {},
+          "unit": {
+            "choices": [
+              "fin",
+              "its",
+              "mnt",
+              "prd"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Identify",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Identify"
+        }
+      },
+      "erm.rbs": {
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "level": {},
+          "parent": {
+            "choices": [
+              "rbs-1",
+              "rbs-2",
+              "rbs-3",
+              "rbs-4"
+            ]
+          },
+          "title": {},
+          "title-fa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm.report": {
+        "fields": {
+          "author": {},
+          "code": {
+            "numbering": "RPT-{jyyyy}-{seq:3}",
+            "unique": true
+          },
+          "file": {},
+          "framework": {},
+          "high-count": {
+            "rollup": {
+              "measure": "count",
+              "parent": "report",
+              "recordType": "erm.report-line",
+              "where": {
+                "is-active": true,
+                "level": "HIGH"
+              }
+            }
+          },
+          "line-count": {
+            "rollup": {
+              "measure": "count",
+              "parent": "report",
+              "recordType": "erm.report-line",
+              "where": {
+                "is-active": true
+              }
+            }
+          },
+          "remark": {},
+          "report-date": {},
+          "title": {},
+          "title-fa": {},
+          "validity": {
+            "choices": [
+              "current",
+              "needs-review",
+              "superseded"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm.report-line": {
+        "fields": {
+          "code": {},
+          "description": {},
+          "description-fa": {},
+          "entry-status": {},
+          "entry-type": {
+            "choices": [
+              "opportunity",
+              "risk"
+            ]
+          },
+          "level": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
+          "report": {},
+          "rpn": {},
+          "strategy": {
+            "choices": [
+              "accept",
+              "avoid",
+              "enhance",
+              "exploit",
+              "reduce",
+              "transfer"
+            ]
+          },
+          "unit": {
+            "choices": [
+              "fin",
+              "its",
+              "mnt",
+              "prd"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "write": {
+          "create": "Erm.Manage",
+          "delete": "Erm.Manage",
+          "edit": "Erm.Manage"
+        }
+      },
+      "erm.report-validity": {
+        "afterSave": "detail",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "display-order": {},
+          "title": {},
+          "title-fa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm.strategy": {
+        "afterSave": "detail",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "display-order": {},
+          "title": {},
+          "title-fa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Erm.Configure",
+          "delete": "Erm.Configure",
+          "edit": "Erm.Configure"
+        }
+      },
+      "erm.unit": {
+        "fields": {
+          "category": {},
+          "category-fa": {},
+          "code": {
+            "unique": true
+          },
+          "department": {},
+          "specialist-owner": {},
+          "title": {},
+          "title-fa": {}
+        },
+        "read": {
+          "permission": "Erm.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلا ثبت شده است."
+            }
           }
         ],
         "write": {

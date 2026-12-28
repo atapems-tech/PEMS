@@ -1169,7 +1169,6 @@
         "Instance \"tags\": the nav items cannot be read here.": true,
         "Instance \"workflow\": the record cannot be read here.": true
       },
-      "route": "letters",
       "title": {
         "en": "Correspondence",
         "fa": "مکاتبات"

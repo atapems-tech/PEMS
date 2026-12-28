@@ -28,7 +28,7 @@ public sealed class PermissionMatrixPageService(IPermissionService permissions, 
         var ticked = (cells ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(cell => cell.Replace('|', '.')).ToHashSet(StringComparer.Ordinal);
         // only the rights of the matrix are saved; another cell is ignored
-        await permissions.SetAsync(roleName.Trim(), await RightsAsync(), ticked);
-        return new MatrixSaveResult(true, null);
+        return await permissions.SetAsync(roleName.Trim(), await RightsAsync(), ticked) ? new MatrixSaveResult(true, null)
+            : new MatrixSaveResult(false, T("این نقش پیدا نشد.", "There is no such role."));
     }
 }

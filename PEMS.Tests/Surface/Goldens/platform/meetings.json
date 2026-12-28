@@ -201,7 +201,6 @@
           }
         }
       },
-      "route": "meetings",
       "title": {
         "en": "Meetings",
         "fa": "جلسات"

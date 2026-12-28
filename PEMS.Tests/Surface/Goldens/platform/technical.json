@@ -184,11 +184,11 @@
         "technicalQueryId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "TQ id",
-            "fa": "شناسه‌ی TQ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -223,11 +223,11 @@
         "technicalQueryId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "TQ id",
-            "fa": "شناسه‌ی TQ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -288,11 +288,11 @@
         "technicalQueryId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "TQ id",
-            "fa": "شناسه‌ی TQ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -353,11 +353,11 @@
         "technicalQueryId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "TQ id",
-            "fa": "شناسه‌ی TQ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -397,7 +397,7 @@
           "kind": "text",
           "label": {
             "en": "Response",
-            "fa": "متن پاسخ"
+            "fa": "پاسخ"
           },
           "labelHidden": false,
           "maxLength": 4000,
@@ -418,11 +418,11 @@
         "technicalQueryId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "TQ id",
-            "fa": "شناسه‌ی TQ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -462,7 +462,7 @@
           "kind": "text",
           "label": {
             "en": "Response",
-            "fa": "متن پاسخ"
+            "fa": "پاسخ"
           },
           "labelHidden": false,
           "maxLength": 4000,
@@ -483,11 +483,11 @@
         "technicalQueryId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "TQ id",
-            "fa": "شناسه‌ی TQ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -787,7 +787,6 @@
         "Instance \"k-overdue\": the record cannot be read here.": true,
         "Instance \"k-total\": the record cannot be read here.": true
       },
-      "route": "technical-queries",
       "title": {
         "en": "TQ / TSR / RFI",
         "fa": "TQ / TSR / RFI"
@@ -1161,7 +1160,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "technical-query-details",
       "title": {
         "en": "TQ / TSR / RFI",
         "fa": "TQ / TSR / RFI"

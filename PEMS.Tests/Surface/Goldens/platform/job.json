@@ -1399,11 +1399,11 @@
         "jobPlanId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Job plan id",
-            "fa": "شناسه‌ی طرح کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1847,7 +1847,7 @@
               "key": "permitRequired",
               "label": {
                 "en": "Permit required",
-                "fa": "نیازمند مجوز"
+                "fa": "نیازمند مجوز کار"
               },
               "type": "bool"
             },
@@ -1943,7 +1943,7 @@
               "filterable": true,
               "header": {
                 "en": "Planned hours",
-                "fa": "ساعت"
+                "fa": "ساعت برنامه‌ریزی‌شده"
               },
               "hidden": false,
               "hideZero": false,
@@ -2046,7 +2046,7 @@
               "filterable": true,
               "header": {
                 "en": "Planned hours",
-                "fa": "ساعت"
+                "fa": "ساعت برنامه‌ریزی‌شده"
               },
               "hidden": false,
               "hideZero": false,
@@ -2333,7 +2333,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "job-plan-details",
       "title": {
         "en": "Job plan",
         "fa": "طرح کار"
@@ -2559,7 +2558,6 @@
         }
       },
       "permission": "JobPlan.View",
-      "route": "job-plans",
       "title": {
         "en": "Job Plans",
         "fa": "طرح‌های کار"

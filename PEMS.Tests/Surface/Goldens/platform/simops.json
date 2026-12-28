@@ -494,19 +494,19 @@
     },
     "/f/simops-accept-risk": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "justification"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -551,11 +551,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -584,19 +584,19 @@
     },
     "/f/simops-accept-risk/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "justification"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -641,11 +641,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -674,19 +674,19 @@
     },
     "/f/simops-confirm": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -706,11 +706,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -764,19 +764,19 @@
     },
     "/f/simops-confirm/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -796,11 +796,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -861,11 +861,11 @@
         "otherPermitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "The other permit id",
-            "fa": "شناسه‌ی مجوز دیگر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -885,11 +885,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -925,11 +925,11 @@
         "otherPermitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "The other permit id",
-            "fa": "شناسه‌ی مجوز دیگر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -949,11 +949,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -982,19 +982,19 @@
     },
     "/f/simops-resolve": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "resolutionNotes"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1014,11 +1014,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1042,7 +1042,7 @@
           "kind": "textArea",
           "label": {
             "en": "Resolution notes",
-            "fa": "شرح رفع"
+            "fa": "توضیح رفع"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -1072,19 +1072,19 @@
     },
     "/f/simops-resolve/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "resolutionNotes"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Conflict id",
-            "fa": "شناسه‌ی تعارض"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1104,11 +1104,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1132,7 +1132,7 @@
           "kind": "textArea",
           "label": {
             "en": "Resolution notes",
-            "fa": "شرح رفع"
+            "fa": "توضیح رفع"
           },
           "labelHidden": false,
           "maxLength": 2000,

@@ -1603,7 +1603,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "asset-details",
       "title": {
         "en": "Asset details",
         "fa": "جزئیات دارایی"

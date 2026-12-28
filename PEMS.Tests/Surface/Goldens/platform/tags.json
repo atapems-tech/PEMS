@@ -151,7 +151,6 @@
           }
         }
       },
-      "route": "tags",
       "template": "entity-list",
       "title": {
         "en": "Tags",

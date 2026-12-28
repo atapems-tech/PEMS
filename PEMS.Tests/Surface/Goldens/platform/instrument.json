@@ -1592,11 +1592,11 @@
         "instrumentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Instrument id",
-            "fa": "شناسه ابزار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1864,11 +1864,11 @@
         "instrumentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Instrument id",
-            "fa": "شناسه ابزار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2033,11 +2033,11 @@
         "alarmId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Alarm id (shown in the alarms table)",
-            "fa": "شناسه آلارم (در جدول آلارم‌ها)"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2202,11 +2202,11 @@
         "alarmId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Alarm id (shown in the alarms table)",
-            "fa": "شناسه آلارم (در جدول آلارم‌ها)"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2421,11 +2421,11 @@
         "instrumentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Instrument id",
-            "fa": "شناسه ابزار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2590,11 +2590,11 @@
         "instrumentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Instrument id",
-            "fa": "شناسه ابزار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3484,7 +3484,7 @@
           "kind": "text",
           "label": {
             "en": "Communication",
-            "fa": "ارتباط"
+            "fa": "پروتکل ارتباطی"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -3584,7 +3584,7 @@
           "kind": "text",
           "label": {
             "en": "Fail action",
-            "fa": "اقدام خرابی"
+            "fa": "وضعیت Fail-Safe"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -3683,8 +3683,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "IO card channel",
-            "fa": "کانال کارت IO"
+            "en": "IO card / channel",
+            "fa": "کارت / کانال IO"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -4351,7 +4351,7 @@
           "kind": "text",
           "label": {
             "en": "Communication",
-            "fa": "ارتباط"
+            "fa": "پروتکل ارتباطی"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -4451,7 +4451,7 @@
           "kind": "text",
           "label": {
             "en": "Fail action",
-            "fa": "اقدام خرابی"
+            "fa": "وضعیت Fail-Safe"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -4550,8 +4550,8 @@
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "IO card channel",
-            "fa": "کانال کارت IO"
+            "en": "IO card / channel",
+            "fa": "کارت / کانال IO"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -5059,11 +5059,11 @@
         "instrumentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Instrument id",
-            "fa": "شناسه ابزار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5098,11 +5098,11 @@
         "instrumentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Instrument id",
-            "fa": "شناسه ابزار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6948,7 +6948,7 @@
               "key": "communication",
               "label": {
                 "en": "Communication",
-                "fa": "ارتباط"
+                "fa": "پروتکل ارتباطی"
               }
             },
             "currentStatus": {
@@ -6998,7 +6998,7 @@
               "key": "failAction",
               "label": {
                 "en": "Fail action",
-                "fa": "عملکرد در خرابی"
+                "fa": "وضعیت Fail-Safe"
               }
             },
             "gasGroup": {
@@ -7025,8 +7025,8 @@
             "ioCardChannel": {
               "key": "ioCardChannel",
               "label": {
-                "en": "I/O card / channel",
-                "fa": "کارت / کانال I/O"
+                "en": "IO card / channel",
+                "fa": "کارت / کانال IO"
               }
             },
             "ipRating": {
@@ -7048,7 +7048,7 @@
               "key": "junctionBox",
               "label": {
                 "en": "Junction box",
-                "fa": "جعبه تقسیم"
+                "fa": "جانکشن باکس"
               }
             },
             "lastCalibrationDate": {
@@ -7093,7 +7093,7 @@
               "key": "marshallingCabinet",
               "label": {
                 "en": "Marshalling cabinet",
-                "fa": "تابلو مارشالینگ"
+                "fa": "کابینت مارشالینگ"
               }
             },
             "model": {
@@ -7129,7 +7129,7 @@
               "key": "processConnection",
               "label": {
                 "en": "Process connection",
-                "fa": "اتصال فرآیندی"
+                "fa": "اتصال فرآیند"
               }
             },
             "processVariable": {
@@ -7185,7 +7185,7 @@
               "key": "systemCabinet",
               "label": {
                 "en": "System cabinet",
-                "fa": "تابلو سیستم"
+                "fa": "کابینت سیستم"
               }
             },
             "tempClass": {
@@ -7215,7 +7215,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "instrument-passport",
       "title": {
         "en": "Instrument passport",
         "fa": "شناسنامه ابزار دقیق"

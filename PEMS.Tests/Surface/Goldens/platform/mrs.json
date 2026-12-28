@@ -597,17 +597,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ورود"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -688,17 +688,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ورود"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -777,17 +777,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ورود"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -816,17 +816,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ورود"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -857,17 +857,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ورود"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -948,17 +948,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ورود"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -1502,7 +1502,7 @@
               "filterable": true,
               "header": {
                 "en": "Sheet",
-                "fa": "شیت"
+                "fa": "برگه"
               },
               "hidden": false,
               "hideZero": false,
@@ -1569,7 +1569,6 @@
         }
       },
       "permission": "MrsImport.View",
-      "route": "mrs-import",
       "title": {
         "en": "MRS Import",
         "fa": "ورود MRS"

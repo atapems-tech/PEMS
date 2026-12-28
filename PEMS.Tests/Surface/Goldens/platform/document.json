@@ -813,16 +813,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/document-open": {
-      "key": "document-open",
-      "kind": "data-source",
-      "parameters": {
-        "id": "param:id",
-        "target": "document"
-      },
-      "provider": "link-to",
-      "serves": "provider"
-    },
     "/d/document-pending": {
       "key": "document-pending",
       "kind": "data-source",
@@ -2340,7 +2330,6 @@
       "problems": {
         "Instance \"document-register-filters\": the filter choices cannot be read here.": true
       },
-      "route": "document-register",
       "title": {
         "en": "Document register",
         "fa": "ثبت مدارک"
@@ -2544,7 +2533,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -2583,7 +2572,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "document-revisions",
       "title": {
         "en": "Document Revision",
         "fa": "Revision مدارک"
@@ -2973,7 +2961,6 @@
       "problems": {
         "Instance \"filters\": The options are not valid for 'page-filters': /fields/0/label type; /fields/0/options type (Parameter 'optionsJson')": true
       },
-      "route": "document-workflow",
       "title": {
         "en": "Document Workflow",
         "fa": "گردش‌کار مدارک"
@@ -2998,7 +2985,6 @@
       "document-history",
       "document-history-old",
       "document-history-steps",
-      "document-open",
       "document-pending",
       "document-register-discipline-rows",
       "document-register-disciplines",
@@ -3071,7 +3057,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3104,7 +3089,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3137,7 +3121,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3170,7 +3153,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3203,7 +3185,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3237,7 +3218,6 @@
         "/a/document-check": true,
         "/a/document-reject": true,
         "/a/document-upload": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3270,7 +3250,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3303,7 +3282,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3336,7 +3314,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3369,7 +3346,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3402,7 +3378,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3435,7 +3410,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3468,7 +3442,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3505,7 +3478,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -3549,7 +3521,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -3594,7 +3565,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -3638,7 +3608,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -3678,7 +3647,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3711,7 +3679,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3744,7 +3711,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3777,7 +3743,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3810,7 +3775,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3843,7 +3807,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3876,7 +3839,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3909,7 +3871,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3942,7 +3903,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -3975,7 +3935,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4008,7 +3967,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4041,7 +3999,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4074,7 +4031,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4107,7 +4063,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4140,7 +4095,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4173,7 +4127,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4206,7 +4159,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4239,7 +4191,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4272,7 +4223,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4305,7 +4255,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4338,7 +4287,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4371,7 +4319,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4404,7 +4351,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4437,7 +4383,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4470,7 +4415,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4503,7 +4447,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4536,7 +4479,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4569,7 +4511,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4602,7 +4543,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4635,7 +4575,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4668,7 +4607,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4701,7 +4639,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4734,7 +4671,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4767,7 +4703,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4800,7 +4735,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4833,7 +4767,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4866,7 +4799,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4899,7 +4831,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4932,7 +4863,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4965,7 +4895,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -4998,7 +4927,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5031,7 +4959,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5064,7 +4991,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5097,7 +5023,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5130,7 +5055,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5163,7 +5087,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5196,7 +5119,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5229,7 +5151,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5262,7 +5183,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5295,7 +5215,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5328,7 +5247,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5361,7 +5279,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5394,7 +5311,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5427,7 +5343,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5460,7 +5375,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5493,7 +5407,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5526,7 +5439,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5559,7 +5471,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5592,7 +5503,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5625,7 +5535,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5658,7 +5567,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5691,7 +5599,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5731,7 +5638,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-register-discipline-rows": true,
         "/d/document-register-disciplines": true,
@@ -5793,7 +5699,6 @@
         "/d/document-history": true,
         "/d/document-history-old": true,
         "/d/document-history-steps": true,
-        "/d/document-open": true,
         "/d/document-pending": true,
         "/d/document-revisions": true,
         "/d/document-revisions-documents-filter": true,
@@ -5833,7 +5738,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,
@@ -5866,7 +5770,6 @@
       "may": {
         "/a/document-check": true,
         "/a/document-reject": true,
-        "/d/document-open": true,
         "/f/document-upload": true,
         "/f/document-upload/{id}": true,
         "/p/document-revisions": true,

@@ -645,7 +645,6 @@
           }
         }
       },
-      "route": "departments",
       "template": "entity-list",
       "title": {
         "en": "Departments",

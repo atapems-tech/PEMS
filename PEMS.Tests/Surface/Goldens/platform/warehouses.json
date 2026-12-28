@@ -441,7 +441,6 @@
           }
         }
       },
-      "route": "warehouses",
       "template": "entity-list",
       "title": {
         "en": "Warehouses",

@@ -256,7 +256,6 @@
         }
       },
       "permission": "Crew.View",
-      "route": "crews",
       "title": {
         "en": "Crews",
         "fa": "گروه‌های کاری"

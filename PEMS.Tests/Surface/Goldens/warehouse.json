@@ -1539,8 +1539,6 @@
           "model",
           "size",
           "material-grade",
-          "is-serialized",
-          "is-batch-controlled",
           "is-stock-item",
           "is-critical",
           "is-active",
@@ -2102,7 +2100,6 @@
           "minimum-quantity",
           "maximum-quantity",
           "reorder-point",
-          "reorder-quantity",
           "last-updated",
           "is-active",
           "created-at"
@@ -2361,11 +2358,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه‌ی دستور کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2430,11 +2427,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه‌ی دستور کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2529,11 +2526,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه‌ی دستور کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2553,11 +2550,11 @@
         "workOrderMaterialId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Material line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2652,11 +2649,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه‌ی دستور کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2676,11 +2673,11 @@
         "workOrderMaterialId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Material line id",
-            "fa": "شناسه‌ی قلم"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3134,7 +3131,6 @@
         "Instance \"t-status\": the record cannot be read here.": true,
         "Instance \"t-wo\": the record cannot be read here.": true
       },
-      "route": "warehouse-intake",
       "title": {
         "en": "Warehouse intake",
         "fa": "دریافت انبار"
@@ -4748,8 +4744,6 @@
             "discipline_label",
             "uom_label",
             "vendor_label",
-            "is-serialized",
-            "is-batch-controlled",
             "is-stock-item",
             "is-critical",
             "_actions"
@@ -4819,23 +4813,6 @@
               "type": "text",
               "width": 140
             },
-            "is-batch-controlled": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Batch controlled",
-                "fa": "کنترل بچ"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "is-batch-controlled",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 140
-            },
             "is-critical": {
               "actions": [],
               "filterable": true,
@@ -4847,23 +4824,6 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "is-critical",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 140
-            },
-            "is-serialized": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Serialized",
-                "fa": "سریال‌دار"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "is-serialized",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4987,8 +4947,6 @@
             "model",
             "size",
             "material-grade",
-            "is-serialized",
-            "is-batch-controlled",
             "is-stock-item",
             "is-critical"
           ],
@@ -5018,27 +4976,11 @@
               },
               "type": "text"
             },
-            "is-batch-controlled": {
-              "key": "is-batch-controlled",
-              "label": {
-                "en": "Batch controlled",
-                "fa": "کنترل بچ"
-              },
-              "type": "bool"
-            },
             "is-critical": {
               "key": "is-critical",
               "label": {
                 "en": "Critical",
                 "fa": "بحرانی"
-              },
-              "type": "bool"
-            },
-            "is-serialized": {
-              "key": "is-serialized",
-              "label": {
-                "en": "Serialized",
-                "fa": "سریال‌دار"
               },
               "type": "bool"
             },
@@ -8603,7 +8545,6 @@
             "minimum-quantity",
             "maximum-quantity",
             "reorder-point",
-            "reorder-quantity",
             "last-updated",
             "_actions"
           ],
@@ -8740,23 +8681,6 @@
               "type": "number",
               "width": 140
             },
-            "reorder-quantity": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Reorder quantity",
-                "fa": "مقدار سفارش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "reorder-quantity",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            },
             "reserved-quantity": {
               "actions": [],
               "filterable": true,
@@ -8851,7 +8775,6 @@
             "minimum-quantity",
             "maximum-quantity",
             "reorder-point",
-            "reorder-quantity",
             "last-updated"
           ],
           "fields": {
@@ -8900,14 +8823,6 @@
               "label": {
                 "en": "Reorder point",
                 "fa": "نقطه‌ی سفارش"
-              },
-              "type": "number"
-            },
-            "reorder-quantity": {
-              "key": "reorder-quantity",
-              "label": {
-                "en": "Reorder quantity",
-                "fa": "مقدار سفارش"
               },
               "type": "number"
             },
@@ -11124,9 +11039,7 @@
           "category": {},
           "description": {},
           "discipline": {},
-          "is-batch-controlled": {},
           "is-critical": {},
-          "is-serialized": {},
           "is-stock-item": {
             "default": true
           },
@@ -11502,7 +11415,6 @@
             "default": 0
           },
           "reorder-point": {},
-          "reorder-quantity": {},
           "reserved-quantity": {
             "default": 0
           },

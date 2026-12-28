@@ -1043,7 +1043,6 @@
         "Instance \"wr-pending\": the record cannot be read here.": true,
         "Instance \"wr-total\": the record cannot be read here.": true
       },
-      "route": "cmms-operations",
       "title": {
         "en": "CMMS operations dashboard",
         "fa": "داشبورد عملیات CMMS"
@@ -1309,7 +1308,6 @@
         "Instance \"total\": the record cannot be read here.": true,
         "Instance \"unclassified\": the record cannot be read here.": true
       },
-      "route": "cmms-readiness",
       "title": {
         "en": "CMMS operational readiness",
         "fa": "آمادگی عملیاتی CMMS"
@@ -1497,7 +1495,6 @@
         }
       },
       "permission": "MaintenanceMasterData.View",
-      "route": "cmms-readiness-equipment",
       "template": "entity-list",
       "title": {
         "en": "Equipment readiness",

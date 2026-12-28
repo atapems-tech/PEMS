@@ -630,7 +630,6 @@
       "problems": {
         "Instance \"status\": the record cannot be read here.": true
       },
-      "route": "database-update",
       "title": {
         "en": "Database update",
         "fa": "به‌روزرسانی پایگاه داده"
@@ -673,7 +672,6 @@
           }
         }
       },
-      "route": "database-update-pending",
       "template": "entity-list",
       "title": {
         "en": "Pending migrations",

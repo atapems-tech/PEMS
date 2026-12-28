@@ -641,7 +641,7 @@
           "kind": "text",
           "label": {
             "en": "Instrument tag",
-            "fa": "تگ ابزار"
+            "fa": "شماره دستگاه"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -690,7 +690,7 @@
           "kind": "text",
           "label": {
             "en": "Location",
-            "fa": "مکان"
+            "fa": "محل تست"
           },
           "labelHidden": false,
           "maxLength": 300,
@@ -784,11 +784,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -934,7 +934,7 @@
           "kind": "text",
           "label": {
             "en": "Instrument tag",
-            "fa": "تگ ابزار"
+            "fa": "شماره دستگاه"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -983,7 +983,7 @@
           "kind": "text",
           "label": {
             "en": "Location",
-            "fa": "مکان"
+            "fa": "محل تست"
           },
           "labelHidden": false,
           "maxLength": 300,
@@ -1077,11 +1077,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1135,19 +1135,19 @@
     },
     "/f/gas-test-invalidate": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Gas test id",
-            "fa": "شناسه‌ی تست گاز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1167,11 +1167,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1225,19 +1225,19 @@
     },
     "/f/gas-test-invalidate/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Gas test id",
-            "fa": "شناسه‌ی تست گاز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1257,11 +1257,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

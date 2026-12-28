@@ -206,7 +206,6 @@
         }
       },
       "permission": "Team.View",
-      "route": "teams",
       "title": {
         "en": "Maintenance Teams",
         "fa": "تیم‌های نگهداری"

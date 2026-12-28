@@ -103,7 +103,6 @@
         }
       },
       "permission": "EngineeringDocuments.View|Correspondence.View",
-      "route": "knowledge-base",
       "template": "entity-list",
       "title": {
         "en": "Knowledge base semantic search",

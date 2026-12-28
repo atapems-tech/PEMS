@@ -650,7 +650,6 @@
         "Instance \"k-inactive\": the record cannot be read here.": true,
         "Instance \"k-total\": the record cannot be read here.": true
       },
-      "route": "equipments",
       "title": {
         "en": "Equipment",
         "fa": "تجهیزات"

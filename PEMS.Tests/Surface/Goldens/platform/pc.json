@@ -3600,7 +3600,7 @@
                 "field": "manufacturerPartNumber",
                 "header": {
                   "en": "Manufacturer part number",
-                  "fa": "شماره قطعه‌ی سازنده"
+                  "fa": "شماره قطعه سازنده"
                 }
               },
               {
@@ -3753,7 +3753,7 @@
                 "field": "manufacturerPartNumber",
                 "header": {
                   "en": "Manufacturer part number",
-                  "fa": "شماره قطعه‌ی سازنده"
+                  "fa": "شماره قطعه سازنده"
                 }
               },
               {
@@ -3767,7 +3767,7 @@
                 "field": "supplierPartNumber",
                 "header": {
                   "en": "Supplier part number",
-                  "fa": "شماره قطعه‌ی تأمین‌کننده"
+                  "fa": "شماره قطعه تأمین‌کننده"
                 }
               },
               {
@@ -3781,7 +3781,7 @@
                 "field": "commodityGroup",
                 "header": {
                   "en": "Commodity group",
-                  "fa": "گروه کالایی"
+                  "fa": "گروه کالا"
                 }
               },
               {
@@ -7807,11 +7807,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7846,11 +7846,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Id",
-            "fa": "شناسه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9396,11 +9396,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9465,11 +9465,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9895,8 +9895,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request",
-            "fa": "درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11044,8 +11044,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request",
-            "fa": "درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11906,11 +11906,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12045,11 +12045,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12113,8 +12113,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request",
-            "fa": "درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12177,8 +12177,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request",
-            "fa": "درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12269,8 +12269,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request",
-            "fa": "درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12337,8 +12337,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request",
-            "fa": "درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12453,11 +12453,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12492,11 +12492,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Request id",
-            "fa": "شناسه‌ی درخواست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14160,7 +14160,6 @@
         "Instance \"count-supplier\": the record cannot be read here.": true,
         "Instance \"count-technical-class\": the record cannot be read here.": true
       },
-      "route": "pc-admin",
       "title": {
         "en": "Part Catalogue Administration",
         "fa": "مدیریت کاتالوگ قطعه"
@@ -14303,7 +14302,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "pc-admin-diagnose",
       "title": {
         "en": "Diagnose a responsibility",
         "fa": "تشخیص مسئولیت"
@@ -14509,7 +14507,7 @@
               "filterable": true,
               "header": {
                 "en": "Step",
-                "fa": "مرحله"
+                "fa": "گام"
               },
               "hidden": false,
               "hideZero": false,
@@ -15518,7 +15516,6 @@
         "Instance \"t-parts\": the record cannot be read here.": true,
         "Instance \"t-total\": the record cannot be read here.": true
       },
-      "route": "pc-report",
       "title": {
         "en": "Part Catalogue Reports",
         "fa": "گزارش‌های کاتالوگ قطعه"
@@ -15760,7 +15757,7 @@
               "filterable": true,
               "header": {
                 "en": "Size",
-                "fa": "اندازه"
+                "fa": "حجم"
               },
               "hidden": false,
               "hideZero": false,
@@ -15993,7 +15990,7 @@
               "filterable": true,
               "header": {
                 "en": "Installed quantity",
-                "fa": "تعداد نصب"
+                "fa": "تعداد نصب‌شده"
               },
               "hidden": false,
               "hideZero": false,
@@ -16229,8 +16226,8 @@
             "documentNo": {
               "key": "documentNo",
               "label": {
-                "en": "Document no",
-                "fa": "شماره سند"
+                "en": "Document no.",
+                "fa": "شماره مدرک"
               },
               "section": {
                 "en": "Request Information",
@@ -16273,8 +16270,8 @@
             "freeFormatText": {
               "key": "freeFormatText",
               "label": {
-                "en": "FREE FORMAT TEXT",
-                "fa": "FREE FORMAT TEXT"
+                "en": "Free format text",
+                "fa": "شرح آزاد"
               },
               "section": {
                 "en": "Request Information",
@@ -16309,7 +16306,7 @@
               "key": "issuedQty",
               "label": {
                 "en": "Issued quantity",
-                "fa": "مقدار صادره"
+                "fa": "مقدار صادرشده"
               },
               "section": {
                 "en": "Inventory Planning",
@@ -16398,7 +16395,7 @@
               "key": "productFamily",
               "label": {
                 "en": "Product family",
-                "fa": "خانواده‌ی محصول"
+                "fa": "خانواده محصول"
               },
               "section": {
                 "en": "Request Information",
@@ -16476,7 +16473,7 @@
               "key": "stockGrade",
               "label": {
                 "en": "Stock grade",
-                "fa": "درجه‌ی موجودی"
+                "fa": "درجه موجودی"
               },
               "section": {
                 "en": "Inventory Planning",
@@ -16554,7 +16551,7 @@
               "key": "typeDesignation",
               "label": {
                 "en": "Type designation",
-                "fa": "نوع تعیین"
+                "fa": "تعیین نوع"
               },
               "section": {
                 "en": "Request Information",
@@ -16746,7 +16743,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "pc-request-details",
       "title": {
         "en": "Part catalogue request",
         "fa": "درخواست کاتالوگ قطعه"
@@ -17208,7 +17204,6 @@
         "Instance \"k-total\": the record cannot be read here.": true,
         "Instance \"k-urg\": the record cannot be read here.": true
       },
-      "route": "pc-requests",
       "title": {
         "en": "Part Catalogue Requests",
         "fa": "درخواست‌های کاتالوگ قطعه"

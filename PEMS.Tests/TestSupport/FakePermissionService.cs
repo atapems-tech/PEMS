@@ -28,5 +28,5 @@ public class FakePermissionService : IPermissionService
 
     public Task<IReadOnlyList<string>> HeldAsync(string roleName, IReadOnlyCollection<string> rights) => Task.FromResult<IReadOnlyList<string>>([]);
 
-    public Task SetAsync(string roleName, IReadOnlyCollection<string> rights, IReadOnlySet<string> held) => Task.CompletedTask;
+    public Task<bool> SetAsync(string roleName, IReadOnlyCollection<string> rights, IReadOnlySet<string> held) => Task.FromResult(true);
 }

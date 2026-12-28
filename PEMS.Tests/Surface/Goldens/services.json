@@ -13276,7 +13276,7 @@
           "kind": "number",
           "label": {
             "en": "Daily meal count",
-            "fa": "آمار روزانه‌ی غذا"
+            "fa": "آمار روزانه"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13577,7 +13577,7 @@
           "kind": "number",
           "label": {
             "en": "Daily meal count",
-            "fa": "آمار روزانه‌ی غذا"
+            "fa": "آمار روزانه"
           },
           "labelHidden": false,
           "multiple": false,
@@ -33946,7 +33946,7 @@
               "filterable": true,
               "header": {
                 "en": "Days",
-                "fa": "روز"
+                "fa": "تعداد روز"
               },
               "hidden": false,
               "hideZero": false,
@@ -33963,7 +33963,7 @@
               "filterable": true,
               "header": {
                 "en": "From",
-                "fa": "از"
+                "fa": "از تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -34048,7 +34048,7 @@
               "filterable": true,
               "header": {
                 "en": "To",
-                "fa": "تا"
+                "fa": "تا تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -35188,7 +35188,7 @@
               "filterable": true,
               "header": {
                 "en": "Days",
-                "fa": "روز"
+                "fa": "تعداد روز"
               },
               "hidden": false,
               "hideZero": false,
@@ -35205,7 +35205,7 @@
               "filterable": true,
               "header": {
                 "en": "From",
-                "fa": "از"
+                "fa": "از تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -35290,7 +35290,7 @@
               "filterable": true,
               "header": {
                 "en": "To",
-                "fa": "تا"
+                "fa": "تا تاریخ"
               },
               "hidden": false,
               "hideZero": false,
@@ -37147,7 +37147,7 @@
               "filterable": true,
               "header": {
                 "en": "Quantity done",
-                "fa": "مقدار"
+                "fa": "مقدار انجام‌شده"
               },
               "hidden": false,
               "hideZero": false,
@@ -37181,7 +37181,7 @@
               "filterable": true,
               "header": {
                 "en": "Workers",
-                "fa": "کارگر"
+                "fa": "تعداد کارگر"
               },
               "hidden": false,
               "hideZero": false,
@@ -37444,7 +37444,7 @@
               "filterable": true,
               "header": {
                 "en": "Quantity done",
-                "fa": "مقدار"
+                "fa": "مقدار انجام‌شده"
               },
               "hidden": false,
               "hideZero": false,
@@ -37478,7 +37478,7 @@
               "filterable": true,
               "header": {
                 "en": "Workers",
-                "fa": "کارگر"
+                "fa": "تعداد کارگر"
               },
               "hidden": false,
               "hideZero": false,
@@ -47434,7 +47434,7 @@
               "filterable": true,
               "header": {
                 "en": "Passengers",
-                "fa": "مسافر"
+                "fa": "تعداد مسافر"
               },
               "hidden": false,
               "hideZero": false,
@@ -47804,7 +47804,7 @@
               "filterable": true,
               "header": {
                 "en": "Passengers",
-                "fa": "مسافر"
+                "fa": "تعداد مسافر"
               },
               "hidden": false,
               "hideZero": false,
@@ -59744,10 +59744,10 @@
       }
     },
     "records": {
-      "services-accommodation-inspection": {
+      "services.accommodation-inspection": {
         "fields": {
           "block": {},
-          "inspectionDate": {
+          "inspection-date": {
             "default": "$now"
           },
           "inspector": {
@@ -59764,14 +59764,14 @@
           "edit": "services.accommodation-inspection.write"
         }
       },
-      "services-accommodation-inspection-line": {
+      "services.accommodation-inspection-line": {
         "fields": {
-          "inspectionId": {
+          "inspection": {
             "choices": [
               "demo-ai-001"
             ]
           },
-          "itemId": {
+          "item": {
             "choices": [
               "bathroom",
               "bedding",
@@ -59785,9 +59785,9 @@
               "water"
             ]
           },
-          "itemOrder": {},
+          "item-order": {},
           "note": {},
-          "resultId": {
+          "result": {
             "choices": [
               "conform",
               "na",
@@ -59804,15 +59804,15 @@
           "edit": "services.accommodation-inspection-line.write"
         }
       },
-      "services-accommodation-item": {
+      "services.accommodation-item": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.accommodation-item.read"
@@ -59823,15 +59823,15 @@
           "edit": "services.accommodation-item.write"
         }
       },
-      "services-cleaning-checklist": {
+      "services.cleaning-checklist": {
         "fields": {
           "area": {},
           "note": {},
           "officer": {
             "default": "$user"
           },
-          "staffName": {},
-          "weekStart": {}
+          "staff-name": {},
+          "week-start": {}
         },
         "read": {
           "permission": "services.cleaning-checklist.read"
@@ -59842,23 +59842,23 @@
           "edit": "services.cleaning-checklist.write"
         }
       },
-      "services-cleaning-checklist-line": {
+      "services.cleaning-checklist-line": {
         "fields": {
-          "checklistId": {
+          "checklist": {
             "choices": [
               "demo-cc-001"
             ]
           },
-          "doneDays": {
+          "done-days": {
             "formula": "sum([if(values.sat, 1, 0), if(values.sun, 1, 0), if(values.mon, 1, 0), if(values.tue, 1, 0), if(values.wed, 1, 0), if(values.thu, 1, 0), if(values.fri, 1, 0)])"
           },
-          "donePct": {
+          "done-pct": {
             "formula": "round(values['done-days'] * 100 / 7, 1)"
           },
           "fri": {
             "default": false
           },
-          "itemId": {
+          "item": {
             "choices": [
               "bins",
               "corridor",
@@ -59869,7 +59869,7 @@
               "toilets"
             ]
           },
-          "itemOrder": {},
+          "item-order": {},
           "mon": {
             "default": false
           },
@@ -59899,15 +59899,15 @@
           "edit": "services.cleaning-checklist-line.write"
         }
       },
-      "services-cleaning-item": {
+      "services.cleaning-item": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.cleaning-item.read"
@@ -59918,32 +59918,32 @@
           "edit": "services.cleaning-item.write"
         }
       },
-      "services-day-labour-request": {
+      "services.day-labour-request": {
         "fields": {
           "days": {
             "formula": "coalesce(diffDays(values['to-date'], values['from-date']), -1) + 1"
           },
           "description": {},
-          "fromDate": {},
+          "from-date": {},
           "number": {
             "numbering": "DL-{jyyyy}-{seq:4}"
           },
-          "requestDate": {
+          "request-date": {
             "default": "$now"
           },
           "requester": {
             "default": "$user"
           },
           "status": {},
-          "toDate": {},
+          "to-date": {},
           "unit": {},
-          "workTimeId": {
+          "work-time": {
             "choices": [
               "day",
               "night"
             ]
           },
-          "workerCount": {}
+          "worker-count": {}
         },
         "read": {
           "permission": "services.day-labour-request.read"
@@ -59965,12 +59965,12 @@
           "edit": "services.day-labour-request.write"
         }
       },
-      "services-day-labour-worker": {
+      "services.day-labour-worker": {
         "fields": {
           "amount": {
             "formula": "coalesce(values['days-worked'], 0) * coalesce(values.rate, 0)"
           },
-          "attendanceConfirmed": {
+          "attendance-confirmed": {
             "default": false,
             "writeRoles": [
               "Services.GeneralServicesOfficer",
@@ -59978,7 +59978,7 @@
               "Services.Manager"
             ]
           },
-          "daysWorked": {
+          "days-worked": {
             "default": 0,
             "writeRoles": [
               "Services.GeneralServicesOfficer",
@@ -59994,12 +59994,12 @@
               "Services.Manager"
             ]
           },
-          "requestId": {
+          "request": {
             "choices": [
               "demo-dl-001"
             ]
           },
-          "workerName": {}
+          "worker-name": {}
         },
         "read": {
           "permission": "services.day-labour-worker.read"
@@ -60010,26 +60010,26 @@
           "edit": "services.day-labour-worker.edit"
         }
       },
-      "services-flight-request": {
+      "services.flight-request": {
         "fields": {
-          "externalRequestNo": {},
-          "flightDate": {},
+          "external-request-no": {},
+          "flight-date": {},
           "notes": {},
           "person": {},
-          "personGroupId": {
+          "person-group": {
             "choices": [
               "day-local",
               "day-nonlocal",
               "rotating"
             ]
           },
-          "quotaPeriod": {
+          "quota-period": {
             "formula": "text(jalaliYear(values['flight-date']))"
           },
-          "registerDate": {
+          "register-date": {
             "default": "$now"
           },
-          "resultId": {
+          "result": {
             "choices": [
               "approved",
               "quota-used",
@@ -60037,7 +60037,7 @@
             ]
           },
           "route": {},
-          "travellerId": {
+          "traveller": {
             "choices": [
               "child",
               "self",
@@ -60111,9 +60111,9 @@
           "edit": "services.flight-request.write"
         }
       },
-      "services-grounds-log": {
+      "services.grounds-log": {
         "fields": {
-          "activityId": {
+          "activity": {
             "choices": [
               "cleaning",
               "fertilizing",
@@ -60125,15 +60125,15 @@
             ]
           },
           "area": {},
-          "logDate": {
+          "log-date": {
             "default": "$now"
           },
           "note": {},
           "officer": {
             "default": "$user"
           },
-          "quantityDone": {},
-          "supervisorCheckId": {
+          "quantity-done": {},
+          "supervisor-check": {
             "choices": [
               "conform",
               "na",
@@ -60151,13 +60151,13 @@
           "edit": "services.grounds-log.write"
         }
       },
-      "services-kitchen-inspection": {
+      "services.kitchen-inspection": {
         "fields": {
-          "inspectionDate": {},
+          "inspection-date": {},
           "inspector": {
             "default": "$user"
           },
-          "mealId": {
+          "meal": {
             "choices": [
               "breakfast",
               "dinner",
@@ -60176,14 +60176,14 @@
           "edit": "services.kitchen-inspection.write"
         }
       },
-      "services-kitchen-inspection-line": {
+      "services.kitchen-inspection-line": {
         "fields": {
-          "inspectionId": {
+          "inspection": {
             "choices": [
               "demo-ki-001"
             ]
           },
-          "itemId": {
+          "item": {
             "choices": [
               "as-menu",
               "dish-hygiene",
@@ -60197,9 +60197,9 @@
               "waste"
             ]
           },
-          "itemOrder": {},
+          "item-order": {},
           "note": {},
-          "resultId": {
+          "result": {
             "choices": [
               "conform",
               "na",
@@ -60216,15 +60216,15 @@
           "edit": "services.kitchen-inspection-line.write"
         }
       },
-      "services-kitchen-item": {
+      "services.kitchen-item": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.kitchen-item.read"
@@ -60235,9 +60235,9 @@
           "edit": "services.kitchen-item.write"
         }
       },
-      "services-meal-count": {
+      "services.meal-count": {
         "fields": {
-          "countDate": {
+          "count-date": {
             "unique": true
           },
           "note": {},
@@ -60254,37 +60254,37 @@
           "edit": "services.meal-count.write"
         }
       },
-      "services-meal-count-line": {
+      "services.meal-count-line": {
         "fields": {
-          "accBreakfast": {
+          "acc-breakfast": {
             "default": 0
           },
-          "accDinner": {
+          "acc-dinner": {
             "default": 0
           },
-          "accLunch": {
+          "acc-lunch": {
             "default": 0
           },
-          "countId": {
+          "count": {
             "choices": [
               "demo-mc-001"
             ]
           },
           "headcount": {},
-          "mealsTotal": {
+          "meals-total": {
             "formula": "sum([values['site-breakfast'], values['site-lunch'], values['site-dinner'], values['site-night'], values['acc-breakfast'], values['acc-lunch'], values['acc-dinner']])"
           },
           "note": {},
-          "siteBreakfast": {
+          "site-breakfast": {
             "default": 0
           },
-          "siteDinner": {
+          "site-dinner": {
             "default": 0
           },
-          "siteLunch": {
+          "site-lunch": {
             "default": 0
           },
-          "siteNight": {
+          "site-night": {
             "default": 0
           },
           "unit": {}
@@ -60298,16 +60298,16 @@
           "edit": "services.meal-count-line.write"
         }
       },
-      "services-menu-plan": {
+      "services.menu-plan": {
         "fields": {
-          "approvalId": {
+          "approval": {
             "choices": [
               "approved",
               "needs-change",
               "pending"
             ]
           },
-          "mealId": {
+          "meal": {
             "choices": [
               "breakfast",
               "dinner",
@@ -60316,9 +60316,9 @@
             ]
           },
           "menu": {},
-          "menuDate": {},
+          "menu-date": {},
           "note": {},
-          "preparedBy": {
+          "prepared-by": {
             "default": "$user"
           }
         },
@@ -60331,7 +60331,7 @@
           "edit": "services.menu-plan.write"
         }
       },
-      "services-pantry-checklist": {
+      "services.pantry-checklist": {
         "fields": {
           "note": {},
           "officer": {
@@ -60339,7 +60339,7 @@
           },
           "pantry": {},
           "period": {},
-          "staffName": {}
+          "staff-name": {}
         },
         "read": {
           "permission": "services.pantry-checklist.read"
@@ -60350,14 +60350,14 @@
           "edit": "services.pantry-checklist.write"
         }
       },
-      "services-pantry-checklist-line": {
+      "services.pantry-checklist-line": {
         "fields": {
-          "checklistId": {
+          "checklist": {
             "choices": [
               "demo-pc-001"
             ]
           },
-          "frequencyId": {
+          "frequency": {
             "choices": [
               "ad-hoc",
               "daily",
@@ -60366,7 +60366,7 @@
               "yearly"
             ]
           },
-          "itemId": {
+          "item": {
             "choices": [
               "counter",
               "dishes",
@@ -60376,7 +60376,7 @@
               "water"
             ]
           },
-          "itemOrder": {},
+          "item-order": {},
           "rating": {},
           "remarks": {}
         },
@@ -60389,14 +60389,14 @@
           "edit": "services.pantry-checklist-line.write"
         }
       },
-      "services-pantry-item": {
+      "services.pantry-item": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
-          "frequencyId": {
+          "display-order": {},
+          "frequency": {
             "choices": [
               "ad-hoc",
               "daily",
@@ -60406,7 +60406,7 @@
             ]
           },
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.pantry-item.read"
@@ -60417,15 +60417,15 @@
           "edit": "services.pantry-item.write"
         }
       },
-      "services-person-group": {
+      "services.person-group": {
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
-          "flightQuotaPerYear": {},
+          "display-order": {},
+          "flight-quota-per-year": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.person-group.read"
@@ -60436,9 +60436,9 @@
           "edit": "services.person-group.write"
         }
       },
-      "services-quota-delivery": {
+      "services.quota-delivery": {
         "fields": {
-          "deliveryDate": {
+          "delivery-date": {
             "default": "$now"
           },
           "location": {},
@@ -60451,7 +60451,7 @@
           },
           "period": {},
           "receiver": {},
-          "receiverName": {},
+          "receiver-name": {},
           "status": {}
         },
         "read": {
@@ -60463,17 +60463,17 @@
           "edit": "services.quota-delivery.write"
         }
       },
-      "services-quota-delivery-line": {
+      "services.quota-delivery-line": {
         "fields": {
           "confirmed": {
             "default": false
           },
-          "deliveryId": {
+          "delivery": {
             "choices": [
               "demo-qd-001"
             ]
           },
-          "itemId": {
+          "item": {
             "choices": [
               "body-wash",
               "dish-liquid",
@@ -60497,12 +60497,12 @@
           "edit": "services.quota-delivery-line.edit"
         }
       },
-      "services-settings": {
+      "services.settings": {
         "fields": {
-          "flightQuotaPerYear": {},
+          "flight-quota-per-year": {},
           "note": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.settings.read"
@@ -60513,19 +60513,19 @@
           "edit": "services.settings.write"
         }
       },
-      "services-shuttle-log": {
+      "services.shuttle-log": {
         "fields": {
-          "delayMinutes": {},
-          "departureTime": {},
+          "delay-minutes": {},
+          "departure-time": {},
           "driver": {},
-          "logDate": {
+          "log-date": {
             "default": "$now"
           },
           "passengers": {},
-          "plannedTime": {},
+          "planned-time": {},
           "problem": {},
           "route": {},
-          "shiftId": {
+          "shift": {
             "choices": [
               "day",
               "shift"
@@ -60542,10 +60542,9 @@
           "edit": "services.shuttle-log.write"
         }
       },
-      "services-sport-activity-plan": {
+      "services.sport-activity-plan": {
         "fields": {
-          "activityDate": {},
-          "activityId": {
+          "activity": {
             "choices": [
               "class",
               "contest",
@@ -60554,8 +60553,9 @@
               "venue"
             ]
           },
+          "activity-date": {},
           "cost": {},
-          "disciplineId": {
+          "discipline": {
             "choices": [
               "chess",
               "fitness",
@@ -60576,10 +60576,10 @@
             "default": "$user"
           },
           "participants": {},
-          "plannedCost": {},
-          "plannedParticipants": {},
+          "planned-cost": {},
+          "planned-participants": {},
           "status": {},
-          "venueId": {
+          "venue": {
             "choices": [
               "field",
               "gym",
@@ -60598,12 +60598,12 @@
           "edit": "services.sport-activity-plan.write"
         }
       },
-      "services-sport-registration": {
+      "services.sport-registration": {
         "fields": {
           "accepted": {
             "default": false
           },
-          "activityId": {
+          "activity": {
             "choices": [
               "demo-sp-001"
             ]
@@ -60612,7 +60612,7 @@
             "default": 0
           },
           "contact": {},
-          "disciplineId": {
+          "discipline": {
             "choices": [
               "chess",
               "fitness",
@@ -60625,8 +60625,8 @@
             ]
           },
           "note": {},
-          "personName": {},
-          "registeredBy": {
+          "person-name": {},
+          "registered-by": {
             "default": "$user"
           },
           "unit": {}
@@ -60651,16 +60651,16 @@
           "edit": "services.sport-registration.edit"
         }
       },
-      "services-staff-criterion": {
+      "services.staff-criterion": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
-          "maxScore": {},
+          "display-order": {},
+          "max-score": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.staff-criterion.read"
@@ -60671,7 +60671,7 @@
           "edit": "services.staff-criterion.write"
         }
       },
-      "services-staff-evaluation": {
+      "services.staff-evaluation": {
         "fields": {
           "evaluator": {
             "default": "$user"
@@ -60681,13 +60681,13 @@
             "numbering": "SE-{jyyyy}-{seq:4}"
           },
           "period": {},
-          "positionId": {
+          "position": {
             "choices": [
               "cleaner",
               "pantry"
             ]
           },
-          "staffName": {},
+          "staff-name": {},
           "status": {}
         },
         "read": {
@@ -60699,9 +60699,9 @@
           "edit": "services.staff-evaluation.write"
         }
       },
-      "services-staff-evaluation-line": {
+      "services.staff-evaluation-line": {
         "fields": {
-          "criterionId": {
+          "criterion": {
             "choices": [
               "behaviour",
               "checklist",
@@ -60710,13 +60710,13 @@
               "quality"
             ]
           },
-          "evaluationId": {
+          "evaluation": {
             "choices": [
               "demo-se-001"
             ]
           },
-          "itemOrder": {},
-          "maxScore": {},
+          "item-order": {},
+          "max-score": {},
           "note": {},
           "score": {}
         },
@@ -60744,10 +60744,10 @@
           "edit": "services.staff-evaluation-line.write"
         }
       },
-      "services-taxi-leg": {
+      "services.taxi-leg": {
         "fields": {
           "destination": {},
-          "legId": {
+          "leg": {
             "choices": [
               "out1",
               "out2",
@@ -60757,13 +60757,13 @@
           },
           "note": {},
           "origin": {},
-          "taxiRequestId": {
+          "taxi-request": {
             "choices": [
               "demo-tx-001"
             ]
           },
-          "timeFrom": {},
-          "timeTo": {}
+          "time-from": {},
+          "time-to": {}
         },
         "read": {
           "permission": "services.taxi-leg.read"
@@ -60774,26 +60774,26 @@
           "edit": "services.taxi-leg.write"
         }
       },
-      "services-taxi-request": {
+      "services.taxi-request": {
         "fields": {
-          "forPerson": {},
+          "for-person": {},
           "notes": {},
           "number": {
             "numbering": "TX-{jyyyy}-{seq:4}",
             "unique": true
           },
-          "outAt": {},
-          "outDestination": {},
-          "outOrigin": {},
-          "requestDate": {
+          "out-at": {},
+          "out-destination": {},
+          "out-origin": {},
+          "request-date": {
             "default": "$now"
           },
           "requester": {
             "default": "$user"
           },
-          "returnAt": {},
-          "returnDestination": {},
-          "returnOrigin": {},
+          "return-at": {},
+          "return-destination": {},
+          "return-origin": {},
           "status": {},
           "unit": {}
         },
@@ -60824,9 +60824,9 @@
           "edit": "services.taxi-request.write"
         }
       },
-      "services-travel-cost-claim": {
+      "services.travel-cost-claim": {
         "fields": {
-          "claimDate": {
+          "claim-date": {
             "default": "$now"
           },
           "notes": {},
@@ -60839,7 +60839,7 @@
             "default": "$user"
           },
           "status": {},
-          "travelKindId": {
+          "travel-kind": {
             "choices": [
               "air",
               "land"
@@ -60874,16 +60874,16 @@
           "edit": "services.travel-cost-claim.write"
         }
       },
-      "services-travel-cost-line": {
+      "services.travel-cost-line": {
         "fields": {
           "amount": {},
-          "claimId": {
+          "claim": {
             "choices": [
               "demo-tc-001"
             ]
           },
           "destination": {},
-          "natureId": {
+          "nature": {
             "choices": [
               "guest",
               "mission"
@@ -60892,7 +60892,7 @@
           "notes": {},
           "origin": {},
           "person": {},
-          "tripDate": {}
+          "trip-date": {}
         },
         "read": {
           "permission": "services.travel-cost-line.read"
@@ -60903,23 +60903,23 @@
           "edit": "services.travel-cost-line.write"
         }
       },
-      "services-vehicle-handover": {
+      "services.vehicle-handover": {
         "fields": {
-          "directionId": {
+          "direction": {
             "choices": [
               "back",
               "out"
             ]
           },
-          "handoverAt": {
+          "handover-at": {
             "default": "$now"
           },
-          "modelYear": {},
-          "odometerKm": {},
+          "model-year": {},
+          "odometer-km": {},
           "plate": {},
           "receiver": {},
           "vehicle": {},
-          "vehicleRequest": {}
+          "vehicle-request": {}
         },
         "read": {
           "permission": "services.vehicle-handover.read"
@@ -60930,11 +60930,11 @@
           "edit": "services.vehicle-handover.write"
         }
       },
-      "services-vehicle-request": {
+      "services.vehicle-request": {
         "fields": {
           "destination": {},
           "driver": {},
-          "feasibilityId": {
+          "feasibility": {
             "choices": [
               "feasible",
               "not-feasible"
@@ -60947,17 +60947,17 @@
           },
           "origin": {},
           "plate": {},
-          "requestDate": {
+          "request-date": {
             "default": "$now"
           },
           "requester": {
             "default": "$user"
           },
-          "returnBy": {},
+          "return-by": {},
           "status": {},
           "unit": {},
-          "useFrom": {},
-          "vehicleTypeId": {
+          "use-from": {},
+          "vehicle-type": {
             "choices": [
               "bus",
               "car",
@@ -60993,16 +60993,16 @@
           "edit": "services.vehicle-request.write"
         }
       },
-      "services-work-time": {
+      "services.work-time": {
         "afterSave": "detail",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "rate": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "services.work-time.read"

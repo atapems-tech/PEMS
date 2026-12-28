@@ -443,7 +443,6 @@
           }
         }
       },
-      "route": "permission-matrix",
       "template": "entity-list",
       "title": {
         "en": "Permission matrix",

@@ -359,7 +359,7 @@
           "kind": "number",
           "label": {
             "en": "Reorder point",
-            "fa": "نقطه‌ی سفارش مجدد"
+            "fa": "نقطه‌ی سفارش"
           },
           "labelHidden": false,
           "min": 0,
@@ -646,7 +646,7 @@
           "kind": "number",
           "label": {
             "en": "Reorder point",
-            "fa": "نقطه‌ی سفارش مجدد"
+            "fa": "نقطه‌ی سفارش"
           },
           "labelHidden": false,
           "min": 0,
@@ -974,7 +974,6 @@
           }
         }
       },
-      "route": "spare-parts",
       "template": "entity-list",
       "title": {
         "en": "Spare parts",
@@ -1220,7 +1219,6 @@
           }
         }
       },
-      "route": "spare-parts-low-stock",
       "template": "entity-list",
       "title": {
         "en": "Spare parts at or below the reorder point",

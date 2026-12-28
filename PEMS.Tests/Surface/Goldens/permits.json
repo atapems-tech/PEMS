@@ -1200,7 +1200,7 @@
               "filterable": true,
               "header": {
                 "en": "Receiver",
-                "fa": "دریافت‌کننده"
+                "fa": "گیرنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -1316,7 +1316,7 @@
               "filterable": true,
               "header": {
                 "en": "Work order",
-                "fa": "دستورکار"
+                "fa": "دستور کار"
               },
               "hidden": false,
               "hideZero": false,
@@ -1339,7 +1339,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "permits",
       "title": {
         "en": "Permits to Work",
         "fa": "مجوزهای کار"

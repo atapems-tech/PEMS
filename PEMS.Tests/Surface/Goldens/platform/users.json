@@ -1193,7 +1193,6 @@
           }
         }
       },
-      "route": "users",
       "title": {
         "en": "Users",
         "fa": "کاربران"
@@ -2110,7 +2109,6 @@
         "Instance \"user-organization\": the record cannot be read here.": true,
         "Instance \"user-roles\": the record cannot be read here.": true
       },
-      "route": "users-details",
       "title": {
         "en": "User access",
         "fa": "دسترسی کاربر"

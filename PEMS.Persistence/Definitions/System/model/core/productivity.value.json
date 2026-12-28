@@ -65,7 +65,7 @@
               "columns": [
                 { "key": "code", "width": 160 },
                 { "key": "statement", "header": { "en": "Behaviour", "fa": "رفتار" }, "width": 160 },
-                { "key": "display-order", "width": 160 }
+                { "key": "display-order", "header": { "en": "Order", "fa": "ترتیب" }, "width": 160 }
               ]
             },
             {

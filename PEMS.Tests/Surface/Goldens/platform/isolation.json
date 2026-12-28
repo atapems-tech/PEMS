@@ -264,19 +264,19 @@
     },
     "/f/isolation-cancel": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -296,11 +296,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -354,19 +354,19 @@
     },
     "/f/isolation-cancel/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -386,11 +386,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -509,7 +509,7 @@
           "kind": "text",
           "label": {
             "en": "Location",
-            "fa": "مکان"
+            "fa": "محل"
           },
           "labelHidden": false,
           "maxLength": 300,
@@ -555,11 +555,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -678,7 +678,7 @@
           "kind": "text",
           "label": {
             "en": "Location",
-            "fa": "مکان"
+            "fa": "محل"
           },
           "labelHidden": false,
           "maxLength": 300,
@@ -724,11 +724,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -782,19 +782,19 @@
     },
     "/f/isolation-deisolate": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -814,11 +814,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -872,19 +872,19 @@
     },
     "/f/isolation-deisolate/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -904,11 +904,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -962,8 +962,8 @@
     },
     "/f/isolation-mark-isolated": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "lockNumber",
         "tagNumber",
         "reason"
@@ -972,11 +972,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1000,7 +1000,7 @@
           "kind": "text",
           "label": {
             "en": "Lock number",
-            "fa": "شماره‌ی قفل"
+            "fa": "شماره قفل"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -1021,11 +1021,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1074,7 +1074,7 @@
           "kind": "text",
           "label": {
             "en": "Tag number",
-            "fa": "شماره‌ی تگ"
+            "fa": "شماره تگ"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -1104,8 +1104,8 @@
     },
     "/f/isolation-mark-isolated/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "lockNumber",
         "tagNumber",
         "reason"
@@ -1114,11 +1114,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1142,7 +1142,7 @@
           "kind": "text",
           "label": {
             "en": "Lock number",
-            "fa": "شماره‌ی قفل"
+            "fa": "شماره قفل"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -1163,11 +1163,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1216,7 +1216,7 @@
           "kind": "text",
           "label": {
             "en": "Tag number",
-            "fa": "شماره‌ی تگ"
+            "fa": "شماره تگ"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -1246,19 +1246,19 @@
     },
     "/f/isolation-verify": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1278,11 +1278,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1336,19 +1336,19 @@
     },
     "/f/isolation-verify/{id}": {
       "fieldOrder": [
-        "id",
         "permitId",
+        "id",
         "reason"
       ],
       "fields": {
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Isolation point id",
-            "fa": "شناسه‌ی نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1368,11 +1368,11 @@
         "permitId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Permit id",
-            "fa": "شناسه‌ی مجوز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

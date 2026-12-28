@@ -114,7 +114,6 @@
           "component": "content-blocks"
         }
       },
-      "route": "global-search",
       "template": "entity-list",
       "title": {
         "en": "Global search",

@@ -26,9 +26,9 @@ public sealed class FieldKindsTests : IAsyncLifetime
     private static void Has(string expected, string actual) => Assert.Contains(expected, actual, StringComparison.Ordinal);
     private static void HasNot(string unexpected, string actual) => Assert.DoesNotContain(unexpected, actual, StringComparison.Ordinal);
 
-    private async Task<string> Render(FieldDescriptor d, string? value, string culture, IReadOnlyList<string>? values = null)
+    private async Task<string> Render(FieldDescriptor d, string? value, string culture)
     {
-        var p = new Dictionary<string, object?> { ["Descriptor"] = d, ["Value"] = value, ["Values"] = values };
+        var p = new Dictionary<string, object?> { ["Descriptor"] = d, ["Value"] = value };
         return WebUtility.HtmlDecode(await _renderer.RenderAsync("field", p, new CultureInfo(culture)));
     }
 
@@ -83,9 +83,9 @@ public sealed class FieldKindsTests : IAsyncLifetime
             Options = [new FieldOption { Value = "draft", Label = T("پیش‌نویس", "Draft") }, new FieldOption { Value = "review", Label = T("بررسی", "Review") }],
             Columns = [new FieldOption { Value = "review", Label = T("بررسی", "Review") }, new FieldOption { Value = "done", Label = T("پایان", "Done") }]
         };
-        var html = await Render(d, null, "en", ["draft|review"]);
+        var html = await Render(d, "draft|review,review|done", "en");
         Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, "type=\"checkbox\" name=\"Item.Field\"").Count);
-        Has("value=\"draft|review\" checked", html); HasNot("value=\"draft|done\" checked", html);
+        Has("value=\"draft|review\" checked", html); Has("value=\"review|done\" checked", html); HasNot("value=\"draft|done\" checked", html);
         Has("scope=\"col\"", html); Has("scope=\"row\"", html); Has("aria-label=\"Draft / Review\"", html);
     }
 
@@ -98,15 +98,15 @@ public sealed class FieldKindsTests : IAsyncLifetime
             Options = [new FieldOption { Value = "wo", Label = T("دستور کار", "Work order") }],
             Columns = [new FieldOption { Value = "view", Label = T("مشاهده", "View") }]
         };
-        var plain = await Render(d, null, "en", []);
+        var plain = await Render(d, null, "en");
         HasNot("data-pems-matrix-tools", plain); HasNot("data-pems-matrix-row", plain); HasNot("data-pems-matrix-col", plain); HasNot("data-pems-matrix-filter", plain);
-        var tooled = await Render(d with { RowToggles = true, ColumnToggles = true, RowFilter = true }, null, "en", []);
+        var tooled = await Render(d with { RowToggles = true, ColumnToggles = true, RowFilter = true }, null, "en");
         Has("data-pems-matrix-tools", tooled); Has("data-pems-matrix-filter", tooled);
         Assert.Matches("data-pems-matrix-row[^>]*aria-label=\"Select all: Work order\"", tooled);
         Assert.Matches("data-pems-matrix-col[^>]*aria-label=\"Select all: View\"", tooled);
         Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(tooled, "type=\"checkbox\" name=\"Item.Field\"").Count);   // the toggles post nothing
-        Has("placeholder=\"فیلتر ردیف‌ها\"", await Render(d with { RowFilter = true }, null, "fa", []));
-        HasNot("data-pems-matrix-row", await Render(d with { RowToggles = true, ReadOnly = true }, null, "en", []));   // a read-only matrix has no toggles
+        Has("placeholder=\"فیلتر ردیف‌ها\"", await Render(d with { RowFilter = true }, null, "fa"));
+        HasNot("data-pems-matrix-row", await Render(d with { RowToggles = true, ReadOnly = true }, null, "en"));   // a read-only matrix has no toggles
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) dir = dir.Parent;
         var js = File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.UI", "wwwroot", "pems-matrix.js"));

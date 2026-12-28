@@ -486,14 +486,12 @@
     "menu": [
       "core.audit-log-model-menu",
       "core.authorization-audit-model-menu",
-      "core.avl-entry-model-menu",
-      "core.avl-version-model-menu",
       "core.component-catalog-screen-menu",
       "core.database-update-screen-menu",
+      "core.definition-editor-screen-menu",
       "core.definition-kinds-screen-menu",
       "core.definition-studio-screen-menu",
       "core.definition-workbench-screen-menu",
-      "core.designer-menu-screen-menu",
       "core.designer-modules-screen-menu",
       "core.discipline-workspaces-screen-menu",
       "core.executive-dashboard-screen-menu",
@@ -504,19 +502,12 @@
       "core.my-work-screen-menu",
       "core.navigation-menu-screen-menu",
       "core.numbering-screen-menu",
-      "core.po-authority-rule-model-menu",
-      "core.procurement-package-model-menu",
       "core.project-model-menu",
-      "core.purchase-order-model-menu",
       "core.quick-setup-screen-menu",
       "core.role-model-menu",
       "core.settings-screen-menu",
-      "core.shared-platform-screen-menu",
       "core.staged-import-batch-model-menu",
-      "core.tender-model-menu",
-      "core.user-model-menu",
-      "core.vendor-model-menu",
-      "core.vendor-risk-settings-model-menu"
+      "core.user-model-menu"
     ],
     "model": [
       "core.audit-log",
@@ -776,6 +767,110 @@
           ]
         }
       },
+      "core.staged-import-batch": {
+        "fields": {
+          "committed-at": {},
+          "committed-by": {},
+          "committed-rows": {},
+          "conflict-rows": {},
+          "created-rows": {},
+          "duplicate-rows": {},
+          "file-key": {},
+          "file-name": {},
+          "file-sha256": {},
+          "file-size-bytes": {},
+          "header-warnings": {},
+          "invalid-rows": {},
+          "mapping-version": {},
+          "notes": {},
+          "parent-record-id": {},
+          "profile-key": {},
+          "sheet-name": {},
+          "skipped-rows": {},
+          "status": {
+            "default": "Staged"
+          },
+          "target-record-type": {},
+          "total-rows": {},
+          "unresolved-rows": {},
+          "updated-rows": {},
+          "valid-rows": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "rowGrant": {
+          "field": "profile-key",
+          "source": "staged-import.read"
+        },
+        "write": {
+          "delete": "core.staged-import-batch.delete"
+        }
+      },
+      "core.staged-import-row": {
+        "fields": {
+          "batch": {},
+          "classification": {},
+          "committed-record-id": {},
+          "decision": {
+            "default": "Include"
+          },
+          "group-key": {},
+          "identity-key": {},
+          "level": {},
+          "payload-json": {},
+          "preview-subtitle": {},
+          "preview-title": {},
+          "replace-existing": {},
+          "resolved-json": {},
+          "reviewed-at": {},
+          "reviewed-by": {},
+          "row-action": {},
+          "row-number": {},
+          "row-status": {},
+          "sheet-name": {},
+          "source-row-number": {},
+          "target-record-id": {},
+          "validation-errors": {},
+          "validation-errors-fa": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "rowGrant": {
+          "field": "batch",
+          "source": "staged-import.read",
+          "through": "profile-key"
+        },
+        "rules": [
+          {
+            "counts": [],
+            "field": "decision",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "A row with errors cannot be included for commit; fix the file and stage it again.",
+              "fa": "ردیفی که خطا دارد برای ثبت نهایی انتخاب نمی‌شود؛ فایل را اصلاح و دوباره بارگذاری کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values.decision == 'Include' && values.level == 'Error'"
+          }
+        ],
+        "write": {
+          "delete": "core.staged-import-row.delete"
+        }
+      },
       "core.storage-provider": {
         "fields": {
           "allow-delete": {},
@@ -870,614 +965,11 @@
           "edit": "core.user-role.write",
           "roles": []
         }
-      },
-      "staged-import-batch": {
-        "fields": {
-          "committedAt": {},
-          "committedBy": {},
-          "committedRows": {},
-          "conflictRows": {},
-          "createdRows": {},
-          "duplicateRows": {},
-          "fileKey": {},
-          "fileName": {},
-          "fileSha256": {},
-          "fileSizeBytes": {},
-          "headerWarnings": {},
-          "invalidRows": {},
-          "mappingVersion": {},
-          "notes": {},
-          "parentRecordId": {},
-          "profileKey": {},
-          "sheetName": {},
-          "skippedRows": {},
-          "status": {
-            "default": "Staged"
-          },
-          "targetRecordType": {},
-          "totalRows": {},
-          "unresolvedRows": {},
-          "updatedRows": {},
-          "validRows": {}
-        },
-        "read": {},
-        "rowAccess": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          }
-        ],
-        "rowGrant": {
-          "field": "profile-key",
-          "source": "staged-import.read"
-        },
-        "write": {
-          "delete": "core.staged-import-batch.delete"
-        }
-      },
-      "staged-import-row": {
-        "fields": {
-          "batchId": {},
-          "classification": {},
-          "committedRecordId": {},
-          "decision": {
-            "default": "Include"
-          },
-          "groupKey": {},
-          "identityKey": {},
-          "level": {},
-          "payloadJson": {},
-          "previewSubtitle": {},
-          "previewTitle": {},
-          "replaceExisting": {},
-          "resolvedJson": {},
-          "reviewedAt": {},
-          "reviewedBy": {},
-          "rowAction": {},
-          "rowNumber": {},
-          "rowStatus": {},
-          "sheetName": {},
-          "sourceRowNumber": {},
-          "targetRecordId": {},
-          "validationErrors": {},
-          "validationErrorsFa": {}
-        },
-        "read": {},
-        "rowAccess": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          }
-        ],
-        "rowGrant": {
-          "field": "batch",
-          "source": "staged-import.read",
-          "through": "profile-key"
-        },
-        "rules": [
-          {
-            "counts": [],
-            "field": "decision",
-            "holds": [],
-            "lookups": {},
-            "message": {
-              "en": "A row with errors cannot be included for commit; fix the file and stage it again.",
-              "fa": "ردیفی که خطا دارد برای ثبت نهایی انتخاب نمی‌شود؛ فایل را اصلاح و دوباره بارگذاری کنید."
-            },
-            "missing": false,
-            "show": {},
-            "when": "values.decision == 'Include' && values.level == 'Error'"
-          }
-        ],
-        "write": {
-          "delete": "core.staged-import-row.delete"
-        }
       }
     }
   },
   "group": "core",
   "menus": {},
-  "roles": {
-    "(nothing)": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Admin": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Avl.Manager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Avl.Specialist": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Avl.Viewer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "ContractManager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "CorpStrategy.Committee": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "CorpStrategy.Council": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "CorpStrategy.Office": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "CorpStrategy.UnitManager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "CorpStrategy.UnitRep": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "CorpStrategy.Viewer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Definitions.Editor": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "DisciplineEngineer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "DocumentController": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "EngineeringManager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "EngineeringSupervisor": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Erm.Auditor": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Erm.Committee": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Erm.RiskExpert": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Erm.RiskManager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Erm.RiskOwner": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Finance": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "HSE": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Indicators.BankKeeper": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Indicators.Owner": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Knowledge.Committee": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Knowledge.Contributor": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Knowledge.ExpertReviewer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Knowledge.Hr": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Knowledge.ProcessOwner": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Knowledge.Specialist": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Knowledge.SuggestionCommittee": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Knowledge.SuggestionSecretary": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Knowledge.UnitManager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Legal": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "MNT.DisciplineHead": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "MNT.Expert": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "MNT.Manager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "MNT.PlanningExpert": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "MNT.PlanningHead": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "MNT.SeniorExpert": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "MaintenanceEngineer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Maturity.Assessor": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Maturity.ProcessOwner": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "OPS.IssueAuthority": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "PRC.Buyer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "PRC.Manager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Productivity.Assessor": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Productivity.Committee": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Productivity.FinanceReviewer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Productivity.ProcessOwner": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Productivity.ProjectLeader": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Productivity.Specialist": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Productivity.UnitManager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "QAManager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.AccommodationOfficer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.Analyst": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.CateringSupervisor": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.GeneralServicesOfficer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.GroundsOfficer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.Manager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.NutritionOfficer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.Requester": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.Security": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.SportOfficer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.TravelOfficer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Services.VehicleOfficer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Supply.Buyer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Supply.Committee": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Supply.Evaluator": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Supply.Expeditor": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Supply.FinanceGuarantee": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Supply.Manager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Supply.Planner": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Supply.ProcessOwner": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Survey.Analyst": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Survey.Manager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Survey.Respondent": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "SystemAdmin": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "Viewer": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "WH.Manager": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    },
-    "WH.Storekeeper": {
-      "may": {},
-      "menu": {},
-      "shows": {},
-      "steps": {}
-    }
-  },
+  "roles": {},
   "workflows": {}
 }

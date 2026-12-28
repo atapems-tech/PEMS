@@ -1661,7 +1661,7 @@
               "key": "approvedAt",
               "label": {
                 "en": "Approved",
-                "fa": "تأیید"
+                "fa": "زمان تأیید"
               },
               "type": "date"
             },
@@ -1772,7 +1772,7 @@
               "key": "submittedAt",
               "label": {
                 "en": "Submitted",
-                "fa": "ارسال"
+                "fa": "زمان ارسال"
               },
               "type": "date"
             },
@@ -1826,7 +1826,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "purchase-order-details",
       "title": {
         "en": "Purchase order",
         "fa": "سفارش خرید"
@@ -2250,7 +2249,6 @@
         }
       },
       "permission": "PurchaseOrder.View",
-      "route": "purchase-orders",
       "title": {
         "en": "Purchase orders",
         "fa": "سفارش‌های خرید"

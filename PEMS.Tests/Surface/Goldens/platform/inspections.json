@@ -279,7 +279,6 @@
         }
       },
       "permission": "Inspection.View",
-      "route": "inspections",
       "title": {
         "en": "Inspections",
         "fa": "بازرسی‌ها"

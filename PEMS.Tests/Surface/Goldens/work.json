@@ -7707,7 +7707,7 @@
           "kind": "number",
           "label": {
             "en": "Overtime hours",
-            "fa": "اضافه‌کار"
+            "fa": "ساعت اضافه‌کاری"
           },
           "labelHidden": false,
           "min": 0,
@@ -7935,7 +7935,7 @@
           "kind": "number",
           "label": {
             "en": "Overtime hours",
-            "fa": "اضافه‌کار"
+            "fa": "ساعت اضافه‌کاری"
           },
           "labelHidden": false,
           "min": 0,
@@ -8824,11 +8824,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8921,11 +8921,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9236,11 +9236,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9701,11 +9701,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9964,11 +9964,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10055,11 +10055,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10248,7 +10248,7 @@
           "kind": "select",
           "label": {
             "en": "Team",
-            "fa": "گروه کاری"
+            "fa": "تیم"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10297,11 +10297,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10368,7 +10368,7 @@
           "kind": "select",
           "label": {
             "en": "Team",
-            "fa": "گروه کاری"
+            "fa": "تیم"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10417,11 +10417,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10508,11 +10508,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10599,11 +10599,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10632,8 +10632,8 @@
     },
     "/f/work-order-remove-required-material": {
       "fieldOrder": [
-        "workOrderId",
-        "workOrderMaterialId"
+        "workOrderMaterialId",
+        "workOrderId"
       ],
       "fields": {
         "workOrderId": {
@@ -10663,11 +10663,11 @@
         "workOrderMaterialId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Required material id",
-            "fa": "شناسه متریال موردنیاز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10696,8 +10696,8 @@
     },
     "/f/work-order-remove-required-material/{id}": {
       "fieldOrder": [
-        "workOrderId",
-        "workOrderMaterialId"
+        "workOrderMaterialId",
+        "workOrderId"
       ],
       "fields": {
         "workOrderId": {
@@ -10727,11 +10727,11 @@
         "workOrderMaterialId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Required material id",
-            "fa": "شناسه متریال موردنیاز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10760,18 +10760,18 @@
     },
     "/f/work-order-remove-required-skill": {
       "fieldOrder": [
-        "workOrderId",
-        "requiredSkillId"
+        "requiredSkillId",
+        "workOrderId"
       ],
       "fields": {
         "requiredSkillId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Required skill id",
-            "fa": "شناسه مهارت موردنیاز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10824,18 +10824,18 @@
     },
     "/f/work-order-remove-required-skill/{id}": {
       "fieldOrder": [
-        "workOrderId",
-        "requiredSkillId"
+        "requiredSkillId",
+        "workOrderId"
       ],
       "fields": {
         "requiredSkillId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Required skill id",
-            "fa": "شناسه مهارت موردنیاز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10946,11 +10946,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11165,11 +11165,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11204,11 +11204,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11243,11 +11243,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11312,11 +11312,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11381,11 +11381,11 @@
         "workOrderId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11702,8 +11702,8 @@
     },
     "/f/work-order-return-spare-usage": {
       "fieldOrder": [
-        "workOrderId",
         "maintenanceSpareUsageId",
+        "workOrderId",
         "returnQuantity",
         "reason"
       ],
@@ -11711,11 +11711,11 @@
         "maintenanceSpareUsageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Usage id",
-            "fa": "شناسه مصرف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11818,8 +11818,8 @@
     },
     "/f/work-order-return-spare-usage/{id}": {
       "fieldOrder": [
-        "workOrderId",
         "maintenanceSpareUsageId",
+        "workOrderId",
         "returnQuantity",
         "reason"
       ],
@@ -11827,11 +11827,11 @@
         "maintenanceSpareUsageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Usage id",
-            "fa": "شناسه مصرف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11941,11 +11941,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12009,11 +12009,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12078,11 +12078,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12167,11 +12167,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12248,8 +12248,8 @@
     },
     "/f/work-order-set-supply-code": {
       "fieldOrder": [
-        "workOrderId",
         "workOrderMaterialId",
+        "workOrderId",
         "supplyCode"
       ],
       "fields": {
@@ -12305,11 +12305,11 @@
         "workOrderMaterialId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Required material id",
-            "fa": "شناسه متریال موردنیاز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12338,8 +12338,8 @@
     },
     "/f/work-order-set-supply-code/{id}": {
       "fieldOrder": [
-        "workOrderId",
         "workOrderMaterialId",
+        "workOrderId",
         "supplyCode"
       ],
       "fields": {
@@ -12395,11 +12395,11 @@
         "workOrderMaterialId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Required material id",
-            "fa": "شناسه متریال موردنیاز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12486,11 +12486,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12577,11 +12577,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12668,11 +12668,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12759,11 +12759,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work order id",
-            "fa": "شناسه دستورکار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12799,11 +12799,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work request id",
-            "fa": "شناسه‌ی درخواست کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12864,11 +12864,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work request id",
-            "fa": "شناسه‌ی درخواست کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12954,11 +12954,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work request id",
-            "fa": "شناسه‌ی درخواست کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13044,11 +13044,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work request id",
-            "fa": "شناسه‌ی درخواست کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13372,7 +13372,7 @@
           "kind": "number",
           "label": {
             "en": "Reported downtime hours",
-            "fa": "ساعت توقف"
+            "fa": "ساعت توقف گزارش‌شده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13769,7 +13769,7 @@
           "kind": "number",
           "label": {
             "en": "Reported downtime hours",
-            "fa": "ساعت توقف"
+            "fa": "ساعت توقف گزارش‌شده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13903,11 +13903,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work request id",
-            "fa": "شناسه‌ی درخواست کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13968,11 +13968,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work request id",
-            "fa": "شناسه‌ی درخواست کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14084,11 +14084,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work request id",
-            "fa": "شناسه‌ی درخواست کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -14175,11 +14175,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Work request id",
-            "fa": "شناسه‌ی درخواست کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -16133,8 +16133,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Overtime Hours",
-                "fa": "اضافه‌کار (ساعت)"
+                "en": "Overtime hours",
+                "fa": "ساعت اضافه‌کاری"
               },
               "hidden": false,
               "hideZero": false,
@@ -16168,7 +16168,7 @@
               "filterable": true,
               "header": {
                 "en": "Team",
-                "fa": "تیم"
+                "fa": "گروه کاری"
               },
               "hidden": false,
               "hideZero": false,
@@ -16269,8 +16269,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Overtime Hours",
-                "fa": "اضافه‌کار (ساعت)"
+                "en": "Overtime hours",
+                "fa": "ساعت اضافه‌کاری"
               },
               "hidden": false,
               "hideZero": false,
@@ -16304,7 +16304,7 @@
               "filterable": true,
               "header": {
                 "en": "Team",
-                "fa": "تیم"
+                "fa": "گروه کاری"
               },
               "hidden": false,
               "hideZero": false,
@@ -17083,8 +17083,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Total Cost",
-                "fa": "هزینه‌ی کل"
+                "en": "Total cost",
+                "fa": "هزینه کل"
               },
               "hidden": false,
               "hideZero": false,
@@ -17100,8 +17100,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Unit Cost",
-                "fa": "هزینه‌ی واحد"
+                "en": "Unit cost",
+                "fa": "هزینه واحد"
               },
               "hidden": false,
               "hideZero": false,
@@ -17233,8 +17233,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Total Cost",
-                "fa": "هزینه‌ی کل"
+                "en": "Total cost",
+                "fa": "هزینه کل"
               },
               "hidden": false,
               "hideZero": false,
@@ -17250,8 +17250,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Unit Cost",
-                "fa": "هزینه‌ی واحد"
+                "en": "Unit cost",
+                "fa": "هزینه واحد"
               },
               "hidden": false,
               "hideZero": false,
@@ -18489,7 +18489,6 @@
         "Instance \"head\": the record cannot be read here.": true,
         "Instance \"stepper\": the steps cannot be read here.": true
       },
-      "route": "work-order-details",
       "title": {
         "en": "Work order details",
         "fa": "جزئیات دستورکار"
@@ -19056,7 +19055,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "work-orders",
       "title": {
         "en": "Work orders",
         "fa": "دستورکارها"
@@ -19634,7 +19632,6 @@
         "Instance \"filters\": the filter choices cannot be read here.": true,
         "Instance \"work-orders-mine-notice\": the record cannot be read here.": true
       },
-      "route": "work-orders-mine",
       "title": {
         "en": "My work orders",
         "fa": "دستورکارهای من"
@@ -19716,7 +19713,7 @@
               "key": "description",
               "label": {
                 "en": "Description",
-                "fa": "توضیحات"
+                "fa": "شرح"
               },
               "wide": true
             },
@@ -20392,7 +20389,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "work-request-details",
       "title": {
         "en": "Work request",
         "fa": "درخواست کار"
@@ -20606,7 +20602,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "work-requests",
       "title": {
         "en": "Work Requests",
         "fa": "درخواست‌های کار"

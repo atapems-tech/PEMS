@@ -176,7 +176,7 @@ else
                                 }@Locale.Stored(r.Label)</th>
                             @foreach (var c in Descriptor.Columns ?? [])
                             {
-                                <td><input type="checkbox" name="@Descriptor.Name" value="@(r.Value + "|" + c.Value)" checked="@IsChecked(r.Value, c.Value)"
+                                <td><input type="checkbox" name="@Descriptor.Name" value="@(r.Value + "|" + c.Value)" checked="@IsChosen(r.Value + "|" + c.Value)"
                                     disabled="@Descriptor.ReadOnly" aria-label="@(Locale.Text(r.Label) + " / " + Locale.Text(c.Label))" /></td>
                             }
                         </tr>
@@ -318,11 +318,10 @@ else
     private bool MatrixRowToggles => Descriptor.RowToggles && !Descriptor.ReadOnly;
     private bool MatrixColumnToggles => Descriptor.ColumnToggles && !Descriptor.ReadOnly;
     [Parameter, EditorRequired] public FieldDescriptor Descriptor { get; set; } = default!;
-    /// <summary>The value as an HTML input needs it (data, never translated; dates as yyyy-MM-dd).</summary>
+    /// <summary>The value as an HTML input needs it (data, never translated; dates as yyyy-MM-dd); several choices with commas between them, those of a
+    /// checkbox matrix as row|column.</summary>
     [Parameter] public string? Value { get; set; }
     [Parameter] public TranslatableText? Error { get; set; }
-    /// <summary>The selected "row|column" pairs of a checkbox matrix.</summary>
-    [Parameter] public IReadOnlyList<string>? Values { get; set; }
 
     private string? Written => Descriptor.Written(Value);
 
@@ -336,7 +335,6 @@ else
     }
     private string[] ChosenValues() =>(Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
-    private bool IsChecked(string row, string column) => Values?.Contains(row + "|" + column) == true;
     // SCRUM-932: the texts of the checkbox matrix tools
     /// <summary>SCRUM-1270: the name under which a form lists the fields it carries that a browser may not post (an unchecked box); read by the
     /// action endpoint.</summary>

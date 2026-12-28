@@ -443,7 +443,6 @@
         }
       },
       "permission": "Definitions.Create",
-      "route": "migrator-history",
       "template": "entity-list",
       "title": {
         "en": "Migrator center history",

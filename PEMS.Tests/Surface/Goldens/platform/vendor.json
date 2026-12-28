@@ -739,11 +739,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Vendor id",
-            "fa": "شناسه‌ی فروشنده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -934,11 +934,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Vendor id",
-            "fa": "شناسه‌ی فروشنده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1024,11 +1024,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Vendor id",
-            "fa": "شناسه‌ی فروشنده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1063,11 +1063,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Vendor id",
-            "fa": "شناسه‌ی فروشنده"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1762,7 +1762,7 @@
               "key": "riskAssessedDate",
               "label": {
                 "en": "Risk assessed",
-                "fa": "ارزیابی ریسک"
+                "fa": "تاریخ ارزیابی ریسک"
               },
               "type": "date"
             },
@@ -1816,7 +1816,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "vendor-details",
       "title": {
         "en": "Vendor",
         "fa": "فروشنده"

@@ -116,7 +116,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -215,7 +215,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 500,
@@ -449,7 +449,6 @@
           }
         }
       },
-      "route": "skills",
       "template": "entity-list",
       "title": {
         "en": "Skills",

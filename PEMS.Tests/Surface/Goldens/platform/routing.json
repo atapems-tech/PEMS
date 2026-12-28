@@ -624,7 +624,6 @@
           }
         }
       },
-      "route": "routing-confidence",
       "template": "entity-list",
       "title": {
         "en": "AI confidence thresholds",
@@ -831,7 +830,6 @@
           "component": "content-blocks"
         }
       },
-      "route": "routing-rules",
       "template": "entity-list",
       "title": {
         "en": "AI routing rules",

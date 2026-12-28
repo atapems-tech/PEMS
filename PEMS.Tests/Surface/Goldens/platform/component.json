@@ -129,7 +129,6 @@
           }
         }
       },
-      "route": "component-catalog",
       "template": "entity-list",
       "title": {
         "en": "Component catalog",

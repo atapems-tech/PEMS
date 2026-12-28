@@ -461,7 +461,6 @@
           }
         }
       },
-      "route": "uoms",
       "template": "entity-list",
       "title": {
         "en": "Units of measure",

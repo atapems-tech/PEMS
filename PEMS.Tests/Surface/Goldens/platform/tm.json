@@ -2108,11 +2108,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2199,11 +2199,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2362,11 +2362,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2475,11 +2475,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2521,7 +2521,7 @@
           "kind": "select",
           "label": {
             "en": "Category",
-            "fa": "گروه"
+            "fa": "دسته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2592,11 +2592,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2638,7 +2638,7 @@
           "kind": "select",
           "label": {
             "en": "Category",
-            "fa": "گروه"
+            "fa": "دسته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2709,11 +2709,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2852,11 +2852,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2995,11 +2995,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3036,11 +3036,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3055,8 +3055,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "spaceKey": {
           "autoFocus": false,
@@ -3127,11 +3126,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3146,8 +3145,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "spaceKey": {
           "autoFocus": false,
@@ -3218,11 +3216,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3237,8 +3235,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "spaceKey": {
           "autoFocus": false,
@@ -3312,11 +3309,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3331,8 +3328,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "spaceKey": {
           "autoFocus": false,
@@ -3406,11 +3402,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3425,8 +3421,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "spaceKey": {
           "autoFocus": false,
@@ -3500,11 +3495,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3519,8 +3514,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "spaceKey": {
           "autoFocus": false,
@@ -3594,11 +3588,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3613,8 +3607,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "spaceKey": {
           "autoFocus": false,
@@ -3688,11 +3681,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3707,8 +3700,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "spaceKey": {
           "autoFocus": false,
@@ -3805,11 +3797,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3869,11 +3861,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3940,11 +3932,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3964,7 +3956,7 @@
         "rowVersion": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Row version",
@@ -3989,11 +3981,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Space",
+            "fa": "فضا"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4060,11 +4052,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4084,7 +4076,7 @@
         "rowVersion": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Row version",
@@ -4109,11 +4101,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Space",
+            "fa": "فضا"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4150,11 +4142,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4169,8 +4161,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "key": {
           "autoFocus": false,
@@ -4241,11 +4232,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4260,8 +4251,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "key": {
           "autoFocus": false,
@@ -4332,11 +4322,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4351,8 +4341,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "key": {
           "autoFocus": false,
@@ -4426,11 +4415,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4445,8 +4434,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "key": {
           "autoFocus": false,
@@ -4520,11 +4508,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4539,8 +4527,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "key": {
           "autoFocus": false,
@@ -4614,11 +4601,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4633,8 +4620,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "key": {
           "autoFocus": false,
@@ -4708,11 +4694,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4727,8 +4713,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "key": {
           "autoFocus": false,
@@ -4802,11 +4787,11 @@
         "ids": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Task ids (comma separated)",
-            "fa": "شناسه وظایف (جدا شده با ویرگول)"
+            "en": "Tasks",
+            "fa": "وظایف"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4821,8 +4806,7 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "key": {
           "autoFocus": false,
@@ -4921,11 +4905,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4987,11 +4971,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5103,11 +5087,11 @@
         "sprintId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Sprint id",
-            "fa": "شناسه اسپرینت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5219,11 +5203,11 @@
         "sprintId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Sprint id",
-            "fa": "شناسه اسپرینت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5299,7 +5283,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 8000,
@@ -5427,7 +5411,7 @@
           "kind": "number",
           "label": {
             "en": "Story points",
-            "fa": "امتیاز"
+            "fa": "امتیاز تخمین"
           },
           "labelHidden": false,
           "max": 1000,
@@ -5518,11 +5502,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5598,7 +5582,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 8000,
@@ -5726,7 +5710,7 @@
           "kind": "number",
           "label": {
             "en": "Story points",
-            "fa": "امتیاز"
+            "fa": "امتیاز تخمین"
           },
           "labelHidden": false,
           "max": 1000,
@@ -5817,11 +5801,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5865,7 +5849,7 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -6000,7 +5984,7 @@
           "kind": "select",
           "label": {
             "en": "Owner department",
-            "fa": "دپارتمان مالک"
+            "fa": "واحد مالک"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6064,7 +6048,7 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -6199,7 +6183,7 @@
           "kind": "select",
           "label": {
             "en": "Owner department",
-            "fa": "دپارتمان مالک"
+            "fa": "واحد مالک"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6382,11 +6366,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6549,11 +6533,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6592,11 +6576,11 @@
         "parentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Parent id",
-            "fa": "شناسه والد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6733,11 +6717,11 @@
         "parentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Parent id",
-            "fa": "شناسه والد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6871,11 +6855,11 @@
         "commentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Comment id",
-            "fa": "شناسه نظر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6895,11 +6879,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6935,11 +6919,11 @@
         "commentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Comment id",
-            "fa": "شناسه نظر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6959,11 +6943,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7008,7 +6992,7 @@
           "kind": "select",
           "label": {
             "en": "Category",
-            "fa": "گروه"
+            "fa": "دسته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7129,11 +7113,11 @@
         "statusId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Status id",
-            "fa": "شناسه وضعیت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7153,11 +7137,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7202,7 +7186,7 @@
           "kind": "select",
           "label": {
             "en": "Category",
-            "fa": "گروه"
+            "fa": "دسته"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7323,11 +7307,11 @@
         "statusId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Status id",
-            "fa": "شناسه وضعیت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7347,11 +7331,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7387,11 +7371,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7411,11 +7395,11 @@
         "linkId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Link id",
-            "fa": "شناسه پیوند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7451,11 +7435,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7475,11 +7459,11 @@
         "linkId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Link id",
-            "fa": "شناسه پیوند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7541,11 +7525,11 @@
         "memberId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Member id",
-            "fa": "شناسه عضو"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7590,11 +7574,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7656,11 +7640,11 @@
         "memberId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Member id",
-            "fa": "شناسه عضو"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7705,11 +7689,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7746,11 +7730,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7839,11 +7823,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7956,11 +7940,11 @@
         "typeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Type id",
-            "fa": "شناسه نوع"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7980,11 +7964,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8045,11 +8029,11 @@
         "typeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Type id",
-            "fa": "شناسه نوع"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8069,11 +8053,11 @@
         "workSpaceId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8133,11 +8117,11 @@
         "sprintId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Sprint id",
-            "fa": "شناسه اسپرینت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8197,11 +8181,11 @@
         "sprintId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Sprint id",
-            "fa": "شناسه اسپرینت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8239,11 +8223,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8289,7 +8273,7 @@
         "rowVersion": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Row version",
@@ -8367,11 +8351,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8417,7 +8401,7 @@
         "rowVersion": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Row version",
@@ -8495,11 +8479,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8580,7 +8564,7 @@
         "rowVersion": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Row version",
@@ -8623,11 +8607,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8708,7 +8692,7 @@
         "rowVersion": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Row version",
@@ -8761,7 +8745,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 8000,
@@ -8807,11 +8791,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8880,7 +8864,7 @@
         "rowVersion": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Row version",
@@ -8933,7 +8917,7 @@
           "kind": "number",
           "label": {
             "en": "Story points",
-            "fa": "امتیاز"
+            "fa": "امتیاز تخمین"
           },
           "labelHidden": false,
           "max": 1000,
@@ -9038,7 +9022,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 8000,
@@ -9084,11 +9068,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9157,7 +9141,7 @@
         "rowVersion": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "text",
           "label": {
             "en": "Row version",
@@ -9210,7 +9194,7 @@
           "kind": "number",
           "label": {
             "en": "Story points",
-            "fa": "امتیاز"
+            "fa": "امتیاز تخمین"
           },
           "labelHidden": false,
           "max": 1000,
@@ -9312,7 +9296,7 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -9334,11 +9318,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9468,7 +9452,7 @@
           "kind": "select",
           "label": {
             "en": "Owner department",
-            "fa": "دپارتمان مالک"
+            "fa": "واحد مالک"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9533,7 +9517,7 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -9555,11 +9539,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Space id",
-            "fa": "شناسه فضا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9689,7 +9673,7 @@
           "kind": "select",
           "label": {
             "en": "Owner department",
-            "fa": "دپارتمان مالک"
+            "fa": "واحد مالک"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9848,11 +9832,11 @@
         "sprintId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Sprint id",
-            "fa": "شناسه اسپرینت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10015,11 +9999,11 @@
         "sprintId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Sprint id",
-            "fa": "شناسه اسپرینت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10079,11 +10063,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10143,11 +10127,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Task id",
-            "fa": "شناسه وظیفه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

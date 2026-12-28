@@ -2428,7 +2428,6 @@
         "Instance \"kpi-TotalSpareCost\": the record cannot be read here.": true,
         "Instance \"kpi-TotalWorkOrders\": the record cannot be read here.": true
       },
-      "route": "report-cmms",
       "title": {
         "en": "CMMS / work order report",
         "fa": "گزارش CMMS و دستورکار"
@@ -2693,7 +2692,6 @@
         "Instance \"kpi-TotalLetters\": the record cannot be read here.": true,
         "Instance \"kpi-TotalOutgoing\": the record cannot be read here.": true
       },
-      "route": "report-correspondence",
       "title": {
         "en": "Correspondence reports",
         "fa": "گزارش‌های مکاتبات"
@@ -2911,7 +2909,6 @@
         "Instance \"kpi-RejectedCount\": the record cannot be read here.": true,
         "Instance \"kpi-TotalDocuments\": the record cannot be read here.": true
       },
-      "route": "report-engineering",
       "title": {
         "en": "Engineering documents report",
         "fa": "گزارش مدارک مهندسی"
@@ -3121,7 +3118,6 @@
         "Instance \"ta-TotalTargetQuantity\": the record cannot be read here.": true,
         "Instance \"ta-VarianceQuantity\": the record cannot be read here.": true
       },
-      "route": "report-operations",
       "title": {
         "en": "Operations report",
         "fa": "گزارش عملیات"
@@ -3335,7 +3331,7 @@
               "filterable": true,
               "header": {
                 "en": "Vendor",
-                "fa": "فروشنده"
+                "fa": "تأمین‌کننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3633,7 +3629,6 @@
         "Instance \"kpi-TotalPurchaseOrders\": the record cannot be read here.": true,
         "Instance \"kpi-TotalTenders\": the record cannot be read here.": true
       },
-      "route": "report-procurement",
       "title": {
         "en": "Procurement report",
         "fa": "گزارش تدارکات"
@@ -3851,7 +3846,6 @@
         "Instance \"kpi-TotalSubmissions\": the record cannot be read here.": true,
         "Instance \"kpi-UnderReviewCount\": the record cannot be read here.": true
       },
-      "route": "report-vdr",
       "title": {
         "en": "VDR report",
         "fa": "گزارش VDR"

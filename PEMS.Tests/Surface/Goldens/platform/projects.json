@@ -891,7 +891,6 @@
           }
         }
       },
-      "route": "projects",
       "template": "entity-list",
       "title": {
         "en": "Projects",

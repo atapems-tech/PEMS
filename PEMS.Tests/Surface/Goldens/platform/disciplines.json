@@ -745,7 +745,6 @@
           }
         }
       },
-      "route": "disciplines",
       "template": "entity-list",
       "title": {
         "en": "Disciplines",

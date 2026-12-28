@@ -1194,8 +1194,8 @@
     },
     "/f/table-extraction-bulk-confirm": {
       "fieldOrder": [
-        "ids",
-        "batchId"
+        "batchId",
+        "ids"
       ],
       "fields": {
         "batchId": {
@@ -1204,8 +1204,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1258,8 +1258,8 @@
     },
     "/f/table-extraction-bulk-confirm/{id}": {
       "fieldOrder": [
-        "ids",
-        "batchId"
+        "batchId",
+        "ids"
       ],
       "fields": {
         "batchId": {
@@ -1268,8 +1268,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1333,8 +1333,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1357,8 +1357,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment",
-            "fa": "تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1381,8 +1381,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1422,8 +1422,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1470,8 +1470,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1511,8 +1511,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1559,8 +1559,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1600,8 +1600,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1624,8 +1624,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment",
-            "fa": "تجهیز"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1648,8 +1648,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1689,8 +1689,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1737,8 +1737,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1778,8 +1778,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Batch",
-            "fa": "بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1826,8 +1826,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Row",
-            "fa": "ردیف"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1994,7 +1994,6 @@
         }
       },
       "permission": "TableExtraction.View",
-      "route": "table-extraction",
       "template": "entity-list",
       "title": {
         "en": "Table extraction",
@@ -2782,7 +2781,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "table-extraction-result",
       "title": {
         "en": "Table extraction result",
         "fa": "نتیجه استخراج جدول"
@@ -2999,7 +2997,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Dcs Tag",
+                "en": "DCS tag",
                 "fa": "تگ DCS"
               },
               "hidden": false,
@@ -3067,8 +3065,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Junction Box",
-                "fa": "جانکشن باکس"
+                "en": "Junction box",
+                "fa": "جعبه تقسیم"
               },
               "hidden": false,
               "hideZero": false,
@@ -3212,7 +3210,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Dcs Tag",
+                "en": "DCS tag",
                 "fa": "تگ DCS"
               },
               "hidden": false,
@@ -3280,8 +3278,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Junction Box",
-                "fa": "جانکشن باکس"
+                "en": "Junction box",
+                "fa": "جعبه تقسیم"
               },
               "hidden": false,
               "hideZero": false,
@@ -3339,7 +3337,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "table-extraction-review",
       "title": {
         "en": "Table extraction review",
         "fa": "بازبینی استخراج جدول"

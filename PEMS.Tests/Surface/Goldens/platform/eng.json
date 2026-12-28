@@ -1949,7 +1949,7 @@
           {
             "field": "commentStatus",
             "header": {
-              "en": "Comment Status",
+              "en": "Comment status",
               "fa": "وضعیت نظر"
             }
           },
@@ -6231,8 +6231,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Comment",
-            "fa": "نظر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6255,8 +6255,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6321,8 +6321,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Comment",
-            "fa": "نظر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6345,8 +6345,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6477,8 +6477,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6875,8 +6875,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7183,8 +7183,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Comment",
-            "fa": "نظر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7207,8 +7207,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7304,8 +7304,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Comment",
-            "fa": "نظر"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7328,8 +7328,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8290,8 +8290,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Attachment",
-            "fa": "پیوست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8314,8 +8314,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8354,8 +8354,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Attachment",
-            "fa": "پیوست"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8378,8 +8378,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11225,8 +11225,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11271,69 +11271,19 @@
           }
         },
         "fileRole": {
-          "autoFocus": false,
-          "columnToggles": false,
           "helpText": {
             "en": "If this revision has no official file yet, the first upload for it becomes official automatically.",
             "fa": "اگر این ویرایش هنوز فایل رسمی ندارد، اولین فایل بارگذاری‌شده به‌طور خودکار رسمی می‌شود."
           },
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "File role (optional)",
             "fa": "نقش فایل (اختیاری)"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "fileRole",
-          "options": [
-            {
-              "label": {
-                "en": "Native / Source File",
-                "fa": "فایل اصلی / مبدأ"
-              },
-              "value": "Native"
-            },
-            {
-              "label": {
-                "en": "PDF Rendition",
-                "fa": "نسخه PDF"
-              },
-              "value": "PdfRendition"
-            },
-            {
-              "label": {
-                "en": "Marked-up File",
-                "fa": "فایل علامت‌گذاری‌شده"
-              },
-              "value": "MarkedUp"
-            },
-            {
-              "label": {
-                "en": "Review Copy",
-                "fa": "نسخه بازبینی"
-              },
-              "value": "ReviewCopy"
-            },
-            {
-              "label": {
-                "en": "Supporting Attachment",
-                "fa": "پیوست پشتیبان"
-              },
-              "value": "SupportingAttachment"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "ai.file.file-role"
+          }
         },
         "revisionId": {
           "autoFocus": false,
@@ -11387,8 +11337,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11433,69 +11383,19 @@
           }
         },
         "fileRole": {
-          "autoFocus": false,
-          "columnToggles": false,
           "helpText": {
             "en": "If this revision has no official file yet, the first upload for it becomes official automatically.",
             "fa": "اگر این ویرایش هنوز فایل رسمی ندارد، اولین فایل بارگذاری‌شده به‌طور خودکار رسمی می‌شود."
           },
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "File role (optional)",
             "fa": "نقش فایل (اختیاری)"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "fileRole",
-          "options": [
-            {
-              "label": {
-                "en": "Native / Source File",
-                "fa": "فایل اصلی / مبدأ"
-              },
-              "value": "Native"
-            },
-            {
-              "label": {
-                "en": "PDF Rendition",
-                "fa": "نسخه PDF"
-              },
-              "value": "PdfRendition"
-            },
-            {
-              "label": {
-                "en": "Marked-up File",
-                "fa": "فایل علامت‌گذاری‌شده"
-              },
-              "value": "MarkedUp"
-            },
-            {
-              "label": {
-                "en": "Review Copy",
-                "fa": "نسخه بازبینی"
-              },
-              "value": "ReviewCopy"
-            },
-            {
-              "label": {
-                "en": "Supporting Attachment",
-                "fa": "پیوست پشتیبان"
-              },
-              "value": "SupportingAttachment"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "ai.file.file-role"
+          }
         },
         "revisionId": {
           "autoFocus": false,
@@ -11675,8 +11575,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11739,8 +11639,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Document",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11793,8 +11693,8 @@
     },
     "/f/eng-intel-approve-classification": {
       "fieldOrder": [
-        "documentId",
         "classificationId",
+        "documentId",
         "applyDiscipline",
         "applyVendor",
         "applyMR",
@@ -11928,8 +11828,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Classification",
-            "fa": "طبقه‌بندی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11982,8 +11882,8 @@
     },
     "/f/eng-intel-approve-classification/{id}": {
       "fieldOrder": [
-        "documentId",
         "classificationId",
+        "documentId",
         "applyDiscipline",
         "applyVendor",
         "applyMR",
@@ -12117,8 +12017,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Classification",
-            "fa": "طبقه‌بندی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12171,8 +12071,8 @@
     },
     "/f/eng-intel-approve-tag-link": {
       "fieldOrder": [
-        "documentId",
-        "tagLinkId"
+        "tagLinkId",
+        "documentId"
       ],
       "fields": {
         "documentId": {
@@ -12205,8 +12105,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tag link",
-            "fa": "پیوند تگ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12235,8 +12135,8 @@
     },
     "/f/eng-intel-approve-tag-link/{id}": {
       "fieldOrder": [
-        "documentId",
-        "tagLinkId"
+        "tagLinkId",
+        "documentId"
       ],
       "fields": {
         "documentId": {
@@ -12269,8 +12169,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tag link",
-            "fa": "پیوند تگ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12659,8 +12559,8 @@
     },
     "/f/eng-intel-reject-classification": {
       "fieldOrder": [
-        "documentId",
-        "classificationId"
+        "classificationId",
+        "documentId"
       ],
       "fields": {
         "classificationId": {
@@ -12669,8 +12569,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Classification",
-            "fa": "طبقه‌بندی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12723,8 +12623,8 @@
     },
     "/f/eng-intel-reject-classification/{id}": {
       "fieldOrder": [
-        "documentId",
-        "classificationId"
+        "classificationId",
+        "documentId"
       ],
       "fields": {
         "classificationId": {
@@ -12733,8 +12633,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Classification",
-            "fa": "طبقه‌بندی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12787,8 +12687,8 @@
     },
     "/f/eng-intel-reject-tag-link": {
       "fieldOrder": [
-        "documentId",
-        "tagLinkId"
+        "tagLinkId",
+        "documentId"
       ],
       "fields": {
         "documentId": {
@@ -12821,8 +12721,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tag link",
-            "fa": "پیوند تگ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12851,8 +12751,8 @@
     },
     "/f/eng-intel-reject-tag-link/{id}": {
       "fieldOrder": [
-        "documentId",
-        "tagLinkId"
+        "tagLinkId",
+        "documentId"
       ],
       "fields": {
         "documentId": {
@@ -12885,8 +12785,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Tag link",
-            "fa": "پیوند تگ"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -13484,7 +13384,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Raised By",
+                "en": "Raised by",
                 "fa": "مطرح‌کننده"
               },
               "hidden": false,
@@ -13501,7 +13401,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Required Action",
+                "en": "Required action",
                 "fa": "اقدام لازم"
               },
               "hidden": false,
@@ -13762,7 +13662,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Raised By",
+                "en": "Raised by",
                 "fa": "مطرح‌کننده"
               },
               "hidden": false,
@@ -13779,7 +13679,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Required Action",
+                "en": "Required action",
                 "fa": "اقدام لازم"
               },
               "hidden": false,
@@ -13978,7 +13878,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "File Name",
+                "en": "File name",
                 "fa": "نام فایل"
               },
               "hidden": false,
@@ -14225,7 +14125,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "File Name",
+                "en": "File name",
                 "fa": "نام فایل"
               },
               "hidden": false,
@@ -14952,8 +14852,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Release Reason",
-                "fa": "دلیل آزادسازی"
+                "en": "Release reason",
+                "fa": "دلیل رفع"
               },
               "hidden": false,
               "hideZero": false,
@@ -15088,8 +14988,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Release Reason",
-                "fa": "دلیل آزادسازی"
+                "en": "Release reason",
+                "fa": "دلیل رفع"
               },
               "hidden": false,
               "hideZero": false,
@@ -15208,7 +15108,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Responded By",
+                "en": "Responded by",
                 "fa": "پاسخ‌دهنده"
               },
               "hidden": false,
@@ -15308,7 +15208,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Responded By",
+                "en": "Responded by",
                 "fa": "پاسخ‌دهنده"
               },
               "hidden": false,
@@ -15645,7 +15545,7 @@
               "key": "onHold",
               "label": {
                 "en": "On hold",
-                "fa": "در تعلیق"
+                "fa": "نگه‌داشته"
               },
               "type": "bool"
             },
@@ -15685,7 +15585,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Approved By",
+                "en": "Approved by",
                 "fa": "تأییدکننده"
               },
               "hidden": false,
@@ -15889,7 +15789,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Vendor Comment",
+                "en": "Vendor comment",
                 "fa": "نظر فروشنده"
               },
               "hidden": false,
@@ -15929,7 +15829,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Approved By",
+                "en": "Approved by",
                 "fa": "تأییدکننده"
               },
               "hidden": false,
@@ -16133,7 +16033,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Vendor Comment",
+                "en": "Vendor comment",
                 "fa": "نظر فروشنده"
               },
               "hidden": false,
@@ -16426,7 +16326,6 @@
         "Instance \"viewer\": the record cannot be read here.": true,
         "Instance \"workflow-timeline\": the workflow history cannot be read here.": true
       },
-      "route": "eng-doc-details",
       "title": {
         "en": "Engineering document",
         "fa": "مدرک مهندسی"
@@ -16616,92 +16515,40 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "All",
-                    "fa": "همه"
+              "options": {
+                "also": [
+                  {
+                    "label": {
+                      "en": "Frozen",
+                      "fa": "منجمد"
+                    },
+                    "value": "Frozen"
                   },
-                  "value": ""
+                  {
+                    "label": {
+                      "en": "Overdue",
+                      "fa": "دیرکرد"
+                    },
+                    "value": "Overdue"
+                  }
+                ],
+                "any": {
+                  "en": "All",
+                  "fa": "همه"
                 },
-                {
-                  "label": {
-                    "en": "Draft",
-                    "fa": "پیش‌نویس"
-                  },
-                  "value": "Draft"
-                },
-                {
-                  "label": {
-                    "en": "Submitted",
-                    "fa": "ارسال‌شده"
-                  },
-                  "value": "Submitted"
-                },
-                {
-                  "label": {
-                    "en": "IDC Review",
-                    "fa": "بازبینی IDC"
-                  },
-                  "value": "IDC Review"
-                },
-                {
-                  "label": {
-                    "en": "Checked",
-                    "fa": "بررسی‌شده"
-                  },
-                  "value": "Checked"
-                },
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تاییدشده"
-                  },
-                  "value": "Approved"
-                },
-                {
-                  "label": {
-                    "en": "Issued",
-                    "fa": "صادرشده"
-                  },
-                  "value": "Issued"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "Rejected"
-                },
-                {
-                  "label": {
-                    "en": "Revise & resubmit",
-                    "fa": "اصلاح و ارسال مجدد"
-                  },
-                  "value": "Revise & Resubmit"
-                },
-                {
-                  "label": {
-                    "en": "Client Approved",
-                    "fa": "تایید کارفرما"
-                  },
-                  "value": "Client Approved"
-                },
-                {
-                  "label": {
-                    "en": "Frozen",
-                    "fa": "منجمد"
-                  },
-                  "value": "Frozen"
-                },
-                {
-                  "label": {
-                    "en": "Overdue",
-                    "fa": "دیرکرد"
-                  },
-                  "value": "Overdue"
-                }
-              ],
+                "of": "documents.item.state",
+                "only": [
+                  "draft",
+                  "submitted",
+                  "idc-review",
+                  "checked",
+                  "approved",
+                  "issued",
+                  "rejected",
+                  "revise",
+                  "client-approved"
+                ]
+              },
               "value": "{{params.status}}"
             }
           },
@@ -17294,7 +17141,6 @@
       "problems": {
         "Instance \"eng-docs-filters\": the filter choices cannot be read here.": true
       },
-      "route": "eng-docs",
       "title": {
         "en": "Engineering documents",
         "fa": "مدارک مهندسی"
@@ -17770,7 +17616,6 @@
         }
       },
       "permission": "EngineeringDocuments.View",
-      "route": "eng-intel",
       "title": {
         "en": "Document intelligence",
         "fa": "هوشمندسازی مدارک"
@@ -18313,7 +18158,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Raised By",
+                "en": "Raised by",
                 "fa": "مطرح‌کننده"
               },
               "hidden": false,
@@ -18457,7 +18302,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Raised By",
+                "en": "Raised by",
                 "fa": "مطرح‌کننده"
               },
               "hidden": false,
@@ -18993,7 +18838,6 @@
       "problems": {
         "Instance \"head\": the record cannot be read here.": true
       },
-      "route": "eng-intel-review",
       "title": {
         "en": "Document intelligence review",
         "fa": "بازبینی هوشمندسازی مدرک"

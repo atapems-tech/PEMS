@@ -289,7 +289,7 @@
               "filterable": true,
               "header": {
                 "en": "Size",
-                "fa": "حجم"
+                "fa": "اندازه"
               },
               "hidden": false,
               "hideZero": false,
@@ -381,7 +381,6 @@
         "Instance \"k-pending\": the record cannot be read here.": true,
         "Instance \"k-processing\": the record cannot be read here.": true
       },
-      "route": "ocr-processing",
       "title": {
         "en": "OCR Processing",
         "fa": "پردازش OCR"

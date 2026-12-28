@@ -285,7 +285,6 @@
           }
         }
       },
-      "route": "authorization-audit",
       "template": "entity-list",
       "title": {
         "en": "Authorization audit",
@@ -680,7 +679,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "authorization-effective-role",
       "title": {
         "en": "Effective permissions of a role",
         "fa": "مجوزهای مؤثر یک نقش"
@@ -1102,7 +1100,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "authorization-effective-user",
       "title": {
         "en": "Effective permissions of a user",
         "fa": "مجوزهای مؤثر یک کاربر"
@@ -1289,7 +1286,6 @@
           }
         }
       },
-      "route": "authorization-simulate",
       "template": "entity-list",
       "title": {
         "en": "Permission simulator",

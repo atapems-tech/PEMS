@@ -33775,8 +33775,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -33879,8 +33879,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -34240,8 +34240,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -34344,8 +34344,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -40568,8 +40568,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -40636,8 +40636,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -41253,8 +41253,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -41321,8 +41321,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -42992,8 +42992,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -43078,8 +43078,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -43559,8 +43559,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -43663,8 +43663,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -44181,8 +44181,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -44267,8 +44267,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -44748,8 +44748,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -44852,8 +44852,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Number",
-                "fa": "شماره"
+                "en": "Code",
+                "fa": "کد"
               },
               "hidden": false,
               "hideZero": false,
@@ -50699,8 +50699,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Order",
-                "fa": "ترتیب"
+                "*": "display-order"
               },
               "hidden": false,
               "hideZero": false,
@@ -50767,8 +50766,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Order",
-                "fa": "ترتیب"
+                "*": "display-order"
               },
               "hidden": false,
               "hideZero": false,
@@ -51056,8 +51054,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Order",
-                "fa": "ترتیب"
+                "*": "display-order"
               },
               "hidden": false,
               "hideZero": false,
@@ -51124,8 +51121,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Order",
-                "fa": "ترتیب"
+                "*": "display-order"
               },
               "hidden": false,
               "hideZero": false,
@@ -53493,14 +53489,14 @@
       }
     },
     "records": {
-      "productivity-adherence": {
+      "productivity.adherence": {
         "afterSave": "list",
         "fields": {
           "method": {},
           "period": {},
-          "scorePct": {},
-          "surveyRef": {},
-          "valueId": {
+          "score-pct": {},
+          "survey-ref": {},
+          "value": {
             "choices": [
               "v1",
               "v2",
@@ -53517,7 +53513,7 @@
           "edit": "productivity.adherence.write"
         }
       },
-      "productivity-assessment": {
+      "productivity.assessment": {
         "afterSave": "list",
         "fields": {
           "assessor1": {},
@@ -53540,7 +53536,7 @@
               "c7"
             ]
           },
-          "criterionPoints": {
+          "criterion-points": {
             "formula": "if(isEmpty(values.criterion), 0, settings['points-' + values.criterion])",
             "formulaSettings": "productivity.settings"
           },
@@ -53550,7 +53546,7 @@
           "e4": {},
           "e5": {},
           "e6": {},
-          "finalPct": {
+          "final-pct": {
             "formula": "round(min(values.average, coalesce(values.s1, 0)), 1)"
           },
           "period": {},
@@ -53563,9 +53559,9 @@
           "s4": {},
           "s5": {},
           "s6": {},
-          "scoringDate": {},
+          "scoring-date": {},
           "status": {},
-          "workingGroup": {}
+          "working-group": {}
         },
         "read": {
           "permission": "productivity.assessment.read"
@@ -53590,17 +53586,17 @@
           "edit": "productivity.assessment.write"
         }
       },
-      "productivity-assessment-service": {
+      "productivity.assessment-service": {
         "afterSave": "list",
         "fields": {
           "code": {
             "unique": true
           },
-          "lastResult": {},
+          "last-result": {},
           "name": {},
-          "nameFa": {},
-          "ownerUnit": {},
-          "serviceStatus": {
+          "name-fa": {},
+          "owner-unit": {},
+          "service-status": {
             "choices": [
               "active",
               "paused"
@@ -53627,20 +53623,20 @@
           "edit": "productivity.assessment-service.write"
         }
       },
-      "productivity-award-decision": {
+      "productivity.award-decision": {
         "afterSave": "list",
         "fields": {
           "basis": {},
-          "decidedBy": {},
-          "decision": {
+          "decided-by": {},
+          "decision-choice": {
             "choices": [
               "continue-internal",
               "participate"
             ]
           },
-          "decisionDate": {},
+          "decision-date": {},
           "period": {},
-          "targetLevel": {}
+          "target-level": {}
         },
         "read": {
           "permission": "productivity.award-decision.read"
@@ -53651,16 +53647,16 @@
           "edit": "productivity.award-decision.write"
         }
       },
-      "productivity-behaviour-code": {
+      "productivity.behaviour-code": {
         "afterSave": "list",
         "fields": {
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "statement": {},
-          "statementFa": {},
-          "valueId": {
+          "statement-fa": {},
+          "value": {
             "choices": [
               "v1",
               "v2",
@@ -53688,10 +53684,10 @@
           "edit": "productivity.behaviour-code.write"
         }
       },
-      "productivity-benchmark": {
+      "productivity.benchmark": {
         "afterSave": "list",
         "fields": {
-          "benchmarkType": {
+          "benchmark-type": {
             "choices": [
               "award-data",
               "exchange",
@@ -53714,13 +53710,13 @@
             ]
           },
           "findings": {},
-          "lessonRef": {},
+          "lesson-ref": {},
           "partner": {},
           "plan": {},
           "status": {},
           "subject": {},
           "team": {},
-          "visitDate": {}
+          "visit-date": {}
         },
         "read": {
           "permission": "productivity.benchmark.read"
@@ -53731,7 +53727,7 @@
           "edit": "productivity.benchmark.write"
         }
       },
-      "productivity-change-need": {
+      "productivity.change-need": {
         "afterSave": "list",
         "fields": {
           "code": {
@@ -53739,17 +53735,17 @@
             "unique": true
           },
           "description": {},
-          "projectId": {
+          "project": {
             "choices": [
               "demo-bp-001"
             ]
           },
-          "recordedDate": {
+          "recorded-date": {
             "default": "$now"
           },
-          "referralDate": {},
-          "referralNo": {},
-          "result": {
+          "referral-date": {},
+          "referral-no": {},
+          "result-choice": {
             "choices": [
               "approved",
               "done",
@@ -53757,9 +53753,9 @@
               "rejected"
             ]
           },
-          "resultDate": {},
-          "sourceRef": {},
-          "sourceType": {
+          "result-date": {},
+          "source-ref": {},
+          "source-type": {
             "choices": [
               "program",
               "project",
@@ -53778,7 +53774,7 @@
           "edit": "productivity.change-need.write"
         }
       },
-      "productivity-evidence-question": {
+      "productivity.evidence-question": {
         "afterSave": "list",
         "fields": {
           "code": {
@@ -53795,8 +53791,8 @@
               "c7"
             ]
           },
-          "evidenceRef": {},
-          "evidenceState": {
+          "evidence-ref": {},
+          "evidence-state": {
             "choices": [
               "deployed",
               "documented",
@@ -53805,7 +53801,7 @@
             ]
           },
           "question": {},
-          "questionFa": {}
+          "question-fa": {}
         },
         "read": {
           "permission": "productivity.evidence-question.read"
@@ -53827,10 +53823,10 @@
           "edit": "productivity.evidence-question.write"
         }
       },
-      "productivity-finding": {
+      "productivity.finding": {
         "afterSave": "list",
         "fields": {
-          "assessmentId": {
+          "assessment": {
             "choices": [
               "demo-ea-001",
               "demo-ea-002"
@@ -53842,22 +53838,22 @@
           },
           "evidence": {},
           "finding": {},
-          "findingStatus": {
+          "finding-status": {
             "choices": [
               "closed",
               "linked",
               "open"
             ]
           },
-          "findingType": {
+          "finding-type": {
             "choices": [
               "ofi",
               "strength"
             ]
           },
-          "linkedAction": {},
-          "proposedAction": {},
-          "route": {
+          "linked-action": {},
+          "proposed-action": {},
+          "route-choice": {
             "choices": [
               "change",
               "plan-action",
@@ -53876,7 +53872,7 @@
           "edit": "productivity.finding.write"
         }
       },
-      "productivity-input": {
+      "productivity.input": {
         "afterSave": "list",
         "fields": {
           "code": {
@@ -53892,16 +53888,16 @@
             ]
           },
           "description": {},
-          "inputDate": {
+          "input-date": {
             "default": "$now"
           },
-          "projectId": {
+          "project": {
             "choices": [
               "demo-bp-001"
             ]
           },
           "reason": {},
-          "source": {
+          "source-choice": {
             "choices": [
               "audit",
               "customer",
@@ -53937,19 +53933,19 @@
           "edit": "productivity.input.write"
         }
       },
-      "productivity-program": {
+      "productivity.program": {
         "afterSave": "list",
         "fields": {
           "code": {
             "numbering": "TP-{seq:2}",
             "unique": true
           },
-          "fromDate": {},
+          "from-date": {},
           "members": {},
-          "needGoal": {},
+          "need-goal": {},
           "owner": {},
-          "programTitle": {},
-          "programType": {
+          "program-title": {},
+          "program-type": {
             "choices": [
               "cultural",
               "digital",
@@ -53961,7 +53957,7 @@
           "progress": {},
           "risks": {},
           "status": {},
-          "toDate": {}
+          "to-date": {}
         },
         "read": {
           "permission": "productivity.program.read"
@@ -53972,18 +53968,18 @@
           "edit": "productivity.program.write"
         }
       },
-      "productivity-program-indicator": {
+      "productivity.program-indicator": {
         "afterSave": "list",
         "fields": {
           "baseline": {},
           "current": {},
-          "indicatorName": {},
-          "programId": {
+          "indicator-name": {},
+          "program": {
             "choices": [
               "demo-tp-01"
             ]
           },
-          "strategicLink": {},
+          "strategic-link": {},
           "target": {}
         },
         "read": {
@@ -53995,12 +53991,12 @@
           "edit": "productivity.program-indicator.write"
         }
       },
-      "productivity-program-step": {
+      "productivity.program-step": {
         "afterSave": "list",
         "fields": {
           "activity": {},
-          "dueDate": {},
-          "kotterStep": {
+          "due-date": {},
+          "kotter-step": {
             "choices": [
               "k1",
               "k2",
@@ -54014,12 +54010,12 @@
           },
           "output": {},
           "owner": {},
-          "programId": {
+          "program": {
             "choices": [
               "demo-tp-01"
             ]
           },
-          "stepStatus": {
+          "step-status": {
             "choices": [
               "cancelled",
               "done",
@@ -54037,11 +54033,11 @@
           "edit": "productivity.program-step.write"
         }
       },
-      "productivity-project": {
+      "productivity.project": {
         "afterSave": "list",
         "fields": {
           "actual": {},
-          "actualEnd": {},
+          "actual-end": {},
           "approach": {
             "choices": [
               "dmaic",
@@ -54052,16 +54048,16 @@
             "formula": "if(values.baseline == values.target, 0, round((values.baseline - coalesce(values.actual, values.baseline)) / (values.baseline - values.target) * 100, 1))"
           },
           "baseline": {},
-          "changeNeeded": {},
+          "change-needed": {},
           "code": {
             "numbering": "BP-{seq:3}",
             "unique": true
           },
-          "delayDays": {
+          "delay-days": {
             "formula": "diffDays(values['actual-end'], values['target-date'])"
           },
-          "indicatorName": {},
-          "inputId": {
+          "indicator-name": {},
+          "input": {
             "choices": [
               "demo-in-001",
               "demo-in-002"
@@ -54072,10 +54068,10 @@
           },
           "lessons": {},
           "problem": {},
-          "projectTitle": {},
+          "project-title": {},
           "risks": {},
           "scope": {},
-          "stageId": {
+          "stage": {
             "choices": [
               "act",
               "analyse",
@@ -54094,7 +54090,7 @@
             "formulaSettings": "productivity.settings"
           },
           "target": {},
-          "targetDate": {},
+          "target-date": {},
           "unit": {},
           "uom": {}
         },
@@ -54124,17 +54120,17 @@
           "edit": "productivity.project.write"
         }
       },
-      "productivity-project-member": {
+      "productivity.project-member": {
         "afterSave": "list",
         "fields": {
           "member": {},
-          "projectId": {
+          "project": {
             "choices": [
               "demo-bp-001"
             ]
           },
           "role": {},
-          "tool": {
+          "tool-choice": {
             "choices": [
               "fishbone",
               "pareto",
@@ -54156,19 +54152,19 @@
           "edit": "productivity.project-member.write"
         }
       },
-      "productivity-project-step": {
+      "productivity.project-step": {
         "afterSave": "list",
         "fields": {
           "activity": {},
-          "endDate": {},
+          "end-date": {},
           "owner": {},
-          "projectId": {
+          "project": {
             "choices": [
               "demo-bp-001"
             ]
           },
-          "startDate": {},
-          "stepStatus": {
+          "start-date": {},
+          "step-status": {
             "choices": [
               "cancelled",
               "done",
@@ -54186,12 +54182,12 @@
           "edit": "productivity.project-step.write"
         }
       },
-      "productivity-readiness": {
+      "productivity.readiness": {
         "afterSave": "list",
         "fields": {
           "ability": {},
-          "affectedUnits": {},
-          "assessDate": {},
+          "affected-units": {},
+          "assess-date": {},
           "assessor": {},
           "awareness": {},
           "code": {
@@ -54201,7 +54197,7 @@
           "desire": {},
           "evidence": {},
           "knowledge": {},
-          "mainGap": {
+          "main-gap": {
             "choices": [
               "ability",
               "awareness",
@@ -54214,7 +54210,7 @@
             "formulaSettings": "productivity.settings"
           },
           "people": {},
-          "programId": {
+          "program": {
             "choices": [
               "demo-tp-01"
             ]
@@ -54230,11 +54226,11 @@
           "edit": "productivity.readiness.write"
         }
       },
-      "productivity-readiness-action": {
+      "productivity.readiness-action": {
         "afterSave": "list",
         "fields": {
           "action": {},
-          "component": {
+          "component-choice": {
             "choices": [
               "ability",
               "awareness",
@@ -54243,14 +54239,14 @@
               "reinforcement"
             ]
           },
-          "dueDate": {},
+          "due-date": {},
           "owner": {},
-          "readinessId": {
+          "readiness": {
             "choices": [
               "demo-rd-01"
             ]
           },
-          "stepStatus": {
+          "step-status": {
             "choices": [
               "cancelled",
               "done",
@@ -54268,10 +54264,10 @@
           "edit": "productivity.readiness-action.write"
         }
       },
-      "productivity-redesign": {
+      "productivity.redesign": {
         "afterSave": "list",
         "fields": {
-          "decision": {
+          "decision-choice": {
             "choices": [
               "later",
               "no",
@@ -54282,7 +54278,7 @@
           "effort": {},
           "gap": {},
           "note": {},
-          "processName": {},
+          "process-name": {},
           "risk": {},
           "strategy": {},
           "total": {
@@ -54299,16 +54295,16 @@
           "edit": "productivity.redesign.write"
         }
       },
-      "productivity-saving": {
+      "productivity.saving": {
         "afterSave": "list",
         "fields": {
-          "addedBenefit": {},
-          "addedCost": {},
+          "added-benefit": {},
+          "added-cost": {},
           "adjusted": {
             "formula": "round(values.net * values['confidence-factor'], 0)"
           },
-          "baselinePeriod": {},
-          "baselineSource": {},
+          "baseline-period": {},
+          "baseline-source": {},
           "code": {
             "numbering": "SV-{jyyyy}-{seq:3}",
             "unique": true
@@ -54320,30 +54316,30 @@
               "expert"
             ]
           },
-          "confidenceFactor": {
+          "confidence-factor": {
             "formula": "if(values.confidence == 'confirmed', settings['factor-confirmed'], values.confidence == 'expert', settings['factor-expert'], settings['factor-assumed'])",
             "formulaSettings": "productivity.settings"
           },
-          "confirmedAmount": {
+          "confirmed-amount": {
             "writeRoles": [
               "Productivity.FinanceReviewer",
               "SystemAdmin"
             ]
           },
           "evidence": {},
-          "financeDate": {
+          "finance-date": {
             "writeRoles": [
               "Productivity.FinanceReviewer",
               "SystemAdmin"
             ]
           },
-          "financeReason": {
+          "finance-reason": {
             "writeRoles": [
               "Productivity.FinanceReviewer",
               "SystemAdmin"
             ]
           },
-          "financeResult": {
+          "finance-result": {
             "choices": [
               "confirmed",
               "corrected",
@@ -54358,44 +54354,44 @@
           "gross": {
             "formula": "round((coalesce(values['unit-cost-before'], 0) - coalesce(values['unit-cost-after'], 0)) * coalesce(values['yearly-volume'], 0) + coalesce(values['added-benefit'], 0), 0)"
           },
-          "horizonSaving": {
+          "horizon-saving": {
             "formula": "values.adjusted * coalesce(values['horizon-years'], settings['horizon-years']) - coalesce(values['one-off-cost'], 0)",
             "formulaSettings": "productivity.settings"
           },
-          "horizonYears": {
+          "horizon-years": {
             "default": 3
           },
           "net": {
             "formula": "values.gross - coalesce(values['added-cost'], 0)"
           },
-          "nonFinancial": {},
-          "oneOffCost": {},
-          "paybackMonths": {
+          "non-financial": {},
+          "one-off-cost": {},
+          "payback-months": {
             "formula": "if(values.adjusted > 0, round(coalesce(values['one-off-cost'], 0) / (values.adjusted / 12), 1), 0)"
           },
-          "projectId": {
+          "project": {
             "choices": [
               "demo-bp-001"
             ]
           },
-          "savingType": {
+          "saving-type": {
             "choices": [
               "avoided",
               "non-financial",
               "tangible"
             ]
           },
-          "sourceKind": {
+          "source-kind": {
             "choices": [
               "project",
               "suggestion"
             ]
           },
-          "sourceRef": {},
+          "source-ref": {},
           "status": {},
-          "unitCostAfter": {},
-          "unitCostBefore": {},
-          "yearlyVolume": {}
+          "unit-cost-after": {},
+          "unit-cost-before": {},
+          "yearly-volume": {}
         },
         "read": {
           "permission": "productivity.saving.read"
@@ -54406,25 +54402,25 @@
           "edit": "productivity.saving.write"
         }
       },
-      "productivity-settings": {
+      "productivity.settings": {
         "afterSave": "list",
         "fields": {
-          "factorAssumed": {},
-          "factorConfirmed": {},
-          "factorExpert": {},
-          "gapLevel": {},
-          "horizonYears": {},
+          "factor-assumed": {},
+          "factor-confirmed": {},
+          "factor-expert": {},
+          "gap-level": {},
+          "horizon-years": {},
           "note": {},
-          "pointsC1": {},
-          "pointsC2": {},
-          "pointsC3": {},
-          "pointsC4": {},
-          "pointsC5": {},
-          "pointsC6": {},
-          "pointsC7": {},
-          "successPct": {},
+          "points-c1": {},
+          "points-c2": {},
+          "points-c3": {},
+          "points-c4": {},
+          "points-c5": {},
+          "points-c6": {},
+          "points-c7": {},
+          "success-pct": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "productivity.settings.read"
@@ -54435,7 +54431,7 @@
           "edit": "productivity.settings.write"
         }
       },
-      "productivity-stage": {
+      "productivity.stage": {
         "afterSave": "list",
         "fields": {
           "approach": {
@@ -54447,9 +54443,9 @@
           "code": {
             "unique": true
           },
-          "displayOrder": {},
+          "display-order": {},
           "name": {},
-          "nameFa": {}
+          "name-fa": {}
         },
         "read": {
           "permission": "productivity.stage.read"
@@ -54471,18 +54467,18 @@
           "edit": "productivity.stage.write"
         }
       },
-      "productivity-standardization": {
+      "productivity.standardization": {
         "afterSave": "list",
         "fields": {
           "action": {},
-          "dueDate": {},
+          "due-date": {},
           "owner": {},
-          "projectId": {
+          "project": {
             "choices": [
               "demo-bp-001"
             ]
           },
-          "stepStatus": {
+          "step-status": {
             "choices": [
               "cancelled",
               "done",
@@ -54500,17 +54496,17 @@
           "edit": "productivity.standardization.write"
         }
       },
-      "productivity-value": {
+      "productivity.value": {
         "afterSave": "list",
         "fields": {
           "code": {
             "unique": true
           },
           "description": {},
-          "descriptionFa": {},
-          "displayOrder": {},
+          "description-fa": {},
+          "display-order": {},
           "name": {},
-          "nameFa": {}
+          "name-fa": {}
         },
         "read": {
           "permission": "productivity.value.read"
@@ -54532,7 +54528,7 @@
           "edit": "productivity.value.write"
         }
       },
-      "productivity-working-group": {
+      "productivity.working-group": {
         "afterSave": "list",
         "fields": {
           "code": {
@@ -54549,9 +54545,9 @@
               "c7"
             ]
           },
-          "memberUnits": {},
+          "member-units": {},
           "name": {},
-          "nameFa": {},
+          "name-fa": {},
           "secretary": {}
         },
         "read": {

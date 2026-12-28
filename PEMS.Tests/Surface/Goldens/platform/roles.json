@@ -544,7 +544,6 @@
           }
         }
       },
-      "route": "roles",
       "template": "entity-list",
       "title": {
         "en": "Roles",

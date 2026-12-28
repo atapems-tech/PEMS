@@ -441,7 +441,6 @@
         }
       },
       "permission": "Transmittal.View",
-      "route": "transmittals",
       "title": {
         "en": "Transmittal registry",
         "fa": "ثبت ترنسمیتال‌ها"

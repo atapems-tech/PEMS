@@ -2072,7 +2072,6 @@
           }
         }
       },
-      "route": "storage-locations",
       "template": "entity-list",
       "title": {
         "en": "Storage locations",
@@ -2389,7 +2388,6 @@
           "component": "content-blocks"
         }
       },
-      "route": "storage-providers",
       "template": "entity-list",
       "title": {
         "en": "Storage providers",
@@ -2717,7 +2715,6 @@
           "component": "content-blocks"
         }
       },
-      "route": "storage-routing",
       "template": "entity-list",
       "title": {
         "en": "Storage routing",

@@ -1038,7 +1038,6 @@
           }
         }
       },
-      "route": "assets",
       "template": "entity-list",
       "title": {
         "en": "Assets",

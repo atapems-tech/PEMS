@@ -222,7 +222,6 @@
           }
         }
       },
-      "route": "security-events",
       "template": "entity-list",
       "title": {
         "en": "Security events",

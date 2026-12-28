@@ -1976,7 +1976,7 @@
           "kind": "text",
           "label": {
             "en": "Certificate number",
-            "fa": "شماره گواهی"
+            "fa": "شماره گواهینامه"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -2161,7 +2161,7 @@
           "kind": "text",
           "label": {
             "en": "Certificate number",
-            "fa": "شماره گواهی"
+            "fa": "شماره گواهینامه"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -2746,19 +2746,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -2817,19 +2811,13 @@
         "employeeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Employee id",
-            "fa": "شناسه کارمند"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Employee id is required.",
-              "fa": "شناسه کارمند الزامی است."
-            }
-          },
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
@@ -3266,7 +3254,7 @@
           "kind": "select",
           "label": {
             "en": "Proficiency",
-            "fa": "سطح تسلط"
+            "fa": "سطح"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3394,7 +3382,7 @@
           "kind": "select",
           "label": {
             "en": "Proficiency",
-            "fa": "سطح تسلط"
+            "fa": "سطح"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4768,7 +4756,6 @@
         "Instance \"t-team-role\": the record cannot be read here.": true,
         "Instance \"t-type\": the record cannot be read here.": true
       },
-      "route": "employee-details",
       "title": {
         "en": "Employee details",
         "fa": "جزئیات کارمند"

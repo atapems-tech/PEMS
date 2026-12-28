@@ -110,7 +110,7 @@
               "filterable": true,
               "header": {
                 "en": "Prints",
-                "fa": "چاپ"
+                "fa": "تعداد چاپ"
               },
               "hidden": false,
               "hideZero": false,
@@ -144,7 +144,7 @@
               "filterable": true,
               "header": {
                 "en": "Symbology",
-                "fa": "نوع"
+                "fa": "نوع بارکد"
               },
               "hidden": false,
               "hideZero": false,
@@ -161,7 +161,7 @@
               "filterable": true,
               "header": {
                 "en": "Target id",
-                "fa": "شناسه"
+                "fa": "شناسه‌ی هدف"
               },
               "hidden": false,
               "hideZero": false,
@@ -198,7 +198,6 @@
         }
       },
       "permission": "Barcode.View",
-      "route": "barcodes",
       "title": {
         "en": "Barcode",
         "fa": "بارکد"

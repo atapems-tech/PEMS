@@ -1608,7 +1608,6 @@
         }
       },
       "permission": "EngineeringDocuments.View",
-      "route": "executive-dashboard",
       "title": {
         "en": "Executive Dashboard",
         "fa": "داشبورد مدیریتی"

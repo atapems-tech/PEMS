@@ -4221,7 +4221,7 @@
           "kind": "text",
           "label": {
             "en": "Sheet",
-            "fa": "برگه"
+            "fa": "شیت"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4297,7 +4297,7 @@
           "kind": "text",
           "label": {
             "en": "Zone",
-            "fa": "ناحیه"
+            "fa": "زون"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4618,7 +4618,7 @@
           "kind": "text",
           "label": {
             "en": "Sheet",
-            "fa": "برگه"
+            "fa": "شیت"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4694,7 +4694,7 @@
           "kind": "text",
           "label": {
             "en": "Zone",
-            "fa": "ناحیه"
+            "fa": "زون"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4955,8 +4955,8 @@
     },
     "/f/vdr-comment-sheet": {
       "fieldOrder": [
-        "vdrItemId",
         "submissionId",
+        "vdrItemId",
         "file"
       ],
       "fields": {
@@ -4990,8 +4990,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Submission",
-            "fa": "ارسال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5044,8 +5044,8 @@
     },
     "/f/vdr-comment-sheet/{id}": {
       "fieldOrder": [
-        "vdrItemId",
         "submissionId",
+        "vdrItemId",
         "file"
       ],
       "fields": {
@@ -5079,8 +5079,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Submission",
-            "fa": "ارسال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5369,7 +5369,7 @@
           "kind": "date",
           "label": {
             "en": "Planned first issue",
-            "fa": "تاریخ برنامه‌ریزی‌شده‌ی اولین صدور"
+            "fa": "تاریخ برنامه‌ای اولین صدور"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5474,7 +5474,7 @@
           "kind": "text",
           "label": {
             "en": "Typology code",
-            "fa": "کد تایپولوژی"
+            "fa": "کد تیپولوژی"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5502,7 +5502,7 @@
           "kind": "select",
           "label": {
             "en": "Vendor",
-            "fa": "وندور"
+            "fa": "فروشنده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5769,7 +5769,7 @@
           "kind": "date",
           "label": {
             "en": "Planned first issue",
-            "fa": "تاریخ برنامه‌ریزی‌شده‌ی اولین صدور"
+            "fa": "تاریخ برنامه‌ای اولین صدور"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5874,7 +5874,7 @@
           "kind": "text",
           "label": {
             "en": "Typology code",
-            "fa": "کد تایپولوژی"
+            "fa": "کد تیپولوژی"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5902,7 +5902,7 @@
           "kind": "select",
           "label": {
             "en": "Vendor",
-            "fa": "وندور"
+            "fa": "فروشنده"
           },
           "labelHidden": false,
           "multiple": false,
@@ -5967,8 +5967,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6031,8 +6031,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6070,8 +6070,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6109,8 +6109,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6429,8 +6429,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6493,8 +6493,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6529,17 +6529,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6568,17 +6568,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6607,17 +6607,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6646,17 +6646,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6687,17 +6687,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -6778,17 +6778,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -7112,8 +7112,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7263,8 +7263,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7327,8 +7327,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7391,8 +7391,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7421,8 +7421,8 @@
     },
     "/f/vdr-reply-sheet": {
       "fieldOrder": [
-        "vdrItemId",
         "submissionId",
+        "vdrItemId",
         "file"
       ],
       "fields": {
@@ -7456,8 +7456,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Submission",
-            "fa": "ارسال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7510,8 +7510,8 @@
     },
     "/f/vdr-reply-sheet/{id}": {
       "fieldOrder": [
-        "vdrItemId",
         "submissionId",
+        "vdrItemId",
         "file"
       ],
       "fields": {
@@ -7545,8 +7545,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Submission",
-            "fa": "ارسال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7658,8 +7658,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7747,8 +7747,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8458,7 +8458,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "شرح"
+            "fa": "شرح مدرک"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8507,7 +8507,7 @@
           "kind": "date",
           "label": {
             "en": "Planned first issue",
-            "fa": "اولین صدور برنامه‌ریزی‌شده"
+            "fa": "تاریخ برنامه‌ای اولین صدور"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8530,8 +8530,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8650,7 +8650,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "شرح"
+            "fa": "شرح مدرک"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8699,7 +8699,7 @@
           "kind": "date",
           "label": {
             "en": "Planned first issue",
-            "fa": "اولین صدور برنامه‌ریزی‌شده"
+            "fa": "تاریخ برنامه‌ای اولین صدور"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8722,8 +8722,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8777,8 +8777,8 @@
     },
     "/f/vdr-upload-ftp": {
       "fieldOrder": [
-        "vdrItemId",
         "submissionId",
+        "vdrItemId",
         "file"
       ],
       "fields": {
@@ -8816,8 +8816,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Submission",
-            "fa": "ارسال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8870,8 +8870,8 @@
     },
     "/f/vdr-upload-ftp/{id}": {
       "fieldOrder": [
-        "vdrItemId",
         "submissionId",
+        "vdrItemId",
         "file"
       ],
       "fields": {
@@ -8909,8 +8909,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Submission",
-            "fa": "ارسال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -9779,7 +9779,6 @@
         "Instance \"vdr-filters\": the filter choices cannot be read here.": true,
         "Instance \"vdr-vendor-risk\": the record cannot be read here.": true
       },
-      "route": "vdr",
       "title": {
         "en": "Vendor document register (VDR)",
         "fa": "ثبت مدارک فروشندگان (VDR)"
@@ -10298,7 +10297,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Raised By",
+                "en": "Raised by",
                 "fa": "مطرح‌کننده"
               },
               "hidden": false,
@@ -10315,7 +10314,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Required Action",
+                "en": "Required action",
                 "fa": "اقدام لازم"
               },
               "hidden": false,
@@ -10580,7 +10579,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Raised By",
+                "en": "Raised by",
                 "fa": "مطرح‌کننده"
               },
               "hidden": false,
@@ -10597,7 +10596,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Required Action",
+                "en": "Required action",
                 "fa": "اقدام لازم"
               },
               "hidden": false,
@@ -11720,7 +11719,7 @@
                   "key": "comment-sheet-file",
                   "label": {
                     "en": "Comment sheet file",
-                    "fa": "فایل برگه‌ی نظر"
+                    "fa": "فایل برگه نظر"
                   },
                   "method": "get",
                   "showWhen": "row.canCommentSheet == false",
@@ -11734,7 +11733,7 @@
                   "key": "reply-sheet-file",
                   "label": {
                     "en": "Reply sheet file",
-                    "fa": "فایل برگه‌ی پاسخ"
+                    "fa": "فایل برگه پاسخ"
                   },
                   "method": "get",
                   "showWhen": "row.canReplySheet == false",
@@ -11797,7 +11796,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Comment Date",
+                "en": "Comment date",
                 "fa": "تاریخ نظر"
               },
               "hidden": false,
@@ -12018,7 +12017,7 @@
                   "key": "comment-sheet-file",
                   "label": {
                     "en": "Comment sheet file",
-                    "fa": "فایل برگه‌ی نظر"
+                    "fa": "فایل برگه نظر"
                   },
                   "method": "get",
                   "showWhen": "row.canCommentSheet == false",
@@ -12032,7 +12031,7 @@
                   "key": "reply-sheet-file",
                   "label": {
                     "en": "Reply sheet file",
-                    "fa": "فایل برگه‌ی پاسخ"
+                    "fa": "فایل برگه پاسخ"
                   },
                   "method": "get",
                   "showWhen": "row.canReplySheet == false",
@@ -12095,7 +12094,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Comment Date",
+                "en": "Comment date",
                 "fa": "تاریخ نظر"
               },
               "hidden": false,
@@ -12270,7 +12269,6 @@
         "Instance \"viewer\": the record cannot be read here.": true,
         "Instance \"workflow-timeline\": the workflow history cannot be read here.": true
       },
-      "route": "vdr-details",
       "title": {
         "en": "Vendor document",
         "fa": "مدرک فروشنده"
@@ -12483,7 +12481,6 @@
         }
       },
       "permission": "VDR.View",
-      "route": "vdr-import",
       "title": {
         "en": "VDR import",
         "fa": "ورود VDR"
@@ -16020,7 +16017,6 @@
       "vdr-upload-ftp"
     ],
     "menu": [
-      "vdr-menu",
       "vdr.item-model-menu",
       "vdr.settings-model-menu"
     ],
@@ -16545,17 +16541,6 @@
       },
       "titleKey": "Vendor Document Register (VDR)",
       "url": "/p/vdr"
-    },
-    "vdr": {
-      "active": false,
-      "kind": "Section",
-      "order": 620,
-      "rule": "Always",
-      "title": {
-        "en": "Vendor documents (VDR)",
-        "fa": "مدارک سازندگان (VDR)"
-      },
-      "titleKey": "Vendor documents (VDR)"
     },
     "vdr.settings": {
       "kind": "Link",

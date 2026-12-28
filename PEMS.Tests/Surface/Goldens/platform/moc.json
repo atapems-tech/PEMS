@@ -572,11 +572,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -611,11 +611,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -651,11 +651,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -716,11 +716,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -780,11 +780,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -819,11 +819,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -859,11 +859,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -924,11 +924,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -988,11 +988,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1027,11 +1027,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1071,7 +1071,7 @@
           "kind": "text",
           "label": {
             "en": "Implementation",
-            "fa": "شرح اجرا"
+            "fa": "اجرا"
           },
           "labelHidden": false,
           "maxLength": 4000,
@@ -1092,11 +1092,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1136,7 +1136,7 @@
           "kind": "text",
           "label": {
             "en": "Implementation",
-            "fa": "شرح اجرا"
+            "fa": "اجرا"
           },
           "labelHidden": false,
           "maxLength": 4000,
@@ -1157,11 +1157,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1197,11 +1197,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1262,11 +1262,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1377,11 +1377,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1467,11 +1467,11 @@
         "mocId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "MOC id",
-            "fa": "شناسه‌ی MOC"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1767,7 +1767,7 @@
           "kind": "checkbox",
           "label": {
             "en": "Training required",
-            "fa": "نیازمند آموزش"
+            "fa": "نیاز به آموزش"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2559,9 +2559,6 @@
     "page": [
       "moc.change",
       "moc.change-details"
-    ],
-    "permission-set": [
-      "moc-entities"
     ],
     "workflow": [
       "moc.change"

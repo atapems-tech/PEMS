@@ -546,7 +546,6 @@
         "Instance \"t-updated\": the record cannot be read here.": true,
         "Instance \"t-valid\": the record cannot be read here.": true
       },
-      "route": "staged-import-review",
       "title": {
         "en": "Review & commit an import batch",
         "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت"

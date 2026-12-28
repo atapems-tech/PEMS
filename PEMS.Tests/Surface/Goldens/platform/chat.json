@@ -612,7 +612,6 @@
           "component": "content-blocks"
         }
       },
-      "route": "chat-assistant",
       "title": {
         "en": "Engineering Chat Assistant",
         "fa": "دستیار گفتگوی مهندسی"

@@ -4551,10 +4551,10 @@
   "facts": {
     "flows": {},
     "records": {
-      "indicators-indicator": {
+      "indicators.indicator": {
         "afterSave": "list",
         "fields": {
-          "approval": {
+          "approval-choice": {
             "choices": [
               "approved",
               "draft",
@@ -4564,7 +4564,7 @@
           "code": {
             "unique": true
           },
-          "direction": {
+          "direction-choice": {
             "choices": [
               "down",
               "range",
@@ -4573,9 +4573,9 @@
           },
           "formula": {},
           "name": {},
-          "nameFa": {},
+          "name-fa": {},
           "owner": {},
-          "period": {
+          "period-choice": {
             "choices": [
               "half",
               "month",
@@ -4584,7 +4584,7 @@
             ]
           },
           "process": {},
-          "source": {
+          "source-choice": {
             "choices": [
               "bank",
               "proposed"
@@ -4613,13 +4613,13 @@
           "edit": "indicators.indicator.write"
         }
       },
-      "indicators-value": {
+      "indicators.value": {
         "afterSave": "list",
         "fields": {
-          "enteredBy": {
+          "entered-by": {
             "default": "$user"
           },
-          "indicatorId": {
+          "indicator": {
             "choices": [
               "erm-01",
               "erm-02",

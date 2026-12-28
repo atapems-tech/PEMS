@@ -326,7 +326,6 @@
         }
       },
       "permission": "WorkOrder.View",
-      "route": "calendar-my-work",
       "title": {
         "en": "My Work",
         "fa": "کار من"

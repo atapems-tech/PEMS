@@ -2281,19 +2281,19 @@
     },
     "/f/reliability-cbm-strategy-create": {
       "fieldOrder": [
-        "equipmentId",
         "conditionMonitoringPointId",
+        "equipmentId",
         "justification"
       ],
       "fields": {
         "conditionMonitoringPointId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Monitoring point id",
-            "fa": "شناسه نقطه پایش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2372,19 +2372,19 @@
     },
     "/f/reliability-cbm-strategy-create/{id}": {
       "fieldOrder": [
-        "equipmentId",
         "conditionMonitoringPointId",
+        "equipmentId",
         "justification"
       ],
       "fields": {
         "conditionMonitoringPointId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Monitoring point id",
-            "fa": "شناسه نقطه پایش"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2527,7 +2527,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -2721,7 +2721,7 @@
           "kind": "textArea",
           "label": {
             "en": "Description",
-            "fa": "توضیحات"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 1000,
@@ -2882,11 +2882,11 @@
         "pointId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Point id",
-            "fa": "شناسه نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2946,11 +2946,11 @@
         "pointId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Point id",
-            "fa": "شناسه نقطه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -4854,7 +4854,7 @@
               "filterable": true,
               "header": {
                 "en": "Repeat failures",
-                "fa": "تکرار"
+                "fa": "خرابی تکراری"
               },
               "hidden": false,
               "hideZero": false,
@@ -5622,7 +5622,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability",
       "title": {
         "en": "Reliability analysis",
         "fa": "تحلیل قابلیت اطمینان"
@@ -5792,7 +5791,7 @@
               "filterable": true,
               "header": {
                 "en": "Generated",
-                "fa": "تولید"
+                "fa": "تاریخ تولید"
               },
               "hidden": false,
               "hideZero": false,
@@ -5982,7 +5981,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "reliability-ai-insights",
       "title": {
         "en": "AI reliability insights",
         "fa": "بینش‌های هوشمند قابلیت اطمینان"
@@ -6441,7 +6439,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-cbm-dashboard",
       "title": {
         "en": "CBM dashboard",
         "fa": "داشبورد CBM"
@@ -6563,7 +6560,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "reliability-class",
       "title": {
         "en": "Class reliability",
         "fa": "قابلیت اطمینان کلاس"
@@ -6741,7 +6737,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "reliability-class-intelligence",
       "title": {
         "en": "Class intelligence",
         "fa": "هوشمندی کلاس"
@@ -7202,7 +7197,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-condition-monitoring",
       "title": {
         "en": "Condition monitoring",
         "fa": "پایش وضعیت"
@@ -7385,7 +7379,7 @@
               "filterable": true,
               "header": {
                 "en": "Repeat failures",
-                "fa": "تکرار"
+                "fa": "خرابی تکراری"
               },
               "hidden": false,
               "hideZero": false,
@@ -9081,7 +9075,7 @@
               "filterable": true,
               "header": {
                 "en": "Window (days)",
-                "fa": "پنجره (روز)"
+                "fa": "بازه (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -9219,7 +9213,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-dashboard",
       "title": {
         "en": "Enterprise reliability dashboard",
         "fa": "داشبورد قابلیت اطمینان سازمانی"
@@ -9692,7 +9685,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-data-quality",
       "title": {
         "en": "Reliability data quality",
         "fa": "کیفیت داده قابلیت اطمینان"
@@ -10156,7 +10148,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "reliability-equipment",
       "title": {
         "en": "Equipment reliability",
         "fa": "قابلیت اطمینان تجهیز"
@@ -10431,7 +10422,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "reliability-equipment-profile",
       "title": {
         "en": "Equipment intelligence",
         "fa": "هوشمندی تجهیز"
@@ -11499,7 +11489,7 @@
               "filterable": true,
               "header": {
                 "en": "Window (days)",
-                "fa": "پنجره (روز)"
+                "fa": "بازه (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -11643,7 +11633,6 @@
         "Instance \"k-pm\": the record cannot be read here.": true,
         "Instance \"k-repeat\": the record cannot be read here.": true
       },
-      "route": "reliability-intelligence",
       "title": {
         "en": "Maintenance intelligence",
         "fa": "هوشمندی نگهداری"
@@ -11778,7 +11767,7 @@
               "filterable": true,
               "header": {
                 "en": "Training data",
-                "fa": "داده آموزش"
+                "fa": "داده‌ی آموزش"
               },
               "hidden": false,
               "hideZero": false,
@@ -11933,7 +11922,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-predictive",
       "title": {
         "en": "Predictive maintenance",
         "fa": "نگهداری پیش‌بینانه"
@@ -12428,7 +12416,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-ram",
       "title": {
         "en": "RAM and Weibull",
         "fa": "RAM و وایبول"
@@ -12630,7 +12617,7 @@
               "filterable": true,
               "header": {
                 "en": "Generated",
-                "fa": "تولید"
+                "fa": "تاریخ تولید"
               },
               "hidden": false,
               "hideZero": false,
@@ -12681,7 +12668,7 @@
               "filterable": true,
               "header": {
                 "en": "Repeat failures",
-                "fa": "تکرار"
+                "fa": "خرابی تکراری"
               },
               "hidden": false,
               "hideZero": false,
@@ -12783,7 +12770,7 @@
               "filterable": true,
               "header": {
                 "en": "Window (days)",
-                "fa": "پنجره"
+                "fa": "بازه (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -12806,7 +12793,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "reliability-rcm-feedback",
       "title": {
         "en": "RCM feedback",
         "fa": "بازخورد RCM"
@@ -13143,7 +13129,6 @@
         }
       },
       "permission": "Reliability.View",
-      "route": "reliability-simulation",
       "title": {
         "en": "Monte Carlo simulation",
         "fa": "شبیه‌سازی مونت‌کارلو"
@@ -13488,7 +13473,6 @@
       "problems": {
         "Instance \"trend-chart.chart\": the chart cannot be read here.": true
       },
-      "route": "reliability-trend",
       "title": {
         "en": "Condition monitoring trend",
         "fa": "روند پایش وضعیت"

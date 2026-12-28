@@ -17,9 +17,9 @@ public class PermissionService(PEMSDbContext context, IAccessControlService acce
             .Select(g => g.Permission!.Name).ToListAsync();
 
     /// <summary>A right that is taken back keeps its row, switched off, so no install gives it again.</summary>
-    public async Task SetAsync(string roleName, IReadOnlyCollection<string> rights, IReadOnlySet<string> held)
+    public async Task<bool> SetAsync(string roleName, IReadOnlyCollection<string> rights, IReadOnlySet<string> held)
     {
-        if (await context.Roles.Where(r => r.Name == roleName).Select(r => (int?)r.Id).FirstOrDefaultAsync() is not { } roleId) return;
+        if (await context.Roles.Where(r => r.Name == roleName).Select(r => (int?)r.Id).FirstOrDefaultAsync() is not { } roleId) return false;
         var permissions = await context.Permissions.Where(p => rights.Contains(p.Name)).ToDictionaryAsync(p => p.Name, StringComparer.OrdinalIgnoreCase);
         var stored = await context.RolePermissionGrants.Where(g => g.RoleId == roleId && rights.Contains(g.Permission!.Name))
             .ToDictionaryAsync(g => g.PermissionId);
@@ -31,5 +31,6 @@ public class PermissionService(PEMSDbContext context, IAccessControlService acce
                 context.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId, Permission = permission ?? Permission.Of(name) });
         }
         await context.SaveChangesAsync();
+        return true;
     }
 }

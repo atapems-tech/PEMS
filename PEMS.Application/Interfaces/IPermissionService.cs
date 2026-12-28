@@ -9,6 +9,7 @@ public interface IPermissionService
     /// <summary>Those of <paramref name="rights"/> the role holds.</summary>
     Task<IReadOnlyList<string>> HeldAsync(string roleName, IReadOnlyCollection<string> rights);
 
-    /// <summary>The role holds those of <paramref name="rights"/> that are in <paramref name="held"/> and no other of them. Its other rights stay.</summary>
-    Task SetAsync(string roleName, IReadOnlyCollection<string> rights, IReadOnlySet<string> held);
+    /// <summary>The role holds those of <paramref name="rights"/> that are in <paramref name="held"/> and no other of them. Its other rights stay. False: there is no
+    /// such role.</summary>
+    Task<bool> SetAsync(string roleName, IReadOnlyCollection<string> rights, IReadOnlySet<string> held);
 }

@@ -406,7 +406,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "employees",
       "title": {
         "en": "Employees",
         "fa": "کارکنان"

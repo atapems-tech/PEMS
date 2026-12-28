@@ -256,7 +256,7 @@
           "kind": "text",
           "label": {
             "en": "Plant",
-            "fa": "واحد"
+            "fa": "کارخانه"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -452,7 +452,7 @@
           "kind": "text",
           "label": {
             "en": "Plant",
-            "fa": "واحد"
+            "fa": "کارخانه"
           },
           "labelHidden": false,
           "maxLength": 100,
@@ -700,7 +700,7 @@
               "filterable": true,
               "header": {
                 "en": "Plant",
-                "fa": "واحد"
+                "fa": "کارخانه"
               },
               "hidden": false,
               "hideZero": false,
@@ -747,7 +747,6 @@
         }
       },
       "permission": "FunctionalLocation.View",
-      "route": "functional-locations",
       "template": "entity-list",
       "title": {
         "en": "Functional locations",

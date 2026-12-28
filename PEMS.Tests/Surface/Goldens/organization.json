@@ -3003,17 +3003,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -3042,17 +3042,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -3081,17 +3081,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -3120,17 +3120,17 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Import batch ID",
-            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "readOnly": true,
+          "readOnly": false,
           "reload": false,
           "required": true,
           "reveal": false,
@@ -4446,7 +4446,6 @@
           }
         }
       },
-      "route": "organization-chart",
       "title": {
         "en": "Organization chart",
         "fa": "نمودار سازمانی"
@@ -4658,7 +4657,6 @@
           }
         }
       },
-      "route": "organization-import",
       "title": {
         "en": "Organization Import",
         "fa": "ایمپورت ساختار سازمانی"
@@ -4951,7 +4949,6 @@
         "Instance \"t-updated\": the record cannot be read here.": true,
         "Instance \"t-valid\": the record cannot be read here.": true
       },
-      "route": "organization-import-review",
       "title": {
         "en": "Review the organization import",
         "fa": "بازبینی ایمپورت ساختار سازمانی"
@@ -5069,7 +5066,7 @@
               "filterable": true,
               "header": {
                 "en": "Submitted",
-                "fa": "ارسال"
+                "fa": "ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -5173,7 +5170,7 @@
               "filterable": true,
               "header": {
                 "en": "Submitted",
-                "fa": "ارسال"
+                "fa": "ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -5825,7 +5822,6 @@
         "Instance \"k-with-parent\": the record cannot be read here.": true,
         "Instance \"k-with-primary\": the record cannot be read here.": true
       },
-      "route": "organization-issues",
       "title": {
         "en": "Organization issues",
         "fa": "مشکلات ساختار سازمانی"
@@ -6415,7 +6411,6 @@
           }
         }
       },
-      "route": "organization-positions",
       "title": {
         "en": "Organization positions",
         "fa": "سمت‌های سازمانی"
@@ -7347,7 +7342,6 @@
               "SystemAdmin"
             ]
           },
-          "photo-path": {},
           "shift": {
             "readRoles": [
               "EngineeringManager",

@@ -29,7 +29,7 @@ public sealed class PermissionMatrixDefinitionsTests
         public Task<bool> HasPermissionAsync(IEnumerable<string> userRoles, string moduleName, string action) => Task.FromResult(true);
         public Task<IReadOnlyList<string>> HeldAsync(string roleName, IReadOnlyCollection<string> rights)
             => Task.FromResult<IReadOnlyList<string>>(roleName == "Engineer" ? ["WorkOrder.Edit", "WorkOrder.View"] : ["Task.View"]);
-        public Task SetAsync(string roleName, IReadOnlyCollection<string> rights, IReadOnlySet<string> held) { (SavedRole, Rights, Saved) = (roleName, rights, held); return Task.CompletedTask; }
+        public Task<bool> SetAsync(string roleName, IReadOnlyCollection<string> rights, IReadOnlySet<string> held) { (SavedRole, Rights, Saved) = (roleName, rights, held); return Task.FromResult(true); }
     }
 
     private static (IServiceScopeFactory Scopes, Permissions Permissions) Setup()
@@ -82,6 +82,7 @@ public sealed class PermissionMatrixDefinitionsTests
         Assert.Equal(["Create", "FinalApprove", "View"], await StoredRights.HeldAsync(db, "Engineer", "WorkOrder"));
         Assert.Contains(await StoredRights.RowsAsync(db, "WorkOrder"), r => r is { Action: "Edit", Held: false });
         Assert.False(await permissions.HasPermissionAsync(["Engineer"], "WorkOrder", "Edit"));
+        Assert.False((await page.SetRoleAsync("Nobody", "WorkOrder|View")).Success);   // never "saved" for a role that is not there
     }
 
     [Fact]

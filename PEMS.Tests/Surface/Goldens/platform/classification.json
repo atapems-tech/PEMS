@@ -1301,7 +1301,6 @@
         }
       },
       "permission": "MaintenanceMasterData.View",
-      "route": "classification-coverage",
       "title": {
         "en": "Maintenance intelligence coverage",
         "fa": "پوشش هوشمندی نگهداری"
@@ -1530,7 +1529,6 @@
         }
       },
       "permission": "MaintenanceMasterData.View",
-      "route": "classification-dashboard",
       "title": {
         "en": "Equipment classification dashboard",
         "fa": "داشبورد طبقه‌بندی تجهیز"
@@ -1861,7 +1859,6 @@
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true
       },
-      "route": "classification-review-queue",
       "title": {
         "en": "Classification review queue",
         "fa": "صف بازبینی طبقه‌بندی"

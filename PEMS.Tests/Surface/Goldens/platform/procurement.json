@@ -942,11 +942,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1086,11 +1086,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1225,11 +1225,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1289,11 +1289,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1380,11 +1380,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1471,11 +1471,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1510,11 +1510,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1549,11 +1549,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1614,11 +1614,11 @@
         "communicationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Clarification id",
-            "fa": "شناسه‌ی شفاف‌سازی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1638,11 +1638,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1703,11 +1703,11 @@
         "communicationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Clarification id",
-            "fa": "شناسه‌ی شفاف‌سازی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1727,11 +1727,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2082,11 +2082,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2147,11 +2147,11 @@
         "packageId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Package id",
-            "fa": "شناسه‌ی بسته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2180,19 +2180,19 @@
     },
     "/f/procurement-package-respond": {
       "fieldOrder": [
-        "packageId",
         "communicationId",
+        "packageId",
         "responseText"
       ],
       "fields": {
         "communicationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Clarification id",
-            "fa": "شناسه‌ی شفاف‌سازی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2270,19 +2270,19 @@
     },
     "/f/procurement-package-respond/{id}": {
       "fieldOrder": [
-        "packageId",
         "communicationId",
+        "packageId",
         "responseText"
       ],
       "fields": {
         "communicationId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Clarification id",
-            "fa": "شناسه‌ی شفاف‌سازی"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2675,7 +2675,7 @@
               "filterable": true,
               "header": {
                 "en": "Raised",
-                "fa": "تاریخ"
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -2876,7 +2876,7 @@
               "filterable": true,
               "header": {
                 "en": "Raised",
-                "fa": "تاریخ"
+                "fa": "تاریخ ثبت"
               },
               "hidden": false,
               "hideZero": false,
@@ -3068,7 +3068,7 @@
               "filterable": true,
               "header": {
                 "en": "Vendor",
-                "fa": "فروشنده"
+                "fa": "تأمین‌کننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3190,7 +3190,7 @@
               "filterable": true,
               "header": {
                 "en": "Vendor",
-                "fa": "فروشنده"
+                "fa": "تأمین‌کننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3482,7 +3482,7 @@
               "filterable": true,
               "header": {
                 "en": "Awarded",
-                "fa": "تاریخ"
+                "fa": "تاریخ انتخاب برنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3604,7 +3604,7 @@
               "filterable": true,
               "header": {
                 "en": "Awarded",
-                "fa": "تاریخ"
+                "fa": "تاریخ انتخاب برنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -3810,7 +3810,6 @@
         "Instance \"record\": the record cannot be read here.": true,
         "Instance \"stages\": the steps cannot be read here.": true
       },
-      "route": "procurement-package-details",
       "title": {
         "en": "Procurement package",
         "fa": "بسته‌ی تدارکات"
@@ -4303,7 +4302,6 @@
         }
       },
       "permission": "ProcurementPackage.View",
-      "route": "procurement-packages",
       "title": {
         "en": "Procurement packages",
         "fa": "بسته‌های خرید"

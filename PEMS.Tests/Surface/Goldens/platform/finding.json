@@ -342,11 +342,11 @@
         "equipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه‌ی تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
@@ -366,11 +366,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Finding id",
-            "fa": "شناسه‌ی یافته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -432,11 +432,11 @@
         "equipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه‌ی تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
@@ -456,11 +456,11 @@
         "id": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Finding id",
-            "fa": "شناسه‌ی یافته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -524,11 +524,11 @@
         "conditionReadingId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Condition reading id",
-            "fa": "شناسه‌ی قرائت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -552,7 +552,7 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "توضیح"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -667,11 +667,11 @@
         "conditionReadingId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Condition reading id",
-            "fa": "شناسه‌ی قرائت"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -695,7 +695,7 @@
           "kind": "text",
           "label": {
             "en": "Description",
-            "fa": "توضیح"
+            "fa": "شرح"
           },
           "labelHidden": false,
           "maxLength": 2000,
@@ -807,11 +807,11 @@
         "equipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه‌ی تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
@@ -831,11 +831,11 @@
         "findingId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Finding id",
-            "fa": "شناسه‌ی یافته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -871,11 +871,11 @@
         "equipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه‌ی تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
@@ -895,11 +895,11 @@
         "findingId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Finding id",
-            "fa": "شناسه‌ی یافته"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

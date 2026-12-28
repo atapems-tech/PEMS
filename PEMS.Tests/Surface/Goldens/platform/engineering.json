@@ -754,7 +754,6 @@
         "Instance \"t-rejected\": the record cannot be read here.": true,
         "Instance \"t-total\": the record cannot be read here.": true
       },
-      "route": "engineering-dashboard",
       "title": {
         "en": "Engineering Dashboard",
         "fa": "داشبورد مهندسی"

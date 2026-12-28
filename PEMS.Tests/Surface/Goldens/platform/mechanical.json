@@ -2620,7 +2620,6 @@
       "problems": {
         "Instance \"record\": the record cannot be read here.": true
       },
-      "route": "mechanical-equipment-passport",
       "title": {
         "en": "Mechanical equipment passport",
         "fa": "شناسنامه تجهیز مکانیکی"
@@ -3076,7 +3075,6 @@
         "Instance \"k-total\": the record cannot be read here.": true,
         "Instance \"k-unclassified\": the record cannot be read here.": true
       },
-      "route": "mechanical-equipments",
       "title": {
         "en": "Mechanical equipment",
         "fa": "تجهیزات مکانیکی"

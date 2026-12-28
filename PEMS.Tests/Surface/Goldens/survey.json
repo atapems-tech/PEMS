@@ -10494,17 +10494,17 @@
   "facts": {
     "flows": {},
     "records": {
-      "survey-answer": {
+      "survey.answer": {
         "fields": {
-          "answeredWeight": {
+          "answered-weight": {
             "formula": "if(values.rating == null, null, coalesce(values.weight, 1))"
           },
-          "campaignId": {},
+          "campaign": {},
           "comment": {},
-          "groupName": {},
-          "groupNameFa": {},
-          "itemOrder": {},
-          "kindId": {
+          "group-name": {},
+          "group-name-fa": {},
+          "item-order": {},
+          "kind": {
             "choices": [
               "rating",
               "text"
@@ -10513,16 +10513,16 @@
           "pct": {
             "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1))"
           },
-          "questionId": {},
-          "questionnaireId": {},
+          "question": {},
+          "questionnaire": {},
           "rating": {},
           "respondent": {
             "default": "$user"
           },
-          "responseId": {},
-          "scaleMax": {},
+          "response": {},
+          "scale-max": {},
           "weight": {},
-          "weightedScore": {
+          "weighted-score": {
             "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1) * coalesce(values.weight, 1))"
           }
         },
@@ -10596,17 +10596,17 @@
           "edit": "survey.answer.write"
         }
       },
-      "survey-campaign": {
+      "survey.campaign": {
         "afterSave": "list",
         "fields": {
           "audience": {},
-          "closeDate": {},
+          "close-date": {},
           "note": {},
-          "openDate": {},
+          "open-date": {},
           "period": {},
-          "questionnaireId": {},
+          "questionnaire": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "survey.campaign.read"
@@ -10632,24 +10632,24 @@
           "edit": "survey.campaign.write"
         }
       },
-      "survey-campaign-question": {
+      "survey.campaign-question": {
         "fields": {
-          "campaignId": {},
-          "groupName": {},
-          "groupNameFa": {},
-          "itemOrder": {},
-          "kindId": {
+          "campaign": {},
+          "group-name": {},
+          "group-name-fa": {},
+          "item-order": {},
+          "kind": {
             "choices": [
               "rating",
               "text"
             ]
           },
-          "questionnaireId": {},
-          "scaleMax": {
+          "questionnaire": {},
+          "scale-max": {
             "default": 5
           },
           "text": {},
-          "textFa": {},
+          "text-fa": {},
           "weight": {
             "default": 1
           }
@@ -10663,23 +10663,23 @@
           "edit": "survey.campaign-question.write"
         }
       },
-      "survey-question": {
+      "survey.question": {
         "fields": {
-          "groupName": {},
-          "groupNameFa": {},
-          "itemOrder": {},
-          "kindId": {
+          "group-name": {},
+          "group-name-fa": {},
+          "item-order": {},
+          "kind": {
             "choices": [
               "rating",
               "text"
             ]
           },
-          "questionnaireId": {},
-          "scaleMax": {
+          "questionnaire": {},
+          "scale-max": {
             "default": 5
           },
           "text": {},
-          "textFa": {},
+          "text-fa": {},
           "weight": {
             "default": 1
           }
@@ -10693,13 +10693,13 @@
           "edit": "survey.question.write"
         }
       },
-      "survey-questionnaire": {
+      "survey.questionnaire": {
         "afterSave": "list",
         "fields": {
           "description": {},
-          "descriptionFa": {},
+          "description-fa": {},
           "title": {},
-          "titleFa": {}
+          "title-fa": {}
         },
         "read": {
           "permission": "survey.questionnaire.read"
@@ -10710,14 +10710,14 @@
           "edit": "survey.questionnaire.write"
         }
       },
-      "survey-response": {
+      "survey.response": {
         "fields": {
-          "campaignId": {},
+          "campaign": {},
           "note": {},
           "respondent": {
             "default": "$user"
           },
-          "responseDate": {
+          "response-date": {
             "default": "$now"
           }
         },
