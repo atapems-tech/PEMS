@@ -11,13 +11,11 @@ public class NotificationService : INotificationService
 {
     private readonly PEMSDbContext _context;
     private readonly INotificationBroadcaster _broadcaster;
-    private readonly TimeProvider _clock;
 
-    public NotificationService(PEMSDbContext context, INotificationBroadcaster broadcaster, TimeProvider? clock = null)
+    public NotificationService(PEMSDbContext context, INotificationBroadcaster broadcaster)
     {
         _context = context;
         _broadcaster = broadcaster;
-        _clock = clock ?? TimeProvider.System;
     }
 
     private IQueryable<Notification> Active(int userId) =>
@@ -110,7 +108,7 @@ public class NotificationService : INotificationService
         if (!n.IsRead)
         {
             n.IsRead = true;
-            n.ReadDate = _clock.GetLocalNow().LocalDateTime;
+            n.ReadDate = Clock.Now;
             await _context.SaveChangesAsync();
             await SyncCountAsync(userId);
         }
@@ -123,7 +121,7 @@ public class NotificationService : INotificationService
         var items = await Active(userId).Where(x => !x.IsRead).ToListAsync();
         if (items.Count == 0) return;
 
-        var now = _clock.GetLocalNow().LocalDateTime;
+        var now = Clock.Now;
         foreach (var n in items)
         {
             n.IsRead = true;
@@ -143,7 +141,7 @@ public class NotificationService : INotificationService
         if (!n.IsRead)
         {
             n.IsRead = true;
-            n.ReadDate = _clock.GetLocalNow().LocalDateTime;
+            n.ReadDate = Clock.Now;
             await _context.SaveChangesAsync();
             await SyncCountAsync(userId);
         }
@@ -159,7 +157,7 @@ public class NotificationService : INotificationService
 
         if (n.DismissedDate == null)
         {
-            var now = _clock.GetLocalNow().LocalDateTime;
+            var now = Clock.Now;
             if (!n.IsRead) { n.IsRead = true; n.ReadDate = now; }
             n.DismissedDate = now;
             await _context.SaveChangesAsync();
@@ -174,7 +172,7 @@ public class NotificationService : INotificationService
         var items = await Active(userId).ToListAsync();
         if (items.Count == 0) return;
 
-        var now = _clock.GetLocalNow().LocalDateTime;
+        var now = Clock.Now;
         foreach (var n in items)
         {
             if (!n.IsRead) { n.IsRead = true; n.ReadDate = now; }
@@ -192,7 +190,7 @@ public class NotificationService : INotificationService
             .ToListAsync();
         if (items.Count == 0) return;
 
-        var now = _clock.GetLocalNow().LocalDateTime;
+        var now = Clock.Now;
         foreach (var n in items) { n.IsRead = true; n.ReadDate = now; }
 
         await _context.SaveChangesAsync();
@@ -208,7 +206,7 @@ public class NotificationService : INotificationService
         var items = await query.ToListAsync();
         if (items.Count == 0) return;
 
-        var now = _clock.GetLocalNow().LocalDateTime;
+        var now = Clock.Now;
         foreach (var n in items)
         {
             if (!n.IsRead) { n.IsRead = true; n.ReadDate = now; }

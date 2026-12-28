@@ -41,5 +41,5 @@ public class StandardReference : BaseEntity
     // Current, Superseded, Withdrawn, UnderRevision
     public string Status { get; set; } = "Current";
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

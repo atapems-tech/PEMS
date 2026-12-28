@@ -26,7 +26,8 @@ public static class AccessRule
             ? AccessDecision.Allow(SystemRoles.SystemAdmin, T("دسترسی کامل مدیر سیستم", "SystemAdmin bypass")) : null;
 
     /// <summary>May somebody with these <paramref name="roles"/> do it? <paramref name="right"/> is the name of the right, null when none is defined;
-    /// <paramref name="holders"/> are the roles it is granted to. A role given in a scope counts only when <paramref name="context"/> names that scope.</summary>
+    /// <paramref name="holders"/> are the roles it is granted to. A role given in a scope counts only when <paramref name="context"/> names that
+    /// scope.</summary>
     public static AccessDecision Decide(string resource, string action, string? right, IReadOnlyCollection<HeldRole> roles, IEnumerable<int> holders,
         IDictionary<string, string>? context = null)
     {

@@ -27,7 +27,7 @@ public class DisciplineTask
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public DateTime? CompletedDate { get; set; }
 }

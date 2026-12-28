@@ -32,7 +32,7 @@ public class ProcurementPackage : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
     public DateTime? ClosedDate { get; set; }
 
     public ICollection<MaterialRequisition> MaterialRequisitions { get; set; } = new List<MaterialRequisition>();

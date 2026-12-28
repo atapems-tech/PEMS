@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Include="PEMS.Domain.Common.Clock" Alias="Clock" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Enums\" />
     <Folder Include="Interfaces\" />
     <Folder Include="Events\" />

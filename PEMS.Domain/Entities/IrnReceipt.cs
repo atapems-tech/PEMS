@@ -13,7 +13,7 @@ public class IrnReceipt : BaseEntity
     public int VendorId { get; set; }
     public Vendor? Vendor { get; set; }
 
-    public DateTime ReceivingDate { get; set; } = DateTime.Now;
+    public DateTime ReceivingDate { get; set; } = Clock.Now;
 
     public int WarehouseId { get; set; }
     public Warehouse? Warehouse { get; set; }
@@ -30,5 +30,5 @@ public class IrnReceipt : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

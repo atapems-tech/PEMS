@@ -29,5 +29,5 @@ public class AppliedPackage
     [MaxLength(200)]
     public string? AppliedBy { get; set; }
 
-    public DateTime AppliedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime AppliedAtUtc { get; set; } = Clock.UtcNow;
 }

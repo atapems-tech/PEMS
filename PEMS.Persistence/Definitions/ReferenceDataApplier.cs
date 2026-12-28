@@ -308,7 +308,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     {
         if (!states.TryGetValue(row.Key, out var state))
             db.ReferenceDataRowStates.Add(states[row.Key] = state = new ReferenceDataRowState { ListKey = list, RowKey = row.Key });
-        (state.Owner, state.ShippedHash, state.UpdatedAtUtc) = (row.Owner, ReferenceDataSync.Fingerprint(row.Values), DateTime.UtcNow);
+        (state.Owner, state.ShippedHash, state.UpdatedAtUtc) = (row.Owner, ReferenceDataSync.Fingerprint(row.Values), Clock.UtcNow);
     }
 
     private static void Write<T>(T entity, ShippedRow row, Dictionary<string, PropertyInfo> props) where T : class

@@ -22,10 +22,8 @@ public sealed class UserAdminPageService(
     IUserRoleAssignmentSynchronizer roleSync,
     IRecoveryEventService recoveryEvents,
     IAdminAccountService adminAccounts,
-    IConfiguration configuration,
-    TimeProvider? clock = null) : IUserAdminPageService
+    IConfiguration configuration) : IUserAdminPageService
 {
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     private const int RecentAuditLogCount = 20;
     private const string LastAdminKey =
         "This is the last active administrator. It cannot be deactivated or removed from the SystemAdmin role. Create or activate another administrator first.";
@@ -52,7 +50,7 @@ public sealed class UserAdminPageService(
             return new UserRowDto
             {
                 Id = u.Id, UserName = u.UserName ?? string.Empty, FullName = u.FullName, Email = u.Email ?? string.Empty, Roles = string.Join(", ", names),
-                IsActive = u.IsActive, LockedOut = u.LockoutEnd.HasValue && u.LockoutEnd.Value > _clock.GetUtcNow(),
+                IsActive = u.IsActive, LockedOut = u.LockoutEnd.HasValue && u.LockoutEnd.Value > Clock.UtcNow,
                 IsAdmin = names.Contains(SystemRoles.SystemAdmin, StringComparer.OrdinalIgnoreCase), LastLoginDate = u.LastLoginDate
             };
         }).ToList();
@@ -91,7 +89,7 @@ public sealed class UserAdminPageService(
         return [new UserSummaryRowDto
         {
             Id = user.Id, UserName = user.UserName ?? string.Empty, FullName = user.FullName, Email = user.Email ?? string.Empty, IsActive = user.IsActive,
-            LockedOut = user.LockoutEnd.HasValue && user.LockoutEnd.Value > _clock.GetUtcNow(), LastLoginDate = user.LastLoginDate,
+            LockedOut = user.LockoutEnd.HasValue && user.LockoutEnd.Value > Clock.UtcNow, LastLoginDate = user.LastLoginDate,
                 Roles = string.Join(", ", names),
             Department = department, Discipline = discipline, Position = employee?.Position ?? string.Empty, HasLinkedEmployee = user.EmployeeId.HasValue
         }];
@@ -328,7 +326,7 @@ public sealed class UserAdminPageService(
         sheet.FinalizeExportSheet();
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);
-        return new UserExportResult(true, null, stream.ToArray(), $"Users_{_clock.GetLocalNow().LocalDateTime:yyyyMMdd}.xlsx",
+        return new UserExportResult(true, null, stream.ToArray(), $"Users_{Clock.Now:yyyyMMdd}.xlsx",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     }
 }

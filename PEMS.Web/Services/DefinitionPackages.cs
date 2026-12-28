@@ -13,10 +13,9 @@ using PEMS.Web.Api.V1;
 namespace PEMS.Web.Services;
 
 /// <summary>The one service of definition packages; see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database context.</summary>
-public sealed class DefinitionPackages(IConfiguration configuration, IDefinitionService definitions, PEMSDbContext db, TimeProvider? clock = null)
+public sealed class DefinitionPackages(IConfiguration configuration, IDefinitionService definitions, PEMSDbContext db)
     : IDefinitionPackages
 {
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     /// <summary>The end of the name of an exported definitions package.</summary>
     public const string FileSuffix = ".pems-definitions.zip";
 
@@ -137,7 +136,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     {
         var items = package.Definitions;
         if (items.Count == 0) return new(false, new("The package has no definitions.", "بسته تعریفی ندارد."));
-        var imported = await definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, _clock.GetUtcNow().UtcDateTime, items),
+        var imported = await definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, Clock.UtcNow, items),
             actor, package.IsOfVendor, ct);
         if (!imported.Success)
         {

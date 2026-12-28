@@ -20,5 +20,5 @@ public class ShiftHandoverItem : BaseEntity
 
     public string Description { get; set; } = string.Empty;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

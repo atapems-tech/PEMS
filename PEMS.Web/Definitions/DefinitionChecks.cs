@@ -1,7 +1,6 @@
 global using static PEMS.Application.Definitions.EngineWords;
 global using static PEMS.Application.Definitions.JsonText;
 global using static PEMS.Web.Definitions.DefinitionChecks;
-global using Clock = PEMS.Application.Common.Clock;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;

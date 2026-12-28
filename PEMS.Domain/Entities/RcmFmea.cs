@@ -24,7 +24,7 @@ public class FunctionalRequirement : BaseEntity
     public string? Unit { get; set; }
 
     public bool IsActive { get; set; } = true;
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<FunctionalFailure> FunctionalFailures { get; set; } = new List<FunctionalFailure>();
 }
@@ -42,5 +42,5 @@ public class FunctionalFailure : BaseEntity
     public string? FailureDefinition { get; set; }
 
     public bool IsActive { get; set; } = true;
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

@@ -12,5 +12,5 @@ public class ProductionProduct : BaseEntity
     public string DefaultUnit { get; set; } = "EA";
     public bool IsActive { get; set; } = true;
     public string? Notes { get; set; }
-    public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedDate { get; set; } = Clock.UtcNow;
 }

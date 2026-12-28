@@ -70,7 +70,7 @@ public static class ChangeSetTables
     /// <summary>The open change set of <paramref name="owner"/>; a new one when the owner has none (design §3.4a: every edit goes into an open set).</summary>
     public static async Task<int> OpenSetOfAsync(PEMSDbContext db, string owner, CancellationToken ct)
     {
-        var rows = await AdminDb.RowsAsync(db, OpenSetSql, [owner, DefaultName(owner, DateTime.UtcNow)], ct);
+        var rows = await AdminDb.RowsAsync(db, OpenSetSql, [owner, DefaultName(owner, Clock.UtcNow)], ct);
         return rows.Count > 0 && rows[0][0] is { } id ? Convert.ToInt32(id, CultureInfo.InvariantCulture)
             : throw new InvalidOperationException("No change set was found or made.");
     }
@@ -136,7 +136,7 @@ public static class ChangeSetTables
 
     /// <summary>One draft leaves its set for a set of its own, to be published without the others.</summary>
     public static async Task<int> TakeOutAsync(PEMSDbContext db, ChangeSetItem draft, string actor, CancellationToken ct)
-        => Convert.ToInt32((await AdminDb.RowsAsync(db, TakeOutSql, [draft.Id, DefaultName(draft.Reference, DateTime.UtcNow), actor, ChangeSetItemStatus.Draft],
+        => Convert.ToInt32((await AdminDb.RowsAsync(db, TakeOutSql, [draft.Id, DefaultName(draft.Reference, Clock.UtcNow), actor, ChangeSetItemStatus.Draft],
             ct))[0][0], CultureInfo.InvariantCulture);
 
     /// <summary>The draft goes back to the set it was taken from (it could not be published alone); its own set, empty again, goes.</summary>

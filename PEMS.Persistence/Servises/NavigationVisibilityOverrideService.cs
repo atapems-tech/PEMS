@@ -11,12 +11,10 @@ namespace PEMS.Persistence.Services;
 public class NavigationVisibilityOverrideService : INavigationVisibilityOverrideService
 {
     private readonly PEMSDbContext _context;
-    private readonly TimeProvider _clock;
 
-    public NavigationVisibilityOverrideService(PEMSDbContext context, TimeProvider? clock = null)
+    public NavigationVisibilityOverrideService(PEMSDbContext context)
     {
         _context = context;
-        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<List<NavigationVisibilityOverrideDto>> GetOverridesForRoleNamesAsync(IEnumerable<string> roleNames)
@@ -54,7 +52,7 @@ public class NavigationVisibilityOverrideService : INavigationVisibilityOverride
             existing.IsVisible = isVisible;
             existing.Reason = reason;
             existing.ModifiedBy = actingUser;
-            existing.ModifiedDate = _clock.GetLocalNow().LocalDateTime;
+            existing.ModifiedDate = Clock.Now;
         }
 
         await _context.SaveChangesAsync();

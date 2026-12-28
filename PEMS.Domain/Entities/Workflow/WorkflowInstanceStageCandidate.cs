@@ -17,5 +17,5 @@ public class WorkflowInstanceStageCandidate
     [MaxLength(500)]
     public string? Reason { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

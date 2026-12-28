@@ -15,7 +15,7 @@ public class WorkRequest : BaseEntity
     public int RequestedById { get; set; }
     public Employee? RequestedBy { get; set; }
 
-    public DateTime RequestedDate { get; set; } = DateTime.Now;
+    public DateTime RequestedDate { get; set; } = Clock.Now;
 
     public int? EquipmentId { get; set; }
     public Equipment? Equipment { get; set; }
@@ -57,7 +57,7 @@ public class WorkRequest : BaseEntity
 
     public string? SourceIdentifier { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     // A4: ارزیابی ریسک/HSE (ماتریس ۵×۵ طبق رویه‌ی استاندارد ISO 31000 / API RP 580): احتمال × شدت → امتیاز → سطح ریسک → اولویت مشتق‌شده + SLA. اولویت نهایی
     // هرگز پایین‌تر از اولویت اعلامی کاربر یا ریسک مشتق‌شده نیست؛ HSE-related حداقل High و Emergency همیشه Critical است.

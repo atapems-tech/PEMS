@@ -37,7 +37,7 @@ public class Employee
     public int? VendorId { get; set; }
     public Vendor? VendorRef { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public DateTime? HireDate { get; set; }
 

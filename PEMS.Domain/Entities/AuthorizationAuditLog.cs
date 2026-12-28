@@ -23,7 +23,7 @@ public class AuthorizationAuditLog
 
     public string? Reason { get; set; }
 
-    public DateTime Timestamp { get; set; } = DateTime.Now;
+    public DateTime Timestamp { get; set; } = Clock.Now;
 
     public string? IpAddress { get; set; }
 

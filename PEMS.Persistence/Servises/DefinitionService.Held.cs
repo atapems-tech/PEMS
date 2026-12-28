@@ -68,7 +68,7 @@ public sealed partial class DefinitionService
 
         Touch(def, expectedEnvelopeRevision);
         var summary = $"{kind} {key}: " + (toVersion is null ? "reset to the shipped version" : $"rollback to version {toVersion}");
-        var next = AddVersion(def, canonical!, summary, _clock.GetUtcNow().UtcDateTime, actor, current.DefinitionVersionId);
+        var next = AddVersion(def, canonical!, summary, Clock.UtcNow, actor, current.DefinitionVersionId);
         return await PublishAndTellAsync(def, next, actor, ct, envelopeAlreadyTouched: true);
     }
 

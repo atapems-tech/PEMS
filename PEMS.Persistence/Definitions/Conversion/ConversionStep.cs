@@ -78,7 +78,7 @@ public abstract class ConversionStep(string name)
     {
         foreach (var version in def.Versions.Where(v => v.DefinitionVersionId == def.PublishedVersionId
             || v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated))
-            (version.Status, version.RetiredAtUtc) = (DefinitionStatus.Retired, DateTime.UtcNow);
+            (version.Status, version.RetiredAtUtc) = (DefinitionStatus.Retired, Clock.UtcNow);
         def.PublishedVersionId = null;
         def.Revision++;
     }

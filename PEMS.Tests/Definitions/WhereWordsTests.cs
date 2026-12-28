@@ -19,10 +19,9 @@ public sealed class WhereWordsTests
     }
 
     [Fact]
-    public void Now_is_the_utc_time_on_a_column_kept_in_utc_and_the_clock_can_be_set()
+    public void Now_is_the_local_time_and_the_clock_can_be_set()
     {
-        using var at = PEMS.Application.Common.Clock.At(new Fixed(new DateTimeOffset(2026, 3, 2, 21, 0, 0, TimeSpan.Zero)));
-        Assert.Equal("2026-03-02T21:00:00.0000000", WhereWords.Filter("created-at", "lt", JsonValue.Create("$now"), utc: true).Value);
+        using var at = Clock.At(new Fixed(new DateTimeOffset(2026, 3, 2, 21, 0, 0, TimeSpan.Zero)));
         Assert.StartsWith("2026-03-03T00:30:00.0000000", WhereWords.Filter("due", "lt", JsonValue.Create("$now")).Value);
     }
 

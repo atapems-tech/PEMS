@@ -26,7 +26,7 @@ public class MaintenanceActivity : BaseEntity
 
     public int DisplayOrder { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<MaintenanceActivityEquipmentClass> ApplicableEquipmentClasses { get; set; } = new List<MaintenanceActivityEquipmentClass>();
     public ICollection<MaintenanceActivityStrategyType> ApplicableStrategyTypes { get; set; } = new List<MaintenanceActivityStrategyType>();

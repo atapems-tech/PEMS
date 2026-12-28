@@ -139,7 +139,10 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         var orderBy = order(filter);
         var sql = $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", new[] { RecordSql.Column(type, "id") }.Concat(columns))} FROM "
             + $"{RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {orderBy};";
-        return await RecordDb.RowsAsync(db, sql, parameters, ["id", .. names.Where(n => n != "id")], ct);
+        var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", .. names.Where(n => n != "id")], ct);
+        foreach (var row in rows)
+            foreach (var name in row.Keys.ToList()) row[name] = RecordFields.Local(type, name, row[name]);
+        return rows;
     }
 
     public async Task<FileReply> ReplyAsync(IServiceProvider services, JsonObject parameters, DataSourceRequest request, CancellationToken ct)

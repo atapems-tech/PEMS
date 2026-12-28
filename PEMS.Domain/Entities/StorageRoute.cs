@@ -23,5 +23,5 @@ public class StorageRoute : BaseEntity
     public int Priority { get; set; }
 
     public bool IsActive { get; set; } = true;
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

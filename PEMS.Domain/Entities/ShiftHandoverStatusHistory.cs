@@ -13,7 +13,7 @@ public class ShiftHandoverStatusHistory
     public int? ChangedById { get; set; }
     public Employee? ChangedBy { get; set; }
 
-    public DateTime ChangedDate { get; set; } = DateTime.Now;
+    public DateTime ChangedDate { get; set; } = Clock.Now;
 
     public string? Reason { get; set; }
 }

@@ -27,7 +27,7 @@ public class Transmittal
     // Draft / Sent / Acknowledged / Cancelled
     public string Status { get; set; } = "Draft";
 
-    public DateTime TransmittalDate { get; set; } = DateTime.Now;
+    public DateTime TransmittalDate { get; set; } = Clock.Now;
 
     public DateTime? SentDate { get; set; }
 
@@ -52,7 +52,7 @@ public class Transmittal
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     [Timestamp]
     public byte[]? RowVersion { get; set; }
@@ -64,5 +64,5 @@ public class Transmittal
 
     [NotMapped]
     public bool IsResponseOverdue =>
-        ResponseRequired && ResponseDueDate.HasValue && ResponseReceivedDate == null && DateTime.Now > ResponseDueDate.Value;
+        ResponseRequired && ResponseDueDate.HasValue && ResponseReceivedDate == null && Clock.Now > ResponseDueDate.Value;
 }

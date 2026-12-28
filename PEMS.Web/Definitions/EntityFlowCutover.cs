@@ -160,7 +160,7 @@ public static partial class EntityFlowCutover
     {
         if (pending.Count == 0) return null;
         var first = pending.OrderBy(p => p.Assigned).First();
-        return new CarriedTask(Time(first.Assigned), first.State, first.Details, pending.SelectMany(p => p.Candidates).ToList());
+        return new CarriedTask(Clock.Utc(first.Assigned), first.State, first.Details, pending.SelectMany(p => p.Candidates).ToList());
     }
 
     /// <summary>The votes a carried task of a vote status starts with, from every line of the old parallel stage. Who decided is not known from the line, so a
@@ -194,7 +194,4 @@ public static partial class EntityFlowCutover
     }
 
     private static string? Cap(string? text, int max) => text is { } t && t.Length > max ? t[..max] : text;
-
-    private static DateTime Time(DateTime stored)
-        => stored.Kind == DateTimeKind.Utc ? stored : DateTime.SpecifyKind(stored, DateTimeKind.Local).ToUniversalTime();
 }

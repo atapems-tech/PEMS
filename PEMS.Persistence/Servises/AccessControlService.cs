@@ -9,10 +9,8 @@ namespace PEMS.Persistence.Services;
 
 /// <summary>Reads what <see cref="AccessRule"/> decides on: the roles of a cookie (no scope, no segregation of duties), or those of a known user, whose
 /// decision is also written to the audit.</summary>
-public class AccessControlService(PEMSDbContext context, TimeProvider? clock = null) : IAccessControlService
+public class AccessControlService(PEMSDbContext context) : IAccessControlService
 {
-    private DateTime Now => (clock ?? TimeProvider.System).GetLocalNow().LocalDateTime;
-
     public async Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName)
     {
         var names = roles.ToList();
@@ -49,7 +47,8 @@ public class AccessControlService(PEMSDbContext context, TimeProvider? clock = n
         context.AuthorizationAuditLogs.Add(new AuthorizationAuditLog
         {
             UserId = userId, ResourceName = resource, ActionName = action, ResourceId = resourceId, ScopeType = decision.MatchedScopeType,
-            ScopeValue = decision.MatchedScopeValue, Decision = decision.Reason.ToString(), Reason = decision.Detail, IpAddress = ipAddress, Timestamp = Now
+            ScopeValue = decision.MatchedScopeValue, Decision = decision.Reason.ToString(), Reason = decision.Detail, IpAddress = ipAddress,
+            Timestamp = Clock.Now
         });
         return context.SaveChangesAsync();
     }
@@ -98,7 +97,7 @@ public class AccessControlService(PEMSDbContext context, TimeProvider? clock = n
                             where held.UserId == userId
                             join role in context.Roles on held.RoleId equals role.Id
                             select new HeldRole(role.Id, role.Name!, "Global", null)).ToListAsync();
-        var now = Now;
+        var now = Clock.Now;
         var assigned = await (from given in context.RoleAssignments
                               where given.UserId == userId && given.IsActive && (given.EffectiveFrom == null || given.EffectiveFrom <= now)
                                   && (given.EffectiveTo == null || given.EffectiveTo >= now)

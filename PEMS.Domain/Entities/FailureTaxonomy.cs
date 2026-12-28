@@ -29,7 +29,7 @@ public class FailureMode : BaseEntity
 
     public int DisplayOrder { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<FailureModeCause> Causes { get; set; } = new List<FailureModeCause>();
 }
@@ -52,7 +52,7 @@ public class FailureCause : BaseEntity
 
     public int DisplayOrder { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<FailureModeCause> Modes { get; set; } = new List<FailureModeCause>();
     public ICollection<FailureCauseMechanism> Mechanisms { get; set; } = new List<FailureCauseMechanism>();
@@ -76,7 +76,7 @@ public class FailureMechanism : BaseEntity
 
     public int DisplayOrder { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<FailureCauseMechanism> Causes { get; set; } = new List<FailureCauseMechanism>();
 }
@@ -99,7 +99,7 @@ public class FailureEffect : BaseEntity
 
     public int DisplayOrder { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }
 
 public class FailureConsequence : BaseEntity
@@ -123,7 +123,7 @@ public class FailureConsequence : BaseEntity
 
     public int DisplayOrder { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }
 
 public class FailureModeCause

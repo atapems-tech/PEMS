@@ -100,7 +100,7 @@ public sealed class RecordFilter(RecordType type, Func<object?, string> param)
     {
         var value = RecordValues.Convert(field, text, userName);
         return value is EntityJson.NotConvertible || Access && value is null ? throw new GridQueryException($"The value of '{name}' does not fit its type.")
-            : value;
+            : RecordFields.Stored(type, name, value);
     }
 
     /// <summary><c>in</c> and <c>notIn</c> (which keeps an empty field). The value of a request may hold several, parted by commas; an access rule means each
@@ -160,7 +160,7 @@ public sealed class RecordFilter(RecordType type, Func<object?, string> param)
                 continue;
             }
             if (op is "in" or "notIn") Listed(name, field, op == "in", value as JsonArray, userName);
-            else Column(WhereWords.Filter(name, op, value, RecordFields.IsUtc(type, name)), [name]);
+            else Column(WhereWords.Filter(name, op, value), [name]);
         }
     }
 
@@ -173,7 +173,7 @@ public sealed class RecordFilter(RecordType type, Func<object?, string> param)
         object? Value(string text)
         {
             var v = RecordValues.Convert(field, text, null);
-            return v is EntityJson.NotConvertible ? throw new GridQueryException($"'{text}' is not a value of '{name}'.") : v;
+            return v is EntityJson.NotConvertible ? throw new GridQueryException($"'{text}' is not a value of '{name}'.") : RecordFields.Stored(type, name, v);
         }
         var op = f.Op is "" ? (field.IsText ? "contains" : "eq") : f.Op;
         switch (op)

@@ -25,7 +25,7 @@ internal static class ChangeSetRows
 
     public static int? Id(string? text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
 
-    public static string Time(DateTime? at) => at?.ToString("s", CultureInfo.InvariantCulture) ?? "";
+    public static string Time(DateTime? at) => at is { } utc ? Clock.Local(utc).ToString("s", CultureInfo.InvariantCulture) : "";
 
     public static IReadOnlyList<object> Page(IEnumerable<object> rows, GridDataRequest request)
         => rows.Skip(Math.Max(0, request.Grid.Page - 1) * Math.Max(1, request.Grid.PageSize)).Take(Math.Max(1, request.Grid.PageSize)).ToList();

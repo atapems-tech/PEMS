@@ -29,5 +29,5 @@ public class DefinitionGrant
     [MaxLength(200)]
     public string? CreatedBy { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

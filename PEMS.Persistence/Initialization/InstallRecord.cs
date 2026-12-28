@@ -37,7 +37,7 @@ public static class InstallRecord
     {
         record.Succeeded = succeeded;
         record.Summary = summary.Length > 1000 ? summary[..1000] : summary;
-        record.AppliedAtUtc = DateTime.UtcNow;
+        record.AppliedAtUtc = Clock.UtcNow;
         return db.SaveChangesAsync(ct);
     }
 

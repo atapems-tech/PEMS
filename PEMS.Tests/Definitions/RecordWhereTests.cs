@@ -56,6 +56,16 @@ public sealed class RecordWhereTests
     }
 
     [Fact]
+    public void A_stamp_kept_in_utc_is_asked_and_shown_in_local_time()   // SCRUM-1498: one clock
+    {
+        var local = new DateTime(2026, 3, 3, 0, 30, 0, DateTimeKind.Local);
+        var (_, parameters) = Read("""{ "created-at": { "gte": "2026-03-03T00:30:00" }, "due-date": "2026-03-03" }""");
+        Assert.Equal(new object?[] { local.ToUniversalTime(), new DateTime(2026, 3, 3) }, parameters);
+        Assert.Equal(local, RecordFields.Local(Type(), "created-at", DateTime.SpecifyKind(local.ToUniversalTime(), DateTimeKind.Unspecified)));
+        Assert.Equal(new DateTime(2026, 3, 3), RecordFields.Local(Type(), "due-date", new DateTime(2026, 3, 3)));
+    }
+
+    [Fact]
     public void Today_is_the_day_of_the_read()
     {
         var (sql, parameters) = Read("""{ "due-date": { "lt": "$today" } }""");

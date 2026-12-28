@@ -17,13 +17,11 @@ public class WebAuthnService : IWebAuthnService
 {
     private readonly IFido2 _fido2;
     private readonly PEMSDbContext _context;
-    private readonly TimeProvider _clock;
 
-    public WebAuthnService(IFido2 fido2, PEMSDbContext context, TimeProvider? clock = null)
+    public WebAuthnService(IFido2 fido2, PEMSDbContext context)
     {
         _fido2 = fido2;
         _context = context;
-        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<string> GetRegistrationOptionsJsonAsync(int userId, string username, string displayName)
@@ -148,7 +146,7 @@ public class WebAuthnService : IWebAuthnService
             });
 
             storedCredential.SignCount = result.SignCount;
-            storedCredential.LastUsedDate = _clock.GetLocalNow().LocalDateTime;
+            storedCredential.LastUsedDate = Clock.Now;
             await _context.SaveChangesAsync();
 
             return (true, null, storedCredential.WebAuthnCredentialId);

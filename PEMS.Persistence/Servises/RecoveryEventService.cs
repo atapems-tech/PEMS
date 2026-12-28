@@ -39,16 +39,14 @@ public class RecoveryEventService : IRecoveryEventService
     private readonly UserManager<ApplicationUser> _users;
     private readonly INotificationService? _notifications;
     private readonly ILogger _log;
-    private readonly TimeProvider _clock;
 
     public RecoveryEventService(PEMSDbContext ctx, UserManager<ApplicationUser> users,
-        INotificationService? notifications = null, ILoggerFactory? loggerFactory = null, TimeProvider? clock = null)
+        INotificationService? notifications = null, ILoggerFactory? loggerFactory = null)
     {
         _ctx = ctx;
         _users = users;
         _notifications = notifications;
         _log = loggerFactory?.CreateLogger("PEMS.Security") ?? NullLogger.Instance;
-        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<RecoveryOutcome> CompleteSuccessAsync(RecoveryAttempt attempt, CancellationToken ct = default)
@@ -113,7 +111,7 @@ public class RecoveryEventService : IRecoveryEventService
     public async Task<int> RequestPasswordHelpAsync(string? email, string? ipAddress, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(email) || await _users.FindByEmailAsync(email.Trim()) is not { IsActive: true } user) return 0;
-        var since = _clock.GetUtcNow().UtcDateTime - HelpAgainAfter;
+        var since = Clock.UtcNow - HelpAgainAfter;
         if (await _ctx.SecurityEvents.AnyAsync(e => e.EventType == RecoveryEventTypes.PasswordHelp && e.TargetUserId == user.Id && e.OccurredAtUtc > since, ct))
             return 0;
 
@@ -137,7 +135,7 @@ public class RecoveryEventService : IRecoveryEventService
         TargetUserId = a.TargetUserId,
         TargetUserName = RecoveryEventRules.Trim(a.TargetUserName, RecoveryEventRules.MaxNameLength),
         IpAddress = RecoveryEventRules.NormalizeIp(a.IpAddress),
-        OccurredAtUtc = _clock.GetUtcNow().UtcDateTime
+        OccurredAtUtc = Clock.UtcNow
     };
 
     private async Task<int> NotifyAdminsAsync(SecurityEvent ev, TranslatableText title, TranslatableText message, string url, CancellationToken ct)

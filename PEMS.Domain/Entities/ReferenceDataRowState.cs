@@ -21,5 +21,5 @@ public class ReferenceDataRowState
     [MaxLength(32)]
     public string ShippedHash { get; set; } = string.Empty;
 
-    public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAtUtc { get; set; } = Clock.UtcNow;
 }

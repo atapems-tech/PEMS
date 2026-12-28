@@ -6,7 +6,7 @@ public class DocumentIdcReferral
     public int DocumentId { get; set; }
     public int DisciplineId { get; set; }
     public Discipline? Discipline { get; set; }
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
     public int? CreatedById { get; set; }
     public string Status { get; set; } = "Pending";
     public string? Comment { get; set; }

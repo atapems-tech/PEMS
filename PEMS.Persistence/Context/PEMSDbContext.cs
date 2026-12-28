@@ -13,10 +13,7 @@ public partial class PEMSDbContext
     /// <summary>Assembly that holds the migrations (project PEMS.Migrations), so this assembly changes only with its own code.</summary>
     public const string MigrationsAssemblyName = "PEMS.Migrations";
 
-    private readonly TimeProvider _clock;
-
-    public PEMSDbContext(DbContextOptions<PEMSDbContext> options, TimeProvider? clock = null)
-        : base(options) => _clock = clock ?? TimeProvider.System;
+    public PEMSDbContext(DbContextOptions<PEMSDbContext> options) : base(options) { }
 
     /// <summary>Points every relational provider configuration (host, tests, tools) at the migrations assembly unless the caller already chose one, so a
     /// plain UseSqlServer(...) finds the migrations and no call site has to know where they live.</summary>

@@ -44,5 +44,5 @@ public class PMTemplate : BaseEntity
 
     public int DisplayOrder { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

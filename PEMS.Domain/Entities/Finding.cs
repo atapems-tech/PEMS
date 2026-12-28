@@ -13,7 +13,7 @@ public class Finding : BaseEntity
 
     public int? InspectionRecordId { get; set; }
 
-    public DateTime ObservedAt { get; set; } = DateTime.Now;
+    public DateTime ObservedAt { get; set; } = Clock.Now;
 
     public string Description { get; set; } = string.Empty;
 
@@ -38,5 +38,5 @@ public class Finding : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

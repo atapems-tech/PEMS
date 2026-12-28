@@ -27,12 +27,12 @@ public class EvaluationProfile : BaseEntity
 
     public int Version { get; set; } = 1;
 
-    public DateTime EffectiveFrom { get; set; } = DateTime.Now;
+    public DateTime EffectiveFrom { get; set; } = Clock.Now;
     public DateTime? EffectiveTo { get; set; }
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public List<EvaluationLimit> Limits { get; set; } = new();
 }
@@ -54,5 +54,5 @@ public class EvaluationLimit : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 }

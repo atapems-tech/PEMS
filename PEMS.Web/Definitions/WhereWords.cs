@@ -19,10 +19,9 @@ public static class WhereWords
 
     public const string OptionalParamSuffix = "?";
 
-    /// <summary>One operator of a field as a grid filter: <c>"$now"</c> is the time of the read, on a column kept in UTC the UTC time.</summary>
-    public static GridFilter Filter(string name, string op, JsonNode? value, bool utc = false)
-        => new(name, op, (AsText(value) ?? "") is var text && text == "$now"
-            ? (utc ? DateTime.SpecifyKind(Clock.UtcNow, DateTimeKind.Unspecified) : Clock.Now).ToString("o", CultureInfo.InvariantCulture) : text);
+    /// <summary>One operator of a field as a grid filter: <c>"$now"</c> is the time of the read.</summary>
+    public static GridFilter Filter(string name, string op, JsonNode? value)
+        => new(name, op, AsText(value) is "$now" ? Clock.Now.ToString("o", CultureInfo.InvariantCulture) : AsText(value) ?? "");
 
     /// <summary>True for a parameter value <c>"param:&lt;name&gt;"</c>; Or an optional one, <c>"param:&lt;name&gt;?"</c>.</summary>
     public static bool IsParamValue(JsonNode? node) => ParamOf(node) is not null;

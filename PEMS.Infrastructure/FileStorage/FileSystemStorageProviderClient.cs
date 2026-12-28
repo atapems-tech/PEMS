@@ -21,7 +21,11 @@ public sealed class FileSystemStorageProviderClient(string rootPath) : IStorageP
         async Task<bool> TryAsync(string step, Func<Task> run, string denied, string failed)
         {
             try { await run(); Add(step, true); return true; }
-            catch (Exception ex) { Add(step, false, ex switch { UnauthorizedAccessException => denied, IOException => failed, _ => ex.Message }); return false; }
+            catch (Exception ex)
+            {
+                Add(step, false, ex switch { UnauthorizedAccessException => denied, IOException => failed, _ => ex.Message });
+                return false;
+            }
         }
 
         try { Directory.CreateDirectory(rootPath); }

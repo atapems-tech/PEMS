@@ -18,7 +18,7 @@ public sealed partial class DefinitionService
         var (title, description) = v.TitleJson is { } own && v.DefinitionVersionId != def.PublishedVersionId ? (own, v.DescriptionJson)
             : (def.TitleJson, def.DescriptionJson);
         var item = new DefinitionPackageItem(def.Kind, def.Key, def.AppKey, title, description, v.PayloadJson, v.ContentHash, v.VersionNumber);
-        return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, _clock.GetUtcNow().UtcDateTime, new[] { item }));
+        return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, Clock.UtcNow, new[] { item }));
     }
 
     /// <inheritdoc />
@@ -57,7 +57,7 @@ public sealed partial class DefinitionService
     private async Task<DefinitionImportResult?> WriteDraftsAsync(IReadOnlyList<(DefinitionPackageItem Item, Definition? Row)> work, int unchanged, string actor,
         bool shipped, CancellationToken ct)
     {
-        var now = _clock.GetUtcNow().UtcDateTime;
+        var now = Clock.UtcNow;
         var written = new List<Definition>();
         var merges = new List<(Definition Def, DefinitionVersion Product, string MergedJson)>();
         foreach (var (item, row) in work)

@@ -50,7 +50,9 @@ internal sealed class RecoveryTestWorld
                 o.Password.RequiredLength = 8;
             })
             .AddRoles<ApplicationRole>().AddEntityFrameworkStores<PEMSDbContext>().AddDefaultTokenProviders();
-        return new RecoveryTestWorld { DbName = name, Ctx = ctx, Sp = services.BuildServiceProvider() };
+        var world = new RecoveryTestWorld { DbName = name, Ctx = ctx, Sp = services.BuildServiceProvider() };
+        PEMS.Domain.Common.Clock.At(world.Clock);   // for the test that made it
+        return world;
     }
 
     public async Task<ApplicationUser> AddUser(string name, bool admin, bool active = true)

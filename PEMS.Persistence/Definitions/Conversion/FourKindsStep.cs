@@ -166,7 +166,7 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         if (def is null)
         {
             def = new Definition { Kind = kind, Key = key, AppKey = appKey, Origin = DefinitionOrigin.Customer, TitleJson = parts[0].TitleJson,
-                DescriptionJson = parts[0].DescriptionJson, CreatedAtUtc = DateTime.UtcNow, CreatedBy = parts[0].CreatedBy };
+                DescriptionJson = parts[0].DescriptionJson, CreatedAtUtc = Clock.UtcNow, CreatedBy = parts[0].CreatedBy };
             Db.Definitions.Add(def);
         }
         var published = def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.PublishedVersionId && def.PublishedVersionId is not null);
@@ -175,7 +175,7 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         if (mine is not null)
         {
             next = Add(def, DefinitionStatus.Published, mine);
-            next.PublishedAtUtc = DateTime.UtcNow;
+            next.PublishedAtUtc = Clock.UtcNow;
             next.PublishedBy = "system";
         }
         var draft = def.Versions.FirstOrDefault(Open);
@@ -185,7 +185,7 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
             names) is { } both) Write(draft, both);   // the draft was opened before the part came in
         await SaveAsync(ct);
         if (next is null) return;
-        if (published is not null) (published.Status, published.RetiredAtUtc) = (DefinitionStatus.Retired, DateTime.UtcNow);
+        if (published is not null) (published.Status, published.RetiredAtUtc) = (DefinitionStatus.Retired, Clock.UtcNow);
         (def.PublishedVersionId, def.IsCustomized) = (next.DefinitionVersionId, def.Origin == DefinitionOrigin.System);
         def.Revision++;
         await SaveAsync(ct);
@@ -233,7 +233,7 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
     {
         var text = DefinitionService.Canonical(payload.ToJsonString());
         var version = new DefinitionVersion { Definition = def, VersionNumber = def.Versions.Select(v => v.VersionNumber).DefaultIfEmpty().Max() + 1, Status = status,
-            PayloadJson = text, ContentHash = DefinitionService.Hash(text), PayloadSchemaVersion = 2, ChangeSummary = Told, CreatedAtUtc = DateTime.UtcNow,
+            PayloadJson = text, ContentHash = DefinitionService.Hash(text), PayloadSchemaVersion = 2, ChangeSummary = Told, CreatedAtUtc = Clock.UtcNow,
             CreatedBy = "system" };
         def.Versions.Add(version);
         return version;

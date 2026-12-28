@@ -87,7 +87,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         if (before is not null) await GoOnAsync(row, id, status, newest!, ct);
         // the end of the run
         else if (type.Beside is not null && newest is { Status: not "Migrated" })
-            await target.OpenTaskAsync(id, status, Utc(newest.CompletionDate ?? newest.StartDate), null, null, ct);
+            await target.OpenTaskAsync(id, status, Clock.Utc(newest.CompletionDate ?? newest.StartDate), null, null, ct);
     }
 
     private async Task HistoryAsync(int id, List<WorkflowInstance> mine, CancellationToken ct)
@@ -112,7 +112,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         await target.AddHistoryAsync(id, new CutoverHistoryRow(null, status, status, null, null, null, Clock.UtcNow, null, true, "Migrate"), ct);
         if (flow.Status(status) is { Final: false } && !await target.HasTaskAsync(id, ct))
         {
-            await target.OpenTaskAsync(id, status!, Utc(running[0].StartDate), null, null, ct);
+            await target.OpenTaskAsync(id, status!, Clock.Utc(running[0].StartDate), null, null, ct);
             _report.Tasks++;
         }
         foreach (var instance in running) Close(instance, _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList());
@@ -134,7 +134,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         if (decided is not null) await RowAsync(decided.Slug, first, decided.To, decided.Action ?? "");
         if (!runs) await RowAsync(null, _statuses.GetValueOrDefault(running[0].CurrentStageId ?? 0), legacy.Cancelled!, "Cancel");
         var status = runs ? decided?.To ?? first : legacy.Cancelled!;
-        var task = await target.OpenTaskAsync(id, status, running.Count > 0 ? Utc(running[0].StartDate) : Clock.UtcNow, null, null, ct);
+        var task = await target.OpenTaskAsync(id, status, running.Count > 0 ? Clock.Utc(running[0].StartDate) : Clock.UtcNow, null, null, ct);
         if (status == first) foreach (var vote in votes) await target.AddVoteAsync(task, id, status, vote, ct);
         if (runs) _report.Tasks++;
         foreach (var instance in running) Close(instance, _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList());
@@ -165,7 +165,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
     private async Task CarryTaskAsync(int id, string status, WorkflowInstance instance, List<WorkflowInstanceStage> open, CancellationToken ct)
     {
         var current = open.FirstOrDefault(s => s.WorkflowStageId == instance.CurrentStageId) ?? open[0];
-        var task = await target.OpenTaskAsync(id, status, Utc(open.Min(s => s.AssignedDate)), current.ResolutionState, current.ResolutionDetails, ct);
+        var task = await target.OpenTaskAsync(id, status, Clock.Utc(open.Min(s => s.AssignedDate)), current.ResolutionState, current.ResolutionDetails, ct);
         foreach (var c in open.SelectMany(s => s.Candidates).OrderBy(c => c.WorkflowInstanceStageCandidateId))
             await target.AddCandidateAsync(task, new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason), ct);
         if (flow.Status(status)?.Vote is not null)
@@ -189,8 +189,6 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         CutoverWriter.Close(db, flow, instance, open);
         _report.Closed++;
     }
-
-    private static DateTime Utc(DateTime local) => DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime();
 }
 
 /// <summary>The cut-over's writes to the model, its history, the task tables and the ledger.</summary>
