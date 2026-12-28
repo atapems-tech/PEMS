@@ -147,6 +147,9 @@
         };
     }
     /// <summary>The side panels as tabs; pems-form-panels.js fills each from the value of its field.</summary>
+    /// <summary>The panels go into their layout region (the side column) when the form has one; otherwise after the fields.</summary>
+    private bool PanelsInRegion => HasSections && Definition.Panels is { Count: > 0 } && Definition.Layout is { } l
+        && l.Regions.Any(r => r.Key == Definition.PanelsRegion);
     private RenderFragment Panels => @<text>
     <div class="pems-form-panels" data-pems-form-panels>
         <PemsTabs Options="@(new TabsOptions { Id = Definition.Id + "-panels", Variant = "nav", ListCss = "pems-form-panels__tabs",

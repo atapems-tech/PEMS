@@ -176,11 +176,11 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         var draft = DraftOf(def);
         if (With(into, draft ?? next ?? published, parts, DraftOf, names) is { } open)
         {
-            Write(draft ??= Add(def, DefinitionStatus.Draft, open), open);
+            Write(draft ??= Add(def, DefinitionStatus.Draft, open), open.ToJsonString());
             draft.ChangeSetId ??= parts.Select(p => DraftOf(p)?.ChangeSetId).FirstOrDefault(set => set is not null);
         }
         else if (draft is not null && mine is not null && With(into, draft, parts, PublishedOf, names) is { } both)
-            Write(draft, both);   // the draft was opened before the part came in
+            Write(draft, both.ToJsonString());   // the draft was opened before the part came in
         await SaveAsync(ct);
         if (next is null) return;
         if (published is not null) (published.Status, published.RetiredAtUtc) = (DefinitionStatus.Retired, Clock.UtcNow);
