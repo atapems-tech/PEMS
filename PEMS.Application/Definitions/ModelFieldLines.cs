@@ -226,19 +226,22 @@ public sealed class ModelFieldLines
         return SystemColumns.TryGetValue(second ?? name, out var s) ? (Text(s.Fa, s.En), s.Type, false) : default;
     }
 
+    // the text of a name nothing nearer names: the standard one, else the title of the field of the model it is the camel case of
+    private JsonNode? TextOf(string? name) => StandardTexts.Of(name)
+        ?? (name is not null && SlugOf(name, _record) is var slug && _fields.GetValueOrDefault(slug) is { } field ? TitleOf(slug, field) : null);
+
     /// <summary>The title of a field: its own, else the standard text of its name.</summary>
     public static JsonNode? TitleOf(string slug, JsonObject field) => field.ContainsKey("title") ? field["title"]?.DeepClone() : StandardTexts.Of(slug);
 
     /// <summary>A column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the
-    /// title and the type of the field when the rows are the model's (<paramref name="names"/>, <see cref="NamesOfOwn"/>), else the standard text of the
-    /// name.</summary>
+    /// title and the type of the field when the rows are the model's (<paramref name="names"/>, <see cref="NamesOfOwn"/>), else the text of the name.</summary>
     public JsonNode? PartColumn(JsonNode? written, IReadOnlyDictionary<string, string>? names)
     {
         var line = written as JsonObject;
         if (line?["actions"] is JsonArray && !line.ContainsKey("key")) return Over(ButtonsColumn(null, null), line);
         if ((line is null ? Word(written) : line.ContainsKey("key") ? null : Word(line[Fills])) is not { } name) return written?.DeepClone();
         var column = names is null ? new JsonObject { ["key"] = name } : ListColumn(name, names, null);
-        if (column["header"] is null && !SystemColumns.ContainsKey(name)) column["header"] = StandardTexts.Of(name);
+        if (column["header"] is null && !SystemColumns.ContainsKey(name)) column["header"] = TextOf(name);
         return Over(column, line?.Where(p => p.Key != Fills) ?? []);
     }
 
@@ -249,22 +252,22 @@ public sealed class ModelFieldLines
 
     /// <summary>A line that is only labelled: a field of the arguments of a page.</summary>
     public JsonObject Labelled(string? name, IReadOnlyDictionary<string, string> names)
-        => new() { ["key"] = name, ["label"] = Shown(name, names).Title ?? StandardTexts.Of(name) };
+        => new() { ["key"] = name, ["label"] = Shown(name, names).Title ?? TextOf(name) };
 
-    public static JsonObject Filter(string? name) => new() { ["name"] = name, ["label"] = StandardTexts.Of(name) };
+    public JsonObject Filter(string? name) => new() { ["name"] = name, ["label"] = TextOf(name) };
 
-    /// <summary>A column of a list; the grid heads a system column itself.</summary>
+    /// <summary>A column of a list; the grid heads a system column and one with a standard text itself.</summary>
     public JsonObject ListColumn(string? name, IReadOnlyDictionary<string, string> names, JsonNode? width)
     {
         var (title, type, _) = Shown(name, names);
         return new() { ["key"] = name, ["header"] = name is not null && SystemColumns.ContainsKey(name) ? null
-            : title, ["type"] = type, ["width"] = width?.DeepClone() };
+            : title ?? (StandardTexts.Of(name) is null ? TextOf(name) : null), ["type"] = type, ["width"] = width?.DeepClone() };
     }
 
     public JsonObject DetailField(string? name, IReadOnlyDictionary<string, string> names)
     {
         var (title, type, wide) = Shown(name, names);
-        return new() { ["key"] = name, ["label"] = title ?? StandardTexts.Of(name), ["type"] = type, ["wide"] = wide ? true : null };
+        return new() { ["key"] = name, ["label"] = title ?? TextOf(name), ["type"] = type, ["wide"] = wide ? true : null };
     }
 
     public JsonObject ExportColumn(string? name, IReadOnlyDictionary<string, string> names)

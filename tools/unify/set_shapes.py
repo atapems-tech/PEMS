@@ -58,7 +58,7 @@ def codes_of(entry) -> list:
 
 
 def whole_set(one: dict) -> dict:
-    one = joins(one, lambda on: name_list(on, column) if isinstance(on, list) else on)
+    one = joins(dict(one), lambda on: name_list(on, column) if isinstance(on, list) else on)
     if isinstance(one.get("fields"), list):
         one["fields"] = name_list(one["fields"], fields_by(one))
     if isinstance(by := one.get("by"), dict) and len(by) == 1 and "set" not in by and isinstance(place := next(iter(by.values())), str) and place.count(".") < 2:
@@ -98,17 +98,19 @@ def short_codes(entries: list) -> list:
 
 
 def short_set(one: dict) -> dict:
-    made = joins(one, lambda on: name_lists.short_names(on, column) if isinstance(on, dict) else on)
+    full = whole_set(one)
+    made = joins(dict(full), lambda on: name_lists.short_names(on, column) if isinstance(on, dict) else on)
     if isinstance(made.get("fields"), dict) and "use" not in made["fields"]:
         made["fields"] = name_lists.short_names(made["fields"], fields_by(made))
     by = made.get("by")
     if isinstance(by, dict) and set(by) == {"field", "set", "column"}:
-        made["by"] = {by["field"]: by["set"] + ("" if by["column"] == "id" else "." + by["column"])}
+        named = {by["field"]: by["set"] + ("" if by["column"] == "id" else "." + by["column"])}
+        made["by"] = by if name_lists.like_text(named) else named
     if isinstance(made.get("codes"), dict):
         made["codes"] = {k: short_codes(v) if isinstance(v, list) else v for k, v in made["codes"].items()}
     if isinstance(made.get("group"), dict) and isinstance(made["group"].get("measures"), dict) and "use" not in made["group"]["measures"]:
         made["group"] = {**made["group"], "measures": {k: short_measure(k, m) for k, m in made["group"]["measures"].items()}}
-    return made if same(whole_set(made), whole_set(one)) else one
+    return made if same(whole_set(made), full) else one
 
 
 def short(node):

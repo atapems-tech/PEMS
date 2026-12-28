@@ -144,7 +144,7 @@ public static partial class ModelSections
                 inputs["fields"] = Lines.Lines(shown, n => fields.DetailField(n, names), "key");
             }
             if (component != "page-filters") return;
-            var filters = Lines.Lines(shown, Lines.Filter, "name");
+            var filters = Lines.Lines(shown, fields.Filter, "name");
             foreach (var filter in filters) StandardTexts.WriteValues(filter?["options"], "label");
             inputs["fields"] = filters;
         }

@@ -16,7 +16,7 @@ from section_words import (
     details_of, inputs, line, names_of,
     norm, over, parts_of, provider_of, same, size, standard, told, unsaid, whole_field, with_options,
 )
-from section_parts import filter_line, list_args, list_part, shown_parts, whole_parts, with_list
+from section_parts import list_args, list_part, shown_parts, whole_parts, with_list
 from adopted_columns import SAME, column_of, whole, whole_storage   # noqa: F401
 from section_sources import (  # noqa: F401
     ACTION, ACTION_OWN, ALL, Asked, BUTTONS_COLUMN, CREATE, EXPORT, FIELD, Model, ON_ROWS, PAGES, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
@@ -112,7 +112,7 @@ def with_lines(m: Model, regions):
             names = m.names_at(given.get("url"))
             given = {**given, "columns": [m.part_column(c, names) for c in given["columns"]]}
         if p.get("component") == FILTERS and isinstance(given.get("fields"), list):
-            given = {**given, "fields": [filter_line(f) for f in given["fields"]]}
+            given = {**given, "fields": [m.filter_line(f) for f in given["fields"]]}
         return {**p, "inputs": given}
     return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions
 

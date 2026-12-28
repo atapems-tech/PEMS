@@ -11,7 +11,7 @@ LINES = ["code", {"field": "due-date"}, {"field": "supplier"}, {"name": "note"}]
 
 
 def given(name: str, **sections) -> dict:
-    doc = {"kind": "model", "key": OWN, "payload": {"model": {"module": "shop", "slug": "order"}, "fields": FIELDS, **sections}}
+    doc = {"kind": "model", "key": OWN, "payload": {"model": {"module": "shop", "slug": "order"}, **{"fields": FIELDS, **sections}}}
     return next(d["payload"] for s, k, d, _ in ms.expand(OWN, ss.whole(doc)) if f"{s} {k}" == name)
 
 
@@ -42,6 +42,14 @@ class AskedFields(unittest.TestCase):
         self.assertEqual(whole, ss.whole_values(short))
         self.assertEqual(short, ss.short_values(whole))
         self.assertEqual(whole, ss.whole_values({**{k: v for k, v in short.items() if k != "who"}, "context": ["who"]}))
+
+    def test_a_line_nothing_names_has_the_title_of_the_field_of_the_model(self):
+        fields = [{"slug": "code", "type": "text"}, {"slug": "awarded-bid", "type": "text", "title": X["title"]}]
+        parts = {"content": [{"id": "t", "component": "def:related-table", "inputs": {"url": "/d/other", "columns": ["awardedBid", "nothing"]}},
+            {"id": "f", "component": "page-filters", "inputs": {"fields": ["awardedBid"]}}]}
+        content = given("pages o", detail={"o": {**X, "parts": parts}}, fields=fields)["regions"]["content"]
+        self.assertEqual([{"key": "awardedBid", "header": X["title"]}, {"key": "nothing"}], content[0]["inputs"]["columns"])
+        self.assertEqual(X["title"], content[1]["inputs"]["fields"][0]["label"])
 
     def test_a_source_that_opens_its_rows_says_the_permission_once(self):
         source = given("sources rows", sources={"rows": {"permission": "Shop.View", "opensRows": True, "fields": ["code"]}})
