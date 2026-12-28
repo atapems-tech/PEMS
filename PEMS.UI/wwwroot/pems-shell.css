@@ -96,8 +96,8 @@ main.pems-content:focus { outline: none; }
 [data-theme="dark"] body { scrollbar-color: var(--pems-dark-scrollbar) transparent; scrollbar-width: thin; }
 [data-theme="dark"] .pems-breadcrumb, [data-theme="dark"] .pems-breadcrumb a { color: var(--pems-text-muted); }
 [data-theme="dark"] .pems-search input::placeholder { color: var(--pems-text-faint); }
-.pems-s-11a50812 { font-size: 11px !important; }
-.pems-s-fe1fc042 { z-index: 1080 !important; }
+.pems-text-xs { font-size: 11px; }
+.pems-toasts { z-index: 1080; }
 /* an arrow points the other way from right to left */
 [dir="rtl"] .bi-chevron-right::before { content: "\f284"; }
 [dir="rtl"] .bi-chevron-left::before { content: "\f285"; }

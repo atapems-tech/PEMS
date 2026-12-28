@@ -125,7 +125,7 @@
                     <span class="pems-user-avatar">@(User.Identity?.Name is { Length: > 0 } name ? name[..1].ToUpper() : "?")</span>
                     <span class="d-none d-md-flex flex-column text-start">
                         <span class="fw-semibold">@(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</span>
-                        <span class="text-muted pems-s-11a50812">@(User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value)</span>
+                        <span class="text-muted pems-text-xs">@(User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value)</span>
                     </span>
                 </pems-button>
                 <pems-dropdown-menu end="true">
