@@ -73,7 +73,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
     {
         if (SumNames(expr) is not { } names || names.Any(n => RecordFields.Of(type, n) is null)) return null;
         var (sql, _) = PEMS.Application.Expressions.ExpressionCompiler.Compile(expr!, ["row"])
-            .ToSql(n => (RecordSql.Column(type, n), RecordFields.Of(type, n)!.Type == "bool"), Clock.Now);
+            .ToSql(n => RecordFields.InExpression(type, n), Clock.Now);
         return $"CAST({sql} AS decimal(38, 6))";
     }
 

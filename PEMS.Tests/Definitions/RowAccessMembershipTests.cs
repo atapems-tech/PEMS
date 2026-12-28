@@ -59,6 +59,22 @@ public sealed class RowAccessMembershipTests
     }
 
     [Fact]
+    public void A_membership_and_an_expression_ask_a_utc_stamp_in_local_time()   // SCRUM-1499: one clock
+    {
+        var local = new DateTime(2026, 3, 3, 0, 30, 0, DateTimeKind.Local);
+        var exists = System.Text.Json.Nodes.JsonNode.Parse("""
+            { "model": "docs.recipient", "match": { "letter": "id" }, "where": { "created-at": { "gte": "2026-03-03T00:30:00" }, "role": "Lead" }, "expr": "row['updated-at'] < now()" }
+            """)!.AsObject();
+        var values = new List<object?>();
+        var sql = WhereSql.Membership(Type(), exists, "ali", v => { values.Add(v); return "@g"; });
+        Assert.Equal([local.ToUniversalTime(), "Lead"], values);
+        Assert.Contains("w_m.[created-at] >= @g", sql);
+        Assert.Contains(PEMS.Domain.Common.Clock.LocalSql("w_m.[updated-at]"), sql);
+        Assert.Equal((PEMS.Domain.Common.Clock.LocalSql("[created-at]"), false), RecordFields.InExpression(Type(), "created-at"));
+        Assert.Equal(("[confidential]", true), RecordFields.InExpression(Type(), "confidential"));
+    }
+
+    [Fact]
     public void userDisciplines_expands_to_an_in_list()
     {
         var (sql, values) = Condition("Docs.Engineer", "ali");

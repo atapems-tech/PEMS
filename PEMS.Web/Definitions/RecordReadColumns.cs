@@ -304,7 +304,7 @@ public static partial class RecordReadColumns
         var models = Str(c["text"]) is { } text ? await RecordListTexts.ReadableAsync(services, child, text, RecordLookups.UnderGrid(c), roles, ct) : null;
         foreach (var found in await RecordDb.RowsAsync(db, CountSql(child, bound, keys, roles, userName, p, probe.Targets, between, own, models), p, ["k", "v"],
             ct))
-            if (RecordLookups.Id(found["k"]) is { } parent) values[parent] = RecordValues.Shown(found["v"]);
+            if (RecordLookups.Id(found["k"]) is { } parent) values[parent] = RecordValues.Shown(RecordFields.Local(child, Str(c["field"]) ?? "", found["v"]));
         return values;
     }
 

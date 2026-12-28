@@ -174,13 +174,31 @@ public static class RecordFields
 
     /// <summary>Whether a column is kept in UTC: the stamps of a table the engine made.</summary>
     public static bool IsUtc(RecordType type, string name)
-        => type.Adopt is null && type.Field(name) is null && name is ("created-at" or "updated-at");
+        => type.Adopt is null && type.Field(name) is null && IsStamp(name);
+
+    private static bool IsStamp(string? name) => name is "created-at" or "updated-at";
+
+    /// <summary>The same of a model known by its address alone.</summary>
+    public static bool IsUtc(string? model, string? name) => IsStamp(name) && RecordSql.IsModel(model) && ModelAdoptions.TableOf(model!) is null;
+
+    /// <summary>A field as an expression in the database reads it: the time of a stamp is the one of <c>now()</c>. Null for a name the type does not
+    /// have.</summary>
+    public static (string Sql, bool IsBool)? InExpression(RecordType type, string name) => Of(type, name) is not { } field ? null
+        : (IsUtc(type, name) ? Clock.LocalSql(RecordSql.Column(type, name)) : RecordSql.Column(type, name), field.Type == "bool");
 
     /// <summary>A stored value as the reader's clock shows it.</summary>
     public static object? Local(RecordType type, string name, object? stored) => stored is DateTime at && IsUtc(type, name) ? Clock.Local(at) : stored;
 
     /// <summary>A value a reader or a definition gives, as the column keeps it.</summary>
-    public static object? Stored(RecordType type, string name, object? given) => given is DateTime at && IsUtc(type, name) ? Clock.Utc(at) : given;
+    public static object? Stored(RecordType type, string name, object? given) => IsUtc(type, name) ? Utc(given) : given;
+
+    /// <summary>A local time, or the text of one, as a UTC column keeps it; another value as it is.</summary>
+    public static object? Utc(object? given) => given switch
+    {
+        DateTime at => Clock.Utc(at),
+        string text when DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at) => Clock.Utc(at),
+        _ => given,
+    };
 
     public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
 

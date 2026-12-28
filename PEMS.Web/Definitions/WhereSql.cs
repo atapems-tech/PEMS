@@ -90,6 +90,8 @@ public static class WhereSql
         if (MemberTable(exists, entity ?? RecordWhere.EntityTable) is not { } member) return Never;
         // a stored column that is an expression (an adopted status stored under another name) is read as it is, not as a column of the member table
         string? Column(string? name) => member.Column(name) is not { } column ? null : column.StartsWith('(') ? column : "w_m." + column;
+        // the stamps of a table of our own are in UTC, the values and the clock of a condition are local
+        bool Utc(string? name) => exists["entity"] is null && RecordFields.IsUtc(Str(exists["model"]), name);
         var conditions = new List<string?>();
         foreach (var (name, ownName) in exists["match"] as JsonObject ?? [])
             conditions.Add(Column(name) is { } column && Str(ownName) is { } field && RecordFields.Of(type, field) is not null
@@ -97,10 +99,12 @@ public static class WhereSql
         conditions.Add(Reader(exists, Column, userName, param));
         foreach (var (name, value) in exists["where"] as JsonObject ?? [])
             conditions.Add(Column(name) is not { } column || !IsValue(value) ? null
-                : Str(value) is { } word && IsUserWord(word) ? UserWord(column, word, userName, param) : Value(column, value, param));
+                : Str(value) is { } word && IsUserWord(word) ? UserWord(column, word, userName, param)
+                : Value(column, value, Utc(name) ? local => param(RecordFields.Utc(local)) : param));
         if (exists[RecordWhereGroups.Under] is JsonObject under)
             conditions.Add(Column(Str(under["member"])) is { } column ? RecordWhereGroups.UnderCondition(under, column, userName, param) : null);
-        if (Str(exists["expr"]) is { } expression) conditions.Add(Expression(expression, Column));
+        if (Str(exists["expr"]) is { } expression)
+            conditions.Add(Expression(expression, n => Column(n) is { } column && Utc(n) ? Clock.LocalSql(column) : Column(n)));
         if (On(exists[RecordRowAccess.ActiveEmployee])) conditions.Add(ReaderWord(type, RecordRowAccess.ActiveEmployee, userName, param));
         return conditions.Contains(null) ? Never
             : $"EXISTS (SELECT 1 FROM {member.Table} w_m WHERE {string.Join(" AND ", conditions.Where(c => c != Always))})";

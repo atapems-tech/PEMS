@@ -46,8 +46,7 @@ public static class RecordReadPick
     {
         if (Str(p[OrderExpr]) is not { } source) return null;
         var (sql, _) = ExpressionCompiler.Compile(source, Roots).ToSql(
-            n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool")
-                : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
+            n => RecordFields.InExpression(type, n) ?? throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
         return $"{sql}{(desc ? " DESC" : "")}, {RecordSql.Column(type, "id")}";
     }
 

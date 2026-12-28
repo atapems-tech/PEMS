@@ -273,8 +273,7 @@ public static class RecordWhere
     private static string ExprSql(RecordType type, JsonNode? value)
     {
         var compiled = ExpressionCompiler.Compile(Str(value) ?? "", ["row"]);
-        var (sql, _) = compiled.ToSql(n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool")
-            : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
+        var (sql, _) = compiled.ToSql(n => RecordFields.InExpression(type, n) ?? throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
         return "(" + sql + ")";
     }
 

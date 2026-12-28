@@ -19,6 +19,12 @@ public static class Clock
     public static DateTime Utc(DateTime local)
         => local.Kind == DateTimeKind.Utc ? local : DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime();
 
+    /// <summary>The local time of a UTC column, as the database reads it.</summary>
+    public static string LocalSql(string column) => $"CAST({column} AT TIME ZONE 'UTC' AT TIME ZONE '{Zone.Replace("'", "''")}' AS datetime2)";
+
+    // the database knows a zone by its Windows name
+    private static string Zone => TimeZoneInfo.TryConvertIanaIdToWindowsId(TimeZoneInfo.Local.Id, out var known) ? known : TimeZoneInfo.Local.Id;
+
     /// <summary>The time <paramref name="source"/> tells, until the answer is disposed.</summary>
     public static IDisposable At(TimeProvider source)
     {
