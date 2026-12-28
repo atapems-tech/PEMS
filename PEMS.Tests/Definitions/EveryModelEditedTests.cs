@@ -51,7 +51,7 @@ public sealed class EveryModelEditedTests
         public async Task<JsonObject> StoredAsync()
         {
             var row = (await ServedDefinitions.FindAsync(definitions, _stored))!.Row;
-            return (JsonObject)JsonNode.Parse((await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(row, null)))!.RowPayload)!;
+            return (await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(row, null)))!.Root!;   // with the lines its shared pieces write
         }
 
         /// <summary>Checked and published as the workbench does it; the other definitions it points to are not in this small world, so that check is left to the shipped package tests.</summary>

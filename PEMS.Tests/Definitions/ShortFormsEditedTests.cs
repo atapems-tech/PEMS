@@ -19,6 +19,9 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
 
     private static string ReferenceOf(ShippedDefinition container) => $"core:{container.Kind}:{container.Key}{ServedDefinitions.StoredMark}";
 
+    /// <summary>The container as the studio shows it: its pointers are those of this form.</summary>
+    private static JsonObject ShownOf(ShippedDefinition container) => SharedPieces.Shown((JsonObject)JsonNode.Parse(container.PayloadJson)!);
+
     /// <summary>The names the designer offers at a place of a container.</summary>
     private static async Task<List<string>> OfferedAsync(ShippedPackageWorld.Editor e, ShippedDefinition container, string pointer)
     {
@@ -64,7 +67,7 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
         var changed = 0;
         foreach (var container in world.Package)
         {
-            var found = Objects(JsonNode.Parse(container.PayloadJson)).FirstOrDefault(o => JsonPointer.Segments(o.Pointer) is [.., "parts", _, "0"] && (o.Object["table"] ?? o.Object["grid"]) is JsonValue
+            var found = Objects(ShownOf(container)).FirstOrDefault(o => JsonPointer.Segments(o.Pointer) is [.., "parts", _, "0"] && (o.Object["table"] ?? o.Object["grid"]) is JsonValue
                 && o.Object["columns"] is JsonArray { Count: > 1 } && o.Object.Parent is JsonArray { Count: > 1 });
             if (found.Object is not { } part) continue;
             var e = world.NewEditor();
@@ -91,7 +94,7 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
     public async Task A_width_that_comes_from_the_engine_is_offered_changed_and_served()
     {
         var (container, pointer) = (from c in world.Package
-                                    from o in Objects(JsonNode.Parse(c.PayloadJson))
+                                    from o in Objects(ShownOf(c))
                                     where o.Object["grid"] is JsonValue && o.Object["columns"] is JsonArray columns && columns[0] is JsonObject first && !first.ContainsKey("width")
                                         && JsonPointer.Segments(o.Pointer) is [.., "parts", _, _]
                                     select (c, o.Pointer + "/columns/0")).First();
@@ -104,13 +107,13 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
 
     // the columns of the lists of a model that write their field alone, so their header is the label of the field
     private static IEnumerable<string> ListColumns(ShippedDefinition model)
-        => from entry in JsonNode.Parse(model.PayloadJson)?["list"] as JsonObject ?? [] from column in entry.Value?["columns"] as JsonArray ?? [] where column is JsonValue select column.ToString();
+        => from entry in ShownOf(model)["list"] as JsonObject ?? [] from column in entry.Value?["columns"] as JsonArray ?? [] where column is JsonValue select column.ToString();
 
     [Fact]
     public async Task A_standard_label_of_a_field_is_offered_changed_and_served_everywhere()
     {
         var (container, pointer) = (from c in world.Package.Where(c => c.Kind == "model")
-                                    from o in Objects(JsonNode.Parse(c.PayloadJson)?["fields"], "/fields")
+                                    from o in Objects(ShownOf(c)["fields"], "/fields")
                                     where o.Object["slug"] is JsonValue slug && !o.Object.ContainsKey("title") && ListColumns(c).Contains(slug.ToString())
                                     select (c, o.Pointer)).First();
         var e = world.NewEditor();

@@ -38,7 +38,7 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
             && Field(draft, field)?["choices"] is { } choices) changed["choices"] = choices.DeepClone();
 
         // the whole container: the lists and forms beside the head name the field too
-        var whole = ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(served.Row, null)))?.RowPayload) ?? now;
+        var whole = ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(served.Row, null)))?.OwnJson) ?? now;
         var answer = new FieldTypeChange(from, type, 0, 0, 0, [], !await SeesEveryValueAsync(key, field), await PlacesAsync(key, whole, field), null);
         try { return [await CountedAsync(ModelTable.Parse(module, model, next), field, answer)]; }
         catch (DbException ex) { return [answer with { Problem = ex.Message }]; }
