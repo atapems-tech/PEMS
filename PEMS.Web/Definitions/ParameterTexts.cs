@@ -19,8 +19,9 @@ public sealed partial class ParameterSettings
     /// <summary>Whether <paramref name="text"/> names a field as <c>texts</c> does: module.model.field.</summary>
     public static bool IsNamed(string? text) => text is not null && NamedTexts().Match($"\"texts\":\"{text}\"").Groups["field"].Value == text;
 
-    // the choices of a field in place of a list of options: { "of": "shop.order.kind", "only": ["draft", "sent"], "any": { "fa": "همه", "en": "All" } }
-    private const string Options = "options", Of = "of", Only = "only", Any = "any";
+    // the choices of a field in place of a list of options: { "of": "shop.order.kind", "only": ["draft", "sent"], "any": { "fa": "همه", "en": "All" } },
+    // and "also": [ { value, label } ] for choices of the page itself
+    private const string Options = "options", Of = "of", Only = "only", Any = "any", Also = "also";
 
     /// <summary>The <paramref name="payload"/> with the texts, labels, choices and options it names by a field; the same object when it names none.</summary>
     internal async Task<JsonNode?> WithTextsAsync(JsonNode? payload, CancellationToken ct)
@@ -56,7 +57,7 @@ public sealed partial class ParameterSettings
     };
 
     /// <summary>Writes the options <paramref name="node"/> names by a field, in the order of <c>only</c>, else all of them; <c>any</c> is the empty choice
-    /// before them. A list that is null is not read yet: one value stands for it. Pure.</summary>
+    /// before them and <c>also</c> the choices of the page itself after them. A list that is null is not read yet: one value stands for it. Pure.</summary>
     public static JsonNode WithOptions(JsonNode node, Func<string, IReadOnlyList<RecordChoice>?> choices)
     {
         foreach (var holder in NamedOptions(node).ToList())
@@ -66,6 +67,7 @@ public sealed partial class ParameterSettings
                 : asked[Only] is JsonArray only ? only.Select(o => of.FirstOrDefault(c => c.Slug == Str(o) || c.Value == Str(o))).OfType<RecordChoice>() : of;
             var options = new JsonArray(shown.Select(c => (JsonNode)new JsonObject { ["value"] = c.Value, ["label"] = Both(c.En, c.Fa, c.Value) }).ToArray());
             if (asked[Any] is { } any) options.Insert(0, new JsonObject { ["value"] = "", ["label"] = any.DeepClone() });
+            foreach (var own in asked[Also] as JsonArray ?? []) options.Add(own?.DeepClone());
             holder[Options] = options;
         }
         return node;
