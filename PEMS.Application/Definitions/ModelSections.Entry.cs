@@ -103,8 +103,7 @@ public static partial class ModelSections
             var shown = Word(entry[Table]);
             var list = ListArgs(entry, entry["columns"] ?? new JsonArray(), new() { [List] = shown });
             list["url"] = Word(list["url"]) + "${" + Asked + "}";
-            var settings = Lines.Over(shown == "data-grid" ? new() { ["variant"] = "embedded", ["density"] = "compact" } : [], entry["settings"] as JsonObject
-                ?? []);
+            var settings = Lines.Over([], entry["settings"] as JsonObject ?? []);
             var part = new JsonObject { ["id"] = Table, ["component"] = shown, ["inputs"] = list };
             if (settings.Count > 0) part["settings"] = settings;
             return new() { ["parameters"] = new JsonObject { [Asked] = new JsonObject { ["type"] = "string" } }, ["instances"] = new JsonArray(part) };
@@ -178,9 +177,8 @@ public static partial class ModelSections
             var args = new JsonObject { ["url"] = "/d/" + (Word((entry["rows"] as JsonObject)?["key"]) ?? key + (IsTable(entry) ? "" : "-grid")),
                 ["columns"] = columns };
             if (place?["id"] is { } id) args["id"] = id.DeepClone();
-            if (Word(place?[List]) == Titled) (args["title"], args["density"]) = (entry["title"]?.DeepClone(), "compact");
-            if (place is null || Word(place[List]) == ListPage)
-                (args["viewsKey"], args["variant"], args["fit"], args["density"]) = (key, "minimal", "viewport", "compact");
+            if (Word(place?[List]) == Titled) args["title"] = entry["title"]?.DeepClone();
+            if (place is null || Word(place[List]) == ListPage) args["viewsKey"] = key;
             if (entry["new"] is { } label) (args["newUrl"], args["newLabel"]) = ("/f/" + key, label.DeepClone());
             return Lines.Over(args, entry["args"] as JsonObject ?? new JsonObject());
         }

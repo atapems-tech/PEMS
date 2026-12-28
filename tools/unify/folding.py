@@ -115,7 +115,7 @@ def fold_table(m: ms.Model, key: str, old: dict, rows: dict | None) -> dict:
     """The entry of a table, which pages show by its key."""
     (part,) = old["payload"]["instances"]
     out = fold_member(old, None) | {ms.TABLE: part["component"]} | ({"rows": rows} if rows is not None else {})
-    settings = without(ms.LOOK.get(part["component"], {}), part.get("settings") or {})
+    settings = part.get("settings") or {}
     if settings:
         out["settings"] = settings
     fold_list(m, key, out, {**part["inputs"], "url": part["inputs"]["url"].removesuffix(ASKED)}, m.names(key, rows), {ms.LIST: part["component"]})

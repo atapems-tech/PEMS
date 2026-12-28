@@ -112,9 +112,6 @@
                 ]
               }
             ],
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact",
             "newUrl": "/shop/order/new",
             "newLabel": { "fa": "سفارش تازه", "en": "New order" }
           },

@@ -12,7 +12,7 @@ from functools import cached_property
 from pathlib import Path
 # noqa: F401
 from section_words import (
-    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, WORDS, as_value,
+    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, PART, STANDARD, TABLE, TILES, TITLED, WORDS, as_value,
     details_of, inputs, line, names_of,
     norm, over, parts_of, provider_of, same, size, standard, told, unsaid, whole_field, with_options,
 )
@@ -63,7 +63,7 @@ def table(m: Model, key: str, e: dict) -> dict:
     """A list that is no page: a component the pages name, with what they ask of its rows."""
     args = shown_as(m, key, e, m.names(key, e.get("rows")), {LIST: e[TABLE]})
     args["url"] += "${%s}" % ASKED
-    settings = over(LOOK.get(e[TABLE], {}), e.get("settings") or {})
+    settings = over({}, e.get("settings") or {})
     return {"parameters": {ASKED: {"type": "string"}},
         "instances": [over({"id": TABLE, "component": e[TABLE], "settings": settings or None, "inputs": args}, {})]}
 

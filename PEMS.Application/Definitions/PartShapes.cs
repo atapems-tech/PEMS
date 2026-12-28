@@ -77,10 +77,9 @@ public static class PartShapes
     private static JsonObject? DefaultOf(JsonObject part)
     {
         if (Word(part["table"]) is { } table)
-            return new() { [Component] = "def:related-table", [Inputs] = new JsonObject { ["url"] = table, ["idField"] = "id", ["density"] = "compact" } };
+            return new() { [Component] = "def:related-table", [Inputs] = new JsonObject { ["url"] = table, ["idField"] = "id" } };
         if (Word(part["grid"]) is { } grid)
-            return new() { [Component] = "data-grid", [Settings] = new JsonObject { ["variant"] = "embedded", ["density"] = "compact" },
-                [Inputs] = new JsonObject { ["url"] = grid } };
+            return new() { [Component] = "data-grid", [Inputs] = new JsonObject { ["url"] = grid } };
         if (Word(part["record"]) is { } record)
             return new() { [Component] = "record-view",
                 [Bindings] = new JsonObject { ["record"] = new JsonObject { ["source"] = record, ["idField"] = "id", ["id"] = "{{params.id}}" } } };

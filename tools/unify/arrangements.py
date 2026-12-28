@@ -24,7 +24,6 @@ PURPOSES = ["list", "form", "detail"]
 OWN = {"title", "description", "version", "actions", "save", "fields", "new"}   # what an entry says itself
 OF_SCREEN = {"purpose", "afterSave", "modes"}   # what the screen says beside its own form
 DOCUMENT = ("module", "slug", "origin")   # what a file says and the screen itself does not
-LIST = {"variant": "minimal", "fit": "viewport", "density": "compact"}
 # a description that says nothing the title does not
 FILLER = re.compile(r"^List of .+ \(page definition\)\.?$|\(one form, create and edit modes\)\.?$|^Details of an? ")
 HEADERS = ms.STANDARD
@@ -98,7 +97,7 @@ def list_of(x: Lines, e: dict) -> dict:
     columns = [ms.line(c, lambda n: x.column(n, e.get("width")), "key") for c in e["columns"]]
     if "buttons" in e:
         columns.append({**ms.BUTTONS_COLUMN, "width": e.get("buttonsWidth", 220), "actions": [ms.line(b, x.button, "key") for b in e["buttons"]]})
-    args = {"url": "/d/" + x.model, "viewsKey": x.model, "columns": columns, **LIST}
+    args = {"url": "/d/" + x.model, "viewsKey": x.model, "columns": columns}
     if "new" in e:
         args |= {"newUrl": x.address + "/new", "newLabel": e["new"]}
     return ms.over(args, e.get("args") or {})
@@ -209,7 +208,7 @@ def fold_list(x: Lines, page: dict) -> dict:
     if width is not None and widths.count(width) > 1 and widths.count(width) > len(columns) - len(widths):
         out["width"] = width
     out["columns"] = [readable.fold_line(header(c), lambda n: header(x.column(n, out.get("width"))), "key") for c in columns]
-    if more := readable.without({"url": "/d/" + x.model, "viewsKey": x.model, **LIST}, args):
+    if more := readable.without({"url": "/d/" + x.model, "viewsKey": x.model}, args):
         out["args"] = more
     return out | {"page": readable.without({"layout": "list-page"}, page)}
 
