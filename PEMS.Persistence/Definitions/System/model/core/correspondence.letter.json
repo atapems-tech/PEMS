@@ -3308,7 +3308,6 @@
           },
           "letter-compose-others": {
             "title": { "fa": "شناسه‌ی گیرندگان دیگر", "en": "Ids of the other recipients" },
-            "description": { "fa": "شناسه‌ی گیرندگان دیگر در یک متن.", "en": "The ids of the other recipients in one text." },
             "permission": "Correspondence.Create",
             "source": "letter-compose-other-people",
             "args": { "of": "param:of" },

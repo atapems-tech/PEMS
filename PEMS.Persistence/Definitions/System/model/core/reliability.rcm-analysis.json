@@ -68,20 +68,20 @@
       },
       "rcm-submit": {
         "use": "reliability.analysis-to-review",
-        "with": { "id": "rcmAnalysisId" },
+        "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Submit the RCM for review", "fa": "ارسال RCM برای بازبینی" },
         "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-approve": {
         "use": "reliability.analysis-approved",
-        "with": { "id": "rcmAnalysisId" },
+        "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Approve the RCM", "fa": "تأیید RCM" },
         "success": { "en": "RCM approved.", "fa": "RCM تایید شد." },
         "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-reject": {
         "use": "reliability.analysis-back-to-draft",
-        "with": { "id": "rcmAnalysisId" },
+        "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Reject the RCM to draft", "fa": "رد RCM به پیش‌نویس" },
         "fields": [{ "use": "class-and-analysis" }]
       }

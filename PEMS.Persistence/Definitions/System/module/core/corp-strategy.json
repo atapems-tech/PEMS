@@ -1329,7 +1329,6 @@
     "sources": {
       "corp-strategy-department-options": {
         "title": { "fa": "واحدهای سازمانی", "en": "Organisation units" },
-        "description": { "fa": "گزینه‌های انتخاب واحد سازمانی", "en": "Organisation unit choices" },
         "kind": "provider",
         "provider": "record-options",
         "recordType": "organization.department",

@@ -1791,7 +1791,6 @@
       },
       "vdr-export": {
         "title": { "fa": "خروجی مدارک فروشندگان", "en": "Export the vendor documents" },
-        "description": { "fa": "خروجی مدارک فروشندگان", "en": "Vendor documents export" },
         "handler": "file.export",
         "dataSource": "vdr-list",
         "format": "xlsx",

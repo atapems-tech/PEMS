@@ -85,20 +85,20 @@
       },
       "rcm-fmea-submit": {
         "use": "reliability.analysis-to-review",
-        "with": { "id": "fmeaAnalysisId" },
+        "with": { "record": "fmeaAnalysisId" },
         "title": { "en": "Submit the FMEA for review", "fa": "ارسال FMEA برای بازبینی" },
         "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-fmea-approve": {
         "use": "reliability.analysis-approved",
-        "with": { "id": "fmeaAnalysisId" },
+        "with": { "record": "fmeaAnalysisId" },
         "title": { "en": "Approve the FMEA", "fa": "تأیید FMEA" },
         "success": { "en": "FMEA approved.", "fa": "FMEA تایید شد." },
         "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-fmea-reject": {
         "use": "reliability.analysis-back-to-draft",
-        "with": { "id": "fmeaAnalysisId" },
+        "with": { "record": "fmeaAnalysisId" },
         "title": { "en": "Reject the FMEA to draft", "fa": "رد FMEA به پیش‌نویس" },
         "fields": [{ "use": "class-and-analysis" }]
       }

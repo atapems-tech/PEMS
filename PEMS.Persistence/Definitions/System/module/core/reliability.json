@@ -93,7 +93,7 @@
       },
       "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
       "step-of-the-class": {
-        "step": { "take": "{take}", "id": "{id}", "permission": "{right}", "deny": [{ "when": "row.state != '{from}'", "message": "{refusal}" }] },
+        "step": { "take": "{take}", "id": "{record}", "permission": "{right}", "deny": [{ "when": "row.state != '{from}'", "message": "{refusal}" }] },
         "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
         "columns": 2
       },
@@ -101,7 +101,7 @@
         "use": "reliability.step-of-the-class",
         "with": {
           "take": "submit",
-          "id": "{id}",
+          "record": "{record}",
           "right": "RCMFMEA.Edit",
           "from": "draft",
           "refusal": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." }
@@ -112,7 +112,7 @@
         "use": "reliability.step-of-the-class",
         "with": {
           "take": "approve",
-          "id": "{id}",
+          "record": "{record}",
           "right": "RCMFMEA.Approve",
           "from": "under-review",
           "refusal": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." }
@@ -122,7 +122,7 @@
         "use": "reliability.step-of-the-class",
         "with": {
           "take": "reject",
-          "id": "{id}",
+          "record": "{record}",
           "right": "RCMFMEA.Approve",
           "from": "under-review",
           "refusal": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." }

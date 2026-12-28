@@ -171,7 +171,7 @@
         "use": "reliability.step-of-the-class",
         "with": {
           "take": "approve",
-          "id": "rcmDecisionId",
+          "record": "rcmDecisionId",
           "right": "RCMFMEA.Approve",
           "from": "draft",
           "refusal": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." }

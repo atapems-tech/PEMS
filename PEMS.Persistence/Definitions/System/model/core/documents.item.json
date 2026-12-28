@@ -1091,7 +1091,6 @@
           },
           "report-engineering-chart-by-status": {
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
-            "description": { "en": "The active documents by status", "fa": "مدارک فعال به تفکیک وضعیت" },
             "permission": "EngineeringDocuments.View",
             "source": "report-engineering-status-counts",
             "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
@@ -1099,7 +1098,6 @@
           },
           "report-engineering-status-counts": {
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
-            "description": { "en": "The active documents by status", "fa": "مدارک فعال به تفکیک وضعیت" },
             "permission": "EngineeringDocuments.View",
             "where": { "use": "of-the-period" },
             "groupBy": "status",
