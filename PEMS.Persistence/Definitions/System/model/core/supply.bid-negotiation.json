@@ -17,7 +17,6 @@
         "same": [
           "bid",
           "round-no",
-          "negotiation-date",
           "participants",
           "previous-value",
           "negotiated-value",
@@ -37,7 +36,6 @@
     "fields": [
       { "slug": "bid", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Bid" }, "target": "supply.bid", "required": true },
       { "slug": "round-no", "type": "number", "title": { "fa": "دور", "en": "Round" }, "required": true },
-      { "slug": "negotiation-date", "type": "datetime", "title": { "fa": "تاریخ مذاکره", "en": "Negotiated" }, "default": "$now" },
       { "slug": "participants", "title": { "fa": "شرکت‌کنندگان", "en": "Participants" } },
       { "slug": "previous-value", "type": "decimal", "title": { "fa": "مبلغ پیشین", "en": "Previous value" } },
       { "slug": "negotiated-value", "type": "decimal", "title": { "fa": "مبلغ مذاکره‌شده", "en": "Negotiated value" } },

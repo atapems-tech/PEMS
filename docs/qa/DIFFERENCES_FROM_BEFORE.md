@@ -714,6 +714,7 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | EF2 | Improvement | "Set the priority of a condition" asked for the number of the record | The condition is chosen by its name | Maintenance master data, condition to priority |
 | EF3 | Improvement | The same field had two Persian words (sometimes also two English ones) on two pages | Every page says the word of the field | The second list below |
 | EF4 | Improvement | The files of tenders, bids, vendors, purchase orders and the other sixteen procurement models were exported with the name "core-…", and the module "Procurement" could be switched off without closing them | The name is "supply-…"; the switch of the module closes them too | Export of these lists; Settings, modules |
+| EF5 | Limitation | The derived read page of seven models showed a field no form fills: inspection notes of a package, date of a negotiation, photo path of an employee, work order of a downtime, reorder quantity of a stock, single row key of the part catalogue settings, serialized and batch controlled of a material item | The field is gone from the page; the column and its data stay in the database | Read pages the engine derives for these seven models |
 
 Forms without the record number:
 

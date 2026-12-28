@@ -57,8 +57,6 @@
           "model",
           "size",
           "material-grade",
-          "is-serialized",
-          "is-batch-controlled",
           "is-stock-item",
           "is-critical"
         ],
@@ -88,8 +86,6 @@
       { "slug": "model", "multiline": true },
       { "slug": "size", "multiline": true },
       { "slug": "material-grade", "title": { "fa": "گرید", "en": "Grade" }, "multiline": true },
-      { "slug": "is-serialized", "type": "bool", "title": { "fa": "سریال‌دار", "en": "Serialized" } },
-      { "slug": "is-batch-controlled", "type": "bool", "title": { "fa": "کنترل بچ", "en": "Batch controlled" } },
       { "slug": "is-stock-item", "type": "bool", "title": { "fa": "قلم انباری", "en": "Stock item" }, "default": true },
       { "slug": "is-critical", "type": "bool" }
     ],
