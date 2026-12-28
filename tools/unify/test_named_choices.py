@@ -28,6 +28,9 @@ class NamedChoices(unittest.TestCase):
 
     def test_all_the_choices_need_no_list_and_another_text_stays(self):
         self.assertEqual(["IsOpen", "shut"], [o["value"] for o in nc.whole({"options": {"of": "shop.order.state"}}, self.held)["options"]])
+        late = {"value": "late", "label": {"en": "Late", "fa": "دیر"}}
+        self.assertEqual(["shut", "late"],
+            [o["value"] for o in nc.whole({"options": {"of": "shop.order.state", "only": ["shut"], "also": [late]}}, self.held)["options"]])
         own = {"options": [{"value": "IsOpen", "label": {"en": "Running", "fa": "جاری"}}, {"value": "shut", "label": BOTH["shut"]}]}
         self.assertEqual(own, nc.short(own, "shop.order", self.held))
 
