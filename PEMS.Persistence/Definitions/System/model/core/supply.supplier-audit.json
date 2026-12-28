@@ -47,7 +47,7 @@
         "create": { "title": { "fa": "ممیزی تأمین‌کننده جدید", "en": "New supplier audit" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ممیزی تأمین‌کننده", "en": "Edit supplier audit" }, "warnOnLeave": true },
         "fields": [
-          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "vendor-id", "optionsFrom": "po-vendors", "searched": true },
           "audit-date",
           { "name": "lead-auditor", "kind": "text" },
           { "name": "scope", "kind": "textArea" },

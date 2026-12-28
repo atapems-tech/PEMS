@@ -192,14 +192,7 @@
           "defaults": { "quotation-status": "Sent" }
         },
         "record": "mrId",
-        "fields": [
-          { "field": "mrq-number" },
-          { "field": "vendor-name", "label": { "en": "Vendor", "fa": "تأمین‌کننده" } },
-          { "field": "inquiry-date", "kind": "date" },
-          { "field": "quoted-amount" },
-          "currency",
-          "notes"
-        ]
+        "fields": [{ "field": "mrq-number" }, { "field": "vendor-name" }, { "field": "inquiry-date", "kind": "date" }, { "field": "quoted-amount" }, "currency", "notes"]
       }
     },
     "sources": {

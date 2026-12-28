@@ -83,7 +83,7 @@
       },
       "log": {
         "recordType": "maintenance.strategy-history",
-        "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "fromStatus": "from-status", "toStatus": "to-status", "note": "comment" }
+        "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number", "note": "comment" }]
       },
       "read-to-edit": {
         "as": "s",
@@ -265,12 +265,7 @@
       { "slug": "failure-mode-code", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 100 },
       { "slug": "functional-failure", "title": { "fa": "خرابی کارکردی", "en": "Functional failure" }, "maxLength": 500 },
       { "slug": "failure-effect", "maxLength": 500 },
-      {
-        "slug": "consequence-category",
-        "title": { "fa": "پیامد", "en": "Consequence" },
-        "choices": [{ "use": "maintenance.consequence-categories" }],
-        "maxLength": 50
-      },
+      { "slug": "consequence-category", "title": { "fa": "پیامد", "en": "Consequence" }, "choices": [{ "use": "maintenance.consequence-categories" }], "maxLength": 50 },
       { "slug": "is-hidden-failure", "type": "bool", "title": { "fa": "خرابی پنهان", "en": "Hidden failure" }, "default": false },
       { "slug": "justification", "multiline": true },
       {
@@ -1225,7 +1220,7 @@
             "dependsSource": "strategy-form-causes",
             "dependsArg": "modeId"
           },
-          { "field": "functional-failure", "label": { "en": "Functional failure", "fa": "خرابی کارکردی" } },
+          { "field": "functional-failure" },
           { "field": "failure-effect" },
           { "field": "consequence-category", "required": true, "default": "Operational", "maxLength": null },
           { "field": "is-hidden-failure" },

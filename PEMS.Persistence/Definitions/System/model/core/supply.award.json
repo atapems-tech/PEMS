@@ -32,7 +32,7 @@
           "minutesIdName",
           { "key": "committeeDate", "width": 160 },
           "decisionIdName",
-          { "key": "winnerVendorId", "width": 160, "type": "number" },
+          { "key": "winnerVendorIdName", "width": 160 },
           { "key": "awardAmount", "width": 160 },
           { "key": "letterDate", "width": 160 },
           { "key": "status" },
@@ -49,7 +49,12 @@
           "fields": ["code", "routeId", "minutesId", "committeeDate", "decisionId", "winnerVendorId", "awardAmount", "letterDate", "status", "isActive"],
           "search": ["code"],
           "sort": ["-code"],
-          "lookups": { "routeIdName": "route.code", "minutesIdName": "minutes.code", "decisionIdName": "decision.title" }
+          "lookups": {
+            "winnerVendorIdName": { "field": "winner-vendor-id", "label": "name", "orId": true },
+            "routeIdName": "route.code",
+            "minutesIdName": "minutes.code",
+            "decisionIdName": "decision.title"
+          }
         }
       }
     },
@@ -63,7 +68,7 @@
           "minutes",
           "committee-date",
           { "name": "decision", "optionsFrom": "supply-code-committee-decision-options" },
-          { "name": "winner-vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "winner-vendor-id", "optionsFrom": "po-vendors", "searched": true },
           "award-amount",
           { "name": "reasons", "kind": "textArea" },
           "letter-date",

@@ -305,14 +305,7 @@
         },
         "columns": 1,
         "record": ["id", "lineId"],
-        "fields": [
-          {
-            "field": "rejection-action",
-            "name": "action",
-            "label": { "en": "Decision", "fa": "تصمیم" },
-            "required": true
-          }
-        ]
+        "fields": [{ "field": "rejection-action", "name": "action", "label": { "en": "Decision", "fa": "تصمیم" }, "required": true }]
       },
       "irn-resolve-hold": {
         "title": { "en": "Resolve a hold", "fa": "رفع تعلیق" },
@@ -323,8 +316,7 @@
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
           { "name": "rejected", "label": { "en": "Rejected quantity", "fa": "مقدار ردشده" }, "kind": "number", "required": true },
           { "name": "notes", "kind": "textArea", "maxLength": 1000 }
-        ],
-        "actions": {}
+        ]
       },
       "irn-disposition-line": {
         "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },

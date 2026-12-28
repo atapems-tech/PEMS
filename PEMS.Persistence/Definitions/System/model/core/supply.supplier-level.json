@@ -50,7 +50,7 @@
         "create": { "title": { "fa": "تغییر سطح تأمین‌کننده جدید", "en": "New supplier level change" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش تغییر سطح تأمین‌کننده", "en": "Edit supplier level change" }, "warnOnLeave": true },
         "fields": [
-          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "vendor-id", "optionsFrom": "po-vendors", "searched": true },
           { "name": "level", "optionsFrom": "supply-code-supplier-level-options" },
           "effective-from",
           { "name": "reason", "optionsFrom": "supply-code-level-reason-options" },

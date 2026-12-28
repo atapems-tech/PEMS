@@ -218,7 +218,6 @@
             }
           ]
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "record": "teamId",
         "fields": [
           {

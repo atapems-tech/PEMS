@@ -22,14 +22,7 @@
         "title": { "fa": "تأمین‌کنندگان مسدود", "en": "Blocked suppliers" },
         "description": null,
         "permission": "Supply.View",
-        "columns": [
-          { "key": "code", "width": 200 },
-          { "key": "vendorId", "type": "number" },
-          "fromDate",
-          "untilDate",
-          { "key": "status", "width": 200 },
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": [{ "key": "code", "width": 200 }, "vendorIdName", "fromDate", "untilDate", { "key": "status", "width": 200 }, { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": [{ "key": "edit", "url": "/f/supply-blocked-supplier/{id}" }, { "key": "toggle", "url": "/a/supply-blocked-supplier-toggle" }],
         "buttonsWidth": 240,
@@ -40,7 +33,8 @@
           "description": null,
           "fields": ["code", "vendorId", "fromDate", "untilDate", "status", "isActive"],
           "search": ["code"],
-          "sort": ["-code"]
+          "sort": ["-code"],
+          "lookups": { "vendorIdName": { "field": "vendor-id", "label": "name", "orId": true } }
         }
       }
     },
@@ -50,7 +44,7 @@
         "create": { "title": { "fa": "تأمین‌کننده‌ی مسدود جدید", "en": "New blocked supplier" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش تأمین‌کننده‌ی مسدود", "en": "Edit blocked supplier" }, "warnOnLeave": true, "fields": { "evidence": null } },
         "fields": [
-          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "vendor-id", "optionsFrom": "po-vendors", "searched": true },
           { "name": "reason", "kind": "textArea" },
           "from-date",
           "until-date",

@@ -657,7 +657,7 @@
               "use": "warehouse.intake-of-an-order",
               "runs": {
                 "model": "admin.workflow-history",
-                "fields": { "id": "id", "started": "created-at" },
+                "fields": ["id", { "started": "created-at" }],
                 "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "from-status": { "null": true }, "legacy": { "ne": true } },
                 "sort": ["-id"],
                 "limit": 1

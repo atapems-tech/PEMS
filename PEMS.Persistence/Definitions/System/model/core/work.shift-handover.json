@@ -14,7 +14,7 @@
         "handler": "record.create",
         "recordType": "work.shift-handover-history",
         "gate": "{gate}",
-        "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" },
+        "map": ["reason", { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "from": "from-status" }],
         "values": { "handoverId": "field:id", "to": "step:upd.status", "by": "context:employeeId", "from": "step:before.status" }
       },
       "row": {
@@ -150,7 +150,7 @@
               "handler": "record.create",
               "recordType": "work.shift-handover-history",
               "gate": "create",
-              "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason" },
+              "map": ["reason", { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by" }],
               "values": { "handoverId": "step:h.id", "to": "literal:Draft", "by": "field:outgoingEmployeeId", "reason": "literal:ایجاد اولیه" }
             }
           ]
@@ -212,7 +212,7 @@
                   "message": { "fa": "گذار به «Acknowledged» از این وضعیت مجاز نیست.", "en": "The step to «Acknowledged» is not allowed from this status." }
                 }
               ],
-              "map": { "status": "status", "at": "acknowledged-date" },
+              "map": ["status", { "at": "acknowledged-date" }],
               "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
             { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": "literal:تایید دریافت توسط کارمند ورودی" } }
@@ -262,7 +262,7 @@
                   "message": { "fa": "گذار به «Completed» از این وضعیت مجاز نیست.", "en": "The step to «Completed» is not allowed from this status." }
                 }
               ],
-              "map": { "status": "status", "at": "completed-date" },
+              "map": ["status", { "at": "completed-date" }],
               "values": { "status": "literal:Completed", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
             { "use": "log", "with": { "gate": "complete" }, "values": { "reason": "literal:بستن نهایی توسط کارمند خروجی" } }
@@ -312,7 +312,7 @@
                   "message": { "fa": "گذار به «Prepared» از این وضعیت مجاز نیست.", "en": "The step to «Prepared» is not allowed from this status." }
                 }
               ],
-              "map": { "status": "status", "at": "prepared-date" },
+              "map": ["status", { "at": "prepared-date" }],
               "values": { "status": "literal:Prepared", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
             {
@@ -430,7 +430,7 @@
             { "id": "history", "component": "def:shift-handover-history", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } }
           ]
         },
-        "reads": { "shift-handover-head": { "use": "row", "title": { "en": "Shift handover", "fa": "تحویل شیفت" }, "more": { "fields": ["notes"] } } }
+        "reads": { "shift-handover-head": { "use": "row", "more": { "fields": ["notes"] } } }
       }
     },
     "sources": {

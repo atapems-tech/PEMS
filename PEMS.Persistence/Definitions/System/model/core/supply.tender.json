@@ -517,7 +517,7 @@
               "recordType": "supply.procurement-package",
               "id": "step:tender.package",
               "gate": "clarify",
-              "map": { "stage": "stage", "status": "package-status" },
+              "map": ["stage", { "status": "package-status" }],
               "permission": "Tender.Edit",
               "values": { "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
             },
@@ -969,7 +969,7 @@
             "handler": "record.create",
             "recordType": "supply.procurement-communication-response",
             "gate": "clarify",
-            "map": { "communicationId": "communication", "responseText": "response-text" }
+            "map": ["responseText", { "communicationId": "communication" }]
           },
           { "use": "supply.question-answered", "gate": "clarify", "permission": "Tender.Edit" }
         ]

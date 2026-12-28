@@ -56,7 +56,7 @@
             "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
           }
         ],
-        "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" },
+        "map": ["notes", { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type" }],
         "values": { "step:kind": ["primary", "type"], "id": "literal:", "positionActive": "step:to.is-active", "personActive": "step:person.is-active" }
       },
       "ends-before-start": {

@@ -138,7 +138,7 @@
         "fields": [
           { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
           { "field": "change-type", "required": true },
-          { "field": "new-value", "label": { "en": "New value", "fa": "ارزش جدید" } },
+          { "field": "new-value" },
           { "field": "reason", "kind": "text", "required": true, "maxLength": 2000, "span": null },
           { "field": "change-description", "kind": "text", "maxLength": 4000, "span": null }
         ]

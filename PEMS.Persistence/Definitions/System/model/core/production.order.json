@@ -278,7 +278,7 @@
           "provider": "record-sets",
           "sets": {
             "order": { "model": "production.order", "fields": ["id", "material", { "quantity": "planned-quantity" }], "where": { "id": "param:id" } },
-            "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
+            "product": { "model": "warehouse.material-item", "fields": ["id", { "code": "material-code" }], "by": { "field": "id", "set": "order", "column": "material" } },
             "recipe": { "use": "production.active-recipe" },
             "items": {
               "model": "production.recipe-item",
@@ -292,7 +292,7 @@
             },
             "materials": {
               "model": "warehouse.material-item",
-              "fields": { "id": "id", "code": "material-code" },
+              "fields": ["id", { "code": "material-code" }],
               "by": { "field": "material-code", "set": "items", "column": "material", "text": true }
             },
             "stocks": {
@@ -362,7 +362,7 @@
             "optionsFrom": "production-materials",
             "searched": true
           },
-          { "field": "planned-quantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه" } },
+          { "field": "planned-quantity" },
           { "field": "uom", "optionsFrom": "production-uoms" },
           { "field": "work-center", "name": "productionWorkCenterId", "optionsFrom": "production-work-centers" },
           { "name": "plannedStartDate", "kind": "date", "label": { "en": "Planned start", "fa": "شروع برنامه‌ریزی‌شده" } },
@@ -575,12 +575,7 @@
         "layout": "detail-page",
         "parts": {
           "content": [
-            {
-              "id": "filters",
-              "filters": { "use": "production.from-to" },
-              "inputId": "production-schedule-filters",
-              "resetUrl": "/p/production-schedule"
-            },
+            { "id": "filters", "filters": { "use": "production.from-to" }, "inputId": "production-schedule-filters", "resetUrl": "/p/production-schedule" },
             {
               "id": "nav",
               "blocks": [

@@ -568,7 +568,7 @@
               "handler": "record.create",
               "id": "literal:",
               "defaults": { "status": "Draft", "asset-type": "None" },
-              "map": { "type": "request-type", "employee": "requester", "attributes": "attributes" },
+              "map": ["attributes", { "type": "request-type", "employee": "requester" }],
               "values": { "type": "step:v.type", "employee": "context:employeeId", "attributes": "literal:FREE FORMAT TEXT = " }
             }
           ]
@@ -1356,14 +1356,16 @@
               "handler": "record.update",
               "when": "steps.mat.found == 'true'",
               "gate": "edit",
-              "map": {
-                "unit": "unit-of-measure",
-                "existingPart": "existing-part-number",
-                "oldName": "old-manufacturer-name",
-                "oldNumber": "old-manufacturer-part-number",
-                "makerNumber": "manufacturer-part-number",
-                "attributes": "attributes"
-              },
+              "map": [
+                "attributes",
+                {
+                  "unit": "unit-of-measure",
+                  "existingPart": "existing-part-number",
+                  "oldName": "old-manufacturer-name",
+                  "oldNumber": "old-manufacturer-part-number",
+                  "makerNumber": "manufacturer-part-number"
+                }
+              ],
               "values": {
                 "unit": "step:mat.uom",
                 "existingPart": "step:v.part",

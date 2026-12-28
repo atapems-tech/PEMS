@@ -81,7 +81,7 @@
           "handler": "action.steps",
           "parameters": {
             "steps": [
-              { "as": "ce", "handler": "record.read", "parameters": { "recordType": "assets.cause-effect" }, "values": { "id": "field:id" } },
+              { "as": "ce", "handler": "record.read" },
               { "as": "alarm", "handler": "record.read", "parameters": { "recordType": "assets.alarm" }, "values": { "id": "step:ce.alarm" } },
               { "as": "inst", "handler": "record.read", "parameters": { "recordType": "assets.instrument" }, "values": { "id": "step:alarm.instrument" } },
               {
@@ -120,14 +120,7 @@
                 },
                 "parameters": {
                   "recordType": "work.work-request",
-                  "map": {
-                    "title": "title",
-                    "description": "description",
-                    "requestedBy": "requested-by",
-                    "reportedCondition": "reported-condition",
-                    "requestedPriority": "requested-priority",
-                    "equipmentId": "equipment"
-                  }
+                  "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", { "equipmentId": "equipment" }]
                 }
               }
             ]

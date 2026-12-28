@@ -190,7 +190,7 @@
           "expiry-date",
           { "name": "source-page", "label": { "fa": "صفحه‌ی منبع PDF", "en": "Source PDF page" } },
           "source-row",
-          { "name": "vendor-id", "label": null, "kind": "number", "optionsFrom": null },
+          { "name": "vendor-id", "label": null, "kind": "number" },
           { "name": "match-status" },
           "notes"
         ]

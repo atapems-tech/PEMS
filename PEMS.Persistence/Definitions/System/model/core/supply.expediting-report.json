@@ -76,7 +76,7 @@
         "permission": "Supply.View",
         "columns": [
           { "key": "code", "width": 200 },
-          { "key": "purchaseOrderId", "type": "number" },
+          "purchaseOrderIdName",
           "reportDate",
           { "key": "overallStatusIdName", "width": 200 },
           "beforeOrderPct",
@@ -118,7 +118,11 @@
           ],
           "search": ["code"],
           "sort": ["-code"],
-          "lookups": { "overallStatusIdName": "overall-status.title", "bottleneckIdName": "bottleneck.title" }
+          "lookups": {
+            "purchaseOrderIdName": { "field": "purchase-order-id", "label": "po-number", "orId": true },
+            "overallStatusIdName": "overall-status.title",
+            "bottleneckIdName": "bottleneck.title"
+          }
         }
       }
     },
@@ -128,7 +132,7 @@
         "create": { "title": { "fa": "گزارش پیگیری سفارش جدید", "en": "New expediting report" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش گزارش پیگیری سفارش", "en": "Edit expediting report" }, "warnOnLeave": true },
         "fields": [
-          { "name": "purchase-order-id", "kind": "select", "optionsFrom": "irn-purchase-orders", "searched": true },
+          { "name": "purchase-order-id", "optionsFrom": "irn-purchase-orders", "searched": true },
           "report-date",
           { "name": "overall-status", "optionsFrom": "supply-code-overall-status-options" },
           "before-order-pct",

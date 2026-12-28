@@ -170,8 +170,8 @@
         "create": { "title": { "fa": "ارزیابی عملکرد تأمین‌کننده جدید", "en": "New supplier performance evaluation" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ارزیابی عملکرد تأمین‌کننده", "en": "Edit supplier performance evaluation" }, "warnOnLeave": true },
         "fields": [
-          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
-          { "name": "purchase-order-id", "kind": "select", "optionsFrom": "irn-purchase-orders", "searched": true },
+          { "name": "vendor-id", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "purchase-order-id", "optionsFrom": "irn-purchase-orders", "searched": true },
           { "name": "kind", "optionsFrom": "supply-code-evaluation-kind-options" },
           "evaluation-date",
           { "name": "evaluator", "kind": "text" },

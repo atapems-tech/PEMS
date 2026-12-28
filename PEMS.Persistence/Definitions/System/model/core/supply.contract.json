@@ -12,12 +12,14 @@
     "model": { "module": "supply", "slug": "contract", "titleField": "contract-no" },
     "shared": {
       "reviewer-roles": {
-        "engineering": "settings['supply.contract-reviewers']['engineering']",
-        "inspection": "settings['supply.contract-reviewers']['technical-inspection']",
-        "legal": "settings['supply.contract-reviewers']['legal']",
-        "finance": "settings['supply.contract-reviewers']['finance']",
-        "procurement": "settings['supply.contract-reviewers']['procurement']",
-        "hse": "settings['supply.contract-reviewers']['hse']"
+        "let": {
+          "engineering": "settings['supply.contract-reviewers']['engineering']",
+          "inspection": "settings['supply.contract-reviewers']['technical-inspection']",
+          "legal": "settings['supply.contract-reviewers']['legal']",
+          "finance": "settings['supply.contract-reviewers']['finance']",
+          "procurement": "settings['supply.contract-reviewers']['procurement']",
+          "hse": "settings['supply.contract-reviewers']['hse']"
+        }
       },
       "row": {
         "version": 2,
@@ -249,7 +251,7 @@
                 "recordType": "supply.contract-review",
                 "key": ["contract", "discipline"],
                 "onExisting": "keep",
-                "map": { "contractId": "contract", "discipline": "discipline" },
+                "map": ["discipline", { "contractId": "contract" }],
                 "values": { "contractId": "field:contractId", "discipline": "literal:{discipline}" }
               }
             },
@@ -266,10 +268,7 @@
             {
               "as": "roles",
               "handler": "values.compute",
-              "compute": {
-                "let": { "use": "reviewer-roles" },
-                "all": "let.engineering + ',' + let.inspection + ',' + let.legal + ',' + let.finance + ',' + let.procurement + ',' + let.hse"
-              }
+              "compute": { "use": "reviewer-roles", "all": "let.engineering + ',' + let.inspection + ',' + let.legal + ',' + let.finance + ',' + let.procurement + ',' + let.hse" }
             },
             {
               "as": "approval",
@@ -301,7 +300,7 @@
               "as": "vote",
               "handler": "values.compute",
               "compute": {
-                "let": { "use": "reviewer-roles" },
+                "use": "reviewer-roles",
                 "role": "pick(values.discipline, 'Engineering', let.engineering, 'TechnicalInspection', let.inspection, 'Legal', let.legal, 'Finance', let.finance, 'Procurement', let.procurement, 'HSE', let.hse)",
                 "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
                 "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment"
@@ -329,7 +328,7 @@
                   "message": { "en": "You are not allowed to record the review of this discipline.", "fa": "شما مجاز به ثبت بازبینی این رشته نیستید." }
                 }
               ],
-              "map": { "reviewDate": "review-date", "reviewerId": "reviewer" },
+              "map": ["reviewDate", { "reviewerId": "reviewer" }],
               "values": { "reviewDate": "literal:$now", "reviewerId": "context:employeeId", "reviewerRole": "step:vote.role" }
             },
             {

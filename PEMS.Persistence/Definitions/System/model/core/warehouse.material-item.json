@@ -298,7 +298,7 @@
           { "field": "category", "optionsFrom": "material-item-categories" },
           { "field": "discipline", "optionsFrom": "material-item-disciplines" },
           { "field": "uom", "label": { "en": "Unit of measure", "fa": "واحد" }, "optionsFrom": "material-item-uoms" },
-          { "field": "vendor", "label": { "en": "Vendor", "fa": "تأمین‌کننده" }, "optionsFrom": "material-item-vendors", "searched": true },
+          { "field": "vendor", "optionsFrom": "material-item-vendors", "searched": true },
           { "field": "manufacturer", "kind": "text", "maxLength": 200, "span": null },
           { "name": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره‌ی قطعه‌ی سازنده" }, "maxLength": 100 },
           { "field": "model", "kind": "text", "maxLength": 100, "span": null },

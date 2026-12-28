@@ -148,10 +148,10 @@
           "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "map": ["*", { "qcDisciplineId": "discipline" }] }]
         },
         "fields": [
-          { "field": "itp", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number", "optionsFrom": null },
+          { "field": "itp", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number" },
           "activity",
           { "use": "quality.qc-discipline" },
-          { "field": "inspection-category", "label": { "en": "Inspection category", "fa": "نوع بازرسی" } },
+          { "field": "inspection-category" },
           { "field": "acceptance-criteria" },
           { "field": "reference-standard", "name": "referenceCodeStandard" },
           { "field": "responsible-party" }

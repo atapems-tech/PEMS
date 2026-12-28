@@ -38,8 +38,8 @@
         "columns": [
           "code",
           "typeIdName",
-          { "key": "vendorId", "width": 160, "type": "number" },
-          { "key": "purchaseOrderId", "width": 160, "type": "number" },
+          { "key": "vendorIdName", "width": 160 },
+          { "key": "purchaseOrderIdName", "width": 160 },
           "routeIdName",
           "issuer",
           "guaranteeNumber",
@@ -60,7 +60,13 @@
           "fields": ["code", "typeId", "vendorId", "purchaseOrderId", "routeId", "issuer", "guaranteeNumber", "amount", "issueDate", "expiryDate", "stateId", "isActive"],
           "search": ["code", "issuer", "guarantee-number"],
           "sort": ["-code"],
-          "lookups": { "typeIdName": "type.title", "routeIdName": "route.code", "stateIdName": "state.title" }
+          "lookups": {
+            "purchaseOrderIdName": { "field": "purchase-order-id", "label": "po-number", "orId": true },
+            "vendorIdName": { "field": "vendor-id", "label": "name", "orId": true },
+            "typeIdName": "type.title",
+            "routeIdName": "route.code",
+            "stateIdName": "state.title"
+          }
         }
       }
     },
@@ -71,8 +77,8 @@
         "edit": { "title": { "fa": "ویرایش ضمانت‌نامه", "en": "Edit guarantee" }, "warnOnLeave": true, "fields": { "document": null } },
         "fields": [
           { "name": "type", "optionsFrom": "supply-code-guarantee-type-options" },
-          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
-          { "name": "purchase-order-id", "kind": "select", "optionsFrom": "irn-purchase-orders", "searched": true },
+          { "name": "vendor-id", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "purchase-order-id", "optionsFrom": "irn-purchase-orders", "searched": true },
           "route",
           "issuer",
           "guarantee-number",
