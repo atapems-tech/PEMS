@@ -106,8 +106,8 @@ public static partial class DefinitionSections
     };
 
     private static JsonObject WrittenOut(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
-        => GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(
-            OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules)))))));
+        => SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(
+            OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules))))))));
 
     /// <summary>Every definition the container gives: its head (if it has one) and the old definitions its member sections hold, in section order.</summary>
     public static SectionedContainer Expand(string kind, string key, JsonObject payload, ModulePieces? modules = null)

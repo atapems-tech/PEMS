@@ -17,6 +17,7 @@ from pathlib import Path
 
 import derived_words
 import part_shapes
+import seed_rows
 import shared_pieces
 import grant_shapes
 import model_sections
@@ -138,7 +139,7 @@ def origin_is_spare(container: dict) -> bool:
 
 def written_out(container: dict) -> dict:
     """The container with every short shape written out."""
-    return model_sections.titled(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(shared_pieces.whole(container))))))
+    return model_sections.titled(derived_words.whole(seed_rows.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(shared_pieces.whole(container)))))))
 
 
 def unpack(container: dict) -> list[dict]:
