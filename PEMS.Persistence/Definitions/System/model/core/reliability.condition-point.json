@@ -611,18 +611,16 @@
             {
               "as": "finding",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "reliability.finding",
-                "gate": "create",
-                "required": ["condition-reading"],
-                "map": [
-                  "equipment",
-                  "observedAt",
-                  "condition",
-                  { "conditionReadingId": "condition-reading", "failureModeId": "failure-mode", "failureCauseId": "failure-cause" }
-                ]
-              },
+              "recordType": "reliability.finding",
+              "gate": "create",
+              "required": ["condition-reading"],
               "values": { "equipment": "step:point.equipment", "observedAt": "step:reading.reading-date", "condition": "step:reading.evaluation-status" },
+              "map": [
+                "equipment",
+                "observedAt",
+                "condition",
+                { "conditionReadingId": "condition-reading", "failureModeId": "failure-mode", "failureCauseId": "failure-cause" }
+              ],
               "writes": ["description", "recommended-action"]
             }
           ]

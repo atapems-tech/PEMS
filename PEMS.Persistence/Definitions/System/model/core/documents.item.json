@@ -2166,19 +2166,18 @@
             {
               "as": "comment",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "vdr.comment",
-                "defaults": { "action-status": "OpenComment" },
-                "map": {
-                  "vdrItemId": "vdr-item",
-                  "vdrSubmissionId": "submission",
-                  "category": "comment-category",
-                  "severity": "comment-severity",
-                  "raisedByName": "raised-by",
-                  "attachment": "attachment"
-                }
+              "recordType": "vdr.comment",
+              "id": "literal:",
+              "defaults": { "action-status": "OpenComment" },
+              "map": {
+                "vdrItemId": "vdr-item",
+                "vdrSubmissionId": "submission",
+                "category": "comment-category",
+                "severity": "comment-severity",
+                "raisedByName": "raised-by",
+                "attachment": "attachment"
               },
-              "values": { "id": "literal:", "vdrItemId": "field:documentId", "attachment": "step:att.id" },
+              "values": { "vdrItemId": "field:documentId", "attachment": "step:att.id" },
               "writes": ["sheet", "zone", "reference", "required-action", "due-date", "comment-text", "page-number", "pin-x", "pin-y", "marks-revision-required"]
             }
           ]

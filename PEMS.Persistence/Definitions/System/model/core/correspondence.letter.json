@@ -2493,12 +2493,10 @@
             {
               "as": "who",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "correspondence.letter-recipient",
-                "defaults": { "type": "To", "is-read": false },
-                "map": { "letterId": "letter", "recipientType": "type", "employeeId": "employee", "departmentId": "department" }
-              },
-              "values": { "id": "literal:" },
+              "recordType": "correspondence.letter-recipient",
+              "id": "literal:",
+              "defaults": { "type": "To", "is-read": false },
+              "map": { "letterId": "letter", "recipientType": "type", "employeeId": "employee", "departmentId": "department" },
               "writes": ["external-name"]
             }
           ]
@@ -2934,13 +2932,11 @@
             {
               "as": "ref",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "correspondence.letter-referral",
-                "defaults": { "status": "Pending", "is-read": false, "referred-by": "$userFullName" },
-                "after": [{ "use": "correspondence.told-of-a-referral" }],
-                "map": { "letterId": "letter", "referredToEmployeeId": "employee", "referredToDepartmentId": "department" }
-              },
-              "values": { "id": "literal:" },
+              "recordType": "correspondence.letter-referral",
+              "id": "literal:",
+              "defaults": { "status": "Pending", "is-read": false, "referred-by": "$userFullName" },
+              "after": [{ "use": "correspondence.told-of-a-referral" }],
+              "map": { "letterId": "letter", "referredToEmployeeId": "employee", "referredToDepartmentId": "department" },
               "writes": ["instructions", "due-date"]
             },
             {
