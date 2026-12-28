@@ -75,7 +75,7 @@
           "review-year",
           "half",
           "satisfaction",
-          { "name": "trend", "optionsFrom": "corp-strategy-trend-options" },
+          { "name": "trend", "optionsFrom": "corp-strategy.trend.options" },
           "finding",
           "finding-fa",
           "follow-up",

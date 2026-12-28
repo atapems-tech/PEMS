@@ -125,14 +125,14 @@
         "edit": { "title": { "fa": "ویرایش: هدف راهبردی", "en": "Edit: Strategic objective" }, "actionKey": "corp-strategy-objective-update", "warnOnLeave": true },
         "fields": [
           "code",
-          { "name": "perspective", "optionsFrom": "corp-strategy-perspective-options" },
+          { "name": "perspective", "optionsFrom": "corp-strategy.perspective.options" },
           "title",
           "title-fa",
           "macro-strategy",
           "indicator-code",
           "indicator",
           "unit-of-measure",
-          { "name": "direction", "optionsFrom": "corp-strategy-direction-options" },
+          { "name": "direction", "optionsFrom": "corp-strategy.direction.options" },
           "baseline",
           "approved-weight",
           "swot-importance"

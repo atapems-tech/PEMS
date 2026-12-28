@@ -36,7 +36,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "عضو نهاد جدید", "en": "New body member" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: عضو نهاد", "en": "Edit: Body member" }, "actionKey": "corp-strategy-body-member-update", "warnOnLeave": true },
-        "fields": [{ "name": "body", "optionsFrom": "corp-strategy-governance-body-options" }, "post", "post-fa", "body-role", "body-role-fa", "basis", "basis-fa"]
+        "fields": [{ "name": "body", "optionsFrom": "corp-strategy.governance-body.options" }, "post", "post-fa", "body-role", "body-role-fa", "basis", "basis-fa"]
       }
     },
     "detail": {

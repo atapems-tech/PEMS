@@ -10,7 +10,7 @@
     "menu": { "in": "erm", "order": 20, "key": "erm-finding-link" },
     "fields": [
       { "slug": "audit", "type": "lookup", "target": "erm.audit", "title": { "fa": "ممیزی", "en": "Audit" }, "required": true },
-      { "slug": "finding-class", "type": "choice", "list": "erm-finding-class", "title": { "fa": "طبقه", "en": "Class" }, "required": true },
+      { "slug": "finding-class", "type": "choice", "list": "erm.finding-class", "title": { "fa": "طبقه", "en": "Class" }, "required": true },
       { "slug": "text", "title": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "maxLength": 1000, "twin": "text-fa" },
       { "slug": "text-fa", "title": { "fa": "یافته (فارسی)", "en": "Finding (Persian)" }, "maxLength": 1000 },
       { "slug": "due-on", "type": "date", "title": { "fa": "مهلت", "en": "Deadline" } },

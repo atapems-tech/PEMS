@@ -16,7 +16,7 @@
       { "slug": "author", "type": "user", "title": { "fa": "تهیه‌کننده", "en": "Author" } },
       { "slug": "framework", "maxLength": 100, "title": { "fa": "چارچوب", "en": "Framework" } },
       { "slug": "file", "type": "file" },
-      { "slug": "validity", "type": "choice", "list": "erm-report-validity", "title": { "fa": "اعتبار", "en": "Validity" } },
+      { "slug": "validity", "type": "choice", "list": "erm.report-validity", "title": { "fa": "اعتبار", "en": "Validity" } },
       { "slug": "remark", "multiline": true, "title": { "fa": "ملاحظه", "en": "Remark" } },
       {
         "slug": "line-count",

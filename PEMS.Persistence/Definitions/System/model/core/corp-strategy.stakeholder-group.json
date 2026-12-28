@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گروه ذی‌نفع", "en": "Stakeholder group" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "stakeholder-group", "titleField": "title", "legacy": true },
+    "model": { "module": "corp-strategy", "slug": "stakeholder-group", "titleField": "title", "options": { "use": "corp-strategy.in-their-order" }, "legacy": true },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
@@ -19,9 +19,6 @@
         "buttons": ["new", "edit", "toggle"],
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
       }
-    },
-    "sources": {
-      "corp-strategy-stakeholder-group-options": { "title": { "fa": "گزینه‌های گروه ذی‌نفع", "en": "Stakeholder group options" }, "use": "corp-strategy.choices-in-their-order" }
     }
   }
 }

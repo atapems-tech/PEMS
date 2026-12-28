@@ -91,12 +91,12 @@
         "edit": { "title": { "fa": "ویرایش: استراتژی کلان", "en": "Edit: Macro strategy" }, "actionKey": "corp-strategy-macro-strategy-update", "warnOnLeave": true },
         "fields": [
           "code",
-          { "name": "strategy-type", "optionsFrom": "corp-strategy-strategy-type-options" },
-          { "name": "perspective", "optionsFrom": "corp-strategy-perspective-options" },
+          { "name": "strategy-type", "optionsFrom": "corp-strategy.strategy-type.options" },
+          { "name": "perspective", "optionsFrom": "corp-strategy.perspective.options" },
           "internal-factor",
           "external-factor",
           "macro-goal",
-          { "name": "change-status", "optionsFrom": "corp-strategy-change-status-options" },
+          { "name": "change-status", "optionsFrom": "corp-strategy.change-status.options" },
           "title",
           "title-fa"
         ]

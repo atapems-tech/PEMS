@@ -11,7 +11,7 @@
     "fields": [
       { "slug": "area", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 200, "required": true, "twin": "area-fa" },
       { "slug": "area-fa", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 200, "required": true },
-      { "slug": "level", "type": "choice", "list": "erm-appetite-level", "title": { "fa": "سطح اشتها", "en": "Appetite level" }, "required": true },
+      { "slug": "level", "type": "choice", "list": "erm.appetite-level", "title": { "fa": "سطح اشتها", "en": "Appetite level" }, "required": true },
       { "slug": "statement", "title": { "fa": "بیانیه (انگلیسی)", "en": "Statement (English)" }, "multiline": true, "twin": "statement-fa" },
       { "slug": "statement-fa", "title": { "fa": "بیانیه (فارسی)", "en": "Statement (Persian)" }, "multiline": true },
       { "slug": "indicator", "title": { "fa": "شاخص پذیرش (انگلیسی)", "en": "Acceptance indicator (English)" }, "maxLength": 400, "twin": "indicator-fa" },

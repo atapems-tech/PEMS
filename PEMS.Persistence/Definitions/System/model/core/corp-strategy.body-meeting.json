@@ -34,7 +34,7 @@
         "create": { "title": { "fa": "جلسه‌ی نهاد جدید", "en": "New body meeting" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: جلسه‌ی نهاد", "en": "Edit: Body meeting" }, "actionKey": "corp-strategy-body-meeting-update", "warnOnLeave": true },
         "fields": [
-          { "name": "body", "optionsFrom": "corp-strategy-governance-body-options" },
+          { "name": "body", "optionsFrom": "corp-strategy.governance-body.options" },
           { "name": "meeting", "optionsFrom": "km-meeting-options" },
           "decision",
           "decision-fa"

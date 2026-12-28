@@ -29,7 +29,7 @@
       { "slug": "start-on", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
       { "slug": "due-on", "type": "date", "title": { "fa": "سررسید", "en": "Due" }, "required": true },
       { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت ٪", "en": "Progress %" }, "min": 0, "max": 100, "default": 0 },
-      { "slug": "action-state", "type": "choice", "list": "erm-action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" },
+      { "slug": "action-state", "type": "choice", "list": "erm.action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" },
       { "slug": "evidence", "type": "file", "title": { "fa": "مستند", "en": "Evidence" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },

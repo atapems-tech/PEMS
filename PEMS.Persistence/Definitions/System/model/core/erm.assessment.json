@@ -11,7 +11,7 @@
     "fields": [
       { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },
       { "slug": "assessed-on", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "required": true },
-      { "slug": "kind", "type": "choice", "list": "erm-assessment-kind", "required": true },
+      { "slug": "kind", "type": "choice", "list": "erm.assessment-kind", "required": true },
       { "slug": "severity", "type": "number", "required": true, "min": 1, "max": 5 },
       { "slug": "probability", "type": "number", "title": { "fa": "احتمال", "en": "Probability" }, "required": true, "min": 1, "max": 5 },
       {
@@ -23,7 +23,7 @@
       {
         "slug": "level",
         "type": "choice",
-        "list": "erm-level",
+        "list": "erm.level",
         "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
         "settings": "erm.criteria"
       },

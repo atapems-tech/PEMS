@@ -10,7 +10,7 @@
     "menu": { "in": "erm", "order": 19, "key": "erm-audit-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "AUD-{jyyyy}-{seq:3}" },
-      { "slug": "audit-kind", "type": "choice", "list": "erm-audit-kind", "title": { "fa": "نوع", "en": "Kind" }, "required": true },
+      { "slug": "audit-kind", "type": "choice", "list": "erm.audit-kind", "title": { "fa": "نوع", "en": "Kind" }, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد ممیزی‌شونده", "en": "Auditee unit" } },
       { "slug": "auditor", "type": "user", "title": { "fa": "ممیز", "en": "Auditor" } },
       { "slug": "audited-on", "type": "date", "title": { "fa": "تاریخ ممیزی", "en": "Audit date" } },

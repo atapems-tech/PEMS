@@ -23,8 +23,8 @@
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "RSK-{jyyyy}-{seq:4}" },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "required": true },
-      { "slug": "entry-type", "type": "choice", "list": "erm-entry-type", "title": { "fa": "نوع", "en": "Type" }, "required": true },
-      { "slug": "origin", "type": "choice", "list": "erm-origin" },
+      { "slug": "entry-type", "type": "choice", "list": "erm.entry-type", "title": { "fa": "نوع", "en": "Type" }, "required": true },
+      { "slug": "origin", "type": "choice", "list": "erm.origin" },
       { "slug": "rbs", "type": "lookup", "target": "erm.rbs", "title": { "fa": "ساختار شکست ریسک", "en": "RBS" } },
       { "slug": "objective", "type": "lookup", "target": "erm.objective", "title": { "fa": "هدف", "en": "Objective" } },
       { "slug": "identified-on", "type": "date", "title": { "fa": "تاریخ شناسایی", "en": "Identified on" }, "required": true },
@@ -46,12 +46,12 @@
       {
         "slug": "level",
         "type": "choice",
-        "list": "erm-level",
+        "list": "erm.level",
         "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
         "settings": "erm.criteria"
       },
-      { "slug": "strategy", "type": "choice", "list": "erm-strategy" },
-      { "slug": "target-level", "type": "choice", "list": "erm-level", "title": { "fa": "سطح باقیمانده‌ی هدف", "en": "Target residual level" } },
+      { "slug": "strategy", "type": "choice", "list": "erm.strategy" },
+      { "slug": "target-level", "type": "choice", "list": "erm.level", "title": { "fa": "سطح باقیمانده‌ی هدف", "en": "Target residual level" } },
       { "slug": "same-as", "type": "lookup", "target": "erm.entry", "title": { "fa": "همان ردیف", "en": "Same as" } },
       { "slug": "status", "type": "status" }
     ],

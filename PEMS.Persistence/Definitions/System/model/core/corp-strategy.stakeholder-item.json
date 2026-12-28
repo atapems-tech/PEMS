@@ -69,16 +69,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "مورد ذی‌نفع جدید", "en": "New stakeholder item" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: مورد ذی‌نفع", "en": "Edit: Stakeholder item" }, "actionKey": "corp-strategy-stakeholder-item-update", "warnOnLeave": true },
-        "fields": [
-          "stakeholder",
-          { "name": "item-type", "optionsFrom": "corp-strategy-stakeholder-item-type-options" },
-          "text",
-          "text-fa",
-          "item-owner",
-          { "name": "review-period", "optionsFrom": "corp-strategy-period-options" },
-          "mechanism",
-          "priority"
-        ]
+        "fields": ["stakeholder", "item-type", "text", "text-fa", "item-owner", "review-period", "mechanism", "priority"]
       }
     },
     "detail": {
@@ -86,6 +77,7 @@
         "title": { "fa": "جزئیات مورد ذی‌نفع", "en": "Stakeholder item: details" },
         "record": ["stakeholderName", "itemTypeName", "text", "textFa", "itemOwner", "reviewPeriodName", "mechanism", "priority", "isActive"]
       }
-    }
+    },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" }
   }
 }

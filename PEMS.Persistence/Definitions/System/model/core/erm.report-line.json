@@ -15,12 +15,12 @@
       { "slug": "report", "type": "lookup", "target": "erm.report", "title": { "fa": "گزارش", "en": "Report" }, "required": true },
       { "slug": "code", "maxLength": 30, "title": { "fa": "کد ثبت", "en": "Register code" } },
       { "slug": "unit", "type": "lookup", "target": "erm.unit" },
-      { "slug": "entry-type", "type": "choice", "list": "erm-entry-type", "title": { "fa": "نوع", "en": "Type" } },
+      { "slug": "entry-type", "type": "choice", "list": "erm.entry-type", "title": { "fa": "نوع", "en": "Type" } },
       { "slug": "description", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "twin": "description-fa" },
       { "slug": "description-fa", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500 },
       { "slug": "rpn", "type": "number", "title": { "fa": "عدد اولویت", "en": "RPN" } },
-      { "slug": "level", "type": "choice", "list": "erm-level" },
-      { "slug": "strategy", "type": "choice", "list": "erm-strategy" },
+      { "slug": "level", "type": "choice", "list": "erm.level" },
+      { "slug": "strategy", "type": "choice", "list": "erm.strategy" },
       { "slug": "entry-status", "maxLength": 100, "title": { "fa": "وضعیت در ثبت", "en": "Register status" } }
     ],
     "list": {
