@@ -77,7 +77,7 @@
       "options": { "type": "array", "description": { "en": "For a select: its choices, each a value and its label in fa and en.", "fa": "برای select: گزینه‌ها، هرکدام یک value و label آن به فارسی و انگلیسی." } }
     } },
     "formField": { "type": "object", "description": { "en": "A field of a form: what differs from the field of the model.", "fa": "یک فیلد فرم: آنچه با فیلد مدل فرق دارد." }, "properties": {
-      "options": { "description": { "en": "The choices: a list of { value, label }, or those of a field: { of: module.model.field, only: some of them in this order, any: the text of the empty choice }.", "fa": "گزینه‌ها: فهرستی از { value, label }، یا گزینه‌های یک فیلد: { of: module.model.field، only: بعضی از آن‌ها به همین ترتیب، any: متن گزینه خالی }." } },
+      "options": { "description": { "en": "The choices: a list of { value, label }, or those of a field: { of: module.model.field, only: some of them in this order, any: the text of the empty choice, also: choices of the page itself after them }.", "fa": "گزینه‌ها: فهرستی از { value, label }، یا گزینه‌های یک فیلد: { of: module.model.field، only: بعضی از آن‌ها به همین ترتیب، any: متن گزینه خالی، also: گزینه‌های خود صفحه پس از آن‌ها }." } },
       "field": { "type": "string", "of": "fields", "description": { "en": "The slug of the field of the model it fills, when the form gives it a name of its own (issueDate of issue-date, supplierId of the lookup supplier).", "fa": "نامک فیلدی از مدل که پر می‌کند، وقتی فرم نام خودش را به آن می‌دهد (issueDate برای issue-date و supplierId برای ارجاع supplier)." } },
       "name": { "type": "string", "of": "fields", "description": { "en": "The field of the model it writes.", "fa": "فیلدی از مدل که می‌نویسد." } },
       "label": { "$ref": "#/definitions/texts", "description": { "en": "Its label; left out, the title of the field.", "fa": "برچسب آن؛ بدون آن، عنوان فیلد." } },
@@ -149,7 +149,7 @@
           "type": "object",
           "description": { "en": "Where the rows live: an own table or an adopted one, indexes and the files of a record.", "fa": "جای ردیف‌ها: جدول خود مدل یا جدول پذیرفته‌شده، نمایه‌ها و فایل‌های رکورد." },
           "properties": {
-            "adopt": { "$ref": "#/inputs/model.adopt.columns", "description": { "en": "An existing table the model reads and writes: entity or table { name, key, schema }, columns, system, write.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد: entity یا table { name, key, schema }، columns، system، write." } },
+            "adopt": { "$ref": "#/inputs/model.adopt", "description": { "en": "An existing table the model reads and writes: entity or table { name, key, schema }, columns, system, write.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد: entity یا table { name, key, schema }، columns، system، write." } },
             "changed": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.changed" }, "description": { "en": "The fields whose type changed after they were published, and what becomes of the values there are: field to { from, values }.", "fa": "فیلدهایی که نوعشان پس از انتشار عوض شده و سرنوشت مقدارهای موجود: فیلد به ‎{ from, values }‎." } },
             "indexes": { "type": "array", "description": { "en": "Indexes over the model's fields.", "fa": "نمایه‌ها روی فیلدهای مدل." } },
             "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access; or fields, or own.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access؛ یا fields، یا own." } },
@@ -812,14 +812,12 @@
     } },
     "model.adopt": { "type": "object", "description": { "en": "The inputs of model.adopt.", "fa": "ورودی‌های model.adopt." }, "properties": {
       "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "columns": { "type": "object", "description": { "en": "The columns: of the file, the export or the adopted table.", "fa": "ستون‌ها: ستون‌های فایل، خروجی یا جدول پذیرفته‌شده." } },
+      "columns": { "type": "object", "description": { "en": "The column of each field whose column has not the name of the field. The others are found by name: OrderDate of order-date, SupplierId of the lookup supplier.", "fa": "ستون هر فیلدی که ستونش نام خود فیلد را ندارد. بقیه با نام پیدا می‌شوند: OrderDate برای order-date و SupplierId برای ارجاع supplier." } },
+      "own": { "type": "array", "items": { "type": "string" }, "description": { "en": "The fields that were added later and have a column of their own.", "fa": "فیلدهایی که بعداً افزوده شده‌اند و ستون خودشان را دارند." } },
       "system": { "type": "object", "description": { "en": "A platform part, or the system columns of an adopted table.", "fa": "بخش سکویی، یا ستون‌های سیستمی جدول پذیرفته‌شده." } },
       "write": { "type": "boolean", "description": { "en": "Whether, or who, may write.", "fa": "اینکه نوشتن مجاز است یا چه کسی می‌تواند بنویسد." } },
       "base": { "description": { "en": "The entity the adopted table inherits from.", "fa": "موجودیتی که جدول پذیرفته‌شده از آن ارث می‌برد." } },
       "table": { "type": "object", "description": { "en": "The table: its name, key and schema.", "fa": "جدول: نام، کلید و شِمای آن." } }
-    } },
-    "model.adopt.columns": { "type": "object", "include": [ "model.adopt" ], "description": { "en": "An adopted table as a model names it.", "fa": "جدول پذیرفته‌شده، آن‌گونه که مدل نام می‌برد." }, "properties": {
-      "same": { "type": "array", "description": { "en": "The fields whose column has the name of the field (OrderDate of order-date, SupplierId of the lookup supplier); columns names only the others.", "fa": "فیلدهایی که ستونشان نام خود فیلد را دارد (OrderDate برای order-date و SupplierId برای ارجاع supplier)؛ columns فقط بقیه را نام می‌برد." } }
     } },
     "model.adopt.sideRow": { "type": "object", "description": { "en": "The inputs of model.adopt.sideRow.", "fa": "ورودی‌های model.adopt.sideRow." }, "properties": {
       "child": { "description": { "en": "The child entity or table a side row is in.", "fa": "موجودیت یا جدول فرزندی که ردیف جانبی در آن است." } },

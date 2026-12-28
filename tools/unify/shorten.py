@@ -255,14 +255,7 @@ def shorten(doc: dict, used: dict) -> dict:
                     payload[section] = {**payload[section], key: new}
     if isinstance(payload.get("fields"), list):
         payload["fields"] = [bare_field(f) for f in payload["fields"]]
-    if isinstance(adopt := (payload.get("storage") or {}).get("adopt"), dict) and isinstance(adopt.get("columns"), dict):
-        same = [k for k, v in adopt["columns"].items() if v == ms.column_of(m.fields.get(k), k)]
-        rest = {k: v for k, v in adopt["columns"].items() if k not in same}
-        if len(same) > 1:
-            at = {k: v for k, v in adopt.items() if k != "columns"}
-            payload["storage"] = {**payload["storage"],
-                "adopt": {**{k: v for k, v in at.items() if k in ("entity", "table")}, ms.SAME: same, **({"columns": rest} if rest else {}),
-                **{k: v for k, v in at.items() if k not in ("entity", "table")}}}
+    payload = ms.short_storage(payload)
     new = untitled({**doc, "payload": payload})
     assert same_documents(doc, new), doc["key"]
     return new

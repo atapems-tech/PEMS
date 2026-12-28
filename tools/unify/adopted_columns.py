@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import re
+import sys
 
 from section_words import whole_field
 
-SAME = "same"
+OWN, SAME = "own", "same"   # SAME: only until every file and every stored model is written the short way
 OF_TABLE = {"entity", "objectTypes"}   # a flow that names one of these had no record type
 
 
@@ -86,10 +87,51 @@ def whole(payload: dict, key: str) -> dict:
 
 
 def whole_storage(payload: dict) -> dict:
-    """The sections of a model with every column its adoption names: `same` lists the fields whose column has their own name."""
-    adopt = (payload.get("storage") or {}).get("adopt")
-    if not isinstance(adopt, dict) or SAME not in adopt:
+    """The sections of a model with the column of every field: the one `columns` names, else the one with the name of the field. A field of `own` has a column
+    of its own, and so has a field whose type changed."""
+    storage = payload.get("storage") or {}
+    adopt = storage.get("adopt")
+    if not isinstance(adopt, dict):
         return payload
-    fields = {f.get("slug"): f for f in payload.get("fields") or []}
-    columns = {**{slug: column_of(fields.get(slug), slug) for slug in adopt[SAME]}, **(adopt.get("columns") or {})}
-    return {**payload, "storage": {**payload["storage"], "adopt": {**{k: v for k, v in adopt.items() if k != SAME}, "columns": columns}}}
+    fields = {f["slug"]: f for f in payload.get("fields") or [] if f.get("slug")}
+    left = {*(adopt.get(OWN) or []), *(storage.get("changed") or {})}
+    named = adopt.get(SAME) or [slug for slug in fields if slug not in left]
+    columns = {**{slug: column_of(fields.get(slug), slug) for slug in named}, **(adopt.get("columns") or {})}
+    return {**payload, "storage": {**storage, "adopt": {**{k: v for k, v in adopt.items() if k != SAME}, "columns": columns}}}
+
+
+def short_storage(payload: dict) -> dict:
+    """The sections of a model whose adoption names only the columns nobody would guess, and the fields with a column of their own."""
+    storage = whole_storage(payload).get("storage") or {}
+    adopt = storage.get("adopt")
+    if not isinstance(adopt, dict):
+        return payload
+    fields = {f["slug"]: f for f in payload.get("fields") or [] if f.get("slug")}
+    written = payload["storage"]["adopt"]
+    others = {slug: column for slug, column in adopt["columns"].items() if slug not in fields or column != column_of(fields[slug], slug)}
+    own = [slug for slug in fields if slug not in adopt["columns"] and slug not in (storage.get("changed") or {})]
+    said = {"columns": others, OWN: own}
+    kept = {k: said.pop(k, v) for k, v in written.items() if k != SAME}
+    return {**payload, "storage": {**storage, "adopt": {k: v for k, v in {**kept, **said}.items() if v or k not in ("columns", OWN)}}}
+
+
+def main(args: list[str]) -> int:
+    """`python tools/unify/adopted_columns.py [--write]`: the adopted models that name more columns than they need."""
+    import convert as cv
+    import readable as rd
+    found = 0
+    for path, doc in rd.files().items():
+        if doc["kind"] != "model" or (payload := short_storage(doc["payload"])) == doc["payload"]:
+            continue
+        found += 1
+        if whole_storage(payload)["storage"]["adopt"]["columns"] != whole_storage(doc["payload"])["storage"]["adopt"]["columns"]:
+            raise SystemExit(f"{path}: the columns would change")
+        if "--write" in args:
+            at = cv.ROOT / cv.DEFS / path
+            at.write_text(rd.as_before(at.read_text(encoding="utf-8-sig"), {**doc, "payload": payload}), encoding="utf-8", newline="\n")
+    print(f"{found} models {'written' if '--write' in args else 'name columns their fields give'}")
+    return 1 if found and "--write" not in args else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

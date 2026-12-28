@@ -189,7 +189,7 @@ public static partial class DefinitionSections
                 : LegacyShapes.OfFlow(value, key);
             if (value is not null) flat[prop] = value;
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
-            if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);
+            if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"], (payload["storage"] as JsonObject)?["changed"]);
             return true;
         }
         foreach (var prop in props ?? new List<string>())

@@ -17,7 +17,7 @@ from section_words import (
     norm, over, parts_of, provider_of, same, size, standard, told, unsaid, whole_field, with_options,
 )
 from section_parts import list_args, list_part, shown_parts, whole_parts, with_list
-from adopted_columns import SAME, column_of, whole, whole_storage   # noqa: F401
+from adopted_columns import column_of, short_storage, whole, whole_storage   # noqa: F401
 from section_sources import (  # noqa: F401
     ACTION, ACTION_OWN, ALL, Asked, BUTTONS_COLUMN, CREATE, EXPORT, FIELD, Model, ON_ROWS, PAGES, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
     action, asked_in, own_names, rows_key, source, step, written_sources)
