@@ -45,7 +45,6 @@
           "minimum-quantity",
           "maximum-quantity",
           "reorder-point",
-          "reorder-quantity",
           "last-updated"
         ],
         "write": true,
@@ -78,7 +77,6 @@
       { "scale": 3, "slug": "minimum-quantity", "type": "decimal", "title": { "fa": "حداقل", "en": "Minimum" } },
       { "scale": 3, "slug": "maximum-quantity", "type": "decimal", "title": { "fa": "حداکثر", "en": "Maximum" } },
       { "scale": 3, "slug": "reorder-point", "type": "decimal", "title": { "fa": "نقطه‌ی سفارش", "en": "Reorder point" } },
-      { "scale": 3, "slug": "reorder-quantity", "type": "decimal", "title": { "fa": "مقدار سفارش", "en": "Reorder quantity" } },
       { "slug": "last-updated", "type": "datetime", "title": { "fa": "آخرین به‌روزرسانی", "en": "Last updated" } }
     ],
     "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] } },

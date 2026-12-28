@@ -273,6 +273,14 @@
         "to": "{to}",
         "inbox": false,
         "effects": [{ "use": "skipped-step", "with": { "step": "{step}" } }]
+      },
+      "tell-the-requester": {
+        "kind": "notify",
+        "to": [{ "employee": "requester" }],
+        "exceptActor": true,
+        "title": { "fa": "{what}", "en": "{what}" },
+        "text": { "fa": "{text}", "en": "{text}" },
+        "link": "/p/pc-request-details?id={id}"
       }
     },
     "facts": {
@@ -289,15 +297,8 @@
         "enter": [
           { "use": "notices-done" },
           {
-            "kind": "notify",
-            "to": [{ "employee": "requester" }],
-            "exceptActor": true,
-            "title": {
-              "fa": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد / Part catalogue request returned for correction",
-              "en": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد / Part catalogue request returned for correction"
-            },
-            "text": { "fa": "{request-number}", "en": "{request-number}" },
-            "link": "/p/pc-request-details?id={id}"
+            "use": "tell-the-requester",
+            "with": { "what": "درخواست کاتالوگ قطعه برای اصلاح برگشت خورد / Part catalogue request returned for correction", "text": "{request-number}", "id": "{id}" }
           }
         ]
       },
@@ -361,12 +362,8 @@
         "enter": [
           { "use": "step-starts", "with": { "step": "InventoryControl" } },
           {
-            "kind": "notify",
-            "to": [{ "employee": "requester" }],
-            "exceptActor": true,
-            "title": { "fa": "قطعه در IFS ثبت شد / Part registered in IFS", "en": "قطعه در IFS ثبت شد / Part registered in IFS" },
-            "text": { "fa": "{request-number} - {assigned-part-number}", "en": "{request-number} - {assigned-part-number}" },
-            "link": "/p/pc-request-details?id={id}"
+            "use": "tell-the-requester",
+            "with": { "what": "قطعه در IFS ثبت شد / Part registered in IFS", "text": "{request-number} - {assigned-part-number}", "id": "{id}" }
           }
         ]
       },
@@ -387,12 +384,8 @@
           },
           { "use": "notices-done" },
           {
-            "kind": "notify",
-            "to": [{ "employee": "requester" }],
-            "exceptActor": true,
-            "title": { "fa": "درخواست کاتالوگ قطعه تکمیل شد / Part catalogue request completed", "en": "درخواست کاتالوگ قطعه تکمیل شد / Part catalogue request completed" },
-            "text": { "fa": "{request-number} - {assigned-part-number}", "en": "{request-number} - {assigned-part-number}" },
-            "link": "/p/pc-request-details?id={id}"
+            "use": "tell-the-requester",
+            "with": { "what": "درخواست کاتالوگ قطعه تکمیل شد / Part catalogue request completed", "text": "{request-number} - {assigned-part-number}", "id": "{id}" }
           }
         ]
       },
@@ -402,14 +395,7 @@
         "final": true,
         "enter": [
           { "use": "notices-done" },
-          {
-            "kind": "notify",
-            "to": [{ "employee": "requester" }],
-            "exceptActor": true,
-            "title": { "fa": "درخواست کاتالوگ قطعه لغو شد / Part catalogue request cancelled", "en": "درخواست کاتالوگ قطعه لغو شد / Part catalogue request cancelled" },
-            "text": { "fa": "{request-number}", "en": "{request-number}" },
-            "link": "/p/pc-request-details?id={id}"
-          }
+          { "use": "tell-the-requester", "with": { "what": "درخواست کاتالوگ قطعه لغو شد / Part catalogue request cancelled", "text": "{request-number}", "id": "{id}" } }
         ]
       }
     ],

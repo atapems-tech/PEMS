@@ -88,7 +88,8 @@
       "converted": {
         "as": "line",
         "handler": "record.create",
-        "parameters": { "recordType": "supply.mr-item", "map": ["requisition", "description", "partNumber", "materialItem", "quantity", "unit", "demand", "remarks"] },
+        "recordType": "supply.mr-item",
+        "map": ["requisition", "description", "partNumber", "materialItem", "quantity", "unit", "demand", "remarks"],
         "values": {
           "step:d": ["description", "quantity"],
           "partNumber": "step:part.material-code",
@@ -293,7 +294,7 @@
             },
             { "use": "read-part" },
             { "use": "read-unit" },
-            { "use": "converted", "parameters": { "gate": "add" }, "values": { "requisition": "field:existingMrId" } },
+            { "use": "converted", "gate": "add", "values": { "requisition": "field:existingMrId" } },
             {
               "as": "decision",
               "handler": "record.update",

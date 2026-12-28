@@ -40,7 +40,7 @@
       },
       "log": {
         "handler": "record.create",
-        "parameters": { "map": ["action", "assignment", { "strategyKey": "strategy", "version": "version-number", "summary": "changes-summary", "note": "comment" }] },
+        "map": ["action", "assignment", { "strategyKey": "strategy", "version": "version-number", "summary": "changes-summary", "note": "comment" }],
         "values": {
           "action": "literal:OverrideApproved",
           "version": "step:s.version-number",

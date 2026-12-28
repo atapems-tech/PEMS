@@ -259,12 +259,10 @@
               "part": {
                 "as": "review{no}",
                 "handler": "record.save",
-                "parameters": {
-                  "recordType": "supply.contract-review",
-                  "key": ["contract", "discipline"],
-                  "onExisting": "keep",
-                  "map": { "contractId": "contract", "discipline": "discipline" }
-                },
+                "recordType": "supply.contract-review",
+                "key": ["contract", "discipline"],
+                "onExisting": "keep",
+                "map": { "contractId": "contract", "discipline": "discipline" },
                 "values": { "contractId": "field:contractId", "discipline": "literal:{discipline}" }
               }
             },

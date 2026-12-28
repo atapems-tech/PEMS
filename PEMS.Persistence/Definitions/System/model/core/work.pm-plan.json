@@ -62,7 +62,9 @@
       "from-job-plan": {
         "handler": "record.createFrom",
         "when": "not isEmpty(steps.plan['job-plan'])",
-        "parameters": { "source": { "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" } }, "parent": "work-order", "limit": 5000 },
+        "source": { "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" } },
+        "parent": "work-order",
+        "limit": 5000,
         "values": { "jobPlan": "step:plan.job-plan", "parentId": "step:order.id" }
       },
       "open-orders": {
@@ -957,21 +959,23 @@
             {
               "use": "from-job-plan",
               "as": "tasks",
-              "parameters": {
-                "recordType": "work.order-task",
-                "source": { "recordType": "work.job-plan-task", "order": "task-number" },
-                "map": ["task-number", "title", "description"]
-              }
+              "recordType": "work.order-task",
+              "source": { "recordType": "work.job-plan-task", "order": "task-number" },
+              "map": ["task-number", "title", "description"]
             },
             {
               "use": "from-job-plan",
               "as": "skills",
-              "parameters": { "recordType": "work.order-skill", "source": { "recordType": "work.job-plan-skill" }, "map": ["skill", "minimum-level", "planned-hours"] }
+              "recordType": "work.order-skill",
+              "source": { "recordType": "work.job-plan-skill" },
+              "map": ["skill", "minimum-level", "planned-hours"]
             },
             {
               "use": "from-job-plan",
               "as": "materials",
-              "parameters": { "recordType": "work.work-order-material", "source": { "recordType": "work.job-plan-material" }, "map": ["material-item", "required-quantity", "uom"] }
+              "recordType": "work.work-order-material",
+              "source": { "recordType": "work.job-plan-material" },
+              "map": ["material-item", "required-quantity", "uom"]
             },
             {
               "as": "history",

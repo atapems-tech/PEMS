@@ -12,11 +12,9 @@
       "log": {
         "as": "history",
         "handler": "record.create",
-        "parameters": {
-          "recordType": "work.shift-handover-history",
-          "gate": "{gate}",
-          "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" }
-        },
+        "recordType": "work.shift-handover-history",
+        "gate": "{gate}",
+        "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" },
         "values": { "handoverId": "field:id", "to": "step:upd.status", "by": "context:employeeId", "from": "step:before.status" }
       },
       "row": {

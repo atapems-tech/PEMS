@@ -635,17 +635,15 @@
       "organization-readiness-rows": {
         "title": { "en": "Organization readiness", "fa": "آمادگی ساختار سازمانی" },
         "roles": ["SystemAdmin"],
-        "parameters": {
-          "source": "organization-readiness-positions-rows",
-          "stages": [
-            {
-              "join": {
-                "source": "organization-readiness-employees-rows",
-                "columns": ["activeEmployees", "activeEmployeesWithPrimaryPosition", "activeEmployeesWithoutPersonnelCode", "activeUsersWithoutPrimaryPosition"]
-              }
+        "source": "organization-readiness-positions-rows",
+        "stages": [
+          {
+            "join": {
+              "source": "organization-readiness-employees-rows",
+              "columns": ["activeEmployees", "activeEmployeesWithPrimaryPosition", "activeEmployeesWithoutPersonnelCode", "activeUsersWithoutPrimaryPosition"]
             }
-          ]
-        }
+          }
+        ]
       },
       "organization-readiness-positions-rows": {
         "title": { "en": "Organization readiness: positions", "fa": "آمادگی سازمان: سمت‌ها" },

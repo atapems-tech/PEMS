@@ -1123,11 +1123,9 @@
             "update": {
               "as": "u",
               "handler": "record.update",
-              "parameters": {
-                "permission": "MaintenanceStrategy.Approve",
-                "gate": "review",
-                "map": { "toStatus": "status", "by": "approved-by-employee", "byName": "approved-by", "at": "approved-at" }
-              },
+              "permission": "MaintenanceStrategy.Approve",
+              "gate": "review",
+              "map": { "toStatus": "status", "by": "approved-by-employee", "byName": "approved-by", "at": "approved-at" },
               "values": { "toStatus": "literal:Approved", "by": "context:employeeId", "byName": "context:userName", "at": "step:v.now" }
             }
           }
@@ -1155,7 +1153,9 @@
             "update": {
               "as": "u",
               "handler": "record.update",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "gate": "review", "map": { "toStatus": "status" } },
+              "permission": "MaintenanceStrategy.Approve",
+              "gate": "review",
+              "map": { "toStatus": "status" },
               "values": { "toStatus": "literal:Draft" }
             }
           }

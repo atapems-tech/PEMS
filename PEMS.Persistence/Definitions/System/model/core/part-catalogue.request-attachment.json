@@ -135,7 +135,11 @@
             {
               "as": "up",
               "handler": "file.upload",
-              "parameters": { "field": "file", "profile": "attachment", "folder": "part-catalogue", "maxFileMb": 20, "required": true },
+              "field": "file",
+              "profile": "attachment",
+              "folder": "part-catalogue",
+              "maxFileMb": 20,
+              "required": true,
               "values": {}
             },
             {

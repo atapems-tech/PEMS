@@ -537,12 +537,16 @@
             },
             {
               "use": "supply.package-in-clarification",
-              "parameters": { "recordType": "supply.procurement-package", "gate": "clarify", "permission": "Tender.Edit" },
+              "recordType": "supply.procurement-package",
+              "gate": "clarify",
+              "permission": "Tender.Edit",
               "values": { "id": "step:tender.package" }
             },
             {
               "use": "supply.package-answered",
-              "parameters": { "recordType": "supply.procurement-package", "gate": "clarify", "permission": "Tender.Edit" },
+              "recordType": "supply.procurement-package",
+              "gate": "clarify",
+              "permission": "Tender.Edit",
               "values": { "id": "step:tender.package" }
             }
           ]

@@ -343,7 +343,7 @@
             {
               "use": "production.logged",
               "with": { "event": "OrderPlanned", "details": "text:سفارش {new.order-number} ایجاد شد." },
-              "parameters": { "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order" }] },
+              "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order" }],
               "values": { "runId": null, "orderId": "step:new.id" }
             }
           ]

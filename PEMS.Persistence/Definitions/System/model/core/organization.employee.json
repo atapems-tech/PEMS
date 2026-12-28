@@ -20,14 +20,12 @@
       "placed": {
         "as": "assignment",
         "handler": "record.create",
-        "parameters": {
-          "recordType": "organization.assignment",
-          "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
-          "deny": [
-            { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
-            { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } }
-          ]
-        },
+        "recordType": "organization.assignment",
+        "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
+        "deny": [
+          { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
+          { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } }
+        ],
         "values": {
           "id": "literal:",
           "primary": "literal:true",
@@ -59,8 +57,7 @@
           "hire-date",
           "location",
           "shift",
-          "home-address",
-          "photo-path"
+          "home-address"
         ],
         "columns": { "legacy-position": "PositionId", "job-title": "Position", "signature": "SignaturePath" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
@@ -151,8 +148,7 @@
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      { "slug": "signature", "title": { "fa": "تصویر امضا", "en": "Signature image" }, "maxLength": 500, "write": ["SystemAdmin"] },
-      { "slug": "photo-path", "title": { "en": "Photo", "fa": "عکس" }, "multiline": true }
+      { "slug": "signature", "title": { "fa": "تصویر امضا", "en": "Signature image" }, "maxLength": 500, "write": ["SystemAdmin"] }
     ],
     "rules": {
       "unique": [

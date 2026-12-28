@@ -122,9 +122,7 @@
             {
               "as": "before",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [{ "name": "count", "recordType": "warehouse.movement", "where": { "reference-type": "ProductionInput", "reference-id": "param:productionInputId" } }]
-              },
+              "measures": [{ "name": "count", "recordType": "warehouse.movement", "where": { "reference-type": "ProductionInput", "reference-id": "param:productionInputId" } }],
               "values": {}
             },
             {
