@@ -177,6 +177,17 @@
     "up": { "en": "Up", "fa": "بالا" },
     "down": { "en": "Down", "fa": "پایین" }
   },
+  "flowActs": {
+    "Approve": { "tone": "success" },
+    "Reject": { "tone": "danger", "confirm": true },
+    "Return": { "tone": "warning" },
+    "Skip": { "tone": "neutral", "button": "primary" },
+    "Submit": { "tone": "info", "button": "success" },
+    "Cancel": { "tone": "danger", "confirm": true },
+    "Reopen": { "tone": "warning" },
+    "Start": { "tone": "info", "button": "success" },
+    "Migrate": { "tone": "info", "button": "primary" }
+  },
   "rowActionIcons": {
     "edit": "bi-pencil", "change": "bi-pencil-square", "follow": "bi-bookmark", "view": "bi-eye", "details": "bi-eye",
     "open": "bi-box-arrow-up-right", "show": "bi-eye", "delete": "bi-trash", "remove": "bi-trash", "discard": "bi-trash", "dismiss": "bi-x-lg",
@@ -201,6 +212,16 @@
     "success.saved": { "en": "Saved.", "fa": "ذخیره شد." },
     "success.created": { "en": "{0} saved.", "fa": "{0} ثبت شد." },
     "workflow.started": { "en": "Started", "fa": "شروع شد" },
+    "flowAct.Approve": { "en": "Approved", "fa": "تأیید شد" },
+    "flowAct.Reject": { "en": "Rejected", "fa": "رد شد" },
+    "flowAct.Return": { "en": "Returned", "fa": "برگشت داده شد" },
+    "flowAct.Skip": { "en": "Skipped", "fa": "رد شد (رفع نیاز)" },
+    "flowAct.Submit": { "en": "Submitted", "fa": "ارسال شد" },
+    "flowAct.Cancel": { "en": "Cancelled", "fa": "لغو شد" },
+    "flowAct.Reopen": { "en": "Reopened", "fa": "بازگشایی شد" },
+    "flowAct.Start": "texts.workflow.started",
+    "flowAct.Migrate": { "en": "Goes on in the record", "fa": "در خود رکورد ادامه دارد" },
+    "flowAct.confirm": { "en": "This cannot be undone. Continue?", "fa": "این کار برگشت‌پذیر نیست. ادامه می‌دهید؟" },
 
     "changeSet.status.open": { "en": "Open", "fa": "باز" },
     "changeSet.status.ready": { "en": "Ready to publish", "fa": "آمادهٔ انتشار" },
