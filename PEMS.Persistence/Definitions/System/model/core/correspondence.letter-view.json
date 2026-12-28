@@ -43,9 +43,9 @@
         "title": { "fa": "مشاهده‌کنندگان نامه", "en": "Who viewed the letter" },
         "table": "def:related-table",
         "columns": [
-          { "key": "userName", "width": 240, "header": { "en": "User Name", "fa": "نام کاربر" } },
-          { "key": "firstViewed", "header": { "en": "First Viewed", "fa": "اولین مشاهده" } },
-          { "key": "lastViewed", "header": { "en": "Last Viewed", "fa": "آخرین مشاهده" } },
+          { "key": "userName", "width": 240, "header": { "en": "User name", "fa": "نام کاربر" } },
+          "firstViewed",
+          "lastViewed",
           { "key": "viewCount", "width": 100, "header": { "en": "View Count", "fa": "تعداد مشاهده" } }
         ],
         "width": 160,

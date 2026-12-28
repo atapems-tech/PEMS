@@ -103,7 +103,7 @@
           { "key": "targetName", "width": 160 },
           "algorithm",
           { "key": "description", "width": 260, "header": null },
-          { "key": "trainingDataStatus", "header": { "en": "Training data", "fa": "داده آموزش" } },
+          "trainingDataStatus",
           { "key": "validationStatus", "width": 130 },
           { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" }
         ],

@@ -28,12 +28,10 @@
         "permission": "Simops.Create",
         "values": { "a": "step:first.permit-type", "b": "step:second.permit-type" }
       },
-      "permit-id": { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
       "conflict-of-this-permit": {
         "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)",
         "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
-      },
-      "chosen-conflict": [{ "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true }, { "use": "permit-id" }]
+      }
     },
     "storage": {
       "adopt": {
@@ -119,7 +117,8 @@
         "success": { "en": "The risk was accepted.", "fa": "ریسک پذیرفته شد." },
         "stepUp": { "resource": "Simops", "action": "AcceptRisk" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:accept" } }] },
-        "fields": [{ "use": "chosen-conflict" }, { "name": "justification", "kind": "textArea", "maxLength": 2000, "required": true }]
+        "record": "permitId",
+        "fields": [{ "name": "justification", "kind": "textArea", "maxLength": 2000, "required": true }]
       },
       "simops-confirm": {
         "use": "permits.step-of-its-permit",
@@ -129,7 +128,8 @@
         "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
         "stepUp": { "resource": "Simops", "action": "Confirm" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:confirm" } }] },
-        "fields": [{ "use": "chosen-conflict" }, { "name": "reason", "maxLength": 1000 }]
+        "record": "permitId",
+        "fields": [{ "name": "reason", "maxLength": 1000 }]
       },
       "simops-create": {
         "title": { "en": "Raise a SIMOPS conflict", "fa": "ثبت تعارض SIMOPS" },
@@ -209,7 +209,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "permit-id" }, { "name": "otherPermitId", "kind": "number", "label": { "en": "The other permit id", "fa": "شناسه‌ی مجوز دیگر" }, "required": true }]
+        "record": ["permitId", "otherPermitId"],
+        "fields": []
       },
       "simops-resolve": {
         "use": "permits.step-of-its-permit",
@@ -227,10 +228,8 @@
         "success": { "en": "The conflict was resolved.", "fa": "تعارض رفع شد." },
         "stepUp": { "resource": "Simops", "action": "Resolve" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:resolve" } }] },
-        "fields": [
-          { "use": "chosen-conflict" },
-          { "field": "resolution-notes", "label": { "en": "Resolution notes", "fa": "شرح رفع" }, "kind": "textArea", "maxLength": 2000, "required": true, "span": null }
-        ]
+        "record": "permitId",
+        "fields": [{ "field": "resolution-notes", "kind": "textArea", "maxLength": 2000, "required": true, "span": null }]
       }
     },
     "sources": {

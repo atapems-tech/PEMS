@@ -326,20 +326,20 @@
         "stages": [
           {
             "each": [
-              { "source": "documents", "column": "documents" },
-              { "source": "vendor-documents", "column": "vendorDocuments" },
-              { "source": "equipment", "column": "equipment" },
-              { "source": "vendors", "column": "vendors" },
-              { "source": "contracts", "column": "contracts" },
-              { "source": "purchase-orders", "column": "orders" },
-              { "source": "mrs", "column": "requisitions" },
-              { "source": "quotations", "column": "quotations" },
-              { "source": "work-orders", "column": "workOrders" }
+              { "list": "documents", "column": "documents" },
+              { "list": "vendor-documents", "column": "vendorDocuments" },
+              { "list": "equipment", "column": "equipment" },
+              { "list": "vendors", "column": "vendors" },
+              { "list": "contracts", "column": "contracts" },
+              { "list": "purchase-orders", "column": "orders" },
+              { "list": "mrs", "column": "requisitions" },
+              { "list": "quotations", "column": "quotations" },
+              { "list": "work-orders", "column": "workOrders" }
             ],
             "part": {
               "union": {
-                "source": "relationship-{source}",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "source": "relationship-linked",
+                "args": { "list": "literal:{list}", "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
                 "columns": { "{column}": "label", "subLabel": "subLabel" }
               }
             }

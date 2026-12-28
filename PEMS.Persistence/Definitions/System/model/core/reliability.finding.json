@@ -152,11 +152,8 @@
             "deny": [{ "when": "not (values.status == 'Closed')", "message": { "en": "A finding can only be closed here.", "fa": "در این فرم فقط می‌توان یافته را بست." } }]
           }
         },
-        "fields": [
-          { "name": "id", "label": { "en": "Finding id", "fa": "شناسه‌ی یافته" }, "kind": "number", "required": true },
-          { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number" },
-          { "name": "status", "kind": "text", "hidden": true, "default": "Closed", "optionsFrom": null }
-        ],
+        "record": "id",
+        "fields": [{ "name": "equipmentId", "kind": "number", "hidden": true }, { "name": "status", "kind": "text", "hidden": true, "default": "Closed", "optionsFrom": null }],
         "columns": 1
       },
       "finding-raise-work-request": {
@@ -232,10 +229,8 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "findingId", "kind": "number", "label": { "en": "Finding id", "fa": "شناسه‌ی یافته" }, "required": true },
-          { "field": "equipment", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number", "optionsFrom": null, "required": null }
-        ]
+        "record": "findingId",
+        "fields": [{ "field": "equipment", "kind": "number", "optionsFrom": null, "required": null, "hidden": true }]
       }
     }
   }

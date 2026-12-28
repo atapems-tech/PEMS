@@ -133,8 +133,8 @@
             }
           ]
         },
+        "record": "equipmentClassId",
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           {
             "name": "fmeaAnalysisId",
             "kind": "select",
@@ -150,7 +150,7 @@
             "optionsFrom": "rcm-functional-failure-options",
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          { "field": "detection-method", "label": { "en": "Detection method", "fa": "روش تشخیص" }, "kind": "text", "maxLength": 500, "span": null },
+          { "field": "detection-method", "kind": "text", "maxLength": 500, "span": null },
           { "field": "existing-control", "kind": "text", "maxLength": 500, "span": null },
           { "field": "recommended-action", "kind": "text", "maxLength": 500, "span": null },
           { "field": "severity", "label": { "en": "Severity (1-10)", "fa": "شدت (۱ تا ۱۰)" }, "min": 1, "max": 10 },

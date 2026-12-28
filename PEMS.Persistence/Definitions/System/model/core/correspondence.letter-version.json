@@ -55,7 +55,7 @@
         "columns": [
           { "key": "versionNo", "width": 80, "header": { "en": "Version No", "fa": "شماره‌ی نسخه" } },
           { "key": "reason", "header": null },
-          { "key": "savedBy", "width": 180, "header": { "en": "Saved By", "fa": "ذخیره‌کننده" } },
+          { "key": "savedBy", "width": 180 },
           { "key": "saved", "header": { "en": "Saved", "fa": "ذخیره‌شده" } },
           { "key": "subject", "width": 360 }
         ],

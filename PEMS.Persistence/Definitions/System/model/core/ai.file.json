@@ -124,7 +124,18 @@
       { "slug": "ai-error", "title": { "en": "AI error", "fa": "خطای هوش مصنوعی" } },
       { "slug": "ai-processed-at", "type": "datetime", "title": { "en": "Analysed at", "fa": "زمان تحلیل" } },
       { "slug": "revision", "type": "lookup", "target": "documents.revision" },
-      { "slug": "file-role", "title": { "en": "File role", "fa": "نقش فایل" }, "maxLength": 50 },
+      {
+        "slug": "file-role",
+        "title": { "en": "File role", "fa": "نقش فایل" },
+        "maxLength": 50,
+        "choices": [
+          { "slug": "native", "value": "Native", "title": { "en": "Native / Source File", "fa": "فایل اصلی / مبدأ" } },
+          { "slug": "pdf-rendition", "value": "PdfRendition", "title": { "en": "PDF Rendition", "fa": "نسخه PDF" } },
+          { "slug": "marked-up", "value": "MarkedUp", "title": { "en": "Marked-up File", "fa": "فایل علامت‌گذاری‌شده" } },
+          { "slug": "review-copy", "value": "ReviewCopy", "title": { "en": "Review Copy", "fa": "نسخه بازبینی" } },
+          { "slug": "supporting-attachment", "value": "SupportingAttachment", "title": { "en": "Supporting Attachment", "fa": "پیوست پشتیبان" } }
+        ]
+      },
       { "slug": "official", "type": "bool", "title": { "en": "Official file", "fa": "فایل رسمی" }, "default": false },
       { "slug": "file-hash", "title": { "en": "Content hash", "fa": "درهم‌ساز محتوا" }, "maxLength": 128 }
     ],
@@ -197,7 +208,7 @@
         "title": { "en": "Files of a document", "fa": "فایل‌های مدرک" },
         "table": "def:related-table",
         "columns": [
-          { "key": "fileName", "width": 280, "header": { "en": "File Name", "fa": "نام فایل" } },
+          { "key": "fileName", "width": 280 },
           "revisionNo",
           { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 130 },
           { "key": "officialText", "header": { "en": "Official", "fa": "رسمی" } },
@@ -370,7 +381,7 @@
           { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 240 },
           "documentNo",
           { "key": "fileExtension", "header": { "en": "Type", "fa": "نوع" }, "width": 80 },
-          { "key": "fileSize", "header": { "en": "Size", "fa": "حجم" }, "width": 100 },
+          { "key": "fileSize", "width": 100 },
           { "key": "aiStatusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
           { "key": "aiSummary", "width": 260 },
           { "key": "aiError", "header": { "en": "Error", "fa": "خطا" }, "width": 220 },
@@ -475,10 +486,8 @@
             }
           ]
         },
-        "fields": [
-          { "name": "attachmentId", "kind": "number", "label": { "en": "Attachment", "fa": "پیوست" }, "required": true, "hidden": true },
-          { "field": "document", "kind": "number", "required": true, "hidden": true, "optionsFrom": null }
-        ]
+        "record": ["attachmentId", "document"],
+        "fields": []
       },
       "document-upload": {
         "title": { "en": "Upload to the AI intake queue", "fa": "بارگذاری در صف ورودی هوشمند" },
@@ -766,7 +775,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "attachmentId", "kind": "number", "label": { "en": "File id", "fa": "شناسه‌ی فایل" }, "required": true }]
+        "record": "attachmentId",
+        "fields": []
       }
     },
     "detail": {
@@ -1308,7 +1318,7 @@
                 "system",
                 { "key": "subsystem", "label": { "en": "Subsystem", "fa": "زیرسیستم" } },
                 { "key": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" } },
-                { "key": "revision", "label": { "en": "Revision", "fa": "بازنگری" } },
+                "revision",
                 "issuePurpose",
                 "vendor",
                 { "key": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" } },

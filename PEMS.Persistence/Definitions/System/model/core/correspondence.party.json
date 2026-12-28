@@ -35,7 +35,7 @@
           { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
         ]
       },
-      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name" },
+      { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "targetLabel": "name" },
       { "slug": "is-provisional", "type": "bool", "title": { "fa": "موقت", "en": "Provisional" } }
     ],
     "access": {

@@ -92,9 +92,9 @@
         "columns": [
           { "key": "tag", "width": null },
           { "key": "description", "width": 260 },
-          { "key": "junctionBox", "width": 120, "header": { "en": "Junction Box", "fa": "جانکشن باکس" } },
+          { "key": "junctionBox", "width": 120 },
           { "key": "cableNo", "header": { "en": "Cable No", "fa": "شماره کابل" } },
-          { "key": "dcsTagNo", "header": { "en": "Dcs Tag", "fa": "تگ DCS" } },
+          "dcsTagNo",
           { "key": "matchStatusText", "width": 160, "header": { "en": "Status", "fa": "وضعیت" } },
           { "key": "equipment", "sortable": false, "filterable": false, "width": null },
           { "key": "instrument", "sortable": false, "filterable": false }

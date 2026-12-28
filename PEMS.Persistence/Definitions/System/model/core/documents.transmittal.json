@@ -506,7 +506,8 @@
             }
           ]
         },
-        "fields": ["id", { "field": "response-note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "text", "span": null }]
+        "record": "id",
+        "fields": [{ "field": "response-note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "text", "span": null }]
       }
     },
     "detail": {

@@ -13,7 +13,6 @@
     "shared": {
       "owner-department-field": {
         "field": "owner-department",
-        "label": { "en": "Owner department", "fa": "دپارتمان مالک" },
         "optionsSource": {
           "kind": "provider",
           "provider": "record-options",
@@ -35,8 +34,7 @@
         "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
         "everyRow": true
       },
-      "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
-      "task-ids": { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 }
+      "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null }
     },
     "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
     "storage": {
@@ -164,7 +162,7 @@
         "columns": [
           "key",
           { "key": "name", "width": 260 },
-          { "key": "ownerDepartment", "width": 200, "header": { "en": "Owner Department", "fa": "واحد مالک" } },
+          { "key": "ownerDepartment", "width": 200 },
           "role",
           { "key": "openItems", "width": 110, "type": "number", "header": { "en": "Open Items", "fa": "اقلام باز" } },
           { "key": "members", "type": "number" }
@@ -435,7 +433,7 @@
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           { "use": "owner-department-field" },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
+          { "field": "description", "span": 2 },
           { "name": "isActive", "kind": "checkbox", "default": "true" }
         ]
       },
@@ -450,8 +448,8 @@
           "handler": "record.update",
           "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive"]
         },
+        "record": "id",
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "required": true },
           {
             "field": "key",
             "readOnly": true,
@@ -461,7 +459,7 @@
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           { "use": "owner-department-field" },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
+          { "field": "description", "span": 2 },
           { "name": "isActive", "kind": "checkbox" }
         ]
       },
@@ -470,7 +468,7 @@
         "submitLabel": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "archive", "action": "tm-archive", "input": "archived" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "use": "task-ids" },
+          { "use": "tasks.task-ids" },
           { "use": "space-key" },
           { "name": "value", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "default": "true" }
         ]
@@ -484,7 +482,7 @@
           "redirect": "/p/task-backlog?key={key}"
         },
         "fields": [
-          { "use": "task-ids" },
+          { "use": "tasks.task-ids" },
           { "use": "space-key" },
           {
             "name": "value",
@@ -500,7 +498,7 @@
         "submitLabel": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "sprint", "action": "tm-set-sprint", "input": "sprintId" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "use": "task-ids" },
+          { "use": "tasks.task-ids" },
           { "use": "space-key" },
           {
             "name": "value",
@@ -517,7 +515,7 @@
         "submitLabel": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "status", "action": "tm-bulk-move", "input": "status" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "use": "task-ids" },
+          { "use": "tasks.task-ids" },
           { "use": "space-key" },
           {
             "name": "value",
@@ -539,8 +537,8 @@
           "redirectBack": true,
           "steps": [{ "handler": "rank.set-scope", "recordType": "tasks.item", "id": "field:id", "field": "rank", "scope": "sprint", "values": { "sprint": "field:sprintId" } }]
         },
+        "record": "id",
         "fields": [
-          { "use": "tasks.task-id" },
           { "use": "space-key" },
           {
             "name": "sprintId",
@@ -563,13 +561,7 @@
               "id": "head",
               "record": "/d/task-admin-space-head",
               "inputId": "task-admin-space-head",
-              "fields": [
-                "key",
-                "name",
-                { "key": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-                "isActive"
-              ]
+              "fields": ["key", "name", { "key": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } }, { "key": "description", "wide": true }, "isActive"]
             },
             { "id": "tools", "component": "def:task-admin-space-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
@@ -650,7 +642,7 @@
                 { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
                 "key",
                 "role",
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+                { "key": "description", "wide": true },
                 { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
               ]
             },
@@ -674,7 +666,7 @@
                 { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
                 "key",
                 "role",
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+                { "key": "description", "wide": true },
                 { "key": "sprint", "label": { "en": "Sprint", "fa": "اسپرینت" }, "wide": true },
                 { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
               ]

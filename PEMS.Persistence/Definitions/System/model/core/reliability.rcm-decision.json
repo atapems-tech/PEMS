@@ -19,8 +19,7 @@
         "interval": "step:t.interval-days",
         "meterType": "step:t.meter-type",
         "meterInterval": "step:t.meter-interval"
-      },
-      "class-id": { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true }
+      }
     },
     "storage": {
       "adopt": {
@@ -136,8 +135,8 @@
             }
           ]
         },
+        "record": "equipmentClassId",
         "fields": [
-          { "use": "class-id" },
           {
             "name": "rcmAnalysisId",
             "kind": "select",
@@ -164,8 +163,8 @@
             "searched": true,
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           },
-          { "field": "consequence-category", "label": { "en": "Consequence category", "fa": "دسته پیامد" }, "required": true, "maxLength": null },
-          { "field": "rationale", "label": { "en": "Rationale", "fa": "توجیه" }, "kind": "text", "maxLength": 1000, "span": null }
+          { "field": "consequence-category", "required": true, "maxLength": null },
+          { "field": "rationale", "kind": "text", "maxLength": 1000, "span": null }
         ]
       },
       "rcm-decision-approve": {
@@ -179,7 +178,8 @@
         },
         "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
         "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
-        "fields": [{ "use": "class-id" }, { "name": "rcmDecisionId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }]
+        "record": ["equipmentClassId", "rcmDecisionId"],
+        "fields": []
       },
       "rcm-decision-apply": {
         "title": { "en": "Apply the RCM decision to equipment", "fa": "اعمال تصمیم RCM روی تجهیز" },
@@ -453,9 +453,8 @@
             }
           ]
         },
+        "record": ["equipmentClassId", "rcmDecisionId"],
         "fields": [
-          { "use": "class-id" },
-          { "name": "rcmDecisionId", "kind": "number", "label": { "en": "RCM decision id", "fa": "شناسه تصمیم RCM" }, "required": true },
           {
             "name": "equipmentId",
             "kind": "select",

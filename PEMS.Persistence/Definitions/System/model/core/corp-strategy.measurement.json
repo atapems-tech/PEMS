@@ -142,7 +142,7 @@
           { "key": "indicatorCode", "header": { "fa": "شاخص", "en": "Indicator" } },
           { "key": "periodYear", "width": 80 },
           { "key": "quarter", "width": 70 },
-          { "key": "achievement", "header": { "fa": "تحقق (درصد)", "en": "Achievement (%)" } }
+          "achievement"
         ],
         "width": 110,
         "args": { "id": "corp-strategy-proposals" },

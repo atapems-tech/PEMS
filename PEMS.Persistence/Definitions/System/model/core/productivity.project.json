@@ -204,7 +204,7 @@
               "table": "/d/productivity.saving?f.project={{params.id|url}}",
               "title": { "en": "Saving estimates", "fa": "برآوردهای صرفه" },
               "columns": [
-                { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
+                { "key": "code", "width": 160 },
                 { "key": "adjusted", "header": { "en": "Adjusted net saving", "fa": "صرفه‌ی خالص تعدیل‌شده" }, "width": 160 },
                 { "key": "finance-result_label", "header": { "en": "Finance result", "fa": "نتیجه‌ی مالی" }, "width": 160 },
                 { "key": "confirmed-amount", "header": { "en": "Confirmed amount", "fa": "مبلغ تأییدشده" }, "width": 160 },
@@ -216,7 +216,7 @@
               "table": "/d/productivity.change-need?f.project={{params.id|url}}",
               "title": { "en": "Change needs", "fa": "نیازهای تغییر" },
               "columns": [
-                { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
+                { "key": "code", "width": 160 },
                 { "key": "description", "header": { "en": "Description", "fa": "شرح" }, "width": 160 },
                 { "key": "result-choice_label", "header": { "en": "Result", "fa": "نتیجه" }, "width": 160 },
                 { "key": "status_label", "header": { "en": "Status", "fa": "وضعیت" }, "width": 160 }

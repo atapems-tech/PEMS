@@ -15,8 +15,7 @@
         { "name": "isOverdue", "expression": "row.status in ['Open', 'Reopened'] and row['required-response-date'] < now()" },
         { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
         { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-      ],
-      "query-id": { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true }
+      ]
     },
     "menu": {
       "in": "sec.correspondence",
@@ -123,7 +122,7 @@
             {
               "id": "filters",
               "filters": [
-                { "name": "queryType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/documents.technical-query.query-type.options" },
+                { "name": "queryType", "kind": "select", "source": "/d/documents.technical-query.query-type.options" },
                 { "name": "status", "kind": "select", "source": "/d/documents.technical-query.status.options" },
                 { "name": "projectId", "kind": "select", "options": [], "valueField": "projectId", "source": "/d/tq-projects-filter", "labelField": "projectName" }
               ],
@@ -167,16 +166,7 @@
       "equipment-tqs": {
         "title": { "en": "Technical queries", "fa": "پرسش‌های فنی" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
-          { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
-          { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
-          { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
-          { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-          { "key": "isConfirmed", "type": "bool" },
-          { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-          "priority"
-        ],
+        "columns": [{ "use": "ai.columns-of-a-relationship" }],
         "width": 100,
         "args": { "idField": "nodeId", "id": "tqs" },
         "rows": {
@@ -285,7 +275,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "query-id" }]
+        "record": "technicalQueryId",
+        "fields": []
       },
       "technical-query-reopen": {
         "title": { "en": "Reopen", "fa": "بازگشایی" },
@@ -305,7 +296,8 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "use": "query-id" }, { "name": "reason", "required": true, "maxLength": 1000 }]
+        "record": "technicalQueryId",
+        "fields": [{ "name": "reason", "required": true, "maxLength": 1000 }]
       },
       "technical-query-respond": {
         "title": { "en": "Respond", "fa": "پاسخ" },
@@ -345,10 +337,8 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "use": "query-id" },
-          { "field": "response-text", "label": { "en": "Response", "fa": "متن پاسخ" }, "kind": "text", "required": true, "maxLength": 4000, "span": null }
-        ]
+        "record": "technicalQueryId",
+        "fields": [{ "field": "response-text", "kind": "text", "required": true, "maxLength": 4000, "span": null }]
       },
       "tq-upload-attachment": {
         "title": { "en": "Add an attachment", "fa": "افزودن پیوست" },
@@ -362,8 +352,8 @@
           "nameField": "fileName"
         },
         "columns": 1,
+        "record": "technicalQueryId",
         "fields": [
-          { "use": "query-id" },
           { "name": "file", "kind": "file", "required": true },
           { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
         ]
@@ -380,8 +370,8 @@
               "record": "/d/tq-head",
               "inputId": "tq-record",
               "fields": [
-                { "key": "queryNumber", "label": { "en": "Number", "fa": "شماره" } },
-                { "key": "queryType", "label": { "en": "Type", "fa": "نوع" } },
+                "queryNumber",
+                "queryType",
                 "statusText",
                 { "key": "workflowStage", "label": { "en": "Workflow stage", "fa": "مرحله‌ی گردش کار" } },
                 { "key": "subject", "wide": true },

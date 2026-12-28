@@ -71,13 +71,26 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
         return StepsRowProvider.Row((JsonObject)parameters["row"]!, given, outcome.Returned!.ToDictionary(r => $"{(string)step["as"]!}.{r.Key}", r => r.Value, StringComparer.Ordinal));
     }
 
-    /// <summary>A model a stage reads itself (<c>read</c>) answers under its record type, with the value of each field of its where as it is asked.</summary>
+    /// <summary>A model a stage reads itself (<c>read</c>) answers under its record type, asked with the value of each field of its where (of an <c>exists</c> as model.field) and with the word it
+    /// searches. The computed columns the rows of the test do not hold are worked out.</summary>
     private List<Dictionary<string, object?>> ReadStage(GridSource source, Dictionary<string, string?> given)
     {
         if (source.Read is not { } read) return Read(source.Key, given);
-        var where = (read["where"] as JsonObject ?? []).Where(w => w.Value is JsonValue).Select(w => (w.Key, Text: w.Value!.ToString()));
-        return Read(source.Name, where.Select(w => (w.Key, Value: w.Text.StartsWith("param:", StringComparison.Ordinal)
-            ? given.GetValueOrDefault(w.Text[6..].TrimEnd('?')) : w.Text)).Where(w => w.Value is not null).ToDictionary(w => w.Key, w => w.Value, StringComparer.OrdinalIgnoreCase));
+        var asked = Where(read["where"] as JsonObject, "").Select(w => (w.Name, Value: w.Text.StartsWith("param:", StringComparison.Ordinal) ? given.GetValueOrDefault(w.Text[6..].TrimEnd('?')) : w.Text))
+            .Where(w => w.Value is not null).ToDictionary(w => w.Name, w => w.Value, StringComparer.OrdinalIgnoreCase);
+        if ((string?)read["searchParam"] is { } word) asked[word] = given.GetValueOrDefault(word);
+        var rows = Read(source.Name, asked);
+        foreach (var column in (read["computed"] as JsonArray ?? []).OfType<JsonObject>())
+            RecordReadColumns.FillComputed(rows.Where(r => !r.ContainsKey((string)column["name"]!)).ToList(), new JsonArray(column.DeepClone()), new Dictionary<string, object?>(), Permissions, now, "en");
+        return rows;
+    }
+
+    private static IEnumerable<(string Name, string Text)> Where(JsonObject? where, string at)
+    {
+        foreach (var (name, value) in where ?? [])
+            if (value is JsonValue) yield return (at + name, value.ToString());
+            else if (name == "exists" && value is JsonObject other)
+                foreach (var inner in Where(other["where"] as JsonObject, (string)other["model"]! + ".")) yield return inner;
     }
 
     private static Dictionary<string, string?>? Asked(JsonNode? args, IReadOnlyDictionary<string, string?> given)

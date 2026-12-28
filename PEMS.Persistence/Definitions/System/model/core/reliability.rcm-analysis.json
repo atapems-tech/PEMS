@@ -10,12 +10,6 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "rcm-analysis", "workflow": "rcm-analysis" },
-    "shared": {
-      "class-and-analysis": [
-        { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
-        { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
-      ]
-    },
     "storage": {
       "adopt": {
         "table": { "name": "RCMAnalyses", "key": "RCMAnalysisId" },
@@ -48,8 +42,8 @@
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "steps": [{ "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "defaults": { "prepared-by": "$user" } }]
         },
+        "record": "equipment-class",
         "fields": [
-          { "field": "equipment-class", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number" },
           {
             "field": "fmea-analysis",
             "label": { "en": "Based on the approved FMEA", "fa": "بر اساس FMEA تاییدشده" },
@@ -62,20 +56,23 @@
         "use": "reliability.analysis-to-review",
         "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Submit the RCM for review", "fa": "ارسال RCM برای بازبینی" },
-        "fields": [{ "use": "class-and-analysis" }]
+        "record": "equipment-class",
+        "fields": []
       },
       "rcm-approve": {
         "use": "reliability.analysis-approved",
         "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Approve the RCM", "fa": "تأیید RCM" },
         "success": { "en": "RCM approved.", "fa": "RCM تایید شد." },
-        "fields": [{ "use": "class-and-analysis" }]
+        "record": "equipment-class",
+        "fields": []
       },
       "rcm-reject": {
         "use": "reliability.analysis-back-to-draft",
         "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Reject the RCM to draft", "fa": "رد RCM به پیش‌نویس" },
-        "fields": [{ "use": "class-and-analysis" }]
+        "record": "equipment-class",
+        "fields": []
       }
     },
     "sources": {
