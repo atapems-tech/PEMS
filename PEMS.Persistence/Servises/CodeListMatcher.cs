@@ -68,6 +68,7 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
         var rows = await table.ReadAsync(asked, new Dictionary<string, object?>(), ct);
         string Text(Dictionary<string, object?> row, string? column)
             => column is null ? "" : Convert.ToString(row[column], CultureInfo.InvariantCulture) ?? "";
-        return rows.Where(r => active is null || (bool)r[active]!).Select(r => new Row(table.KeyOf(r), Text(r, code), Text(r, name), Text(r, aliases))).ToList();
+        return rows.Where(r => active is null || (bool)r[active]!)
+            .Select(r => new Row(table.KeyOf(r), Text(r, code), Text(r, name), Text(r, aliases))).ToList();
     }
 }

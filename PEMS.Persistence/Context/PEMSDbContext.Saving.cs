@@ -172,7 +172,8 @@ public partial class PEMSDbContext
     /// <summary>A record that only grows is changed by the services that write it, never through its table.</summary>
     internal static void RefuseAppendOnly(string entity)
     {
-        if (entity is nameof(SecurityEvent) or nameof(AdminRecoveryCode)) throw new InvalidOperationException($"{entity} records are append-only and cannot be modified.");
+        if (entity is nameof(SecurityEvent) or nameof(AdminRecoveryCode))
+            throw new InvalidOperationException($"{entity} records are append-only and cannot be modified.");
     }
 
     private static string Values(EntityEntry entry, Func<PropertyEntry, object?> value)

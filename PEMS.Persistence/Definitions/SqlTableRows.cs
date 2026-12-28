@@ -97,10 +97,12 @@ public sealed class SqlTableRows : TableRows
         var changed = values.Select(v => (Column: Column(v.Key), New: Column(v.Key).Fit(v.Value))).Where(c => !Equals(stored[c.Column.Name], c.New)).ToList();
         if (changed.Count == 0) return;
         changed.AddRange(stamps.Where(c => !Equals(stored[c.Name], Actor)).Select(c => (c, (object?)Actor)));
-        IEnumerable<string> said = changed.Select(c => $"{c.Column.Name}: {stored[c.Column.Name] ?? "null"} -> {c.New ?? "null"}").Order(StringComparer.Ordinal);
+        IEnumerable<string> said = changed.Select(c => $"{c.Column.Name}: {stored[c.Column.Name] ?? "null"} -> {c.New ?? "null"}")
+            .Order(StringComparer.Ordinal);
         // whose right it is: the row a sensitive change belongs to
         if (PEMSDbContext.IsSensitive(Name))
-            said = [.. said, .. stored.Where(c => c.Key.EndsWith("Id", StringComparison.Ordinal) && !values.ContainsKey(c.Key)).Select(c => $"{c.Key}={c.Value}")];
+            said = [.. said, .. stored.Where(c => c.Key.EndsWith("Id", StringComparison.Ordinal) && !values.ContainsKey(c.Key))
+                .Select(c => $"{c.Key}={c.Value}")];
 
         var parameters = new List<object?> { id };
         var sql = "INSERT INTO @done VALUES (@p0); ";
@@ -117,7 +119,8 @@ public sealed class SqlTableRows : TableRows
     private Task<List<int>> WriteAsync(string sql, List<object?> parameters, string action, string? changes, CancellationToken ct)
         => AdminDb.TogetherAsync(_db, async () =>
         {
-            var marks = new object?[] { Name, action, changes, _db.CurrentUserId, Actor, Clock.Now }.Select(v => (object)AdminDb.Param(parameters, v)).ToArray();
+            var marks = new object?[] { Name, action, changes, _db.CurrentUserId, Actor, Clock.Now }
+                .Select(v => (object)AdminDb.Param(parameters, v)).ToArray();
             var rows = await AdminDb.RowsAsync(_db, "SET NOCOUNT ON; DECLARE @done TABLE ([id] int); " + sql
                 + string.Format(CultureInfo.InvariantCulture, AuditSql, marks), parameters, ct);
             return rows.Select(r => (int)r[0]!).ToList();

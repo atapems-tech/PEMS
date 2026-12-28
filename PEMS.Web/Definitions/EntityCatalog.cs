@@ -36,7 +36,8 @@ public sealed record EntityRegistration(string Name, string KeyProperty, IReadOn
 
     /// <summary>The table of a shipped model, or one no model holds; null for one without a key of one column.</summary>
     public static EntityRegistration? Of(NamedTable table) => table.Key is not { } key ? null
-        : new(table.Name, key, table.Columns.Concat(table.Base?.Columns ?? new Dictionary<string, Type>()).DistinctBy(c => c.Key).ToDictionary(StringComparer.Ordinal));
+        : new(table.Name, key, table.Columns.Concat(table.Base?.Columns ?? new Dictionary<string, Type>()).DistinctBy(c => c.Key)
+            .ToDictionary(StringComparer.Ordinal));
 }
 
 /// <summary>The tables a feed, an import or an adoption may name, with the write rights of the <c>entities</c> of the permission sets. The program starts with

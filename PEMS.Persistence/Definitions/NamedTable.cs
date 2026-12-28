@@ -39,7 +39,8 @@ public sealed record NamedTable(string Name, string Schema, string Table, string
         return new(name, store.Schema ?? "dbo", store.Name, type.FindPrimaryKey() is { Properties: [var key] } ? key.GetColumnName(store) : null,
             columns.ToDictionary(p => p.Name!, p => p.ClrType, StringComparer.Ordinal))
         {
-            Base = type.BaseType is { } parent && parent.GetTableName() is { } first && first != type.GetTableName() ? OfClass(parent.ClrType.Name, parent) : null,
+            Base = type.BaseType is { } parent && parent.GetTableName() is { } first && first != type.GetTableName()
+                ? OfClass(parent.ClrType.Name, parent) : null,
         };
     }
 
@@ -53,7 +54,8 @@ public sealed record NamedTable(string Name, string Schema, string Table, string
             .ToHashSet(StringComparer.Ordinal);
         var tables = new Dictionary<string, NamedTable>(StringComparer.Ordinal);
         foreach (var (word, model) in OldTargets.ModelsByWord.Select(w => (Word: w.Key, Model: w.Value)).Concat(words))
-            if (!classes.Contains(word) && !tables.ContainsKey(word) && models.TryGetValue(model, out var payload)) tables[word] = OfModel(word, payload, models.Values);
+            if (!classes.Contains(word) && !tables.ContainsKey(word) && models.TryGetValue(model, out var payload))
+                tables[word] = OfModel(word, payload, models.Values);
         foreach (var (word, bare) in OldTargets.BareTables.Where(b => !classes.Contains(b.Key)))
         {
             var columns = bare.Columns.ToDictionary(c => c.Key, c => TypeOf(c.Value), StringComparer.Ordinal);

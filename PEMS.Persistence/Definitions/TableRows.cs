@@ -13,7 +13,8 @@ public sealed record TableColumn(string Name, Type Type, bool IsRequired, int? M
     private Type Plain => Nullable.GetUnderlyingType(Type) ?? Type;
 
     /// <summary>The value in the type of the column; nothing in a column that needs a value is the empty value of its type.</summary>
-    public object? Fit(object? value) => value is null ? Empty : Plain.IsInstanceOfType(value) ? value : Convert.ChangeType(value, Plain, CultureInfo.InvariantCulture);
+    public object? Fit(object? value)
+        => value is null ? Empty : Plain.IsInstanceOfType(value) ? value : Convert.ChangeType(value, Plain, CultureInfo.InvariantCulture);
 
     public object? Empty => !IsRequired ? null : IsText ? "" : Activator.CreateInstance(Plain);
 

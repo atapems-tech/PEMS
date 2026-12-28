@@ -19,7 +19,11 @@ public static partial class ModelAdoptions
     {
         public (IEntityType Type, Func<string, string?> Column)? Find(string entityName, string slug)
         {
-            if (NamedTable.ClassOf(Model, entityName) is not { } side) { Problems.Add($"{Where}: '{entityName}' (the field '{slug}') is not a mapped entity with a table."); return null; }
+            if (NamedTable.ClassOf(Model, entityName) is not { } side)
+            {
+                Problems.Add($"{Where}: '{entityName}' (the field '{slug}') is not a mapped entity with a table.");
+                return null;
+            }
             var store = StoreObjectIdentifier.Table(side.GetTableName()!, side.GetSchema());
             return (side, name =>
             {

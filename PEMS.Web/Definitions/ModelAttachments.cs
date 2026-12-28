@@ -126,8 +126,9 @@ public static class ModelAttachments
     /// <summary>The record id the file holds in the link column <paramref name="link"/>; null when the column is empty or not a link.</summary>
     public static int? LinkOf(IStoredFile attachment, string link) => LinkProperty(link)?.GetValue(attachment) as int?;
 
-    /// <summary>Whether the file fills a column of the file table with the number of an owning record, other than the columns <paramref name="facts"/> that name no owner
-    /// (<c>own</c>). When no published model has claimed such a file (its module is switched off, or the model is not published), nobody can say who may read
+    /// <summary>Whether the file fills a column of the file table with the number of an owning record, other than the columns
+    /// <paramref name="facts"/> that name no owner (<c>own</c>). When no published model has claimed such a file (its
+    /// module is switched off, or the model is not published), nobody can say who may read
     /// the record, so the file is closed.</summary>
     public static bool HasRecord(IStoredFile attachment, IReadOnlyCollection<string> facts)
         => FileType.GetProperties().Select(p => p.Name)
