@@ -10,10 +10,13 @@ namespace PEMS.Persistence.Services;
 /// <summary>What the start takes out of publication: the old rows a container holds, and the ones the package no longer ships. Nothing is deleted.</summary>
 public sealed partial class DefinitionService
 {
+    /// <summary>The kinds the product once brought along without a row, so that a customer's change of one is a row of the customer's own.</summary>
+    private static readonly IReadOnlyList<string> TemplateKinds = ["component", "layout"];
+
     /// <summary>The old kinds a container may hold (members and heads): their rows are archived once a stored container holds them.</summary>
     public static readonly IReadOnlyList<string> ArchivedKinds =
         ["record-type", "workflow", "page", "form", "data-source", "action", "permission-set", "help-article", "route", "reference-data",
-            "model", "screen", "module",
+            .. TemplateKinds, "model", "screen", "module",
          MenuSection.Kind];   // a module's menu (a menu row an administrator changed is not held: DefinitionStore.BuildSectionsAsync)
 
     /// <summary>
@@ -140,8 +143,8 @@ public sealed partial class DefinitionService
         var replaced = package.Where(p => p.Kind == SlugKinds.Model).Select(p => ConvertedKeys.RecordTypeOf(p.PayloadJson)).OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
         converted.UnionWith(replaced.Select(type => type + "-"));
-        // a package without a kind says nothing about what of it is no longer shipped; except for the definitions the product now registers in code
-        var kinds = _kinds.Keys.Where(k => package.Any(p => p.Kind == k) || RegisteredDefinitions.All.Any(e => e.Kind == k)).ToList();
+        // a package without a kind says nothing about what of it is no longer shipped
+        var kinds = _kinds.Keys.Where(k => package.Any(p => p.Kind == k)).ToList();
         var ids = (await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System
             && d.PublishedVersionId != null)
             .Select(d => new { d.DefinitionId, d.Kind, d.AppKey, d.Key }).ToListAsync(ct)).Where(d => !shipped.Contains((d.Kind, d.AppKey, d.Key))).Select(d
@@ -174,9 +177,7 @@ public sealed partial class DefinitionService
         // there, on retired data sources)
         if (def.Kind == "record-type" && replaced.Contains(def.Key) || ConvertedKinds.Contains(def.Kind)
             && converted.Any(prefix => def.Key.StartsWith(prefix, StringComparison.Ordinal))) return true;
-        if (def.IsCustomized) return false;
-        return def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key)
-            || _kinds[def.Kind].SupersededByConvention(def.Key, published.PayloadJson);
+        return !def.IsCustomized && _kinds[def.Kind].SupersededByConvention(def.Key, published.PayloadJson);
     }
 
     public async Task<int> UpgradeStoredAsync(CancellationToken ct = default)

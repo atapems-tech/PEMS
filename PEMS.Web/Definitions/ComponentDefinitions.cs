@@ -156,25 +156,11 @@ public static class ComponentTemplate
     public const string PageToken = "${page}";
 
     /// <summary>Resolves the arguments against the declared parameters: required ones must be present and fit their type, the others take their default. a text
-    /// default may name <see cref="PageToken"/>. <paramref name="registered"/> is the registered definition of the same key when a customised row of it wins
-    /// (<see cref="RegisteredDefinitions"/>).</summary>
-    public static Dictionary<string, JsonNode?> Bind(JsonObject definition, JsonObject? args, string? pageKey = null, JsonObject? registered = null)
+    /// default may name <see cref="PageToken"/>.</summary>
+    public static Dictionary<string, JsonNode?> Bind(JsonObject definition, JsonObject? args, string? pageKey = null)
     {
         var bound = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);
         var declared = definition["parameters"] as JsonObject ?? new JsonObject();
-        if (registered is not null && !ReferenceEquals(registered, definition) && registered["parameters"] is JsonObject newer)
-        {
-            JsonObject? merged = null;
-            foreach (var (name, spec) in newer)
-                if (!declared.ContainsKey(name))
-                {
-                    // the row's regions do not use a parameter it does not declare, so a use that leaves it out still binds: never required here
-                    var copy = spec?.DeepClone();
-                    if (copy is JsonObject o) o.Remove("required");
-                    (merged ??= (JsonObject)declared.DeepClone())[name] = copy;
-                }
-            if (merged is not null) declared = merged;
-        }
         // a use written before the rename passes the look as type; it is the variant of a definition that declares variant and not type
         if (args is not null && !declared.ContainsKey(PEMS.UI.Rendering.ComponentLook.LegacyVariant)
             && declared.ContainsKey(PEMS.UI.Rendering.ComponentLook.Variant) && args.ContainsKey(PEMS.UI.Rendering.ComponentLook.LegacyVariant))
@@ -191,7 +177,6 @@ public static class ComponentTemplate
             JsonNode? value = args is not null && args.ContainsKey(name) ? args[name] : null;
             if (value is null) value = (spec as JsonObject)?["default"];
             var required = On((spec as JsonObject)?["required"]);
-            if (value is null && required) value = registered?["parameters"]?[name]?["default"];   // a customised row may be older than the default
             if (Str(value) is { } dv && dv.Contains(PageToken, StringComparison.Ordinal)
                 && !(args is not null && args.ContainsKey(name)))
                 value = pageKey is null ? null : JsonValue.Create(dv.Replace(PageToken, pageKey, StringComparison.Ordinal));
@@ -283,17 +268,17 @@ public static class ComponentTemplate
         return node;
     }
 
-    public static JsonObject ExpandRegions(JsonObject definition, JsonObject? args, string? pageKey = null, JsonObject? registered = null)
+    public static JsonObject ExpandRegions(JsonObject definition, JsonObject? args, string? pageKey = null)
     {
-        var values = Bind(definition, args, pageKey, registered);
+        var values = Bind(definition, args, pageKey);
         return (JsonObject?)Substitute(definition["regions"] ?? new JsonObject(), values) ?? new JsonObject();
     }
 
     /// <summary>The instances of an inline component for the arguments; child ids are prefixed with the id of the instance that uses the component, so two uses
     /// never collide.</summary>
-    public static JsonArray ExpandInstances(JsonObject definition, JsonObject? args, string idPrefix, JsonObject? registered = null)
+    public static JsonArray ExpandInstances(JsonObject definition, JsonObject? args, string idPrefix)
     {
-        var values = Bind(definition, args, registered: registered);   // registered as in Bind
+        var values = Bind(definition, args);
         JsonArray list;
         if (definition["instances"] is null && definition["regions"] is JsonObject)
         {

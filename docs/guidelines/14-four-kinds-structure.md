@@ -89,7 +89,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 | Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
 | Flows still in the old stage shape | 32 of 46. Done with SCRUM-1399: 0 | `ShippedApprovalFlowsTests` refuses a new one |
 | Definitions that call module C# | about 1,400 calls | they go to zero, module by module |
-| Component templates and layouts the product brings along | 15 files (`PEMS.Application/Definitions/Registered/{kind}/{key}.json`, embedded) | nothing: data since SCRUM-1454; a stored definition of the same key wins |
+| Component templates and layouts the product brings along | 15 files beside the four kinds. Done with SCRUM-1485: 0 | members of the module `admin` (`components`, `layouts`), changed and upgraded like every other member |
 | Old `Definitions` table read as a fallback by the store | 1 fallback | removed when no row is read from it |
 
 The order is the module order of the plan. A module is not "partly fixed": all its rows above go to zero in one train.
@@ -326,6 +326,7 @@ with its route and permission unchanged.
 | `help` | old help-article payloads, by old key |
 | `settings` | module settings (SCRUM-1250 wave 2f: the groups and what reads them stand in `ModuleSettings.cs`: `context`, `topbarLinks`, `linkTargets`, `codeMatchers`, `numberingTypes`, `permissionMatrix`, `documentTargets`, `paletteActions`, see guideline 15) |
 | `routes` | old route payloads, by old key, plus legacy redirects |
+| `layouts` | the page layouts (which regions a page has and where), by key; the product keeps its six in the module `admin`, beside the components every module uses (`components`) |
 | `seed` | old reference-data whose targets are not one model, by old key |
 | `pages`, `forms`, `sources`, `actions`, `components` | old payloads shared across models of the module, by old key |
 
@@ -334,7 +335,7 @@ the platform permission sets.
 
 ## 6. Members, heads and `origin`
 
-- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `components`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
+- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `components`, `layouts`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
   old key. Each entry is the old document without `kind` and `key` (and without `appKey` when it equals the container's):
   `{ "version", "title", "description", "payload" }`. The old kind of a member is its section: pages page, forms form, sources data-source,
   actions action, permissions permission-set, help help-article, routes route, seed reference-data.

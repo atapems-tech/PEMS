@@ -321,7 +321,8 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
     """Everything the containers serve: each definition by kind and key, each menu link by its key, and what a container says beside them."""
     out, unpacked = {}, {path: cv.unpack(doc) for path, doc in containers.items()}
     held_by = named_choices.choices(containers)
-    tables = {DEF + d["key"]: d["payload"]["instances"][0] for held in unpacked.values() for d in held if d["kind"] == "component"}
+    tables = {DEF + d["key"]: d["payload"]["instances"][0] for held in unpacked.values() for d in held if d["kind"] == "component"
+        and ms.ASKED in d["payload"]["parameters"]}   # the lists of the models; a component every page fills itself is not one
 
     def drawn(part: dict) -> dict:
         shown = tables.get(part.get("component"))

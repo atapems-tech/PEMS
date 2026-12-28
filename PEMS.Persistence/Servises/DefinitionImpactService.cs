@@ -165,7 +165,6 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
             .AnyAsync(d => d.Kind == kind && d.Key == key && d.PublishedVersionId != null, ct)) return true;
         // An old key a stored container holds is published through its container (its own row is archived)
         if (!removed && await HeldAsync(kind, key, ct)) return true;
-        if (RegisteredDefinitions.Has(kind, key)) return true;   // a template or layout the product registers in code
         // A {recordType}-options data source with no row is derived from the published record type
         if (DerivedDataSources.RecordTypeOf(kind, key) is { } recordType)
         {

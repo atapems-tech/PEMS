@@ -118,33 +118,46 @@ public sealed class ComponentDefinitionTests : IDisposable
         Assert.Throws<ComponentTemplateException>(() => ComponentTemplate.Bind(def, (JsonObject)JsonNode.Parse("{\"n\":1,\"zzz\":2}")!));
     }
 
-    [Fact]
-    public void A_customised_template_binds_the_parameters_only_the_registered_one_declares()   // SCRUM-1270
+    /// <summary>The component as a customer changed it, after the next version of the product.</summary>
+    private static JsonObject Updated(string key, JsonObject mine)
     {
-        // a customised row of entity-list, written before newPermission and newLabel: its own regions and declarations stay, a derived page that passes the newer ones still binds
+        JsonObject Module(string payload) => new()
+        {
+            ["module"] = new JsonObject { ["slug"] = "admin" }, ["components"] = new JsonObject { [key] = new JsonObject { ["version"] = 1, ["payload"] = JsonNode.Parse(payload) } },
+        };
+        var update = DefinitionMembers.Upgrade("module", "admin", null, Module(mine.ToJsonString()), Module(ShippedComponents.Payload(key)))!;
+        Assert.Equal(["component " + key], update.Kept);
+        return (JsonObject)JsonNode.Parse(update.PayloadJson)!["components"]![key]!["payload"]!;
+    }
+
+    [Fact]
+    public void A_customised_component_takes_the_parameters_only_the_products_one_declares()   // SCRUM-1270
+    {
+        // a customised entity-list, written before newPermission and newLabel: its own regions and declarations stay, a derived page that passes the newer ones still binds
         var customised = (JsonObject)JsonNode.Parse("{\"parameters\":{\"newUrl\":{\"type\":\"string\"}},\"regions\":{\"toolbar\":[{\"id\":\"mine\",\"if\":\"${newUrl}\",\"component\":\"button\",\"inputs\":{\"href\":\"${newUrl}\"}}]}}")!;
-        var registered = (JsonObject)JsonNode.Parse(RegisteredDefinitions.Get("component", "entity-list")!.PayloadJson)!;
         var args = (JsonObject)JsonNode.Parse("{\"newUrl\":\"/m/x/new\",\"newPermission\":\"m.x.write\",\"newLabel\":{\"en\":\"New\",\"fa\":\"جدید\"}}")!;
-        Assert.Throws<ComponentTemplateException>(() => ComponentTemplate.Bind(customised, args));   // without the registered declaration, as before
-        var bound = ComponentTemplate.Bind(customised, args, registered: registered);
+        Assert.Throws<ComponentTemplateException>(() => ComponentTemplate.Bind(customised, args));
+        var updated = Updated("entity-list", customised);
+        var bound = ComponentTemplate.Bind(updated, args);
         Assert.Equal("m.x.write", (string?)bound["newPermission"]);
-        var toolbar = (JsonArray)ComponentTemplate.ExpandRegions(customised, args, null, registered)["toolbar"]!;
+        var toolbar = (JsonArray)ComponentTemplate.ExpandRegions(updated, args)["toolbar"]!;
         Assert.Equal("mine", (string?)toolbar.Single()!["id"]);   // the customisation is what renders
-        Assert.Throws<ComponentTemplateException>(() => ComponentTemplate.Bind(customised, (JsonObject)JsonNode.Parse("{\"zzz\":1}")!, registered: registered));   // a name neither declares is still refused
+        Assert.Throws<ComponentTemplateException>(() => ComponentTemplate.Bind(updated, (JsonObject)JsonNode.Parse("{\"zzz\":1}")!));   // a name neither declares is still refused
     }
 
     [Fact]
     public void A_table_takes_the_id_of_its_rows_by_default_also_when_its_component_is_customised()   // SCRUM-1446
     {
-        var registered = (JsonObject)JsonNode.Parse(RegisteredDefinitions.Get("component", "related-table")!.PayloadJson)!;
-        var older = (JsonObject)registered.DeepClone();
+        var product = (JsonObject)JsonNode.Parse(ShippedComponents.Payload("related-table"))!;
+        var older = (JsonObject)product.DeepClone();
         ((JsonObject)older["parameters"]!["idField"]!).Remove("default");
         var args = (JsonObject)JsonNode.Parse("""{"id":"lines","url":"/d/lines","columns":[]}""")!;
 
-        Assert.Equal("id", (string?)ComponentTemplate.Bind(registered, args)["idField"]);
-        Assert.Equal("id", (string?)ComponentTemplate.Bind(older, args, registered: registered)["idField"]);
+        Assert.Equal("id", (string?)ComponentTemplate.Bind(product, args)["idField"]);
+        older = Updated("related-table", older);
+        Assert.Equal("id", (string?)ComponentTemplate.Bind(older, args)["idField"]);
         args["idField"] = "lineId";
-        Assert.Equal("lineId", (string?)ComponentTemplate.Bind(older, args, registered: registered)["idField"]);
+        Assert.Equal("lineId", (string?)ComponentTemplate.Bind(older, args)["idField"]);
     }
 
     [Fact]

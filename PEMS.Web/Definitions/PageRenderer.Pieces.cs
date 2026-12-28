@@ -21,8 +21,7 @@ public sealed partial class PageRenderer
         Observe(render.Id, instance, null, null);   // the container of a component definition; its parts follow
         var definition = await store.GetPublishedAsync("component", key, render.AppKey, render.Ct);
         if (definition is null) { render.Problem($"the component definition \"{key}\" does not exist."); return; }
-        var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, ComponentSettings.Options(instance), render.Id,
-            RegisteredOf(definition));
+        var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, ComponentSettings.Options(instance), render.Id);
         foreach (var child in children.OfType<JsonObject>()) await WriteInstanceAsync(child, render, html, depth + 1);
     }
 

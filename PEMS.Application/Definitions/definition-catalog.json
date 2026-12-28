@@ -307,7 +307,8 @@
         "forms": { "$ref": "#/definitions/formMembers", "description": { "en": "Forms shared across the module, by key.", "fa": "فرم‌های مشترک ماژول، به تفکیک کلید." } },
         "sources": { "$ref": "#/definitions/sourceMembers", "description": { "en": "Data sources shared across the module, by key.", "fa": "منبع‌های داده مشترک ماژول، به تفکیک کلید." } },
         "actions": { "$ref": "#/definitions/actionMembers", "description": { "en": "Actions shared across the module, by key.", "fa": "کنش‌های مشترک ماژول، به تفکیک کلید." } },
-        "components": { "$ref": "#/definitions/members", "description": { "en": "Components shared across the module, by key.", "fa": "مؤلفه‌های مشترک ماژول، به تفکیک کلید." } }
+        "components": { "$ref": "#/definitions/members", "description": { "en": "Components shared across the module, by key.", "fa": "مؤلفه‌های مشترک ماژول، به تفکیک کلید." } },
+        "layouts": { "$ref": "#/definitions/members", "description": { "en": "The page layouts of the module (which regions a page has and where), by key.", "fa": "چیدمان‌های صفحه در ماژول (ناحیه‌های هر صفحه و جای آن‌ها)، به تفکیک کلید." } }
       }
     }
   },

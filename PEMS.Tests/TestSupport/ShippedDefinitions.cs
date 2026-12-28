@@ -54,7 +54,8 @@ public static class ShippedDefinitions
         var changed = false;
         foreach (var regions in new[] { copy["payload"]!["regions"], copy["payload"]!["details"]?["payload"]?["regions"] }.OfType<JsonObject>())
             foreach (var part in regions.Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>())
-                if ((string?)part["component"] is { } name && ComponentTemplate.IsDefinitionRef(name) && ShippedDefinitionFiles.Find(folder, "component", ComponentTemplate.KeyOf(name)) is { } table)
+                if ((string?)part["component"] is { } name && ComponentTemplate.IsDefinitionRef(name) && ShippedDefinitionFiles.Find(folder, "component", ComponentTemplate.KeyOf(name)) is { } table
+                    && table.Payload["parameters"]?["asked"] is not null)   // the list of a model, not a component every page fills itself
                 {
                     var shown = (JsonObject)ComponentTemplate.ExpandInstances((JsonObject)table.Envelope["payload"]!, ComponentSettings.Options(part), "table").Single()!;
                     foreach (var property in new[] { "component", "settings", "inputs" })

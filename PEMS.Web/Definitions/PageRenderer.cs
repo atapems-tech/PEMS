@@ -86,12 +86,6 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         }
     }
 
-    /// <summary>The registered component of the same key when a customised row of it is served instead (null when the served one is the registered one, or none
-    /// is registered), so a page written for the newer template binds against the row (<see cref="ComponentTemplate.Bind"/>).</summary>
-    private static JsonObject? RegisteredOf(PublishedDefinition served)
-        => RegisteredDefinitions.Get("component", served.Key, served.AppKey) is { } registered && registered.ContentHash != served.ContentHash
-            ? JsonNode.Parse(registered.PayloadJson) as JsonObject : null;
-
     /// <summary>The address a part leads to: its <c>href</c>, else its <c>url</c>.</summary>
     private static string? AddressOf(JsonObject options) => Str(options["href"]) ?? Str(options["url"]);
 
