@@ -11,10 +11,7 @@
   "payload": {
     "model": { "module": "supply", "slug": "demand", "titleField": "description" },
     "shared": {
-      "decided": {
-        "gate": "decide",
-        "map": { "status": "status", "decidedAt": "decided-at", "decidedByEmployee": "decided-by-employee", "decidedByUser": "decided-by-user", "requisition": "requisition" }
-      },
+      "decided": { "gate": "decide", "map": ["status", "decidedAt", "decidedByEmployee", "decidedByUser", "requisition"] },
       "close-review": {
         "as": "review",
         "handler": "workflow.transition",
@@ -143,7 +140,7 @@
       { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "maxLength": 500 },
       { "scale": 4, "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "تعداد" } },
-      { "slug": "project", "type": "number" },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name" },
       {
         "slug": "status",
         "choices": [

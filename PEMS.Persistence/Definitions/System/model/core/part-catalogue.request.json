@@ -568,7 +568,7 @@
               "handler": "record.create",
               "id": "literal:",
               "defaults": { "status": "Draft", "asset-type": "None" },
-              "map": { "type": "request-type", "employee": "requester", "attributes": "attributes" },
+              "map": ["attributes", { "type": "request-type", "employee": "requester" }],
               "values": { "type": "step:v.type", "employee": "context:employeeId", "attributes": "literal:FREE FORMAT TEXT = " }
             }
           ]
@@ -1356,14 +1356,16 @@
               "handler": "record.update",
               "when": "steps.mat.found == 'true'",
               "gate": "edit",
-              "map": {
-                "unit": "unit-of-measure",
-                "existingPart": "existing-part-number",
-                "oldName": "old-manufacturer-name",
-                "oldNumber": "old-manufacturer-part-number",
-                "makerNumber": "manufacturer-part-number",
-                "attributes": "attributes"
-              },
+              "map": [
+                "attributes",
+                {
+                  "unit": "unit-of-measure",
+                  "existingPart": "existing-part-number",
+                  "oldName": "old-manufacturer-name",
+                  "oldNumber": "old-manufacturer-part-number",
+                  "makerNumber": "manufacturer-part-number"
+                }
+              ],
               "values": {
                 "unit": "step:mat.uom",
                 "existingPart": "step:v.part",
@@ -2067,15 +2069,15 @@
               "minStock": "if(row.minimum == null, '', text(row.minimum))",
               "maxConsumption": "if(row.maximum == null, '', text(row.maximum))",
               "installedQuantity": "coalesce(row.quantities, '')",
-              "wantedDay": "if(isEmpty(row.wanted), '', left(text(row.wanted), 10))",
+              "wantedDay": "dateOf(row.wanted)",
               "wantedReceiptDate": "if(isEmpty(row.wanted), 'UnPlaned', row.wantedDay)",
               "storageVolume": "coalesce(row.volume, '')",
               "critical": "if(row.isCritical == true, 'YES', 'NO')",
-              "originatorDate": "if(isEmpty(row.submitted), '', left(text(row.submitted), 10))",
-              "spareSpecialistDate": "if(isEmpty(row.spareSpecialistAt), '', left(text(row.spareSpecialistAt), 10))",
-              "maintPlanningDate": "if(isEmpty(row.maintPlanningAt), '', left(text(row.maintPlanningAt), 10))",
-              "partCataloguerDate": "if(isEmpty(row.partCataloguerAt), '', left(text(row.partCataloguerAt), 10))",
-              "inventoryControllerDate": "if(isEmpty(row.inventoryControllerAt), '', left(text(row.inventoryControllerAt), 10))",
+              "originatorDate": "dateOf(row.submitted)",
+              "spareSpecialistDate": "dateOf(row.spareSpecialistAt)",
+              "maintPlanningDate": "dateOf(row.maintPlanningAt)",
+              "partCataloguerDate": "dateOf(row.partCataloguerAt)",
+              "inventoryControllerDate": "dateOf(row.inventoryControllerAt)",
               "spareSpecialistTel": "''",
               "maintPlanningTel": "''",
               "partCataloguerTel": "''",

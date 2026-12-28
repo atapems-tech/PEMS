@@ -44,7 +44,6 @@
         ],
         "values": { "made": "step:order.created-at" }
       },
-      "action": { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
       "may-plan": [
         { "use": "under-workflow" },
         {
@@ -1302,10 +1301,7 @@
           ]
         },
         "record": "id",
-        "fields": [
-          { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
-          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "work.action-and-comment" }]
       },
       "work-order-release": {
         "title": { "en": "Release or start the work", "fa": "آزادسازی یا شروع کار" },
@@ -1422,10 +1418,7 @@
           ]
         },
         "record": "id",
-        "fields": [
-          { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
-          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "work.action-and-comment" }]
       },
       "instrument-generate-calibration-work-order": {
         "title": { "en": "Generate a calibration work order", "fa": "ایجاد دستور کار کالیبراسیون" },
@@ -1694,13 +1687,15 @@
                 },
                 { "use": "equipment-not-found" }
               ],
-              "map": {
-                "equipment": "equipment",
-                "type": "work-order-type",
-                "organization": "originating-organization",
-                "discipline": "originating-discipline",
-                "requestedBy": "originating-requested-by"
-              },
+              "map": [
+                "equipment",
+                {
+                  "type": "work-order-type",
+                  "organization": "originating-organization",
+                  "discipline": "originating-discipline",
+                  "requestedBy": "originating-requested-by"
+                }
+              ],
               "values": {
                 "equipment": "field:equipmentId",
                 "type": "field:workOrderType",
@@ -1726,8 +1721,7 @@
         "fields": [
           { "name": "code", "label": { "en": "Crew code", "fa": "کد Crew" }, "required": true, "maxLength": 50 },
           { "name": "name", "label": { "en": "Crew name", "fa": "نام Crew" }, "required": true, "maxLength": 200 }
-        ],
-        "actions": {}
+        ]
       },
       "work-order-request-review": {
         "title": { "en": "Request a multi-discipline review", "fa": "درخواست بازبینی چند-دیسیپلینه" },
@@ -1855,7 +1849,7 @@
         "submitLabel": { "en": "Run the workflow action with a reason", "fa": "اجرای اقدام گردش‌کار با دلیل" },
         "actionKey": "work-order-workflow-action",
         "record": "id",
-        "fields": [{ "use": "action" }, { "name": "comment", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000, "required": true }]
+        "fields": [{ "use": "work.asked-action" }, { "name": "comment", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000, "required": true }]
       },
       "work-order-legacy-assign": {
         "title": { "en": "Assign a team", "fa": "تخصیص گروه کاری" },
@@ -1863,7 +1857,7 @@
         "actionKey": "work-order-workflow-action",
         "record": "id",
         "fields": [
-          { "use": "action" },
+          { "use": "work.asked-action" },
           { "field": "assigned-team", "optionsFrom": "work-order-team-options-opts", "searched": true, "optionsArgs": { "id": "id" }, "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
         ]
@@ -2032,16 +2026,18 @@
               "writes": ["root-cause"],
               "key": ["work-order"],
               "onExisting": "update",
-              "map": {
-                "order": "work-order",
-                "equipment": "equipment",
-                "date": "failure-date",
-                "mode": "failure-mode",
-                "cause": "failure-cause",
-                "effect": "failure-effect",
-                "action": "corrective-action",
-                "downtime": "downtime-hours"
-              },
+              "map": [
+                "equipment",
+                {
+                  "order": "work-order",
+                  "date": "failure-date",
+                  "mode": "failure-mode",
+                  "cause": "failure-cause",
+                  "effect": "failure-effect",
+                  "action": "corrective-action",
+                  "downtime": "downtime-hours"
+                }
+              ],
               "values": {
                 "order": "field:id",
                 "equipment": "step:order.equipment",
@@ -2070,7 +2066,7 @@
         },
         "record": "id",
         "fields": [
-          { "use": "action" },
+          { "use": "work.asked-action" },
           { "name": "typeCode", "label": { "en": "Type of work", "fa": "نوع کار" }, "hidden": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 },
           {
@@ -2181,7 +2177,7 @@
           ]
         },
         "record": "id",
-        "fields": [{ "use": "action" }, { "name": "comment", "label": { "en": "Reason for reopening", "fa": "دلیل بازگشایی" }, "maxLength": 500, "required": true }]
+        "fields": [{ "use": "work.asked-action" }, { "name": "comment", "label": { "en": "Reason for reopening", "fa": "دلیل بازگشایی" }, "maxLength": 500, "required": true }]
       },
       "work-order-request-materials": {
         "title": { "en": "Request the materials from the warehouse", "fa": "درخواست متریال از انبار" },
@@ -2267,7 +2263,7 @@
             "sets": {
               "orders": {
                 "model": "work.work-order",
-                "fields": { "id": "id", "number": "work-order-number" },
+                "fields": ["id", { "number": "work-order-number" }],
                 "where": { "id": "param:id", "is-active": true, "status": { "in": ["Assigned", "InProgress", "OnHold"] } }
               },
               "needs": {
@@ -2284,7 +2280,7 @@
               },
               "raised": {
                 "model": "supply.demand",
-                "fields": { "id": "id", "source": "source-row" },
+                "fields": ["id", { "source": "source-row" }],
                 "where": { "source-type": "WorkOrderDirectPurchase", "status": { "in": ["Open", "Converted", "Accepted"] } },
                 "by": { "source-row": "needs" }
               },

@@ -27,13 +27,7 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "quality-status-reason" },
-          { "use": "quality-changed-now" },
-          { "use": "quality-changed-by" },
-          {
-            "use": "production.event",
-            "with": { "event": "BatchSubmittedForQC" },
-            "values": { "details": "'بچ ' + record['batch-number'] + ': AwaitingQC'", "order": "record.order", "run": "record.run" }
-          }
+          { "use": "quality-changed", "with": { "event": "BatchSubmittedForQC" } }
         ]
       },
       {
@@ -45,13 +39,7 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "quality-status-reason" },
-          { "use": "quality-changed-now" },
-          { "use": "quality-changed-by" },
-          {
-            "use": "production.event",
-            "with": { "event": "BatchQualityStatusChanged" },
-            "values": { "details": "'بچ ' + record['batch-number'] + ': Released'", "order": "record.order", "run": "record.run" }
-          }
+          { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }
         ]
       },
       {
@@ -62,13 +50,7 @@
         "gate": "hold",
         "inbox": false,
         "effects": [
-          { "use": "quality-changed-now" },
-          { "use": "quality-changed-by" },
-          {
-            "use": "production.event",
-            "with": { "event": "BatchQualityStatusChanged" },
-            "values": { "details": "'بچ ' + record['batch-number'] + ': Blocked' + ' (' + record['quality-status-reason'] + ')'", "order": "record.order", "run": "record.run" }
-          }
+          { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }
         ]
       },
       {
@@ -80,13 +62,7 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "quality-status-reason" },
-          { "use": "quality-changed-now" },
-          { "use": "quality-changed-by" },
-          {
-            "use": "production.event",
-            "with": { "event": "BatchQualityStatusChanged" },
-            "values": { "details": "'بچ ' + record['batch-number'] + ': AwaitingQC'", "order": "record.order", "run": "record.run" }
-          }
+          { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }
         ]
       },
       {
@@ -97,19 +73,26 @@
         "gate": "approve",
         "inbox": false,
         "effects": [
-          { "use": "quality-changed-now" },
-          { "use": "quality-changed-by" },
-          {
-            "use": "production.event",
-            "with": { "event": "BatchQualityStatusChanged" },
-            "values": { "details": "'بچ ' + record['batch-number'] + ': Rejected' + ' (' + record['quality-status-reason'] + ')'", "order": "record.order", "run": "record.run" }
-          }
+          { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }
         ]
       }
     ],
     "shared": {
-      "quality-changed-by": { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
-      "quality-changed-now": { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" }
+      "quality-changed": [
+        { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
+        { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+        {
+          "use": "production.event",
+          "with": { "event": "{event}" },
+          "texts": { "said": { "fa": "بچ {{batch}}: {{status}}{{reason}}", "en": "Batch {{batch}}: {{status}}{{reason}}" } },
+          "let": { "reason": "isEmpty(record['quality-status-reason']) ? '' : ' (' + record['quality-status-reason'] + ')'" },
+          "values": {
+            "details": "fillTokens(step.texts.said, 'batch', record['batch-number'], 'status', step.toValue, 'reason', let.reason)",
+            "order": "record.order",
+            "run": "record.run"
+          }
+        }
+      ]
     }
   }
 }

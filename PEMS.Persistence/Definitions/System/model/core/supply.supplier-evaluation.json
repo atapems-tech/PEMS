@@ -9,8 +9,14 @@
     "menu": { "in": "sourcing", "order": 8 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SE-{jyyyy}-{seq:4}" },
-      { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
-      { "slug": "purchase-order-id", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" } },
+      { "slug": "vendor-id", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "target": "supply.vendor", "targetLabel": "name", "required": true },
+      {
+        "slug": "purchase-order-id",
+        "type": "lookup",
+        "title": { "fa": "سفارش خرید", "en": "Purchase order" },
+        "target": "supply.purchase-order",
+        "targetLabel": "po-number"
+      },
       { "slug": "kind", "type": "lookup", "title": { "fa": "نوع ارزیابی", "en": "Evaluation kind" }, "target": "supply.code", "required": true },
       { "slug": "evaluation-date", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Evaluation date" }, "required": true },
       { "slug": "evaluator", "type": "user", "title": { "fa": "ارزیاب", "en": "Evaluator" }, "default": "$user" },
@@ -164,8 +170,8 @@
         "create": { "title": { "fa": "ارزیابی عملکرد تأمین‌کننده جدید", "en": "New supplier performance evaluation" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ارزیابی عملکرد تأمین‌کننده", "en": "Edit supplier performance evaluation" }, "warnOnLeave": true },
         "fields": [
-          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
-          { "name": "purchase-order-id", "kind": "select", "optionsFrom": "irn-purchase-orders", "searched": true },
+          { "name": "vendor-id", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "purchase-order-id", "optionsFrom": "irn-purchase-orders", "searched": true },
           { "name": "kind", "optionsFrom": "supply-code-evaluation-kind-options" },
           "evaluation-date",
           { "name": "evaluator", "kind": "text" },

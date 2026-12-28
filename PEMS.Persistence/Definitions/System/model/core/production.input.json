@@ -20,12 +20,12 @@
       }
     },
     "fields": [
-      { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
+      { "slug": "run", "use": "production.of-run", "required": true },
       { "slug": "material", "use": "production.material" },
       { "slug": "quantity", "type": "decimal", "required": true },
       { "slug": "source-batch", "type": "lookup", "title": { "fa": "بچ مبدأ", "en": "Source batch" }, "target": "production.batch" },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
+      { "slug": "uom", "use": "production.unit" },
       { "slug": "employee", "use": "production.recorded-by" },
       { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
@@ -94,7 +94,7 @@
             "success": { "en": "The input was recorded.", "fa": "ورودی ثبت شد." },
             "map": ["*", "employeeId", { "productionRunId": "run", "materialItemId": "material", "sourceProductionBatchId": "source-batch" }],
             "event": "InputConsumed",
-            "details": "text:{quantity} از متریال #{materialItemId}"
+            "details": { "fa": "{quantity} از متریال #{materialItemId}", "en": "{quantity} of material #{materialItemId}" }
           }
         },
         "columns": 1,
@@ -136,6 +136,7 @@
                 },
                 { "when": "isEmpty(posted.warehouseId)", "message": { "fa": "انبار باید مشخص شود.", "en": "A warehouse is required." } }
               ],
+              "texts": { "why": { "fa": "مصرف تولید - اجرای {{run}}", "en": "Production use - run {{run}}" } },
               "legs": [
                 {
                   "balance": "warehouse.stock",
@@ -147,7 +148,7 @@
                     "with": {
                       "type": "Adjustment",
                       "reference": "ProductionInput",
-                      "reason": "'مصرف تولید - اجرای ' + coalesce(posted.runNumber, '')",
+                      "reason": "fillTokens(step.texts.why, 'run', coalesce(posted.runNumber, ''))",
                       "batch": "record['source-batch']"
                     }
                   },

@@ -186,7 +186,7 @@ public sealed class AssetsInstrumentShippedTests
 
         Assert.True(outcome.Ok);
         Assert.Equal("I&C Alarm/Trip - PAH-101 - Equipment #12", outcome.Returned!["title"]);
-        Assert.Equal("آلارم PAH-101 (High): علت «c» → نتیجه «e» - اقدام: Trip.", outcome.Returned["condition"]);
+        Assert.Equal("Alarm PAH-101 (High): cause «c» → effect «e» - action: Trip.", outcome.Returned["condition"]);
         Assert.Equal(expected, outcome.Returned["priority"]);
 
         // a user without an employee is refused before anything is written

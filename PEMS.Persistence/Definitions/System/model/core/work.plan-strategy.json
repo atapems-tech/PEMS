@@ -17,8 +17,8 @@
       }
     },
     "fields": [
-      { "slug": "strategy-type", "title": { "en": "Type", "fa": "نوع" } },
-      { "slug": "consequence-category", "title": { "en": "Consequence", "fa": "پیامد" } },
+      { "slug": "strategy-type", "title": { "en": "Type", "fa": "نوع" }, "choices": [{ "use": "maintenance.strategy-types" }] },
+      { "slug": "consequence-category", "title": { "en": "Consequence", "fa": "پیامد" }, "choices": [{ "use": "maintenance.consequence-categories" }] },
       { "slug": "is-hidden-failure", "type": "bool", "title": { "en": "Hidden failure", "fa": "خرابی پنهان" } },
       {
         "slug": "owner-discipline",

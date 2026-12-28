@@ -554,7 +554,7 @@
               "handler": "record.create",
               "when": "steps.r.receive != '0'",
               "recordType": "maintenance.strategy-history",
-              "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "summary": "changes-summary" },
+              "map": ["action", { "strategyKey": "strategy", "version": "version-number", "summary": "changes-summary" }],
               "values": { "strategyKey": "field:strategyId", "version": "step:s.version-number", "action": "literal:Assigned", "summary": "text:{r.receive} tag(s): {r.tags}" }
             },
             {
@@ -657,11 +657,7 @@
               "maxRows": 50000,
               "stages": [
                 {
-                  "join": {
-                    "source": "strategy-coverage-places",
-                    "match": { "functionalLocationId": "functionalLocationId" },
-                    "columns": { "placeArea": "area", "unit": "unit" }
-                  }
+                  "join": { "source": "strategy-coverage-places", "match": { "functionalLocationId": "functionalLocationId" }, "columns": ["unit", { "placeArea": "area" }] }
                 },
                 { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassName": "name" } } },
                 {

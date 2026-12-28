@@ -27,7 +27,7 @@
       }
     },
     "fields": [
-      { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
+      { "slug": "run", "use": "production.of-run", "required": true },
       {
         "slug": "material",
         "use": "production.material",
@@ -46,7 +46,7 @@
         "formula": "isEmpty(trim(coalesce(values.classification, ''))) ? 'Primary' : values.classification"
       },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
+      { "slug": "uom", "use": "production.unit" },
       { "slug": "employee", "use": "production.recorded-by" },
       { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
@@ -166,7 +166,7 @@
               "parameters": { "use": "output" },
               "values": { "id": "literal:", "employeeId": "context:employeeId", "batchId": "step:made.id" }
             },
-            { "use": "production.logged", "with": { "event": "OutputRecorded", "details": "text:{quantity} به بچ {given.batch-number}{made.batch-number}" } }
+            { "use": "production.logged", "with": { "event": "OutputRecorded", "details": { "fa": "{quantity} به بچ {given.batch-number}{made.batch-number}", "en": "{quantity} to batch {given.batch-number}{made.batch-number}" } } }
           ]
         },
         "columns": 1,
@@ -216,6 +216,7 @@
                 },
                 { "when": "isEmpty(posted.warehouseId)", "message": { "fa": "انبار باید مشخص شود.", "en": "A warehouse is required." } }
               ],
+              "texts": { "why": { "fa": "دریافت تولید - بچ {{batch}}", "en": "Production receipt - batch {{batch}}" } },
               "legs": [
                 {
                   "balance": "warehouse.stock",
@@ -224,7 +225,7 @@
                   "stamp": "last-updated",
                   "ledger": {
                     "use": "production.stock-movement",
-                    "with": { "type": "Receipt", "reference": "ProductionOutput", "reason": "'دریافت تولید - بچ ' + coalesce(posted.batchNumber, '')", "batch": "record.batch" }
+                    "with": { "type": "Receipt", "reference": "ProductionOutput", "reason": "fillTokens(step.texts.why, 'batch', coalesce(posted.batchNumber, ''))", "batch": "record.batch" }
                   },
                   "create": true
                 }

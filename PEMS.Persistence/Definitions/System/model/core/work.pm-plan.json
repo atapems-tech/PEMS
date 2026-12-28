@@ -965,7 +965,7 @@
               "handler": "record.create",
               "recordType": "work.work-order-status",
               "gate": "fromPlan",
-              "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" },
+              "map": ["reason", { "order": "work-order", "from": "from-status", "to": "to-status" }],
               "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open", "reason": "literal:Governed after generation" }
             },
             {

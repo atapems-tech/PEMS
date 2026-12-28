@@ -23,7 +23,7 @@
       { "slug": "standard-number", "title": { "en": "Standard number", "fa": "شماره استاندارد" }, "maxLength": 50, "required": true },
       { "slug": "title", "maxLength": 300, "required": true },
       { "slug": "title-fa", "maxLength": 300 },
-      { "slug": "category", "maxLength": 100 },
+      { "slug": "category", "maxLength": 100, "choices": "used" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "edition", "title": { "en": "Edition", "fa": "ویرایش" }, "multiline": true },

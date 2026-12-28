@@ -21,7 +21,20 @@
     },
     "fields": [
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
-      { "slug": "discipline", "title": { "en": "Discipline", "fa": "رشته" }, "required": true, "maxLength": 100 },
+      {
+        "slug": "discipline",
+        "title": { "en": "Discipline", "fa": "رشته" },
+        "required": true,
+        "maxLength": 100,
+        "choices": [
+          { "slug": "engineering", "value": "Engineering", "title": { "en": "Engineering", "fa": "مهندسی" } },
+          { "slug": "technical-inspection", "value": "TechnicalInspection", "title": { "en": "Technical inspection", "fa": "بازرسی فنی" } },
+          { "slug": "legal", "value": "Legal", "title": { "en": "Legal", "fa": "حقوقی" } },
+          { "slug": "finance", "value": "Finance", "title": { "en": "Finance", "fa": "مالی" } },
+          { "slug": "procurement", "value": "Procurement", "title": { "en": "Procurement", "fa": "تدارکات" } },
+          { "slug": "hse", "value": "HSE", "title": { "en": "HSE", "fa": "HSE" } }
+        ]
+      },
       { "slug": "is-required", "type": "bool", "title": { "en": "Required", "fa": "الزامی" }, "default": true },
       { "slug": "reviewer", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       {

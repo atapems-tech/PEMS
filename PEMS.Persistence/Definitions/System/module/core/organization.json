@@ -7,13 +7,19 @@
   "payload": {
     "module": { "slug": "organization", "enabled": true },
     "shared": {
+      "proficiency-levels": [
+        { "slug": "basic", "value": "Basic", "title": { "fa": "مقدماتی", "en": "Basic" } },
+        { "slug": "intermediate", "value": "Intermediate", "title": { "fa": "متوسط", "en": "Intermediate" } },
+        { "slug": "advanced", "value": "Advanced", "title": { "fa": "پیشرفته", "en": "Advanced" } },
+        { "slug": "expert", "value": "Expert", "title": { "fa": "خبره", "en": "Expert" } }
+      ],
       "engineering-managers-only": { "deny": [{ "use": "organization.not-an-engineering-manager" }] },
       "remove-from-employee": [
         {
           "as": "row",
           "handler": "record.update",
           "deny": [{ "use": "organization.not-an-engineering-manager" }],
-          "map": { "isActive": "is-active" },
+          "map": ["isActive"],
           "values": { "isActive": "literal:false" }
         }
       ],
@@ -29,10 +35,10 @@
         }
       },
       "expiry-values": [
-        { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
-        { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
+        { "name": "issueDate", "expression": "dateOf(row['issue-date'])" },
+        { "name": "expiryDate", "expression": "dateOf(row['expiry-date'])" },
         {
-          "let": { "day": "left(text(row['expiry-date']), 10)", "soon-until": "addDays(today(), settings['organization.settings']['certificate-soon-days'])" },
+          "let": { "day": "dateOf(row['expiry-date'])", "soon-until": "addDays(today(), settings['organization.settings']['certificate-soon-days'])" },
           "name": "expiry",
           "expression": "row['expiry-date'] == null ? 'Unknown' : (let.day < today() ? 'Overdue' : (let.day <= let.soon-until ? 'Due soon' : 'OK'))"
         }

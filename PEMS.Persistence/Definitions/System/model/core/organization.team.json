@@ -218,7 +218,6 @@
             }
           ]
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "record": "teamId",
         "fields": [
           {
@@ -647,7 +646,7 @@
         ],
         "computed": [
           { "name": "status", "expression": "row.holderCount == 0 ? 'Vacant' : 'Occupied'" },
-          { "name": "since", "expression": "row.heldFrom == null ? '' : left(text(row.heldFrom), 10)" }
+          { "name": "since", "expression": "dateOf(row.heldFrom)" }
         ],
         "as": { "positionId": "id" },
         "recordType": "organization.position"

@@ -7,6 +7,26 @@
   "payload": {
     "module": { "slug": "maintenance" },
     "shared": {
+      "consequence-categories": [
+        { "slug": "hidden", "value": "Hidden", "title": { "en": "Hidden", "fa": "پنهان" } },
+        { "slug": "safety", "value": "Safety", "title": { "en": "Safety", "fa": "ایمنی" } },
+        { "slug": "environmental", "value": "Environmental", "title": { "en": "Environmental", "fa": "زیست‌محیطی" } },
+        { "slug": "operational", "value": "Operational", "title": { "en": "Operational", "fa": "عملیاتی" } },
+        { "slug": "non-operational", "value": "NonOperational", "title": { "en": "Non-operational", "fa": "غیرعملیاتی" } }
+      ],
+      "strategy-types": [
+        {
+          "slug": "preventive",
+          "value": "Preventive",
+          "title": { "en": "Preventive (scheduled restoration/discard)", "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)" }
+        },
+        { "slug": "predictive", "value": "Predictive", "title": { "en": "Predictive", "fa": "پیش‌بینانه" } },
+        { "slug": "cbm", "value": "CBM", "title": { "en": "Condition-based (on-condition)", "fa": "مبتنی بر وضعیت" } },
+        { "slug": "corrective", "value": "Corrective", "title": { "en": "Corrective", "fa": "اصلاحی" } },
+        { "slug": "run-to-failure", "value": "RunToFailure", "title": { "en": "Run to failure", "fa": "اجرا تا خرابی" } },
+        { "slug": "failure-finding", "value": "FailureFinding", "title": { "en": "Failure-finding", "fa": "کشف خرابی پنهان" } },
+        { "slug": "redesign", "value": "Redesign", "title": { "en": "Redesign", "fa": "بازطراحی" } }
+      ],
       "strategy-type-words": {
         "preventive": "Preventive",
         "پیشگیرانه": "Preventive",

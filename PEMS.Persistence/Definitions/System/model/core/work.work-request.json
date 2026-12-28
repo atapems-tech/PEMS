@@ -617,10 +617,7 @@
         "submitLabel": { "en": "Send", "fa": "ارسال" },
         "warnOnLeave": true,
         "record": "id",
-        "fields": [
-          { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "maxLength": 100, "required": true },
-          { "name": "comment", "label": { "fa": "توضیح", "en": "Comment" }, "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "work.action-and-comment" }]
       }
     },
     "detail": {

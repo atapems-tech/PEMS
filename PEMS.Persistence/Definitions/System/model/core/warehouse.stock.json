@@ -247,6 +247,7 @@
                   }
                 }
               ],
+              "texts": { "why": { "fa": "انتقال به انبار {{warehouse}}", "en": "Transfer to warehouse {{warehouse}}" } },
               "ledger": {
                 "model": "warehouse.movement",
                 "values": {
@@ -258,7 +259,7 @@
                   "reference-type": "'Manual'",
                   "employee": "user.employee",
                   "transaction-date": "now()",
-                  "reason": "isEmpty(posted.reason) ? 'انتقال به انبار ' + posted.toWarehouseId : posted.reason"
+                  "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', text(posted.toWarehouseId)) : posted.reason"
                 }
               }
             },
@@ -268,6 +269,7 @@
               "create": true,
               "add": { "on-hand-quantity": "number(posted.quantity)" },
               "stamp": "last-updated",
+              "texts": { "why": { "fa": "انتقال از انبار {{warehouse}}", "en": "Transfer from warehouse {{warehouse}}" } },
               "ledger": {
                 "model": "warehouse.movement",
                 "values": {
@@ -279,7 +281,7 @@
                   "reference-type": "'Manual'",
                   "employee": "user.employee",
                   "transaction-date": "now()",
-                  "reason": "isEmpty(posted.reason) ? 'انتقال از انبار ' + posted.fromWarehouseId : posted.reason"
+                  "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'warehouse', text(posted.fromWarehouseId)) : posted.reason"
                 }
               }
             }

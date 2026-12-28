@@ -31,7 +31,7 @@
     "fields": [
       { "slug": "batch-number", "title": { "fa": "شماره بچ", "en": "Batch number" }, "maxLength": 50, "numbering": "PB-{yyyy}-{counter:ProductionBatch:{yyyy}:5}" },
       { "slug": "order", "type": "lookup", "title": { "fa": "سفارش تولید", "en": "Production order" }, "target": "production.order", "required": true },
-      { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
+      { "slug": "run", "use": "production.of-run", "required": true },
       {
         "slug": "material",
         "type": "lookup",
@@ -42,7 +42,7 @@
         "required": true
       },
       { "slug": "quantity", "type": "decimal", "rollup": { "recordType": "production.output", "parent": "batch", "measure": "sum", "field": "quantity" } },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
+      { "slug": "uom", "use": "production.unit" },
       { "slug": "produced-date", "type": "datetime", "title": { "fa": "تاریخ تولید", "en": "Produced" }, "default": "$now" },
       { "slug": "quality-status", "type": "status", "title": { "fa": "وضعیت کیفیت", "en": "Quality status" } },
       { "slug": "quality-status-reason", "title": { "fa": "دلیل وضعیت کیفیت", "en": "Quality status reason" }, "maxLength": 1000 },

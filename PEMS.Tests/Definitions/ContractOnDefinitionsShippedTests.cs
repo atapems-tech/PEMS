@@ -162,7 +162,9 @@ public sealed class ContractOnDefinitionsShippedTests
 
         var submit = Beside("contract-submit-for-review");
         Assert.Equal(["workflow.cancel:cancel", "workflow.start:"], submit.Select(Of));   // a run a rejection left open ends first
-        var people = ((string)submit[1]["values"]!["participants"]!)["literal:".Length..].Split(',');
+        // the roles stand in a settings row an administrator edits; these are its defaults, one role for each discipline
+        Assert.Equal("step:roles.all", (string)submit[1]["values"]!["participants"]!);
+        var people = Container("model", "supply.contract-reviewers")["fields"]!.AsArray().Select(f => (string)f!["default"]!);
         Assert.Equal(["EngineeringManager", "QAManager", "Legal", "Finance", "ContractManager", "HSE"], people);
 
         var review = Assert.Single(Beside("contract-record-discipline-review"));

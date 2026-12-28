@@ -22,7 +22,7 @@
       { "slug": "loop-number", "title": { "fa": "شماره حلقه", "en": "Loop number" }, "maxLength": 100, "required": true },
       { "slug": "description", "maxLength": 200 },
       { "slug": "process-area", "title": { "fa": "ناحیه فرآیند", "en": "Process area" }, "maxLength": 200 },
-      { "slug": "controller-type", "title": { "fa": "نوع کنترلر", "en": "Controller type" }, "maxLength": 200 },
+      { "slug": "controller-type", "title": { "fa": "نوع کنترلر", "en": "Controller type" }, "maxLength": 200, "choices": "used" },
       { "slug": "controller-system", "title": { "fa": "سیستم کنترلر", "en": "Controller system" }, "maxLength": 200 },
       { "slug": "instrument", "type": "lookup", "target": "assets.instrument" }
     ],

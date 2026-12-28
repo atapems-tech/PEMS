@@ -30,6 +30,11 @@
             "quarterly": "text(settings['maintenance.settings']['quarterly-days'])",
             "semi-annual": "text(settings['maintenance.settings']['semi-annual-days'])",
             "yearly": "text(settings['maintenance.settings']['yearly-days'])",
+            "preventive": "settings['maintenance.settings']['preventive-type']",
+            "predictive": "settings['maintenance.settings']['predictive-type']",
+            "cbm": "settings['maintenance.settings']['cbm-type']",
+            "corrective": "settings['maintenance.settings']['corrective-type']",
+            "run-to-failure": "settings['maintenance.settings']['run-to-failure-type']",
             "by-frequency": "pick(values.frequency, 'Daily', let.daily, 'Weekly', let.weekly, 'Monthly', let.monthly, 'Quarterly', let.quarterly, 'SemiAnnual', let.semi-annual, 'Yearly', let.yearly, '')"
           },
           "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
@@ -40,7 +45,7 @@
           "description": "if(isEmpty(values.description), '', trim(values.description))",
           "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
           "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), let.by-frequency, values.defaultIntervalDays)",
-          "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', 'PM', 'Predictive', 'PDM', 'CBM', 'CBM', 'Corrective', 'CM', 'RunToFailure', 'RTF', '')"
+          "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', let.preventive, 'Predictive', let.predictive, 'CBM', let.cbm, 'Corrective', let.corrective, 'RunToFailure', let.run-to-failure, '')"
         }
       },
       "headers": [
@@ -78,7 +83,7 @@
       },
       "log": {
         "recordType": "maintenance.strategy-history",
-        "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "fromStatus": "from-status", "toStatus": "to-status", "note": "comment" }
+        "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number", "note": "comment" }]
       },
       "read-to-edit": {
         "as": "s",
@@ -116,37 +121,39 @@
         "source": "Source",
         "review-date": "ReviewDate"
       },
-      "columns": {
-        "equipmentClassId": "equipment-class",
-        "title": "title",
-        "failureModeId": "failure-mode",
-        "failureCauseId": "failure-cause",
-        "functionalFailure": "functional-failure",
-        "failureEffect": "failure-effect",
-        "consequenceCategory": "consequence-category",
-        "isHiddenFailure": "is-hidden-failure",
-        "strategyType": "strategy-type",
-        "source": "source",
-        "taskType": "task-type",
-        "ownerDisciplineId": "owner-discipline",
-        "frequency": "frequency",
-        "defaultIntervalDays": "default-interval-days",
-        "recommendedTriggerType": "recommended-trigger-type",
-        "requiredSkills": "required-skills",
-        "estimatedDurationHours": "estimated-duration-hours",
-        "reviewDate": "review-date",
-        "cbmParameter": "cbm-parameter",
-        "thresholdUnit": "threshold-unit",
-        "alarmThreshold": "alarm-threshold",
-        "tripThreshold": "trip-threshold",
-        "pfIntervalDays": "pf-interval-days",
-        "inspectionIntervalDays": "inspection-interval-days",
-        "startDate": "start-date",
-        "justification": "justification",
-        "description": "description",
-        "modeCode": "failure-mode-code",
-        "typeRef": "type-ref"
-      },
+      "columns": [
+        "title",
+        "functionalFailure",
+        "failureEffect",
+        "consequenceCategory",
+        "isHiddenFailure",
+        "strategyType",
+        "source",
+        "taskType",
+        "frequency",
+        "defaultIntervalDays",
+        "recommendedTriggerType",
+        "requiredSkills",
+        "estimatedDurationHours",
+        "reviewDate",
+        "cbmParameter",
+        "thresholdUnit",
+        "alarmThreshold",
+        "tripThreshold",
+        "pfIntervalDays",
+        "inspectionIntervalDays",
+        "startDate",
+        "justification",
+        "description",
+        "typeRef",
+        {
+          "equipmentClassId": "equipment-class",
+          "failureModeId": "failure-mode",
+          "failureCauseId": "failure-cause",
+          "ownerDisciplineId": "owner-discipline",
+          "modeCode": "failure-mode-code"
+        }
+      ],
       "comment": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }],
       "saved": {
         "strategyType": "step:c.strategyType",
@@ -225,19 +232,7 @@
       {
         "slug": "strategy-type",
         "title": { "fa": "نوع استراتژی", "en": "Strategy type" },
-        "choices": [
-          {
-            "slug": "preventive",
-            "value": "Preventive",
-            "title": { "en": "Preventive (scheduled restoration/discard)", "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)" }
-          },
-          { "slug": "predictive", "value": "Predictive", "title": { "en": "Predictive", "fa": "پیش‌بینانه" } },
-          { "slug": "cbm", "value": "CBM", "title": { "en": "Condition-based (on-condition)", "fa": "مبتنی بر وضعیت" } },
-          { "slug": "corrective", "value": "Corrective", "title": { "en": "Corrective", "fa": "اصلاحی" } },
-          { "slug": "run-to-failure", "value": "RunToFailure", "title": { "en": "Run to failure", "fa": "اجرا تا خرابی" } },
-          { "slug": "failure-finding", "value": "FailureFinding", "title": { "en": "Failure-finding", "fa": "کشف خرابی پنهان" } },
-          { "slug": "redesign", "value": "Redesign", "title": { "en": "Redesign", "fa": "بازطراحی" } }
-        ],
+        "choices": [{ "use": "maintenance.strategy-types" }],
         "required": true,
         "maxLength": 50
       },
@@ -272,18 +267,7 @@
       { "slug": "failure-mode-code", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 100 },
       { "slug": "functional-failure", "title": { "fa": "خرابی کارکردی", "en": "Functional failure" }, "maxLength": 500 },
       { "slug": "failure-effect", "maxLength": 500 },
-      {
-        "slug": "consequence-category",
-        "title": { "fa": "پیامد", "en": "Consequence" },
-        "choices": [
-          { "slug": "hidden", "value": "Hidden", "title": { "en": "Hidden", "fa": "پنهان" } },
-          { "slug": "safety", "value": "Safety", "title": { "en": "Safety", "fa": "ایمنی" } },
-          { "slug": "environmental", "value": "Environmental", "title": { "en": "Environmental", "fa": "زیست‌محیطی" } },
-          { "slug": "operational", "value": "Operational", "title": { "en": "Operational", "fa": "عملیاتی" } },
-          { "slug": "non-operational", "value": "NonOperational", "title": { "en": "Non-operational", "fa": "غیرعملیاتی" } }
-        ],
-        "maxLength": 50
-      },
+      { "slug": "consequence-category", "title": { "fa": "پیامد", "en": "Consequence" }, "choices": [{ "use": "maintenance.consequence-categories" }], "maxLength": 50 },
       { "slug": "is-hidden-failure", "type": "bool", "title": { "fa": "خرابی پنهان", "en": "Hidden failure" }, "default": false },
       { "slug": "justification", "multiline": true },
       {
@@ -427,7 +411,7 @@
         },
         {
           "set": "content",
-          "when": "not isEmpty(values['start-date']) and diffDays(values['start-date'], today()) < 0 and left(coalesce(values['start-date'], ''), 10) != left(coalesce(row['start-date'], ''), 10) and counts.held == 0",
+          "when": "not isEmpty(values['start-date']) and diffDays(values['start-date'], today()) < 0 and coalesce(dateOf(values['start-date']), '') != coalesce(dateOf(row['start-date']), '') and counts.held == 0",
           "message": { "en": "The start date cannot be in the past.", "fa": "تاریخ شروع نمی‌تواند در گذشته باشد." },
           "field": "start-date",
           "counts": { "held": { "recordType": "maintenance.strategy", "match": { "family-id": "family-id", "start-date": "start-date" } } }
@@ -828,7 +812,7 @@
               "name": "thresholds",
               "expression": "row['strategy-type'] in ['CBM', 'Predictive'] ? coalesce(text(row['alarm-threshold']), '') + ' / ' + coalesce(text(row['trip-threshold']), '') : null"
             },
-            { "name": "approved", "expression": "isEmpty(row['approved-by']) ? null : trim(row['approved-by'] + ' ' + coalesce(left(text(row['approved-at']), 10), ''))" },
+            { "name": "approved", "expression": "isEmpty(row['approved-by']) ? null : trim(row['approved-by'] + ' ' + coalesce(dateOf(row['approved-at']), ''))" },
             { "name": "canEdit", "gate": "edit" },
             { "name": "canSubmit", "gate": "submit" },
             { "name": "canReview", "gate": "review" },
@@ -1016,12 +1000,13 @@
               "source": "strategy-active-tags",
               "args": { "strategyId": "param:previous" },
               "all": true,
+              "texts": { "moved": { "fa": "{{tag}} (منتقل‌شده از نسخه‌ی {{version}})", "en": "{{tag}} (moved from v{{version}})" } },
               "compute": {
                 "strategy": "values.id",
                 "version-number": "values.version",
                 "action": "'Assigned'",
                 "assignment": "row.id",
-                "comment": "coalesce(row.tag, '') + ' (moved from v' + values.before + ')'"
+                "comment": "fillTokens(step.texts.moved, 'tag', coalesce(row.tag, ''), 'version', text(values.before))"
               },
               "values": { "previous": "step:p.id", "version": "step:s.version-number", "before": "step:p.version-number" }
             },
@@ -1238,7 +1223,7 @@
             "dependsSource": "strategy-form-causes",
             "dependsArg": "modeId"
           },
-          { "field": "functional-failure", "label": { "en": "Functional failure", "fa": "خرابی کارکردی" } },
+          { "field": "functional-failure" },
           { "field": "failure-effect" },
           { "field": "consequence-category", "required": true, "default": "Operational", "maxLength": null },
           { "field": "is-hidden-failure" },
@@ -1348,8 +1333,8 @@
             "asStored": true,
             "versionAs": "rowVersion",
             "computed": [
-              { "name": "reviewDate", "expression": "isEmpty(row['review-date']) ? null : left(text(row['review-date']), 10)" },
-              { "name": "startDate", "expression": "isEmpty(row['start-date']) ? null : left(text(row['start-date']), 10)" },
+              { "name": "reviewDate", "expression": "dateOf(row['review-date'])" },
+              { "name": "startDate", "expression": "dateOf(row['start-date'])" },
               { "name": "isHiddenFailure", "expression": "row['is-hidden-failure'] ? 'true' : 'false'" }
             ]
           },

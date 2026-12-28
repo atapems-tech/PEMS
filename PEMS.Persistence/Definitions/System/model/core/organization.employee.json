@@ -11,12 +11,6 @@
   "payload": {
     "model": { "module": "organization", "slug": "employee" },
     "shared": {
-      "held-now": {
-        "model": "organization.assignment",
-        "match": { "employee": "id" },
-        "where": { "is-active": true, "is-primary": true },
-        "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-      },
       "placed": {
         "as": "assignment",
         "handler": "record.create",
@@ -483,7 +477,6 @@
             }
           ]
         },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "record": "employeeId",
         "fields": [{ "name": "positionId", "kind": "select", "optionsFrom": "employee-vacant-positions", "searched": true }]
       },
@@ -604,7 +597,7 @@
                 "join": {
                   "source": "employee-primary-position",
                   "args": { "id": "param:id" },
-                  "columns": { "ownPosition": "position", "ownTitle": "positionTitle", "ownActive": "positionActive", "parentPosition": "parentPosition" }
+                  "columns": ["parentPosition", { "ownPosition": "position", "ownTitle": "positionTitle", "ownActive": "positionActive" }]
                 }
               },
               { "join": { "source": "employee-manager-positions", "match": { "parentPosition": "id" }, "columns": ["managerName", "managerIds"] } },
@@ -699,7 +692,7 @@
             ],
             "computed": [
               { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'" },
-              { "name": "hireDate", "expression": "row['hire-date'] == null ? '' : left(text(row['hire-date']), 10)" },
+              { "name": "hireDate", "expression": "dateOf(row['hire-date'])" },
               {
                 "name": "personnelType",
                 "expression": "row['personnel-type'] + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')"

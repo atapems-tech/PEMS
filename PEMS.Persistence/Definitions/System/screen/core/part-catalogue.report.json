@@ -12,11 +12,7 @@
     "screen": { "module": "part-catalogue", "slug": "report" },
     "shared": {
       "join-period": {
-        "join": {
-          "source": "pc-report-period",
-          "args": { "period": "param:period?", "from": "param:from?", "to": "param:to?" },
-          "columns": { "periodStart": "periodStart", "periodEnd": "periodEnd" }
-        }
+        "join": { "source": "pc-report-period", "args": { "period": "param:period?", "from": "param:from?", "to": "param:to?" }, "columns": ["periodStart", "periodEnd"] }
       }
     },
     "menu": {
@@ -382,7 +378,7 @@
               { "where": "row.createdIn == true and row.own == true and row.status == 'InApproval'" },
               { "compute": { "key": "if(isEmpty(row.stepKey), '-', row.stepKey)" } },
               { "group": { "by": ["key"], "measures": { "count": { "calc": "count" } } } },
-              { "join": { "source": "pc-step-kinds", "match": { "key": "stepKey" }, "columns": { "label": "nameEn", "labelFa": "nameFa", "order": "order" } } },
+              { "join": { "source": "pc-step-kinds", "match": { "key": "stepKey" }, "columns": ["order", { "label": "nameEn", "labelFa": "nameFa" }] } },
               { "compute": { "label": "coalesce(row.label, row.key)", "labelFa": "coalesce(row.labelFa, '')", "order": "coalesce(row.order, 1000000)" } },
               { "compute": { "reader": "'reader'" } },
               { "texts": { "language": { "of": "reader", "texts": { "reader": { "en": "en", "fa": "fa" } } } } },
@@ -559,7 +555,7 @@
                 "join": {
                   "source": "pc-report-activity-totals",
                   "args": { "use": "part-catalogue.period" },
-                  "columns": { "partNumbersRegisteredInPeriod": "registered", "people": "people" },
+                  "columns": ["people", { "partNumbersRegisteredInPeriod": "registered" }],
                   "default": 0
                 }
               },
@@ -928,7 +924,7 @@
                 "join": {
                   "source": "pc-report-period",
                   "args": { "period": "param:period?", "from": "param:from?", "to": "param:to?" },
-                  "columns": { "period": "period", "firstDay": "periodStart", "lastDay": "periodLast" }
+                  "columns": ["period", { "firstDay": "periodStart", "lastDay": "periodLast" }]
                 }
               },
               {
@@ -1067,84 +1063,12 @@
             "fileName": "PartCatalogueReport-{{file.sheet}}-{{file.date}}",
             "sheetParam": "sheet",
             "datasets": {
-              "summary": {
-                "source": "pc-report-overview",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
-              },
-              "people": {
-                "source": "pc-report-people",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
-              },
-              "activity": {
-                "source": "pc-report-activity-rows",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
-              },
-              "equipment": {
-                "source": "pc-report-equipment",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
-              },
-              "parts": {
-                "source": "pc-report-part-rows",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
-              },
-              "stages": {
-                "source": "pc-report-stages",
-                "args": {
-                  "period": "param:period?",
-                  "from": "param:from?",
-                  "to": "param:to?",
-                  "sectionId": "param:sectionId?",
-                  "requestType": "param:requestType?",
-                  "status": "param:status?",
-                  "employeeId": "param:employeeId?",
-                  "equipmentId": "param:equipmentId?"
-                }
-              }
+              "summary": { "source": "pc-report-overview", "args": { "use": "part-catalogue.period" } },
+              "people": { "source": "pc-report-people", "args": { "use": "part-catalogue.period" } },
+              "activity": { "source": "pc-report-activity-rows", "args": { "use": "part-catalogue.period" } },
+              "equipment": { "source": "pc-report-equipment", "args": { "use": "part-catalogue.period" } },
+              "parts": { "source": "pc-report-part-rows", "args": { "use": "part-catalogue.period" } },
+              "stages": { "source": "pc-report-stages", "args": { "use": "part-catalogue.period" } }
             },
             "sheets": [
               {

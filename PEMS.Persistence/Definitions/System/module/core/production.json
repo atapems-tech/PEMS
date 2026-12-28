@@ -7,6 +7,12 @@
   "payload": {
     "module": { "slug": "production" },
     "shared": {
+      "unit": { "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
+      "of-run": { "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run" },
+      "from-to": [
+        { "name": "from", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+        { "name": "to", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+      ],
       "cancel-with-reason": [
         {
           "as": "reason",

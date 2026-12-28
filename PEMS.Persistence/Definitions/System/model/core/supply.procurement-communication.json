@@ -22,7 +22,7 @@
     },
     "fields": [
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "supply.procurement-package", "required": true },
-      { "slug": "tender", "type": "number" },
+      { "slug": "tender", "type": "lookup", "target": "supply.tender", "targetLabel": "tender-number" },
       {
         "slug": "type",
         "type": "choice",

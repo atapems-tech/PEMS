@@ -756,7 +756,7 @@
               "isLinear": "row.symbology != 'QR'",
               "titleLine": "isEmpty(row.label) ? row.targetType + ' #' + text(row.targetId) : row.label",
               "subtitleLine": "row.targetType",
-              "metaLine": "'Generated ' + left(text(row.createdDate), 10)"
+              "metaLine": "'Generated ' + dateOf(row.createdDate)"
             }
           }
         ]

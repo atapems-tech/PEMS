@@ -251,7 +251,7 @@
               "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')",
               "id": "field:packageId",
               "gate": "edit",
-              "map": { "stage": "stage", "status": "package-status" },
+              "map": ["stage", { "status": "package-status" }],
               "values": { "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
             },
             { "use": "supply.package-in-clarification", "gate": "edit", "values": { "id": "field:packageId" } },
@@ -336,7 +336,7 @@
               "when": "values.decision == 'Approved' and steps.package.stage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response']",
               "id": "field:packageId",
               "gate": "approve",
-              "map": { "stage": "stage", "status": "package-status" },
+              "map": ["stage", { "status": "package-status" }],
               "values": { "stage": "literal:Approval", "status": "literal:InProgress" }
             }
           ]
@@ -572,7 +572,7 @@
             "handler": "record.create",
             "recordType": "supply.procurement-communication-response",
             "gate": "edit",
-            "map": { "communicationId": "communication", "responseText": "response-text" }
+            "map": ["responseText", { "communicationId": "communication" }]
           },
           { "use": "supply.question-answered", "gate": "edit" }
         ]
