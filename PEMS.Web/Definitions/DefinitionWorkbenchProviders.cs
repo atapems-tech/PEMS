@@ -65,7 +65,7 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
         var matching = found.Where(f => reference.Length == 0 || $"{f.Key.AppKey}:{f.Key.Kind}:{f.Key.Key}" == reference)
             .OrderBy(f => Order(f.Key.Kind)).ThenBy(f => f.Key.Kind, StringComparer.Ordinal).ThenBy(f => f.Key.Key, StringComparer.Ordinal)
             .ThenBy(f => f.Key.AppKey, StringComparer.Ordinal)
-                .Select(f => f.Value).ToList();
+            .Select(f => f.Value).ToList();
 
         var rows = new List<object>();
         foreach (var served in matching.Skip((Math.Max(1, request.Grid.Page) - 1) * request.Grid.PageSize).Take(request.Grid.PageSize))
