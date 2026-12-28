@@ -41,7 +41,7 @@
         "settings": { "pageSize": 25, "height": 360 },
         "columns": [
           { "key": "tagNumber", "width": 180 },
-          { "key": "tagType" },
+          "tagType",
           "area",
           { "key": "service", "width": null },
           { "key": "description", "width": 240, "header": null },

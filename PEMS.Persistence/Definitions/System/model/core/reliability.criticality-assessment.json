@@ -561,7 +561,7 @@
                 { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" } },
                 { "key": "equipmentClass", "label": { "en": "Class", "fa": "کلاس" } },
                 "statusText",
-                { "key": "frameworkVersion" },
+                "frameworkVersion",
                 { "key": "assessmentDate", "type": "date" },
                 "preparedBy",
                 "reviewedBy",

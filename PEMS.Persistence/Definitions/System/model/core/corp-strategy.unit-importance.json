@@ -30,7 +30,7 @@
       "corp-strategy-unit-importance-grid": {
         "title": { "fa": "اهمیت هدف از دید واحد", "en": "Objective importance by unit" },
         "table": "def:related-table",
-        "columns": [{ "key": "unitCode" }, { "key": "unitName", "header": { "fa": "واحد سازمانی", "en": "Organisation unit" } }, "score"],
+        "columns": ["unitCode", { "key": "unitName", "header": { "fa": "واحد سازمانی", "en": "Organisation unit" } }, "score"],
         "width": 160,
         "args": { "id": "corp-strategy-objective-unit-importance" }
       }

@@ -16,7 +16,7 @@
       "services.meal-count.list": {
         "title": { "fa": "آمار روزانه‌ی غذا", "en": "Daily meal count" },
         "new": { "fa": "آمار روزانه‌ی جدید", "en": "New daily meal count" },
-        "buttons": [{ "key": "details" }, "edit"],
+        "buttons": ["details", "edit"],
         "columns": [{ "key": "count-date", "width": 130 }, { "key": "supervisor", "width": 160 }, { "key": "note", "width": 260 }],
         "page": {}
       }

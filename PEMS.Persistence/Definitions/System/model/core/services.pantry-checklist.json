@@ -18,8 +18,8 @@
       "services.pantry-checklist.list": {
         "title": { "fa": "چک‌لیست آبدارخانه", "en": "Pantry checklist" },
         "new": { "fa": "چک‌لیست آبدارخانه‌ی جدید", "en": "New pantry checklist" },
-        "buttons": [{ "key": "details" }, "edit"],
-        "columns": [{ "key": "period", "width": 90 }, { "key": "staff-name", "width": 160 }, { "key": "pantry", "width": 180 }, { "key": "officer" }],
+        "buttons": ["details", "edit"],
+        "columns": [{ "key": "period", "width": 90 }, { "key": "staff-name", "width": 160 }, { "key": "pantry", "width": 180 }, "officer"],
         "page": {}
       }
     },

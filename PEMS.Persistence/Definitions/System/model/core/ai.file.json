@@ -201,7 +201,7 @@
           "revisionNo",
           { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 130 },
           { "key": "officialText", "header": { "en": "Official", "fa": "رسمی" } },
-          { "key": "size" },
+          "size",
           { "key": "aiStatusText", "width": 110, "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
           { "key": "uploaded", "width": 110, "type": "date", "header": { "en": "Uploaded", "fa": "بارگذاری‌شده" } },
           { "key": "verified", "header": { "en": "Verified", "fa": "تأییدشده" }, "width": null }

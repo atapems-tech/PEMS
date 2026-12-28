@@ -112,7 +112,7 @@
         "modes": ["edit"],
         "warnOnLeave": true,
         "actionKey": "survey.answer.save-back",
-        "fields": [{ "name": "rating" }, "comment"]
+        "fields": ["rating", "comment"]
       }
     },
     "sources": {

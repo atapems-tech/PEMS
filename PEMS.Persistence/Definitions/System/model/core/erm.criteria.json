@@ -21,7 +21,7 @@
     ],
     "list": {
       "erm-criteria": {
-        "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", { "key": "status" }],
+        "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", "status"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: معیارهای ریسک", "en": "New: Risk criteria" },
         "rows": {

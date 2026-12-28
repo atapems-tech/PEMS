@@ -221,7 +221,7 @@
                 "status",
                 { "key": "meetingDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                 "location",
-                { "key": "organizerName" },
+                "organizerName",
                 "projectName",
                 "agenda",
                 { "key": "minutesNotes", "label": { "en": "Minutes", "fa": "صورتجلسه" }, "wide": true }

@@ -145,7 +145,7 @@
         "title": { "fa": "پیشنهادهای من", "en": "My suggestions" },
         "description": { "fa": "پیشنهادها و انتقادهایی که ثبت کرده‌ام و وضعیت آن‌ها.", "en": "The suggestions and critiques I submitted and their status." },
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "kind", "width": 120 },
           { "key": "title", "width": 320 },
           { "key": "status", "width": 160 },

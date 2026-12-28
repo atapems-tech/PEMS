@@ -249,7 +249,7 @@
           { "key": "documentNumber", "width": 170, "href": "/p/vdr-details?id={id}", "header": { "en": "Doc No.", "fa": "شماره مدرک" } },
           { "key": "description", "width": 280, "header": { "en": "Description", "fa": "شرح" } },
           { "key": "type", "width": 100, "header": null },
-          { "key": "vendorName" },
+          "vendorName",
           { "key": "projectName", "width": 170 },
           { "key": "disciplineText", "width": 130 },
           { "key": "revision", "width": 70, "type": "number", "header": { "en": "Rev", "fa": "ویرایش" } },

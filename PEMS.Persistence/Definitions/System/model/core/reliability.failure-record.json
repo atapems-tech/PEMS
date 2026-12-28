@@ -151,7 +151,7 @@
         "table": "def:related-table",
         "columns": [
           { "key": "failureDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 110, "type": "date" },
-          { "key": "failureMode" },
+          "failureMode",
           { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" } },
           { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "sortable": false, "filterable": false }
         ],

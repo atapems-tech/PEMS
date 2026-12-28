@@ -54,9 +54,9 @@
         "permission": "MDB.View",
         "columns": [
           { "key": "equipment", "href": "/p/mdb-details?id={id}" },
-          { "key": "vendor" },
+          "vendor",
           { "key": "po", "width": 110, "header": { "en": "PO", "fa": "سفارش خرید" } },
-          { "key": "project" },
+          "project",
           { "key": "plannedIssue", "header": { "en": "Planned final issue", "fa": "صدور برنامه‌ریزی‌شده" } },
           { "key": "indexDue", "width": 150, "type": "date", "header": { "en": "Index due", "fa": "سررسید اندیس" } },
           { "key": "indexOverdue", "width": 110, "type": "bool", "header": { "en": "Index overdue", "fa": "اندیس عقب‌افتاده" } },

@@ -35,7 +35,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "list": {
       "erm-action": {
-        "columns": [{ "key": "code" }, "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
+        "columns": ["code", "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
         "rows": {
@@ -49,7 +49,7 @@
       "erm-action-grid": {
         "title": { "fa": "اقدام‌های تیمار", "en": "Treatment actions" },
         "table": "def:related-table",
-        "columns": [{ "key": "code" }, { "key": "description", "width": 280 }, "doer", { "key": "dueOn", "type": "date" }, "progress", { "key": "actionState" }],
+        "columns": ["code", { "key": "description", "width": 280 }, "doer", { "key": "dueOn", "type": "date" }, "progress", "actionState"],
         "args": { "id": "erm-entry-action" }
       },
       "erm-actions-by-state": {

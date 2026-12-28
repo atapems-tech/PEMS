@@ -29,13 +29,13 @@
       "km-interviews": {
         "title": { "fa": "مصاحبه‌های دانش ضمنی", "en": "Tacit knowledge interviews" },
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "keyEmployeeLabel", "width": 200 },
           { "key": "criticalItemLabel", "width": 200 },
           "interviewer",
           { "key": "interviewDate", "width": 130 },
           { "key": "recordingConsent", "width": 110 },
-          { "key": "status" },
+          "status",
           { "key": "isActive", "width": 90 }
         ],
         "width": 150,

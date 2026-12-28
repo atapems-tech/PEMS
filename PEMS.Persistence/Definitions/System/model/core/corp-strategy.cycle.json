@@ -90,7 +90,7 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-cycle": {
-        "columns": [{ "key": "code" }, "title", { "key": "titleFa" }, "startYear", "endYear", "ife", "efe", "ieCell", { "key": "isActive", "width": 90 }],
+        "columns": ["code", "title", "titleFa", "startYear", "endYear", "ife", "efe", "ieCell", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "دوره‌ی برنامه‌ریزی جدید", "en": "New planning cycle" },

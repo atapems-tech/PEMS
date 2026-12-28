@@ -28,7 +28,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "list": {
       "erm-initiative": {
-        "columns": [{ "key": "code" }, "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],
+        "columns": ["code", "dimension", { "key": "title", "width": 280 }, "toLevel", "endOn", "progress", "initiativeState"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اقدام‌های ارتقای بلوغ", "en": "New: Maturity improvement initiatives" },
         "rows": {

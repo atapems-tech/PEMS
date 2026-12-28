@@ -47,7 +47,7 @@
     "list": {
       "erm-kri": {
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "title", "width": 280 },
           { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
           "period",
@@ -72,7 +72,7 @@
         "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "title", "width": 280 },
           { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" } },
           "period",

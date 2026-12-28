@@ -19,7 +19,7 @@
     ],
     "list": {
       "erm-checklist-item": {
-        "columns": [{ "key": "sortOrder" }, { "key": "area", "width": 280 }, "question", "isActive"],
+        "columns": ["sortOrder", { "key": "area", "width": 280 }, "question", "isActive"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: الگوی چک‌لیست ممیزی", "en": "New: Audit checklist template" },
         "rows": {

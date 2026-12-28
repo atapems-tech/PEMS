@@ -100,10 +100,10 @@
         "permission": "Transmittal.View",
         "columns": [
           { "key": "no", "href": "/p/transmittal-details?id={id}", "header": { "en": "Transmittal No.", "fa": "شماره" } },
-          { "key": "project" },
+          "project",
           { "key": "from", "width": 110 },
           "to",
-          { "key": "purpose" },
+          "purpose",
           { "key": "items", "width": 80, "type": "number" },
           { "key": "status", "width": 170 },
           { "key": "responseOverdue", "hidden": true, "width": 130, "type": "bool", "header": { "en": "Response Overdue", "fa": "پاسخ عقب‌افتاده" } },
@@ -548,8 +548,8 @@
               "inputId": "transmittal-head",
               "fields": [
                 "project",
-                { "key": "from" },
-                { "key": "to" },
+                "from",
+                "to",
                 "purpose",
                 { "key": "created", "type": "date", "label": { "fa": "ایجاد", "en": "Created" } },
                 { "key": "sent", "label": { "en": "Sent", "fa": "ارسال" }, "type": "date" },

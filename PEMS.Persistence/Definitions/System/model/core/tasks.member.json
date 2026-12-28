@@ -43,11 +43,7 @@
       "task-admin-members": {
         "title": { "en": "Members of a space", "fa": "اعضای فضا" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "name", "width": 240, "header": null },
-          { "key": "role" },
-          { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }
-        ],
+        "columns": [{ "key": "name", "width": 240, "header": null }, "role", { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }],
         "buttons": [
           {
             "key": "change",

@@ -1549,7 +1549,7 @@
         "columns": [
           { "key": "documentNo", "header": { "en": "Document No", "fa": "شماره مدرک" } },
           { "key": "title", "width": 300 },
-          { "key": "stage" },
+          "stage",
           { "key": "pendingClassifications", "width": 170, "type": "number", "header": { "en": "Pending Classifications", "fa": "طبقه‌بندی‌های در انتظار" } },
           { "key": "pendingTags", "type": "number", "header": { "en": "Pending tags", "fa": "تگ‌های در انتظار" }, "width": null }
         ],

@@ -74,7 +74,7 @@
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 90 },
           { "key": "failureMode", "width": 150 },
           { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
-          { "key": "source" },
+          "source",
           { "key": "workRequestId", "width": 110, "type": "number" }
         ],
         "width": 130,

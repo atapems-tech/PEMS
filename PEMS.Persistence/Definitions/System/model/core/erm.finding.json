@@ -32,7 +32,7 @@
       "erm-finding-grid": {
         "title": { "fa": "یافته‌های ممیزی", "en": "Audit findings" },
         "table": "def:related-table",
-        "columns": [{ "key": "findingClass" }, { "key": "text", "width": 280 }, { "key": "dueOn", "type": "date" }],
+        "columns": ["findingClass", { "key": "text", "width": 280 }, { "key": "dueOn", "type": "date" }],
         "args": { "id": "erm-audit-finding" }
       }
     },

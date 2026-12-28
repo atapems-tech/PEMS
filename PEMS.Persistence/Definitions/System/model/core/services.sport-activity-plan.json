@@ -75,7 +75,7 @@
       "services.sport-activity-plan.list": {
         "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
         "new": { "fa": "برنامه‌ی فعالیت ورزشی جدید", "en": "New sport activity plan" },
-        "buttons": [{ "key": "details" }, { "key": "log" }, "edit"],
+        "buttons": ["details", "log", "edit"],
         "buttonsWidth": 280,
         "width": 130,
         "columns": [

@@ -20,7 +20,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "list": {
       "erm-body": {
-        "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],
+        "columns": ["code", { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: ارکان حاکمیتی", "en": "New: Governance bodies" },
         "rows": {

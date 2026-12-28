@@ -34,8 +34,8 @@
           { "key": "request-date", "width": 120 },
           { "key": "for-person", "width": 150 },
           { "key": "unit", "width": 140 },
-          { "key": "out-origin" },
-          { "key": "out-destination" },
+          "out-origin",
+          "out-destination",
           { "key": "out-at", "width": 150 },
           { "key": "status", "width": 130 }
         ],

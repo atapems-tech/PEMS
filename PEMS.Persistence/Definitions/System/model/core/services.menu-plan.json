@@ -39,7 +39,7 @@
       "services.menu-plan.list": {
         "title": { "fa": "برنامه‌ی غذایی", "en": "Menu plan" },
         "new": { "fa": "ردیف منوی جدید", "en": "New menu row" },
-        "buttons": [{ "key": "approve" }, "edit"],
+        "buttons": ["approve", "edit"],
         "columns": [
           { "key": "menu-date", "width": 120 },
           { "key": "meal_label", "width": 110 },

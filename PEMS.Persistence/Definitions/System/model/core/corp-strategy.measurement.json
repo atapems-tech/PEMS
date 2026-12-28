@@ -179,7 +179,7 @@
         "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
         "table": "def:related-table",
         "columns": [
-          { "key": "indicatorCode" },
+          "indicatorCode",
           { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" } },
           { "key": "periodYear", "type": "number" },
           "quarter",
@@ -193,7 +193,7 @@
       "corp-strategy-objective-details-measurement": {
         "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
         "table": "def:related-table",
-        "columns": [{ "key": "indicatorCode" }, { "key": "periodYear", "type": "number" }, "quarter", "achievement", { "key": "weightedScore", "type": "number" }, "result"],
+        "columns": ["indicatorCode", { "key": "periodYear", "type": "number" }, "quarter", "achievement", { "key": "weightedScore", "type": "number" }, "result"],
         "width": 160,
         "args": { "url": "/d/corp-strategy-measurement-grid", "id": "corp-strategy-objective-measurement" }
       }

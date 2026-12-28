@@ -17,9 +17,9 @@
       "services.accommodation-inspection.list": {
         "title": { "fa": "بازرسی اسکان", "en": "Accommodation inspection" },
         "new": { "fa": "بازرسی اسکان جدید", "en": "New accommodation inspection" },
-        "buttons": [{ "key": "details" }, "edit"],
+        "buttons": ["details", "edit"],
         "width": 160,
-        "columns": [{ "key": "inspection-date", "width": 120 }, { "key": "block" }, "inspector", { "key": "note", "width": 260 }],
+        "columns": [{ "key": "inspection-date", "width": 120 }, "block", "inspector", { "key": "note", "width": 260 }],
         "page": {}
       }
     },

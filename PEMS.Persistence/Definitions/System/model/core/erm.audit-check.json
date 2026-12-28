@@ -25,7 +25,7 @@
     ],
     "list": {
       "erm-audit-check": {
-        "columns": ["auditCode", { "key": "sortOrder" }, { "key": "area", "width": 280 }, "question", "score"],
+        "columns": ["auditCode", "sortOrder", { "key": "area", "width": 280 }, "question", "score"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" },
         "rows": {

@@ -18,8 +18,8 @@
       "services.cleaning-checklist.list": {
         "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" },
         "new": { "fa": "چک‌لیست نظافت جدید", "en": "New cleaning checklist" },
-        "buttons": [{ "key": "details" }, "edit"],
-        "columns": [{ "key": "week-start", "width": 120 }, { "key": "staff-name", "width": 160 }, { "key": "area", "width": 180 }, { "key": "officer" }],
+        "buttons": ["details", "edit"],
+        "columns": [{ "key": "week-start", "width": 120 }, { "key": "staff-name", "width": 160 }, { "key": "area", "width": 180 }, "officer"],
         "page": {}
       }
     },

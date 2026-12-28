@@ -31,7 +31,7 @@
       "services.staff-evaluation.list": {
         "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
         "new": { "fa": "ارزیابی جدید", "en": "New staff evaluation" },
-        "buttons": [{ "key": "details" }, "edit"],
+        "buttons": ["details", "edit"],
         "columns": [{ "key": "number", "width": 130 }, { "key": "period", "width": 90 }, { "key": "staff-name", "width": 170 }, "evaluator", "status"],
         "page": {}
       }

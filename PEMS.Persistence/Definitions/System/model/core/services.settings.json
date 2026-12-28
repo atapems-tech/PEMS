@@ -32,7 +32,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "ردیف تنظیمات جدید", "en": "New settings row" }, "submitLabel": { "fa": "ثبت", "en": "Submit" }, "actionKey": "services.settings.create" },
         "edit": { "title": { "fa": "ویرایش: تنظیمات خدمات", "en": "Edit: Services settings" }, "actionKey": "services.settings.edit" },
-        "fields": ["title", "title-fa", { "name": "flight-quota-per-year" }, { "name": "note", "span": 2 }]
+        "fields": ["title", "title-fa", "flight-quota-per-year", { "name": "note", "span": 2 }]
       }
     }
   }

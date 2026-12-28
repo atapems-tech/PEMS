@@ -2045,7 +2045,7 @@
           { "key": "number", "width": 150, "header": { "en": "Letter no", "fa": "شماره نامه" } },
           { "key": "subject", "width": 320 },
           { "key": "date", "type": "date" },
-          { "key": "status" }
+          "status"
         ],
         "width": 110,
         "buttons": [{ "key": "open", "url": "/p/letter-details?id={id}", "method": null }],

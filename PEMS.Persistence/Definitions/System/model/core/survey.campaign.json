@@ -74,7 +74,7 @@
           }
         },
         "edit": { "title": { "fa": "ویرایش: دوره‌ی نظرسنجی", "en": "Edit: survey campaign" }, "fields": { "questionnaire": null } },
-        "fields": [{ "name": "questionnaire", "span": 2 }, "title", "title-fa", { "name": "period" }, "audience", "open-date", "close-date", "note"]
+        "fields": [{ "name": "questionnaire", "span": 2 }, "title", "title-fa", "period", "audience", "open-date", "close-date", "note"]
       }
     },
     "detail": {

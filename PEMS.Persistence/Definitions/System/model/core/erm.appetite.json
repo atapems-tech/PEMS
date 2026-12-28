@@ -21,7 +21,7 @@
     ],
     "list": {
       "erm-appetite": {
-        "columns": [{ "key": "area", "width": 280 }, "level", "indicator", { "key": "status" }],
+        "columns": [{ "key": "area", "width": 280 }, "level", "indicator", "status"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اشتهای ریسک", "en": "New: Risk appetite" },
         "rows": {

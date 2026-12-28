@@ -175,7 +175,7 @@
           { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
           { "key": "isConfirmed", "type": "bool" },
           { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-          { "key": "priority" }
+          "priority"
         ],
         "width": 100,
         "args": { "idField": "nodeId", "id": "tqs" },

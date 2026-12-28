@@ -89,8 +89,8 @@
       "km-critical-map": {
         "title": { "fa": "نقشه‌ی دانش حیاتی", "en": "Critical knowledge map" },
         "columns": [
-          { "key": "code" },
-          { "key": "unit" },
+          "code",
+          "unit",
           { "key": "categoryLabel", "width": 200 },
           { "key": "title", "width": 220 },
           "knowledgeType",

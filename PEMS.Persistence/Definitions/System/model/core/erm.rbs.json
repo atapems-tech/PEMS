@@ -19,7 +19,7 @@
     "list": {
       "erm-rbs": {
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "treeLabel", "header": { "fa": "عنوان", "en": "Title" }, "width": 320, "sortable": false, "filterable": false },
           "parentName",
           "level",

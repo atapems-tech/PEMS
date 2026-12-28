@@ -24,7 +24,7 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-micro-objective": {
-        "columns": [{ "key": "code" }, "unitStrategyName", "title", { "key": "titleFa" }, "indicatorCode", "indicatorName", "periodName", { "key": "isActive", "width": 90 }],
+        "columns": ["code", "unitStrategyName", "title", "titleFa", "indicatorCode", "indicatorName", "periodName", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "هدف خرد جدید", "en": "New micro objective" },
@@ -40,10 +40,10 @@
         "title": { "fa": "هدف خرد", "en": "Micro objective" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           "title",
           "titleFa",
-          { "key": "indicatorCode" },
+          "indicatorCode",
           { "key": "indicatorName", "header": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" } },
           { "key": "periodName", "header": { "fa": "دوره‌ی پایش", "en": "Monitoring period" } }
         ],

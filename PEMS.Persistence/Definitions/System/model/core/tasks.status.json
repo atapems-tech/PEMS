@@ -82,7 +82,7 @@
         "title": { "en": "Statuses of a space", "fa": "وضعیت‌های فضا" },
         "table": "def:related-table",
         "columns": [
-          { "key": "name" },
+          "name",
           { "key": "nameFa", "header": { "en": "Name Persian", "fa": "نام فارسی" } },
           { "key": "category", "width": null },
           { "key": "sortOrder", "width": 90, "header": { "en": "Sort Order", "fa": "ترتیب نمایش" } },

@@ -25,15 +25,15 @@
       "services.day-labour-request.list": {
         "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
         "new": { "fa": "درخواست نیروی روزمزد جدید", "en": "New day-labour request" },
-        "buttons": [{ "key": "details" }, "edit"],
+        "buttons": ["details", "edit"],
         "width": 110,
         "columns": [
           { "key": "number", "width": 130 },
-          { "key": "request-date" },
+          "request-date",
           { "key": "unit", "width": 140 },
           { "key": "worker-count", "width": 80 },
-          { "key": "from-date" },
-          { "key": "to-date" },
+          "from-date",
+          "to-date",
           { "key": "days", "width": 70 },
           { "key": "requester", "width": 130 },
           { "key": "status", "width": 140 }

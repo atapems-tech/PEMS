@@ -157,7 +157,7 @@
           { "key": "no", "width": 90, "header": { "en": "No", "fa": "شماره" } },
           { "key": "category", "width": 120 },
           { "key": "severity", "width": 100 },
-          { "key": "location" },
+          "location",
           { "key": "comment", "width": 320 },
           { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
           { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },

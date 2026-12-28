@@ -107,11 +107,11 @@
       "km-bank": {
         "title": { "fa": "بانک دانش", "en": "Knowledge bank" },
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "title", "width": 220 },
           { "key": "categoryLabel", "width": 200 },
           "itemKind",
-          { "key": "unit" },
+          "unit",
           { "key": "itemDate", "width": 130 },
           "itemVersion",
           "accessLevel",

@@ -74,7 +74,7 @@
         "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
         "table": "def:related-table",
         "columns": [
-          { "key": "name" },
+          "name",
           { "key": "state", "width": 110, "header": { "en": "State", "fa": "حالت" } },
           "period",
           { "key": "counts", "width": 220, "header": { "en": "Counts", "fa": "تعداد‌ها" } },

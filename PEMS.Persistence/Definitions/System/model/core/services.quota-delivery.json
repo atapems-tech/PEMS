@@ -22,14 +22,14 @@
       "services.quota-delivery.list": {
         "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
         "new": { "fa": "تحویل سهمیه‌ی جدید", "en": "New quota delivery" },
-        "buttons": [{ "key": "details" }, "edit"],
+        "buttons": ["details", "edit"],
         "columns": [
           "number",
           { "key": "period", "width": 90 },
           { "key": "delivery-date", "width": 120 },
           { "key": "location", "width": 170 },
           { "key": "receiver-name", "width": 150 },
-          { "key": "officer" },
+          "officer",
           "status"
         ],
         "page": {}

@@ -57,9 +57,9 @@
       "km-key-employees": {
         "title": { "fa": "کارکنان کلیدی", "en": "Key employees" },
         "columns": [
-          { "key": "code" },
+          "code",
           "jobTitle",
-          { "key": "unit" },
+          "unit",
           { "key": "exitYear", "width": 120 },
           { "key": "remainingYears", "width": 120 },
           { "key": "transferPriority", "width": 120 },

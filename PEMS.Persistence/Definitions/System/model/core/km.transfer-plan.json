@@ -27,14 +27,7 @@
       "page": "/p/km-transfer-plans",
       "km-transfer-plans": {
         "title": { "fa": "برنامه‌های انتقال دانش", "en": "Knowledge transfer plans" },
-        "columns": [
-          { "key": "code" },
-          { "key": "keyEmployeeLabel", "width": 200 },
-          "successor",
-          { "key": "startDate", "width": 130 },
-          "planStatus",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["code", { "key": "keyEmployeeLabel", "width": 200 }, "successor", { "key": "startDate", "width": 130 }, "planStatus", { "key": "isActive", "width": 90 }],
         "width": 150,
         "buttons": [
           { "key": "view", "label": { "fa": "باز کردن", "en": "Open" }, "url": "/p/km-transfer-plan-view?id={id}" },

@@ -9,7 +9,7 @@
     "shared": {
       "factors-of-a-type": {
         "table": "def:related-table",
-        "columns": [{ "key": "code" }, "sideName", "perspectiveName", "title", { "key": "titleFa" }, "confirmations", "rating"],
+        "columns": ["code", "sideName", "perspectiveName", "title", "titleFa", "confirmations", "rating"],
         "width": 160,
         "rows": {
           "search": ["code", "title", "title-fa"],
@@ -137,7 +137,7 @@
     },
     "list": {
       "corp-strategy-factor": {
-        "columns": [{ "key": "code" }, "swotTypeName", "sideName", "perspectiveName", "title", { "key": "titleFa" }, "confirmations", "rating", { "key": "isActive", "width": 90 }],
+        "columns": ["code", "swotTypeName", "sideName", "perspectiveName", "title", "titleFa", "confirmations", "rating", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "عامل SWOT جدید", "en": "New swot factor" },
@@ -153,7 +153,7 @@
         "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "swotTypeName", "header": { "fa": "نوع", "en": "Type" } },
           { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" } },
           { "key": "perspectiveName", "header": { "en": "Perspective", "fa": "منظر" } },

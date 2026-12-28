@@ -26,7 +26,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "list": {
       "erm-unit": {
-        "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "category", "departmentName", "specialistOwner", "isActive"],
+        "columns": ["code", { "key": "title", "width": 280 }, "category", "departmentName", "specialistOwner", "isActive"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: واحدهای ثبت‌کننده", "en": "New: Registering units" },
         "rows": {

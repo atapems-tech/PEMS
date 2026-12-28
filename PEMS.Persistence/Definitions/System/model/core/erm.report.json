@@ -34,7 +34,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "list": {
       "erm-report": {
-        "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "reportDate", "validity", "lineCount", "highCount"],
+        "columns": ["code", { "key": "title", "width": 280 }, "reportDate", "validity", "lineCount", "highCount"],
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
         "rows": {

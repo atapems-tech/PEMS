@@ -22,15 +22,7 @@
       "page": "/p/km-rounds",
       "km-rounds": {
         "title": { "fa": "دورهای شناسایی دانش حیاتی", "en": "Identification rounds" },
-        "columns": [
-          { "key": "code" },
-          { "key": "unit" },
-          { "key": "roundYear", "width": 120 },
-          "reviewer",
-          { "key": "reviewDate", "width": 130 },
-          { "key": "status" },
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["code", "unit", { "key": "roundYear", "width": 120 }, "reviewer", { "key": "reviewDate", "width": 130 }, "status", { "key": "isActive", "width": 90 }],
         "width": 150,
         "buttons": [
           { "key": "view", "label": { "fa": "باز کردن", "en": "Open" }, "url": "/p/km-round-view?id={id}" },

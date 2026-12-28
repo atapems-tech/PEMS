@@ -53,7 +53,7 @@
     "list": {
       "erm-audit": {
         "columns": [
-          { "key": "code" },
+          "code",
           "auditKind",
           { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
           "auditedOn",
@@ -61,7 +61,7 @@
           "result",
           "criticalFindings",
           "immediateAction",
-          { "key": "status" }
+          "status"
         ],
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },

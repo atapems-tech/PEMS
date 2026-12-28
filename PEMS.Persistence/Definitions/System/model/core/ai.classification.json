@@ -80,7 +80,7 @@
         "columns": [
           { "key": "confidenceText", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 110 },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
-          { "key": "discipline" },
+          "discipline",
           { "key": "vendor", "width": 160 },
           { "key": "mr", "header": { "en": "Mr", "fa": "MR" } },
           { "key": "revision", "header": { "en": "Revision", "fa": "ویرایش" }, "width": 90 },

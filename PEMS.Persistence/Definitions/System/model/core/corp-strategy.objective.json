@@ -44,17 +44,7 @@
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-objective": {
-        "columns": [
-          { "key": "code" },
-          "perspectiveName",
-          "title",
-          { "key": "titleFa" },
-          "indicatorCode",
-          "approvedWeight",
-          "unitImportance",
-          "status",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["code", "perspectiveName", "title", "titleFa", "indicatorCode", "approvedWeight", "unitImportance", "status", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "هدف راهبردی جدید", "en": "New strategic objective" },
@@ -70,11 +60,11 @@
         "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
         "table": "def:related-table",
         "columns": [
-          { "key": "code" },
+          "code",
           { "key": "perspectiveName", "header": { "en": "Perspective", "fa": "منظر" } },
           "title",
           "titleFa",
-          { "key": "indicatorCode" },
+          "indicatorCode",
           { "key": "approvedWeight", "type": "number" },
           { "key": "unitImportance", "type": "number" },
           "status"

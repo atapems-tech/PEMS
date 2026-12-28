@@ -429,7 +429,7 @@
           { "key": "currentStage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 150 },
           { "key": "waitingSince", "header": { "en": "Waiting since", "fa": "در انتظار از" }, "width": 170, "type": "datetime" },
           { "key": "priorityText", "header": { "en": "Priority", "fa": "اولویت" }, "width": 90 },
-          { "key": "equipment" },
+          "equipment",
           { "key": "workOrder", "header": { "en": "Work order", "fa": "دستورکار" } },
           { "key": "issuer", "width": 150 },
           { "key": "receiver", "header": { "en": "Receiver", "fa": "دریافت‌کننده" }, "width": 150 },

@@ -42,12 +42,12 @@
         "columns": [
           "code",
           { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" } },
-          { "key": "entryType" },
+          "entryType",
           { "key": "description", "width": 280 },
           "rpn",
           "level",
           "strategy",
-          { "key": "entryStatus" }
+          "entryStatus"
         ],
         "args": { "id": "erm-report-report-line" }
       }
