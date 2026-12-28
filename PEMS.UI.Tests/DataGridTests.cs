@@ -43,7 +43,7 @@ public sealed class DataGridTests
         foreach (var part in new[] { "data-act=\"columns\"", "aria-label=\"Columns\">Columns</button>", "data-slot=\"viewsBtn\"", "data-slot=\"scroller\"", "data-slot=\"bulk\"", "data-slot=\"pgSize\"" })
             Assert.Contains(part, html);
         Assert.Contains("<div class=\"pems-grid__filters\" role=\"row\" data-slot=\"filters\">", html);
-        foreach (var none in new[] { "pems-grid__tool-icon", "pems-grid__search-wrap", "data-act=\"filters\"", "data-act=\"summary\"", "data-act=\"pageFilters\"", "pems-grid__pane" })
+        foreach (var none in new[] { "pems-grid__tool-icon", "pems-grid__search-wrap", "data-act=\"filters\"", "data-act=\"summary\"", "data-act=\"pageFilters\"", "\"pems-grid__pane\"" })
             Assert.DoesNotContain(none, html);
     }
 

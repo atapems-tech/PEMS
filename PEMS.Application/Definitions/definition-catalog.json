@@ -2563,7 +2563,7 @@
       "compare": { "type": "object", "description": { "en": "Which codes each probe is compared with.", "fa": "هر کد تایپ‌شده با کدام کدها مقایسه می‌شود." } },
       "texts": { "type": "object", "description": { "en": "Text fields a code is also looked for in.", "fa": "فیلدهای متنی که کد در آن‌ها هم جست‌وجو می‌شود." } },
       "lookups": { "type": "array", "description": { "en": "Rows of other models read with each row.", "fa": "ردیف‌های مدل‌های دیگر که همراه هر ردیف خوانده می‌شوند." } },
-      "holder": { "type": "array", "description": { "en": "The field with the holder of the code; the first that has a value.", "fa": "فیلد صاحب کد؛ نخستین موردی که مقدار دارد." } },
+      "holder": { "type": ["array", "string"], "description": { "en": "The field with the holder of the code; the first that has a value.", "fa": "فیلد صاحب کد؛ نخستین موردی که مقدار دارد." } },
       "columns": { "type": "object", "description": { "en": "The columns returned: column name to a field or lookup.", "fa": "ستون‌های خروجی: نام ستون به فیلد یا ارجاع." } },
       "order": { "type": "string", "description": { "en": "The field the rows are read by.", "fa": "فیلدی که ردیف‌ها با آن مرتب خوانده می‌شوند." } },
       "descending": { "type": "boolean", "description": { "en": "Reads from the last to the first.", "fa": "خواندن از آخر به اول." } }

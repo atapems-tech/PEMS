@@ -71,7 +71,7 @@ public sealed class ChangeSetPagesTests
         var instance = Walk(Load("page", "change-set")).OfType<JsonObject>().Single(o => (string?)o["component"] == "action-button" && (string?)o["id"] == button);
         var record = instance["bindings"]!["record"]!;
         Assert.Equal("/d/change-sets-grid", (string?)record["source"]);
-        Assert.Equal("{{params.id}}", (string?)record["id"]);
+        Assert.Null(record["id"]);   // without it: the id of the page
         Assert.Equal($"record.{flag} == true", (string?)record["showWhen"]);
     }
 

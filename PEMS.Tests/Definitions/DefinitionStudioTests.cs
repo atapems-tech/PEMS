@@ -160,7 +160,7 @@ public sealed class DefinitionStudioTests
         Done(await world.Studio.AddLineAsync(Stored, "/form/order-flat/fields", "amount", User));
         var forms = (await world.DraftAsync("model"))["form"]!;
         Assert.Equal("""[{"handler":"record.create"}]""", forms["order-asked"]!["save"]!["steps"]!.ToJsonString());
-        Assert.Equal("""{"code":"code","amount":"amount"}""", forms["order-flat"]!["save"]!["steps"]![0]!["map"]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"code":"code","amount":"amount"}"""), forms["order-flat"]!["save"]!["steps"]![0]!["map"]));
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-raise/fields", "amount", User)).Success);   // an action of its own
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order-note/fields", "amount", User)).Success);    // it writes a record of another model
         Assert.False((await world.Studio.AddLineAsync(Stored, "/form/order/fields", "amount", User)).Success);      // twice

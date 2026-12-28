@@ -105,9 +105,9 @@ public sealed class StrategyPagesShippedTests
     [Fact]
     public void The_tag_page_reads_the_assignments_plans_and_open_work_orders_of_the_tag()
     {
-        Assert.Equal("""{"equipment":"param:equipmentId","is-active":true}""", Parameters("strategy-tag-assignments")["where"]!.ToJsonString());
-        Assert.Equal("""{"equipment":"param:equipmentId","is-active":true}""", Parameters("strategy-tag-plans")["where"]!.ToJsonString());
-        Assert.Equal("""{"equipment":"param:equipmentId","is-active":true,"status":{"in":["Open","Assigned","InProgress","OnHold","Completed"]}}""", Parameters("strategy-tag-work-orders")["where"]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"equipment":"param:equipmentId","is-active":true}"""), Parameters("strategy-tag-assignments")["where"]!));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"equipment":"param:equipmentId","is-active":true}"""), Parameters("strategy-tag-plans")["where"]!));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"equipment":"param:equipmentId","is-active":true,"status":{"in":["Open","Assigned","InProgress","OnHold","Completed"]}}"""), Parameters("strategy-tag-work-orders")["where"]!));
         Assert.Equal(("next-due-date", "-created-at"), ((string?)Parameters("strategy-tag-plans")["sort"]![0], (string?)Parameters("strategy-tag-work-orders")["sort"]![0]));
         Assert.All(new[] { "strategy-tag-plans", "strategy-tag-work-orders" }, s => Assert.True((bool)Parameters(s)["allRows"]!));
     }

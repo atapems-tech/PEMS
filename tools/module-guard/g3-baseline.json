@@ -1,17 +1,9 @@
 {
  "PEMS.AI/OCR/TesseractOcrService.cs": 2,
  "PEMS.AI/Parser/PdfTextExtractor.cs": 1,
- "PEMS.Application/Common/RecoveryRules.cs": 5,
- "PEMS.Application/Common/ReportingPeriod.cs": 4,
- "PEMS.Application/Common/WorkflowActionRules.cs": 2,
- "PEMS.Application/Definitions/DefinitionPipeline.cs": 1,
- "PEMS.Application/Definitions/RegisteredDefinitions.Data.cs": 2,
- "PEMS.Persistence/Servises/AccessControlService.cs": 11,
+ "PEMS.Persistence/Servises/AccessControlService.cs": 3,
  "PEMS.Persistence/Servises/FtpUploadService.cs": 1,
- "PEMS.Persistence/Servises/RecoveryEventService.cs": 2,
  "PEMS.Web/Controllers/AccountController.cs": 1,
- "PEMS.Web/Definitions/FileActions.cs": 1,
- "PEMS.Web/Definitions/ValidationMessages.cs": 1,
  "PEMS.Web/Models/WorkflowComponents.cs": 8,
  "PEMS.Web/Security/DevAdminPasswordReset.cs": 4,
  "PEMS.Web/Security/IdentitySeeder.cs": 2

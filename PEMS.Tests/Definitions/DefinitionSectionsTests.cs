@@ -88,7 +88,7 @@ public sealed class DefinitionSectionsTests : IDisposable
 
         Assert.Equal(("model", "shop.order", true), (own!.Kind, own.Key, own.Own));
         Same("""
-            { "titleField": "badge", "workflow": "approval", "legacy": { "entity": "Order" }, "indexes": [ { "fields": [ "badge" ] } ], "fields": [ { "slug": "badge", "type": "text" } ],
+            { "titleField": "badge", "workflow": "approval", "legacy": { "entity": "Order", "recordType": "shop-order" }, "indexes": [ { "fields": [ "badge" ] } ], "fields": [ { "slug": "badge", "type": "text" } ],
               "rules": [ { "when": "x" } ], "unique": [ [ "badge" ] ], "rights": { "create": [ "Shop.Clerk" ] }, "rowAccess": [ { "roles": [ "Shop.Clerk" ] } ] }
             """, own.PayloadJson);
     }
@@ -149,7 +149,7 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.Equal(("workflow", "maturity.assessment"), (own!.Kind, own.Key));
         Same("""
             { "slug": "assessment", "model": "assessment", "statuses": [ { "slug": "draft", "initial": true } ], "transitions": [ { "slug": "send", "from": [ "draft" ], "to": "draft" } ],
-              "legacy": { "workflow": "maturity-assessment", "stages": { "a": "draft" } } }
+              "legacy": { "workflow": "maturity-assessment", "stages": { "a": "draft" }, "recordType": "maturity-assessment" } }
             """, own.PayloadJson);
     }
 
@@ -719,7 +719,7 @@ internal static class SpecSections
             ["titleField"] = ("model", "titleField"), ["legacy"] = ("model", "legacy"), ["workflow"] = ("model", "workflow"), ["system"] = ("model", "system"), ["fields"] = ("fields", null),
             ["indexes"] = ("storage", "indexes"), ["unique"] = ("rules", "unique"), ["rules"] = ("rules", "validation"), ["rowAccess"] = ("access", "rowAccess"), ["rights"] = ("access", "rights"),
             ["adopt"] = ("storage", "adopt"),   // guideline 14 row added by SCRUM-1323 (storage.adopt)
-            ["singleton"] = ("model", "singleton"), ["reminders"] = ("reminders", null), ["search"] = ("search", null),   // rows added by SCRUM-1250 (N4)
+            ["singleton"] = ("model", "singleton"), ["options"] = ("model", "options"), ["reminders"] = ("reminders", null), ["search"] = ("search", null),   // rows added by SCRUM-1250 (N4)
             ["index"] = ("index", null),   // row added by SCRUM-1250 (wave 2f): the knowledge-base entry of a record
             ["attachments"] = ("storage", "attachments"),   // guideline 14 row added by SCRUM-1250 E7 (storage.attachments)
             ["follows"] = ("storage", "follows"),   // guideline 14 row added by SCRUM-1130 (storage.follows)

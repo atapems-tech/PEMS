@@ -89,8 +89,7 @@ public sealed class OrganizationEmployeeShippedTests
     /// <summary>A rule of the model says it, so every way to write the row asks it.</summary>
     internal static void OnePerActive(string model, params string[] fields)
     {
-        var rule = ShippedDefinitions.Payload("model", model)["unique"]!.AsArray().Single()!;
-        Assert.Equal(fields, rule["fields"]!.AsArray().Select(f => (string?)f));
+        var rule = ShippedDefinitions.Payload("model", model)["unique"]!.AsArray().Single(r => fields.SequenceEqual(r!["fields"]!.AsArray().Select(f => (string)f!)))!;
         Assert.True((bool)rule["where"]!["is-active"]!);
         Assert.NotNull(rule["message"]!["fa"]);
     }

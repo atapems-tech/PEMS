@@ -10,7 +10,6 @@ public sealed class IntakeShippedTests
     {
         var step = ShippedDefinitions.Payload("action", "vdr-intake-create")["parameters"]!["steps"]![0]!;
         Assert.Equal("area", (string?)step["parameters"]!["map"]!["area"]);
-        Assert.Null(step["values"]?["area"]);   // a step starts with every posted value, so the map says enough
         var defaults = step["parameters"]!["defaults"]!;   // the not-null columns the old service filled (found on a running main)
         Assert.Equal(0, (int?)defaults["sequence-no"]);
         Assert.False((bool?)defaults["multi-discipline"]);

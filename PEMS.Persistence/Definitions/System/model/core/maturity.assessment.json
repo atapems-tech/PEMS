@@ -88,6 +88,7 @@
                 "handler": "record.createFrom",
                 "recordType": "maturity.row",
                 "source": { "recordType": "maturity.criterion", "where": { "is-active": true, "level": 1 }, "match": { "process": "process" }, "order": "sub-process" },
+                "map": ["sub-process"],
                 "parent": "assessment",
                 "defaults": { "current-level": 1 },
                 "limit": 100,

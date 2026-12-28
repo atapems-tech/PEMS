@@ -35,11 +35,8 @@
                 @if (!string.IsNullOrEmpty(Options.ViewsKey)) { @Tool("views", "bi-bookmark", t.Views) }
                 @if (!string.IsNullOrEmpty(Options.ExportUrl)) { @Tool("export", "bi-file-earmark-spreadsheet", t.Export) }
                 @Markup(places?.Create)
-                @if (own is not null)
-                {
-                    if (LocalPath(own.PreviewUrl)) { @Tool("pane", "bi-layout-split", PaneTexts(own).ReadingPane) }
-                    @Tool("settings", "bi-gear", PaneTexts(own).Settings)
-                }
+                @if (LocalPath(own?.PreviewUrl)) { @Tool("pane", "bi-layout-split", PaneTexts(own!).ReadingPane) }
+                @if (own is not null) { @Tool("settings", "bi-gear", PaneTexts(own).Settings) }
                 @foreach (var link in places?.Links ?? []) { @DockedLink(link) }
                 @Markup(places?.Buttons)
             </div>

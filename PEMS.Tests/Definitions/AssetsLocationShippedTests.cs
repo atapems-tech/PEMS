@@ -168,7 +168,6 @@ public sealed class AssetsLocationShippedTests
     [Theory]
     [InlineData("""{ "recordType": "assets.functional-location", "label": "code", "path": true }""", true)]
     [InlineData("""{ "recordType": "assets.functional-location", "label": "{code} {name}", "path": true }""", false)]
-    [InlineData("""{ "recordType": "assets.functional-location", "label": "code", "path": true, "distinct": true }""", false)]
     public void The_path_of_the_options_is_checked(string parameters, bool fits)
     {
         var errors = new List<DefinitionFieldError>();

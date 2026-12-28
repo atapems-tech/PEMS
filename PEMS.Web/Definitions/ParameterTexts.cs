@@ -39,7 +39,7 @@ public sealed partial class ParameterSettings
     /// <summary>A page or a form as its check reads it: a named list holds one value.</summary>
     internal static string CheckedLists(string payloadJson)
         => payloadJson.Contains("\"labels\"", StringComparison.Ordinal) || payloadJson.Contains("\"of\"", StringComparison.Ordinal)
-            ? WithOptions(WithTexts(JsonNode.Parse(payloadJson)!, _ => One), _ => [new RecordChoice("value", "text", null)]).ToJsonString() : payloadJson;
+            ? WithOptions(WithTexts(JsonNode.Parse(payloadJson)!, _ => One), _ => null).ToJsonString() : payloadJson;
 
     private static JsonObject? One => Map([("value", "text", null)]);
 
@@ -53,13 +53,14 @@ public sealed partial class ParameterSettings
     };
 
     /// <summary>Writes the options <paramref name="node"/> names by a field, in the order of <c>only</c>, else all of them; <c>any</c> is the empty choice before
-    /// them. Pure.</summary>
-    public static JsonNode WithOptions(JsonNode node, Func<string, IReadOnlyList<RecordChoice>> choices)
+    /// them. A list that is null is not read yet: one value stands for it. Pure.</summary>
+    public static JsonNode WithOptions(JsonNode node, Func<string, IReadOnlyList<RecordChoice>?> choices)
     {
         foreach (var holder in NamedOptions(node).ToList())
         {
             var (asked, of) = ((JsonObject)holder[Options]!, choices(FieldOf(holder)!));
-            var shown = asked[Only] is JsonArray only ? only.Select(o => of.FirstOrDefault(c => c.Slug == Str(o) || c.Value == Str(o))).OfType<RecordChoice>() : of;
+            var shown = of is null ? [new RecordChoice("value", "text", null)]
+                : asked[Only] is JsonArray only ? only.Select(o => of.FirstOrDefault(c => c.Slug == Str(o) || c.Value == Str(o))).OfType<RecordChoice>() : of;
             var options = new JsonArray(shown.Select(c => (JsonNode)new JsonObject { ["value"] = c.Value, ["label"] = Both(c.En, c.Fa, c.Value) }).ToArray());
             if (asked[Any] is { } any) options.Insert(0, new JsonObject { ["value"] = "", ["label"] = any.DeepClone() });
             holder[Options] = options;

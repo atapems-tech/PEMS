@@ -147,7 +147,7 @@ public sealed class FileActionsTests
         Assert.Equal(["/folder"], Codes("""{ "field": "file", "folder": "vdr", "row": { "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId" } }"""));
         Assert.Equal(["/row/property"], Codes("""{ "field": "file", "folder": "signatures", "row": { "entity": "Employee", "property": "EmployeeId", "owner": "EmployeeId" } }"""));
         Assert.Equal(["/row/owner"], Codes("""{ "field": "file", "folder": "signatures", "row": { "entity": "Employee", "property": "PhotoPath", "owner": "FirstName" } }"""));
-        Assert.Equal(["/source", "/row/user"], Codes("""{ "field": "file", "source": "camera", "folder": "signatures", "row": { "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "boss" } }"""));
+        Assert.Equivalent(new[] { "/source", "/row/user" }, Codes("""{ "field": "file", "source": "camera", "folder": "signatures", "row": { "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "boss" } }"""));
         Assert.Equal(["/row/entity"], Codes("""{ "field": "file", "folder": "signatures", "row": { "entity": "Nope", "property": "PhotoPath", "owner": "EmployeeId" } }"""));
     }
 
@@ -264,7 +264,7 @@ public sealed class FileActionsTests
     [Fact]
     public async Task An_excel_export_is_a_workbook_with_bold_headers_and_text_cells()
     {
-        var json = ExportJson.Replace("\"csv\"", "\"xlsx\"").Replace("\"fileName\": \"stock\",", "\"fileName\": \"stock\", \"maxRows\": 7,");
+        var json = ExportJson.Replace("\"csv\"", "\"xlsx\"");
         var outcome = await new FileExportAction(Scopes(rows: new Rows(7))).ExecuteAsync(Invocation(P(json), null, ("q", "pump")), default);
         Assert.True(outcome.Ok);
         Assert.EndsWith(".xlsx", outcome.File!.FileName);
@@ -276,21 +276,21 @@ public sealed class FileActionsTests
     }
 
     [Fact]
-    public async Task A_filter_that_matches_more_rows_than_maxRows_is_refused_with_the_count_never_cut_silently()
+    public async Task A_filter_that_matches_more_rows_than_a_pdf_holds_is_refused_with_the_count_never_cut_silently()
     {
-        var json = ExportJson.Replace("\"fileName\": \"stock\",", "\"fileName\": \"stock\", \"maxRows\": 7,");
-        var outcome = await new FileExportAction(Scopes(rows: new Rows(100))).ExecuteAsync(Invocation(P(json), null, ("q", "pump")), default);
+        var json = ExportJson.Replace("\"csv\"", "\"pdf\"");
+        var outcome = await new FileExportAction(Scopes(rows: new Rows(6200))).ExecuteAsync(Invocation(P(json), null, ("q", "pump")), default);
         Assert.False(outcome.Ok);
         Assert.Null(outcome.File);
-        Assert.Equal("Export limited to 7 rows; the current filter matches 100. Narrow the filter and try again.", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
-        Assert.Contains("100", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
+        Assert.Equal("Export limited to 5000 rows; the current filter matches 6200. Narrow the filter and try again.", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Contains("6200", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
     }
 
-    // SCRUM-1384: a csv or a workbook has no most of its own
+    // SCRUM-1384: a csv or a workbook has no limit
     [Theory]
     [InlineData("csv")]
     [InlineData("xlsx")]
-    public async Task An_export_without_maxRows_writes_every_row_to_a_file_on_disk(string format)
+    public async Task A_csv_or_a_workbook_writes_every_row_to_a_file_on_disk(string format)
     {
         var rows = new Rows(6200);
         var outcome = await new FileExportAction(Scopes(rows: rows)).ExecuteAsync(Invocation(P(ExportJson.Replace("\"csv\"", $"\"{format}\""))), default);

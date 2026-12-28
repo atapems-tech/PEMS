@@ -67,6 +67,7 @@
                 "handler": "record.createFrom",
                 "recordType": "survey.campaign-question",
                 "source": { "recordType": "survey.question", "match": { "questionnaire": "questionnaire" }, "order": "item-order" },
+                "map": ["questionnaire", "text", "text-fa", "item-order", "group-name", "group-name-fa", "kind", "scale-max", "weight"],
                 "parent": "campaign",
                 "values": { "parentId": "step:head.id" }
               }

@@ -1,6 +1,7 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
-PEMS.Application/Definitions/AdoptedColumns.cs | clean | cc7dd35eb3 |  | 
-PEMS.Application/Definitions/CatalogInputs.cs | clean | d3faccaffd |  | 
+PEMS.Application/Definitions/AdoptedColumns.cs | clean | d5bc31a89f |  | 
+PEMS.Application/Definitions/AskedField.cs | clean | a5e9b2f980 |  | 
+PEMS.Application/Definitions/CatalogInputs.cs | clean | e7feb232dc |  | 
 PEMS.Application/Definitions/ChangeSets.cs | clean | f26182a9fe |  | 
 PEMS.Application/Definitions/ConvertedKeys.cs | clean | a2e6103dc2 |  | 
 PEMS.Application/Definitions/DefinitionAdditions.cs | clean | 21f986cabc |  | 
@@ -24,38 +25,39 @@ PEMS.Application/Definitions/EffectWords.cs | clean | 478d9d378c |  |
 PEMS.Application/Definitions/EngineWords.cs | clean | 31b75debca |  | 
 PEMS.Application/Definitions/FilteredParts.cs | clean | 31a21006df |  | 
 PEMS.Application/Definitions/FormModes.cs | clean | 2dec0a4191 |  | 
-PEMS.Application/Definitions/FormSteps.cs | clean | faedd2ccb2 |  | 
+PEMS.Application/Definitions/FormSteps.cs | clean | a9ef652c8b |  | 
 PEMS.Application/Definitions/GrantShapes.cs | clean | d1fc2ec510 |  | 
 PEMS.Application/Definitions/JsonText.cs | clean | 633adf67f5 |  | 
 PEMS.Application/Definitions/KeptShort.cs | clean | 956b8c642e |  | 
+PEMS.Application/Definitions/LegacyShapes.cs | clean | bab79bc064 |  | 
 PEMS.Application/Definitions/LostParts.cs | clean | 32dd732e68 |  | 
 PEMS.Application/Definitions/MenuSection.cs | ok | 624ed462c0 |  | SCRUM-1424
 PEMS.Application/Definitions/ModelArrangements.cs | ok | dbbc689260 |  | SCRUM-1424
 PEMS.Application/Definitions/ModelFieldLines.cs | ok | f6e892fe9a |  | SCRUM-1398
 PEMS.Application/Definitions/ModelImportSection.cs | clean | d94257091e |  | 
-PEMS.Application/Definitions/ModelSections.Entry.cs | clean | 61dca7e694 |  | 
+PEMS.Application/Definitions/ModelSections.Entry.cs | clean | 5992b1f271 |  | 
 PEMS.Application/Definitions/ModelSections.cs | ok | da4f6855c5 |  | SCRUM-1398
 PEMS.Application/Definitions/ModelTargets.cs | clean | 2c42cd8bd2 |  | 
 PEMS.Application/Definitions/ModuleContents.cs | clean | 644652a95a |  | 
 PEMS.Application/Definitions/ModulePieces.cs | clean | 66874fc803 |  | 
 PEMS.Application/Definitions/ModuleSettings.cs | clean | 393a332a74 |  | 
 PEMS.Application/Definitions/ModuleSwitch.cs | clean | 79121694cc |  | 
-PEMS.Application/Definitions/MovedMembers.cs | clean | 578956501d |  | 
+PEMS.Application/Definitions/MovedMembers.cs | clean | 91aec68cc8 |  | 
 PEMS.Application/Definitions/OldTargets.cs | clean | 3feab3c4ce |  | 
 PEMS.Application/Definitions/OldWords.cs | clean | 5637a9a14d |  | 
 PEMS.Application/Definitions/PageDetails.cs | clean | 5fa2763db7 |  | 
 PEMS.Application/Definitions/PartShapes.cs | clean | 6ee24bd429 |  | 
 PEMS.Application/Definitions/PipelineDiagnostics.cs | clean | 20c90ee2cc |  | 
 PEMS.Application/Definitions/ReadOnlyParts.cs | clean | f185e654a1 |  | 
-PEMS.Application/Definitions/ReferenceData.cs | clean | 1e48c7d3aa |  | 
+PEMS.Application/Definitions/ReferenceData.cs | clean | fe6c86c3fe |  | 
 PEMS.Application/Definitions/ReferenceTable.cs | clean | 67a05699a8 |  | 
-PEMS.Application/Definitions/RegisteredDefinitions.cs | clean | 147f5831bd |  | 
 PEMS.Application/Definitions/ScreenFields.Views.cs | clean | 64c715e9ce |  | 
 PEMS.Application/Definitions/ScreenFields.cs | clean | 1676236548 |  | 
 PEMS.Application/Definitions/SectionedDefinition.cs | clean | 136074f162 |  | 
 PEMS.Application/Definitions/ServedDefinitions.cs | clean | b66f1b6d83 |  | 
-PEMS.Application/Definitions/SharedPieces.cs | clean | 90f56f4eee |  | 
+PEMS.Application/Definitions/SetShapes.cs | clean | c0d7ba107b |  | 
+PEMS.Application/Definitions/SharedPieces.cs | clean | 9c0eb34cfe |  | 
 PEMS.Application/Definitions/SlugAvailability.cs | clean | 2d56a400ef |  | 
 PEMS.Application/Definitions/Slugs.cs | clean | 79afba754f |  | 
 PEMS.Application/Definitions/StandardTexts.cs | clean | 73e9b37b5f |  | 
-PEMS.Application/Definitions/StepShapes.cs | clean | d1d14c98e8 |  | 
+PEMS.Application/Definitions/StepShapes.cs | clean | f951678aa3 |  | 

@@ -177,9 +177,9 @@ public sealed class OrganizationTeamMemberShippedTests
         Assert.Equal("now()", left["set"]!["left-date"]!.GetValue<string>());
 
         // a move is a leave of the old team, then the join of the new one
-        Assert.Equal(new[] { "record.read", "record.read", "record.read", "record.update-where", "record.measure", "record.save", "record.update-where" }, Handlers("team-member-move"));
+        Assert.Equal(new[] { "record.read", "record.read", "record.read", "record.update-where", "record.save", "record.update-where" }, Handlers("team-member-move"));
         Assert.Equal("param:fromTeamId", Steps("team-member-move")[3]!["parameters"]!["where"]!["team"]!.GetValue<string>());
-        Assert.Equal("field:toTeamId", Steps("team-member-move")[5]!["values"]!["teamId"]!.GetValue<string>());
+        Assert.Equal("field:toTeamId", Steps("team-member-move")[4]!["values"]!["teamId"]!.GetValue<string>());
     }
 
     [Fact]

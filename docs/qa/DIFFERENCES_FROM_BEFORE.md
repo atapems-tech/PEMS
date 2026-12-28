@@ -777,3 +777,24 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | SI11 | Improvement | The column "Job Plan" was English also for a Persian reader | It is "برنامه کار" | Classification coverage |
 | SI12 | Limitation | A list page an administrator changed and that names no look had wide rows | It has compact rows and the minimal look of the other lists; the look can be named in the page | List pages an administrator changed |
 | SI13 | Improvement | Four English texts had capitals in the middle: "Revise & Resubmit", "Matched - has Instrument", "Matched - no Instrument yet", "Replenishment Recommendations" | They are written like the other texts: "Revise & resubmit", "Matched - has instrument", "Matched - no instrument yet", "Replenishment recommendations" | Status of a document, table extraction review, replenishment |
+
+## Simpler code and definitions, second round (SCRUM-1485 to SCRUM-1488)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| SR1 | Improvement | The toolbar of a list and its buttons came after the page had loaded | They are there from the start | Every list |
+| SR2 | Improvement | In the model designer the action buttons moved into the toolbar of the first list | They stay in their own card | Model designer |
+| SR3 | Improvement | With reduced motion chosen in the system, endless animations kept running | They stop after one round | Every page, sign-in page |
+| SR4 | Improvement | Some record pages showed plain numbers and "true" or "false" | Numbers have the format of the lists, and yes or no is written | Instrument, mechanical equipment, production order, recipe, job plan, part request |
+| SR5 | Improvement | Column headings had capitals in the middle, for example "Assigned Date" | They are written like the others: "Assigned date" | Work orders, maintenance strategies, plans, positions |
+| SR6 | Improvement | The filter of receipts offered "Completed", which no receipt ever has | It offers "Closed". The filter of the replenishment recommendations also offers "Superseded" | Receipts, replenishment |
+| SR7 | Improvement | An average of 1,000 and more had no comma | It has one | Figures of the non-procurement modules |
+| SR8 | Improvement | The value lists of corporate strategy stood in different orders | They stand in their display order everywhere | Forms of corporate strategy |
+| SR9 | Improvement | The page of the engine texts did not show every text | It shows 173 more | Definition studio, texts |
+| SR10 | Improvement | A wrong value in a parameter of a definition was sometimes accepted at the publish and had no effect | It is refused with its place. What is published already keeps running | Definition editor |
+| SR11 | Limitation | Three organization pages opened only by typing their address: blocked records, old positions, consistency of departments | They are gone; their tables stand on the page Organization issues | Organization |
+| SR12 | Limitation | A form that refuses for two reasons at once named one of them first | It may name the other one first. For a record that is gone, some review forms show the general message | Assignment of a position, review of a vendor document, gas test, simultaneous operations, emergency override |
+| SR13 | Limitation | A page of the relationship explorer left open during the update confirmed a suggested link | It asks to load the page again | Relationship explorer |
+| SR14 | Limitation | A list asked the rights of every source it could read | It asks the rights of the sources it really reads for this request; no user sees rows without a right | Lists made of several sources |
+| SR15 | Limitation | A part an administrator changed could use a setting that no product page uses (a vertical stepper, an own close button of a message, own words of the recovery codes, a most number of rows of an export) | The part is drawn in the standard way, and the next check names the setting to take out. A PDF holds 5,000 rows; other exports hold every row | Definitions an administrator changed |
+| SR16 | Limitation | An own form of steps that names no number of columns had two columns | It has one; the number can be named in the form | Forms an administrator made |
