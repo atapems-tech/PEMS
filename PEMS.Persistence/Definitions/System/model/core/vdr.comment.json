@@ -318,6 +318,7 @@
             {
               "as": "comment",
               "handler": "record.create",
+              "id": "literal:",
               "writes": [
                 "vdr-item",
                 "submission",
@@ -333,12 +334,10 @@
                 "pin-x",
                 "pin-y"
               ],
-              "parameters": {
-                "defaults": { "action-status": "OpenComment", "marks-revision-required": false },
-                "required": ["comment-text"],
-                "map": { "raisedByName": "raised-by", "attachment": "attachment" }
-              },
-              "values": { "id": "literal:", "raisedByName": "field:raisedByName", "attachment": "step:att.id" }
+              "defaults": { "action-status": "OpenComment", "marks-revision-required": false },
+              "required": ["comment-text"],
+              "map": { "raisedByName": "raised-by", "attachment": "attachment" },
+              "values": { "raisedByName": "field:raisedByName", "attachment": "step:att.id" }
             }
           ]
         },
@@ -376,14 +375,16 @@
             {
               "handler": "record.update",
               "when": "not isEmpty(steps.ratt.id)",
-              "parameters": { "map": ["replyAttachment"] },
-              "values": { "id": "field:commentId", "replyAttachment": "step:ratt.id" }
+              "id": "field:commentId",
+              "map": ["replyAttachment"],
+              "values": { "replyAttachment": "step:ratt.id" }
             },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
-              "parameters": { "map": ["actionStatus"] },
-              "values": { "id": "field:commentId", "actionStatus": "literal:Verified" }
+              "id": "field:commentId",
+              "map": ["actionStatus"],
+              "values": { "actionStatus": "literal:Verified" }
             }
           ]
         },
@@ -406,7 +407,7 @@
           "title": { "en": "Set the action status of a comment", "fa": "وضعیت اقدام نظر" },
           "success": { "en": "The comment was updated.", "fa": "نظر به‌روز شد." },
           "redirect": "/p/eng-intel-review?id={documentId}",
-          "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"], "parameters": { "gate": "engCreate" } }]
+          "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"], "gate": "engCreate" }]
         },
         "fields": [
           { "field": "vdr-item", "name": "documentId", "kind": "number", "hidden": true, "optionsFrom": null },
@@ -423,12 +424,14 @@
           "redirect": "/p/eng-intel-review?id={documentId}",
           "steps": [
             { "as": "c", "handler": "record.read", "id": "field:commentId" },
-            { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"], "parameters": { "gate": "engCreate" } },
+            { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"], "gate": "engCreate" },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
-              "parameters": { "gate": "engCreate", "map": ["actionStatus"] },
-              "values": { "actionStatus": "literal:Verified", "id": "field:commentId" }
+              "id": "field:commentId",
+              "gate": "engCreate",
+              "map": ["actionStatus"],
+              "values": { "actionStatus": "literal:Verified" }
             }
           ]
         },
@@ -449,18 +452,19 @@
               "handler": "record.create",
               "id": "literal:",
               "writes": ["comment-text", "vdr-item"],
-              "parameters": {
-                "gate": "engCreate",
-                "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
-                "required": ["comment-text"]
-              }
+              "gate": "engCreate",
+              "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
+              "required": ["comment-text"]
             },
             { "as": "doc", "handler": "record.read", "recordType": "documents.item", "id": "field:documentId" },
             {
               "handler": "record.update",
               "when": "steps.doc['ai-stage'] != 'CommentOpen'",
-              "values": { "stage": "literal:CommentOpen", "id": "field:documentId" },
-              "parameters": { "recordType": "documents.item", "gate": "aiStage", "map": { "stage": "ai-stage" } }
+              "recordType": "documents.item",
+              "id": "field:documentId",
+              "gate": "aiStage",
+              "map": { "stage": "ai-stage" },
+              "values": { "stage": "literal:CommentOpen" }
             }
           ]
         },

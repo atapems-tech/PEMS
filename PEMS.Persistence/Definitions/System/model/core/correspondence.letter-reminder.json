@@ -157,7 +157,8 @@
               "as": "reminder",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": ["letterId", "remindAt", "note"] }
+              "defaults": { "owner": "$userId", "is-done": false },
+              "map": ["letterId", "remindAt", "note"]
             }
           ]
         },

@@ -231,19 +231,17 @@
             {
               "as": "made",
               "handler": "record.create",
-              "parameters": {
-                "map": [
-                  "subject",
-                  "description",
-                  "projectId",
-                  "disciplineId",
-                  "relatedDocumentId",
-                  "relatedEquipmentId",
-                  "requiredResponseDate",
-                  "priority",
-                  { "type": "query-type" }
-                ]
-              },
+              "map": [
+                "subject",
+                "description",
+                "projectId",
+                "disciplineId",
+                "relatedDocumentId",
+                "relatedEquipmentId",
+                "requiredResponseDate",
+                "priority",
+                { "type": "query-type" }
+              ],
               "values": { "type": "step:query.type" }
             },
             {
@@ -289,7 +287,7 @@
               "flow": "documents.technical-query-response",
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Confirm" }
             },
-            { "handler": "record.update", "parameters": { "map": ["status"] }, "values": { "id": "field:technicalQueryId", "status": "literal:Closed" } }
+            { "handler": "record.update", "id": "field:technicalQueryId", "map": ["status"], "values": { "status": "literal:Closed" } }
           ]
         },
         "columns": 1,
@@ -309,7 +307,7 @@
               "flow": "documents.technical-query-response",
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Reopen", "comment": "field:reason" }
             },
-            { "handler": "record.update", "parameters": { "map": ["status"] }, "values": { "id": "field:technicalQueryId", "status": "literal:Reopened" } }
+            { "handler": "record.update", "id": "field:technicalQueryId", "map": ["status"], "values": { "status": "literal:Reopened" } }
           ]
         },
         "columns": 1,
@@ -346,8 +344,9 @@
             },
             {
               "handler": "record.update",
-              "parameters": { "map": ["responseText", "status", { "by": "responded-by", "date": "responded-date" }] },
-              "values": { "id": "field:technicalQueryId", "by": "context:employeeId", "date": "step:answer.now", "status": "literal:PendingConfirmation" }
+              "id": "field:technicalQueryId",
+              "map": ["responseText", "status", { "by": "responded-by", "date": "responded-date" }],
+              "values": { "by": "context:employeeId", "date": "step:answer.now", "status": "literal:PendingConfirmation" }
             }
           ]
         },

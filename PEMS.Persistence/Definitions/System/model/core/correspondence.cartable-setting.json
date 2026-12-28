@@ -98,20 +98,18 @@
           "steps": [
             {
               "handler": "record.save",
-              "parameters": {
-                "key": ["owner"],
-                "onExisting": "update",
-                "map": [
-                  "owner",
-                  "view",
-                  "density",
-                  "hiddenColumns",
-                  "frozenColumns",
-                  "confirmTrash",
-                  "pageSize",
-                  { "openPreviewPane": "open-preview", "markReadOnOpen": "mark-read" }
-                ]
-              },
+              "key": ["owner"],
+              "onExisting": "update",
+              "map": [
+                "owner",
+                "view",
+                "density",
+                "hiddenColumns",
+                "frozenColumns",
+                "confirmTrash",
+                "pageSize",
+                { "openPreviewPane": "open-preview", "markReadOnOpen": "mark-read" }
+              ],
               "values": { "owner": "context:userId" }
             }
           ]

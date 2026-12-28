@@ -363,19 +363,11 @@
               "as": "nh",
               "handler": "record.create",
               "when": "steps.s.found != 'true'",
-              "parameters": {
-                "recordType": "maintenance.strategy-history",
-                "gate": "fromDecision",
-                "map": ["strategy", "action", "comment", { "status": "to-status", "actor": "actor-name" }]
-              },
-              "values": {
-                "id": "literal:",
-                "strategy": "step:ns.id",
-                "action": "literal:Created",
-                "status": "literal:Active",
-                "comment": "step:z.comment",
-                "actor": "context:userName"
-              }
+              "recordType": "maintenance.strategy-history",
+              "id": "literal:",
+              "gate": "fromDecision",
+              "map": ["strategy", "action", "comment", { "status": "to-status", "actor": "actor-name" }],
+              "values": { "strategy": "step:ns.id", "action": "literal:Created", "status": "literal:Active", "comment": "step:z.comment", "actor": "context:userName" }
             },
             {
               "as": "sid",
@@ -397,8 +389,11 @@
               "as": "ng",
               "handler": "record.create",
               "when": "steps.g.found != 'true'",
-              "parameters": { "recordType": "maintenance.strategy-assignment", "gate": "fromDecision", "map": ["strategy", "equipment"] },
-              "values": { "id": "literal:", "strategy": "step:sid.id", "equipment": "field:equipmentId" }
+              "recordType": "maintenance.strategy-assignment",
+              "id": "literal:",
+              "gate": "fromDecision",
+              "map": ["strategy", "equipment"],
+              "values": { "strategy": "step:sid.id", "equipment": "field:equipmentId" }
             },
             {
               "as": "t",
@@ -438,31 +433,22 @@
               "as": "up",
               "handler": "record.update",
               "when": "steps.p.found == 'true'",
-              "parameters": {
-                "recordType": "work.pm-plan",
-                "gate": "fromDecision",
-                "map": { "use": "plan-fields", "assignment": "strategy-assignment" },
-                "permission": "RCMFMEA.Approve"
-              },
-              "values": { "use": "plan-of-the-template", "id": "step:p.id", "assignment": "step:pa.id" }
+              "recordType": "work.pm-plan",
+              "id": "step:p.id",
+              "gate": "fromDecision",
+              "map": { "use": "plan-fields", "assignment": "strategy-assignment" },
+              "permission": "RCMFMEA.Approve",
+              "values": { "use": "plan-of-the-template", "assignment": "step:pa.id" }
             },
             {
               "as": "np",
               "handler": "record.create",
               "when": "not isEmpty(steps.t.id) and steps.p.found != 'true'",
-              "parameters": {
-                "recordType": "work.pm-plan",
-                "gate": "fromDecision",
-                "map": ["title", "equipment", "strategy", { "use": "plan-fields", "assignment": "strategy-assignment" }]
-              },
-              "values": {
-                "use": "plan-of-the-template",
-                "id": "literal:",
-                "title": "step:gid.title",
-                "equipment": "field:equipmentId",
-                "strategy": "step:sid.id",
-                "assignment": "step:gid.id"
-              }
+              "recordType": "work.pm-plan",
+              "id": "literal:",
+              "gate": "fromDecision",
+              "map": ["title", "equipment", "strategy", { "use": "plan-fields", "assignment": "strategy-assignment" }],
+              "values": { "use": "plan-of-the-template", "title": "step:gid.title", "equipment": "field:equipmentId", "strategy": "step:sid.id", "assignment": "step:gid.id" }
             }
           ]
         },

@@ -56,11 +56,9 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "parameters": {
-                  "map": ["for-person", "unit", "out-origin", "out-destination", "out-at", "return-origin", "return-destination", "return-at", "notes"],
-                  "required": ["for-person", "unit", "out-origin", "out-destination", "out-at"],
-                  "defaults": { "request-date": "$now", "requester": "$user" }
-                }
+                "map": ["for-person", "unit", "out-origin", "out-destination", "out-at", "return-origin", "return-destination", "return-at", "notes"],
+                "required": ["for-person", "unit", "out-origin", "out-destination", "out-at"],
+                "defaults": { "request-date": "$now", "requester": "$user" }
               }
             ]
           }

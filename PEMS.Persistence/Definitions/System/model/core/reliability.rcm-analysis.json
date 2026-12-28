@@ -52,7 +52,8 @@
               "handler": "record.create",
               "id": "literal:",
               "writes": ["equipment-class", "fmea-analysis"],
-              "parameters": { "gate": "create", "defaults": { "prepared-by": "$user" } }
+              "gate": "create",
+              "defaults": { "prepared-by": "$user" }
             }
           ]
         },

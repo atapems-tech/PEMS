@@ -111,11 +111,9 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "parameters": {
-                  "map": ["activity-date", "activity", "discipline", "venue", "occasion", "planned-participants", "planned-cost", "note"],
-                  "required": ["activity-date", "activity"],
-                  "defaults": { "officer": "$user" }
-                }
+                "map": ["activity-date", "activity", "discipline", "venue", "occasion", "planned-participants", "planned-cost", "note"],
+                "required": ["activity-date", "activity"],
+                "defaults": { "officer": "$user" }
               }
             ]
           }

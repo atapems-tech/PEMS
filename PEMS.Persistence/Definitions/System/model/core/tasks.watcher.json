@@ -43,14 +43,12 @@
             {
               "handler": "record.save",
               "id": "literal:",
-              "parameters": {
-                "gate": "watch",
-                "key": ["item", "employee"],
-                "onExisting": "keep",
-                "remove": "values.watch == 'false'",
-                "map": ["itemId", "employeeId"],
-                "deny": [{ "when": "isEmpty(values.employeeId)", "message": { "fa": "حساب شما به کارمندی متصل نیست.", "en": "Your account is not linked to an employee." } }]
-              },
+              "gate": "watch",
+              "key": ["item", "employee"],
+              "onExisting": "keep",
+              "remove": "values.watch == 'false'",
+              "map": ["itemId", "employeeId"],
+              "deny": [{ "when": "isEmpty(values.employeeId)", "message": { "fa": "حساب شما به کارمندی متصل نیست.", "en": "Your account is not linked to an employee." } }],
               "values": { "itemId": "field:id", "watch": "field:watch", "employeeId": "context:employeeId" }
             }
           ]

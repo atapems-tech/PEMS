@@ -58,26 +58,22 @@
             "steps": [
               { "as": "file", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "erm" },
               {
-                "handler": "record.create",
                 "as": "row",
-                "parameters": {
-                  "required": ["title", "title-fa"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
-                  "map": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", { "fileKey": "file" }]
-                },
+                "handler": "record.create",
+                "required": ["title", "title-fa"],
+                "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
+                "map": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", { "fileKey": "file" }],
                 "values": { "fileKey": "step:file.key" }
               },
               {
                 "as": "lines",
                 "handler": "record.createFrom",
-                "values": { "parentId": "step:row.id" },
-                "parameters": {
-                  "recordType": "erm.report-line",
-                  "source": { "recordType": "erm.entry", "where": { "is-active": true }, "order": "code" },
-                  "map": ["code", "unit", "entry-type", "description", "description-fa", "rpn", "level", "strategy", { "status": "entry-status" }],
-                  "parent": "report",
-                  "limit": 500
-                }
+                "recordType": "erm.report-line",
+                "source": { "recordType": "erm.entry", "where": { "is-active": true }, "order": "code" },
+                "map": ["code", "unit", "entry-type", "description", "description-fa", "rpn", "level", "strategy", { "status": "entry-status" }],
+                "parent": "report",
+                "limit": 500,
+                "values": { "parentId": "step:row.id" }
               }
             ]
           }

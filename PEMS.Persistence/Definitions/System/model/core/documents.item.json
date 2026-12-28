@@ -1998,21 +1998,19 @@
               "as": "d",
               "handler": "record.create",
               "writes": ["document-no", "title", "description", "document-type", "project", "discipline", "area", "equipment", "contract"],
-              "parameters": {
-                "gate": "create",
-                "required": ["title", "document-type", "project", "discipline"],
-                "takes": { "documentNo": { "when": "values.useManualNumber == 'true'", "permission": "EngineeringDocuments.ManualNumber" } },
-                "defaults": { "revision-no": "00", "document-kind": "Engineering", "frozen": false, "on-hold": false, "ai-stage": "Uploaded", "prepared-by": "$employee" },
-                "unique": [{ "fields": ["document-no"], "message": { "en": "This document number is already in use.", "fa": "این شماره‌ی مدرک قبلاً استفاده شده است." } }],
-                "seed": [
-                  {
-                    "recordType": "documents.revision",
-                    "parent": "document",
-                    "values": { "revision-no": "00", "status": "Draft", "comment": "Initial Revision", "revision-date": "$now" }
-                  }
-                ],
-                "map": { "preparedBy": "prepared-by-name" }
-              },
+              "gate": "create",
+              "required": ["title", "document-type", "project", "discipline"],
+              "takes": { "documentNo": { "when": "values.useManualNumber == 'true'", "permission": "EngineeringDocuments.ManualNumber" } },
+              "defaults": { "revision-no": "00", "document-kind": "Engineering", "frozen": false, "on-hold": false, "ai-stage": "Uploaded", "prepared-by": "$employee" },
+              "unique": [{ "fields": ["document-no"], "message": { "en": "This document number is already in use.", "fa": "این شماره‌ی مدرک قبلاً استفاده شده است." } }],
+              "seed": [
+                {
+                  "recordType": "documents.revision",
+                  "parent": "document",
+                  "values": { "revision-no": "00", "status": "Draft", "comment": "Initial Revision", "revision-date": "$now" }
+                }
+              ],
+              "map": { "preparedBy": "prepared-by-name" },
               "values": { "useManualNumber": "field:useManualNumber", "preparedBy": "step:who.name" }
             },
             {
@@ -2189,7 +2187,7 @@
           "title": { "en": "Set the action status of a comment", "fa": "وضعیت اقدام نظر" },
           "success": { "en": "The comment was updated.", "fa": "نظر به‌روز شد." },
           "redirect": "/p/eng-doc-details?id={documentId}",
-          "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"], "parameters": { "recordType": "vdr.comment" } }]
+          "steps": [{ "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["action-status"] }]
         },
         "fields": [
           { "use": "document-id" },
@@ -2277,18 +2275,22 @@
             { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "engineering-comments/replies", "maxFileMb": 25 },
             { "use": "vdr.file-of-a-comment", "with": { "step": "ratt", "upload": "rup" } },
             { "as": "c", "handler": "record.read", "recordType": "vdr.comment", "id": "field:commentId" },
-            { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"], "parameters": { "recordType": "vdr.comment" } },
+            { "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["response-text"] },
             {
               "handler": "record.update",
               "when": "not isEmpty(steps.ratt.id)",
-              "parameters": { "recordType": "vdr.comment", "map": ["replyAttachment"] },
-              "values": { "id": "field:commentId", "replyAttachment": "step:ratt.id" }
+              "recordType": "vdr.comment",
+              "id": "field:commentId",
+              "map": ["replyAttachment"],
+              "values": { "replyAttachment": "step:ratt.id" }
             },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
-              "parameters": { "recordType": "vdr.comment", "map": ["actionStatus"] },
-              "values": { "id": "field:commentId", "actionStatus": "literal:Verified" }
+              "recordType": "vdr.comment",
+              "id": "field:commentId",
+              "map": ["actionStatus"],
+              "values": { "actionStatus": "literal:Verified" }
             }
           ]
         },
@@ -2316,14 +2318,12 @@
             {
               "as": "d",
               "handler": "record.update",
-              "parameters": {
-                "gate": "freeze",
-                "deny": [
-                  { "when": "isEmpty(trim(values.reason))", "message": { "en": "A freeze reason is required.", "fa": "دلیل انجماد (Freeze Reason) الزامی است." } },
-                  { "when": "row.frozen == true", "message": { "en": "The document {document-no} is already frozen.", "fa": "مدرک {document-no} از قبل منجمد است." } }
-                ],
-                "map": { "frozen": "frozen", "reason": "freeze-reason", "by": "frozen-by" }
-              },
+              "gate": "freeze",
+              "deny": [
+                { "when": "isEmpty(trim(values.reason))", "message": { "en": "A freeze reason is required.", "fa": "دلیل انجماد (Freeze Reason) الزامی است." } },
+                { "when": "row.frozen == true", "message": { "en": "The document {document-no} is already frozen.", "fa": "مدرک {document-no} از قبل منجمد است." } }
+              ],
+              "map": { "frozen": "frozen", "reason": "freeze-reason", "by": "frozen-by" },
               "values": { "frozen": "literal:true", "reason": "field:reason", "by": "context:employeeId" }
             },
             { "handler": "record.update-where", "id": "field:id", "where": { "id": "param:id" }, "set": { "frozen-date": "now()" } }
@@ -2344,38 +2344,39 @@
             {
               "as": "item",
               "handler": "record.update",
-              "parameters": {
-                "gate": "hold",
-                "deny": [
-                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                  {
-                    "when": "row.frozen == true",
-                    "message": {
-                      "fa": "مدرک {document-no} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
-                      "en": "The document {document-no} is frozen: a hold on a frozen document means nothing."
-                    }
-                  },
-                  {
-                    "when": "row.status == 'Issued'",
-                    "message": {
-                      "fa": "مدرک {document-no} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
-                      "en": "The document {document-no} is issued: create a new revision to correct it, not a hold."
-                    }
-                  },
-                  {
-                    "when": "row['on-hold'] == true",
-                    "message": { "fa": "مدرک {document-no} از قبل در وضعیت Hold است.", "en": "The document {document-no} is already on hold." }
+              "gate": "hold",
+              "deny": [
+                { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                {
+                  "when": "row.frozen == true",
+                  "message": {
+                    "fa": "مدرک {document-no} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                    "en": "The document {document-no} is frozen: a hold on a frozen document means nothing."
                   }
-                ],
-                "map": ["onHold"]
-              },
+                },
+                {
+                  "when": "row.status == 'Issued'",
+                  "message": {
+                    "fa": "مدرک {document-no} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                    "en": "The document {document-no} is issued: create a new revision to correct it, not a hold."
+                  }
+                },
+                {
+                  "when": "row['on-hold'] == true",
+                  "message": { "fa": "مدرک {document-no} از قبل در وضعیت Hold است.", "en": "The document {document-no} is already on hold." }
+                }
+              ],
+              "map": ["onHold"],
               "values": { "onHold": "literal:true", "reason": "field:reason" }
             },
             {
               "handler": "record.create",
+              "recordType": "vdr.hold-cycle",
+              "id": "literal:",
               "writes": ["reason"],
-              "parameters": { "recordType": "vdr.hold-cycle", "gate": "engHold", "map": ["document", "holdBy", "responsibleDiscipline"] },
-              "values": { "id": "literal:", "document": "field:id", "holdBy": "context:employeeId", "responsibleDiscipline": "field:responsibleDisciplineId" }
+              "gate": "engHold",
+              "map": ["document", "holdBy", "responsibleDiscipline"],
+              "values": { "document": "field:id", "holdBy": "context:employeeId", "responsibleDiscipline": "field:responsibleDisciplineId" }
             }
           ]
         },
@@ -2629,14 +2630,12 @@
             {
               "as": "item",
               "handler": "record.update",
-              "parameters": {
-                "gate": "release",
-                "deny": [
-                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                  { "when": "row['on-hold'] != true", "message": { "fa": "مدرک {document-no} در وضعیت Hold نیست.", "en": "The document {document-no} is not on hold." } }
-                ],
-                "map": ["onHold"]
-              },
+              "gate": "release",
+              "deny": [
+                { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                { "when": "row['on-hold'] != true", "message": { "fa": "مدرک {document-no} در وضعیت Hold نیست.", "en": "The document {document-no} is not on hold." } }
+              ],
+              "map": ["onHold"],
               "values": { "onHold": "literal:false", "reason": "field:reason" }
             },
             {
@@ -2652,8 +2651,11 @@
             },
             {
               "handler": "record.update",
-              "parameters": { "recordType": "vdr.hold-cycle", "gate": "engRelease", "map": ["releaseReason", "releaseBy"] },
-              "values": { "id": "step:open.id", "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
+              "recordType": "vdr.hold-cycle",
+              "id": "step:open.id",
+              "gate": "engRelease",
+              "map": ["releaseReason", "releaseBy"],
+              "values": { "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
             }
           ]
         },
@@ -2694,14 +2696,7 @@
         },
         "success": { "fa": "مدرک برای بازبینی ارسال شد.", "en": "The document was submitted for review." },
         "save": {
-          "steps": [
-            {
-              "as": "d",
-              "handler": "record.update",
-              "parameters": { "map": { "idcDisciplineIds": "review-disciplines" } },
-              "values": { "idcDisciplineIds": "field:idcDisciplineIds" }
-            }
-          ]
+          "steps": [{ "as": "d", "handler": "record.update", "map": { "idcDisciplineIds": "review-disciplines" }, "values": { "idcDisciplineIds": "field:idcDisciplineIds" } }]
         },
         "reads": {
           "eng-doc-submit-disciplines-opts": {
@@ -2748,17 +2743,12 @@
             {
               "as": "d",
               "handler": "record.update",
-              "parameters": {
-                "gate": "unfreeze",
-                "deny": [
-                  {
-                    "when": "isEmpty(trim(values.reason))",
-                    "message": { "en": "An unfreeze reason is required.", "fa": "دلیل رفع انجماد (Unfreeze Reason) الزامی است." }
-                  },
-                  { "when": "row.frozen != true", "message": { "en": "The document {document-no} is not frozen.", "fa": "مدرک {document-no} منجمد نیست." } }
-                ],
-                "map": { "frozen": "frozen", "reason": "unfreeze-reason", "by": "unfrozen-by" }
-              },
+              "gate": "unfreeze",
+              "deny": [
+                { "when": "isEmpty(trim(values.reason))", "message": { "en": "An unfreeze reason is required.", "fa": "دلیل رفع انجماد (Unfreeze Reason) الزامی است." } },
+                { "when": "row.frozen != true", "message": { "en": "The document {document-no} is not frozen.", "fa": "مدرک {document-no} منجمد نیست." } }
+              ],
+              "map": { "frozen": "frozen", "reason": "unfreeze-reason", "by": "unfrozen-by" },
               "values": { "frozen": "literal:false", "reason": "field:reason", "by": "context:employeeId" }
             },
             { "handler": "record.update-where", "id": "field:id", "where": { "id": "param:id" }, "set": { "unfrozen-date": "now()" } }
@@ -2882,16 +2872,15 @@
           "steps": [
             {
               "handler": "record.update",
-              "parameters": {
-                "deny": [
-                  {
-                    "when": "not (values.newStage in ['Uploaded', 'AIProcessing', 'Classified', 'DisciplineAssigned', 'UnderReview', 'CommentOpen', 'Revision', 'Approved', 'KnowledgeBase'])",
-                    "message": { "fa": "مرحله‌ی نامعتبر.", "en": "This stage is not valid." }
-                  }
-                ],
-                "map": { "stage": "ai-stage" }
-              },
-              "values": { "stage": "field:newStage", "id": "field:documentId" }
+              "id": "field:documentId",
+              "deny": [
+                {
+                  "when": "not (values.newStage in ['Uploaded', 'AIProcessing', 'Classified', 'DisciplineAssigned', 'UnderReview', 'CommentOpen', 'Revision', 'Approved', 'KnowledgeBase'])",
+                  "message": { "fa": "مرحله‌ی نامعتبر.", "en": "This stage is not valid." }
+                }
+              ],
+              "map": { "stage": "ai-stage" },
+              "values": { "stage": "field:newStage" }
             }
           ]
         },

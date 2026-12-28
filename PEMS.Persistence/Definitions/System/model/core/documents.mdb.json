@@ -351,9 +351,10 @@
             {
               "as": "set",
               "handler": "record.update",
+              "id": "field:mdbId",
               "writes": ["hard-copy-count"],
-              "parameters": { "map": ["hardCopyShippedDate"] },
-              "values": { "id": "field:mdbId", "hardCopyShippedDate": "literal:$now" }
+              "map": ["hardCopyShippedDate"],
+              "values": { "hardCopyShippedDate": "literal:$now" }
             }
           ]
         },

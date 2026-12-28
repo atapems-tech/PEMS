@@ -63,7 +63,9 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "parameters": { "map": ["unit", "travel-kind", "payee", "notes"], "required": ["unit", "travel-kind"], "defaults": { "claim-date": "$now", "requester": "$user" } }
+                "map": ["unit", "travel-kind", "payee", "notes"],
+                "required": ["unit", "travel-kind"],
+                "defaults": { "claim-date": "$now", "requester": "$user" }
               }
             ]
           }

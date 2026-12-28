@@ -234,7 +234,8 @@
               "as": "made",
               "handler": "record.create",
               "writes": ["permit", "energy-type", "normal-state", "equipment"],
-              "parameters": { "gate": "create", "map": ["location", "requiredState", "method"] },
+              "gate": "create",
+              "map": ["location", "requiredState", "method"],
               "values": { "location": "step:input.location", "requiredState": "field:requiredIsolationState", "method": "field:isolationMethod" }
             }
           ]

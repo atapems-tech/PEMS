@@ -85,7 +85,9 @@
               "handler": "record.save",
               "id": "literal:",
               "writes": ["work-space", "employee", "role"],
-              "parameters": { "key": ["work-space", "employee"], "onExisting": "update", "map": ["isActive"] },
+              "key": ["work-space", "employee"],
+              "onExisting": "update",
+              "map": ["isActive"],
               "values": { "isActive": "literal:true" }
             }
           ]

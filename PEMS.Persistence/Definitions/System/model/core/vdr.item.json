@@ -919,25 +919,28 @@
             {
               "handler": "record.update",
               "when": "not isEmpty(values.vendorCode) and not isEmpty(steps.item.vendor)",
+              "recordType": "core.vendor",
               "id": "step:item.vendor",
               "writes": ["vendor-code"],
-              "parameters": { "recordType": "core.vendor", "permission": "VDR.Edit" }
+              "permission": "VDR.Edit"
             },
             {
               "handler": "record.update",
               "when": "not isEmpty(values.plantCode) and not isEmpty(steps.item.project)",
+              "recordType": "core.project",
               "id": "step:item.project",
               "writes": ["plant-code"],
-              "parameters": { "recordType": "core.project", "permission": "VDR.Edit" }
+              "permission": "VDR.Edit"
             },
             {
               "handler": "record.update",
               "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)",
+              "recordType": "core.project",
               "id": "step:item.project",
               "writes": ["unit-code"],
-              "parameters": { "recordType": "core.project", "permission": "VDR.Edit" }
+              "permission": "VDR.Edit"
             },
-            { "handler": "record.update", "when": "not isEmpty(values.materialCode)", "writes": ["material-code"], "parameters": { "gate": "edit" } },
+            { "handler": "record.update", "when": "not isEmpty(values.materialCode)", "writes": ["material-code"], "gate": "edit" },
             {
               "as": "number",
               "handler": "record.number",
@@ -978,18 +981,20 @@
             {
               "handler": "record.update",
               "when": "not isEmpty(values.jobNumber) and not isEmpty(steps.item.project)",
+              "recordType": "core.project",
               "id": "step:item.project",
               "writes": ["job-number"],
-              "parameters": { "recordType": "core.project", "permission": "VDR.Edit" }
+              "permission": "VDR.Edit"
             },
             {
               "handler": "record.update",
               "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)",
+              "recordType": "core.project",
               "id": "step:item.project",
               "writes": ["unit-code"],
-              "parameters": { "recordType": "core.project", "permission": "VDR.Edit" }
+              "permission": "VDR.Edit"
             },
-            { "handler": "record.update", "when": "not isEmpty(values.typologyCode)", "writes": ["typology-code"], "parameters": { "gate": "edit" } },
+            { "handler": "record.update", "when": "not isEmpty(values.typologyCode)", "writes": ["typology-code"], "gate": "edit" },
             {
               "as": "number",
               "handler": "record.number",
@@ -1044,24 +1049,22 @@
                 "document-class",
                 "planned-first-issue-date"
               ],
-              "parameters": {
-                "gate": "create",
-                "defaults": {
-                  "sequence-no": 1,
-                  "workflow-status": "Planned",
-                  "multi-discipline": false,
-                  "document-kind": "Vendor",
-                  "document-no": "$field:document-number",
-                  "title": "$field:document-description|document-number",
-                  "document-type": "$field:document-type-code",
-                  "status": "Planned",
-                  "planned-date": "$field:planned-first-issue-date",
-                  "frozen": false,
-                  "on-hold": false,
-                  "ai-stage": "Uploaded"
-                },
-                "map": { "disciplineCodeRaw": "discipline-code" }
+              "gate": "create",
+              "defaults": {
+                "sequence-no": 1,
+                "workflow-status": "Planned",
+                "multi-discipline": false,
+                "document-kind": "Vendor",
+                "document-no": "$field:document-number",
+                "title": "$field:document-description|document-number",
+                "document-type": "$field:document-type-code",
+                "status": "Planned",
+                "planned-date": "$field:planned-first-issue-date",
+                "frozen": false,
+                "on-hold": false,
+                "ai-stage": "Uploaded"
               },
+              "map": { "disciplineCodeRaw": "discipline-code" },
               "values": { "disciplineCodeRaw": "field:disciplineCodeRaw" }
             }
           ]
@@ -1175,38 +1178,40 @@
             {
               "as": "item",
               "handler": "record.update",
-              "parameters": {
-                "gate": "hold",
-                "deny": [
-                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                  {
-                    "when": "row.frozen == true",
-                    "message": {
-                      "fa": "مدرک {document-number} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
-                      "en": "The document {document-number} is frozen: a hold on a frozen document means nothing."
-                    }
-                  },
-                  {
-                    "when": "row.status == 'Issued'",
-                    "message": {
-                      "fa": "مدرک {document-number} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
-                      "en": "The document {document-number} is issued: create a new revision to correct it, not a hold."
-                    }
-                  },
-                  {
-                    "when": "row['on-hold'] == true",
-                    "message": { "fa": "مدرک {document-number} از قبل در وضعیت Hold است.", "en": "The document {document-number} is already on hold." }
+              "id": "field:vdrItemId",
+              "gate": "hold",
+              "deny": [
+                { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                {
+                  "when": "row.frozen == true",
+                  "message": {
+                    "fa": "مدرک {document-number} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                    "en": "The document {document-number} is frozen: a hold on a frozen document means nothing."
                   }
-                ],
-                "map": ["onHold"]
-              },
-              "values": { "id": "field:vdrItemId", "onHold": "literal:true", "reason": "field:reason" }
+                },
+                {
+                  "when": "row.status == 'Issued'",
+                  "message": {
+                    "fa": "مدرک {document-number} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                    "en": "The document {document-number} is issued: create a new revision to correct it, not a hold."
+                  }
+                },
+                {
+                  "when": "row['on-hold'] == true",
+                  "message": { "fa": "مدرک {document-number} از قبل در وضعیت Hold است.", "en": "The document {document-number} is already on hold." }
+                }
+              ],
+              "map": ["onHold"],
+              "values": { "onHold": "literal:true", "reason": "field:reason" }
             },
             {
               "handler": "record.create",
+              "recordType": "vdr.hold-cycle",
+              "id": "literal:",
               "writes": ["reason"],
-              "parameters": { "recordType": "vdr.hold-cycle", "gate": "hold", "map": ["document", "holdBy"] },
-              "values": { "id": "literal:", "document": "field:vdrItemId", "holdBy": "context:employeeId" }
+              "gate": "hold",
+              "map": ["document", "holdBy"],
+              "values": { "document": "field:vdrItemId", "holdBy": "context:employeeId" }
             }
           ]
         },
@@ -1249,18 +1254,17 @@
             {
               "as": "item",
               "handler": "record.update",
-              "parameters": {
-                "gate": "release",
-                "deny": [
-                  { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                  {
-                    "when": "row['on-hold'] != true",
-                    "message": { "fa": "مدرک {document-number} در وضعیت Hold نیست.", "en": "The document {document-number} is not on hold." }
-                  }
-                ],
-                "map": ["onHold"]
-              },
-              "values": { "id": "field:vdrItemId", "onHold": "literal:false", "reason": "field:reason" }
+              "id": "field:vdrItemId",
+              "gate": "release",
+              "deny": [
+                { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
+                {
+                  "when": "row['on-hold'] != true",
+                  "message": { "fa": "مدرک {document-number} در وضعیت Hold نیست.", "en": "The document {document-number} is not on hold." }
+                }
+              ],
+              "map": ["onHold"],
+              "values": { "onHold": "literal:false", "reason": "field:reason" }
             },
             {
               "as": "open",
@@ -1275,8 +1279,11 @@
             },
             {
               "handler": "record.update",
-              "parameters": { "recordType": "vdr.hold-cycle", "gate": "release", "map": ["releaseReason", "releaseBy"] },
-              "values": { "id": "step:open.id", "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
+              "recordType": "vdr.hold-cycle",
+              "id": "step:open.id",
+              "gate": "release",
+              "map": ["releaseReason", "releaseBy"],
+              "values": { "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
             }
           ]
         },
@@ -1303,8 +1310,10 @@
             {
               "as": "disciplines",
               "handler": "record.update",
-              "parameters": { "gate": "edit", "map": { "disciplineIds": "review-disciplines" } },
-              "values": { "id": "field:vdrItemId", "disciplineIds": "field:disciplineIds" }
+              "id": "field:vdrItemId",
+              "gate": "edit",
+              "map": { "disciplineIds": "review-disciplines" },
+              "values": { "disciplineIds": "field:disciplineIds" }
             }
           ]
         },

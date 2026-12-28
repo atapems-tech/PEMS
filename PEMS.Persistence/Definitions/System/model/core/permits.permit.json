@@ -568,7 +568,8 @@
               "as": "made",
               "handler": "record.create",
               "writes": ["permit-type", "priority", "description", "equipment", "functional-location", "work-order", "valid-from", "valid-to"],
-              "parameters": { "gate": "create", "map": ["title", "receiverId"] },
+              "gate": "create",
+              "map": ["title", "receiverId"],
               "values": { "title": "step:input.title", "receiverId": "field:permitReceiverEmployeeId" }
             }
           ]
@@ -743,15 +744,13 @@
             },
             {
               "as": "blocked",
-              "when": "steps.gate.failed != '0'",
-              "afterRefusal": true,
               "handler": "record.create",
-              "parameters": {
-                "recordType": "permits.gate-decision",
-                "gate": "create",
-                "map": ["toStatus", "reasons", { "permitId": "permit", "status": "from-status" }],
-                "defaults": { "result": "Blocked", "is-override": false }
-              },
+              "when": "steps.gate.failed != '0'",
+              "recordType": "permits.gate-decision",
+              "afterRefusal": true,
+              "gate": "create",
+              "map": ["toStatus", "reasons", { "permitId": "permit", "status": "from-status" }],
+              "defaults": { "result": "Blocked", "is-override": false },
               "values": { "permitId": "field:permitId", "status": "step:permit.state.stored", "toStatus": "step:permit.state.stored", "reasons": "step:gate.text" }
             },
             {

@@ -42,17 +42,17 @@
               {
                 "as": "head",
                 "handler": "record.create",
-                "parameters": { "map": ["period", "staff-name", "pantry", "note"], "required": ["period", "staff-name", "pantry"], "defaults": { "officer": "$user" } }
+                "map": ["period", "staff-name", "pantry", "note"],
+                "required": ["period", "staff-name", "pantry"],
+                "defaults": { "officer": "$user" }
               },
               {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.pantry-checklist-line",
-                  "source": { "recordType": "services.pantry-item", "order": "display-order" },
-                  "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" },
-                  "parent": "checklist"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.pantry-checklist-line",
+                "source": { "recordType": "services.pantry-item", "order": "display-order" },
+                "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" },
+                "parent": "checklist",
                 "values": { "parentId": "step:head.id" }
               }
             ]

@@ -42,17 +42,17 @@
               {
                 "as": "head",
                 "handler": "record.create",
-                "parameters": { "map": ["week-start", "staff-name", "area", "note"], "required": ["week-start", "staff-name", "area"], "defaults": { "officer": "$user" } }
+                "map": ["week-start", "staff-name", "area", "note"],
+                "required": ["week-start", "staff-name", "area"],
+                "defaults": { "officer": "$user" }
               },
               {
-                "handler": "record.createFrom",
                 "as": "items",
-                "parameters": {
-                  "recordType": "services.cleaning-checklist-line",
-                  "source": { "recordType": "services.cleaning-item", "order": "display-order" },
-                  "map": { "id": "item", "display-order": "item-order" },
-                  "parent": "checklist"
-                },
+                "handler": "record.createFrom",
+                "recordType": "services.cleaning-checklist-line",
+                "source": { "recordType": "services.cleaning-item", "order": "display-order" },
+                "map": { "id": "item", "display-order": "item-order" },
+                "parent": "checklist",
                 "values": { "parentId": "step:head.id" }
               }
             ]

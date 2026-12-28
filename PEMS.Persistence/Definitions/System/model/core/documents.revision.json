@@ -283,36 +283,28 @@
             {
               "as": "r",
               "handler": "record.create",
+              "id": "literal:",
               "writes": ["reason", "change-description", "vendor-comment"],
-              "parameters": {
-                "gate": "create",
-                "defaults": { "status": "Draft", "revision-date": "$now" },
-                "unique": [
-                  {
-                    "fields": ["document", "revision-no"],
-                    "message": {
-                      "en": "This revision number was just created by someone else. Please try again.",
-                      "fa": "این شماره رویژن همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
-                    }
+              "gate": "create",
+              "defaults": { "status": "Draft", "revision-date": "$now" },
+              "unique": [
+                {
+                  "fields": ["document", "revision-no"],
+                  "message": {
+                    "en": "This revision number was just created by someone else. Please try again.",
+                    "fa": "این شماره رویژن همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
                   }
-                ],
-                "map": ["document", "revisionNo", "comment", { "last": "superseded-revision", "by": "created-by-employee" }]
-              },
-              "values": { "id": "literal:", "document": "field:id", "revisionNo": "step:n.next", "comment": "step:n.comment", "last": "step:last.id", "by": "context:employeeId" }
+                }
+              ],
+              "map": ["document", "revisionNo", "comment", { "last": "superseded-revision", "by": "created-by-employee" }],
+              "values": { "document": "field:id", "revisionNo": "step:n.next", "comment": "step:n.comment", "last": "step:last.id", "by": "context:employeeId" }
             },
+            { "handler": "record.update", "when": "not isEmpty(steps.last.id)", "id": "step:last.id", "map": ["status"], "values": { "status": "literal:Superseded" } },
             {
               "handler": "record.update",
-              "when": "not isEmpty(steps.last.id)",
-              "parameters": { "map": ["status"] },
-              "values": { "id": "step:last.id", "status": "literal:Superseded" }
-            },
-            {
-              "handler": "record.update",
-              "parameters": {
-                "recordType": "documents.item",
-                "gate": "create",
-                "map": ["revisionNo", "status", "clientStatus", "clientComment", { "clientDate": "client-response-date" }]
-              },
+              "recordType": "documents.item",
+              "gate": "create",
+              "map": ["revisionNo", "status", "clientStatus", "clientComment", { "clientDate": "client-response-date" }],
               "values": { "revisionNo": "step:n.next", "status": "literal:Draft", "clientStatus": "literal:", "clientComment": "literal:", "clientDate": "literal:" }
             },
             {

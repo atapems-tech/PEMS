@@ -64,16 +64,11 @@
               "handler": "record.create",
               "id": "literal:",
               "writes": ["equipment-class", "title", "description"],
-              "parameters": {
-                "gate": "create",
-                "defaults": { "prepared-by": "$user" },
-                "deny": [
-                  {
-                    "when": "isEmpty(trim(text(values.title)))",
-                    "message": { "en": "The title of the FMEA analysis is required.", "fa": "عنوان تحلیل FMEA الزامی است." }
-                  }
-                ]
-              }
+              "gate": "create",
+              "defaults": { "prepared-by": "$user" },
+              "deny": [
+                { "when": "isEmpty(trim(text(values.title)))", "message": { "en": "The title of the FMEA analysis is required.", "fa": "عنوان تحلیل FMEA الزامی است." } }
+              ]
             }
           ]
         },

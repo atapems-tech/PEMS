@@ -97,11 +97,9 @@
             {
               "as": "row",
               "handler": "record.create",
-              "parameters": {
-                "map": ["vehicle-type", "unit", "use-from", "return-by", "origin", "destination", "notes"],
-                "required": ["vehicle-type", "unit", "use-from", "origin", "destination"],
-                "defaults": { "request-date": "$now", "requester": "$user" }
-              }
+              "map": ["vehicle-type", "unit", "use-from", "return-by", "origin", "destination", "notes"],
+              "required": ["vehicle-type", "unit", "use-from", "origin", "destination"],
+              "defaults": { "request-date": "$now", "requester": "$user" }
             }
           ]
         },

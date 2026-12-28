@@ -214,11 +214,9 @@
             {
               "as": "wr",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "work.work-request",
-                "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", "sourceType", "sourceIdentifier", { "equipmentId": "equipment" }],
-                "required": ["title"]
-              },
+              "recordType": "work.work-request",
+              "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", "sourceType", "sourceIdentifier", { "equipmentId": "equipment" }],
+              "required": ["title"],
               "values": {
                 "title": "step:fTexts.title",
                 "description": "step:fTexts.reported",
@@ -233,8 +231,10 @@
             {
               "as": "link",
               "handler": "record.update",
-              "parameters": { "permission": "WorkRequest.Create", "map": ["workRequestId", "status"] },
-              "values": { "id": "field:findingId", "workRequestId": "step:wr.id", "status": "literal:Linked" }
+              "id": "field:findingId",
+              "permission": "WorkRequest.Create",
+              "map": ["workRequestId", "status"],
+              "values": { "workRequestId": "step:wr.id", "status": "literal:Linked" }
             }
           ]
         },

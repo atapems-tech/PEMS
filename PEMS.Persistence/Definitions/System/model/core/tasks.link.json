@@ -88,20 +88,16 @@
             },
             {
               "handler": "record.create",
+              "id": "literal:",
               "writes": ["link-type"],
-              "parameters": {
-                "gate": "add",
-                "deny": [
-                  { "when": "not (values.linkType in choices['tasks.link.link-type'])", "message": { "fa": "نوع پیوند نامعتبر است.", "en": "Invalid link type." } },
-                  {
-                    "when": "values.sourceId == values.targetId",
-                    "message": { "fa": "وظیفه نمی‌تواند به خودش پیوند داشته باشد.", "en": "A task cannot link to itself." }
-                  }
-                ],
-                "unique": [{ "fields": ["source", "link-type", "target"], "message": { "fa": "این پیوند از قبل وجود دارد.", "en": "This link already exists." } }],
-                "map": ["sourceId", "targetId"]
-              },
-              "values": { "sourceId": "field:id", "targetId": "step:other.id", "id": "literal:" }
+              "gate": "add",
+              "deny": [
+                { "when": "not (values.linkType in choices['tasks.link.link-type'])", "message": { "fa": "نوع پیوند نامعتبر است.", "en": "Invalid link type." } },
+                { "when": "values.sourceId == values.targetId", "message": { "fa": "وظیفه نمی‌تواند به خودش پیوند داشته باشد.", "en": "A task cannot link to itself." } }
+              ],
+              "unique": [{ "fields": ["source", "link-type", "target"], "message": { "fa": "این پیوند از قبل وجود دارد.", "en": "This link already exists." } }],
+              "map": ["sourceId", "targetId"],
+              "values": { "sourceId": "field:id", "targetId": "step:other.id" }
             }
           ]
         },

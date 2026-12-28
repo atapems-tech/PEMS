@@ -105,39 +105,35 @@
             "steps": [
               { "as": "reportFile", "handler": "file.upload", "field": "report-file", "profile": "attachment", "folder": "erm" },
               {
-                "handler": "record.create",
                 "as": "row",
-                "parameters": {
-                  "required": ["audit-kind"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
-                  "map": [
-                    "code",
-                    "audit-kind",
-                    "unit",
-                    "auditor",
-                    "audited-on",
-                    "criteria",
-                    "score",
-                    "summary",
-                    "strengths",
-                    "weaknesses",
-                    "recommendations",
-                    { "reportFileKey": "report-file" }
-                  ]
-                },
+                "handler": "record.create",
+                "required": ["audit-kind"],
+                "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
+                "map": [
+                  "code",
+                  "audit-kind",
+                  "unit",
+                  "auditor",
+                  "audited-on",
+                  "criteria",
+                  "score",
+                  "summary",
+                  "strengths",
+                  "weaknesses",
+                  "recommendations",
+                  { "reportFileKey": "report-file" }
+                ],
                 "values": { "reportFileKey": "step:reportFile.key" }
               },
               {
                 "as": "checks",
                 "handler": "record.createFrom",
-                "values": { "parentId": "step:row.id" },
-                "parameters": {
-                  "recordType": "erm.audit-check",
-                  "source": { "recordType": "erm.checklist-item", "where": { "is-active": true }, "order": "sort-order" },
-                  "map": ["sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa"],
-                  "parent": "audit",
-                  "limit": 200
-                }
+                "recordType": "erm.audit-check",
+                "source": { "recordType": "erm.checklist-item", "where": { "is-active": true }, "order": "sort-order" },
+                "map": ["sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa"],
+                "parent": "audit",
+                "limit": 200,
+                "values": { "parentId": "step:row.id" }
               }
             ]
           }

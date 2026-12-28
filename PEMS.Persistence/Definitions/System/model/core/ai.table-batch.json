@@ -117,7 +117,10 @@
             {
               "as": "i",
               "handler": "record.save",
-              "parameters": { "recordType": "assets.instrument", "key": ["equipment"], "onExisting": "keep", "map": { "equipment": "equipment", "type": "instrument-type" } },
+              "recordType": "assets.instrument",
+              "key": ["equipment"],
+              "onExisting": "keep",
+              "map": { "equipment": "equipment", "type": "instrument-type" },
               "values": { "equipment": "field:equipmentId", "type": "step:v.type" }
             },
             {
@@ -146,9 +149,10 @@
               }
             },
             {
-              "when": "not isEmpty(steps.r['tag-number'])",
               "handler": "record.create",
-              "parameters": { "recordType": "assets.io-point", "map": ["instrument", "channel", "address", "description", { "tag": "tag-number", "type": "io-type" }] },
+              "when": "not isEmpty(steps.r['tag-number'])",
+              "recordType": "assets.io-point",
+              "map": ["instrument", "channel", "address", "description", { "tag": "tag-number", "type": "io-type" }],
               "values": {
                 "instrument": "step:i.id",
                 "tag": "step:r.tag-number",

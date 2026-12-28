@@ -237,28 +237,28 @@
               "as": "personal",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal == 'true'",
-              "parameters": { "defaults": { "owner": "$userId", "creator": "$userId" }, "map": ["name", "color", { "parentTagId": "parent" }] }
+              "defaults": { "owner": "$userId", "creator": "$userId" },
+              "map": ["name", "color", { "parentTagId": "parent" }]
             },
             {
               "as": "shared",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal != 'true'",
-              "parameters": {
-                "defaults": { "creator": "$userId" },
-                "deny": [
-                  {
-                    "when": "not hasPermission('Correspondence.Approve')",
-                    "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." }
-                  }
-                ],
-                "map": ["name", "color", { "parentTagId": "parent" }]
-              }
+              "defaults": { "creator": "$userId" },
+              "deny": [
+                {
+                  "when": "not hasPermission('Correspondence.Approve')",
+                  "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." }
+                }
+              ],
+              "map": ["name", "color", { "parentTagId": "parent" }]
             },
             {
               "as": "changed",
               "handler": "record.update",
               "when": "not isEmpty(values.id)",
-              "parameters": { "gate": "edit", "map": ["name", "color", "sortOrder", { "parentTagId": "parent" }] }
+              "gate": "edit",
+              "map": ["name", "color", "sortOrder", { "parentTagId": "parent" }]
             }
           ]
         },

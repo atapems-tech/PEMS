@@ -2470,25 +2470,24 @@
             {
               "as": "text",
               "handler": "record.update",
+              "id": "field:letterId",
               "writes": ["subject", "body"],
-              "parameters": {
-                "gate": "edit-text",
-                "version": "rowVersion",
-                "stale": {
-                  "fa": "این نامه هم‌زمان توسط کاربر دیگری تغییر کرده است. لطفاً صفحه را رفرش کنید و دوباره تلاش کنید.",
-                  "en": "This letter was changed by another user at the same time. Refresh the page and try again."
-                },
-                "deny": [
-                  {
-                    "when": "row.status != 'ReturnedForRevision'",
-                    "message": {
-                      "fa": "«ارسال مجدد» فقط از وضعیت «برگشت برای اصلاح» ممکن است (وضعیت فعلی: {state}).",
-                      "en": "A letter can be resubmitted only after it was returned for revision (current status: {state})."
-                    }
-                  }
-                ]
+              "gate": "edit-text",
+              "version": "rowVersion",
+              "stale": {
+                "fa": "این نامه هم‌زمان توسط کاربر دیگری تغییر کرده است. لطفاً صفحه را رفرش کنید و دوباره تلاش کنید.",
+                "en": "This letter was changed by another user at the same time. Refresh the page and try again."
               },
-              "values": { "id": "field:letterId", "rowVersion": "field:rowVersion" }
+              "deny": [
+                {
+                  "when": "row.status != 'ReturnedForRevision'",
+                  "message": {
+                    "fa": "«ارسال مجدد» فقط از وضعیت «برگشت برای اصلاح» ممکن است (وضعیت فعلی: {state}).",
+                    "en": "A letter can be resubmitted only after it was returned for revision (current status: {state})."
+                  }
+                }
+              ],
+              "values": { "rowVersion": "field:rowVersion" }
             }
           ]
         },
@@ -2605,28 +2604,40 @@
               "as": "made",
               "handler": "record.create",
               "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName)) and steps.named.found != 'true'",
-              "parameters": { "recordType": "correspondence.tag", "map": ["name", "color"], "defaults": { "color": "secondary", "creator": "$userId" } },
-              "values": { "id": "literal:", "name": "field:newTagName", "color": "field:newTagColor" }
+              "recordType": "correspondence.tag",
+              "id": "literal:",
+              "map": ["name", "color"],
+              "defaults": { "color": "secondary", "creator": "$userId" },
+              "values": { "name": "field:newTagName", "color": "field:newTagColor" }
             },
             {
               "as": "a",
               "handler": "record.save",
               "when": "steps.chosen.found == 'true'",
-              "parameters": { "recordType": "correspondence.letter-tag", "key": ["letter", "tag"], "onExisting": "keep", "map": { "letterId": "letter", "tagId": "tag" } },
+              "recordType": "correspondence.letter-tag",
+              "key": ["letter", "tag"],
+              "onExisting": "keep",
+              "map": { "letterId": "letter", "tagId": "tag" },
               "values": { "letterId": "field:letterId", "tagId": "step:chosen.id" }
             },
             {
               "as": "b",
               "handler": "record.save",
               "when": "steps.known.found == 'true'",
-              "parameters": { "recordType": "correspondence.letter-tag", "key": ["letter", "tag"], "onExisting": "keep", "map": { "letterId": "letter", "tagId": "tag" } },
+              "recordType": "correspondence.letter-tag",
+              "key": ["letter", "tag"],
+              "onExisting": "keep",
+              "map": { "letterId": "letter", "tagId": "tag" },
               "values": { "letterId": "field:letterId", "tagId": "step:known.id" }
             },
             {
               "as": "c",
               "handler": "record.save",
               "when": "not isEmpty(steps.made.id)",
-              "parameters": { "recordType": "correspondence.letter-tag", "key": ["letter", "tag"], "onExisting": "keep", "map": { "letterId": "letter", "tagId": "tag" } },
+              "recordType": "correspondence.letter-tag",
+              "key": ["letter", "tag"],
+              "onExisting": "keep",
+              "map": { "letterId": "letter", "tagId": "tag" },
               "values": { "letterId": "field:letterId", "tagId": "step:made.id" }
             }
           ]
@@ -2677,9 +2688,12 @@
             {
               "as": "done",
               "handler": "record.update",
+              "recordType": "correspondence.letter-referral",
+              "id": "field:referralId",
               "writes": ["response-note"],
-              "parameters": { "recordType": "correspondence.letter-referral", "defaults": { "completed-date": "$now" }, "map": ["status"] },
-              "values": { "id": "field:referralId", "status": "literal:Completed" }
+              "defaults": { "completed-date": "$now" },
+              "map": ["status"],
+              "values": { "status": "literal:Completed" }
             },
             {
               "as": "open",
@@ -2763,30 +2777,32 @@
               "as": "now",
               "handler": "record.update",
               "when": "steps.current.id == steps.step.id",
-              "parameters": {
-                "recordType": "correspondence.letter-approval-step",
-                "map": { "newApproverUserId": "approver" },
-                "required": ["approver"],
-                "after": [
-                  {
-                    "kind": "notify",
-                    "to": [{ "user": "approver" }],
-                    "about": "letter",
-                    "exceptActor": true,
-                    "title": { "fa": "نامه‌ای در انتظار تأیید شماست", "en": "Letter awaiting your approval" },
-                    "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-                    "link": "/p/letter-details?id={id}"
-                  }
-                ]
-              },
-              "values": { "id": "step:step.id", "newApproverUserId": "field:newApproverUserId" }
+              "recordType": "correspondence.letter-approval-step",
+              "id": "step:step.id",
+              "map": { "newApproverUserId": "approver" },
+              "required": ["approver"],
+              "after": [
+                {
+                  "kind": "notify",
+                  "to": [{ "user": "approver" }],
+                  "about": "letter",
+                  "exceptActor": true,
+                  "title": { "fa": "نامه‌ای در انتظار تأیید شماست", "en": "Letter awaiting your approval" },
+                  "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
+                  "link": "/p/letter-details?id={id}"
+                }
+              ],
+              "values": { "newApproverUserId": "field:newApproverUserId" }
             },
             {
               "as": "later",
               "handler": "record.update",
               "when": "steps.current.id != steps.step.id",
-              "parameters": { "recordType": "correspondence.letter-approval-step", "map": { "newApproverUserId": "approver" }, "required": ["approver"] },
-              "values": { "id": "step:step.id", "newApproverUserId": "field:newApproverUserId" }
+              "recordType": "correspondence.letter-approval-step",
+              "id": "step:step.id",
+              "map": { "newApproverUserId": "approver" },
+              "required": ["approver"],
+              "values": { "newApproverUserId": "field:newApproverUserId" }
             }
           ]
         },
@@ -2834,48 +2850,46 @@
               "as": "need",
               "handler": "record.update",
               "when": "values.responseRequired == 'true'",
+              "id": "field:letterId",
               "writes": ["response-due-date"],
-              "parameters": {
-                "gate": "respond",
-                "deny": [
-                  {
-                    "when": "row.status in ['Closed', 'Rejected']",
-                    "message": {
-                      "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست (وضعیت فعلی: {state}).",
-                      "en": "The response requirement of a closed or rejected letter cannot be changed (current status: {state})."
-                    }
-                  },
-                  {
-                    "when": "isEmpty(values.responseDueDate)",
-                    "message": { "fa": "برای نامه‌ی نیازمند پاسخ، مهلت پاسخ الزامی است.", "en": "A letter that needs a response needs a response due date." }
-                  },
-                  {
-                    "when": "diffDays(row['letter-date'], values.responseDueDate) >= 1",
-                    "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The response due date cannot be before the letter date." }
+              "gate": "respond",
+              "deny": [
+                {
+                  "when": "row.status in ['Closed', 'Rejected']",
+                  "message": {
+                    "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست (وضعیت فعلی: {state}).",
+                    "en": "The response requirement of a closed or rejected letter cannot be changed (current status: {state})."
                   }
-                ],
-                "map": ["responseRequired"]
-              },
-              "values": { "id": "field:letterId", "responseRequired": "literal:true" }
+                },
+                {
+                  "when": "isEmpty(values.responseDueDate)",
+                  "message": { "fa": "برای نامه‌ی نیازمند پاسخ، مهلت پاسخ الزامی است.", "en": "A letter that needs a response needs a response due date." }
+                },
+                {
+                  "when": "diffDays(row['letter-date'], values.responseDueDate) >= 1",
+                  "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The response due date cannot be before the letter date." }
+                }
+              ],
+              "map": ["responseRequired"],
+              "values": { "responseRequired": "literal:true" }
             },
             {
               "as": "none",
               "handler": "record.update",
               "when": "values.responseRequired != 'true'",
-              "parameters": {
-                "gate": "respond",
-                "deny": [
-                  {
-                    "when": "row.status in ['Closed', 'Rejected']",
-                    "message": {
-                      "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست (وضعیت فعلی: {state}).",
-                      "en": "The response requirement of a closed or rejected letter cannot be changed (current status: {state})."
-                    }
+              "id": "field:letterId",
+              "gate": "respond",
+              "deny": [
+                {
+                  "when": "row.status in ['Closed', 'Rejected']",
+                  "message": {
+                    "fa": "پاسخ‌خواهی نامه‌ی بسته یا ردشده قابل تغییر نیست (وضعیت فعلی: {state}).",
+                    "en": "The response requirement of a closed or rejected letter cannot be changed (current status: {state})."
                   }
-                ],
-                "map": ["responseRequired", "responseDueDate"]
-              },
-              "values": { "id": "field:letterId", "responseRequired": "literal:false", "responseDueDate": "literal:" }
+                }
+              ],
+              "map": ["responseRequired", "responseDueDate"],
+              "values": { "responseRequired": "literal:false", "responseDueDate": "literal:" }
             }
           ]
         },
@@ -2904,8 +2918,11 @@
             {
               "as": "sign",
               "handler": "record.update",
-              "parameters": { "required": ["signed-by"], "defaults": { "signed-date": "$now" }, "map": { "signedByName": "signed-by" } },
-              "values": { "id": "field:letterId", "signedByName": "field:signedByName" }
+              "id": "field:letterId",
+              "required": ["signed-by"],
+              "defaults": { "signed-date": "$now" },
+              "map": { "signedByName": "signed-by" },
+              "values": { "signedByName": "field:signedByName" }
             }
           ]
         },
@@ -2930,13 +2947,11 @@
               "as": "file",
               "handler": "record.create",
               "when": "not isEmpty(steps.up.key)",
-              "parameters": {
-                "recordType": "correspondence.letter-attachment",
-                "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType", { "letterId": "letter" }],
-                "defaults": { "ai-status": "NotApplicable" }
-              },
+              "recordType": "correspondence.letter-attachment",
+              "id": "literal:",
+              "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType", { "letterId": "letter" }],
+              "defaults": { "ai-status": "NotApplicable" },
               "values": {
-                "id": "literal:",
                 "letterId": "field:letterId",
                 "fileName": "step:up.fileName",
                 "fileExtension": "step:up.extension",
@@ -2980,8 +2995,9 @@
               "as": "letterReferred",
               "handler": "record.update",
               "when": "steps.letter['letter-type'] == 'Incoming' and steps.letter.status == 'Registered'",
-              "parameters": { "map": ["status"] },
-              "values": { "status": "literal:Referred", "id": "field:letterId" }
+              "id": "field:letterId",
+              "map": ["status"],
+              "values": { "status": "literal:Referred" }
             }
           ]
         },
@@ -4302,8 +4318,11 @@
               "as": "new",
               "handler": "record.create",
               "when": "isEmpty(values.correspondentPartyId) and steps.known.found != 'true'",
-              "values": { "partyName": "step:first.partyName", "id": "literal:" },
-              "parameters": { "recordType": "correspondence.party", "map": { "partyName": "name", "newPartyType": "party-type" }, "defaults": { "is-provisional": true } }
+              "recordType": "correspondence.party",
+              "id": "literal:",
+              "map": { "partyName": "name", "newPartyType": "party-type" },
+              "defaults": { "is-provisional": true },
+              "values": { "partyName": "step:first.partyName" }
             },
             {
               "as": "party",

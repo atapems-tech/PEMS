@@ -167,28 +167,28 @@
               "as": "personal",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal == 'true'",
-              "parameters": { "defaults": { "owner": "$userId" }, "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" } }
+              "defaults": { "owner": "$userId" },
+              "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" }
             },
             {
               "as": "shared",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal != 'true'",
-              "parameters": {
-                "defaults": {},
-                "deny": [
-                  {
-                    "when": "not hasPermission('Correspondence.Approve')",
-                    "message": { "fa": "اجازه‌ی تغییر این گروه را ندارید.", "en": "You are not allowed to change this group." }
-                  }
-                ],
-                "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" }
-              }
+              "defaults": {},
+              "deny": [
+                {
+                  "when": "not hasPermission('Correspondence.Approve')",
+                  "message": { "fa": "اجازه‌ی تغییر این گروه را ندارید.", "en": "You are not allowed to change this group." }
+                }
+              ],
+              "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" }
             },
             {
               "as": "changed",
               "handler": "record.update",
               "when": "not isEmpty(values.id)",
-              "parameters": { "gate": "edit", "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" } }
+              "gate": "edit",
+              "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" }
             }
           ]
         },

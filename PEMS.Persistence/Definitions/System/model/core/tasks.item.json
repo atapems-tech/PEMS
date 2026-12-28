@@ -1069,12 +1069,10 @@
               "as": "item",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": {
-                "gate": "create-personal",
-                "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
-                "after": [{ "use": "assignee-told" }],
-                "map": ["title", "description", "dueDate", "priority", "relatedType", "relatedId", { "assignedToEmployeeId": "assigned-to" }]
-              }
+              "gate": "create-personal",
+              "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
+              "after": [{ "use": "assignee-told" }],
+              "map": ["title", "description", "dueDate", "priority", "relatedType", "relatedId", { "assignedToEmployeeId": "assigned-to" }]
             },
             { "use": "watcher-added" },
             { "use": "watcher-added", "values": { "employeeId": "field:assignedToEmployeeId" }, "when": "not isEmpty(values.assignedToEmployeeId)" }
@@ -1138,22 +1136,20 @@
               "as": "item",
               "handler": "record.update",
               "writes": ["assigned-to"],
-              "parameters": {
-                "gate": "assign",
-                "version": "rowVersion",
-                "stale": { "use": "changed-by-someone-else" },
-                "after": [
-                  {
-                    "kind": "notify",
-                    "to": [{ "employee": "assigned-to" }],
-                    "exceptActor": true,
-                    "when": "values['assigned-to'] != null and values['assigned-to'] != row['assigned-to']",
-                    "title": { "fa": "وظیفه‌ای به شما محول شد", "en": "A task was assigned to you" },
-                    "text": { "fa": "{title}", "en": "{title}" },
-                    "link": "/p/task-details?id={id}"
-                  }
-                ]
-              }
+              "gate": "assign",
+              "version": "rowVersion",
+              "stale": { "use": "changed-by-someone-else" },
+              "after": [
+                {
+                  "kind": "notify",
+                  "to": [{ "employee": "assigned-to" }],
+                  "exceptActor": true,
+                  "when": "values['assigned-to'] != null and values['assigned-to'] != row['assigned-to']",
+                  "title": { "fa": "وظیفه‌ای به شما محول شد", "en": "A task was assigned to you" },
+                  "text": { "fa": "{title}", "en": "{title}" },
+                  "link": "/p/task-details?id={id}"
+                }
+              ]
             },
             { "use": "watcher-added", "values": { "itemId": "field:id", "employeeId": "field:assigneeEmployeeId" }, "when": "not isEmpty(values.assigneeEmployeeId)" }
           ]
@@ -1208,12 +1204,10 @@
           "steps": [
             {
               "handler": "record.update",
-              "parameters": {
-                "gate": "edit",
-                "version": "rowVersion",
-                "stale": { "use": "changed-by-someone-else" },
-                "map": ["title", "description", "typeId", "priority", "dueDate", "startDate", "parentId", "storyPoints"]
-              }
+              "gate": "edit",
+              "version": "rowVersion",
+              "stale": { "use": "changed-by-someone-else" },
+              "map": ["title", "description", "typeId", "priority", "dueDate", "startDate", "parentId", "storyPoints"]
             }
           ]
         },

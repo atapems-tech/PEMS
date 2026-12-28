@@ -78,7 +78,7 @@
           "permission": "EngineeringDocuments.Approve",
           "success": { "en": "Done.", "fa": "انجام شد." },
           "redirect": "/p/eng-intel-review?id={documentId}",
-          "steps": [{ "handler": "record.update", "parameters": { "map": { "status": "review-status" } }, "values": { "status": "literal:Approved", "id": "field:tagLinkId" } }]
+          "steps": [{ "handler": "record.update", "id": "field:tagLinkId", "map": { "status": "review-status" }, "values": { "status": "literal:Approved" } }]
         },
         "fields": [
           { "field": "document", "name": "documentId", "required": true, "hidden": true },
@@ -93,7 +93,7 @@
           "permission": "EngineeringDocuments.Create",
           "success": { "en": "Done.", "fa": "انجام شد." },
           "redirect": "/p/eng-intel-review?id={documentId}",
-          "steps": [{ "handler": "record.update", "parameters": { "map": { "status": "review-status" } }, "values": { "status": "literal:Rejected", "id": "field:tagLinkId" } }]
+          "steps": [{ "handler": "record.update", "id": "field:tagLinkId", "map": { "status": "review-status" }, "values": { "status": "literal:Rejected" } }]
         },
         "fields": [
           { "field": "document", "name": "documentId", "required": true, "hidden": true },

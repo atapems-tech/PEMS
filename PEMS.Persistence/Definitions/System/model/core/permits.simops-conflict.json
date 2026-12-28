@@ -212,12 +212,10 @@
             {
               "as": "history",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "permits.simops-history",
-                "gate": "create",
-                "map": { "conflict": "simops-conflict", "to": "to-status", "by": "changed-by", "reason": "reason" },
-                "defaults": { "changed-date": "$now" }
-              },
+              "recordType": "permits.simops-history",
+              "gate": "create",
+              "map": { "conflict": "simops-conflict", "to": "to-status", "by": "changed-by", "reason": "reason" },
+              "defaults": { "changed-date": "$now" },
               "values": { "conflict": "step:made.id", "to": "literal:Potential", "by": "context:employeeId", "reason": "step:words.first" }
             }
           ]

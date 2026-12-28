@@ -158,8 +158,10 @@
             { "as": "t", "handler": "values.compute", "compute": { "now": "now()" } },
             {
               "handler": "record.update",
-              "parameters": { "permission": "EngineeringDocuments.Create", "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" } },
-              "values": { "status": "literal:Rejected", "by": "context:userId", "at": "step:t.now", "id": "field:classificationId" }
+              "id": "field:classificationId",
+              "permission": "EngineeringDocuments.Create",
+              "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" },
+              "values": { "status": "literal:Rejected", "by": "context:userId", "at": "step:t.now" }
             }
           ]
         },
@@ -268,13 +270,18 @@
             {
               "handler": "record.update",
               "when": "values.applyVendor == 'true' and not isEmpty(trim(steps.c['vendor-name']))",
-              "values": { "vendorName": "step:c.vendor-name", "id": "step:d.id" },
-              "parameters": { "recordType": "documents.item", "resolve": { "use": "vdr.vendor-by-name" }, "map": { "vendorId": "vendor" } }
+              "recordType": "documents.item",
+              "id": "step:d.id",
+              "resolve": { "use": "vdr.vendor-by-name" },
+              "map": { "vendorId": "vendor" },
+              "values": { "vendorName": "step:c.vendor-name" }
             },
             {
               "handler": "record.update",
-              "parameters": { "permission": "EngineeringDocuments.Approve", "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" } },
-              "values": { "status": "literal:Approved", "by": "context:userId", "at": "step:v.now", "id": "step:c.id" }
+              "id": "step:c.id",
+              "permission": "EngineeringDocuments.Approve",
+              "map": { "status": "review-status", "by": "reviewed-by", "at": "reviewed-at" },
+              "values": { "status": "literal:Approved", "by": "context:userId", "at": "step:v.now" }
             }
           ]
         },

@@ -281,7 +281,7 @@
               "handler": "record.create",
               "id": "literal:",
               "writes": ["equipment", "variable-type", "tag", "unit", "alarm-low", "alarm-high", "description"],
-              "parameters": { "gate": "create" }
+              "gate": "create"
             }
           ]
         },
@@ -512,8 +512,11 @@
             {
               "as": "save",
               "handler": "record.update",
-              "parameters": { "gate": "assignProfile", "permission": "Reliability.Edit", "map": { "profile": "evaluation-profile" } },
-              "values": { "id": "step:p.id", "profile": "field:evaluationProfileId" }
+              "id": "step:p.id",
+              "gate": "assignProfile",
+              "permission": "Reliability.Edit",
+              "map": { "profile": "evaluation-profile" },
+              "values": { "profile": "field:evaluationProfileId" }
             }
           ]
         },
@@ -563,20 +566,18 @@
             {
               "as": "new",
               "handler": "record.create",
+              "recordType": "maintenance.strategy",
+              "id": "literal:",
               "writes": ["justification"],
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "gate": "fromCondition",
-                "map": {
-                  "equipment": "equipment",
-                  "point": "condition-point",
-                  "type": "strategy-type",
-                  "consequence": "consequence-category",
-                  "trigger": "recommended-trigger-type"
-                }
+              "gate": "fromCondition",
+              "map": {
+                "equipment": "equipment",
+                "point": "condition-point",
+                "type": "strategy-type",
+                "consequence": "consequence-category",
+                "trigger": "recommended-trigger-type"
               },
               "values": {
-                "id": "literal:",
                 "equipment": "field:equipmentId",
                 "point": "field:conditionMonitoringPointId",
                 "type": "literal:CBM",

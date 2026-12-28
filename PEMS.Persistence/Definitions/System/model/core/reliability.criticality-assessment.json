@@ -232,13 +232,7 @@
               ],
               "values": { "found": "step:open.found" }
             },
-            {
-              "as": "new",
-              "handler": "record.create",
-              "id": "literal:",
-              "writes": ["equipment", "rationale"],
-              "parameters": { "gate": "create", "defaults": { "prepared-by": "$user" } }
-            }
+            { "as": "new", "handler": "record.create", "id": "literal:", "writes": ["equipment", "rationale"], "gate": "create", "defaults": { "prepared-by": "$user" } }
           ]
         },
         "columns": 1,
@@ -273,9 +267,12 @@
             {
               "as": "new",
               "handler": "record.create",
+              "recordType": "reliability.criticality-evidence",
+              "id": "literal:",
               "writes": ["source-identifier", "reference", "description"],
-              "parameters": { "recordType": "reliability.criticality-evidence", "gate": "create", "map": ["assessment", "sourceType"] },
-              "values": { "id": "literal:", "assessment": "field:id", "sourceType": "step:c.source" }
+              "gate": "create",
+              "map": ["assessment", "sourceType"],
+              "values": { "assessment": "field:id", "sourceType": "step:c.source" }
             }
           ]
         },
@@ -464,7 +461,8 @@
               "as": "save",
               "handler": "record.update",
               "writes": ["safety-score", "production-score", "environment-score", "rationale"],
-              "parameters": { "gate": "score", "permission": "CriticalityAssessment.Edit" }
+              "gate": "score",
+              "permission": "CriticalityAssessment.Edit"
             }
           ]
         },
@@ -534,7 +532,9 @@
               "as": "date",
               "handler": "record.update",
               "when": "isEmpty(steps.a['assessment-date'])",
-              "parameters": { "gate": "submit", "permission": "CriticalityAssessment.Edit", "map": { "date": "assessment-date" } },
+              "gate": "submit",
+              "permission": "CriticalityAssessment.Edit",
+              "map": { "date": "assessment-date" },
               "values": { "date": "step:c.now" }
             }
           ]

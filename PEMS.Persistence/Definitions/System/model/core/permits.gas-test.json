@@ -211,7 +211,8 @@
               "as": "made",
               "handler": "record.create",
               "writes": ["permit", "equipment", "functional-location", "tested-at", "instrument-tag"],
-              "parameters": { "gate": "create", "map": ["location", "validUntil", { "calibrationDue": "instrument-calibration-due" }] },
+              "gate": "create",
+              "map": ["location", "validUntil", { "calibrationDue": "instrument-calibration-due" }],
               "values": { "location": "step:given.location", "calibrationDue": "field:instrumentCalibrationDueDate", "validUntil": "step:valid.until" }
             },
             { "use": "stored-reading", "with": { "name": "o2", "gas": "O2", "unit": "literal:%VOL" } },

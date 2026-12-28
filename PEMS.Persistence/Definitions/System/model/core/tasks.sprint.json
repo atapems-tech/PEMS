@@ -155,7 +155,8 @@
               "handler": "record.update",
               "id": "field:sprintId",
               "writes": ["name", "goal", "start-date", "end-date"],
-              "parameters": { "gate": "manage", "deny": [{ "when": "row.status == 'closed'", "message": { "fa": "اسپرینت بسته شده است.", "en": "The sprint is closed." } }] }
+              "gate": "manage",
+              "deny": [{ "when": "row.status == 'closed'", "message": { "fa": "اسپرینت بسته شده است.", "en": "The sprint is closed." } }]
             }
           ]
         },

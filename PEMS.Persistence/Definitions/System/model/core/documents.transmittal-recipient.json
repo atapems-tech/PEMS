@@ -129,17 +129,16 @@
             {
               "as": "ack",
               "handler": "record.update",
-              "parameters": {
-                "gate": "acknowledge",
-                "deny": [
-                  {
-                    "when": "row['acknowledged-at'] != null",
-                    "message": { "fa": "این گیرنده قبلاً تایید دریافت کرده است.", "en": "This recipient has already acknowledged receipt." }
-                  }
-                ],
-                "map": { "note": "acknowledgement-note", "ackBy": "acknowledged-by", "ackAt": "acknowledged-at" }
-              },
-              "values": { "id": "field:recipientId", "note": "field:note", "ackBy": "context:employeeId", "ackAt": "literal:$now" }
+              "id": "field:recipientId",
+              "gate": "acknowledge",
+              "deny": [
+                {
+                  "when": "row['acknowledged-at'] != null",
+                  "message": { "fa": "این گیرنده قبلاً تایید دریافت کرده است.", "en": "This recipient has already acknowledged receipt." }
+                }
+              ],
+              "map": { "note": "acknowledgement-note", "ackBy": "acknowledged-by", "ackAt": "acknowledged-at" },
+              "values": { "note": "field:note", "ackBy": "context:employeeId", "ackAt": "literal:$now" }
             },
             {
               "as": "open",

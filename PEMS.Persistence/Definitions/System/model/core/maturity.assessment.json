@@ -85,20 +85,20 @@
               {
                 "as": "rec",
                 "handler": "record.create",
-                "parameters": { "map": ["process", "period", "assess-date", "assessor", "approver"], "required": ["process", "period"], "defaults": { "assessor": "$user" } }
+                "map": ["process", "period", "assess-date", "assessor", "approver"],
+                "required": ["process", "period"],
+                "defaults": { "assessor": "$user" }
               },
               {
-                "handler": "record.createFrom",
                 "as": "rows",
-                "values": { "parentId": "step:rec.id" },
-                "parameters": {
-                  "recordType": "maturity.row",
-                  "source": { "recordType": "maturity.criterion", "where": { "is-active": true, "level": 1 }, "match": { "process": "process" }, "order": "sub-process" },
-                  "map": ["sub-process"],
-                  "parent": "assessment",
-                  "defaults": { "current-level": 1 },
-                  "limit": 100
-                }
+                "handler": "record.createFrom",
+                "recordType": "maturity.row",
+                "source": { "recordType": "maturity.criterion", "where": { "is-active": true, "level": 1 }, "match": { "process": "process" }, "order": "sub-process" },
+                "map": ["sub-process"],
+                "parent": "assessment",
+                "defaults": { "current-level": 1 },
+                "limit": 100,
+                "values": { "parentId": "step:rec.id" }
               }
             ]
           }

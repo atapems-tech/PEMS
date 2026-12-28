@@ -470,11 +470,9 @@
             {
               "as": "reason",
               "handler": "record.update",
-              "parameters": {
-                "gate": "cancel",
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو (Cancel Reason) الزامی است.", "en": "A cancel reason is required." } }],
-                "map": { "reason": "cancelled-reason" }
-              },
+              "gate": "cancel",
+              "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو (Cancel Reason) الزامی است.", "en": "A cancel reason is required." } }],
+              "map": { "reason": "cancelled-reason" },
               "values": { "reason": "field:reason" }
             }
           ]
@@ -508,7 +506,8 @@
               "as": "response",
               "handler": "record.update",
               "writes": ["response-note"],
-              "parameters": { "gate": "respond", "map": ["responseReceivedDate"] },
+              "gate": "respond",
+              "map": ["responseReceivedDate"],
               "values": { "responseReceivedDate": "literal:$now" }
             }
           ]
