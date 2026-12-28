@@ -43,40 +43,41 @@ public static partial class RecordPosting
         }
         if (spec["legs"] is not JsonArray legs || legs.Count is 0 or > MaxLegs)
             { errors.Required(at + "/legs", $"legs is a list of 1 to {MaxLegs} legs."); return; }
+        for (var i = 0; i < legs.Count; i++) CheckLeg(legs[i], $"{at}/legs/{i}", hasLine, errors);
+    }
+
+    private static void CheckLeg(JsonNode? node, string l, bool hasLine, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject leg) { errors.WrongType(l, "A leg is an object."); return; }
         var roots = hasLine ? LineRoots : HeadRoots;
-        for (var i = 0; i < legs.Count; i++)
+        errors.ExpectOnly(leg, LegProperties, l, "a property of a leg");
+        if (!RecordSql.IsTypeKey(Str(leg["balance"]))) errors.Required(l + "/balance", "A leg names the model of its balance rows (balance).");
+        if (leg["when"] is { } when) Expression(when, l + "/when", roots, errors);
+        if (leg["key"] is not JsonObject key || key.Count is 0 or > MaxKey)
+            errors.Required(l + "/key", $"key is 1 to {MaxKey} fields of the balance model, each to an expression: the one balance row.");
+        else Expressions(key, l + "/key", roots, errors);
+        if (leg["key"]?[RowId] is not null && On(leg["create"]))
+            errors.WrongType(l + "/create", "A key that names the row by its id finds a row; it never creates one.");
+        foreach (var flag in new[] { "activeOnly", "create" })
+            errors.Expect(leg[flag], IsYesNo, $"{l}/{flag}", flag + " is true or false.");
+        var legRoots = hasLine ? LegRoots : LegRoots.Where(r => r != "line").ToList();
+        var changes = 0;
+        foreach (var name in new[] { "add", "set" })
         {
-            var l = $"{at}/legs/{i}";
-            if (legs[i] is not JsonObject leg) { errors.WrongType(l, "A leg is an object."); continue; }
-            errors.ExpectOnly(leg, LegProperties, l, "a property of a leg");
-            if (!RecordSql.IsTypeKey(Str(leg["balance"]))) errors.Required(l + "/balance", "A leg names the model of its balance rows (balance).");
-            if (leg["when"] is { } when) Expression(when, l + "/when", roots, errors);
-            if (leg["key"] is not JsonObject key || key.Count is 0 or > MaxKey)
-                errors.Required(l + "/key", $"key is 1 to {MaxKey} fields of the balance model, each to an expression: the one balance row.");
-            else Expressions(key, l + "/key", roots, errors);
-            if (leg["key"]?[RowId] is not null && On(leg["create"]))
-                errors.WrongType(l + "/create", "A key that names the row by its id finds a row; it never creates one.");
-            foreach (var flag in new[] { "activeOnly", "create" })
-                errors.Expect(leg[flag], IsYesNo, $"{l}/{flag}", flag + " is true or false.");
-            var legRoots = hasLine ? LegRoots : LegRoots.Where(r => r != "line").ToList();
-            var changes = 0;
-            foreach (var name in new[] { "add", "set" })
-            {
-                if (leg[name] is null) continue;
-                if (leg[name] is not JsonObject { Count: > 0 } map)
-                    { errors.WrongType($"{l}/{name}", name + " is an object: a field of the balance model to an expression."); continue; }
-                changes += map.Count;
-                Expressions(map, $"{l}/{name}", roots.Append("balance").ToList(), errors);
-            }
-            if (changes == 0) errors.Required(l + "/add", "A leg changes its balance row: add or set.");
-            if (leg["add"] is JsonObject added && leg["set"] is JsonObject set && added.Any(a => set.ContainsKey(a.Key)))
-                errors.WrongType(l + "/set", "A field is in add or in set, not in both.");
-            if (leg["stamp"] is { } stamp && !RecordSql.IsName(Str(stamp)))
-                errors.InvalidName(l + "/stamp", "stamp is a date field of the balance model.");
-            if (leg["refuse"] is { } legRefuse) Refusals(legRefuse, l + "/refuse", legRoots, errors);
-            if (leg["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, l + "/missing", errors);
-            if (leg["ledger"] is { } ledger) CheckLedger(ledger, l + "/ledger", legRoots, errors);
+            if (leg[name] is null) continue;
+            if (leg[name] is not JsonObject { Count: > 0 } map)
+                { errors.WrongType($"{l}/{name}", name + " is an object: a field of the balance model to an expression."); continue; }
+            changes += map.Count;
+            Expressions(map, $"{l}/{name}", roots.Append("balance").ToList(), errors);
         }
+        if (changes == 0) errors.Required(l + "/add", "A leg changes its balance row: add or set.");
+        if (leg["add"] is JsonObject added && leg["set"] is JsonObject set && added.Any(a => set.ContainsKey(a.Key)))
+            errors.WrongType(l + "/set", "A field is in add or in set, not in both.");
+        if (leg["stamp"] is { } stamp && !RecordSql.IsName(Str(stamp)))
+            errors.InvalidName(l + "/stamp", "stamp is a date field of the balance model.");
+        if (leg["refuse"] is { } legRefuse) Refusals(legRefuse, l + "/refuse", legRoots, errors);
+        if (leg["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, l + "/missing", errors);
+        if (leg["ledger"] is { } ledger) CheckLedger(ledger, l + "/ledger", legRoots, errors);
     }
 
     private static void CheckLedger(JsonNode node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)

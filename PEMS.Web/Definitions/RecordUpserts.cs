@@ -125,27 +125,7 @@ public static class RecordSeeds
         {
             if (seed is not JsonArray list || list.Count is 0 or > MaxSeeds)
                 errors.WrongType("/seed", $"seed is a list of 1 to {MaxSeeds} rows {{ recordType, parent, as, values }}.");
-            else for (var i = 0; i < list.Count; i++)
-            {
-                var at = $"/seed/{i}";
-                if (list[i] is not JsonObject row || !RecordSql.IsTypeKey(Str(row["recordType"])) || !RecordSql.IsName(Str(row["parent"]))
-                    || row["values"] is not JsonObject values
-                    || CatalogInputs.Of("seed.row").Unknown(row).Any())
-                { errors.WrongType(at, "A seed row is { recordType, parent, as, values }: a model, its lookup to the new record, a name for later rows, and "
-                    + "its values."); continue; }
-                foreach (var (field, value) in values)
-                {
-                    if (!RecordSql.IsName(field) || value is JsonObject or JsonArray)
-                        errors.WrongType($"{at}/values/{field}", "A seed value is a field to a text, a number, true or false, seed:name or field:posted-name.");
-                    else if (Str(value) is { } posted && posted.StartsWith(Posted, StringComparison.Ordinal) && !RecordSql.IsName(posted[Posted.Length..]))
-                        errors.WrongType($"{at}/values/{field}", "field: names a posted value (field:name).");
-                    else if (Str(value) is { } text && text.StartsWith(Reference, StringComparison.Ordinal) && !names.Contains(text[Reference.Length..]))
-                        errors.Add(new($"{at}/values/{field}", "unknown-step", "Def_Err_UnknownField",
-                            $"'{text[Reference.Length..]}' is not an earlier seed row (as)."));
-                }
-                if (row["as"] is { } alias && (Str(alias) is not { } name || !Slug.IsValid(name) || !names.Add(name)))
-                    errors.Add(new(at + "/as", "invalid-name", "Def_Err_Type", "as is a slug, used once."));
-            }
+            else for (var i = 0; i < list.Count; i++) CheckSeed(list[i], $"/seed/{i}", names, errors);
         }
         if (parameters["seedPairs"] is { } pairsNode)
         {
@@ -158,6 +138,30 @@ public static class RecordSeeds
             else foreach (var name in EntityJson.Names(of).Where(n => !names.Contains(n)))
                 errors.Add(new("/seedPairs/of", "unknown-step", "Def_Err_UnknownField", $"'{name}' is not a seed row (as)."));
         }
+    }
+
+    private static void CheckSeed(JsonNode? node, string at, HashSet<string> names, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject row || !RecordSql.IsTypeKey(Str(row["recordType"])) || !RecordSql.IsName(Str(row["parent"]))
+            || row["values"] is not JsonObject values
+            || CatalogInputs.Of("seed.row").Unknown(row).Any())
+        {
+            errors.WrongType(at, "A seed row is { recordType, parent, as, values }: a model, its lookup to the new record, a name for later rows, and its "
+                + "values.");
+            return;
+        }
+        foreach (var (field, value) in values)
+        {
+            if (!RecordSql.IsName(field) || value is JsonObject or JsonArray)
+                errors.WrongType($"{at}/values/{field}", "A seed value is a field to a text, a number, true or false, seed:name or field:posted-name.");
+            else if (Str(value) is { } posted && posted.StartsWith(Posted, StringComparison.Ordinal) && !RecordSql.IsName(posted[Posted.Length..]))
+                errors.WrongType($"{at}/values/{field}", "field: names a posted value (field:name).");
+            else if (Str(value) is { } text && text.StartsWith(Reference, StringComparison.Ordinal) && !names.Contains(text[Reference.Length..]))
+                errors.Add(new($"{at}/values/{field}", "unknown-step", "Def_Err_UnknownField",
+                    $"'{text[Reference.Length..]}' is not an earlier seed row (as)."));
+        }
+        if (row["as"] is { } alias && (Str(alias) is not { } name || !Slug.IsValid(name) || !names.Add(name)))
+            errors.Add(new(at + "/as", "invalid-name", "Def_Err_Type", "as is a slug, used once."));
     }
 
     /// <summary>The rows the create seeds, in their order: the <c>seed</c> rows, then every ordered pair of <c>seedPairs</c>.</summary>

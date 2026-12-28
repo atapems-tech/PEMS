@@ -91,65 +91,63 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         IReadOnlyList<DerivedMeasure> derived,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null, MonthBucket? bucket = null)
     {
-        List<Dictionary<string, object?>> result;
-        if (groups.Count == 0)
+        var result = groups.Count switch
         {
-            // no groupBy: one row of totals over all the rows read (a count of 0 when there are none)
-            const string all = "\u001Fall";
-            // a measure's where column too
-            var shiftedUp = measures.Select(m => m with { ValueIndex = m.ValueIndex + 1, FilterIndex = m.FilterIndex + 1 }).ToList();
-            result = AggregateGroups.Aggregate(rows.Select(r => new object?[] { "" }.Concat(r).ToArray()), all, shiftedUp)
-                .Select(row => row.Where(kv => kv.Key != all).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal)).ToList();
-            if (result.Count == 0) result.Add(measures.ToDictionary(m => m.Name, m => m.Function == "count" ? (object?)0 : null, StringComparer.Ordinal));
-        }
-        else if (groups.Count == 1)
-            result = bucket is null ? AggregateGroups.Aggregate(rows, groups[0], measures)
-                : AggregateGroups.Months(rows, groups[0], measures, bucket.Months, bucket.Now, bucket.Empty);
-        else
-        {
-            const string sep = "\u001F", key = "\u001Fgroup";
-            var originals = new Dictionary<string, (object? A, object? B)>(StringComparer.Ordinal);
-            var keyed = rows.Select(r =>
-            {
-                var k = (r[0]?.ToString() ?? "") + sep + (r[1]?.ToString() ?? "");
-                originals.TryAdd(k, (r[0], r[1]));
-                return new object?[] { k }.Concat(r.Skip(2)).ToArray();
-            }).ToList();
-            // a measure's where column too
-            var shifted = measures.Select(m => m with { ValueIndex = m.ValueIndex - 1, FilterIndex = m.FilterIndex - 1 }).ToList();
-            result = AggregateGroups.Aggregate(keyed, key, shifted).Select(row =>
-            {
-                var (a, b) = originals[(string)row[key]!];
-                var shaped = new Dictionary<string, object?>(StringComparer.Ordinal) { [groups[0]] = a ?? "", [groups[1]] = b ?? "" };
-                foreach (var (n, v) in row) if (n != key) shaped[n] = v;
-                return shaped;
-            }).ToList();
-        }
+            0 => Totals(rows, measures),
+            1 when bucket is not null => AggregateGroups.Months(rows, groups[0], measures, bucket.Months, bucket.Now, bucket.Empty),
+            1 => AggregateGroups.Aggregate(rows, groups[0], measures),
+            _ => ByTwo(rows, groups, measures),
+        };
         foreach (var d in derived)
-        {
-            if (d.Function == "expr")
-                AddExpression(result, d, settings);
-            else if (d.Function == "share")
-            {
-                var total = result.Sum(r => Num(r.GetValueOrDefault(d.Of)) ?? 0m);
-                foreach (var r in result)
-                    r[d.Name] = total == 0m || Num(r.GetValueOrDefault(d.Of)) is not { } part ? null : (object?)Math.Round(part / total, 6);
-            }
+            if (d.Function == "expr") AddExpression(result, d, settings);
+            else if (d.Function == "share") AddShare(result, d);
             else
                 foreach (var r in result)
                 {
                     var (top, bottom) = (Num(r.GetValueOrDefault(d.Of)), Num(r.GetValueOrDefault(d.By!)));
                     r[d.Name] = top is null || bottom is null or 0m ? null : Math.Round(top.Value / bottom.Value, 6);
                 }
-        }
         return result;
     }
 
-    // an expression over the group's values, the measures before it and a settings row; empty when it does not work out or the settings row is missing
-    private static void AddExpression(List<Dictionary<string, object?>> rows, DerivedMeasure measure,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings)
+    // the measures read their value and their where column one place further when a key is put before the row
+    private static List<AggregateMeasure> Shifted(IReadOnlyList<AggregateMeasure> measures, int by)
+        => measures.Select(m => m with { ValueIndex = m.ValueIndex + by, FilterIndex = m.FilterIndex + by }).ToList();
+
+    // no groupBy: one row of totals over all the rows read (a count of 0 when there are none)
+    private static List<Dictionary<string, object?>> Totals(IEnumerable<object?[]> rows, IReadOnlyList<AggregateMeasure> measures)
     {
-        IReadOnlyDictionary<string, object?>? settingsRow = null;
+        const string all = "\u001Fall";
+        var result = AggregateGroups.Aggregate(rows.Select(r => new object?[] { "" }.Concat(r).ToArray()), all, Shifted(measures, 1))
+            .Select(row => row.Where(kv => kv.Key != all).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal)).ToList();
+        if (result.Count == 0) result.Add(measures.ToDictionary(m => m.Name, m => m.Function == "count" ? (object?)0 : null, StringComparer.Ordinal));
+        return result;
+    }
+
+    private static List<Dictionary<string, object?>> ByTwo(IEnumerable<object?[]> rows, IReadOnlyList<string> groups, IReadOnlyList<AggregateMeasure> measures)
+    {
+        const string sep = "\u001F", key = "\u001Fgroup";
+        var originals = new Dictionary<string, (object? A, object? B)>(StringComparer.Ordinal);
+        var keyed = rows.Select(r =>
+        {
+            var k = (r[0]?.ToString() ?? "") + sep + (r[1]?.ToString() ?? "");
+            originals.TryAdd(k, (r[0], r[1]));
+            return new object?[] { k }.Concat(r.Skip(2)).ToArray();
+        }).ToList();
+        return AggregateGroups.Aggregate(keyed, key, Shifted(measures, -1)).Select(row =>
+        {
+            var (a, b) = originals[(string)row[key]!];
+            var shaped = new Dictionary<string, object?>(StringComparer.Ordinal) { [groups[0]] = a ?? "", [groups[1]] = b ?? "" };
+            foreach (var (n, v) in row) if (n != key) shaped[n] = v;
+            return shaped;
+        }).ToList();
+    }
+
+    private static void AddShare(List<Dictionary<string, object?>> result, DerivedMeasure d)
+    {
+        var total = result.Sum(r => Num(r.GetValueOrDefault(d.Of)) ?? 0m);
+        foreach (var r in result)
+            r[d.Name] = total == 0m || Num(r.GetValueOrDefault(d.Of)) is not { } part ? null : (object?)Math.Round(part / total, 6);
         var missing = measure.Settings is { } key && (settings is null || !settings.TryGetValue(key, out settingsRow));
         var compiled = !missing && ExpressionCompiler.TryCompile(measure.Expr ?? "", out var c, out _, ExprRoots) ? c : null;
         var shown = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow);
@@ -189,33 +187,7 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
             { errors.Required("/measures", $"measures is a list of 1 to {MaxMeasures} aggregates."); return; }
         var names = new HashSet<string>(groups, StringComparer.Ordinal);
         var measured = new HashSet<string>(StringComparer.Ordinal);   // the plain measures a share or ratio may name
-        for (var i = 0; i < measures.Count; i++)
-        {
-            if (measures[i] is not JsonObject m) { errors.WrongType($"/measures/{i}", "A measure is an object."); continue; }
-            var name = Str(m["name"]);
-            if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name))
-                errors.Duplicate($"/measures/{i}/name", "A measure has a name of its own (the column key).");
-            var fn = Str(m["fn"]);
-            if (fn is not null && Derived.Contains(fn)) { CheckDerived(m, fn, $"/measures/{i}", measured, errors); continue; }
-            // a plain measure may count or total only the rows that pass its own where (the record where grammar, with the operator form)
-            if (m["where"] is { } measureWhere && !RecordFilter.IsWhere(measureWhere, requireEntry: true))
-                errors.WrongType($"/measures/{i}/where",
-                    "A measure where is an object of at least one field: a value, or operators (eq, ne, gt, gte, lt, lte, in, notIn, null).");
-            if (fn is null || !Functions.Contains(fn))
-                errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share, ratio or expr."));
-            else if (m["days"] is { } daysNode)
-            {
-                if (fn is "count" or "countDistinct" || daysNode is not JsonObject { Count: 2 } days || !RecordSql.IsName(Str(days["from"]))
-                    || !RecordSql.IsName(Str(days["to"])))
-                    errors.WrongType($"/measures/{i}/days",
-                        "days is { from, to }: two date fields (or aliases of with) of a sum, avg, min or max measure; its value is the days from the first to "
-                        + "the second.");
-                else if (name is not null) measured.Add(name);
-            }
-            else if (fn != "count" && !RecordSql.IsName(Str(m["field"])))
-                errors.Required($"/measures/{i}/field", $"{fn} reads a number field (field).");
-            else if (name is not null) measured.Add(name);
-        }
+        for (var i = 0; i < measures.Count; i++) CheckMeasure(measures[i], $"/measures/{i}", names, measured, errors);
         if (parameters["where"] is { } w && w is not JsonObject) errors.WrongType("/where", "where is an object: field to value.");
         foreach (var problem in RecordChildPick.Check(parameters["with"])) errors.WrongType("/with", problem);
         if (parameters["sort"] is { } srt
@@ -229,6 +201,34 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         errors.Expect(parameters["as"], n => n is JsonObject second
             && second.All(IsSecondName), "/as", "as maps a second column name (letters and digits) to a field of groupBy.");
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // the label of a lookup group
+    }
+
+    private static void CheckMeasure(JsonNode? node, string at, HashSet<string> names, HashSet<string> measured, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject m) { errors.WrongType(at, "A measure is an object."); return; }
+        var name = Str(m["name"]);
+        if (name is null || string.IsNullOrWhiteSpace(name) || !names.Add(name))
+            errors.Duplicate($"{at}/name", "A measure has a name of its own (the column key).");
+        var fn = Str(m["fn"]);
+        if (fn is not null && Derived.Contains(fn)) { CheckDerived(m, fn, at, measured, errors); return; }
+        // a plain measure may count or total only the rows that pass its own where (the record where grammar, with the operator form)
+        if (m["where"] is { } measureWhere && !RecordFilter.IsWhere(measureWhere, requireEntry: true))
+            errors.WrongType($"{at}/where",
+                "A measure where is an object of at least one field: a value, or operators (eq, ne, gt, gte, lt, lte, in, notIn, null).");
+        if (fn is null || !Functions.Contains(fn))
+            errors.Add(new($"{at}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min, max, share, ratio or expr."));
+        else if (m["days"] is { } daysNode)
+        {
+            if (fn is "count" or "countDistinct" || daysNode is not JsonObject { Count: 2 } days || !RecordSql.IsName(Str(days["from"]))
+                || !RecordSql.IsName(Str(days["to"])))
+                errors.WrongType($"{at}/days",
+                    "days is { from, to }: two date fields (or aliases of with) of a sum, avg, min or max measure; its value is the days from the first to "
+                    + "the second.");
+            else if (name is not null) measured.Add(name);
+        }
+        else if (fn != "count" && !RecordSql.IsName(Str(m["field"])))
+            errors.Required($"{at}/field", $"{fn} reads a number field (field).");
+        else if (name is not null) measured.Add(name);
     }
 
     private static void CheckGroups(JsonObject? parameters, IReadOnlyList<string> groups, List<DefinitionFieldError> errors)

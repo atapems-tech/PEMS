@@ -241,17 +241,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
             if (!check.Ok) return check;
         }
 
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var identity = invocation.UserName is null ? null
-            : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => new { u.Id, u.EmployeeId }).FirstOrDefaultAsync(ct);
-        var employeeId = identity?.EmployeeId;
-        var disciplineId = employeeId is null ? null
-            : await db.Employees.Where(e => e.EmployeeId == employeeId).Select(e => (int?)e.DisciplineId).FirstOrDefaultAsync(ct);
-        var context = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["employeeId"] = employeeId, ["roles"] = invocation.Roles.ToList(), ["userName"] = invocation.UserName, ["culture"] = invocation.Culture,
-            ["userId"] = identity?.Id, ["disciplineId"] = disciplineId, ["ip"] = invocation.IpAddress, ["userAgent"] = invocation.UserAgent
-        };
+        var context = await ContextAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), invocation, ct);
 
         var values = new List<object?>();
         foreach (var p in op.Method.GetParameters())
@@ -263,18 +253,26 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
 
         var service = scope.ServiceProvider.GetRequiredService(op.ServiceType);
         object? answer;
-        try
-        {
-            var task = op.Method.Invoke(service, values.ToArray())!;
-            await (Task)task;
-            answer = task.GetType().IsGenericType ? task.GetType().GetProperty("Result")!.GetValue(task) : null;
-        }
+        try { answer = await OperationReader.CallAsync(op, service, values); }
         catch (TargetInvocationException ex) when (IsBusinessRule(ex.InnerException))
         {
             return ActionOutcome.Refused(TranslatableText.Literal(ex.InnerException!.Message));
         }
 
         return OutcomeOf(scope.ServiceProvider, answer);
+    }
+
+    // what context:name gives an argument
+    private static async Task<Dictionary<string, object?>> ContextAsync(PEMSDbContext db, ActionInvocation invocation, CancellationToken ct)
+    {
+        var (userId, employeeId) = await EntityUser.OfAsync(db, invocation.UserName, ct);
+        var disciplineId = employeeId is null ? null
+            : await db.Employees.Where(e => e.EmployeeId == employeeId).Select(e => (int?)e.DisciplineId).FirstOrDefaultAsync(ct);
+        return new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["employeeId"] = employeeId, ["roles"] = invocation.Roles.ToList(), ["userName"] = invocation.UserName, ["culture"] = invocation.Culture,
+            ["userId"] = userId, ["disciplineId"] = disciplineId, ["ip"] = invocation.IpAddress, ["userAgent"] = invocation.UserAgent
+        };
     }
 
     private static bool IsBusinessRule(Exception? ex)

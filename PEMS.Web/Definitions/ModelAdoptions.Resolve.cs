@@ -120,20 +120,27 @@ public static partial class ModelAdoptions
         var mapped = Mapped(type, adopt, model, where, TableName(efType), entity.KeyProperty, ColumnOf, present, problems);
         if (problems.Count > 0) return (null, problems);
         if (baseType is null) return (mapped, []);
-        // the model reads the view [module].[model]; the writes go to the two real tables
-        if (!RecordSql.IsModelKey(type.Key, out var moduleSlug, out var modelSlug)) return (null, [$"{where}: only a model adopts an entity over two tables."]);
+        var (inView, problem) = OverTwoTables(type.Key, entity, mapped, (efType, childColumns), (baseType, baseStore!.Value, baseColumns));
+        if (inView is null) return (null, [$"{where}: {problem}"]);
+        return (inView, adopt.Write ? Unfilled(where, adopt, baseType, baseStore.Value, baseColumns, inView.Parts!.BaseKey) : []);
+    }
+
+    /// <summary>The model reads the view [module].[model]; the writes go to the two real tables.</summary>
+    private static (AdoptedTable? Table, string? Problem) OverTwoTables(string model, EntityRegistration entity, AdoptedTable mapped,
+        (IEntityType Type, HashSet<string> Columns) child, (IEntityType Type, StoreObjectIdentifier Store, HashSet<string> Columns) parent)
+    {
+        if (!RecordSql.IsModelKey(model, out var moduleSlug, out var modelSlug)) return (null, "only a model adopts an entity over two tables.");
         var key = mapped.Columns["id"];
-        if (baseType.FindProperty(entity.KeyProperty)?.GetColumnName(baseStore!.Value) is not { } baseKeyName)
-            return (null, [$"{where}: the key of {entity.Name} is not a column of its base table."]);
-        baseColumns.Remove(key);
-        if (childColumns.FirstOrDefault(c => c != key && baseColumns.Contains(c)) is { } twice)
-            return (null, [$"{where}: the column {twice} is mapped in both tables of {entity.Name}; the view cannot carry both under one name."]);
-        var table = mapped with
+        if (parent.Type.FindProperty(entity.KeyProperty)?.GetColumnName(parent.Store) is not { } parentKey)
+            return (null, $"the key of {entity.Name} is not a column of its base table.");
+        parent.Columns.Remove(key);
+        if (child.Columns.FirstOrDefault(c => c != key && parent.Columns.Contains(c)) is { } twice)
+            return (null, $"the column {twice} is mapped in both tables of {entity.Name}; the view cannot carry both under one name.");
+        return (mapped with
         {
-            Table = ModelSql.Table(moduleSlug, modelSlug), BaseColumns = baseColumns,
-                Parts = new AdoptedParts(TableName(efType), TableName(baseType), key, Bracket(baseKeyName)),
-        };
-        return (table, adopt.Write ? Unfilled(where, adopt, baseType, baseStore!.Value, baseColumns, Bracket(baseKeyName)) : []);
+            Table = ModelSql.Table(moduleSlug, modelSlug), BaseColumns = parent.Columns,
+            Parts = new AdoptedParts(TableName(child.Type), TableName(parent.Type), key, Bracket(parentKey)),
+        }, null);
     }
 
     private static List<string> Unfilled(string where, ModelAdoption adopt, IEntityType baseType, StoreObjectIdentifier store, HashSet<string> baseColumns,

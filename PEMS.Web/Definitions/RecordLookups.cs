@@ -84,55 +84,62 @@ public static partial class RecordLookups
     {
         if (parameters?["lookups"] is not { } node) return;
         if (node is not JsonArray lookups) { errors.WrongType("/lookups", "lookups is a list."); return; }
-        for (var i = 0; i < lookups.Count; i++)
-            // Label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked
-            // when it runs)
-            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(Str(l["name"]))
-                || (l["from"] is null && !(RecordLookupVia.Check(l, fields) ?? fields.Contains(Str(l["field"]) ?? "")))
-                || (l["label"] is { } lb && !IsLabelNode(lb)))   // a slug labels from a model; A template, or one per language
-                errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type",
-                    $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of "
-                    + $"a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or "
-                    + $"status field) }}."));
-            else
-            {
-                errors.ExpectOnly(l, LookupProperties, $"/lookups/{i}", "a property of a lookup");
-                // a chained lookup, and the right a label is read with
-                if (l["from"] is { } fromNode)
-                {
-                    // or the id of the row itself (another model or entity over the same table)
-                    var given = lookups.Take(i).OfType<JsonObject>()
-                        .SelectMany(e => ((e["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []).Append(Str(e["name"]))).Append("id");
-                    // or a plain id field
-                    if (l["field"] is not null || Str(fromNode) is not { } from || !given.Contains(from, StringComparer.Ordinal) && !fields.Contains(from))
-                        errors.UnknownField($"/lookups/{i}/from",
-                            "from names an earlier lookup of this list, one of its columns, id (the row itself), or a field among the fields, whose value is "
-                            + "the id of the row to label; it is given in place of field.");
-                    if (l["label"] is null) errors.Required($"/lookups/{i}/label", "A lookup with from names its label.");
-                }
-                var namesTarget = Str(l["target"]) is { } target && RecordSql.IsTypeKey(target);
-                if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : !namesTarget)
-                    errors.WrongType($"/lookups/{i}/target",
-                        "target is a model (module.model), with from: what the value of from is the id of; "
-                        + "with field only next to path: the model of the tree.");
-                if (l["labelAccess"] is { } access && Str(access) != GridAccess)
-                    errors.WrongType($"/lookups/{i}/labelAccess",
-                        "labelAccess is \"grid\": the label and the columns are read under the permission of the source.");
-                // the target model is read under this permission
-                RecordAccess.CheckPermission(l[RecordAccess.Permission], $"/lookups/{i}/permission", errors);
-                // more columns of the target row, and the yes/no column of a target the reader may not see
-                var taken = lookups.OfType<JsonObject>().Select(x => Str(x["name"])).Concat(fields).ToList();
-                if (l["columns"] is { } columns && (columns is not JsonObject map || map.Count is 0 or > MaxColumns
-                        || map.Any(c => !ColumnName.IsMatch(c.Key) || taken.Contains(c.Key, StringComparer.Ordinal) || !IsName(Str(c.Value)))))
-                    errors.Add(new($"/lookups/{i}/columns", "wrong-lookup", "Def_Err_Type",
-                        $"columns is {{ column name: a field of the target (or a readable property of a platform entity) }}, 1 to {MaxColumns}, each name a "
-                        + "new column of the rows."));
-                if (l["visibleAs"] is { } visibleAs && (!ColumnName.IsMatch(Str(visibleAs) ?? "") || taken.Contains(Str(visibleAs), StringComparer.Ordinal)
-                        || (l["columns"] as JsonObject)?.ContainsKey(Str(visibleAs)!) == true))
-                    errors.Add(new($"/lookups/{i}/visibleAs", "wrong-lookup", "Def_Err_Type",
-                        "visibleAs is the name of a new column of the rows: false when the target row exists and the reader may not see it."));
-                RecordLookupPaths.Check(l, i, errors);   // the path of a row of a tree model
-            }
+        for (var i = 0; i < lookups.Count; i++) CheckOne(lookups, i, fields, among, errors);
+    }
+
+    private static void CheckOne(JsonArray lookups, int i, IEnumerable<string> fields, string among, List<DefinitionFieldError> errors)
+    {
+        var at = $"/lookups/{i}";
+        // Label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked
+        // when it runs)
+        if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(Str(l["name"]))
+            || (l["from"] is null && !(RecordLookupVia.Check(l, fields) ?? fields.Contains(Str(l["field"]) ?? "")))
+            || (l["label"] is { } lb && !IsLabelNode(lb)))   // a slug labels from a model; A template, or one per language
+        {
+            errors.Add(new(at, "wrong-lookup", "Def_Err_Type",
+                $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of "
+                + $"a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or "
+                + $"status field) }}."));
+            return;
+        }
+        errors.ExpectOnly(l, LookupProperties, at, "a property of a lookup");
+        // a chained lookup, and the right a label is read with
+        if (l["from"] is { } from) CheckFrom(l, from, lookups.Take(i), fields, at, errors);
+        var namesTarget = Str(l["target"]) is { } target && RecordSql.IsTypeKey(target);
+        if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : !namesTarget)
+            errors.WrongType(at + "/target",
+                "target is a model (module.model), with from: what the value of from is the id of; "
+                + "with field only next to path: the model of the tree.");
+        if (l["labelAccess"] is { } access && Str(access) != GridAccess)
+            errors.WrongType(at + "/labelAccess",
+                "labelAccess is \"grid\": the label and the columns are read under the permission of the source.");
+        // the target model is read under this permission
+        RecordAccess.CheckPermission(l[RecordAccess.Permission], at + "/permission", errors);
+        // more columns of the target row, and the yes/no column of a target the reader may not see
+        var taken = lookups.OfType<JsonObject>().Select(x => Str(x["name"])).Concat(fields).ToList();
+        if (l["columns"] is { } columns && (columns is not JsonObject map || map.Count is 0 or > MaxColumns
+                || map.Any(c => !ColumnName.IsMatch(c.Key) || taken.Contains(c.Key, StringComparer.Ordinal) || !IsName(Str(c.Value)))))
+            errors.Add(new(at + "/columns", "wrong-lookup", "Def_Err_Type",
+                $"columns is {{ column name: a field of the target (or a readable property of a platform entity) }}, 1 to {MaxColumns}, each name a "
+                + "new column of the rows."));
+        if (l["visibleAs"] is { } visibleAs && (!ColumnName.IsMatch(Str(visibleAs) ?? "") || taken.Contains(Str(visibleAs), StringComparer.Ordinal)
+                || (l["columns"] as JsonObject)?.ContainsKey(Str(visibleAs)!) == true))
+            errors.Add(new(at + "/visibleAs", "wrong-lookup", "Def_Err_Type",
+                "visibleAs is the name of a new column of the rows: false when the target row exists and the reader may not see it."));
+        RecordLookupPaths.Check(l, i, errors);   // the path of a row of a tree model
+    }
+
+    // a lookup that starts from an earlier one, from the id of the row itself (another model or entity over the same table) or from a plain id field
+    private static void CheckFrom(JsonObject l, JsonNode node, IEnumerable<JsonNode?> before, IEnumerable<string> fields, string at,
+        List<DefinitionFieldError> errors)
+    {
+        var given = before.OfType<JsonObject>()
+            .SelectMany(e => ((e["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []).Append(Str(e["name"]))).Append("id");
+        if (l["field"] is not null || Str(node) is not { } from || !given.Contains(from, StringComparer.Ordinal) && !fields.Contains(from))
+            errors.UnknownField(at + "/from",
+                "from names an earlier lookup of this list, one of its columns, id (the row itself), or a field among the fields, whose value is "
+                + "the id of the row to label; it is given in place of field.");
+        if (l["label"] is null) errors.Required(at + "/label", "A lookup with from names its label.");
     }
 
     private static bool IsLabelNode(JsonNode label)
@@ -189,50 +196,53 @@ public static partial class RecordLookups
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         if (rows.Count == 0 || JsonNode.Parse(lookupsJson ?? "[]") is not JsonArray lookups) return;
-        foreach (var l in lookups.OfType<JsonObject>())
+        foreach (var l in lookups.OfType<JsonObject>()) await ApplyOneAsync(services, db, type, l, rows, roles, userName, culture, ct);
+    }
+
+    private static async Task ApplyOneAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject l,
+        IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
+    {
+        // a label two steps away
+        if (l[RecordLookupVia.Property] is not null)
+            { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); return; }
+        var column = Str(l["name"])!;
+        var source = SourceOf(type, l);   // or the value an earlier lookup gave
+        var label = LabelFor(l["label"], culture);   // one per language
+        if (RecordLookupPaths.IsPath(l[RecordLookupPaths.Property]))
         {
-            // a label two steps away
-            if (l[RecordLookupVia.Property] is not null)
-                { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); continue; }
-            var column = Str(l["name"])!;
-            var source = SourceOf(type, l);   // or the value an earlier lookup gave
-            var label = LabelFor(l["label"], culture);   // one per language
-            if (RecordLookupPaths.IsPath(l[RecordLookupPaths.Property]))
-            {
-                // the label of the target row and of its ancestors, root first (a tree model; field id = the grid's own rows)
-                var (over, path) = RecordLookupTree.Over(type, l);   // target names the tree model of a field that points to its entity
-                await RecordLookupPaths.ApplyAsync(services, db, over, path, column, label, rows, roles, userName, culture, ct);
-                continue;
-            }
-            if (source is { Type: "choice" or "status" })
-            {
-                var texts = await TitlesAsync(services, db, type, source, label, rows, roles, culture, ct);
-                foreach (var row in rows) row[column] = Labelled(row.GetValueOrDefault(source.Name), texts);
-                continue;
-            }
-            if (source is { Type: ModelReferences.Type })
-            {
-                var texts = await ReferenceTextsAsync(services, db, source, rows, roles, userName, culture, ct);
-                foreach (var row in rows)
-                    row[column] = row.GetValueOrDefault(source.Name) is string value
-                        ? texts.GetValueOrDefault(ModelReferences.Parse(value)?.ToString() ?? value) : null;
-                continue;
-            }
-            // the names of the ids of a link list that names its target
-            if (source is not null && RecordLinkTargets.Of(type, source.Name) is { } linkList)
-            {
-                await RecordLinkTargets.FillAsync(services, linkList, source.Name, column, rows, ct);
-                continue;
-            }
-            if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
-            var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
-            if (EntityLabel.IsTemplate(label) || l["columns"] is JsonObject || l["visibleAs"] is not null)
-            {
-                await WideAsync(services, db, source, l, column, label, ids, rows, roles, userName, culture, ct);
-                continue;
-            }
-            await PlainAsync(services, db, source, l, column, label, ids, rows, roles, userName, culture, ct);
+            // the label of the target row and of its ancestors, root first (a tree model; field id = the grid's own rows)
+            var (over, path) = RecordLookupTree.Over(type, l);   // target names the tree model of a field that points to its entity
+            await RecordLookupPaths.ApplyAsync(services, db, over, path, column, label, rows, roles, userName, culture, ct);
+            return;
         }
+        if (source is { Type: "choice" or "status" })
+        {
+            var texts = await TitlesAsync(services, db, type, source, label, rows, roles, culture, ct);
+            foreach (var row in rows) row[column] = Labelled(row.GetValueOrDefault(source.Name), texts);
+            return;
+        }
+        if (source is { Type: ModelReferences.Type })
+        {
+            var texts = await ReferenceTextsAsync(services, db, source, rows, roles, userName, culture, ct);
+            foreach (var row in rows)
+                row[column] = row.GetValueOrDefault(source.Name) is string value
+                    ? texts.GetValueOrDefault(ModelReferences.Parse(value)?.ToString() ?? value) : null;
+            return;
+        }
+        // the names of the ids of a link list that names its target
+        if (source is not null && RecordLinkTargets.Of(type, source.Name) is { } linkList)
+        {
+            await RecordLinkTargets.FillAsync(services, linkList, source.Name, column, rows, ct);
+            return;
+        }
+        if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
+        var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
+        if (EntityLabel.IsTemplate(label) || l["columns"] is JsonObject || l["visibleAs"] is not null)
+        {
+            await WideAsync(services, db, source, l, column, label, ids, rows, roles, userName, culture, ct);
+            return;
+        }
+        await PlainAsync(services, db, source, l, column, label, ids, rows, roles, userName, culture, ct);
     }
 
     private static async Task PlainAsync(IServiceProvider services, PEMSDbContext db, RecordField source, JsonObject l, string column, string label,

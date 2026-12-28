@@ -89,9 +89,8 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IFileSo
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        void Known(JsonObject o, CatalogInputs inputs, string at) => errors.ExpectOnly(o, inputs, at, "a setting of a workbook");
         if (parameters is null) { errors.Required("/datasets", "datasets is required."); return; }
-        Known(parameters, Properties, "");
+        Known(parameters, Properties, "", errors);
         var datasets = parameters["datasets"] as JsonObject ?? [];
         if (datasets.Count == 0) errors.Required("/datasets", "datasets names the grid data sources of the file.");
         FileDatasets.Check(datasets, errors);
@@ -106,28 +105,31 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IFileSo
             if (parameters["clear"] is { } clear && (clear is not JsonArray ranges || ranges.Any(r => Str(r) is not { } range || !RangeName.IsMatch(range))))
                 errors.WrongType("/clear", "clear is a list of ranges (D10:F35).");
         }
-        if (parameters["sheets"] is { } sheetsNode)
+        if (parameters["sheets"] is not { } sheetsNode) return;
+        if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets)
+            { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return; }
+        foreach (var (sheet, at) in errors.EachObject(sheets, "/sheets", "A sheet is { key, name, dataset, columns }."))
+            CheckSheet(sheet, at, datasets, errors);
+    }
+
+    private static void Known(JsonObject o, CatalogInputs inputs, string at, List<DefinitionFieldError> errors)
+        => errors.ExpectOnly(o, inputs, at, "a setting of a workbook");
+
+    private static void CheckSheet(JsonObject sheet, string at, JsonObject datasets, List<DefinitionFieldError> errors)
+    {
+        Known(sheet, SheetProperties, at, errors);
+        if (sheet["name"] is null) errors.Required(at + "/name", "A sheet has a name in fa and en.");
+        else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
+        if (Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset))
+            errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
+        if (sheet["columns"] is not JsonArray { Count: > 0 and <= MaxColumns } columns)
+            { errors.Required(at + "/columns", $"columns is a list of 1 to {MaxColumns} columns."); return; }
+        for (var c = 0; c < columns.Count; c++)
         {
-            if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets)
-                { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return; }
-            foreach (var (sheet, at) in errors.EachObject(sheets, "/sheets", "A sheet is { key, name, dataset, columns }."))
-            {
-                Known(sheet, SheetProperties, at);
-                if (sheet["name"] is null)
-                    errors.Required(at + "/name", "A sheet has a name in fa and en.");
-                        else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
-                if (Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset))
-                    errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
-                if (sheet["columns"] is not JsonArray { Count: > 0 and <= MaxColumns } columns)
-                    { errors.Required(at + "/columns", $"columns is a list of 1 to {MaxColumns} columns."); continue; }
-                for (var c = 0; c < columns.Count; c++)
-                {
-                    if (columns[c] is not JsonObject column || !RecordSql.IsName(Str(column["field"])))
-                        { errors.Required($"{at}/columns/{c}/field", "A column names its field."); continue; }
-                    Known(column, ColumnProperties, $"{at}/columns/{c}");
-                    DataSourceDefinitionKind.CheckLabel(column["header"], $"{at}/columns/{c}/header", errors);
-                }
-            }
+            if (columns[c] is not JsonObject column || !RecordSql.IsName(Str(column["field"])))
+                { errors.Required($"{at}/columns/{c}/field", "A column names its field."); continue; }
+            Known(column, ColumnProperties, $"{at}/columns/{c}", errors);
+            DataSourceDefinitionKind.CheckLabel(column["header"], $"{at}/columns/{c}/header", errors);
         }
     }
 

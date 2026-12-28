@@ -44,20 +44,13 @@ public static partial class ModelDefaults
                 field["hidden"] = true;
                 field["maxLength"] = ModelReferences.MaxLength;
                 break;
-            case "text" when RecordHtml.IsHtml(f.Format):
-                // rich text in the shared editor; pictures go to the model's editor.image action m.x.image (an address /a/{key}) only when images is true
-                field["kind"] = "richText";
-                if (f.Images && model is not null) field["uploadUrl"] = "/a/" + model + "." + ImageSuffix;
-                break;
-            case "text" when f.Choices.Count > 0:   // the choices are offered, another text a row holds stays
+            case "text" when f.Choices.Count > 0 && !RecordHtml.IsHtml(f.Format):   // the choices are offered, another text a row holds stays
             case "choice":
                 field["kind"] = "select";
                 if (Lines.OptionsOf(f.List) is { } listed) field["optionsFrom"] = listed; else field["options"] = ChoiceOptions(f);
                 break;
             case "text":
-                field["kind"] = f.Multiline ? "textArea" : "text";   // a multiline text with a size is a text area too (a note of 1000 characters)
-                int? maxLength = f.MaxLength ?? (f.Multiline ? null : 200);   // the size of the column (nvarchar(200) when none is given)
-                if (maxLength is { } n) field["maxLength"] = n;
+                TextKind(field, f, model);
                 break;
             case "decimal":
                 field["kind"] = "number";
@@ -75,6 +68,20 @@ public static partial class ModelDefaults
                 field["maxLength"] = 256;
                 break;
         }
+    }
+
+    private static void TextKind(JsonObject field, ModelFieldInfo f, string? model)
+    {
+        if (RecordHtml.IsHtml(f.Format))
+        {
+            // rich text in the shared editor; pictures go to the model's editor.image action m.x.image (an address /a/{key}) only when images is true
+            field["kind"] = "richText";
+            if (f.Images && model is not null) field["uploadUrl"] = "/a/" + model + "." + ImageSuffix;
+            return;
+        }
+        field["kind"] = f.Multiline ? "textArea" : "text";   // a multiline text with a size is a text area too (a note of 1000 characters)
+        int? maxLength = f.MaxLength ?? (f.Multiline ? null : 200);   // the size of the column (nvarchar(200) when none is given)
+        if (maxLength is { } n) field["maxLength"] = n;
     }
 
     private static void LookupKind(JsonObject field, ModelFieldInfo f, string? model)

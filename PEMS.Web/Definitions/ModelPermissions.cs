@@ -75,21 +75,7 @@ public static class ModelPermissions
         var db = services.GetRequiredService<PEMSDbContext>();
         var problems = new List<string>();
         var added = 0;
-        var models = await store.ListPublishedAsync(SlugKinds.Model, "core", ct);
-        var entries = new List<Entry>();
-        foreach (var model in models)
-        {
-            if (!RecordSql.IsModelKey(model.Key, out _, out _)) continue;
-            if (model.Key.Length > MaxResource)
-                { problems.Add($"model {model.Key}: the key is longer than {MaxResource} characters; its permissions are not added."); continue; }
-            var workflow = await store.GetPublishedAsync(SlugKinds.Workflow, model.Key, "core", ct);
-            entries.AddRange(Of(model.Key, TitleEn(model.TitleJson), workflow?.PayloadJson, model.PayloadJson));
-        }
-        // a module screen m.s (not a model) is opened with m.s.read
-        var modelKeys = models.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
-        foreach (var screen in await store.ListPublishedAsync(SlugKinds.Screen, "core", ct))
-            if (!modelKeys.Contains(screen.Key) && screen.Key.Length <= MaxResource && OfScreen(screen.Key, TitleEn(screen.TitleJson)) is { } entry)
-                entries.Add(entry);
+        var entries = await EntriesAsync(store, problems, ct);
         var copies = new List<(Permission Delete, string Write)>();
         var known = (await db.Permissions.Select(x => x.Name).ToListAsync(ct)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in entries)
@@ -105,10 +91,38 @@ public static class ModelPermissions
             added++;
         }
         if (added > 0) await db.SaveChangesAsync(ct);
-        // A delete permission added to a model whose write is already granted takes the grants of write once (before, write also deleted), so no role loses
-        // access
+        var copied = await GiveDeleteAsync(db, copies, ct);
+        log?.LogInformation("Model permissions: {Added} added, {Copied} grants of write given to delete.", added, copied);
+        foreach (var p in problems) log?.LogWarning("Model permission problem: {Problem}", p);
+        return problems;
+    }
+
+    // the rights of every published model, and of every module screen m.s that is no model: it is opened with m.s.read
+    private static async Task<List<Entry>> EntriesAsync(IDefinitionStore store, List<string> problems, CancellationToken ct)
+    {
+        var models = await store.ListPublishedAsync(SlugKinds.Model, "core", ct);
+        var entries = new List<Entry>();
+        foreach (var model in models)
+        {
+            if (!RecordSql.IsModelKey(model.Key, out _, out _)) continue;
+            if (model.Key.Length > MaxResource)
+                { problems.Add($"model {model.Key}: the key is longer than {MaxResource} characters; its permissions are not added."); continue; }
+            var workflow = await store.GetPublishedAsync(SlugKinds.Workflow, model.Key, "core", ct);
+            entries.AddRange(Of(model.Key, TitleEn(model.TitleJson), workflow?.PayloadJson, model.PayloadJson));
+        }
+        var modelKeys = models.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var screen in await store.ListPublishedAsync(SlugKinds.Screen, "core", ct))
+            if (!modelKeys.Contains(screen.Key) && screen.Key.Length <= MaxResource && OfScreen(screen.Key, TitleEn(screen.TitleJson)) is { } entry)
+                entries.Add(entry);
+        return entries;
+    }
+
+    /// <summary>A delete permission added to a model whose write is already granted takes the grants of write once (before, write also deleted), so no role
+    /// loses access. How many grants were given.</summary>
+    private static async Task<int> GiveDeleteAsync(PEMSDbContext db, List<(Permission Delete, string Write)> added, CancellationToken ct)
+    {
         var copied = 0;
-        foreach (var (delete, write) in copies)
+        foreach (var (delete, write) in added)
         {
             var writeId = await db.Permissions.Where(x => x.Name == write).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
             if (writeId is null) continue;
@@ -122,8 +136,6 @@ public static class ModelPermissions
             }
         }
         if (copied > 0) await db.SaveChangesAsync(ct);
-        log?.LogInformation("Model permissions: {Added} added, {Copied} grants of write given to delete.", added, copied);
-        foreach (var p in problems) log?.LogWarning("Model permission problem: {Problem}", p);
-        return problems;
+        return copied;
     }
 }

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
+using DefinitionStatus = PEMS.Domain.Entities.Definitions.DefinitionStatus;
 
 namespace PEMS.Web.Definitions;
 
@@ -81,52 +82,50 @@ public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) 
         var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
         var impact = scope.ServiceProvider.GetRequiredService<IDefinitionImpact>();
         if (await ServedDefinitions.FindAsync(definitions, reference, drafts: false, ct) is not { } served) return ([], 0);
-        var id = served.Row.Id;
-        IReadOnlyList<DefinitionVersionInfo> versions;
-        int? published;
-        if (served.IsMember)
-        {
-            versions = (await definitions.GetHeldVersionsAsync(served.Held!, ct)).Select(v => v.Info).ToList();
-            published = versions.FirstOrDefault(v => v.Status == PEMS.Domain.Entities.Definitions.DefinitionStatus.Published)?.Number;
-        }
-        else
-        {
-            var detail = await definitions.GetAsync(id, ct);
-            if (!detail.Success) return ([], 0);
-            (versions, published) = (detail.Value!.Versions, detail.Value.Summary.PublishedVersion);
-        }
+        if (await VersionsAsync(definitions, served, ct) is not (var versions, var published)) return ([], 0);
 
         var rows = new List<object>();
         foreach (var v in versions.OrderByDescending(v => v.Number))
         {
-            var verdict = "";
-            var reason = "";
-            if (v.Number != published && v.Status is PEMS.Domain.Entities.Definitions.DefinitionStatus.Retired
-                or PEMS.Domain.Entities.Definitions.DefinitionStatus.Published)
-            {
-                var report = served.IsMember ? await impact.PrecheckHeldRollbackAsync(served.Held!, v.Number, ct)
-                    : await impact.PrecheckRollbackAsync(id, v.Number, ct);
-                (verdict, reason) = (report.Verdict, report.Text());
-            }
-            else if (v.Status is PEMS.Domain.Entities.Definitions.DefinitionStatus.Draft or PEMS.Domain.Entities.Definitions.DefinitionStatus.Validated)
-            {
-                var report = await impact.PrecheckPublishAsync(id, ct);
-                (verdict, reason) = (report.Verdict, report.Text());
-            }
+            var report = await ReportAsync(impact, served, v, published, ct);
             rows.Add(new Dictionary<string, object?>
             {
                 ["versionRef"] = reference + ":" + v.Number, ["ref"] = reference, ["number"] = v.Number, ["status"] = v.Status.ToString(),
-                    ["hash"] = v.ContentHash.Length > 12 ? v.ContentHash[..12] : v.ContentHash,
-                ["summary"] = v.ChangeSummary ?? "", ["previewUrl"] = $"{DefinitionEditorLinks.Preview(reference)}&version={v.Number}",
-                    ["createdAt"] = v.CreatedAtUtc.ToString("s", System.Globalization.CultureInfo.InvariantCulture),
-                ["publishedAt"] = v.PublishedAtUtc?.ToString("s", System.Globalization.CultureInfo.InvariantCulture) ?? "", ["publishedBy"] = v.PublishedBy
-                    ?? "",
-                ["retiredAt"] = v.RetiredAtUtc?.ToString("s", System.Globalization.CultureInfo.InvariantCulture)
-                    ?? "", ["verdict"] = verdict, ["reason"] = reason,
+                ["hash"] = v.ContentHash.Length > 12 ? v.ContentHash[..12] : v.ContentHash, ["summary"] = v.ChangeSummary ?? "",
+                ["previewUrl"] = $"{DefinitionEditorLinks.Preview(reference)}&version={v.Number}", ["createdAt"] = Time(v.CreatedAtUtc),
+                ["publishedAt"] = Time(v.PublishedAtUtc), ["publishedBy"] = v.PublishedBy ?? "", ["retiredAt"] = Time(v.RetiredAtUtc),
+                ["verdict"] = report?.Verdict ?? "", ["reason"] = report?.Text() ?? "",
             });
         }
         return (rows, rows.Count);
     }
+
+    private static string Time(DateTime? at) => at?.ToString("s", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+
+    /// <summary>The versions of a definition and the number of the published one; null when the definition is gone.</summary>
+    private static async Task<(IReadOnlyList<DefinitionVersionInfo> Versions, int? Published)?> VersionsAsync(IDefinitionService definitions,
+        ServedDefinition served, CancellationToken ct)
+    {
+        if (served.IsMember)
+        {
+            var held = (await definitions.GetHeldVersionsAsync(served.Held!, ct)).Select(v => v.Info).ToList();
+            return (held, held.FirstOrDefault(v => v.Status == DefinitionStatus.Published)?.Number);
+        }
+        var detail = await definitions.GetAsync(served.Row.Id, ct);
+        return detail.Success ? (detail.Value!.Versions, detail.Value.Summary.PublishedVersion) : null;
+    }
+
+    /// <summary>What would happen if the version were published: a draft for the first time, an earlier one again. Null for the version in use.</summary>
+    private static async Task<ImpactReport?> ReportAsync(IDefinitionImpact impact, ServedDefinition served, DefinitionVersionInfo version, int? published,
+        CancellationToken ct)
+        => version.Status switch
+        {
+            DefinitionStatus.Draft or DefinitionStatus.Validated => await impact.PrecheckPublishAsync(served.Row.Id, ct),
+            DefinitionStatus.Retired or DefinitionStatus.Published when version.Number != published => served.IsMember
+                ? await impact.PrecheckHeldRollbackAsync(served.Held!, version.Number, ct)
+                : await impact.PrecheckRollbackAsync(served.Row.Id, version.Number, ct),
+            _ => null,
+        };
 }
 
 /// <summary>The difference between two versions (filters <c>ref</c>, <c>from</c> and <c>to</c>, the version numbers): <c>pointer</c>, <c>change</c> (added,

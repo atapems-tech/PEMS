@@ -89,17 +89,21 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         RecordGates.CheckParameter(parameters, errors);   // "gate" names a row gate of the model
         RecordOtherSide.Check(parameters, fields, errors);   // the other side of a two-sided link row
         RecordLookups.Check(parameters, RecordOtherSide.Name(parameters) is { } otherName ? [.. fields, otherName] : fields, "fields", errors);
-        // the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns and the second names
-        RecordReadColumns.Check(parameters,
-            fields.Concat(RecordOtherSide.Added(parameters)).Concat((parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
-            .SelectMany(l => new[] { Str(l["name"]), Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []))
-                .OfType<string>())
-            // and the phase columns
-            .Concat((parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []).Concat(PhaseColumns.Names(parameters?[PhaseColumns.Property])),
-                errors);
+        CheckReadColumns(parameters, fields, errors);
         CheckSecondNames(parameters, IsField, errors);
         errors.AddRange(GridOverlaps.Validate(parameters, fields, "id"));
         CheckTree(parameters, IsField, errors);
+    }
+
+    // the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns, the second names and
+    // the phase columns
+    private static void CheckReadColumns(JsonObject? parameters, IReadOnlyList<string> fields, List<DefinitionFieldError> errors)
+    {
+        var looked = (parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
+            .SelectMany(l => new[] { Str(l["name"]), Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []))
+            .OfType<string>();
+        RecordReadColumns.Check(parameters, [.. fields, .. RecordOtherSide.Added(parameters), .. looked,
+            .. (parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? [], .. PhaseColumns.Names(parameters?[PhaseColumns.Property])], errors);
     }
 
     /// <summary><c>as</c> gives a read column a second name, so a page keeps binding the names it bound before.</summary>

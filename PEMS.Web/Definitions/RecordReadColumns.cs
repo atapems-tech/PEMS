@@ -91,16 +91,7 @@ public static partial class RecordReadColumns
             var newest = $"ROW_NUMBER() OVER (PARTITION BY {parent} ORDER BY {order}{id} DESC)";
             return $"SELECT x.[k], x.[v] FROM (SELECT {parent} AS [k], {column} AS [v], {newest} AS [n] FROM {from}) x WHERE x.[n] = 1;";
         }
-        // one composed text per child row, in the order of the child rows
-        if (measure == "list" && Str(count["text"]) is { } text)
-        {
-            // the texts are worked out in an inner select: an aggregate cannot be over an expression that holds a sub-select (a property of a looked-up row)
-            var by = Str(count["order"]) is { } listOrder ? RecordSql.Column(child, listOrder) : "NULL";
-            var separator = filter.Param(Str(count["separator"]) ?? ", ");
-            var composed = RecordListTexts.Sql(child, text, filter.Param, models);
-            return $"SELECT x.[k], STRING_AGG(CONVERT(nvarchar(max), x.[v]), {separator}) WITHIN GROUP (ORDER BY x.[o], x.[i]) AS [v] "
-                + $"FROM (SELECT {parent} AS [k], {composed} AS [v], {by} AS [o], {id} AS [i] FROM {from}) x GROUP BY x.[k];";
-        }
+        if (measure == "list" && Str(count["text"]) is { } text) return TextsSql(child, count, text, parent, from, filter, models);
         // the values of the field of the child rows of each parent as one comma list (the ids a card may be dropped on)
         if (measure == "list")
             return $"SELECT {parent} AS [k], STRING_AGG(CONVERT(nvarchar(60), {column}), ',') WITHIN GROUP (ORDER BY {column}) AS [v] FROM {from} GROUP BY "
@@ -113,6 +104,18 @@ public static partial class RecordReadColumns
             _ => $"MAX({column})",
         };
         return $"SELECT {parent} AS [k], {aggregate} AS [v] FROM {from} GROUP BY {parent};";
+    }
+
+    // one composed text per child row, in the order of the child rows; the texts are worked out in an inner select: an aggregate cannot be over an expression
+    // that holds a sub-select (a property of a looked-up row)
+    private static string TextsSql(RecordType child, JsonObject count, string text, string parent, string from, RecordFilter filter,
+        IReadOnlyDictionary<string, RecordType>? models)
+    {
+        var by = Str(count["order"]) is { } order ? RecordSql.Column(child, order) : "NULL";
+        var separator = filter.Param(Str(count["separator"]) ?? ", ");
+        var composed = RecordListTexts.Sql(child, text, filter.Param, models);
+        return $"SELECT x.[k], STRING_AGG(CONVERT(nvarchar(max), x.[v]), {separator}) WITHIN GROUP (ORDER BY x.[o], x.[i]) AS [v] "
+            + $"FROM (SELECT {parent} AS [k], {composed} AS [v], {by} AS [o], {RecordSql.Column(child, "id")} AS [i] FROM {from}) x GROUP BY x.[k];";
     }
 
     private static string TreeSql(RecordType own, string tree, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, string? userName,

@@ -159,27 +159,30 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         var unread = p[RecordRowFind.Refuse] is null ? null : await RefusalTexts.HiddenAsync(services, type, ct);
         foreach (var matched in ids)
         {
-            if (await RecordFields.RowAsync(db, type, matched, ct) is not { } current) continue;
-            // the row a find gives for this row, then the refusals over it, before the change
-            var posted = invocation.Values.AsRoot();
-            var shown = RecordPosting.Shown(current);
-            if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return ActionOutcome.NotSetUp;
-            if (RecordRowFind.Refused(p, posted, shown, found, Clock.Now, unread) is { } refusal) return ActionOutcome.Refused(refusal);
-            if (Deletes(p))
-            {
-                if (RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, matched, invocation.UserName, ct, current,
-                    deleting: true)) is { } kept)
-                    return kept;
-                if (await RecordDeleteAction.RemoveAsync(services, db, type, matched, current, invocation.UserName, ct) is { } inUse) return inUse;
-                changed++;
-                continue;
-            }
-            var (changes, problem) = Changes(type, set, invocation.Values, current, invocation.UserName, found);
-            if (changes is null) return ActionOutcome.Refused(problem!);
-            if (await RecordWrites.UpdateAsync(services, db, type, matched, current, changes, invocation.UserName, ct) is { } refused) return refused;
-            changed++;
+            var (refused, done) = await ChangeAsync(services, db, type, matched, set, unread, invocation, ct);
+            if (refused is not null) return refused;
+            if (done) changed++;
         }
         return ActionOutcome.Done(null, null,
             new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = changed.ToString(CultureInfo.InvariantCulture) });
+    }
+
+    // changes or deletes one of the rows; false when it is gone
+    private static async Task<(ActionOutcome? Refused, bool Done)> ChangeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+        JsonObject set, IReadOnlySet<string>? unread, ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters!;
+        if (await RecordFields.RowAsync(db, type, id, ct) is not { } current) return (null, false);
+        // the row a find gives for this row, then the refusals over it, before the change
+        var posted = invocation.Values.AsRoot();
+        var shown = RecordPosting.Shown(current);
+        if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return (ActionOutcome.NotSetUp, false);
+        if (RecordRowFind.Refused(p, posted, shown, found, Clock.Now, unread) is { } refusal) return (ActionOutcome.Refused(refusal), false);
+        if (Deletes(p))
+            return RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, id, invocation.UserName, ct, current, deleting: true))
+                is { } kept ? (kept, false) : (await RecordDeleteAction.RemoveAsync(services, db, type, id, current, invocation.UserName, ct), true);
+        var (changes, problem) = Changes(type, set, invocation.Values, current, invocation.UserName, found);
+        return changes is null ? (ActionOutcome.Refused(problem!), false)
+            : (await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct), true);
     }
 }

@@ -116,11 +116,10 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         if (refusal is not null) return stopped ?? ActionOutcome.Refused(refusal);
 
         var changes = moved is null ? [] : new Dictionary<string, object?>(StringComparer.Ordinal) { [startField!] = moved.Start, [endField!] = moved.End };
-        if (mode == "lane" || mode == "day" && laneField is not null && values.ContainsKey("to"))   // a calendar with lanes: the drop names the lane too
-        {
-            changes[laneField!] = LaneOf(RecordFields.Of(type, laneField!)!, invocation);
-            if (changes[laneField!] is EntityJson.NotConvertible) return ActionOutcome.Refused("to", RefusalTexts.NotValid);
-        }
+        // a calendar with lanes: the drop names the lane too
+        if (laneField is not null && (mode == "lane" || mode == "day" && values.ContainsKey("to"))
+            && (changes[laneField] = LaneOf(RecordFields.Of(type, laneField)!, invocation)) is EntityJson.NotConvertible)
+            return ActionOutcome.Refused("to", RefusalTexts.NotValid);
         var version = values.GetValueOrDefault("version") is { Length: > 0 } posted ? posted : null;
         return await RecordWrites.UpdateAsync(services, db, type, id, row!, changes, invocation.UserName, ct, p, version) ?? ActionOutcome.Done();
     }

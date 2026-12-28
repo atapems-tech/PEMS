@@ -79,53 +79,60 @@ public static partial class RecordReminders
             { errors.WrongType("/reminders", $"reminders is a list of 1 to {MaxReminders} reminders."); return; }
         var names = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < a.Count; i++)
-        {
-            var at = $"/reminders/{i}";
-            if (a[i] is not JsonObject o) { errors.WrongType(at, "A reminder is an object { name, when, to, title, message, url, where }."); continue; }
-            errors.ExpectOnly(o, Properties, at, "a property of a reminder");
-            if (Str(o["name"]) is not { } name || !RecordSql.IsName(name))
-                errors.InvalidName($"{at}/name", "A reminder name starts with a small letter and has letters and digits only (or is a slug).");
-            else if (!names.Add(name)) errors.Duplicate($"{at}/name", $"The reminder '{name}' is declared twice.");
-            // at and stamp come together, two date-time fields of the model
-            if (o["at"] is not null || o["stamp"] is not null)
-                foreach (var k in new[] { "at", "stamp" })
-                    if (type.Field(Str(o[k])) is not { Type: "datetime" })
-                        errors.UnknownField($"{at}/{k}",
-                            "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together.");
-            if (o["daily"] is { } daily && !IsYesNo(daily) && !(Str(daily) is { Length: > 0 and <= 100 } setting
-                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_'))) errors.WrongType($"{at}/daily",
-                        "daily is true, false or the name of an app setting.");
-            if (o["time"] is { } time && (ReminderSchedule.Time(Str(time)) is null || o["at"] is not null))
-                errors.WrongType($"{at}/time", "time is the time of day of a daily reminder, for example \"07:30\".");
-            if (o["when"] is null && (o["at"] is not null || o["where"] is JsonObject { Count: > 0 })) { }
-            else if (Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
-                errors.Add(new($"{at}/when", "invalid-expression", "Def_Err_Type",
-                    "when is an expression over values, true for a row that needs the reminder."));
-            if (o["to"] is not JsonArray to || to.Count is 0 || to.Count > MaxRecipients)
-                errors.Required($"{at}/to", $"to lists 1 to {MaxRecipients} user fields of the record type.");
-            else
-                for (var j = 0; j < to.Count; j++)
-                    if (Str(to[j]) is not { } f || !IsPerson(type, f))
-                        errors.UnknownField($"{at}/to/{j}",
-                            "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id.");
-            foreach (var k in new[] { "title", "message" })
-                if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
-                else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
-            if (o["url"] is not null   // without one it leads to the record
-                && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
-                || url.Length > 300))
-                errors.Required($"{at}/url", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}.");
-            MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);
-            foreach (var k in new[] { "title", "message", "url" })
-                foreach (var n in Placeholders(o[k]).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
-                    if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) : type.Readable(n)))
-                        errors.UnknownField($"{at}/{k}", $"'{{{n}}}' is not a field of the record type.");
-            if (o["where"] is null) continue;
-            if (o["where"] is not JsonObject where) { errors.WrongType($"{at}/where", "where is an object: field to value."); continue; }
-            if (!RecordFilter.IsWhere(where)) errors.WrongType($"{at}/where", RecordFilter.WhereShape);
-            foreach (var n in RecordWhere.FieldNames(where))
-                if (!type.Readable(n)) errors.UnknownField($"{at}/where/{n}", $"'{n}' is not a field of the record type.");
-        }
+            if (a[i] is JsonObject o) CheckReminder(o, $"/reminders/{i}", names, type, errors);
+            else errors.WrongType($"/reminders/{i}", "A reminder is an object { name, when, to, title, message, url, where }.");
+    }
+
+    private static void CheckReminder(JsonObject o, string at, HashSet<string> names, RecordType type, List<DefinitionFieldError> errors)
+    {
+        errors.ExpectOnly(o, Properties, at, "a property of a reminder");
+        if (Str(o["name"]) is not { } name || !RecordSql.IsName(name))
+            errors.InvalidName($"{at}/name", "A reminder name starts with a small letter and has letters and digits only (or is a slug).");
+        else if (!names.Add(name)) errors.Duplicate($"{at}/name", $"The reminder '{name}' is declared twice.");
+        CheckTime(o, at, type, errors);
+        if (o["to"] is not JsonArray to || to.Count is 0 || to.Count > MaxRecipients)
+            errors.Required($"{at}/to", $"to lists 1 to {MaxRecipients} user fields of the record type.");
+        else
+            for (var j = 0; j < to.Count; j++)
+                if (Str(to[j]) is not { } f || !IsPerson(type, f))
+                    errors.UnknownField($"{at}/to/{j}",
+                        "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id.");
+        foreach (var k in new[] { "title", "message" })
+            if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
+            else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
+        if (o["url"] is not null   // without one it leads to the record
+            && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
+            || url.Length > 300))
+            errors.Required($"{at}/url", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}.");
+        MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);
+        foreach (var k in new[] { "title", "message", "url" })
+            foreach (var n in Placeholders(o[k]).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
+                if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) : type.Readable(n)))
+                    errors.UnknownField($"{at}/{k}", $"'{{{n}}}' is not a field of the record type.");
+        if (o["where"] is null) return;
+        if (o["where"] is not JsonObject where) { errors.WrongType($"{at}/where", "where is an object: field to value."); return; }
+        if (!RecordFilter.IsWhere(where)) errors.WrongType($"{at}/where", RecordFilter.WhereShape);
+        foreach (var n in RecordWhere.FieldNames(where))
+            if (!type.Readable(n)) errors.UnknownField($"{at}/where/{n}", $"'{n}' is not a field of the record type.");
+    }
+
+    // when a reminder is sent: daily at a time, or once at a time of the record
+    private static void CheckTime(JsonObject o, string at, RecordType type, List<DefinitionFieldError> errors)
+    {
+        // at and stamp come together, two date-time fields of the model
+        if (o["at"] is not null || o["stamp"] is not null)
+            foreach (var k in new[] { "at", "stamp" })
+                if (type.Field(Str(o[k])) is not { Type: "datetime" })
+                    errors.UnknownField($"{at}/{k}",
+                        "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together.");
+        if (o["daily"] is { } daily && !IsYesNo(daily) && !(Str(daily) is { Length: > 0 and <= 100 } setting
+                && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_'))) errors.WrongType($"{at}/daily",
+                    "daily is true, false or the name of an app setting.");
+        if (o["time"] is { } time && (ReminderSchedule.Time(Str(time)) is null || o["at"] is not null))
+            errors.WrongType($"{at}/time", "time is the time of day of a daily reminder, for example \"07:30\".");
+        if (o["when"] is null && (o["at"] is not null || o["where"] is JsonObject { Count: > 0 })) return;
+        if (Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
+            errors.Add(new($"{at}/when", "invalid-expression", "Def_Err_Type", "when is an expression over values, true for a row that needs the reminder."));
     }
 
     private static bool IsPerson(RecordType type, string name) => name.Split('.') is [var lookup, var there]

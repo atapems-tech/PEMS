@@ -220,30 +220,29 @@ public static class ComponentTemplate
                 return copy;
             case JsonArray a:
                 var list = new JsonArray();
-                foreach (var child in a)
-                {
-                    // `"each": "${list}"` repeats the instance for every item of the array parameter; the id gets the position
-                    if (child is JsonObject rep && rep.ContainsKey("each")) { foreach (var made in Repeated(rep, values)) list.Add(made); continue; }
-                    // `"if": "${name}"` on an instance keeps it only when the parameter is set (and not false, not empty): an optional part of a template
-                    if (child is JsonObject inst && inst.ContainsKey("if"))
-                    {
-                        var keep = Substitute(inst["if"], values);
-                        if (keep is null || Off(keep) || Str(keep) == "") continue;
-                        var withoutIf = (JsonObject)inst.DeepClone();
-                        withoutIf.Remove("if");
-                        var r2 = Substitute(withoutIf, values);
-                        if (r2 is not null) list.Add(r2);
-                        continue;
-                    }
-                    var r = Substitute(child, values);
-                    if (r is not null) list.Add(r);
-                }
+                foreach (var made in a.SelectMany(child => Entries(child, values))) list.Add(made);
                 return list;
             default:
                 return node.DeepClone();
         }
     }
+    // what an entry of a list becomes: itself; nothing, when its "if" ("${name}") is unset, false or empty (an optional part of a template); or one for each
+    // item of the array its "each" ("${list}") names
+    private static IEnumerable<JsonNode> Entries(JsonNode? entry, IReadOnlyDictionary<string, JsonNode?> values)
+    {
+        if (entry is JsonObject repeated && repeated.ContainsKey("each")) return Repeated(repeated, values);
+        if (entry is JsonObject optional && optional.ContainsKey("if"))
+        {
+            var keep = Substitute(optional["if"], values);
+            if (keep is null || Off(keep) || Str(keep) == "") return [];
+            optional = (JsonObject)optional.DeepClone();
+            optional.Remove("if");
+            entry = optional;
+        }
+        return Substitute(entry, values) is { } made ? [made] : [];
+    }
 
+    // the instance once for every item of the array its "each" names; the id gets the position
     // the instance once for every item of the array its "each" names
     private static IEnumerable<JsonObject> Repeated(JsonObject rep, IReadOnlyDictionary<string, JsonNode?> values)
     {

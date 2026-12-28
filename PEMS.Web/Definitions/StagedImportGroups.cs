@@ -112,42 +112,7 @@ public static class StagedImportGroups
         var rows = new List<Dictionary<string, string>>();
         for (var b = 0; b < blocks.Count; b++)
         {
-            var values = new Dictionary<string, string>(StringComparer.Ordinal);
-            // the cell of a column goes to the field, normalised; a cell that is no date or number is left out
-            bool Put(Field field, int column)
-            {
-                var value = field.Kind switch
-                {
-                    "date" => date(column),
-                    "int" => int.TryParse(text(column), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)
-                        ? n.ToString(CultureInfo.InvariantCulture) : null,
-                    _ => text(column),
-                };
-                if (value is null) return false;
-                if (field.Normalize is not null) value = StagedImportParser.Normalize(value, field.Normalize);
-                foreach (var name in field.Also.Prepend(field.Name)) values[name] = value;
-                return true;
-            }
-            var columns = Enumerable.Range(blocks[b].Start, Math.Max(0, Math.Min(blocks[b].End, headers.Count - 1) - blocks[b].Start + 1))
-                .Where(c => text(c).Length > 0).ToList();
-            if (spec.Pick == "nearest")   // each field takes the filled cell of the nearest column of the block (to its anchor) whose header it names
-            {
-                foreach (var field in spec.Fields)
-                    if (columns.Where(c => field.Matches(headers[c])).OrderBy(c => Math.Abs(c - blocks[b].Centre)).ThenBy(c => c).Cast<int?>()
-                        .FirstOrDefault() is { } nearest) Put(field, nearest);
-            }
-            else
-            {
-                var free = spec.Fields.ToList();
-                foreach (var c in columns)
-                    if (free.FirstOrDefault(f => f.Matches(headers[c])) is { } field && Put(field, c)) free.RemoveAll(f => f.Name == field.Name);
-            }
-            if (spec.EmptyWhen.Count > 0 && spec.EmptyWhen.All(f => !values.TryGetValue(f, out var v) || v.Length == 0)) continue;
-            // a placeholder in the key column (W.F.C) is no block
-            if (spec.DropWhen is { Count: > 0 } drop
-                && drop.Any(d => values.TryGetValue(d.Key, out var v) && d.Value.Any(w => string.Equals(w, v, StringComparison.OrdinalIgnoreCase)))) continue;
-            foreach (var (to, from) in spec.Fallback)
-                if (!values.ContainsKey(to) && values.TryGetValue(from, out var fromValue)) values[to] = fromValue;
+            if (ValuesOf(spec, blocks[b], headers, text, date) is not { } values) continue;
             if (spec.IndexField is { } index && !values.ContainsKey(index)) values[index] = b.ToString(CultureInfo.InvariantCulture);
             rows.Add(values);
         }
@@ -158,6 +123,48 @@ public static class StagedImportGroups
                 : "\u0000" + x.At.ToString(CultureInfo.InvariantCulture), StringComparer.Ordinal)
                 .Select(g => g.Select(x => x.Row).OrderByDescending(r => spec.Prefer.Count(f => r.TryGetValue(f, out var v) && v.Length > 0)).First()).ToList();
         return rows.Select(r => (IReadOnlyDictionary<string, string>)r).ToList();
+    }
+
+    /// <summary>The fields of one block; null when the block is empty or a placeholder.</summary>
+    private static Dictionary<string, string>? ValuesOf(Spec spec, Block block, IReadOnlyList<string> headers, Func<int, string> text, Func<int, string?> date)
+    {
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        // the cell of a column goes to the field, normalised; a cell that is no date or number is left out
+        bool Put(Field field, int column)
+        {
+            var value = field.Kind switch
+            {
+                "date" => date(column),
+                "int" => int.TryParse(text(column), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)
+                    ? n.ToString(CultureInfo.InvariantCulture) : null,
+                _ => text(column),
+            };
+            if (value is null) return false;
+            if (field.Normalize is not null) value = StagedImportParser.Normalize(value, field.Normalize);
+            foreach (var name in field.Also.Prepend(field.Name)) values[name] = value;
+            return true;
+        }
+        var columns = Enumerable.Range(block.Start, Math.Max(0, Math.Min(block.End, headers.Count - 1) - block.Start + 1))
+            .Where(c => text(c).Length > 0).ToList();
+        if (spec.Pick == "nearest")   // each field takes the filled cell of the nearest column of the block (to its anchor) whose header it names
+        {
+            foreach (var field in spec.Fields)
+                if (columns.Where(c => field.Matches(headers[c])).OrderBy(c => Math.Abs(c - block.Centre)).ThenBy(c => c).Cast<int?>()
+                    .FirstOrDefault() is { } nearest) Put(field, nearest);
+        }
+        else
+        {
+            var free = spec.Fields.ToList();
+            foreach (var c in columns)
+                if (free.FirstOrDefault(f => f.Matches(headers[c])) is { } field && Put(field, c)) free.RemoveAll(f => f.Name == field.Name);
+        }
+        if (spec.EmptyWhen.Count > 0 && spec.EmptyWhen.All(f => !values.TryGetValue(f, out var v) || v.Length == 0)) return null;
+        // a placeholder in the key column (W.F.C) is no block
+        if (spec.DropWhen is { Count: > 0 } drop
+            && drop.Any(d => values.TryGetValue(d.Key, out var v) && d.Value.Any(w => string.Equals(w, v, StringComparison.OrdinalIgnoreCase)))) return null;
+        foreach (var (to, from) in spec.Fallback)
+            if (!values.ContainsKey(to) && values.TryGetValue(from, out var fromValue)) values[to] = fromValue;
+        return values;
     }
 
     /// <summary>The start check of the profile's <c>groups</c>, each problem at its pointer.</summary>

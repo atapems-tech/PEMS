@@ -306,27 +306,9 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
                 _notes.Add(text);
 
             var saved = current is null ? null : new Dictionary<string, object?>(current, StringComparer.Ordinal);
-            var write = Str(one["write"]) ?? "none";
-            if (write != "none")
-            {
-                var values = new Dictionary<string, object?>(StringComparer.Ordinal);
-                if (Fill(one["set"], type, roots, values) is { } unfit) return (unfit, null);
-                if (write == "create")
-                {
-                    if (await RecordWrites.CreateAsync(services, db, type, values, invocation.UserName, invocation.Roles, null, ct) is { } uncreated)
-                        return (uncreated, null);
-                    saved = values;
-                }
-                else
-                {
-                    if (current is null || RecordLookups.Id(current.GetValueOrDefault("id")) is not { } id) return (ActionOutcome.NotSetUp, null);
-                    foreach (var (name, value) in values) saved![name] = value;
-                    var changes = values.Where(v => !RecordWriteAction.Same(v.Value, current.GetValueOrDefault(v.Key)))
-                        .ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
-                    if (changes.Count > 0 && await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct) is { } unwritten)
-                        return (unwritten, null);
-                }
-            }
+            var (unwritten, written) = await WriteAsync(one, roots, current, saved);
+            if (unwritten is not null) return (unwritten, null);
+            saved = written;
             if (Str(one["step"]) is { } step)
             {
                 if (RecordLookups.Id(saved?.GetValueOrDefault("id")) is not { } id) return (ActionOutcome.NotSetUp, null);
@@ -336,6 +318,25 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
             foreach (var child in (one["children"] as JsonArray ?? []).OfType<JsonObject>())
                 if (await ChildAsync(child, roots, saved, sets) is { } refused) return (refused, null);
             return (null, saved);
+        }
+
+        // the write of a case: none, create or update; the row as it is afterwards
+        private async Task<(ActionOutcome? Refused, Dictionary<string, object?>? Saved)> WriteAsync(JsonObject one, Dictionary<string, object?> roots,
+            Dictionary<string, object?>? current, Dictionary<string, object?>? saved)
+        {
+            var write = Str(one["write"]) ?? "none";
+            if (write == "none") return (null, saved);
+            var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+            if (Fill(one["set"], type, roots, values) is { } unfit) return (unfit, null);
+            if (write == "create")
+                return await RecordWrites.CreateAsync(services, db, type, values, invocation.UserName, invocation.Roles, null, ct) is { } uncreated
+                    ? (uncreated, null) : (null, values);
+            if (current is null || RecordLookups.Id(current.GetValueOrDefault("id")) is not { } id) return (ActionOutcome.NotSetUp, null);
+            foreach (var (name, value) in values) saved![name] = value;
+            var changes = values.Where(v => !RecordWriteAction.Same(v.Value, current.GetValueOrDefault(v.Key)))
+                .ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
+            return changes.Count > 0 && await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct) is { } unwritten
+                ? (unwritten, null) : (null, saved);
         }
 
         private async Task<ActionOutcome?> ChildAsync(JsonObject child, Dictionary<string, object?> roots, Dictionary<string, object?>? saved, RecordSets sets)

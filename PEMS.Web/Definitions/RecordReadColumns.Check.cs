@@ -16,59 +16,38 @@ public static partial class RecordReadColumns
     {
         if (parameters is null) return;
         var names = new HashSet<string>(taken, StringComparer.Ordinal) { "id" };
-        bool New(JsonObject o, string at)
-        {
-            var name = Str(o["name"]);
-            if (name is not null && RecordLookups.ColumnName.IsMatch(name) && names.Add(name)) return true;
-            errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first), not a field, a lookup column or another "
-                + "added column.");
-            return false;
-        }
-        IEnumerable<(JsonObject Item, string At)> List(string key)
-        {
-            if (parameters[key] is not { } node) yield break;
-            if (node is not JsonArray list || list.Count is 0 or > MaxColumns || list.Any(x => x is not JsonObject))
-            {
-                errors.WrongType("/" + key, $"{key} is a list of 1 to {MaxColumns} objects.");
-                yield break;
-            }
-            for (var i = 0; i < list.Count; i++) yield return ((JsonObject)list[i]!, $"/{key}/{i}");
-        }
-
         var own = new HashSet<string>(names, StringComparer.Ordinal);
-        foreach (var (c, at) in List("counts"))
-        {
-            New(c, at);
-            CheckCount(c, at, own, errors);
-        }
-        foreach (var (c, at) in List(RecordSourceCounts.Property))   // how many rows of another source name the row
-        {
-            New(c, at);
-            RecordSourceCounts.Check(c, at, own, errors);
-        }
-        foreach (var (n, at) in List(RecordNearest.Property))   // the record whose number is nearest to a text of the row
-        {
-            New(n, at);
-            RecordNearest.Check(n, at, own, errors);
-        }
-        foreach (var (l, at) in List("labels"))
-        {
-            // the names before this one are what a template may read
-            var readable = names.ToHashSet(StringComparer.Ordinal);
-            New(l, at);
-            var template = Str(l["template"]);
-            if (!EntityLabel.IsTemplate(template) || !RecordLookups.IsLabel(template))
-                errors.WrongType(at + "/template", "template is a text with {column} placeholders, such as \"{firstName} {lastName}\".");
-            else if (RecordLookups.Names(template!).FirstOrDefault(n => !readable.Contains(n)) is { } unknown)
-                errors.NotExposed(at + "/template", $"'{unknown}' of the template is not a column of the rows (a field, a lookup column or a count).");
-        }
-        foreach (var (c, at) in List("computed"))
-        {
-            New(c, at);
-            CheckComputed(c, at, names, errors);
-        }
+        Each("counts", (c, at, _) => CheckCount(c, at, own, errors));
+        Each(RecordSourceCounts.Property, (c, at, _) => RecordSourceCounts.Check(c, at, own, errors));   // how many rows of another source name the row
+        Each(RecordNearest.Property, (n, at, _) => RecordNearest.Check(n, at, own, errors));   // the record whose number is nearest to a text of the row
+        Each("labels", (l, at, before) => CheckLabel(l, at, before, errors));
+        Each("computed", (c, at, _) => CheckComputed(c, at, names, errors));
         errors.Expect(parameters["limit"], n => WholeNumber(n) is >= 1 and <= MaxLimit, "/limit",
             $"limit is a whole number from 1 to {MaxLimit}: the most rows the grid can reach.");
+        // each entry of a list, with the names before it; its own is a new one
+        void Each(string key, Action<JsonObject, string, HashSet<string>> check)
+        {
+            if (parameters[key] is not { } node) return;
+            if (node is not JsonArray list || list.Count is 0 or > MaxColumns || list.Any(x => x is not JsonObject))
+                { errors.WrongType("/" + key, $"{key} is a list of 1 to {MaxColumns} objects."); return; }
+            foreach (var (item, i) in list.Select((x, n) => ((JsonObject)x!, n)))
+            {
+                var (at, before) = ($"/{key}/{i}", names.ToHashSet(StringComparer.Ordinal));
+                if (Str(item["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || !names.Add(name))
+                    errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first), not a field, a lookup column or "
+                        + "another added column.");
+                check(item, at, before);
+            }
+        }
+    }
+
+    private static void CheckLabel(JsonObject l, string at, HashSet<string> readable, List<DefinitionFieldError> errors)
+    {
+        var template = Str(l["template"]);
+        if (!EntityLabel.IsTemplate(template) || !RecordLookups.IsLabel(template))
+            errors.WrongType(at + "/template", "template is a text with {column} placeholders, such as \"{firstName} {lastName}\".");
+        else if (RecordLookups.Names(template!).FirstOrDefault(n => !readable.Contains(n)) is { } unknown)
+            errors.NotExposed(at + "/template", $"'{unknown}' of the template is not a column of the rows (a field, a lookup column or a count).");
     }
 
     private static void CheckCount(JsonObject c, string at, HashSet<string> own, List<DefinitionFieldError> errors)
@@ -88,19 +67,7 @@ public static partial class RecordReadColumns
             errors.Required(at + "/parent",
                 "A count names the child's lookup field to this record (parent), or for count, sum, min and max without distinct and tree a lookup and the "
                 + "lookup of its record (order.customer).");
-        if (measure is null || !Measures.Contains(measure))
-            errors.WrongType(at + "/measure", $"measure is one of: {string.Join(", ", Measures)} (count when left out).");
-        else if (measure == "count" && c["field"] is not null && !Distinct(c)) errors.WrongType(at + "/field", "A count has no field.");
-        // a list of composed texts names no field
-        else if (measure == "list" && c["text"] is not null) RecordListTexts.Check(c, at, errors);
-        // a sum may total an expression over the child row instead of one field ("expr": "row.quantity * row['unit-price']", the words of record.measure)
-        else if (measure == "sum" && c["expr"] is not null)
-        {
-            if (c["field"] is not null || RecordMeasureAction.SumNames(Str(c["expr"])) is null)
-                errors.WrongType(at + "/expr", "expr is a number expression over row that the database can work out, on a sum without field.");
-        }
-        else if (c["expr"] is not null) errors.WrongType(at + "/expr", "Only a sum has expr.");
-        else if (measure != "count" && !RecordSql.IsName(field)) errors.Required(at + "/field", $"A {measure} names the child's field (field).");
+        CheckMeasure(c, at, measure, field, errors);
         if (measure == Running && Str(c["on"]) != parent)
             errors.Required(at + "/on", "A running total is over the rows of the source itself: "
                 + "on and parent name the same field, whose value groups the rows.");
@@ -121,6 +88,23 @@ public static partial class RecordReadColumns
         errors.Expect(c["everyRow"], IsYesNo, at + "/everyRow",
             "everyRow is true or false: the total is of every child row, also of the rows the reader may not see (the reader still needs the child's read "
             + "right).");
+    }
+
+    private static void CheckMeasure(JsonObject c, string at, string? measure, string? field, List<DefinitionFieldError> errors)
+    {
+        if (measure is null || !Measures.Contains(measure))
+            errors.WrongType(at + "/measure", $"measure is one of: {string.Join(", ", Measures)} (count when left out).");
+        else if (measure == "count" && c["field"] is not null && !Distinct(c)) errors.WrongType(at + "/field", "A count has no field.");
+        // a list of composed texts names no field
+        else if (measure == "list" && c["text"] is not null) RecordListTexts.Check(c, at, errors);
+        // a sum may total an expression over the child row instead of one field ("expr": "row.quantity * row['unit-price']", the words of record.measure)
+        else if (measure == "sum" && c["expr"] is not null)
+        {
+            if (c["field"] is not null || RecordMeasureAction.SumNames(Str(c["expr"])) is null)
+                errors.WrongType(at + "/expr", "expr is a number expression over row that the database can work out, on a sum without field.");
+        }
+        else if (c["expr"] is not null) errors.WrongType(at + "/expr", "Only a sum has expr.");
+        else if (measure != "count" && !RecordSql.IsName(field)) errors.Required(at + "/field", $"A {measure} names the child's field (field).");
     }
 
     // a computed column: the answer of a row gate, a request parameter, a relation to the reader or an expression

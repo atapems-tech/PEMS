@@ -84,15 +84,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         if (files.Count == 0) return On(p["optional"]) ? Stored("") : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
         if (WholeNumber(p["maxFiles"]) is { } most && files.Count > most)
             return ActionOutcome.Refused(fileField, EngineText("model.atMostFilesAllowed", most));
-        var names = new List<string>();
-        foreach (var file in files)
-        {
-            if (spec.MaxFileMb is { } limitMb && file.Length > limitMb * 1024L * 1024L)
-                return ActionOutcome.Refused(fileField, ModelAttachments.TooLarge(file.FileName, limitMb));
-            var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-            if (!check.Ok) return ActionOutcome.Refused(fileField, ModelAttachments.Refused(file.FileName, check.Error));
-            names.Add(check.FileName ?? file.FileName);
-        }
+        var (names, refused) = await CheckedAsync(files, profile, spec.MaxFileMb, ct);
+        if (names is null) return ActionOutcome.Refused(fileField, refused!);
 
         var posted = invocation.Values.GetValueOrDefault(Str(p["id"]) ?? "id");
         if (RecordLookups.Id(posted is null ? null : FormEngine.NormalizeDigits(posted.Trim())) is not { } id
@@ -106,23 +99,45 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         {
             var name = ModelAttachments.NameOf(files.Count == 1 && Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField)
                 : null, checkedName, file.FileName);
-            string key;
-            string? hash = null;
-            if (On(p["hash"]))
-                await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));
-            await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
-
-            var row = ModelAttachments.NewFile();
-            (row.FileName, row.FileExtension, row.FilePath, row.FileSize, row.MimeType) = (name, Path.GetExtension(name), key, file.Length,
-                "application/octet-stream");
-            (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (by, Clock.Now, true, "NotApplicable");
-            (row.FileRole, row.IsOfficial, row.FileHash) = (Str(p["role"]), On(p["official"]), hash);
-            ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
-            db.Add(row);
-            await db.SaveChangesAsync(ct);
-            stored = row.AttachmentId;
+            stored = await StoreAsync(services, db, spec, p, file, name, (id, by), ct);
         }
         return Stored(stored.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>The name each file is stored under, or why one of them is refused.</summary>
+    private async Task<(List<string>? Names, TranslatableText? Refused)> CheckedAsync(List<UploadedFile> files, UploadProfile profile, int? maxFileMb,
+        CancellationToken ct)
+    {
+        var names = new List<string>();
+        foreach (var file in files)
+        {
+            if (maxFileMb is { } limitMb && file.Length > limitMb * 1024L * 1024L) return (null, ModelAttachments.TooLarge(file.FileName, limitMb));
+            var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
+            if (!check.Ok) return (null, ModelAttachments.Refused(file.FileName, check.Error));
+            names.Add(check.FileName ?? file.FileName);
+        }
+        return (names, null);
+    }
+
+    // the content into the store of the files, then its row, linked to the record
+    private static async Task<int> StoreAsync(IServiceProvider services, PEMSDbContext db, ModelAttachmentSpec spec, JsonObject p, UploadedFile file,
+        string name, (int Record, int? By) link, CancellationToken ct)
+    {
+        string key;
+        string? hash = null;
+        if (On(p["hash"]))
+            await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));
+        await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
+
+        var row = ModelAttachments.NewFile();
+        (row.FileName, row.FileExtension, row.FilePath, row.FileSize, row.MimeType) = (name, Path.GetExtension(name), key, file.Length,
+            "application/octet-stream");
+        (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (link.By, Clock.Now, true, "NotApplicable");
+        (row.FileRole, row.IsOfficial, row.FileHash) = (Str(p["role"]), On(p["official"]), hash);
+        ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)link.Record);
+        db.Add(row);
+        await db.SaveChangesAsync(ct);
+        return row.AttachmentId;
     }
 
     private static ActionOutcome Stored(string id) => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = id });

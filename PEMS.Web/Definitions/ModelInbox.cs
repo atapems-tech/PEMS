@@ -178,23 +178,8 @@ public static class ModelInbox
         var id = RecordSql.Column(type, "id");
         var mine = candidateRecords.Count > 0 ? $"{id} IN ({string.Join(", ", candidateRecords.Select(r => Param(r)))})" : null;
         if (mine is not null) any.Add(mine);
-        var starts = string.Concat(flow.Transitions.Where(t => t.Start).Select((t, i) => (i == 0 ? " OR [transition] IN (" : ", ") + Param(t.Slug)));
-        if (starts.Length > 0) starts += ")";
-
         var names = RecordFields.All(type);
-        // The columns without the alias r: an adopted model's column may be an expression (the CASE of its stored values), and t and h expose only [inbox:*]
-        // columns, so no name is ambiguous
-        var sql = $"""
-            SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}, t.[inbox:task], t.[inbox:status], t.[inbox:entered], h.[inbox:initiator]
-            FROM {RecordSql.Quoted(type.Key)} AS r
-            CROSS APPLY (SELECT TOP (1) [id] AS [inbox:task], [status] AS [inbox:status], [entered-at] AS [inbox:entered] FROM [admin].[workflow-task]
-                WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND [closed-at] IS NULL ORDER BY [id] DESC) AS t
-            OUTER APPLY (SELECT TOP (1) [employee] AS [inbox:initiator] FROM [admin].[workflow-history]
-                WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND ISNULL([legacy], 0) = 0 AND ([transition] IS NULL{starts})
-                ORDER BY [id] DESC) AS h
-            WHERE {string.Join(" OR ", any)}
-            ORDER BY {(mine is null ? "" : $"CASE WHEN {mine} THEN 0 ELSE 1 END, ")}t.[inbox:task] DESC OFFSET @p3 ROWS FETCH NEXT @p2 ROWS ONLY;
-            """;
+        var sql = ListSql(type, names, any, mine, flow.Transitions.Where(t => t.Start).Select(t => Param(t.Slug)).ToList());
         List<Dictionary<string, object?>> read;
         try { read = await RecordDb.RowsAsync(db, sql, parameters, [.. names, "inbox:task", "inbox:status", "inbox:entered", "inbox:initiator"], ct); }
         catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return []; }
@@ -209,6 +194,22 @@ public static class ModelInbox
         }).ToList();
     }
 
+    // The columns without the alias r: an adopted model's column may be an expression (the CASE of its stored values), and t and h expose only [inbox:*]
+    // columns, so no name is ambiguous
+    private static string ListSql(RecordType type, IReadOnlyList<string> names, List<string> any, string? mine, List<string> starts)
+        => $"""
+            SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}, t.[inbox:task], t.[inbox:status], t.[inbox:entered], h.[inbox:initiator]
+            FROM {RecordSql.Quoted(type.Key)} AS r
+            CROSS APPLY (SELECT TOP (1) [id] AS [inbox:task], [status] AS [inbox:status], [entered-at] AS [inbox:entered] FROM [admin].[workflow-task]
+                WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{RecordSql.Column(type, "id")} AND [closed-at] IS NULL ORDER BY [id] DESC) AS t
+            OUTER APPLY (SELECT TOP (1) [employee] AS [inbox:initiator] FROM [admin].[workflow-history]
+                WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{RecordSql.Column(type, "id")} AND ISNULL([legacy], 0) = 0
+                    AND ([transition] IS NULL{(starts.Count == 0 ? "" : $" OR [transition] IN ({string.Join(", ", starts)})")})
+                ORDER BY [id] DESC) AS h
+            WHERE {string.Join(" OR ", any)}
+            ORDER BY {(mine is null ? "" : $"CASE WHEN {mine} THEN 0 ELSE 1 END, ")}t.[inbox:task] DESC OFFSET @p3 ROWS FETCH NEXT @p2 ROWS ONLY;
+            """;
+
     /// <summary>The steps of <paramref name="flows"/> that wait for the user: the rows of <see cref="Items"/> of each.</summary>
     public static async Task<IReadOnlyList<MyApprovalItemDto>> PendingAsync(IServiceProvider services, IReadOnlyList<(RecordType Type, ModelFlow Flow)> flows,
         int employeeId, IReadOnlyCollection<string> roles,
@@ -220,7 +221,6 @@ public static class ModelInbox
         int? actor = employeeId > 0 ? employeeId : null;
         var tasks = actor is { } employee ? await CandidateTasksAsync(db, employee, ct) : Array.Empty<(int Task, string Module, string Model, int Record)>();
         var selected = tasks.Select(t => t.Task).ToHashSet();
-        var store = services.GetRequiredService<IDefinitionStore>();
         var titles = new Dictionary<string, (string? En, string? Fa)>(StringComparer.Ordinal);
         var items = new List<MyApprovalItemDto>();
         FlowUser? flowUser = null;
@@ -233,11 +233,7 @@ public static class ModelInbox
             var mine = tasks.Where(t => t.Module == module && t.Model == model).Select(t => t.Record).Distinct().ToList();
             var first = await RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, 0, ct);
             if (first.Count == 0) continue;
-            if (!titles.TryGetValue(module, out var title))
-            {
-                var node = (await store.GetPublishedAsync(SlugKinds.Module, module, "core", ct))?.TitleJson is { } json ? JsonNode.Parse(json) : null;
-                title = titles[module] = node is JsonObject o ? (Str(o["en"]), Str(o["fa"])) : (Str(node), Str(node));
-            }
+            if (!titles.TryGetValue(module, out var title)) title = titles[module] = await TitleAsync(services, module, ct);
             // the conditions read user.employee and user.discipline too; read once per request, and only when a condition names them
             if (flowUser is null && flow.Transitions.Any(t => t.Inbox && (FlowUser.Needs(t.Condition) || FlowUser.Needs(t.Deny))))
                 flowUser = await FlowUser.OfAsync(db, userName, roles, ct, actor, true);
@@ -256,6 +252,13 @@ public static class ModelInbox
                     .LogWarning("The inbox of {Model} stopped after {Rows} open tasks; older ones are not listed.", type.Key, MaxPages * MaxPerModel);
         }
         return items;
+    }
+
+    private static async Task<(string? En, string? Fa)> TitleAsync(IServiceProvider services, string module, CancellationToken ct)
+    {
+        var published = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Module, module, "core", ct);
+        var node = published?.TitleJson is { } json ? JsonNode.Parse(json) : null;
+        return node is JsonObject o ? (Str(o["en"]), Str(o["fa"])) : (Str(node), Str(node));
     }
 }
 

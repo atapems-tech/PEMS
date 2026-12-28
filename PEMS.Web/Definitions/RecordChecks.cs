@@ -265,15 +265,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             || await RecordFields.RowAsync(db, type, id, ct) is not { } row)
             return named is null ? ([], 0) : throw new GridQueryException("The record the checks are about no longer exists.");
 
-        var user = await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => new { u.EmployeeId, u.IsActive })
-            .FirstOrDefaultAsync(ct);
-        var roots = new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["id"] = id, ["record"] = Shown(type, row), ["case"] = new Dictionary<string, object?>(StringComparer.Ordinal),
-                ["facts"] = new Dictionary<string, object?>(StringComparer.Ordinal),
-            ["user"] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = request.UserName, ["roles"] = request.Roles.ToList(),
-                ["employee"] = user?.EmployeeId, ["found"] = user is not null, ["active"] = user?.IsActive == true },
-        };
+        var roots = await RootsAsync(db, type, id, row, request, ct);
         // a fact that reads the case is read for every case, the others once
         var (facts, checks, cases) = ((shape["facts"] as JsonArray ?? []).OfType<JsonObject>().ToList(), shape["checks"] as JsonArray,
             (shape["cases"] as JsonArray ?? []).OfType<JsonObject>().ToList());
@@ -310,6 +302,21 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         }
         if (shape["summary"] is JsonObject summary) return ([Summary(id, answers, summary)], 1);
         return GridRows.Page(answers.Select(Row), request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "id", "case" });
+    }
+
+    // what the facts and the checks read: the record, the case, the facts and the user
+    private static async Task<Dictionary<string, object?>> RootsAsync(PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row,
+        GridDataRequest request, CancellationToken ct)
+    {
+        var user = await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => new { u.EmployeeId, u.IsActive })
+            .FirstOrDefaultAsync(ct);
+        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["id"] = id, ["record"] = Shown(type, row), ["case"] = new Dictionary<string, object?>(StringComparer.Ordinal),
+                ["facts"] = new Dictionary<string, object?>(StringComparer.Ordinal),
+            ["user"] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = request.UserName, ["roles"] = request.Roles.ToList(),
+                ["employee"] = user?.EmployeeId, ["found"] = user is not null, ["active"] = user?.IsActive == true },
+        };
     }
 
     private static IDictionary<string, object?> Row(Answer a, int index) => new Dictionary<string, object?>(StringComparer.Ordinal)

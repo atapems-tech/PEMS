@@ -121,18 +121,18 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         await filter.WhereAsync(services, WhereOf(request.Parameters), name => request.Query?.GetValueOrDefault(name), request.UserName, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
+        // the options of a tree model labelled by their path among the options read, in the order of the path
+        var path = request.Parameters.Json(RecordLookupPaths.Property);
+        var treeParent = path is not null && RecordLookupPaths.IsPath(path) ? RecordLookupPaths.ParentOf(type) : null;
         if (request.Search is { } search)
         {
             limit = search.Narrow(filter, type, value, labels.Values.Where(sql => sql != RecordOptionLabels.Unseen).ToList());
-            if (request.Parameters.Json(RecordLookupPaths.Property) is { } asPath && RecordLookupPaths.IsPath(asPath)
-                && RecordLookupPaths.ParentOf(type) is not null)
-                return await RecordLookupPaths.FoundAsync(services, db, type, asPath, value, label, filter.Sql, parameters, request, limit, ct);
+            if (treeParent is not null)
+                return await RecordLookupPaths.FoundAsync(services, db, type, path!, value, label, filter.Sql, parameters, request, limit, ct);
         }
-        // the options of a tree model labelled by their path among the options read, in the order of the path
-        if (request.Parameters.Json(RecordLookupPaths.Property) is { } path && RecordLookupPaths.IsPath(path)
-            && RecordLookupPaths.ParentOf(type) is { } treeParent)
+        if (treeParent is not null)
             return OptionInputs.WithFirst(first,
-                await RecordLookupPaths.OptionsAsync(db, type, treeParent, value, label, filter.Sql, parameters, path, request.Culture, limit, ct));
+                await RecordLookupPaths.OptionsAsync(db, type, treeParent, value, label, filter.Sql, parameters, path!, request.Culture, limit, ct));
         if (EntityLabel.IsTemplate(value) || EntityLabel.IsTemplate(label))
         {
             // every field the value and the label read, once; the label's fields as a Persian reader sees them, a hidden one empty

@@ -20,19 +20,7 @@ public sealed partial class RecordSets
         var earlier = Root();
         var roots = BaseRoots.ToList();
         CompiledExpression? Given(JsonNode? expression) => expression is null ? null : Compile(expression, roots);
-        var joins = new List<(string Alias, Dictionary<string, Dictionary<string, object?>> Rows, List<CompiledExpression> On)>();
-        var joined = set["join"] as JsonObject ?? [];
-        foreach (var alias in JoinOrder(joined, out _))
-        {
-            var node = joined[alias]!;
-            var on = OnOf(node["on"])!;
-            var columns = on.Select(o => o.Key).ToList();
-            var index = new Dictionary<string, Dictionary<string, object?>>(StringComparer.Ordinal);
-            foreach (var other in this[Str(node["set"])!])
-                if (Key(columns.Select(c => other.GetValueOrDefault(c))) is { } key) index.TryAdd(key, other);
-            joins.Add((alias, index, on.Select(o => Compile(o.Value, roots)).ToList()));
-            roots.Add(alias);
-        }
+        var joins = Joins(set["join"] as JsonObject ?? [], roots);
         var add = ColumnOrder(set, "add").Select(a => (Key: a, Expression: Compile(set["add"]![a], roots))).ToList();
         var codes = ColumnOrder(set, "codes").Select(c => (Key: c, Entries: ((JsonArray)set["codes"]![c]!)
             .Select(e => (Code: Str(e!["code"]), Of: Given(e["list"]), When: Given(e["when"]))).ToList())).ToList();
@@ -65,6 +53,24 @@ public sealed partial class RecordSets
         if (WholeNumber(set["limit"]) is { } most) result = result.Take(most).ToList();
         if (Str(set["number"]) is { } number) for (var i = 0; i < result.Count; i++) result[i][number] = i + 1;
         return result;
+    }
+
+    // the sets a set is joined to, each by the key of its rows; its alias is a root of what comes after it
+    private List<(string Alias, Dictionary<string, Dictionary<string, object?>> Rows, List<CompiledExpression> On)> Joins(JsonObject joined, List<string> roots)
+    {
+        var joins = new List<(string Alias, Dictionary<string, Dictionary<string, object?>> Rows, List<CompiledExpression> On)>();
+        foreach (var alias in JoinOrder(joined, out _))
+        {
+            var node = joined[alias]!;
+            var on = OnOf(node["on"])!;
+            var columns = on.Select(o => o.Key).ToList();
+            var index = new Dictionary<string, Dictionary<string, object?>>(StringComparer.Ordinal);
+            foreach (var other in this[Str(node["set"])!])
+                if (Key(columns.Select(c => other.GetValueOrDefault(c))) is { } key) index.TryAdd(key, other);
+            joins.Add((alias, index, on.Select(o => Compile(o.Value, roots)).ToList()));
+            roots.Add(alias);
+        }
+        return joins;
     }
 
     private static CompiledExpression Compile(JsonNode? expression, IReadOnlyCollection<string> roots)

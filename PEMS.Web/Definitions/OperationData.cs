@@ -84,48 +84,50 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
         var args = argsJson is { } json ? JsonNode.Parse(json) as JsonObject ?? [] : [];
         // Context:employeeId and context:userId are the signed-in user's employee and user id (the same context a write has); looked up only when an argument
         // asks for them
-        int? employeeId = null, userId = null;
-        if (userName is not null && argsJson is not null
-            && (argsJson.Contains("context:employeeId", StringComparison.Ordinal) || argsJson.Contains("context:userId", StringComparison.Ordinal)))
+        var who = argsJson is not null && (argsJson.Contains("context:employeeId", StringComparison.Ordinal)
+            || argsJson.Contains("context:userId", StringComparison.Ordinal))
+            ? await EntityUser.OfAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), userName, ct) : new EntityUser(null, null);
+        string? Context(string name) => name switch
         {
-            var identity = await scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Users.AsNoTracking().Where(u => u.UserName == userName)
-                .Select(u => new { u.Id, u.EmployeeId }).FirstOrDefaultAsync(ct);
-            employeeId = identity?.EmployeeId; userId = identity?.Id;
-        }
+            "userName" => userName, "culture" => culture, "roles" => string.Join(",", roles),
+            "employeeId" => who.EmployeeId?.ToString(CultureInfo.InvariantCulture), "userId" => who.UserId?.ToString(CultureInfo.InvariantCulture),
+            _ => null,
+        };
         var values = new List<object?>();
         foreach (var p in op.Method.GetParameters())
         {
             if (p.ParameterType == typeof(CancellationToken)) { values.Add(ct); continue; }
             var source = Str(args[p.Name!]);
             if (IsRoles(p)) { values.Add(roles.ToList()); continue; }
-            if (source is null)
-                { values.Add(p.HasDefaultValue ? p.DefaultValue : p.ParameterType.IsValueType && Nullable.GetUnderlyingType(p.ParameterType) is null
-                    ? Activator.CreateInstance(p.ParameterType) : null); continue; }
+            if (source is null) { values.Add(Unasked(p)); continue; }
             // nothing typed yet: no rows, the service is not called
             if (source.StartsWith("param:") && !p.IsOptional && string.IsNullOrWhiteSpace(query?.GetValueOrDefault(source[6..]))) return new(true, true, null);
             var text = source.StartsWith("literal:") ? source[8..] : source.StartsWith("param:") ? query?.GetValueOrDefault(source[6..])
-                : source[8..] switch { "userName" => userName, "culture" => culture, "roles" => string.Join(",", roles),
-                "employeeId" => employeeId?.ToString(CultureInfo.InvariantCulture), "userId" => userId?.ToString(CultureInfo.InvariantCulture), _ => null };
+                : Context(source[8..]);
             values.Add(EntityJson.Convert(p.ParameterType, text) is var c && c is EntityJson.NotConvertible
                 ? throw new InvalidOperationException($"'{p.Name}' is not valid.") : c);
         }
         var service = scope.ServiceProvider.GetRequiredService(op.ServiceType);
-        try
-        {
-            var task = op.Method.Invoke(service, values.ToArray())!;
-            object? answer = task;
-            if (task is Task t)
-            {
-                await t;
-                answer = t.GetType().IsGenericType ? t.GetType().GetProperty("Result")!.GetValue(t) : null;
-            }
-            return new(true, false, answer);
-        }
+        try { return new(true, false, await CallAsync(op, service, values)); }
         catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException is InvalidOperationException or UnauthorizedAccessException)
         {
             return new(false, false, null);
         }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException) { return new(false, false, null); }
+    }
+
+    // what a parameter without an argument gets
+    private static object? Unasked(System.Reflection.ParameterInfo p)
+        => p.HasDefaultValue ? p.DefaultValue
+            : p.ParameterType.IsValueType && Nullable.GetUnderlyingType(p.ParameterType) is null ? Activator.CreateInstance(p.ParameterType) : null;
+
+    /// <summary>Runs the method of an operation; its answer, null when it has none.</summary>
+    public static async Task<object?> CallAsync(OperationRegistration op, object service, IEnumerable<object?> values)
+    {
+        var answer = op.Method.Invoke(service, values.ToArray());
+        if (answer is not Task task) return answer;
+        await task;
+        return task.GetType().IsGenericType ? task.GetType().GetProperty("Result")!.GetValue(task) : null;
     }
 
     /// <summary>The rows of the answer: one dictionary per item (properties by name, first letter lower-case); a text list becomes rows with a "value" column.

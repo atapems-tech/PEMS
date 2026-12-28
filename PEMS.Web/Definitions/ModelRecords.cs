@@ -50,17 +50,7 @@ public static class ModelRecords
 
     public static RecordType Parse(string module, string model, JsonObject root)
     {
-        var fields = new List<RecordField>();
-        var titles = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);   // the field titles the message of a filter rule names
-        foreach (var f in Objects(root["fields"]))
-        {
-            var slug = Str(f["slug"]);
-            var type = Str(f["type"]) ?? "text";
-            if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || On(f["retired"])
-                || !ModelDefinitionKind.Types.Contains(type)) continue;
-            if (titles.TryAdd(slug!, f["title"])) fields.Add(Field(slug!, type, f));
-        }
-        KeepOwnFilters(fields, titles.Keys);
+        var (fields, titles) = Fields(root);
         var titleField = Str(root["titleField"]);
         if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal))
             titleField = null;
@@ -104,6 +94,23 @@ public static class ModelRecords
             Index = RecordIndex.Parse(root["index"], fields),
             UniqueRules = ModelDefinitionKind.ParseUnique(root["unique"]),
         }, root);   // the roles of a fixed access
+    }
+
+    /// <summary>The fields in use, and the title of each: the message of a filter rule names them.</summary>
+    private static (List<RecordField> Fields, Dictionary<string, JsonNode?> Titles) Fields(JsonObject root)
+    {
+        var fields = new List<RecordField>();
+        var titles = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);
+        foreach (var f in Objects(root["fields"]))
+        {
+            var slug = Str(f["slug"]);
+            var type = Str(f["type"]) ?? "text";
+            if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || On(f["retired"])
+                || !ModelDefinitionKind.Types.Contains(type)) continue;
+            if (titles.TryAdd(slug!, f["title"])) fields.Add(Field(slug!, type, f));
+        }
+        KeepOwnFilters(fields, titles.Keys);
+        return (fields, titles);
     }
 
     /// <summary>A filter names own fields only (a draft that does not validate is never read), and an empty one is no filter.</summary>

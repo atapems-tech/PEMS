@@ -25,39 +25,40 @@ public sealed partial class RecordCodeMatchProvider
         CheckHolder(parameters["holder"], errors);
         if (parameters["sources"] is not JsonArray sources || sources.Count is 0 or > 5)
             { errors.WrongType("/sources", "sources lists 1 to 5 sources."); return; }
-        for (var i = 0; i < sources.Count; i++)
-        {
-            var at = $"/sources/{i}";
-            if (sources[i] is not JsonObject s) { errors.WrongType(at, "A source is an object."); continue; }
-            if (!RecordLookups.ColumnName.IsMatch(Str(s["name"]) ?? ""))
-                errors.WrongType(at + "/name", "name is the word the rows of the source carry in the column source.");
-            if (!IsType(s["recordType"])) errors.Required(at + "/recordType", "recordType names the model of the source.");
-            errors.ExpectWhere(s["where"], at + "/where");
-            if (s["except"] is not null && parameters["except"] is null)
-                errors.WrongType(at + "/except", "A source leaves a row out only when the parameters name except.");
-            if (!RecordSql.IsName(Str(s["code"]))) errors.Required(at + "/code", "code names the field that holds the row's own code.");
-            var codes = s["codes"] as JsonObject;
-            if (!IsFieldMap(codes, 8))
-                errors.WrongType(at + "/codes", "codes is { name of the hit: a code field }, 1 to 8.");
-            if (s["compare"] is { } compare
-                && !(compare is JsonObject byProbe && byProbe.All(c => probes?.ContainsKey(c.Key) == true && c.Value is JsonArray names
-                    && names.All(n => codes?.ContainsKey(Str(n) ?? "") == true))))
-                errors.WrongType(at + "/compare",
-                    "compare is { probe: [names of codes] }: the codes a probe is compared with (an empty list: none of this source).");
-            errors.Expect(s["texts"], n => IsFieldMap(n, 5), at + "/texts", "texts is { name of the hit: a text field }, 1 to 5.");
-            var read = new List<string?> { Str(s["code"]) };
-            read.AddRange((s["lookups"] as JsonArray ?? []).OfType<JsonObject>().Select(l => Str(l["field"])));
-            RecordLookups.Check(s, read.OfType<string>().ToList(), "fields of the lookups", errors);
-            if (s["holder"] is { } rowHolder && Names(rowHolder) is null)
-                errors.WrongType(at + "/holder", "holder is a field or lookup name, or a list of up to 5: the first that has a value.");
-            bool IsColumn(KeyValuePair<string, JsonNode?> c) => RecordLookups.ColumnName.IsMatch(c.Key) && !Reserved.Contains(c.Key)
-                && ColumnNames(c.Value) is not null;
-            errors.Expect(s["columns"], n => n is JsonObject { Count: <= 20 } map && map.All(IsColumn), at + "/columns",
-                "columns is { column name: a field or lookup name, a list of up to 5 (the first that has a value), or { join: [up to 5 names], separator } }; "
-                    + "source, id, code, matchedOn, match and holder are taken.");
-            if (s["order"] is { } order && !RecordSql.IsName(Str(order)))
-                errors.WrongType(at + "/order", "order names the field the rows of the source are read by.");
-        }
+        for (var i = 0; i < sources.Count; i++) CheckSource(sources[i], $"/sources/{i}", probes, parameters["except"] is not null, errors);
+    }
+
+    private static void CheckSource(JsonNode? node, string at, JsonObject? probes, bool leavesOut, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject s) { errors.WrongType(at, "A source is an object."); return; }
+        if (!RecordLookups.ColumnName.IsMatch(Str(s["name"]) ?? ""))
+            errors.WrongType(at + "/name", "name is the word the rows of the source carry in the column source.");
+        if (!IsType(s["recordType"])) errors.Required(at + "/recordType", "recordType names the model of the source.");
+        errors.ExpectWhere(s["where"], at + "/where");
+        if (s["except"] is not null && !leavesOut)
+            errors.WrongType(at + "/except", "A source leaves a row out only when the parameters name except.");
+        if (!RecordSql.IsName(Str(s["code"]))) errors.Required(at + "/code", "code names the field that holds the row's own code.");
+        var codes = s["codes"] as JsonObject;
+        if (!IsFieldMap(codes, 8))
+            errors.WrongType(at + "/codes", "codes is { name of the hit: a code field }, 1 to 8.");
+        if (s["compare"] is { } compare
+            && !(compare is JsonObject byProbe && byProbe.All(c => probes?.ContainsKey(c.Key) == true && c.Value is JsonArray names
+                && names.All(n => codes?.ContainsKey(Str(n) ?? "") == true))))
+            errors.WrongType(at + "/compare",
+                "compare is { probe: [names of codes] }: the codes a probe is compared with (an empty list: none of this source).");
+        errors.Expect(s["texts"], n => IsFieldMap(n, 5), at + "/texts", "texts is { name of the hit: a text field }, 1 to 5.");
+        var read = new List<string?> { Str(s["code"]) };
+        read.AddRange((s["lookups"] as JsonArray ?? []).OfType<JsonObject>().Select(l => Str(l["field"])));
+        RecordLookups.Check(s, read.OfType<string>().ToList(), "fields of the lookups", errors);
+        if (s["holder"] is { } rowHolder && Names(rowHolder) is null)
+            errors.WrongType(at + "/holder", "holder is a field or lookup name, or a list of up to 5: the first that has a value.");
+        bool IsColumn(KeyValuePair<string, JsonNode?> c) => RecordLookups.ColumnName.IsMatch(c.Key) && !Reserved.Contains(c.Key)
+            && ColumnNames(c.Value) is not null;
+        errors.Expect(s["columns"], n => n is JsonObject { Count: <= 20 } map && map.All(IsColumn), at + "/columns",
+            "columns is { column name: a field or lookup name, a list of up to 5 (the first that has a value), or { join: [up to 5 names], separator } }; "
+                + "source, id, code, matchedOn, match and holder are taken.");
+        if (s["order"] is { } order && !RecordSql.IsName(Str(order)))
+            errors.WrongType(at + "/order", "order names the field the rows of the source are read by.");
     }
 
     private static void CheckHolder(JsonNode? holderNode, List<DefinitionFieldError> errors)
