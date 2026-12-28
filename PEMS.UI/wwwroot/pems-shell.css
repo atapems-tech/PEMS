@@ -43,11 +43,8 @@ main.pems-content:focus { outline: none; }
 .pems-breadcrumb a { color: var(--pems-steel); text-decoration: none; }
 .pems-breadcrumb a:hover { color: var(--pems-accent-dark); }
 .pems-content { padding: 16px 24px 32px; }
-/* Accessibility: visible focus everywhere, reduced motion honoured */
+/* Accessibility: visible focus everywhere */
 [role="button"]:focus-visible, summary:focus-visible { outline: 2px solid var(--pems-accent); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
-}
 @media (max-width: 575.98px) {
     .pems-topbar { padding-inline: 10px; gap: 6px; }
     .pems-topbar > .d-flex.gap-3 { gap: .4rem !important; }

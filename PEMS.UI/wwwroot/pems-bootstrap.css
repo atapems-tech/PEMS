@@ -15,6 +15,30 @@
 .table-scroll-area { max-height: 65vh; overflow-y: auto; }
 :root { --vs-radius: 6px; --vs-border: var(--pems-surface-border); --vs-head-bg: var(--pems-table-header-bg); --vs-muted: var(--pems-text-muted);
     --vs-accent: var(--pems-accent); --vs-accent-dark: var(--pems-accent-dark); --vs-navy: var(--pems-navy); }
+/* on a page of a definition */
+.vs-page .nav-tabs { border-bottom: 1px solid var(--vs-border); gap: 4px; }
+.vs-page .nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; color: var(--vs-muted); font-weight: 600; font-size: 13.5px;
+    padding: 10px 14px; background: transparent; }
+.vs-page .nav-tabs .nav-link:hover { color: var(--vs-accent); }
+.vs-page .nav-tabs .nav-link.active { color: var(--pems-text); border-bottom-color: var(--vs-accent); background: transparent; }
+.vs-page .form-check { min-width: 0; }
+.vs-page .form-check-label { overflow-wrap: anywhere; }
+.vs-page .form-label { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--vs-muted); }
+.vs-page .form-control, .vs-page .form-select { border-color: var(--vs-border); border-radius: var(--vs-radius); font-size: 13px; }
+.vs-page .form-control:focus, .vs-page .form-select:focus { border-color: var(--vs-accent); box-shadow: 0 0 0 1px var(--vs-accent); }
+.vs-page .btn-pems-solid { border-radius: var(--vs-radius); }
+.vs-page .modal-content { border-radius: 10px; border: 1px solid var(--vs-border); }
+.vs-page .modal-header { background: var(--vs-head-bg); border-bottom: 1px solid var(--vs-border); }
+.vs-page .modal-footer { background: var(--vs-head-bg); border-top: 1px solid var(--vs-border); }
+[data-theme="turquoise"] .vs-page .btn-pems-solid { background: linear-gradient(135deg, var(--pems-gold-hi), var(--pems-gold-lo));
+    border: 1px solid var(--pems-glass-cta-line); color: var(--pems-on-gold); font-weight: 700; box-shadow: 0 6px 16px var(--pems-glass-cta-shadow); }
+/* floating pill back/nav button (anchored to outer bottom corner, never behind sidebar) */
+.pems-btn--floating, .btn[data-pems-variant="floating"] { position: fixed; inset-block-end: 1.1rem; inset-inline-end: 1.25rem; z-index: 1030;
+    border-radius: 999px; padding: .38rem .9rem; font-size: .78rem; font-weight: 600; background: var(--pems-surface); color: var(--pems-text);
+    border: 1px solid var(--pems-surface-border); box-shadow: 0 6px 18px var(--pems-shadow); text-decoration: none;
+    transition: border-color 140ms ease, color 140ms ease, transform 140ms ease; }
+.pems-btn--floating:hover, .btn[data-pems-variant="floating"]:hover { border-color: var(--pems-primary); color: var(--pems-primary);
+    transform: translateY(-1px); }
 .pems-content .btn-primary { --bs-btn-bg: var(--pems-accent-dark); --bs-btn-border-color: var(--pems-accent-dark);
     --bs-btn-hover-bg: var(--pems-accent-dark); --bs-btn-hover-border-color: var(--pems-accent-dark); --bs-btn-active-bg: var(--pems-accent-dark);
     --bs-btn-active-border-color: var(--pems-accent-dark); --bs-btn-disabled-bg: var(--pems-accent-dark);
@@ -200,9 +224,6 @@
 @keyframes pems-dot-bounce {0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 a:focus-visible, button:focus-visible, .btn:focus-visible, .form-control:focus-visible, .nav-link:focus-visible, [tabindex]:focus-visible {
     outline: 2px solid var(--pems-focus); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-    .pems-inline-progress .pems-dot { animation: none !important; }
-}
 /* the main action: amber with dark text */
 :is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .btn-pems:where(:not(.auth-card *)),
     .admin-page-shell .btn-pems-solid) {

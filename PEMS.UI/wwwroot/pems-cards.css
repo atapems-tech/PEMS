@@ -1,4 +1,9 @@
 /* Cards and KPI tiles. */
+/* a card, and a tile that stands alone, on a page of a definition */
+.vs-page .content-card { border-radius: 8px; box-shadow: none; border-color: var(--vs-border); padding: 16px 20px; }
+.vs-page .content-card > h6:first-child { font-size: 15px; font-weight: 700; margin-block-end: 12px; }
+.vs-page .content-card p { unicode-bidi: plaintext; }
+.vs-page main > .kpi-card { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
 /* Stat tiles <pems-stat-grid>/<pems-stat> the grid and the label/value work on every page. 4 columns, 2 below 992px, 1 below 576px. */
 .admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: .65rem; margin-block-end: 1rem; }
 .admin-kpi-grid:has([data-pems-variant="minimal"]) { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: .6rem; margin-block-end: 1rem;
@@ -120,9 +125,7 @@ html[dir="rtl"] .kpi-value { direction: ltr; unicode-bidi: isolate; text-align: 
 .bg-icon-green { background: color-mix(in srgb, var(--bs-success) 14%, transparent); color: var(--pems-chart-positive-text); }
 .bg-icon-red { background: color-mix(in srgb, var(--bs-danger) 14%, transparent); color: var(--pems-chart-danger-text); }
 @media (prefers-reduced-motion: reduce) {
-    details.kpi-card.kpi-popover[data-pems-variant="floating"] > .kpi-popover__summary { animation: none; }
     .kpi-card:is(.kpi-link, .kpi-popover):hover { transform: none; }
-    .content-card, .kpi-card { transition: none !important; }
 }
 .bg-icon-purple { background: color-mix(in srgb, var(--pems-chart-accent) 13%, transparent); color: var(--pems-chart-accent); }
 .bg-icon-teal { background: linear-gradient(135deg,var(--pems-icon-teal-start),var(--pems-icon-teal-end)); }

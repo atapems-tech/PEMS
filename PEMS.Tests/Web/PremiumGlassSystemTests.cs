@@ -58,7 +58,7 @@ public class PremiumGlassSystemTests
     {
         var css = StyleSheets.Main;
         Assert.Contains("prefers-reduced-motion: reduce", css);
-        Assert.Contains("animation: none !important;", css);
+        Assert.Contains("animation-duration: .01ms !important;", StyleSheets.Text("pems-ui.css"));
         Assert.Contains("outline-offset: 2px", StyleSheets.Rule(css, "a:focus-visible"));
     }
 
