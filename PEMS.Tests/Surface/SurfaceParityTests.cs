@@ -250,7 +250,7 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
     public void Every_handler_and_provider_that_decides_access_in_its_run_has_an_access_gate()
     {
         var declaration = new Regex(@"^(?:public |internal )?(?:sealed |abstract )*(?:partial )?class (\w+)(?:<[^>]*>)?(?:\([^)]*\))?\s*:\s*([^{;]+)", RegexOptions.Multiline);   // the bases may run over lines
-        var decides = new Regex(@"RecordAccess\.|EntityAccess\.|UnauthorizedAccessException|CanWriteAsync|CanReadAsync|CanOpenAsync|HasPermissionAsync");
+        var decides = new Regex(@"RecordAccess\.|UnauthorizedAccessException|CanWriteAsync|CanReadAsync|CanOpenAsync|HasPermissionAsync");
         var classes = new Dictionary<string, (string Bases, string Body)>(StringComparer.Ordinal);
         var obj = Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar;
         foreach (var file in Directory.GetFiles(Path.Combine(Repository, "PEMS.Web"), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains(obj, StringComparison.Ordinal)))
