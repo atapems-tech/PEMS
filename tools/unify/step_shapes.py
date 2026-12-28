@@ -9,6 +9,7 @@
 step is given;
 - a step on the rows of the model it stands in names no `recordType`;
 - the `map` of a write may be a list of names: a name in camel case stands for the field of that name;
+- in `values`, `"field": ["reason"]` is `"reason": "field:reason"` and `"step:v": ["note"]` is `"note": "step:v.note"`;
 - `id` is the value `id`; a step that works on one record and says none takes the posted one.
 
 Each step is kept short only when it gives back the same step. Standard library only.
@@ -46,7 +47,7 @@ def whole_step(step: dict, record: str | None) -> dict:
     if not all(isinstance(step.get(part) or {}, dict) for part in ("parameters", "values")):
         return step   # the check of the steps says what is wrong
     handler, declared = step["handler"], inputs(step["handler"])
-    out, parameters, values = {}, dict(step.get("parameters") or {}), dict(step.get("values") or {})
+    out, parameters, values = {}, dict(step.get("parameters") or {}), whole_values(step.get("values") or {})
     for name, value in step.items():
         parameter = "values" if name == COMPUTE else name
         if name in STEP or parameter not in declared and name != ID:
@@ -60,6 +61,30 @@ def whole_step(step: dict, record: str | None) -> dict:
     if handler in ON_ONE and not (handler == READ and "match" in parameters):
         values.setdefault(ID, POSTED)
     return out | ({"parameters": parameters} if parameters else {}) | ({"values": values} if values else {})
+
+
+def whole_values(values: dict) -> dict:
+    """`"field": ["reason"]` is `"reason": "field:reason"`, and `"step:v": ["note"]` is `"note": "step:v.note"`."""
+    out = {}
+    for name, value in values.items():
+        out |= {n: said(name, n) for n in value} if isinstance(value, list) else {name: value}
+    return out
+
+
+def said(source: str, name: str) -> str:
+    return f"{source}{'.' if ':' in source else ':'}{name}"
+
+
+def short_values(values: dict) -> dict:
+    """The values with those that keep their name in a list under their source; a single one says it as shortly by itself."""
+    names = {}
+    for name, value in values.items():
+        source = value[:-len(name) - 1] if isinstance(value, str) else ""
+        if source and source not in values and value == said(source, name) and re.fullmatch(r"[a-z]+(:[A-Za-z][A-Za-z0-9-]*)?", source):
+            names.setdefault(source, []).append(name)
+    many = {source: found for source, found in names.items() if len(found) > 1}
+    listed = {name for found in many.values() for name in found}
+    return {**many, **{k: v for k, v in values.items() if k not in listed}}
 
 
 def whole(doc: dict) -> dict:
@@ -86,8 +111,8 @@ def mapped(doc: dict, change) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ writing short
-def short_step(step: dict, record: str | None, flat: bool = True) -> dict:
-    """The shortest way to write a step. `flat`: its parameters stand on the step itself."""
+def short_step(step: dict, record: str | None) -> dict:
+    """The shortest way to write a step."""
     full, handler = whole_step(step, record), step.get("handler")
     declared = inputs(handler)
     parameters, values = dict(full.get("parameters") or {}), dict(full.get("values") or {})
@@ -98,12 +123,12 @@ def short_step(step: dict, record: str | None, flat: bool = True) -> dict:
         values.pop(ID)
     if ID in values and ID not in declared:
         out[ID] = values.pop(ID)
-    if flat and not like_text(parameters.get("values")) and all(name in declared and (name == "values" or name not in STEP) for name in parameters):
+    if not like_text(parameters.get("values")) and all(name in declared and (name == "values" or name not in STEP) for name in parameters):
         out.update({COMPUTE if name == "values" else name: value for name, value in parameters.items()})
     elif parameters:
         out["parameters"] = parameters
     if values:
-        out["values"] = values
+        out["values"] = short_values(values)
     last = {name: i for i, name in enumerate(["as", "handler", "when", "recordType", ID, "writes"])}
     out = {k: out[k] for k in sorted(out, key=lambda k: last.get(k, 50 if k != "values" else 99))}
     return out if ms.same(whole_step(out, record), full) and size(out) < size(step) else step
@@ -118,11 +143,7 @@ def short(doc: dict) -> dict:
     """The container with every step written short."""
     record = ms.Model(doc["key"], doc).record
 
-    def written(step: dict, place: tuple) -> dict:
-        # the form designer (DefinitionStudio.Lines.cs) finds what a form writes in the `map` and the model under the `parameters` of its steps
-        nested = place[0] == ms.FORM and place[-2] == "save" and ("writes" in step or "map" in whole_step(step, None).get("parameters", {}))
-        return short_step(step, record, not nested)
-    new = mapped(doc, written)
+    new = mapped(doc, lambda step, _: short_step(step, record))
     assert ms.same(whole(new), whole(doc)), doc["key"]
     return new
 

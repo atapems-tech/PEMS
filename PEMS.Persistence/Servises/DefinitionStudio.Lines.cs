@@ -106,7 +106,7 @@ public sealed partial class DefinitionStudio
     }
 
     /// <summary>Whether a form saves the field, in each of its ways (its own save, a new record, a record that is there): a map gets the field under its own
-    /// name; without a map it saves what it shows. Not when what it writes is a record of another model, which does not have the field. Of several records it
+    /// name; without a map, or with <see cref="AskedField.All"/> in it, it saves what it shows. Not when what it writes is a record of another model, which does not have the field. Of several records it
     /// writes, the new record of the model itself gets the field.</summary>
     private static bool Saves(JsonObject owner, string key, string field, string model)
     {
@@ -117,7 +117,8 @@ public sealed partial class DefinitionStudio
             var all = Writes(way).ToList();
             return all.Count > 1 && Created(way).Where(write => write["map"] is JsonObject && OfModel(write)).ToList() is { Count: 1 } one ? one : all;
         }
-        var ways = Ways(owner, key).Select(w => (Way: w, Writes: Kept(w.Block))).ToList();
+        bool SavesTheForm(JsonObject step) => AskedField.SavedBy(Str(step["handler"]), Said(step), step["writes"]) && OfModel(Said(step));
+        var ways = Ways(owner, key).Where(w => !Saving(w.Block).Any(SavesTheForm)).Select(w => (Way: w, Writes: Kept(w.Block))).ToList();
         if (ways.Any(w => w.Writes.Count > 1 || w.Writes.Count == 0 && !SavesWhatItShows(w.Way.Block, w.Way.Action))) return false;
         var writes = ways.SelectMany(w => w.Writes).ToList();
         if (!writes.All(OfModel)) return false;
@@ -143,15 +144,17 @@ public sealed partial class DefinitionStudio
         return (ways.Count > 0 ? ways : [(owner, key)]).Select(way => (way.Block, Str(way.Block["actionKey"]) ?? Str(owner["actionKey"]) ?? way.Name));
     }
 
+    // what a form saves with, and its steps
+    private static IEnumerable<JsonObject> Saving(JsonObject way)
+        => way["save"] is JsonObject save ? (save["steps"] as JsonArray ?? []).OfType<JsonObject>().Prepend(save) : [];
+
+    // the inputs of a step stand on it, or under parameters
+    private static JsonObject Said(JsonObject step) => step["parameters"] as JsonObject ?? step;
+
     private static IEnumerable<JsonArray> Written(JsonObject way)
-        => (way["save"]?["steps"] as JsonArray ?? []).OfType<JsonObject>().Where(step => step["parameters"]?["recordType"] is null)
-            .Select(step => step["writes"]).OfType<JsonArray>();
+        => Saving(way).Where(step => Said(step)["recordType"] is null).Select(step => step["writes"]).OfType<JsonArray>();
 
-    private static IEnumerable<JsonObject> Created(JsonObject way)
-        => (way["save"]?["steps"] as JsonArray ?? []).OfType<JsonObject>().Where(step => Str(step["handler"]) == "record.create")
-            .Select(step => step["parameters"]).OfType<JsonObject>();
+    private static IEnumerable<JsonObject> Created(JsonObject way) => Saving(way).Skip(1).Where(step => Str(step["handler"]) == "record.create").Select(Said);
 
-    private static IEnumerable<JsonObject> Writes(JsonObject way)
-        => way["save"] is not JsonObject save ? [] : (save["steps"] as JsonArray ?? []).Select(step => step?["parameters"]).Prepend(save).OfType<JsonObject>()
-            .Where(write => write["map"] is JsonObject);
+    private static IEnumerable<JsonObject> Writes(JsonObject way) => Saving(way).Select(Said).Where(write => write["map"] is JsonObject);
 }
