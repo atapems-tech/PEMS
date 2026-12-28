@@ -323,7 +323,6 @@
     "contents": {
       "models": [
         "admin.change-set",
-        "admin.definition-grant",
         "admin.definition-reference",
         "admin.definition-version",
         "admin.model",
@@ -955,22 +954,6 @@
           }
         }
       },
-      "form-page": {
-        "version": 1,
-        "title": { "fa": "صفحه فرم", "en": "Form page" },
-        "description": { "fa": "ورود یا ویرایش اطلاعات یک رکورد", "en": "Entry or edit of one record" },
-        "payload": {
-          "root": {
-            "tag": "div",
-            "css": "vs-page",
-            "children": [
-              { "region": "header" },
-              { "region": "messages" },
-              { "tag": "section", "css": "content-card", "children": [{ "region": "content", "required": true }, { "region": "actions" }] }
-            ]
-          }
-        }
-      },
       "list-page": {
         "version": 1,
         "title": { "fa": "صفحه فهرست", "en": "List page" },
@@ -1030,12 +1013,6 @@
             ]
           }
         }
-      },
-      "print-page": {
-        "version": 1,
-        "title": { "en": "Printable page", "fa": "صفحه قابل چاپ" },
-        "description": { "en": "A narrow, chrome-free page for labels, forms and reports that are printed", "fa": "صفحه باریک و بدون حاشیه برای چاپ" },
-        "payload": { "root": { "tag": "div", "css": "pems-print-page", "children": [{ "region": "header" }, { "region": "content", "required": true }, { "region": "footer" }] } }
       }
     }
   }

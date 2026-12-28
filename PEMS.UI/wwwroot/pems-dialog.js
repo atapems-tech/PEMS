@@ -173,7 +173,7 @@
 
     // ---- a page of this site in a frame
 
-    var FORM_TITLES = ['main > h1', 'main > h2', 'main > .pems-form__title', '.pems-form-page > h1', '.pems-form-page > h2',
+    var FORM_TITLES = ['main > h1', 'main > h2', 'main > .pems-form__title',
         '#pemsMainContent > h1', '#pemsMainContent > h2', '.pems-form__title'].join(', ');
 
     /** The dialog is as high as its form needs, within the window. */
