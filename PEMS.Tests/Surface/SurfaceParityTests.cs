@@ -203,9 +203,9 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
             .GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => string.Join(" / ", g.Order(StringComparer.Ordinal))).ToList();
         var roles = Twice(await fixture.Extractor.RoleSpellingsAsync());
         Assert.True(roles.Count == 0, "Role names spelled two ways: " + string.Join("; ", roles));
-        var permissions = Twice(db.Permissions.Select(p => p.ResourceName + "." + p.ActionName).ToList()
-            .Concat(db.Permissions.Select(p => p.Name).ToList())
-            .Concat(db.Permissions.Select(p => p.ResourceName).ToList().Distinct(StringComparer.Ordinal)));
+        // a right is compared with a right and a resource with a resource, never one with the other: Supply.Tender is a right, supply.tender a resource
+        var permissions = Twice(db.Permissions.Select(p => p.ResourceName + "." + p.ActionName).ToList().Concat(db.Permissions.Select(p => p.Name).ToList()))
+            .Concat(Twice(db.Permissions.Select(p => p.ResourceName).ToList())).ToList();
         Assert.True(permissions.Count == 0, "Permission names spelled two ways: " + string.Join("; ", permissions));
         // and the extractor's own comparisons are without case: a role is known once whatever its spelling
         var known = await fixture.Extractor.KnownRolesAsync();

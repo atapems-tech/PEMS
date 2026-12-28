@@ -50699,7 +50699,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "display-order"
+                "en": "Order",
+                "fa": "ترتیب"
               },
               "hidden": false,
               "hideZero": false,
@@ -50766,7 +50767,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "display-order"
+                "en": "Order",
+                "fa": "ترتیب"
               },
               "hidden": false,
               "hideZero": false,
@@ -51054,7 +51056,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "display-order"
+                "en": "Order",
+                "fa": "ترتیب"
               },
               "hidden": false,
               "hideZero": false,
@@ -51121,7 +51124,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "display-order"
+                "en": "Order",
+                "fa": "ترتیب"
               },
               "hidden": false,
               "hideZero": false,
