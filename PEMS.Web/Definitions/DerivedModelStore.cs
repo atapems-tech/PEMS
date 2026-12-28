@@ -152,7 +152,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         };
     }
 
-    /// <summary>Whether a screen offers the derived action <c>m.x.{verb}</c> (<c>delete</c> or <c>export</c>), the rule the old engine kept
+    /// <summary>Whether a screen offers the derived action <c>m.x.{verb}</c> (<c>delete</c> or <c>export</c>)
     /// (<see cref="ActionConventions"/>: a key no screen uses is not derived, so a record type never gains an action it did not offer).</summary>
     private async Task<bool> OfferedAsync(ModelInfo model, string verb, string appKey, CancellationToken ct)
     {

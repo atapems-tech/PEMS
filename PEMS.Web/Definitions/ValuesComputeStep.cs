@@ -49,9 +49,13 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         CheckTexts(parameters, errors);
-        if ((parameters?["texts"] is JsonObject { Count: > 0 and <= MaxValues } || parameters?["refuse"] is JsonArray { Count: > 0 }) && parameters?["values"] is null) { }
-        else if (parameters?["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxValues)
-            errors.Required("/values", $"values is an object of 1 to {MaxValues} names, each with an expression over values.");
+        // texts or refusals alone are a step too
+        var alone = parameters?["texts"] is JsonObject { Count: > 0 and <= MaxValues } || parameters?["refuse"] is JsonArray { Count: > 0 };
+        if (parameters?["values"] is not JsonObject { Count: > 0 and <= MaxValues } values)
+        {
+            if (!alone || parameters?["values"] is not null)
+                errors.Required("/values", $"values is an object of 1 to {MaxValues} names, each with an expression over values.");
+        }
         else
             foreach (var (name, node) in values)
             {

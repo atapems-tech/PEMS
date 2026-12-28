@@ -216,7 +216,7 @@
           },
           {
             "compute": {
-              "failureModeKey": "if(not isEmpty(row.modeName), row.modeName, if(isEmpty(row.failureMode), 'Unspecified', row.failureMode))"
+              "failureModeKey": "given(row.modeName, row.failureMode, 'Unspecified')"
             }
           },
           {

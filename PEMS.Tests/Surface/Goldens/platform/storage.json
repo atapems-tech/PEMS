@@ -13,12 +13,7 @@
           "parentLocationId": "parent-location",
           "warehouseId": "warehouse"
         },
-        "recordType": "warehouse.storage-location",
-        "required": [
-          "code",
-          "name",
-          "warehouse"
-        ]
+        "recordType": "warehouse.storage-location"
       },
       "redirect": "/p/storage-locations",
       "success": {

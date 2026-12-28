@@ -224,7 +224,8 @@ public static partial class ModelSections
             {
                 var modes = new JsonObject();
                 foreach (var mode in Modes.Where(entry.ContainsKey))
-                    modes[mode] = entry[mode] is JsonObject written ? Save(written, $"{key}-{mode}", written["save"], written["fields"]) : entry[mode]?.DeepClone();
+                    modes[mode] = entry[mode] is JsonObject written
+                        ? Save(written, $"{key}-{mode}", written["save"], written["fields"]) : entry[mode]?.DeepClone();
                 form["modes"] = modes;
             }
             else if (Save(entry.Where(p => p.Key == "actionKey"), key, entry["save"])["actionKey"] is { } action) form["actionKey"] = action.DeepClone();

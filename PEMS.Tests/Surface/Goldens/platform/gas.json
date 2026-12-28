@@ -45,7 +45,7 @@
                     "en": "The place of the test is required.",
                     "fa": "محل انجام تست الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.location, '')))"
+                  "when": "isEmpty(values.location)"
                 },
                 {
                   "message": {
@@ -438,75 +438,31 @@
       "parameters": {
         "steps": [
           {
-            "as": "given",
-            "handler": "values.compute",
+            "as": "move",
+            "handler": "workflow.transition",
             "parameters": {
-              "refuse": [
+              "deny": [
                 {
                   "message": {
                     "en": "The reason of the invalidation is required.",
                     "fa": "دلیل ابطال الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.reason, '')))"
-                }
-              ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "reason": "field:reason"
-            }
-          },
-          {
-            "as": "test",
-            "handler": "record.read",
-            "parameters": {
-              "match": {
-                "id": "rowId"
-              },
-              "missing": {
-                "en": "The gas test was not found.",
-                "fa": "تست گاز پیدا نشد."
-              },
-              "permission": "GasTest.Invalidate",
-              "recordType": "permits.gas-test"
-            },
-            "values": {
-              "rowId": "field:id"
-            }
-          },
-          {
-            "as": "own",
-            "handler": "values.compute",
-            "parameters": {
-              "refuse": [
+                  "when": "isEmpty(values.reason)"
+                },
                 {
                   "message": {
                     "en": "This gas test does not belong to this permit.",
                     "fa": "این تست گاز متعلق به این Permit نیست."
                   },
-                  "when": "number(values.permit) != number(values.posted)"
+                  "when": "number(row.permit) != number(values.permitId)"
                 }
               ],
-              "values": {
-                "ok": "true"
-              }
-            },
-            "values": {
-              "permit": "step:test.permit",
-              "posted": "field:permitId"
-            }
-          },
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "parameters": {
               "permission": "GasTest.Invalidate",
               "recordType": "permits.gas-test"
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "transition": "literal:invalidate"
             }

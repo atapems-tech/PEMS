@@ -185,8 +185,9 @@ public sealed class DefinitionStore : IDefinitionStore
     }
 
     /// <summary>The index built from the published container rows of the database (no cache; the start-up archive and the impact check read it
-    /// once).</summary>
-    public static async Task<DefinitionSectionIndex> BuildSectionsAsync(PEMSDbContext db, CancellationToken ct = default)
+    /// once, with the containers of <paramref name="last"/> behind the others).</summary>
+    public static async Task<DefinitionSectionIndex> BuildSectionsAsync(PEMSDbContext db, CancellationToken ct = default,
+        IReadOnlySet<(string AppKey, string Kind, string Key)>? last = null)
     {
         var kinds = DefinitionSections.ContainerKinds.ToList();
         var rows = await db.Definitions.AsNoTracking()
@@ -199,7 +200,7 @@ public sealed class DefinitionStore : IDefinitionStore
         var own = await db.Definitions.AsNoTracking()
             .Where(d => d.Kind == MenuSection.Kind && d.PublishedVersionId != null && (d.IsCustomized || d.Origin == DefinitionOrigin.Customer))
             .Select(d => new { d.AppKey, d.Kind, d.Key }).ToListAsync(ct);
-        return DefinitionSectionIndex.Build(rows, own.Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet());
+        return DefinitionSectionIndex.Build(rows, own.Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet(), last);
     }
 
     /// <summary>

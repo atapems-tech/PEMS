@@ -84,17 +84,13 @@
               },
               "recordType": "reliability.finding",
               "required": [
-                "condition-reading",
-                "description"
+                "condition-reading"
               ]
             },
             "values": {
               "condition": "step:reading.evaluation-status",
-              "conditionReadingId": "field:conditionReadingId",
               "description": "field:description",
               "equipment": "step:point.equipment",
-              "failureCauseId": "field:failureCauseId",
-              "failureModeId": "field:failureModeId",
               "observedAt": "step:reading.reading-date",
               "recommendedAction": "field:recommendedAction"
             }
@@ -184,7 +180,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "priority": "if(isEmpty(values.priority), 'Medium', values.priority)"
+                "priority": "given(values.priority, 'Medium')"
               }
             },
             "values": {
@@ -205,10 +201,7 @@
                 "sourceType": "source-type",
                 "title": "title"
               },
-              "recordType": "work.work-request",
-              "required": [
-                "title"
-              ]
+              "recordType": "work.work-request"
             },
             "values": {
               "description": "step:fTexts.reported",

@@ -260,12 +260,7 @@
                 "outgoingEmployeeId": "outgoing-employee",
                 "shiftLabel": "shift-label"
               },
-              "recordType": "work.shift-handover",
-              "required": [
-                "outgoing-employee",
-                "incoming-employee",
-                "handover-date"
-              ]
+              "recordType": "work.shift-handover"
             }
           },
           {
@@ -652,10 +647,10 @@
           "shift-label",
           "handover-date",
           "status",
-          "notes",
           "prepared-date",
           "acknowledged-date",
-          "completed-date"
+          "completed-date",
+          "notes"
         ],
         "lookups": [
           {

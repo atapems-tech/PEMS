@@ -105,7 +105,8 @@ class Model:
     def list_column(self, name: str, names: dict, width) -> dict:
         c = self.shown(name, names)
         # the grid heads a system column and one with a standard text itself
-        return over({"key": name, "header": None if name in SYSTEM else c.get("title") or (None if standard(name) else self.text_of(name)), "type": c.get("type"), "width": width}, {})
+        header = None if name in SYSTEM else c.get("title") or (None if standard(name) else self.text_of(name))
+        return over({"key": name, "header": header, "type": c.get("type"), "width": width}, {})
 
     def part_column(self, written, names: dict | None):
         """A column of a table among other parts: a name, or an object that names it in `field`, takes the title and the type of the field when the rows are
@@ -178,7 +179,9 @@ class Model:
     def with_map(self, write: dict) -> dict:
         """What is written, with a `map` that is a list of names written out."""
         names = write.get("map")
-        return {**write, "map": name_list(names, lambda n: self.slug_of(n, write.get("recordType", self.record)))} if isinstance(names, list) and ALL not in names else write
+        if not isinstance(names, list) or ALL in names:
+            return write
+        return {**write, "map": name_list(names, lambda n: self.slug_of(n, write.get("recordType", self.record)))}
 
     def with_names(self, asked: dict, provider: str | None) -> dict:
         """What a source reads, written out: a name in camel case in `fields` reads its field under that name (`as`), and `as` itself and
@@ -279,7 +282,9 @@ def saves_asked(handler: str | None, parameters: dict) -> bool:
     said = parameters.get("map")
     if handler not in WRITES:
         return False
-    return ALL in said if isinstance(said, list) else all((p or {}).get("map") is None for p in (parameters, parameters.get("create"), parameters.get("update")))
+    if isinstance(said, list):
+        return ALL in said
+    return all((p or {}).get("map") is None for p in (parameters, parameters.get("create"), parameters.get("update")))
 
 
 def own_names(handler: str | None, asked: list[Asked]) -> dict:

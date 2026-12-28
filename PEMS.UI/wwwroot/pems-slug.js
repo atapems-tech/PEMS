@@ -49,39 +49,27 @@
 
     function scopeFields(check) { var s = check.scope || {}; return Object.keys(s).map(function (k) { return s[k]; }); }
 
-    function attachSlug(input) {
-        if (input.pemsSlug) return;
-        var cfg;
-        try { cfg = JSON.parse(input.getAttribute('data-pems-slug') || '{}'); } catch (e) { return; }
-        var form = input.form;
-        var source = Dom.control(form, cfg.from);
-        if (source === input) source = null;
-        var check = cfg.check && Dom.isLocal(cfg.check.url) ? cfg.check : null;
-        if (!source && !check) return;
-        input.pemsSlug = true;
+    function setSlug(input, value) {
+        if (input.value === value) return false;
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+    }
 
-        var note = null, timer = null, seq = 0;
+    /** The check of a slug on the server, with its note under the field: `later` asks after a pause, `forget` drops an answer on its way. */
+    function checker(input, check) {
+        var form = input.form, timer = null, seq = 0;
         var own = Dom.text(input.value);   // an edited draft keeps its own slug: it is not a sibling of itself
-        if (check) {
-            note = Dom.tpl('slug-note');
-            input.parentNode.insertBefore(note, input.nextSibling);
-        }
+        var note = Dom.tpl('slug-note');
+        input.parentNode.insertBefore(note, input.nextSibling);
 
         function showNote(message) {
-            if (!note) return;
             window.PemsTemplate.fill(note, { text: message });
             note.hidden = !message;
         }
 
-        function setSlug(value) {
-            if (input.value === value) return false;
-            input.value = value;
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-            return true;
-        }
-
-        function runCheck() {
+        function run() {
             var mine = ++seq;
             var slug = Dom.text(input.value);
             if (!slug) { showNote(''); return; }
@@ -93,18 +81,32 @@
                     var free = isValid(answer.suggestion) && answer.suggestion !== slug ? answer.suggestion : '';
                     var reason = answer.problem && answer.problem !== 'taken' ? Dom.text(answer.message) : '';
                     showNote(reason || (free ? Dom.fmt(check.taken, slug, free) : Dom.text(answer.message)));
-                    if (free) setSlug(free);
+                    if (free) setSlug(input, free);
                 })
                 .catch(function () { if (mine === seq) showNote(''); });   // no answer: the server checks again on save
         }
 
-        function scheduleCheck() { if (!check) return; clearTimeout(timer); timer = setTimeout(runCheck, DELAY_MS); }
+        return {
+            later: function () { clearTimeout(timer); timer = setTimeout(run, DELAY_MS); },
+            forget: function () { ++seq; showNote(''); }
+        };
+    }
+
+    function attachSlug(input) {
+        if (input.pemsSlug) return;
+        var cfg;
+        try { cfg = JSON.parse(input.getAttribute('data-pems-slug') || '{}'); } catch (e) { return; }
+        var source = Dom.control(input.form, cfg.from);
+        if (source === input) source = null;
+        var check = cfg.check && Dom.isLocal(cfg.check.url) ? cfg.check : null;
+        if (!source && !check) return;
+        input.pemsSlug = true;
+        var checked = check && checker(input, check);
 
         function followSource() {
-            if (!setSlug(make(source.value))) return;
-            ++seq;          // an answer for the slug before this one is old now
-            showNote('');
-            scheduleCheck();
+            if (!setSlug(input, make(source.value)) || !checked) return;
+            checked.forget();          // an answer for the slug before this one is old now
+            checked.later();
         }
 
         if (source) {
@@ -114,8 +116,8 @@
         }
         if (check) {
             scopeFields(check).forEach(function (name) {
-                var c = Dom.control(form, name);
-                if (c && c !== input) c.addEventListener('change', scheduleCheck);   // another parent: the same slug may be free or taken there
+                var c = Dom.control(input.form, name);
+                if (c && c !== input) c.addEventListener('change', checked.later);   // another parent: the same slug may be free or taken there
             });
         }
     }

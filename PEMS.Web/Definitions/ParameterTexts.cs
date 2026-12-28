@@ -9,7 +9,8 @@ namespace PEMS.Web.Definitions;
 /// shown as it is.</summary>
 public sealed partial class ParameterSettings
 {
-    [GeneratedRegex(@"""(?<name>texts|labels)"":\s*""(?<field>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*(?:\.stored)?)""", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"""(?<name>texts|labels)"":\s*""(?<field>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*(?:\.stored)?)""",
+        RegexOptions.CultureInvariant)]
     private static partial Regex NamedTexts();
 
     [GeneratedRegex(@"\bchoices\['(?<field>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)'\]", RegexOptions.CultureInvariant)]
@@ -28,9 +29,11 @@ public sealed partial class ParameterSettings
         var asked = NamedTexts().Matches(text).Concat(NamedChoices().Matches(text)).Select(m => m.Groups["field"].Value).ToHashSet(StringComparer.Ordinal);
         var lists = NamedOptions(payload).Select(o => FieldOf(o)!).ToHashSet(StringComparer.Ordinal);
         if (asked.Count + lists.Count == 0) return payload;
-        var (maps, choices) = (new Dictionary<string, JsonObject?>(StringComparer.Ordinal), new Dictionary<string, IReadOnlyList<RecordChoice>>(StringComparer.Ordinal));
+        var (maps, choices) = (new Dictionary<string, JsonObject?>(StringComparer.Ordinal),
+            new Dictionary<string, IReadOnlyList<RecordChoice>>(StringComparer.Ordinal));
         foreach (var named in asked)
-            if (await FieldAsync(named.Split('.'), ct) is (var type, var field, var flow)) maps[named] = TextsOf(type, field, flow, named.EndsWith(".stored", StringComparison.Ordinal));
+            if (await FieldAsync(named.Split('.'), ct) is (var type, var field, var flow))
+                maps[named] = TextsOf(type, field, flow, named.EndsWith(".stored", StringComparison.Ordinal));
         foreach (var named in lists)
             if (await FieldAsync(named.Split('.'), ct) is (var type, var field, var flow)) choices[named] = ChoicesOf(type, field, flow, live: true);
         return WithOptions(WithTexts(payload!, named => maps.GetValueOrDefault(named)), named => choices.GetValueOrDefault(named) ?? []);
@@ -52,8 +55,8 @@ public sealed partial class ParameterSettings
         _ => [],
     };
 
-    /// <summary>Writes the options <paramref name="node"/> names by a field, in the order of <c>only</c>, else all of them; <c>any</c> is the empty choice before
-    /// them. A list that is null is not read yet: one value stands for it. Pure.</summary>
+    /// <summary>Writes the options <paramref name="node"/> names by a field, in the order of <c>only</c>, else all of them; <c>any</c> is the empty choice
+    /// before them. A list that is null is not read yet: one value stands for it. Pure.</summary>
     public static JsonNode WithOptions(JsonNode node, Func<string, IReadOnlyList<RecordChoice>?> choices)
     {
         foreach (var holder in NamedOptions(node).ToList())

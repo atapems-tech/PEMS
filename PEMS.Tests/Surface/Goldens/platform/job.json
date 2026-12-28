@@ -23,9 +23,7 @@
         },
         "recordType": "work.job-plan-material",
         "required": [
-          "job-plan",
-          "material-item",
-          "required-quantity"
+          "material-item"
         ]
       },
       "redirect": "/p/job-plan-details?id={jobPlanId}",
@@ -49,7 +47,6 @@
         },
         "recordType": "work.job-plan-skill",
         "required": [
-          "job-plan",
           "skill"
         ]
       },
@@ -73,12 +70,7 @@
           "taskNumber": "task-number",
           "title": "title"
         },
-        "recordType": "work.job-plan-task",
-        "required": [
-          "job-plan",
-          "task-number",
-          "title"
-        ]
+        "recordType": "work.job-plan-task"
       },
       "redirect": "/p/job-plan-details?id={jobPlanId}",
       "success": {
@@ -102,10 +94,7 @@
           "scope": "scope",
           "title": "title"
         },
-        "recordType": "work.job-plan",
-        "required": [
-          "title"
-        ]
+        "recordType": "work.job-plan"
       },
       "permission": "JobPlan.Create",
       "redirect": "/p/job-plans",
@@ -1829,7 +1818,8 @@
               "label": {
                 "en": "Estimated hours",
                 "fa": "ساعت تخمینی"
-              }
+              },
+              "type": "number"
             },
             "isActive": {
               "key": "isActive",
@@ -1850,14 +1840,16 @@
               "label": {
                 "en": "LOTO required",
                 "fa": "نیازمند LOTO"
-              }
+              },
+              "type": "bool"
             },
             "permitRequired": {
               "key": "permitRequired",
               "label": {
                 "en": "Permit required",
                 "fa": "نیازمند مجوز"
-              }
+              },
+              "type": "bool"
             },
             "safetyRequirements": {
               "key": "safetyRequirements",

@@ -107,7 +107,8 @@ public static class RecordCreateManySources
         if (await registry.GetAsync(Str(source[Property]), ct) is not { } type || source["map"] is not JsonObject map)
             return (null, targets, notSetUp);
         var (own, pointed) = Names(map);
-        if (RecordFields.Unknown(type, own) is not null || StoredNames(map).Any(n => type.Field(n)?.Type is not ("status" or "choice"))) return (null, targets, notSetUp);
+        if (RecordFields.Unknown(type, own) is not null || StoredNames(map).Any(n => type.Field(n)?.Type is not ("status" or "choice")))
+            return (null, targets, notSetUp);
         foreach (var (lookup, fields) in pointed)
         {
             if (type.Field(lookup) is not { Type: "lookup", Target: { } targetKey } || await registry.GetAsync(targetKey, ct) is not { } target
@@ -144,7 +145,8 @@ public static class RecordCreateManySources
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
         await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         var rows = await RecordDb.RowsAsync(db,
-            $"SELECT {Select(type, names, invocation.Roles)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, "id")};", parameters,
+            $"SELECT {Select(type, names, invocation.Roles)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, "id")};",
+            parameters,
             names, ct);
         foreach (var name in StoredNames((JsonObject)source["map"]!))
             foreach (var row in rows)

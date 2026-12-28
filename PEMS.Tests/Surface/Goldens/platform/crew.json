@@ -31,27 +31,6 @@
             }
           },
           {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": {
-              "measures": [
-                {
-                  "name": "active",
-                  "recordType": "organization.crew-member",
-                  "where": {
-                    "crew": "param:crewId",
-                    "employee": "param:employeeIdToAdd",
-                    "is-active": true
-                  }
-                }
-              ]
-            },
-            "values": {
-              "crewId": "field:crewId",
-              "employeeIdToAdd": "field:employeeIdToAdd"
-            }
-          },
-          {
             "as": "member",
             "handler": "record.save",
             "parameters": {
@@ -62,19 +41,15 @@
                     "fa": "این Crew غیرفعال است و نمی‌تواند عضو جدید بگیرد."
                   },
                   "when": "values.crewActive == 'false'"
-                },
-                {
-                  "message": {
-                    "en": "This employee is already an active member of this crew.",
-                    "fa": "این کارمند از قبل عضو فعال این Crew است."
-                  },
-                  "when": "number(values.active) > 0"
                 }
               ],
               "key": [
                 "crew",
                 "employee"
               ],
+              "keyWhere": {
+                "is-active": false
+              },
               "map": {
                 "crewId": "crew",
                 "employeeIdToAdd": "employee",
@@ -85,13 +60,9 @@
               "recordType": "organization.crew-member"
             },
             "values": {
-              "active": "step:m.active",
               "crewActive": "step:crew.is-active",
-              "crewId": "field:crewId",
-              "employeeIdToAdd": "field:employeeIdToAdd",
               "id": "literal:",
-              "isActive": "literal:true",
-              "roleId": "field:roleId"
+              "isActive": "literal:true"
             }
           },
           {
@@ -108,10 +79,6 @@
                 "employee": "param:employeeIdToAdd",
                 "is-active": true
               }
-            },
-            "values": {
-              "crewId": "field:crewId",
-              "employeeIdToAdd": "field:employeeIdToAdd"
             }
           },
           {
@@ -177,11 +144,6 @@
                 "workOrderId": "work-order"
               },
               "recordType": "organization.crew"
-            },
-            "values": {
-              "code": "field:code",
-              "name": "field:name",
-              "workOrderId": "field:workOrderId"
             }
           },
           {
@@ -260,9 +222,6 @@
               "where": {
                 "id": "param:crewMemberId"
               }
-            },
-            "values": {
-              "crewMemberId": "field:crewMemberId"
             }
           },
           {

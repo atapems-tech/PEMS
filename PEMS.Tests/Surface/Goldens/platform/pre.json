@@ -757,14 +757,11 @@
           "status",
           "raised-at",
           "raised-by-user",
-          "requisition",
-          "decision-reason",
-          "decided-at",
-          "decided-by-user",
           {
             "hidden": true,
             "name": "source-requisition"
           },
+          "requisition",
           {
             "hidden": true,
             "name": "material-item"
@@ -780,7 +777,10 @@
           {
             "hidden": true,
             "name": "work-order"
-          }
+          },
+          "decision-reason",
+          "decided-at",
+          "decided-by-user"
         ],
         "lookups": [
           {

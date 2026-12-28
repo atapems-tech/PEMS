@@ -3928,7 +3928,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values.type != null and (row.type == null or values.type != row.type) and (lookups.typeRow['work-space'] != values['work-space'] or not lookups.typeRow['is-active'])"
+            "when": "values.type != null and values.type != row.type and (lookups.typeRow['work-space'] != values['work-space'] or not lookups.typeRow['is-active'])"
           },
           {
             "counts": [],
@@ -3958,7 +3958,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values.parent != null and (row.parent == null or values.parent != row.parent) and (lookups.parentRow['work-space'] != values['work-space'] or not lookups.parentRow['is-active'])"
+            "when": "values.parent != null and values.parent != row.parent and (lookups.parentRow['work-space'] != values['work-space'] or not lookups.parentRow['is-active'])"
           },
           {
             "counts": [],
@@ -3971,7 +3971,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values['start-date'] != null and values['due-date'] != null and values['start-date'] > values['due-date']"
+            "when": "values['start-date'] > values['due-date']"
           },
           {
             "counts": [],
@@ -3999,7 +3999,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values.sprint != null and (row.sprint == null or values.sprint != row.sprint) and (lookups.sprintRow['work-space'] != values['work-space'] or lookups.sprintRow.status == 'closed')"
+            "when": "values.sprint != null and values.sprint != row.sprint and (lookups.sprintRow['work-space'] != values['work-space'] or lookups.sprintRow.status == 'closed')"
           },
           {
             "counts": [
@@ -4234,7 +4234,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values['start-date'] != null and values['end-date'] != null and values['start-date'] > values['end-date']"
+            "when": "values['start-date'] > values['end-date']"
           }
         ],
         "write": {

@@ -20,7 +20,8 @@ public static class MovedMembers
     public static IReadOnlyList<MovedMember> Changed(StoredContainer row, string? shippedJson, DefinitionSectionIndex product)
         => DefinitionMembers.Changed(row.Kind, row.Key, shippedJson, row.PayloadJson).Select(c => (Mine: c.After, Was: (c.After ?? c.Before)!))
             .Select(c => (c.Mine, c.Was, Now: Elsewhere(row, c.Was, product))).Where(m => m.Now is not null)
-            .Select(m => new MovedMember(m.Was.Kind, m.Was.Key, m.Mine is null ? null : Titled(m.Mine, row) with { Key = m.Now!.Definition.Key }, m.Now!)).ToList();
+            .Select(m => new MovedMember(m.Was.Kind, m.Was.Key, m.Mine is null ? null : Titled(m.Mine, row) with { Key = m.Now!.Definition.Key },
+                m.Now!)).ToList();
 
     // the definition with the texts it has in its row: a row of an old kind is the definition itself
     private static SectionedDefinition Titled(SectionedDefinition mine, StoredContainer row)
@@ -33,7 +34,8 @@ public static class MovedMembers
     /// nobody's.</summary>
     public static HeldDefinition? Elsewhere(StoredContainer row, SectionedDefinition definition, DefinitionSectionIndex product)
         => (product.Find(definition.Kind, definition.Key, definition.AppKey ?? row.AppKey)
-                ?? (row.Kind != DefinitionSections.Module && MenuSection.Holds(definition) ? product.MenuWith(definition.PayloadJson, row.AppKey) : null)) is { } now
+                ?? (row.Kind != DefinitionSections.Module && MenuSection.Holds(definition)
+                    ? product.MenuWith(definition.PayloadJson, row.AppKey) : null)) is { } now
             && (now.ContainerKind, now.ContainerKey, now.ContainerAppKey) != (row.Kind, row.Key, row.AppKey) ? now : null;
 
     /// <summary>Puts the customer's <paramref name="mine"/> in place of the product's in <paramref name="container"/>, with its title.</summary>

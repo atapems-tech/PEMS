@@ -110,10 +110,10 @@
               "title": { "en": "Actions", "fa": "اقدام‌ها" },
               "columns": [
                 { "key": "action", "width": 160 },
-                { "key": "component-choice_label", "width": 160 },
+                { "key": "component-choice_label", "header": { "en": "ADKAR component", "fa": "مؤلفه‌ی ADKAR" }, "width": 160 },
                 { "key": "owner", "width": 160 },
-                { "key": "due-date", "width": 160 },
-                { "key": "step-status_label", "width": 160 }
+                { "key": "due-date", "header": { "en": "Due date", "fa": "مهلت" }, "width": 160 },
+                { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
               ]
             }
           ]

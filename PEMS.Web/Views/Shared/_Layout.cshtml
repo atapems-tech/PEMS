@@ -11,7 +11,8 @@
     // The document of every page. _Shell.cshtml puts the header, the menu and what they need into its sections; without them (a page in a dialog or a pane)
     // it is the content alone.
     var framed = !IsSectionDefined("Menu");
-    // A framed page loads the scripts of what stands in it: a component marks its markup with the name its script looks for. A side panel brings parts of other pages.
+    // A framed page loads the scripts of what stands in it: a component marks its markup with the name its script
+    // looks for. A side panel brings parts of other pages.
     string? framedBody = null;
     if (framed)
     {
@@ -24,7 +25,7 @@
 }
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme"
-      data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)" data-framed="@(framed ? "" : null)">
+      data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)" data-framed="@(framed ? "true" : null)">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

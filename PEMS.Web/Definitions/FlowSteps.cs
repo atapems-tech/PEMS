@@ -98,7 +98,8 @@ public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : FlowStep
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         base.Check(parameters, errors);
-        if (!Slug.IsValid(Str(parameters?[Transition]))) errors.Required("/" + Transition, "transition is the slug of the step that ends the flow (\"by\": \"step\").");
+        if (!Slug.IsValid(Str(parameters?[Transition])))
+            errors.Required("/" + Transition, "transition is the slug of the step that ends the flow (\"by\": \"step\").");
     }
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct)

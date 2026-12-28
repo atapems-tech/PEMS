@@ -551,6 +551,10 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.All(index.All, h => Assert.Equal("model", h.ContainerKind));   // so ArchiveUnshippedAsync takes the old screen out of publication
         Assert.Equal("m.line-model-menu", Assert.Single(index.List("menu")).Key);
         Assert.Equal("m.lines-screen-menu", Assert.Single(DefinitionSectionIndex.Build([old]).List("menu")).Key);
+
+        // the same for a screen that moved to another key: read last, the old one gives nothing
+        index = DefinitionSectionIndex.Build([old, old with { Key = "z.lines" }], last: new HashSet<(string, string, string)> { ("core", "screen", "m.lines") });
+        Assert.All(index.All, h => Assert.Equal("z.lines", h.ContainerKey));
     }
 
     [Fact]

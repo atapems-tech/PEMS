@@ -282,8 +282,8 @@ public sealed class FileActionsTests
         var outcome = await new FileExportAction(Scopes(rows: new Rows(6200))).ExecuteAsync(Invocation(P(json), null, ("q", "pump")), default);
         Assert.False(outcome.Ok);
         Assert.Null(outcome.File);
-        Assert.Equal("Export limited to 5000 rows; the current filter matches 6200. Narrow the filter and try again.", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
-        Assert.Contains("6200", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
+        Assert.Equal("Export limited to 5,000 rows; the current filter matches 6,200. Narrow the filter and try again.", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Contains("6,200", outcome.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
     }
 
     // SCRUM-1384: a csv or a workbook has no limit

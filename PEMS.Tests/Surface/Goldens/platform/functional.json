@@ -15,11 +15,7 @@
           "plant": "plant",
           "unit": "unit"
         },
-        "recordType": "assets.functional-location",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "assets.functional-location"
       },
       "permission": "FunctionalLocation.Create",
       "redirect": "/p/functional-locations",

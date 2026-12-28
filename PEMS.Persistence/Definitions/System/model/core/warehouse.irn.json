@@ -134,7 +134,7 @@
             "type": "badge",
             "tones": { "Submitted": "warning", "PendingApproval": "info", "Closed": "success", "Cancelled": "danger", "Draft": "neutral" }
           },
-          { "key": "vendorName", "width": 220, "header": null },
+          { "key": "vendorName", "header": { "en": "Vendor", "fa": "فروشنده" }, "width": 220 },
           { "key": "warehouseCode", "width": 110 },
           { "key": "receivedBy", "width": 180 },
           { "key": "receivingDate", "header": { "en": "Received", "fa": "تاریخ" }, "width": 130, "type": "date" },

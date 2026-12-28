@@ -71,11 +71,7 @@
           "model": "model",
           "tagNumber": "tag-number"
         },
-        "recordType": "assets.mechanical-equipment",
-        "required": [
-          "tag-number",
-          "equipment-type"
-        ]
+        "recordType": "assets.mechanical-equipment"
       },
       "redirect": "/p/mechanical-equipments",
       "success": {
@@ -1861,14 +1857,16 @@
               "label": {
                 "en": "Design pressure",
                 "fa": "فشار طراحی"
-              }
+              },
+              "type": "number"
             },
             "designTemperature": {
               "key": "designTemperature",
               "label": {
                 "en": "Design temperature",
                 "fa": "دمای طراحی"
-              }
+              },
+              "type": "number"
             },
             "equipmentTag": {
               "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}",
@@ -1919,14 +1917,16 @@
               "label": {
                 "en": "Operating pressure",
                 "fa": "فشار عملیاتی"
-              }
+              },
+              "type": "number"
             },
             "operatingTemperature": {
               "key": "operatingTemperature",
               "label": {
                 "en": "Operating temperature",
                 "fa": "دمای عملیاتی"
-              }
+              },
+              "type": "number"
             },
             "subType": {
               "key": "subType",

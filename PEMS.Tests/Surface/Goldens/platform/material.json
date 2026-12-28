@@ -13,11 +13,7 @@
           "name": "name",
           "parentCategoryId": "parent-category"
         },
-        "recordType": "warehouse.material-category",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "warehouse.material-category"
       },
       "redirect": "/p/material-categories",
       "success": {
@@ -89,8 +85,7 @@
         },
         "recordType": "warehouse.material-item",
         "required": [
-          "material-code",
-          "description"
+          "material-code"
         ]
       },
       "permission": "MaterialItem.Create",
@@ -3797,7 +3792,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "reasonText"
+                "en": "Reason",
+                "fa": "دلیل"
               },
               "hidden": false,
               "hideZero": false,
@@ -3936,7 +3932,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "reasonText"
+                "en": "Reason",
+                "fa": "دلیل"
               },
               "hidden": false,
               "hideZero": false,

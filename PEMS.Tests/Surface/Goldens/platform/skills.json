@@ -12,10 +12,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.skill",
-        "required": [
-          "name"
-        ]
+        "recordType": "maintenance.skill"
       },
       "redirect": "/p/skills",
       "success": {

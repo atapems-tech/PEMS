@@ -11,9 +11,6 @@
             "as": "d",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The document was not found.",
                 "fa": "مدرک پیدا نشد."
@@ -204,18 +201,6 @@
             }
           },
           {
-            "as": "words",
-            "handler": "values.compute",
-            "parameters": {
-              "texts": {
-                "by": {
-                  "en": "As in the incoming letter {{number}}",
-                  "fa": "طبق نامه‌ی وارده شماره {{number}}"
-                }
-              }
-            }
-          },
-          {
             "as": "v",
             "handler": "values.compute",
             "parameters": {
@@ -242,13 +227,18 @@
                   "when": "not (upper(trim(values.code)) in choices['documents.item.client-status'])"
                 }
               ],
+              "texts": {
+                "by": {
+                  "en": "As in the incoming letter {{number}}",
+                  "fa": "طبق نامه‌ی وارده شماره {{number}}"
+                }
+              },
               "values": {
-                "comment": "if(isEmpty(trim(values.comment)), fillTokens(values.by, 'number', values.no), values.comment + ' (' + fillTokens(values.by, 'number', values.no) + ')')",
+                "comment": "if(isEmpty(values.comment), fillTokens(values.by, 'number', values.no), values.comment + ' (' + fillTokens(values.by, 'number', values.no) + ')')",
                 "transition": "if(upper(trim(values.code)) == 'A', 'client-approve', 'client-return')"
               }
             },
             "values": {
-              "by": "step:words.by",
               "code": "field:clientStatus",
               "comment": "field:clientComment",
               "id": "field:id",
@@ -387,14 +377,10 @@
                 "vdrSubmissionId": "submission",
                 "zone": "zone"
               },
-              "recordType": "vdr.comment",
-              "required": [
-                "comment-text"
-              ]
+              "recordType": "vdr.comment"
             },
             "values": {
               "attachment": "step:att.id",
-              "category": "field:category",
               "commentText": "field:commentText",
               "dueDate": "field:dueDate",
               "id": "literal:",
@@ -402,13 +388,10 @@
               "pageNumber": "field:pageNumber",
               "pinX": "field:pinX",
               "pinY": "field:pinY",
-              "raisedByName": "field:raisedByName",
               "reference": "field:reference",
               "requiredAction": "field:requiredAction",
-              "severity": "field:severity",
               "sheet": "field:sheet",
               "vdrItemId": "field:documentId",
-              "vdrSubmissionId": "field:vdrSubmissionId",
               "zone": "field:zone"
             }
           }
@@ -453,18 +436,11 @@
                 "x": "pin-x",
                 "y": "pin-y"
               },
-              "recordType": "vdr.comment",
-              "required": [
-                "comment-text"
-              ]
+              "recordType": "vdr.comment"
             },
             "values": {
               "id": "literal:",
-              "note": "field:note",
-              "page": "field:page",
-              "vdrItemId": "step:file.document",
-              "x": "field:x",
-              "y": "field:y"
+              "vdrItemId": "step:file.document"
             }
           }
         ]
@@ -621,7 +597,6 @@
               "required": [
                 "title",
                 "document-type",
-                "project",
                 "discipline"
               ],
               "seed": [
@@ -664,8 +639,7 @@
               "equipmentId": "field:equipmentId",
               "preparedBy": "step:who.name",
               "projectId": "field:projectId",
-              "title": "field:title",
-              "useManualNumber": "field:useManualNumber"
+              "title": "field:title"
             }
           },
           {
@@ -699,9 +673,6 @@
             "handler": "record.read",
             "parameters": {
               "gate": "create",
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "Document not found.",
                 "fa": "مدرک یافت نشد."
@@ -745,18 +716,6 @@
             }
           },
           {
-            "as": "words",
-            "handler": "values.compute",
-            "parameters": {
-              "texts": {
-                "created": {
-                  "en": "New revision created",
-                  "fa": "ویرایش جدید ساخته شد"
-                }
-              }
-            }
-          },
-          {
             "as": "n",
             "handler": "values.compute",
             "parameters": {
@@ -769,13 +728,18 @@
                   "when": "values.frozen == 'true'"
                 }
               ],
+              "texts": {
+                "created": {
+                  "en": "New revision created",
+                  "fa": "ویرایش جدید ساخته شد"
+                }
+              },
               "values": {
-                "comment": "if(isEmpty(trim(values.vendorComment)), values.created, values.vendorComment)",
+                "comment": "given(values.vendorComment, values.created)",
                 "next": "padLeft(text(if(matches(coalesce(values.high, ''), '[0-9]+'), number(values.high), -1) + 1), 2, '0')"
               }
             },
             "values": {
-              "created": "step:words.created",
               "frozen": "step:d.frozen",
               "high": "step:high.revision-no",
               "number": "step:d.document-no",
@@ -1117,7 +1081,7 @@
                     "en": "A freeze reason is required.",
                     "fa": "دلیل انجماد (Freeze Reason) الزامی است."
                   },
-                  "when": "isEmpty(trim(values.reason))"
+                  "when": "isEmpty(values.reason)"
                 },
                 {
                   "message": {
@@ -1182,7 +1146,7 @@
                     "en": "A reason is required.",
                     "fa": "دلیل الزامی است."
                   },
-                  "when": "isEmpty(trim(values.reason))"
+                  "when": "isEmpty(values.reason)"
                 },
                 {
                   "message": {
@@ -1358,7 +1322,7 @@
                     "en": "For a delivery outside the company, the receiver and the subject of the letter are required.",
                     "fa": "برای تحویل به واحد بیرونی، نام گیرنده و موضوع نامه‌ی رسمی الزامی است."
                   },
-                  "when": "values.unit == 'External' and (isEmpty(trim(values.receiver)) or isEmpty(trim(values.subject)))"
+                  "when": "values.unit == 'External' and (isEmpty(values.receiver) or isEmpty(values.subject))"
                 },
                 {
                   "message": {
@@ -1370,7 +1334,7 @@
               ],
               "values": {
                 "department": "if(values.unit == 'InternalDepartment', values.department, null)",
-                "letter": "if(values.unit == 'External' or not isEmpty(trim(values.subject)), 'yes', 'no')",
+                "letter": "if(values.unit == 'External' or not isEmpty(values.subject), 'yes', 'no')",
                 "receiver": "if(values.unit == 'External', values.receiver, null)",
                 "state": "if(values.unit == 'External', 'draft', 'sent')",
                 "type": "if(values.unit == 'External', 'Outgoing', 'Internal')"
@@ -1417,30 +1381,22 @@
             "when": "steps.v.letter == 'yes'"
           },
           {
-            "as": "words",
-            "handler": "values.compute",
-            "parameters": {
-              "texts": {
-                "subject": {
-                  "en": "Issue of the document {{number}}",
-                  "fa": "صدور مدرک {{number}}"
-                }
-              }
-            },
-            "when": "steps.v.letter == 'yes'"
-          },
-          {
             "as": "n",
             "handler": "values.compute",
             "parameters": {
+              "texts": {
+                "issued": {
+                  "en": "Issue of the document {{number}}",
+                  "fa": "صدور مدرک {{number}}"
+                }
+              },
               "values": {
-                "number": "if(isEmpty(trim(values.given)), 'OUT-' + values.no + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)), values.given)",
-                "subject": "if(isEmpty(trim(values.subject)), fillTokens(values.issued, 'number', values.no), values.subject)"
+                "number": "given(values.given, 'OUT-' + values.no + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)))",
+                "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))"
               }
             },
             "values": {
               "given": "field:letterNumber",
-              "issued": "step:words.subject",
               "no": "step:d.document-no",
               "subject": "field:letterSubject"
             },
@@ -1566,7 +1522,7 @@
                     "en": "A reason is required.",
                     "fa": "دلیل الزامی است."
                   },
-                  "when": "isEmpty(trim(values.reason))"
+                  "when": "isEmpty(values.reason)"
                 },
                 {
                   "message": {
@@ -1711,6 +1667,7 @@
             "values": {
               "comment": "field:comment",
               "id": "field:id",
+              "idcDisciplineIds": "field:idcDisciplineIds",
               "transition": "literal:submit"
             }
           }
@@ -1739,7 +1696,7 @@
                     "en": "An unfreeze reason is required.",
                     "fa": "دلیل رفع انجماد (Unfreeze Reason) الزامی است."
                   },
-                  "when": "isEmpty(trim(values.reason))"
+                  "when": "isEmpty(values.reason)"
                 },
                 {
                   "message": {
@@ -1798,9 +1755,6 @@
             "as": "d",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The document was not found.",
                 "fa": "مدرک پیدا نشد."
@@ -2050,14 +2004,9 @@
                 "commentText": "comment-text",
                 "documentId": "vdr-item"
               },
-              "recordType": "vdr.comment",
-              "required": [
-                "comment-text"
-              ]
+              "recordType": "vdr.comment"
             },
             "values": {
-              "commentText": "field:commentText",
-              "documentId": "field:documentId",
               "id": "literal:"
             }
           },
@@ -2143,9 +2092,6 @@
             "as": "c",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The classification was not found.",
                 "fa": "رکورد Classification یافت نشد."
@@ -2161,9 +2107,6 @@
             "as": "d",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The document of this classification was not found.",
                 "fa": "مدرک مرتبط یافت نشد."
@@ -2190,7 +2133,7 @@
               "code": "step:c.discipline-code",
               "number": "step:c.mr-number"
             },
-            "when": "values.applyDiscipline == 'true' and not isEmpty(trim(steps.c['discipline-code']))"
+            "when": "values.applyDiscipline == 'true' and not isEmpty(steps.c['discipline-code'])"
           },
           {
             "as": "byName",
@@ -2207,7 +2150,7 @@
               "code": "step:c.discipline-code",
               "number": "step:c.mr-number"
             },
-            "when": "values.applyDiscipline == 'true' and not isEmpty(trim(steps.c['discipline-code'])) and steps.byCode.found != 'true'"
+            "when": "values.applyDiscipline == 'true' and not isEmpty(steps.c['discipline-code']) and steps.byCode.found != 'true'"
           },
           {
             "as": "m",
@@ -2224,19 +2167,19 @@
               "code": "step:c.discipline-code",
               "number": "step:c.mr-number"
             },
-            "when": "values.applyMR == 'true' and not isEmpty(trim(steps.c['mr-number']))"
+            "when": "values.applyMR == 'true' and not isEmpty(steps.c['mr-number'])"
           },
           {
             "as": "v",
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "discipline": "if(not isEmpty(values.byCode), values.byCode, if(not isEmpty(values.byName), values.byName, values.oldDiscipline))",
-                "mr": "if(not isEmpty(values.foundMr), values.foundMr, values.oldMr)",
+                "discipline": "given(values.byCode, values.byName, values.oldDiscipline)",
+                "mr": "given(values.foundMr, values.oldMr)",
                 "now": "now()",
-                "purpose": "if(values.applyIssuePurpose == 'true' and not isEmpty(trim(values.newPurpose)), values.newPurpose, values.oldPurpose)",
-                "revision": "if(values.applyRevision == 'true' and not isEmpty(trim(values.newRevision)), values.newRevision, values.oldRevision)",
-                "type": "if(not isEmpty(trim(values.newType)), values.newType, values.oldType)"
+                "purpose": "if(values.applyIssuePurpose == 'true' and not isEmpty(values.newPurpose), values.newPurpose, values.oldPurpose)",
+                "revision": "if(values.applyRevision == 'true' and not isEmpty(values.newRevision), values.newRevision, values.oldRevision)",
+                "type": "given(values.newType, values.oldType)"
               }
             },
             "values": {
@@ -2303,7 +2246,7 @@
               "id": "step:d.id",
               "vendorName": "step:c.vendor-name"
             },
-            "when": "values.applyVendor == 'true' and not isEmpty(trim(steps.c['vendor-name']))"
+            "when": "values.applyVendor == 'true' and not isEmpty(steps.c['vendor-name'])"
           },
           {
             "handler": "record.update",
@@ -2544,7 +2487,7 @@
           {
             "compute": {
               "reason": "if(row.rejections > 0, 'rejections', 'revisions')",
-              "severity": "if((row.rejections > settings['documents.settings']['critical-rejections-over']) or (row.revisions >= settings['documents.settings']['critical-revisions-from']), 'Critical', if(row.rejections > 0, 'High', 'Medium'))"
+              "severity": "if((row.rejections > settings['documents.settings']['critical-rejections-over']) or (row.revisions >= settings['documents.settings']['critical-revisions-from']), 'Critical', row.rejections > 0, 'High', 'Medium')"
             }
           },
           {
@@ -2927,7 +2870,7 @@
           {
             "compute": {
               "discipline": "coalesce(row.disciplineName, '-')",
-              "firstPass": "if(row.runs == 0, '-', if(row.first == 'Completed', 'Yes', 'No'))",
+              "firstPass": "if(row.runs == 0, '-', row.first == 'Completed', 'Yes', 'No')",
               "revisions": "max(0, row.issues - 1)",
               "vendor": "coalesce(row.vendorName, '-')"
             }
@@ -3450,7 +3393,7 @@
             "texts": "documents.item.state"
           },
           {
-            "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']), null, if(coalesce(row.status, 'Draft') in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft')))",
+            "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']) or row.status in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft'))",
             "name": "nextStep",
             "texts": {
               "Approved": {
@@ -3518,7 +3461,7 @@
             "name": "clientResponse"
           },
           {
-            "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + (if(isEmpty(trim(row.frozenByName)), '', ' — ' + row.frozenByName)) + (if(row['frozen-date'] == null, '', ' — ' + left(text(row['frozen-date']), 10))) + (if(isEmpty(trim(row['freeze-reason'])), '', ' — ' + row['freeze-reason'])), null)",
+            "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + (if(isEmpty(row.frozenByName), '', ' — ' + row.frozenByName)) + (if(row['frozen-date'] == null, '', ' — ' + left(text(row['frozen-date']), 10))) + (if(isEmpty(row['freeze-reason']), '', ' — ' + row['freeze-reason'])), null)",
             "name": "frozenNote"
           },
           {
@@ -3842,7 +3785,7 @@
             }
           },
           {
-            "expression": "if(row.decision == 'Reject', 'danger', if(row.decision == 'Comment', 'warning', 'success'))",
+            "expression": "if(row.decision == 'Reject', 'danger', row.decision == 'Comment', 'warning', 'success')",
             "name": "tone"
           }
         ],
@@ -3943,7 +3886,7 @@
             "name": "when"
           },
           {
-            "expression": "if(row.transition != null, row.transition, if(row.legacy == true or row.action != null, row.action, 'created'))",
+            "expression": "if(row.transition != null, row.transition, row.legacy == true or row.action != null, row.action, 'created')",
             "name": "title",
             "texts": {
               "Approve": {
@@ -4047,15 +3990,15 @@
             "texts": "documents.item.state"
           },
           {
-            "expression": "if(isEmpty(trim(row.employeeName)), row['created-by'], row.employeeName)",
+            "expression": "given(row.employeeName, row['created-by'])",
             "name": "by"
           },
           {
-            "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', if(row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info'))",
+            "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info')",
             "name": "tone"
           },
           {
-            "expression": "if(row.legacy == true, row.action, if((row.transition in ['check', 'approve', 'client-approve']), 'Approve', if((row.transition in ['reject-check', 'reject-final']), 'Reject', if((row.transition in ['revise-check', 'revise-final', 'client-return']), 'Return', null))))",
+            "expression": "if(row.legacy == true, row.action, (row.transition in ['check', 'approve', 'client-approve']), 'Approve', (row.transition in ['reject-check', 'reject-final']), 'Reject', (row.transition in ['revise-check', 'revise-final', 'client-return']), 'Return')",
             "name": "decision",
             "texts": {
               "Approve": {
@@ -4471,7 +4414,7 @@
         "stages": [
           {
             "compute": {
-              "what": "if(row.transition == 'submit' or row.action == 'Start', 'run', if(row.transition == 'issue' or row.action == 'Issue', 'Completed', 'Rejected'))"
+              "what": "if(row.transition == 'submit' or row.action == 'Start', 'run', row.transition == 'issue' or row.action == 'Issue', 'Completed', 'Rejected')"
             }
           },
           {
@@ -4820,13 +4763,13 @@
           },
           {
             "compute": {
-              "Approved": "if(row.at > 4, 'done', if(row.at == 4, 'current', if(row.back, 'rejected', 'upcoming')))",
-              "Checked": "if(row.at > 3, 'done', if(row.at == 3, 'current', if(row.back, 'rejected', 'upcoming')))",
-              "ClientReview": "if(row.at > 6, 'done', if(row.at == 6, 'current', if(row.back, 'rejected', 'upcoming')))",
-              "Draft": "if(row.at > 0, 'done', if(row.at == 0, 'current', if(row.back, 'rejected', 'upcoming')))",
-              "IDCReview": "if(row.at > 2, 'done', if(row.at == 2, 'current', if(row.back, 'rejected', 'upcoming')))",
-              "Issued": "if(row.at > 5, 'done', if(row.at == 5, 'current', if(row.back, 'rejected', 'upcoming')))",
-              "Submitted": "if(row.at > 1, 'done', if(row.at == 1, 'current', if(row.back, 'rejected', 'upcoming')))"
+              "Approved": "if(row.at > 4, 'done', row.at == 4, 'current', row.back, 'rejected', 'upcoming')",
+              "Checked": "if(row.at > 3, 'done', row.at == 3, 'current', row.back, 'rejected', 'upcoming')",
+              "ClientReview": "if(row.at > 6, 'done', row.at == 6, 'current', row.back, 'rejected', 'upcoming')",
+              "Draft": "if(row.at > 0, 'done', row.at == 0, 'current', row.back, 'rejected', 'upcoming')",
+              "IDCReview": "if(row.at > 2, 'done', row.at == 2, 'current', row.back, 'rejected', 'upcoming')",
+              "Issued": "if(row.at > 5, 'done', row.at == 5, 'current', row.back, 'rejected', 'upcoming')",
+              "Submitted": "if(row.at > 1, 'done', row.at == 1, 'current', row.back, 'rejected', 'upcoming')"
             }
           },
           {

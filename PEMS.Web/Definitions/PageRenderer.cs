@@ -166,7 +166,8 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         foreach (var name in regions.Select(r => r.Key).Where(n => !known.Contains(n)))
             problems.Add($"The page fills the region \"{name}\", which the layout \"{layoutKey}\" does not have.");
 
-        var render = new PageRender(request, page.Source.AppKey, culture, BuildContext(page, request), problems, ct) { Parts = new PageParts(renderer, culture) };
+        var render = new PageRender(request, page.Source.AppKey, culture, BuildContext(page, request), problems, ct)
+            { Parts = new PageParts(renderer, culture) };
         var html = new StringBuilder();
         await WriteNodeAsync(layoutRoot, regions, render, html);
         return new RenderedPage(await render.Parts.FillAsync(html.ToString()), TitleOf(page.Source.TitleJson, culture), problems);

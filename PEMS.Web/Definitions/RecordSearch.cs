@@ -9,8 +9,7 @@ namespace PEMS.Web.Definitions;
 // definitions reaches the search without a provider class of its own.
 
 // A search may also name the field the search's project narrows by ("project": "project", a lookup or number field: with a project chosen only its rows are
-// found) and several sub-label fields ("subLabel": ["title", "risk-level", "status"]: their texts joined by " — ", a choice or status shown by its title), so a
-// module's own search provider is no longer needed.
+// found) and several sub-label fields ("subLabel": ["title", "risk-level", "status"]: their texts joined by " — ", a choice or status shown by its title).
 
 /// <summary>The search input of a model: the text fields searched, the label and sub-label of a hit, a fixed filter, the local page a hit opens ({id}) and the
 /// group title.</summary>

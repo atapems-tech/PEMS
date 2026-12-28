@@ -19,9 +19,6 @@
                 "fa": "Package یافت نشد."
               },
               "recordType": "core.procurement-package"
-            },
-            "values": {
-              "packageId": "field:packageId"
             }
           },
           {
@@ -37,9 +34,6 @@
                 "vendorId": "vendor"
               },
               "recordType": "core.procurement-communication"
-            },
-            "values": {
-              "packageId": "field:packageId"
             }
           },
           {
@@ -194,9 +188,6 @@
                 "fa": "Package یافت نشد."
               },
               "recordType": "core.procurement-package"
-            },
-            "values": {
-              "packageId": "field:packageId"
             }
           },
           {
@@ -320,10 +311,6 @@
                 "fa": "شفاف‌سازی در این بسته یافت نشد."
               },
               "recordType": "core.procurement-communication"
-            },
-            "values": {
-              "communicationId": "field:communicationId",
-              "packageId": "field:packageId"
             }
           },
           {
@@ -409,9 +396,6 @@
                 "fa": "Package یافت نشد."
               },
               "recordType": "core.procurement-package"
-            },
-            "values": {
-              "packageId": "field:packageId"
             }
           },
           {
@@ -457,10 +441,6 @@
                 "fa": "شفاف‌سازی در این بسته یافت نشد."
               },
               "recordType": "core.procurement-communication"
-            },
-            "values": {
-              "communicationId": "field:communicationId",
-              "packageId": "field:packageId"
             }
           },
           {
@@ -473,9 +453,6 @@
                 "responseText": "response-text"
               },
               "recordType": "core.procurement-communication-response"
-            },
-            "values": {
-              "communicationId": "field:communicationId"
             }
           },
           {

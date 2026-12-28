@@ -128,8 +128,7 @@
               }
             },
             "values": {
-              "id": "field:id",
-              "reason": "field:reason"
+              "id": "field:id"
             }
           },
           {
@@ -782,6 +781,7 @@
                   "fn": "sum"
                 },
                 "dated": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "row.counted and not isEmpty(row.changedAt)"
                 },
@@ -803,6 +803,7 @@
                   "when": "row.counted"
                 },
                 "lines": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "row.counted"
                 },
@@ -1526,22 +1527,27 @@
               ],
               "measures": {
                 "dated": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "row.active and not isEmpty(row.updated)"
                 },
                 "hidden": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "not row.active and (row.onHand != 0 or row.reserved != 0)"
                 },
                 "loose": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "row.active and isEmpty(row.location)"
                 },
                 "negativeOnHand": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "row.active and row.onHand < 0"
                 },
                 "negativeReserved": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "row.active and row.reserved < 0"
                 },
@@ -1551,6 +1557,7 @@
                   "when": "row.active"
                 },
                 "reorder": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "row.active and not isEmpty(row.reorder)"
                 },
@@ -1560,6 +1567,7 @@
                   "when": "row.active"
                 },
                 "rows": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "row.active"
                 },
@@ -1671,6 +1679,7 @@
                   "when": "not row.wrong"
                 },
                 "wrong": {
+                  "expr": "1",
                   "fn": "count",
                   "when": "row.wrong"
                 }
@@ -1883,17 +1892,17 @@
           "materialCode",
           "material",
           "warehouse",
-          "revision",
+          "usable",
+          "shortage",
           "status",
           "definitive",
-          "firstDetected",
           "lastEvaluated",
-          "usable",
+          "revision",
+          "firstDetected",
           "onHand",
           "reserved",
           "grossDemand",
           "covered",
-          "shortage",
           "blockingIssues",
           "notices",
           "requiresWarehouseAttribution",
@@ -2153,11 +2162,11 @@
           "material",
           "warehouse",
           "usable",
-          "unreservedDemand",
           "shortage",
           "status",
           "definitive",
-          "lastEvaluated"
+          "lastEvaluated",
+          "unreservedDemand"
         ],
         "recordType": "warehouse.replenishment",
         "rows": "rows",
@@ -2215,7 +2224,7 @@
               "-shortage",
               "id"
             ],
-            "when": "(isEmpty(posted.status) or row.status == posted.status) and (isEmpty(posted.definitiveOnly) or posted.definitiveOnly != 'true' or row.definitive) and (isEmpty(posted.q) or contains(lower(row.material), lower(trim(posted.q))) or contains(lower(row.warehouse), lower(trim(posted.q))))"
+            "when": "(isEmpty(posted.status) or row.state == lower(posted.status)) and (isEmpty(posted.definitiveOnly) or posted.definitiveOnly != 'true' or row.definitive) and (isEmpty(posted.q) or contains(lower(row.material), lower(trim(posted.q))) or contains(lower(row.warehouse), lower(trim(posted.q))))"
           },
           "sites": {
             "fields": {
@@ -2820,36 +2829,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز"
-                  },
-                  "value": "Open"
-                },
-                {
-                  "label": {
-                    "en": "Dismissed",
-                    "fa": "ردشده"
-                  },
-                  "value": "Dismissed"
-                },
-                {
-                  "label": {
-                    "en": "Closed",
-                    "fa": "بسته"
-                  },
-                  "value": "Closed"
-                },
-                {
-                  "label": {
-                    "en": "Converted",
-                    "fa": "تبدیل‌شده"
-                  },
-                  "value": "Converted"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -3154,6 +3133,7 @@
       },
       "permission": "ReplenishmentRecommendation.View",
       "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true,
         "Instance \"t-run\": the record cannot be read here.": true,
         "Instance \"t-run-closed\": the record cannot be read here.": true,
         "Instance \"t-run-created\": the record cannot be read here.": true,

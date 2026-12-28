@@ -47,30 +47,36 @@ public sealed partial class DefinitionService
     /// A container an earlier version of the product shipped and this one does not
     /// (the shared screens of the module core, whose members the module containers took over) is archived the same way: Retired, no longer published,
     /// nothing deleted. Only a row that is the product's and untouched (Origin System, not customized, published as it was shipped, no open draft) and that
-    /// serves nothing any more: every definition it holds is served from another published container. So no address, answer or permission changes. A row
-    /// that does not pass stays published and is named in <paramref name="kept"/> when the product shipped it. Idempotent.
+    /// the product moved: another published container serves a definition it holds. What it still served alone the product gave up; a definition of the
+    /// customer that uses such a part keeps it published, and so does holding nothing that moved. A row that does not pass is named in
+    /// <paramref name="kept"/>. Idempotent.
     /// </summary>
     public async Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null)
     {
         if (package.Count == 0) return 0;   // no package says nothing about what is no longer shipped
         var shipped = package.Select(p => (p.Kind, p.AppKey, p.Key)).ToHashSet();
-        var index = await DefinitionStore.BuildSectionsAsync(_db, ct);
-        var serving = index.All.Select(h => (h.ContainerKind, h.ContainerAppKey, h.ContainerKey)).ToHashSet();
         var kinds = DefinitionSections.ContainerKinds.ToList();
         var rows = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System
             && d.PublishedVersionId != null)
             .Select(d => new { d.DefinitionId, d.Kind, d.Key, d.AppKey, Untouched = !d.IsCustomized && d.PublishedVersionId == d.ShippedVersionId
                 && !d.Versions.Any(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated) }).ToListAsync(ct);
-        var ids = new List<int>();
-        foreach (var d in rows.Where(d => !shipped.Contains((d.Kind, d.AppKey, d.Key)) && index.IsContainer(d.Kind, d.Key, d.AppKey)))
-        {
-            if (d.Untouched && !serving.Contains((d.Kind, d.AppKey, d.Key))) ids.Add(d.DefinitionId);
-            else kept?.Add($"{d.Kind} {d.Key}");
-        }
-        // a container that holds no definition is left alone: that nothing is served from it says nothing about it
-        return await ArchiveRowsAsync(ids, (def, version) => !def.IsCustomized && def.Origin == DefinitionOrigin.System
+        rows.RemoveAll(d => shipped.Contains((d.Kind, d.AppKey, d.Key)));
+        // what a shipped container holds too is served from that one, whichever key comes first
+        var index = await DefinitionStore.BuildSectionsAsync(_db, ct, rows.Where(d => d.Untouched).Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet());
+        var used = (await _db.DefinitionReferences.AsNoTracking().Where(r => r.FromVersion!.Definition!.IsCustomized
+            || r.FromVersion.Definition.Origin == DefinitionOrigin.Customer).Select(r => new { r.ToKind, r.ToKey }).Distinct().ToListAsync(ct))
+            .Select(r => (r.ToKind, r.ToKey)).ToHashSet();
+        var needed = index.All.Where(h => used.Contains((h.Definition.Kind, h.Definition.Key)))
+            .Select(h => (h.ContainerKind, h.ContainerAppKey, h.ContainerKey)).ToHashSet();
+        rows.RemoveAll(d => !index.IsContainer(d.Kind, d.Key, d.AppKey));
+        var ids = rows.Where(d => d.Untouched && !needed.Contains((d.Kind, d.AppKey, d.Key))).Select(d => d.DefinitionId).ToList();
+        var gone = new HashSet<string>(StringComparer.Ordinal);
+        var archived = await ArchiveRowsAsync(ids, (def, version) => !def.IsCustomized && def.Origin == DefinitionOrigin.System
             && JsonNode.Parse(version.PayloadJson) is JsonObject payload
-            && DefinitionSections.Expand(def.Kind, def.Key, payload, index.Pieces).Definitions.Count > 0, ct);
+            && DefinitionSections.Expand(def.Kind, def.Key, payload, index.Pieces).Definitions.Any(d => index.Find(d.Kind, d.Key, d.AppKey ?? def.AppKey)
+                is { } held && (held.ContainerKind, held.ContainerKey) != (def.Kind, def.Key)) && gone.Add($"{def.Kind} {def.Key}"), ct);
+        foreach (var name in rows.Select(d => $"{d.Kind} {d.Key}").Where(n => !gone.Contains(n))) kept?.Add(name);
+        return archived;
     }
 
     /// <summary>The "replaces" rule of the screens of the package (<see cref="DefinitionSections.Replaced"/>); see <see

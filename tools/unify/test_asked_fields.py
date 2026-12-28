@@ -24,7 +24,8 @@ class AskedFields(unittest.TestCase):
             self.assertEqual(names, given("actions x", form={"x": {**X, "save": save, "fields": LINES}})["parameters"]["map"])
 
     def test_a_way_of_the_form_saves_the_fields_it_asks_and_an_update_none_that_is_only_shown(self):
-        for mode, handler, names in (("edit", "record.update", {"supplierId": "supplier"}), ("create", "record.create", {"code": "code", "supplierId": "supplier"})):
+        for mode, handler, names in (("edit", "record.update", {"supplierId": "supplier"}),
+                ("create", "record.create", {"code": "code", "supplierId": "supplier"})):
             way = {"fields": {"code": {"readOnly": True}, "dueDate": None}, "save": {"handler": handler}}
             self.assertEqual(names, given(f"actions x-{mode}", form={"x": {**X, "fields": LINES, mode: way}})["parameters"]["map"])
 

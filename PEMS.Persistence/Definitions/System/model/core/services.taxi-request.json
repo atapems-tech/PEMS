@@ -26,16 +26,16 @@
       "services.taxi-request.list": {
         "title": { "fa": "درخواست آژانس", "en": "Taxi request" },
         "new": { "fa": "درخواست آژانس جدید", "en": "New taxi request" },
-        "buttons": [{ "key": "legs", "url": "/services/taxi-request/{id}" }, "edit"],
+        "buttons": [{ "key": "legs", "label": { "fa": "مسیرها", "en": "Route legs" }, "url": "/services/taxi-request/{id}" }, "edit"],
         "buttonsWidth": 160,
         "width": 160,
         "columns": [
           { "key": "number", "width": 140 },
-          { "key": "request-date", "width": 120 },
+          { "key": "request-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120 },
           { "key": "for-person", "width": 150 },
           { "key": "unit", "width": 140 },
-          "out-origin",
-          "out-destination",
+          { "key": "out-origin", "header": { "fa": "مبدأ", "en": "Origin" } },
+          { "key": "out-destination", "header": { "fa": "مقصد", "en": "Destination" } },
           { "key": "out-at", "width": 150 },
           { "key": "status", "width": 130 }
         ],
@@ -80,11 +80,11 @@
               "table": "/d/services.taxi-leg?f.taxi-request={{params.id|url}}",
               "title": { "fa": "مسیرها", "en": "Route legs" },
               "columns": [
-                { "key": "leg_label", "width": 110 },
-                { "key": "origin", "width": 180 },
+                { "key": "leg_label", "header": { "fa": "مسیر", "en": "Leg" }, "width": 110 },
+                { "key": "origin", "header": { "fa": "مبدأ", "en": "Origin" }, "width": 180 },
                 { "key": "destination", "width": 180 },
-                { "key": "time-from", "width": 80 },
-                { "key": "time-to", "width": 80 },
+                { "key": "time-from", "header": { "fa": "از", "en": "From" }, "width": 80 },
+                { "key": "time-to", "header": { "fa": "تا", "en": "To" }, "width": 80 },
                 { "key": "note", "width": 200 }
               ],
               "buttons": [

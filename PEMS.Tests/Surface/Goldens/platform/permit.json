@@ -43,10 +43,7 @@
                   },
                   "when": "not (values.state in ['draft', 'approved'])"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "state": "step:permit.state"
@@ -160,10 +157,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -217,7 +211,7 @@
                     "en": "The title of the permit is required.",
                     "fa": "عنوان Permit الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.title, '')))"
+                  "when": "isEmpty(values.title)"
                 },
                 {
                   "message": {
@@ -270,10 +264,7 @@
                   },
                   "when": "not isEmpty(values.from) and not isEmpty(values.to) and replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "from": "field:validFrom",
@@ -329,18 +320,6 @@
       "parameters": {
         "steps": [
           {
-            "as": "words",
-            "handler": "values.compute",
-            "parameters": {
-              "texts": {
-                "rejected": {
-                  "en": "Rejected",
-                  "fa": "رد شد"
-                }
-              }
-            }
-          },
-          {
             "as": "decision",
             "handler": "values.compute",
             "parameters": {
@@ -353,15 +332,20 @@
                   "when": "not (values.decision in ['Approve', 'Reject'])"
                 }
               ],
+              "texts": {
+                "rejected": {
+                  "en": "Rejected",
+                  "fa": "رد شد"
+                }
+              },
               "values": {
                 "case": "lower(values.decision)",
-                "comment": "if(values.decision == 'Reject' and isEmpty(trim(coalesce(values.comment, ''))), values.rejected, coalesce(values.comment, ''))"
+                "comment": "if(values.decision == 'Reject' and isEmpty(values.comment), values.rejected, coalesce(values.comment, ''))"
               }
             },
             "values": {
               "comment": "field:comment",
-              "decision": "field:decision",
-              "rejected": "step:words.rejected"
+              "decision": "field:decision"
             }
           },
           {
@@ -402,10 +386,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -416,9 +397,6 @@
             "as": "permit",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "rowId"
-              },
               "missing": {
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
@@ -426,7 +404,7 @@
               "recordType": "permits.permit"
             },
             "values": {
-              "rowId": "field:id"
+              "id": "field:id"
             }
           },
           {
@@ -464,10 +442,7 @@
                   },
                   "when": "values.chain != 'Running'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "chain": "step:chain.status",
@@ -525,6 +500,7 @@
             },
             "values": {
               "comment": "field:comment",
+              "decision": "field:decision",
               "id": "field:id",
               "transition": "literal:reject"
             },
@@ -547,7 +523,7 @@
       "parameters": {
         "steps": [
           {
-            "as": "words",
+            "as": "note",
             "handler": "values.compute",
             "parameters": {
               "texts": {
@@ -555,29 +531,19 @@
                   "en": "Returned for rework.",
                   "fa": "بازگشت برای اصلاح."
                 }
-              }
-            }
-          },
-          {
-            "as": "note",
-            "handler": "values.compute",
-            "parameters": {
+              },
               "values": {
-                "comment": "if(isEmpty(trim(coalesce(values.comment, ''))), values.none, values.comment)"
+                "comment": "given(values.comment, values.none)"
               }
             },
             "values": {
-              "comment": "field:comment",
-              "none": "step:words.none"
+              "comment": "field:comment"
             }
           },
           {
             "as": "permit",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "rowId"
-              },
               "missing": {
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
@@ -585,7 +551,7 @@
               "recordType": "permits.permit"
             },
             "values": {
-              "rowId": "field:id"
+              "id": "field:id"
             }
           },
           {
@@ -623,10 +589,7 @@
                   },
                   "when": "values.chain != 'Running'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "chain": "step:chain.status",
@@ -736,10 +699,7 @@
                   },
                   "when": "values.state != 'submitted'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "state": "step:permit.state",
@@ -1042,7 +1002,7 @@
               "en": "Required Competency / Certification Validity",
               "fa": "صلاحیت لازم و اعتبار گواهینامه"
             },
-            "pass": "user.employee != null and if(facts.requirement['certification'] != null, facts.certifications > 0, if(facts.requirement['qualification'] != null, facts.qualifications > 0, true))",
+            "pass": "user.employee != null and if(facts.requirement['certification'] != null, facts.certifications > 0, facts.requirement['qualification'] != null, facts.qualifications > 0, true)",
             "passed": {
               "en": "The required competency is valid.",
               "fa": "صلاحیت لازم معتبر است."
@@ -1288,7 +1248,7 @@
             "texts": "permits.simops-conflict.severity"
           },
           {
-            "expression": "if(row.state == 'resolved', coalesce(row['resolution-notes'], ''), if(row['accepted-date'] != null, coalesce(row['acceptance-justification'], ''), ''))",
+            "expression": "if(row.state == 'resolved', coalesce(row['resolution-notes'], ''), row['accepted-date'] != null, coalesce(row['acceptance-justification'], ''), '')",
             "name": "notes"
           }
         ],
@@ -1388,7 +1348,7 @@
             "texts": "permits.gas-test.state"
           },
           {
-            "expression": "if((row['instrument-calibration-due']) == null, 'Unknown', if((row['instrument-calibration-due']) < now(), 'Overdue', if((row['instrument-calibration-due']) < (addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)), 'DueSoon', 'OK')))",
+            "expression": "if((row['instrument-calibration-due']) == null, 'Unknown', (row['instrument-calibration-due']) < now(), 'Overdue', (row['instrument-calibration-due']) < (addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)), 'DueSoon', 'OK')",
             "name": "calibrationStatus"
           },
           {
@@ -1414,7 +1374,7 @@
             }
           },
           {
-            "expression": "row.state in ['passed', 'failed'] and row['valid-until'] != null and row['valid-until'] < now()",
+            "expression": "row.state in ['passed', 'failed'] and row['valid-until'] < now()",
             "name": "isExpired"
           },
           {
@@ -1955,7 +1915,7 @@
               "gateEligible": "row.status in ['Issued', 'Suspended'] and row.gatePassed == true",
               "issuer": "coalesce(row.issuer, '')",
               "location": "coalesce(row.location, '')",
-              "nextStatus": "if(row.status == 'Draft', 'Submitted', if(row.status == 'Approved', 'Issued', ''))",
+              "nextStatus": "if(row.status == 'Draft', 'Submitted', row.status == 'Approved', 'Issued', '')",
               "notices": "coalesce(row.noticeText, '')",
               "requestedBy": "coalesce(row.requestedBy, '')",
               "revocationReason": "coalesce(row.revocationReason, '')",
@@ -2746,8 +2706,8 @@
           {
             "compute": {
               "hasConflict": "row.conflict != null",
-              "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', if(row.sameEquipment, 'Same Equipment', 'Same Functional Location'))",
-              "timeWindow": "if((row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null), 'Unknown', if(row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap'))"
+              "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', row.sameEquipment, 'Same Equipment', 'Same Functional Location')",
+              "timeWindow": "if((row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null), 'Unknown', row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap')"
             }
           },
           {

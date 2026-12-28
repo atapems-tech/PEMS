@@ -49,12 +49,16 @@ class StepShapes(unittest.TestCase):
         whole = { "model": "shop.order", "fields": { "id": "id", "workOrder": "work-order", "size": "quantity" },
             "join": { "stock": { "set": "stocks", "on": { "item": "row.item", "store": "row.store" } }, "unit": { "set": "units", "on": "row.unit" } },
             "by": { "field": "order", "set": "orders", "column": "id" },
-            "codes": { "blocking": [{ "list": "row.issues" }, { "code": "Missing", "when": "isEmpty(stock)" }, { "code": "Late", "when": "row.late" }, { "code": "list", "when": "row.held" }] },
+            "codes": { "blocking": [{ "list": "row.issues" }, { "code": "Missing", "when": "isEmpty(stock)" }, { "code": "Late", "when": "row.late" },
+                { "code": "list", "when": "row.held" }] },
             "group": { "by": ["item"], "measures": { "gross": { "fn": "sum", "expr": "row.gross" }, "lines": { "fn": "count", "expr": "1" },
             "wrong": { "fn": "count", "expr": "1", "when": "row.wrong" }, "net": { "fn": "sum", "expr": "row.gross - 1" } } } }
-        short = { "model": "shop.order", "fields": ["id", "workOrder", { "size": "quantity" }], "join": { "stock": { "set": "stocks", "on": ["item", "store"] }, "unit": { "set": "units", "on": "row.unit" } },
-            "by": { "order": "orders" }, "codes": { "blocking": ["row.issues", { "Missing": "isEmpty(stock)", "Late": "row.late" }, { "code": "list", "when": "row.held" }] },
-            "group": { "by": ["item"], "measures": { "gross": "sum", "lines": "count", "wrong": { "fn": "count", "when": "row.wrong" }, "net": { "fn": "sum", "expr": "row.gross - 1" } } } }
+        short = { "model": "shop.order", "fields": ["id", "workOrder", { "size": "quantity" }],
+            "join": { "stock": { "set": "stocks", "on": ["item", "store"] }, "unit": { "set": "units", "on": "row.unit" } },
+            "by": { "order": "orders" },
+            "codes": { "blocking": ["row.issues", { "Missing": "isEmpty(stock)", "Late": "row.late" }, { "code": "list", "when": "row.held" }] },
+            "group": { "by": ["item"], "measures": {
+                "gross": "sum", "lines": "count", "wrong": { "fn": "count", "when": "row.wrong" }, "net": { "fn": "sum", "expr": "row.gross - 1" } } } }
         doc = {"sources": {"a": {"sets": {"lines": short}}}}
         self.assertEqual(whole, set_shapes.whole(doc)["sources"]["a"]["sets"]["lines"])
         self.assertEqual(whole, set_shapes.whole_set(whole))

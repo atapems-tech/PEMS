@@ -16,6 +16,7 @@
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "transition": "literal:cancel"
             }
@@ -74,7 +75,7 @@
                     "en": "The location of the isolation point is required.",
                     "fa": "محل نقطه‌ی ایزوله‌سازی الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.location, '')))"
+                  "when": "isEmpty(values.location)"
                 }
               ],
               "values": {
@@ -137,6 +138,7 @@
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "transition": "literal:deisolate"
             }
@@ -167,8 +169,11 @@
             "values": {
               "id": "field:id",
               "lock": "field:lockNumber",
+              "lockNumber": "field:lockNumber",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "tag": "field:tagNumber",
+              "tagNumber": "field:tagNumber",
               "transition": "literal:isolate"
             }
           }
@@ -226,10 +231,7 @@
                   },
                   "when": "values.failed != '0'"
                 }
-              ],
-              "values": {
-                "ok": "true"
-              }
+              ]
             },
             "values": {
               "failed": "step:authority.failed",
@@ -245,6 +247,7 @@
             },
             "values": {
               "id": "field:id",
+              "permitId": "field:permitId",
               "reason": "field:reason",
               "transition": "literal:verify"
             }

@@ -30,8 +30,10 @@ public sealed class DefinitionSectionIndex
         _containers = containers;
     }
 
-    /// <summary>Every old definition the given rows hold; rows of other kinds and rows that are not sectioned are skipped.</summary>
-    public static DefinitionSectionIndex Build(IEnumerable<StoredContainer> rows, IReadOnlySet<(string AppKey, string Kind, string Key)>? ownRows = null)
+    /// <summary>Every old definition the given rows hold; rows of other kinds and rows that are not sectioned are skipped. Of two rows that hold one
+    /// definition the first by key gives it; a row of <paramref name="last"/> only when no other does.</summary>
+    public static DefinitionSectionIndex Build(IEnumerable<StoredContainer> rows, IReadOnlySet<(string AppKey, string Kind, string Key)>? ownRows = null,
+        IReadOnlySet<(string AppKey, string Kind, string Key)>? last = null)
     {
         var held = new Dictionary<(string, string, string), HeldDefinition>();
         var containers = new HashSet<(string, string, string)>();
@@ -39,7 +41,8 @@ public sealed class DefinitionSectionIndex
         var (modules, pieces) = (new ModuleContents(), new ModulePieces());
         var texts = new Dictionary<string, (string?, string?)>(StringComparer.Ordinal);
         foreach (var row in rows.Where(r => DefinitionSections.IsContainerKind(r.Kind))
-                     .OrderBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.AppKey, StringComparer.Ordinal).ThenBy(r => r.Key, StringComparer.Ordinal))
+                     .OrderBy(r => last?.Contains((r.AppKey, r.Kind, r.Key)) == true).ThenBy(r => r.Kind, StringComparer.Ordinal)
+                     .ThenBy(r => r.AppKey, StringComparer.Ordinal).ThenBy(r => r.Key, StringComparer.Ordinal))
         {
             JsonObject? payload;
             try { payload = JsonNode.Parse(row.PayloadJson) as JsonObject; }
@@ -58,10 +61,9 @@ public sealed class DefinitionSectionIndex
         {
             containers.Add((row.AppKey, row.Kind, row.Key));
             var given = DefinitionSections.Expand(row.Kind, row.Key, payload, pieces).Definitions;
-            // a stored screen whose pages a model serves now gives no menu place either: the model has it, and the link would stand twice
+            // a stored screen whose pages another container serves now gives no menu place either: that one has it, and the link would stand twice
             var pages = row.Kind == DefinitionSections.Screen ? given.Where(d => d.Kind == "page").ToList() : [];
-            var moved = pages.Count > 0 && pages.All(d => held.GetValueOrDefault((d.AppKey
-                ?? row.AppKey, d.Kind, d.Key))?.ContainerKind == DefinitionSections.Model);
+            var moved = pages.Count > 0 && pages.All(d => held.ContainsKey((d.AppKey ?? row.AppKey, d.Kind, d.Key)));
             foreach (var d in given.Where(d => !moved || d.Kind != MenuSection.Kind))
             {
                 var appKey = d.AppKey ?? row.AppKey;

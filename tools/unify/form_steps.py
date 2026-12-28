@@ -91,7 +91,8 @@ def posted(field: str) -> str:
 
 def field_names(form: dict, m: ms.Model) -> list:
     """The names the fields of the form are posted under."""
-    return [f if isinstance(f, str) else f.get("name") or m.filled(f["field"]) for f in form.get("fields") or [] if isinstance(f, str) or f.keys() & {"name", "field"}]
+    return [f if isinstance(f, str) else f.get("name") or m.filled(f["field"]) for f in form.get("fields") or []
+        if isinstance(f, str) or f.keys() & {"name", "field"}]
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ writing short

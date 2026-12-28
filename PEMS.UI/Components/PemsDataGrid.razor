@@ -81,7 +81,8 @@
     private bool BulkBelow => Options.BulkPosition == "bottom";
 
     /// <summary>The choices of the pager: those of the personal settings, else 20, 50 and 100, and always the one in use.</summary>
-    private IEnumerable<int> PageSizes => (Options.OneRow || Options.Settings is not { } own ? [20, 50, 100] : Offered(own)).Append(Options.PageSize).Distinct();
+    private IEnumerable<int> PageSizes => (Options.OneRow || Options.Settings is not { } own ? [20, 50, 100] : Offered(own))
+        .Append(Options.PageSize).Distinct();
 
     private static IEnumerable<int> Offered(GridSettings own) => own.PageSizes.Where(n => n > 0).Distinct().Order();
     private static GridSettingsTexts PaneTexts(GridSettings own) => own.Texts ?? new GridSettingsTexts();

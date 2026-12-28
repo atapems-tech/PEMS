@@ -288,7 +288,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "data": "('Documents by status: ' + coalesce(values.states, '')) + ('\nActive projects: ' + if(isEmpty(values.projects), 'none', values.projects)) + ('\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files) + ('\nMost recent documents: ' + if(isEmpty(values.newest), 'none', values.newest))"
+                "data": "('Documents by status: ' + coalesce(values.states, '')) + ('\nActive projects: ' + given(values.projects, 'none')) + ('\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files) + ('\nMost recent documents: ' + given(values.newest, 'none'))"
               }
             },
             "values": {
@@ -306,7 +306,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "data": "if(isEmpty(values.focused), if(isEmpty(values.general), 'Semantically relevant records:\n', values.general), values.focused)"
+                "data": "given(values.focused, values.general, 'Semantically relevant records:\n')"
               }
             },
             "values": {

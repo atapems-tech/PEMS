@@ -36,7 +36,8 @@ public static class SetShapes
         foreach (var join in (set[Join] as JsonObject ?? []).Select(j => j.Value).OfType<JsonObject>().ToList())
             if (join[On] is JsonArray on && Lines.NameList(on, n => Row + n) is { } columns) join[On] = columns;
         // { "order": "orders" }: the values of order are those of the column id of the set orders
-        if (set[By] is JsonObject { Count: 1 } by && by.First() is { Key: not Set, Value: JsonValue other } && Word(other)?.Split('.') is { Length: <= 2 } place)
+        if (set[By] is JsonObject { Count: 1 } by && by.First() is { Key: not Set, Value: JsonValue other }
+            && Word(other)?.Split('.') is { Length: <= 2 } place)
             set[By] = new JsonObject { ["field"] = by.First().Key, [Set] = place[0], ["column"] = place.Length > 1 ? place[1] : "id" };
         foreach (var (name, codes) in (set[Codes] as JsonObject ?? []).ToList())
             if (codes is JsonArray listed) set[Codes]![name] = new JsonArray(listed.SelectMany(CodesOf).ToArray());
@@ -47,7 +48,8 @@ public static class SetShapes
     // a text lists the codes of its value, an object without code or list holds a condition by code
     private static IEnumerable<JsonNode?> CodesOf(JsonNode? entry) => entry switch
     {
-        JsonObject o when !o.ContainsKey(Code) && !o.ContainsKey(List) => o.Select(c => (JsonNode?)new JsonObject { [Code] = c.Key, [When] = c.Value?.DeepClone() }),
+        JsonObject o when !o.ContainsKey(Code) && !o.ContainsKey(List) => o.Select(c => (JsonNode?)new JsonObject { [Code] = c.Key,
+            [When] = c.Value?.DeepClone() }),
         _ when Word(entry) is { } list => [new JsonObject { [List] = list }],
         _ => [entry?.DeepClone()],
     };

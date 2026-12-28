@@ -315,10 +315,6 @@
                   "model": "warehouse.unit"
                 }
               }
-            },
-            "values": {
-              "warehouseId": "field:warehouseId",
-              "workOrderId": "field:workOrderId"
             }
           },
           {
@@ -685,8 +681,6 @@
             },
             "values": {
               "quantity": "field:quantity",
-              "warehouseId": "field:warehouseId",
-              "workOrderId": "field:workOrderId",
               "workOrderMaterialId": "field:workOrderMaterialId"
             }
           },

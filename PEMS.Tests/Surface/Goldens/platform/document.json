@@ -549,7 +549,7 @@
             }
           },
           {
-            "expression": "if(isEmpty(trim(row.byName)), null, row.byName)",
+            "expression": "given(row.byName, null)",
             "name": "person"
           },
           {
@@ -621,7 +621,7 @@
             "name": "when"
           },
           {
-            "expression": "if(row.transition != null, row.transition, if(row.legacy == true or row.action != null, row.action, 'created'))",
+            "expression": "if(row.transition != null, row.transition, row.legacy == true or row.action != null, row.action, 'created')",
             "name": "title",
             "texts": {
               "Approve": {
@@ -725,11 +725,11 @@
             "texts": "documents.item.state"
           },
           {
-            "expression": "if(isEmpty(trim(row.employeeName)), row['created-by'], row.employeeName)",
+            "expression": "given(row.employeeName, row['created-by'])",
             "name": "by"
           },
           {
-            "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', if(row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info'))",
+            "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info')",
             "name": "tone"
           }
         ],
@@ -2615,43 +2615,16 @@
                 "fa": "وضعیت (خالی = در انتظار)"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Submitted",
-                    "fa": "ارسال‌شده"
-                  },
-                  "value": "Submitted"
-                },
-                {
-                  "label": {
-                    "en": "Checked",
-                    "fa": "بررسی‌شده"
-                  },
-                  "value": "Checked"
-                },
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تاییدشده"
-                  },
-                  "value": "Approved"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "Rejected"
-                },
-                {
-                  "label": {
-                    "en": "Issued",
-                    "fa": "صادرشده"
-                  },
-                  "value": "Issued"
-                }
-              ],
+              "options": {
+                "of": "documents.item.state",
+                "only": [
+                  "submitted",
+                  "checked",
+                  "approved",
+                  "rejected",
+                  "issued"
+                ]
+              },
               "value": "{{params.status}}"
             }
           },
@@ -2996,6 +2969,9 @@
         "queue-heading": {
           "component": "content-blocks"
         }
+      },
+      "problems": {
+        "Instance \"filters\": The options are not valid for 'page-filters': /fields/0/label type; /fields/0/options type (Parameter 'optionsJson')": true
       },
       "route": "document-workflow",
       "title": {

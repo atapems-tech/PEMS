@@ -316,7 +316,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         var from = TitleOf(flow, h.GetValueOrDefault("from-status"), culture);
         var to = TitleOf(flow, h.GetValueOrDefault("to-status"), culture);
         var by = h.GetValueOrDefault("created-by") as string;
-        // A row carried over from the old engine that matches no transition keeps its old action name (Return, AutoSkip,...); it is no start.
+        // A row marked legacy that matches no transition shows the action name it was stored with (Return, AutoSkip,...); it is no start.
         var act = slug is null ? h.GetValueOrDefault("legacy") is true ? h.GetValueOrDefault("action") as string ?? "" : null
             : transition?.Action is { } own ? h.GetValueOrDefault("action") as string ?? own : null;
         var (title, tone) = act is not null ? WorkflowComponents.Taken(act, LanguageOf(culture) == "fa")

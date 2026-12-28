@@ -31,10 +31,7 @@
           "lowValue": "low-value",
           "status": "status"
         },
-        "recordType": "maintenance.evaluation-limit",
-        "required": [
-          "evaluation-profile"
-        ]
+        "recordType": "maintenance.evaluation-limit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -54,10 +51,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.certification",
-        "required": [
-          "name"
-        ]
+        "recordType": "maintenance.certification"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -78,7 +72,6 @@
         },
         "recordType": "maintenance.condition-priority",
         "required": [
-          "condition",
           "priority"
         ]
       },
@@ -101,11 +94,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "assets.equipment-class",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "assets.equipment-class"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -161,11 +150,6 @@
           "name": "name"
         },
         "recordType": "organization.maintenance-group",
-        "required": [
-          "code",
-          "name",
-          "discipline"
-        ],
         "rules": "mmd"
       },
       "redirect": "/p/maintenance-master-data",
@@ -198,10 +182,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "maintenance.activity",
-        "required": [
-          "group"
-        ]
+        "recordType": "maintenance.activity"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -222,11 +203,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "maintenance.strategy-type",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "maintenance.strategy-type"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -247,11 +224,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "maintenance.type",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "maintenance.type"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -271,10 +244,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.qualification",
-        "required": [
-          "name"
-        ]
+        "recordType": "maintenance.qualification"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -294,10 +264,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.skill",
-        "required": [
-          "name"
-        ]
+        "recordType": "maintenance.skill"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -320,13 +287,7 @@
           "standardNumber": "standard-number",
           "title": "title"
         },
-        "recordType": "maintenance.standard-reference",
-        "required": [
-          "code",
-          "organization",
-          "standard-number",
-          "title"
-        ]
+        "recordType": "maintenance.standard-reference"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -359,7 +320,6 @@
         },
         "recordType": "organization.maintenance-group",
         "required": [
-          "discipline",
           "parent-group"
         ],
         "rules": "mmd"

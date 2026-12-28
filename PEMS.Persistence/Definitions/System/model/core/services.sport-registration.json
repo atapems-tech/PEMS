@@ -46,7 +46,13 @@
           "fields": { "activity": null }
         },
         "fields": [
-          { "name": "activity", "kind": "number", "hidden": true, "optionsFrom": null },
+          {
+            "name": "activity",
+            "label": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
+            "kind": "number",
+            "hidden": true,
+            "optionsFrom": null
+          },
           "person-name",
           "unit",
           "discipline",

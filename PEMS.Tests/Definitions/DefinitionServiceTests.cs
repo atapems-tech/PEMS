@@ -510,13 +510,15 @@ public class DefinitionServiceTests
 
     private static string OneForm(string key, string form) => new System.Text.Json.Nodes.JsonObject { ["forms"] = new System.Text.Json.Nodes.JsonObject { [key] = Member(form) } }.ToJsonString();
 
-    [Fact]
-    public async Task SCRUM_1318_a_container_no_longer_shipped_is_archived_once_others_serve_all_it_holds()
+    [Theory]
+    [InlineData("items.shared")]
+    [InlineData("core.shared")]   // a key before the new ones: a screen that moved to its module
+    public async Task SCRUM_1318_a_container_no_longer_shipped_is_archived_once_others_serve_all_it_holds(string old)
     {
         var w = new DefinitionTestWorld();
         var (s, _, _) = WithScreens(w);
-        // the version before shipped one shared screen; the new one ships its two forms in two containers (the keys sort before the shared one, as the module containers do)
-        Assert.True((await s.ShipAsync([Screen("items.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
+        // the version before shipped one shared screen; the new one ships its two forms in two containers
+        Assert.True((await s.ShipAsync([Screen(old, TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
         IReadOnlyList<ShippedDefinition> package = [Screen("items.a", OneForm("items.new", FormTitled("New now"))), Screen("items.b", OneForm("items.edit", FormTitled("Edit now")))];
         Assert.True((await s.ShipAsync(package, "system")).Ok);
 
@@ -530,7 +532,7 @@ public class DefinitionServiceTests
 
         var (_, reader, check) = WithScreens(w);
         Assert.Equal(versions, await check.DefinitionVersions.CountAsync());   // nothing deleted
-        var shared = await check.Definitions.Include(d => d.Versions).SingleAsync(d => d.Key == "items.shared");
+        var shared = await check.Definitions.Include(d => d.Versions).SingleAsync(d => d.Key == old);
         Assert.Null(shared.PublishedVersionId);
         Assert.Equal(DefinitionStatus.Retired, Assert.Single(shared.Versions).Status);
         Assert.Equal(2, await check.Definitions.CountAsync(d => d.Kind == "screen" && d.PublishedVersionId != null));   // what ships stays
@@ -539,7 +541,8 @@ public class DefinitionServiceTests
     }
 
     [Theory]
-    [InlineData("serves")]       // it still serves items.edit, which no other container holds
+    [InlineData("alone")]        // no other container serves anything of it
+    [InlineData("used")]         // a customer's definition uses items.edit, which no other container holds
     [InlineData("customized")]
     [InlineData("customer")]
     [InlineData("draft")]        // somebody is working on it
@@ -548,15 +551,24 @@ public class DefinitionServiceTests
         var w = new DefinitionTestWorld();
         var (s, _, db) = WithScreens(w);
         Assert.True((await s.ShipAsync([Screen("items.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
-        IReadOnlyList<ShippedDefinition> package = why == "serves"
-            ? [Screen("items.a", OneForm("items.new", FormTitled("New now")))]
-            : [Screen("items.a", TwoForms(FormTitled("New now"), FormTitled("Edit now")))];
+        IReadOnlyList<ShippedDefinition> package = why switch
+        {
+            "alone" => [Screen("items.a", OneForm("items.other", FormTitled("Other")))],
+            "used" => [Screen("items.a", OneForm("items.new", FormTitled("New now")))],
+            _ => [Screen("items.a", TwoForms(FormTitled("New now"), FormTitled("Edit now")))],
+        };
         Assert.True((await s.ShipAsync(package, "system")).Ok);
         db.ChangeTracker.Clear();
         var row = await db.Definitions.SingleAsync(d => d.Key == "items.shared");
         if (why == "draft") Assert.NotNull((await WithScreens(w).Service.CreateDraftAsync(row.DefinitionId, null, row.Revision, User)).Value);
         if (why == "customized") row.IsCustomized = true;
         if (why == "customer") row.Origin = DefinitionOrigin.Customer;
+        if (why == "used")
+        {
+            var own = await db.Definitions.SingleAsync(d => d.Key == "items.a");
+            own.IsCustomized = true;
+            db.DefinitionReferences.Add(new DefinitionReference { FromVersionId = own.PublishedVersionId!.Value, ToKind = "form", ToKey = "items.edit", Role = "opens" });
+        }
         if (why != "draft") await db.SaveChangesAsync();
 
         var kept = new List<string>();
@@ -566,6 +578,23 @@ public class DefinitionServiceTests
         var (_, reader, check) = WithScreens(w);
         Assert.NotNull((await check.Definitions.SingleAsync(d => d.Key == "items.shared")).PublishedVersionId);
         Assert.NotNull(await reader.GetPublishedAsync("form", "items.edit"));
+    }
+
+    [Fact]
+    public async Task SCRUM_1485_a_container_the_product_took_a_part_from_is_archived_with_the_rest_of_it()
+    {
+        var w = new DefinitionTestWorld();
+        var (s, _, _) = WithScreens(w);
+        Assert.True((await s.ShipAsync([Screen("core.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
+        IReadOnlyList<ShippedDefinition> package = [Screen("items.a", OneForm("items.new", FormTitled("New now")))];
+        Assert.True((await s.ShipAsync(package, "system")).Ok);
+
+        var kept = new List<string>();
+        Assert.Equal(1, await WithScreens(w).Service.ArchiveUnshippedAsync(package, default, kept));
+        Assert.Empty(kept);
+        var (_, reader, _) = WithScreens(w);
+        Assert.Contains("New now", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);   // the old one stood in front of it
+        Assert.Null(await reader.GetPublishedAsync("form", "items.edit"));
     }
 
     /// <summary>A screen container with a head that says which old screens it replaces, holding one form.</summary>

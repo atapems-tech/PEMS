@@ -38,9 +38,6 @@
                   }
                 }
               ]
-            },
-            "values": {
-              "parentEquipmentId": "field:parentEquipmentId"
             }
           },
           {
@@ -68,8 +65,6 @@
               }
             },
             "values": {
-              "equipmentId": "field:equipmentId",
-              "parentEquipmentId": "field:parentEquipmentId",
               "parents": "step:m.parents"
             }
           },
@@ -959,14 +954,7 @@
           "serialNumber": "serial-number",
           "tagNumber": "tag-number"
         },
-        "recordType": "assets.equipment",
-        "required": [
-          "tag-number",
-          "name",
-          "equipment-type",
-          "project",
-          "discipline"
-        ]
+        "recordType": "assets.equipment"
       },
       "permission": "Equipment.Create",
       "redirect": "/p/equipments",
@@ -1095,9 +1083,6 @@
                   }
                 }
               ]
-            },
-            "values": {
-              "parentEquipmentId": "field:parentEquipmentId"
             }
           },
           {
@@ -1140,18 +1125,7 @@
               }
             },
             "values": {
-              "area": "field:area",
-              "description": "field:description",
-              "equipmentId": "field:equipmentId",
-              "equipmentType": "field:equipmentType",
-              "manufacturer": "field:manufacturer",
-              "model": "field:model",
-              "name": "field:name",
-              "parentEquipmentId": "field:parentEquipmentId",
               "parents": "step:m.parents",
-              "pidNumber": "field:pidNumber",
-              "status": "field:status",
-              "tagNumber": "field:tagNumber",
               "was": "step:now.status"
             }
           },
@@ -2428,7 +2402,7 @@
           },
           {
             "compute": {
-              "availabilityPercent": "if(isEmpty(row.mtbfHours) or isEmpty(row.mttrHours), null, if(row.mtbfHours + row.mttrHours > 0, row.mtbfHours / (row.mtbfHours + row.mttrHours) * 100, null))",
+              "availabilityPercent": "if(isEmpty(row.mtbfHours) or isEmpty(row.mttrHours), null, row.mtbfHours + row.mttrHours > 0, row.mtbfHours / (row.mtbfHours + row.mttrHours) * 100)",
               "mtbfHours": "if(row.failureCount >= 2, row.spanHours / (row.failureCount - 1), null)",
               "spanHours": {
                 "calc": "hours",
@@ -2673,10 +2647,10 @@
           "project",
           "discipline",
           "status",
-          "serial-number",
           "manufacturer",
           "model",
           "area",
+          "serial-number",
           "functional-location"
         ],
         "lookups": [
@@ -2739,22 +2713,32 @@
         "counts": [
           {
             "everyRow": true,
-            "name": "childEquipmentCount",
-            "on": "id",
-            "parent": "parent-equipment",
-            "recordType": "assets.equipment",
-            "where": {
-              "is-active": true
-            }
-          },
-          {
-            "everyRow": true,
             "field": "criticality-class",
             "measure": "latest",
             "name": "criticalityClass",
             "on": "id",
             "parent": "equipment",
             "recordType": "assets.equipment-criticality",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "documentsCount",
+            "on": "id",
+            "parent": "equipment",
+            "recordType": "documents.item",
+            "where": {
+              "is-active": true
+            }
+          },
+          {
+            "everyRow": true,
+            "name": "childEquipmentCount",
+            "on": "id",
+            "parent": "parent-equipment",
+            "recordType": "assets.equipment",
             "where": {
               "is-active": true
             }
@@ -2774,16 +2758,6 @@
             "on": "id",
             "parent": "equipment",
             "recordType": "assets.instrument"
-          },
-          {
-            "everyRow": true,
-            "name": "documentsCount",
-            "on": "id",
-            "parent": "equipment",
-            "recordType": "documents.item",
-            "where": {
-              "is-active": true
-            }
           },
           {
             "everyRow": true,
@@ -2840,11 +2814,11 @@
           "equipment-type",
           "project",
           "discipline",
+          "status",
           "manufacturer",
           "model",
-          "status",
-          "description",
           "area",
+          "description",
           "pid-number",
           "functional-location",
           "parent-equipment",
@@ -3559,7 +3533,7 @@
         "source": "failure-rows",
         "stages": [
           {
-            "where": "not isEmpty(trim(text(row.failureCause)))"
+            "where": "not isEmpty(text(row.failureCause))"
           },
           {
             "group": {
@@ -3611,7 +3585,7 @@
         "source": "failure-rows",
         "stages": [
           {
-            "where": "not isEmpty(trim(text(row.failureMode)))"
+            "where": "not isEmpty(text(row.failureMode))"
           },
           {
             "group": {
@@ -4943,7 +4917,7 @@
             "name": "subLabel"
           },
           {
-            "expression": "if((row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now(), 'Urgent', null)",
+            "expression": "if(row.status in ['Open', 'Reopened'] and row['required-response-date'] < now(), 'Urgent', null)",
             "name": "priority"
           },
           {
@@ -4990,7 +4964,7 @@
         },
         "computed": [
           {
-            "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
             "name": "isOverdue"
           }
         ],
@@ -11974,7 +11948,7 @@
             "installationDate": {
               "key": "installationDate",
               "label": {
-                "en": "Installation Date",
+                "en": "Installation date",
                 "fa": "تاریخ نصب"
               },
               "type": "date"

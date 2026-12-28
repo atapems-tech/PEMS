@@ -31,7 +31,9 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
     /// is refused. With what the request gives (<paramref name="given"/>), only those it asks.</summary>
     public static IReadOnlyList<string> Sources(IReadOnlyDictionary<string, string?> parameters, IReadOnlyDictionary<string, string?>? given = null)
         => Stages(parameters).OfType<JsonObject>()
-            .Where(s => given is null || Reads(s) is not { } other || RowsPipelineEach.Asked(other, RowsPipelineEach.Param(given), Clock.Now)).Select(s => Str(Reads(s)?["source"] ?? s["stages"])).Prepend(parameters.GetValueOrDefault("source"))
+            .Where(s => given is null || Reads(s) is not { } other || RowsPipelineEach.Asked(other, RowsPipelineEach.Param(given), Clock.Now))
+            .Select(s => Str(Reads(s)?["source"] ?? s["stages"]))
+            .Prepend(parameters.GetValueOrDefault("source"))
             .OfType<string>().Distinct(StringComparer.Ordinal).ToList();
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)

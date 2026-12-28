@@ -76,7 +76,6 @@
             },
             "values": {
               "id": "literal:",
-              "linkType": "field:linkType",
               "sourceId": "field:id",
               "targetId": "step:other.id"
             }
@@ -768,6 +767,7 @@
             },
             "values": {
               "id": "field:sprintId",
+              "key": "field:key",
               "moveTo": "field:moveTo",
               "transition": "literal:complete"
             }
@@ -1505,6 +1505,7 @@
             },
             "values": {
               "id": "field:sprintId",
+              "key": "field:key",
               "transition": "literal:start"
             }
           }
@@ -1524,6 +1525,7 @@
       "parameters": {
         "steps": [
           {
+            "as": "move",
             "handler": "workflow.transition",
             "parameters": {
               "recordType": "tasks.item",
@@ -1536,6 +1538,8 @@
             "values": {
               "comment": "field:note",
               "id": "field:id",
+              "rowVersion": "field:rowVersion",
+              "statusId": "field:statusId",
               "to": "field:statusId",
               "transition": "field:legacyStatus"
             }

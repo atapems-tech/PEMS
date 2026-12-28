@@ -61,8 +61,8 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "document": "matches(text(values.id), '[13579]$')",
-                "unit": "if(matches(text(values.id), '[13579]$'), (number(values.id) - 1) / 2, number(values.id) / 2)"
+                "document": "matches(values.id, '-vdr$')",
+                "unit": "number(replace(replace(values.id, '-mr', ''), '-vdr', ''))"
               }
             },
             "values": {
@@ -618,7 +618,7 @@
           {
             "compute": {
               "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)",
-              "list": "coalesce((if(not isEmpty(row.documents), 'documents', if(not isEmpty(row.vendorDocuments), 'vendorDocuments', if(not isEmpty(row.equipment), 'equipment', null)))), (if(not isEmpty(row.vendors), 'vendors', if(not isEmpty(row.contracts), 'contracts', if(not isEmpty(row.orders), 'orders', if(not isEmpty(row.requisitions), 'requisitions', null))))), (if(not isEmpty(row.quotations), 'quotations', if(not isEmpty(row.workOrders), 'workOrders', null))))"
+              "list": "coalesce((if(not isEmpty(row.documents), 'documents', not isEmpty(row.vendorDocuments), 'vendorDocuments', not isEmpty(row.equipment), 'equipment')), (if(not isEmpty(row.vendors), 'vendors', not isEmpty(row.contracts), 'contracts', not isEmpty(row.orders), 'orders', not isEmpty(row.requisitions), 'requisitions')), (if(not isEmpty(row.quotations), 'quotations', not isEmpty(row.workOrders), 'workOrders')))"
             }
           },
           {
@@ -1559,19 +1559,6 @@
                 "package": "row:packageId"
               },
               "columns": {
-                "label": "itp-number",
-                "nodeId": "id",
-                "subLabel": "statusText"
-              },
-              "source": "relationship-itp-nodes"
-            }
-          },
-          {
-            "union": {
-              "args": {
-                "package": "row:packageId"
-              },
-              "columns": {
                 "linkedContract": "contract"
               },
               "source": "relationship-tender-nodes"
@@ -1580,6 +1567,19 @@
           {
             "compute": {
               "linkedContract": "coalesce(row.linkedContract, row.contractId)"
+            }
+          },
+          {
+            "union": {
+              "args": {
+                "package": "row:packageId"
+              },
+              "columns": {
+                "label": "itp-number",
+                "nodeId": "id",
+                "subLabel": "statusText"
+              },
+              "source": "relationship-itp-nodes"
             }
           },
           {
@@ -1650,19 +1650,6 @@
           {
             "union": {
               "args": {
-                "vendor": "row:vendorId"
-              },
-              "columns": {
-                "label": "title",
-                "nodeId": "id",
-                "subLabel": "status"
-              },
-              "source": "relationship-vendor-kickoffs"
-            }
-          },
-          {
-            "union": {
-              "args": {
                 "package": "row:packageId"
               },
               "columns": {
@@ -1674,6 +1661,19 @@
           {
             "compute": {
               "linkedContract": "coalesce(row.linkedContract, row.contractId)"
+            }
+          },
+          {
+            "union": {
+              "args": {
+                "vendor": "row:vendorId"
+              },
+              "columns": {
+                "label": "title",
+                "nodeId": "id",
+                "subLabel": "status"
+              },
+              "source": "relationship-vendor-kickoffs"
             }
           },
           {
@@ -2015,19 +2015,6 @@
           {
             "union": {
               "args": {
-                "vendor": "row:vendorId"
-              },
-              "columns": {
-                "label": "ntp-number",
-                "nodeId": "id",
-                "subLabel": "status"
-              },
-              "source": "relationship-ntp-nodes"
-            }
-          },
-          {
-            "union": {
-              "args": {
                 "package": "row:packageId"
               },
               "columns": {
@@ -2039,6 +2026,19 @@
           {
             "compute": {
               "linkedContract": "coalesce(row.linkedContract, row.contractId)"
+            }
+          },
+          {
+            "union": {
+              "args": {
+                "vendor": "row:vendorId"
+              },
+              "columns": {
+                "label": "ntp-number",
+                "nodeId": "id",
+                "subLabel": "status"
+              },
+              "source": "relationship-ntp-nodes"
             }
           },
           {
@@ -2328,6 +2328,22 @@
           {
             "union": {
               "args": {
+                "package": "row:packageId"
+              },
+              "columns": {
+                "linkedContract": "contract"
+              },
+              "source": "relationship-tender-nodes"
+            }
+          },
+          {
+            "compute": {
+              "linkedContract": "coalesce(row.linkedContract, row.contractId)"
+            }
+          },
+          {
+            "union": {
+              "args": {
                 "equipment": "row:equipmentId"
               },
               "columns": {
@@ -2362,22 +2378,6 @@
                 "subLabel": "statusText"
               },
               "source": "relationship-order-nodes"
-            }
-          },
-          {
-            "union": {
-              "args": {
-                "package": "row:packageId"
-              },
-              "columns": {
-                "linkedContract": "contract"
-              },
-              "source": "relationship-tender-nodes"
-            }
-          },
-          {
-            "compute": {
-              "linkedContract": "coalesce(row.linkedContract, row.contractId)"
             }
           },
           {
@@ -2909,7 +2909,7 @@
             "compute": {
               "equipmentId": "row.id",
               "equipmentTag": "row.tagNumber",
-              "id": "row.equipmentId * 2 + 1",
+              "id": "text(row.equipmentId) + '-vdr'",
               "nodeType": "'VDR'",
               "rawValue": "row.pONumberRaw",
               "subLabel": "'number'"
@@ -2985,10 +2985,9 @@
             "compute": {
               "equipmentId": "row.id",
               "equipmentTag": "row.tagNumber",
-              "id": "row.equipmentId * 2",
+              "id": "text(row.equipmentId) + '-mr'",
               "nodeType": "'MR'",
               "rawValue": "row.mRNumberRaw",
-              "shown": "lower(trim(coalesce(row.writtenTag, ''))) == lower(trim(row.tagNumber))",
               "subLabel": "'number'"
             }
           },
@@ -3003,6 +3002,11 @@
                   }
                 }
               }
+            }
+          },
+          {
+            "compute": {
+              "shown": "lower(trim(coalesce(row.writtenTag, ''))) == lower(trim(row.tagNumber))"
             }
           },
           {
@@ -3502,19 +3506,6 @@
         "source": "relationship-start",
         "stages": [
           {
-            "union": {
-              "args": {
-                "equipment": "row:equipmentId"
-              },
-              "columns": {
-                "label": "name",
-                "nodeId": "id",
-                "subLabel": "risk-level"
-              },
-              "source": "relationship-equipment-vendors"
-            }
-          },
-          {
             "compute": {
               "linkedVendor": "coalesce(row.documentVendor, row.vdrVendor, row.vendorId, row.contractVendor)"
             }
@@ -3528,6 +3519,19 @@
                 "linkedVendor": "vendor"
               },
               "source": "relationship-bid-nodes"
+            }
+          },
+          {
+            "union": {
+              "args": {
+                "equipment": "row:equipmentId"
+              },
+              "columns": {
+                "label": "name",
+                "nodeId": "id",
+                "subLabel": "risk-level"
+              },
+              "source": "relationship-equipment-vendors"
             }
           },
           {
@@ -3680,7 +3684,11 @@
           },
           {
             "compute": {
-              "label": "if(isEmpty(row.label), 'WO-' + text(row.nodeId), row.label)",
+              "label": "if(isEmpty(row.label), 'WO-' + text(row.nodeId), row.label)"
+            }
+          },
+          {
+            "compute": {
               "nodeType": "coalesce(row.nodeType, 'WorkOrder')"
             }
           },

@@ -39,6 +39,7 @@
             },
             "values": {
               "id": "field:id",
+              "reason": "field:reason",
               "transition": "literal:block"
             }
           }
@@ -102,6 +103,7 @@
             },
             "values": {
               "id": "field:id",
+              "reason": "field:reason",
               "transition": "literal:reject"
             }
           }
@@ -246,6 +248,7 @@
             },
             "values": {
               "id": "field:id",
+              "reason": "field:reason",
               "transition": "literal:cancel"
             }
           }
@@ -434,6 +437,7 @@
             },
             "values": {
               "id": "field:id",
+              "reason": "field:reason",
               "transition": "literal:hold,hold-running"
             }
           }
@@ -554,11 +558,7 @@
           "name": "name",
           "notes": "notes"
         },
-        "recordType": "production.product",
-        "required": [
-          "code",
-          "name"
-        ]
+        "recordType": "production.product"
       },
       "redirect": "/p/production-products",
       "success": {
@@ -606,9 +606,6 @@
         },
         "recordType": "production.recipe-item",
         "required": [
-          "production-recipe",
-          "material-code",
-          "material-name",
           "standard-quantity-per-base"
         ]
       },
@@ -648,8 +645,6 @@
         },
         "recordType": "production.recipe",
         "required": [
-          "code",
-          "name",
           "base-output-quantity"
         ]
       },
@@ -698,6 +693,7 @@
             },
             "values": {
               "id": "field:id",
+              "reason": "field:reason",
               "transition": "literal:cancel"
             }
           }
@@ -810,6 +806,7 @@
             },
             "values": {
               "id": "field:id",
+              "reason": "field:reason",
               "transition": "literal:hold"
             }
           }
@@ -1461,12 +1458,7 @@
           "functionalLocationId": "functional-location",
           "name": "name"
         },
-        "recordType": "production.work-center",
-        "required": [
-          "code",
-          "name",
-          "functional-location"
-        ]
+        "recordType": "production.work-center"
       },
       "redirect": "/p/production-work-centers",
       "success": {
@@ -2718,7 +2710,6 @@
         "fields": [
           "code",
           "name",
-          "production-product",
           "product-code",
           "product-name",
           "version-number",
@@ -2726,6 +2717,7 @@
           "base-output-quantity",
           "base-output-unit",
           "is-active",
+          "production-product",
           "notes"
         ],
         "lookups": [
@@ -3112,11 +3104,11 @@
           "material",
           "quantity",
           "uom",
-          "source-batch",
           "inventory-transaction",
           "employee",
           "transaction-date",
-          "notes"
+          "notes",
+          "source-batch"
         ],
         "lookups": [
           {
@@ -3130,15 +3122,15 @@
             "name": "uomText"
           },
           {
+            "field": "employee",
+            "label": "{first-name} {last-name}",
+            "name": "employeeText"
+          },
+          {
             "field": "source-batch",
             "label": "batch-number",
             "name": "sourceBatch",
             "permission": "Production.View"
-          },
-          {
-            "field": "employee",
-            "label": "{first-name} {last-name}",
-            "name": "employeeText"
           }
         ],
         "permission": "Production.View",
@@ -3166,13 +3158,13 @@
           "uomId": "uom"
         },
         "fields": [
-          "run",
           "quantity",
           "uom",
           "category",
           "employee",
           "transaction-date",
-          "notes"
+          "notes",
+          "run"
         ],
         "lookups": [
           {
@@ -3223,26 +3215,20 @@
         "fields": [
           "run",
           "material",
-          "batch",
           "quantity",
           "uom",
-          "classification",
           "inventory-transaction",
           "employee",
           "transaction-date",
-          "notes"
+          "notes",
+          "batch",
+          "classification"
         ],
         "lookups": [
           {
             "field": "material",
             "label": "material-code",
             "name": "materialText"
-          },
-          {
-            "field": "batch",
-            "label": "batch-number",
-            "name": "batchNumber",
-            "permission": "Production.View"
           },
           {
             "field": "uom",
@@ -3253,6 +3239,12 @@
             "field": "employee",
             "label": "{first-name} {last-name}",
             "name": "employeeText"
+          },
+          {
+            "field": "batch",
+            "label": "batch-number",
+            "name": "batchNumber",
+            "permission": "Production.View"
           }
         ],
         "permission": "Production.View",
@@ -11875,7 +11867,8 @@
               "label": {
                 "en": "Planned quantity",
                 "fa": "مقدار برنامه"
-              }
+              },
+              "type": "number"
             },
             "plannedStartDate": {
               "key": "plannedStartDate",
@@ -13085,7 +13078,8 @@
               "label": {
                 "en": "Base output",
                 "fa": "خروجی پایه"
-              }
+              },
+              "type": "number"
             },
             "baseOutputUnit": {
               "key": "baseOutputUnit",
@@ -13163,7 +13157,8 @@
               "label": {
                 "en": "Version",
                 "fa": "نسخه"
-              }
+              },
+              "type": "number"
             }
           }
         }

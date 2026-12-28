@@ -40,14 +40,7 @@
                 "title": "title",
                 "title-fa": "title-fa"
               },
-              "recordType": "survey.campaign",
-              "required": [
-                "questionnaire",
-                "title",
-                "period",
-                "open-date",
-                "close-date"
-              ]
+              "recordType": "survey.campaign"
             }
           },
           {
@@ -213,10 +206,7 @@
                 "campaign": "campaign",
                 "note": "note"
               },
-              "recordType": "survey.response",
-              "required": [
-                "campaign"
-              ]
+              "recordType": "survey.response"
             }
           },
           {
@@ -10730,7 +10720,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values.rating != null and values.rating > coalesce(values['scale-max'], 5)"
+            "when": "values.rating > coalesce(values['scale-max'], 5)"
           },
           {
             "counts": [],

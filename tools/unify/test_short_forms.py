@@ -23,12 +23,14 @@ class ShortForms(unittest.TestCase):
             ({"step": {"take": ["check", "final"], "id": "orderId", "comment": "reason"}, "fields": ["orderId", "reason"]},
              move(id="field:orderId", transition="literal:check,final", comment="field:reason")),
             ({"step": "close", "fields": ["id"]}, move(id="field:id", transition="literal:close")),
-            ({"step": {"take": "field:decision", "values": {"reason": "field:note", "note": None}}, "fields": ["id", "decision", "note", {"field": "due-date"}]},
+            ({"step": {"take": "field:decision", "values": {"reason": "field:note", "note": None}},
+                "fields": ["id", "decision", "note", {"field": "due-date"}]},
              move(id="field:id", transition="field:decision", decision="field:decision", reason="field:note", dueDate="field:dueDate")),
         ]:
             with self.subTest(form=form):
                 whole = fs.whole_form(form, ORDER)
-                self.assertEqual({"columns": 1, "fields": form["fields"], "save": {"redirect": f"/p/order-details?id={{{fs.record_of(form)}}}", "steps": [step]}}, whole)
+                self.assertEqual({"columns": 1, "fields": form["fields"],
+                    "save": {"redirect": f"/p/order-details?id={{{fs.record_of(form)}}}", "steps": [step]}}, whole)
                 self.assertEqual(form, fs.short_form(whole, ORDER))
 
     def test_the_steps_of_the_save_run_first(self):
@@ -49,7 +51,8 @@ class ShortForms(unittest.TestCase):
     def test_a_form_that_only_takes_a_step_says_no_save_no_button_and_no_record(self):
         form = {"title": {"en": "Close"}, "step": {"take": "close", "id": "orderId"}, "success": {"en": "Closed."}, "redirect": "/p/orders"}
         whole = fs.whole_form(form, ORDER)
-        self.assertEqual({"columns": 1, "title": {"en": "Close"}, "submitLabel": {"en": "Close"}, "save": {"success": {"en": "Closed."}, "redirect": "/p/orders",
+        self.assertEqual({"columns": 1, "title": {"en": "Close"}, "submitLabel": {"en": "Close"},
+            "save": {"success": {"en": "Closed."}, "redirect": "/p/orders",
             "steps": [move(id="field:orderId", transition="literal:close")]}}, whole)
         self.assertEqual(form, fs.short_form(whole, ORDER))
         with self.assertRaises(ValueError):

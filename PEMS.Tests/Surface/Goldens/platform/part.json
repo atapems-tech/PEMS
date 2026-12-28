@@ -1638,6 +1638,21 @@
             "when": "counts.step == 0"
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "step-key",
+              "employee"
+            ],
+            "message": {
+              "en": "Already exists.",
+              "fa": "قبلاً ثبت شده است."
+            },
+            "where": {
+              "is-active": true
+            }
+          }
+        ],
         "write": {}
       },
       "part-catalogue.commodity-group": {

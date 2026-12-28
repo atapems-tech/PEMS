@@ -37,7 +37,7 @@ public static partial class ModelFlows
         WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 ORDER BY [id] DESC;
         """;
 
-    public const int MaxComment = 4000;   // the old engine's comment length
+    public const int MaxComment = 4000;
 
     /// <summary>The most transitions one posted list (<c>a,b,c</c>) names.</summary>
     public const int MaxListed = 30;

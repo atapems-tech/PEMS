@@ -41,9 +41,6 @@
             "as": "r",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The row was not found.",
                 "fa": "ردیف پیدا نشد."
@@ -101,9 +98,6 @@
             "as": "r",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The row was not found.",
                 "fa": "ردیف پیدا نشد."
@@ -129,7 +123,7 @@
                 }
               ],
               "values": {
-                "type": "if(isEmpty(values.signalClass), 'Unspecified', values.signalClass)"
+                "type": "given(values.signalClass, 'Unspecified')"
               }
             },
             "values": {
@@ -141,9 +135,6 @@
             "as": "e",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The selected equipment was not found.",
                 "fa": "تجهیز انتخاب‌شده پیدا نشد."
@@ -311,9 +302,6 @@
             "as": "r",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The row was not found.",
                 "fa": "ردیف پیدا نشد."
@@ -366,9 +354,6 @@
             "as": "f",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The file was not found.",
                 "fa": "فایل پیدا نشد."
@@ -512,7 +497,7 @@
             "compute": {
               "canStage": "row.success and row.rowsCount > 0",
               "ocr": "if(row.usedOcr, 'Yes', 'No')",
-              "place": "if(row.described, if(isEmpty(row.area), 'N/A', row.area) + ' / ' + if(isEmpty(row.unit), 'N/A', row.unit), '')",
+              "place": "if(row.described, given(row.area, 'N/A') + ' / ' + given(row.unit, 'N/A'), '')",
               "shown": "text(round(coalesce(row.confidence, 0) * 100, 0)) + ' %'"
             }
           },
@@ -1089,18 +1074,18 @@
         "stages": [
           {
             "compute": {
-              "about": "if(isEmpty(row.description), if(isEmpty(row.service), '-', row.service), row.description)",
-              "box": "if(isEmpty(row.junctionBox), '-', row.junctionBox) + ' / ' + if(isEmpty(row.terminal), '-', row.terminal)",
-              "cabinet": "if(isEmpty(row.marshallingCabinet), '-', row.marshallingCabinet) + ' / ' + if(isEmpty(row.marshallingTerminal), '-', row.marshallingTerminal)",
-              "cable": "if(isEmpty(row.cableNo), '-', row.cableNo)",
-              "card": "if(isEmpty(row.ioCard), '-', row.ioCard) + ' / ' + if(isEmpty(row.ioChannel), '-', row.ioChannel)",
-              "extra": "if(isEmpty(row.rawExtraText), '-', row.rawExtraText)",
-              "loop": "if(isEmpty(row.loopNo), '-', row.loopNo)",
-              "note": "if(isEmpty(row.remarks), '-', row.remarks)",
-              "signal": "trim(if(isEmpty(row.signalType), '-', row.signalType) + if(isEmpty(row.signalClass), '', ' (' + row.signalClass + ')'))",
+              "about": "given(row.description, row.service, '-')",
+              "box": "given(row.junctionBox, '-') + ' / ' + given(row.terminal, '-')",
+              "cabinet": "given(row.marshallingCabinet, '-') + ' / ' + given(row.marshallingTerminal, '-')",
+              "cable": "given(row.cableNo, '-')",
+              "card": "given(row.ioCard, '-') + ' / ' + given(row.ioChannel, '-')",
+              "extra": "given(row.rawExtraText, '-')",
+              "loop": "given(row.loopNo, '-')",
+              "note": "given(row.remarks, '-')",
+              "signal": "trim(given(row.signalType, '-') + if(isEmpty(row.signalClass), '', ' (' + row.signalClass + ')'))",
               "spare": "if(row.spareOrHotSpare == true, 'Yes', '-')",
-              "sys": "if(isEmpty(row.system), '-', row.system)",
-              "tag": "if(isEmpty(row.tagNumber), '-', row.tagNumber)"
+              "sys": "given(row.system, '-')",
+              "tag": "given(row.tagNumber, '-')"
             }
           },
           {
@@ -1172,7 +1157,7 @@
           },
           {
             "compute": {
-              "status": "if(isEmpty(row.equipment), 'Unmatched', if(row.instruments > 0, 'MatchedHasInstrument', 'MatchedNoInstrument'))"
+              "status": "if(isEmpty(row.equipment), 'Unmatched', row.instruments > 0, 'MatchedHasInstrument', 'MatchedNoInstrument')"
             }
           }
         ]

@@ -351,6 +351,7 @@
       "first": { "type": "boolean", "description": { "en": "true: the first row of the source, without an id.", "fa": "true: نخستین ردیف منبع، بدون شناسه." } },
       "map": { "type": "object", "description": { "en": "Option of the component to a property of the row.", "fa": "گزینه‌ی مؤلفه به ویژگی ردیف." } },
       "showWhen": { "type": "string", "description": { "en": "An expression over record; the part is shown when it holds.", "fa": "عبارتی روی record؛ بخش هنگامی نمایش داده می‌شود که برقرار باشد." } },
+      "empty": { "type": "object", "description": { "en": "Values of the options when there is no row.", "fa": "مقدار گزینه‌ها هنگامی که ردیفی نیست." } },
       "numbers": { "description": { "en": "A mapped number written in the language of the page.", "fa": "عددی نگاشته که به زبان صفحه نوشته می‌شود." } }
     } },
     "binding.fill": { "type": "object", "description": { "en": "The rows that fill a list option of the component.", "fa": "ردیف‌هایی که یک گزینه‌ی فهرستی مؤلفه را پر می‌کنند." }, "properties": {

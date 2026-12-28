@@ -34,7 +34,18 @@
           "actionKey": "services.kitchen-inspection-line.edit",
           "fields": { "inspection": null }
         },
-        "fields": [{ "name": "inspection", "kind": "number", "hidden": true, "optionsFrom": null }, "item", { "name": "result", "required": true }, { "name": "note", "span": 2 }]
+        "fields": [
+          {
+            "name": "inspection",
+            "label": { "fa": "بازرسی آشپزخانه و سالن", "en": "Kitchen and dining-hall inspection" },
+            "kind": "number",
+            "hidden": true,
+            "optionsFrom": null
+          },
+          "item",
+          { "name": "result", "required": true },
+          { "name": "note", "span": 2 }
+        ]
       }
     },
     "sources": {

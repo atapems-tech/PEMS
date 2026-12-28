@@ -240,8 +240,8 @@ public interface IDefinitionShipper
     Task<int> ArchiveHeldAsync(string actor, CancellationToken ct = default, ICollection<string>? archivedCustomized = null) => Task.FromResult(0);
 
     /// <summary>Archives (Retired, nothing deleted) every container an earlier version of the product shipped that is not in <paramref name="package"/>, the
-    /// container rows of the whole System package (only the seeder has it), while it is untouched (System, not customized) and serves nothing any more, as
-    /// other published containers hold all its definitions.</summary>
+    /// container rows of the whole System package (only the seeder has it), while it is untouched (System, not customized), the product moved a part of it
+    /// to another published container and no definition of the customer uses the rest.</summary>
     Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null)
         => Task.FromResult(0);
 

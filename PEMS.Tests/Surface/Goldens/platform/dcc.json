@@ -24,7 +24,7 @@
                     "en": "Choose or add the sender organisation.",
                     "fa": "سازمان فرستنده را انتخاب یا اضافه کنید."
                   },
-                  "when": "isEmpty(values.correspondentPartyId) and isEmpty(trim(coalesce(values.newPartyName, '')))"
+                  "when": "isEmpty(values.correspondentPartyId) and isEmpty(values.newPartyName)"
                 },
                 {
                   "message": {
@@ -45,7 +45,7 @@
                     "en": "Enter the subject.",
                     "fa": "موضوع را وارد کنید."
                   },
-                  "when": "isEmpty(trim(coalesce(values.subject, '')))"
+                  "when": "isEmpty(values.subject)"
                 },
                 {
                   "message": {
@@ -73,7 +73,7 @@
                     "en": "Enter the sender's letter number.",
                     "fa": "شماره‌ی نامه‌ی فرستنده را وارد کنید."
                   },
-                  "when": "isEmpty(trim(coalesce(values.senderReference, ''))) and (isEmpty(values.receiptChannel) or values.receiptChannel == 'OfficialLetter')"
+                  "when": "isEmpty(values.senderReference) and (isEmpty(values.receiptChannel) or values.receiptChannel == 'OfficialLetter')"
                 },
                 {
                   "message": {
@@ -101,7 +101,7 @@
                     "en": "The received date cannot be before the date on the letter.",
                     "fa": "تاریخ دریافت نمی‌تواند قبل از تاریخ نامه باشد."
                   },
-                  "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, if(isEmpty(values.receivedDate), today(), values.receivedDate)) >= 1"
+                  "when": "not isEmpty(values.documentDate) and diffDays(values.documentDate, given(values.receivedDate, today())) >= 1"
                 },
                 {
                   "message": {
@@ -143,7 +143,7 @@
                     "en": "The deadline cannot be before the received date.",
                     "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ دریافت باشد."
                   },
-                  "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(if(isEmpty(values.receivedDate), today(), values.receivedDate), values.responseDueDate) >= 1"
+                  "when": "values.responseRequired == 'true' and not isEmpty(values.responseDueDate) and diffDays(given(values.receivedDate, today()), values.responseDueDate) >= 1"
                 },
                 {
                   "message": {
@@ -341,15 +341,15 @@
               ],
               "values": {
                 "body": "if(isEmpty(trim(coalesce(values.summary, ''))), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
-                "confidentialityLevel": "if(isEmpty(values.confidentialityLevel), 'Internal', values.confidentialityLevel)",
+                "confidentialityLevel": "given(values.confidentialityLevel, 'Internal')",
                 "document": "if(isEmpty(values.linkDocumentIds), before(coalesce(values.linkVdrItemIds, '') + ',', ','), before(values.linkDocumentIds + ',', ','))",
                 "letterDate": "if(values.received == today(), now(), values.received)",
-                "priority": "if(isEmpty(values.priority), 'Normal', values.priority)",
-                "receiptChannel": "if(isEmpty(values.receiptChannel), 'OfficialLetter', values.receiptChannel)",
+                "priority": "given(values.priority, 'Normal')",
+                "receiptChannel": "given(values.receiptChannel, 'OfficialLetter')",
                 "referredBy": "coalesce(user.employeeName, 'DCC')",
                 "requisition": "before(coalesce(values.linkRequisitionIds, '') + ',', ',')",
                 "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
-                "responseRequired": "if(values.responseRequired == 'true', 'true', 'false')",
+                "responseRequired": "values.responseRequired == 'true'",
                 "state": "if(isEmpty(values.ownerId), 'registered', 'referred')",
                 "subject": "trim(values.subject)"
               }
@@ -841,7 +841,7 @@
         },
         "computed": [
           {
-            "expression": "if(row['related-document'] != null, 'document', if(row['related-mr'] != null, 'mr', 'none'))",
+            "expression": "if(row['related-document'] != null, 'document', row['related-mr'] != null, 'mr', 'none')",
             "name": "link",
             "texts": {
               "document": {
@@ -1041,52 +1041,21 @@
           "span": 2
         },
         "confidentialityLevel": {
-          "autoFocus": false,
-          "columnToggles": false,
           "default": "Internal",
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Confidentiality",
             "fa": "محرمانگی"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "confidentialityLevel",
-          "options": [
-            {
-              "label": {
-                "en": "Public",
-                "fa": "عمومی"
-              },
-              "value": "Public"
-            },
-            {
-              "label": {
-                "en": "Internal",
-                "fa": "داخلی"
-              },
-              "value": "Internal"
-            },
-            {
-              "label": {
-                "en": "Confidential",
-                "fa": "محرمانه"
-              },
-              "value": "Confidential"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "correspondence.letter.confidentiality",
+            "only": [
+              "public",
+              "internal",
+              "confidential"
+            ]
+          }
         },
         "confirmDuplicate": {
           "autoFocus": false,
@@ -1813,52 +1782,21 @@
           "span": 2
         },
         "confidentialityLevel": {
-          "autoFocus": false,
-          "columnToggles": false,
           "default": "Internal",
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Confidentiality",
             "fa": "محرمانگی"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "confidentialityLevel",
-          "options": [
-            {
-              "label": {
-                "en": "Public",
-                "fa": "عمومی"
-              },
-              "value": "Public"
-            },
-            {
-              "label": {
-                "en": "Internal",
-                "fa": "داخلی"
-              },
-              "value": "Internal"
-            },
-            {
-              "label": {
-                "en": "Confidential",
-                "fa": "محرمانه"
-              },
-              "value": "Confidential"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "correspondence.letter.confidentiality",
+            "only": [
+              "public",
+              "internal",
+              "confidential"
+            ]
+          }
         },
         "confirmDuplicate": {
           "autoFocus": false,

@@ -36,10 +36,10 @@
       "services.travel-cost-claim.list": {
         "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim" },
         "new": { "fa": "هزینه‌ی ایاب‌وذهاب جدید", "en": "New travel cost claim" },
-        "buttons": ["details", "edit"],
+        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and total" } }, "edit"],
         "columns": [
           "number",
-          { "key": "claim-date", "width": 120 },
+          { "key": "claim-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120 },
           { "key": "unit", "width": 150 },
           { "key": "travel-kind_label", "width": 120 },
           { "key": "payee", "width": 150 },
@@ -87,18 +87,21 @@
               "table": "/d/services.travel-cost-line.travel-cost-claim-total?f.claim={{params.id|url}}",
               "title": { "fa": "جمع", "en": "Total" },
               "idField": "claim",
-              "columns": [{ "key": "rows", "width": 120, "type": "number" }, { "key": "total", "width": 180, "type": "number" }]
+              "columns": [
+                { "key": "rows", "header": { "fa": "تعداد ردیف", "en": "Rows" }, "width": 120, "type": "number" },
+                { "key": "total", "header": { "fa": "جمع مبلغ", "en": "Total amount" }, "width": 180, "type": "number" }
+              ]
             },
             {
               "id": "rows",
               "table": "/d/services.travel-cost-line?f.claim={{params.id|url}}",
               "title": { "fa": "ردیف‌ها", "en": "Rows" },
               "columns": [
-                { "key": "trip-date", "width": 120, "type": "date" },
-                { "key": "person", "width": 150 },
-                { "key": "origin", "width": 160 },
+                { "key": "trip-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120, "type": "date" },
+                { "key": "person", "header": { "fa": "شخص", "en": "Person" }, "width": 150 },
+                { "key": "origin", "header": { "fa": "مبدأ", "en": "Origin" }, "width": 160 },
                 { "key": "destination", "width": 160 },
-                { "key": "nature_label", "width": 120 },
+                { "key": "nature_label", "header": { "fa": "ماهیت", "en": "Nature" }, "width": 120 },
                 { "key": "amount", "type": "number" }
               ],
               "buttons": [

@@ -104,22 +104,6 @@
             "when": "!isEmpty(values.positionId)"
           },
           {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": {
-              "measures": [
-                {
-                  "name": "holders",
-                  "recordType": "organization.assignment",
-                  "where": {
-                    "is-active": true,
-                    "position": "param:positionId"
-                  }
-                }
-              ]
-            }
-          },
-          {
             "as": "v",
             "handler": "values.compute",
             "parameters": {
@@ -214,13 +198,6 @@
                     "fa": "کارمند غیرفعال است."
                   },
                   "when": "values.personActive == 'false'"
-                },
-                {
-                  "message": {
-                    "en": "The position already has a holder; end that assignment first.",
-                    "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید."
-                  },
-                  "when": "number(values.holders) > 0"
                 }
               ],
               "map": {
@@ -235,11 +212,9 @@
             "values": {
               "assignedEmployee": "step:person.id",
               "assignmentNote": "literal:Position assignment",
-              "holders": "step:m.holders",
               "id": "literal:",
               "personActive": "literal:true",
               "positionActive": "step:post.is-active",
-              "positionId": "field:positionId",
               "primary": "literal:true",
               "type": "literal:Primary"
             },
@@ -487,11 +462,6 @@
                 "is-active": true,
                 "rate-type": "param:rateType"
               }
-            },
-            "values": {
-              "effectiveFrom": "field:effectiveFrom",
-              "employeeId": "field:employeeId",
-              "rateType": "field:rateType"
             }
           },
           {
@@ -574,14 +544,6 @@
             "parameters": {
               "measures": [
                 {
-                  "name": "holders",
-                  "recordType": "organization.assignment",
-                  "where": {
-                    "is-active": true,
-                    "position": "param:positionId"
-                  }
-                },
-                {
                   "name": "primaries",
                   "recordType": "organization.assignment",
                   "where": {
@@ -652,13 +614,6 @@
                     "fa": "کارمند غیرفعال است."
                   },
                   "when": "values.personActive == 'false'"
-                },
-                {
-                  "message": {
-                    "en": "The position already has a holder; end that assignment first.",
-                    "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید."
-                  },
-                  "when": "number(values.holders) > 0"
                 }
               ],
               "map": {
@@ -673,11 +628,9 @@
             "values": {
               "assignedEmployee": "field:employeeId",
               "assignmentNote": "literal:Position assignment",
-              "holders": "step:m.holders",
               "id": "literal:",
               "personActive": "step:person.is-active",
               "positionActive": "step:post.is-active",
-              "positionId": "field:positionId",
               "primary": "literal:true",
               "type": "literal:Primary"
             },
@@ -796,27 +749,6 @@
       "parameters": {
         "steps": [
           {
-            "as": "m",
-            "handler": "record.measure",
-            "parameters": {
-              "measures": [
-                {
-                  "name": "active",
-                  "recordType": "organization.employee-skill",
-                  "where": {
-                    "employee": "param:employeeId",
-                    "is-active": true,
-                    "skill": "param:skillId"
-                  }
-                }
-              ]
-            },
-            "values": {
-              "employeeId": "field:employeeId",
-              "skillId": "field:skillId"
-            }
-          },
-          {
             "as": "skill",
             "handler": "record.save",
             "parameters": {
@@ -827,19 +759,15 @@
                     "fa": "اجازه‌ی انجام این کار را ندارید."
                   },
                   "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)"
-                },
-                {
-                  "message": {
-                    "en": "This skill is already assigned to this employee.",
-                    "fa": "این مهارت از قبل به این کارمند تخصیص داده شده."
-                  },
-                  "when": "number(values.active) > 0"
                 }
               ],
               "key": [
                 "employee",
                 "skill"
               ],
+              "keyWhere": {
+                "is-active": false
+              },
               "map": {
                 "certifiedDate": "certified-date",
                 "employeeId": "employee",
@@ -851,7 +779,6 @@
               "recordType": "organization.employee-skill"
             },
             "values": {
-              "active": "step:m.active",
               "certifiedDate": "field:certifiedDate",
               "employeeId": "field:employeeId",
               "id": "literal:",

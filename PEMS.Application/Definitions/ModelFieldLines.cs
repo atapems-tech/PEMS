@@ -135,7 +135,9 @@ public sealed class ModelFieldLines
 
     public void WriteMap(JsonObject? write)
     {
-        if (write?["map"] is JsonArray names && names.All(n => Word(n) != AskedField.All) && NameList(names, n => SlugOf(n, Word(write["recordType"]) ?? _record)) is { } map) write["map"] = map;
+        if (write?["map"] is JsonArray names && names.All(n => Word(n) != AskedField.All)
+            && NameList(names, n => SlugOf(n, Word(write["recordType"]) ?? _record)) is { } map)
+            write["map"] = map;
     }
 
     /// <summary>The same for every write of an entry as it is stored, for the designer that adds a field to it or takes one away.</summary>

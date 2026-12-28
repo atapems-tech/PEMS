@@ -34,7 +34,6 @@
               "recordType": "warehouse.irn"
             },
             "values": {
-              "comment": "field:comment",
               "id": "field:id",
               "transition": "field:decision"
             }
@@ -334,9 +333,6 @@
                 }
               ]
             },
-            "values": {
-              "lines": "field:lines"
-            },
             "when": "!isEmpty(values.lines)"
           },
           {
@@ -346,7 +342,6 @@
             },
             "values": {
               "id": "field:id",
-              "lines": "field:lines",
               "transition": "literal:disposition-given"
             },
             "when": "!isEmpty(values.lines)"
@@ -360,6 +355,7 @@
             "values": {
               "comment": "field:notes",
               "id": "field:id",
+              "lines": "field:lines",
               "notes": "field:notes",
               "transition": "literal:disposition-recorded"
             }
@@ -437,7 +433,6 @@
             },
             "values": {
               "order": "step:irn.purchase-order",
-              "quantity": "field:quantity",
               "state": "step:irn.state"
             }
           },
@@ -564,7 +559,6 @@
               "irnKey": "field:id",
               "lineKey": "step:line.id",
               "materialId": "step:line.material-item",
-              "quantity": "field:quantity",
               "uomId": "step:material.uom"
             }
           }
@@ -595,7 +589,6 @@
               "comment": "field:notes",
               "id": "field:id",
               "line": "field:lineId",
-              "notes": "field:notes",
               "rejected": "field:rejected",
               "transition": "literal:resolve-hold"
             }
@@ -703,7 +696,6 @@
             "name": "state"
           },
           "receiving-date",
-          "notes",
           {
             "hidden": true,
             "name": "vendor"
@@ -714,11 +706,12 @@
           },
           {
             "hidden": true,
-            "name": "purchase-order"
+            "name": "received-by"
           },
+          "notes",
           {
             "hidden": true,
-            "name": "received-by"
+            "name": "purchase-order"
           }
         ],
         "lookups": [
@@ -733,14 +726,14 @@
             "name": "warehouseCode"
           },
           {
-            "field": "purchase-order",
-            "label": "po-number",
-            "name": "poNumber"
-          },
-          {
             "field": "received-by",
             "label": "{first-name} {last-name}",
             "name": "receivedBy"
+          },
+          {
+            "field": "purchase-order",
+            "label": "po-number",
+            "name": "poNumber"
           }
         ],
         "recordType": "warehouse.irn",
@@ -5592,43 +5585,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Draft",
-                    "fa": "پیش‌نویس"
-                  },
-                  "value": "Draft"
-                },
-                {
-                  "label": {
-                    "en": "Submitted",
-                    "fa": "ارسال‌شده"
-                  },
-                  "value": "Submitted"
-                },
-                {
-                  "label": {
-                    "en": "PendingApproval",
-                    "fa": "در انتظار تأیید"
-                  },
-                  "value": "PendingApproval"
-                },
-                {
-                  "label": {
-                    "en": "Completed",
-                    "fa": "تکمیل‌شده"
-                  },
-                  "value": "Completed"
-                },
-                {
-                  "label": {
-                    "en": "Cancelled",
-                    "fa": "لغوشده"
-                  },
-                  "value": "Cancelled"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -5781,7 +5737,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "vendorName"
+                "en": "Vendor",
+                "fa": "فروشنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -5818,6 +5775,9 @@
         }
       },
       "permission": "IRN.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "route": "irn-receipts",
       "title": {
         "en": "Incoming Receipts (IRN)",

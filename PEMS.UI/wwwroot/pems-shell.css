@@ -105,5 +105,5 @@ main.pems-content:focus { outline: none; }
 [dir="rtl"] .bi-arrow-left::before { content: "\f130"; }
 [dir="rtl"] .pems-search input, [dir="rtl"] .form-control[type="search"] { text-align: start; }
 /* a page in a dialog or a pane: its content alone. The layout says it, or the dialog where the browser does not tell the server */
-[data-framed] :is(.pems-topbar, .pems-sidebar) { display: none !important; }
-[data-framed] .pems-content { margin: 0; padding: 1rem 1.25rem; max-width: 100%; }
+[data-framed="true"] :is(.pems-topbar, .pems-sidebar) { display: none !important; }
+[data-framed="true"] .pems-content { margin: 0; padding: 1rem 1.25rem; max-width: 100%; }

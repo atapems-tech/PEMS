@@ -23,7 +23,11 @@
         "title": { "fa": "تنظیمات خدمات", "en": "Services settings" },
         "new": { "fa": "ردیف تنظیمات جدید", "en": "New settings row" },
         "buttons": ["edit"],
-        "columns": [{ "key": "title", "width": 200 }, { "key": "flight-quota-per-year", "width": 160 }, { "key": "note", "width": 260 }],
+        "columns": [
+          { "key": "title", "width": 200 },
+          { "key": "flight-quota-per-year", "header": { "fa": "سهمیه‌ی پرواز در سال", "en": "Flight quota per year" }, "width": 160 },
+          { "key": "note", "width": 260 }
+        ],
         "page": {}
       }
     },
@@ -32,7 +36,12 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "ردیف تنظیمات جدید", "en": "New settings row" }, "submitLabel": { "fa": "ثبت", "en": "Submit" }, "actionKey": "services.settings.create" },
         "edit": { "title": { "fa": "ویرایش: تنظیمات خدمات", "en": "Edit: Services settings" }, "actionKey": "services.settings.edit" },
-        "fields": ["title", "title-fa", "flight-quota-per-year", { "name": "note", "span": 2 }]
+        "fields": [
+          "title",
+          "title-fa",
+          { "name": "flight-quota-per-year", "label": { "fa": "سهمیه‌ی پرواز هر نفر در سال", "en": "Flights per person per year (quota)" } },
+          { "name": "note", "span": 2 }
+        ]
       }
     }
   }

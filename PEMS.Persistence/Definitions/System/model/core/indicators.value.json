@@ -32,7 +32,7 @@
           "period",
           { "key": "value", "width": 120 },
           "entered-by",
-          { "key": "is-active", "width": 90 }
+          { "key": "is-active", "header": { "en": "Active", "fa": "فعال" }, "width": 90 }
         ],
         "args": { "id": "indicators.value", "newPermission": "indicators.value.write" },
         "page": { "permission": "indicators.value.read" }

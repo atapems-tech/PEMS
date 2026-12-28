@@ -71,7 +71,8 @@ def short(node, own: str, held: dict[str, list[Choice]]):
     if isinstance(options, list) and len(options) > 1 and all(isinstance(o, dict) and set(o) == {"value", "label"} for o in options):
         first = options[0]["value"] == ""
         for name, of in mine.items():
-            asked = {"of": name, "only": [next((s for s, w, *_ in of if w == o["value"]), None) for o in options[first:]], **({"any": options[0]["label"]} if first else {})}
+            only = [next((s for s, w, *_ in of if w == o["value"]), None) for o in options[first:]]
+            asked = {"of": name, "only": only, **({"any": options[0]["label"]} if first else {})}
             if asked["only"] == [s for s, *_ in of]:
                 asked.pop("only")
             if None not in asked.get("only", []) and whole({OPTIONS: asked}, held)[OPTIONS] == options:

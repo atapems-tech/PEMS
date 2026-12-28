@@ -12,9 +12,6 @@
             "handler": "record.read",
             "parameters": {
               "gate": "analyse",
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The file was not found.",
                 "fa": "فایل پیدا نشد."
@@ -464,9 +461,6 @@
             "as": "r",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The extracted record was not found.",
                 "fa": "رکورد استخراج‌شده پیدا نشد."
@@ -516,9 +510,6 @@
             "as": "r",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The extracted record was not found.",
                 "fa": "رکورد استخراج‌شده پیدا نشد."
@@ -673,9 +664,6 @@
             "as": "r",
             "handler": "record.read",
             "parameters": {
-              "match": {
-                "id": "id"
-              },
               "missing": {
                 "en": "The extracted record was not found.",
                 "fa": "رکورد استخراج‌شده پیدا نشد."
@@ -2332,10 +2320,10 @@
           },
           {
             "compute": {
-              "byNumber": "if(row.term == '', '', if(lower(coalesce(row['document-no'], '')) == row.term, 'number', if(contains(lower(coalesce(row['document-no'], '')), row.term), 'numberPart', '')))",
+              "byNumber": "if(row.term == '', '', lower(coalesce(row['document-no'], '')) == row.term, 'number', contains(lower(coalesce(row['document-no'], '')), row.term), 'numberPart', '')",
               "inDescription": "if(row.term != '' and contains(lower(coalesce(row['description'], '')), row.term), settings['ai.settings']['search-description'], 0)",
               "inTitle": "if(row.term != '' and contains(lower(coalesce(row['title'], '')), row.term), settings['ai.settings']['search-title'], 0)",
-              "number": "if(row.byNumber == 'number', settings['ai.settings']['search-number'], if(row.byNumber == 'numberPart', settings['ai.settings']['search-number-part'], 0))"
+              "number": "if(row.byNumber == 'number', settings['ai.settings']['search-number'], row.byNumber == 'numberPart', settings['ai.settings']['search-number-part'], 0)"
             }
           },
           {

@@ -106,8 +106,8 @@ public sealed partial class DefinitionStudio
     }
 
     /// <summary>Whether a form saves the field, in each of its ways (its own save, a new record, a record that is there): a map gets the field under its own
-    /// name; without a map, or with <see cref="AskedField.All"/> in it, it saves what it shows. Not when what it writes is a record of another model, which does not have the field. Of several records it
-    /// writes, the new record of the model itself gets the field.</summary>
+    /// name; without a map, or with <see cref="AskedField.All"/> in it, it saves what it shows. Not when what it writes is a record of another
+    /// model, which does not have the field. Of several records it writes, the new record of the model itself gets the field.</summary>
     private static bool Saves(JsonObject owner, string key, string field, string model)
     {
         // a converted model may still be named as before: shop-order

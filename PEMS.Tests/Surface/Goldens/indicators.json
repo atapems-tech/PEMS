@@ -3068,7 +3068,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "is-active"
+                "en": "Active",
+                "fa": "فعال"
               },
               "hidden": false,
               "hideZero": false,
@@ -3923,7 +3924,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "is-active"
+                "en": "Active",
+                "fa": "فعال"
               },
               "hidden": false,
               "hideZero": false,
@@ -4133,7 +4135,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "is-active"
+                "en": "Active",
+                "fa": "فعال"
               },
               "hidden": false,
               "hideZero": false,
@@ -4403,7 +4406,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "is-active"
+                "en": "Active",
+                "fa": "فعال"
               },
               "hidden": false,
               "hideZero": false,

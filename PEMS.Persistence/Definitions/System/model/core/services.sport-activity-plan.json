@@ -75,7 +75,11 @@
       "services.sport-activity-plan.list": {
         "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
         "new": { "fa": "برنامه‌ی فعالیت ورزشی جدید", "en": "New sport activity plan" },
-        "buttons": ["details", "log", "edit"],
+        "buttons": [
+          { "key": "details", "label": { "fa": "ثبت‌نام‌ها", "en": "Registrations" } },
+          { "key": "log", "label": { "fa": "شرکت‌کننده و هزینه", "en": "Participants and cost" } },
+          "edit"
+        ],
         "buttonsWidth": 280,
         "width": 130,
         "columns": [
@@ -85,9 +89,9 @@
           { "key": "discipline_label", "width": 120 },
           "venue_label",
           { "key": "occasion", "width": 150 },
-          { "key": "planned-participants", "width": 90 },
-          { "key": "participants", "width": 100 },
-          { "key": "cost", "width": 120 },
+          { "key": "planned-participants", "header": { "fa": "پیش‌بینی", "en": "Planned" }, "width": 90 },
+          { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 100 },
+          { "key": "cost", "header": { "fa": "هزینه", "en": "Cost" }, "width": 120 },
           { "key": "status", "width": 150 }
         ],
         "page": {}
@@ -148,8 +152,8 @@
               "idField": "accepted",
               "columns": [
                 { "key": "accepted", "width": 110, "type": "bool" },
-                { "key": "registrations", "width": 110, "type": "number" },
-                { "key": "companions", "width": 110, "type": "number" }
+                { "key": "registrations", "header": { "fa": "ثبت‌نام", "en": "Registrations" }, "width": 110, "type": "number" },
+                { "key": "companions", "header": { "fa": "همراهان", "en": "Companions" }, "width": 110, "type": "number" }
               ]
             },
             {
@@ -157,16 +161,16 @@
               "table": "/d/services.sport-registration?f.activity={{params.id|url}}",
               "title": { "fa": "ثبت‌نام‌ها", "en": "Registrations" },
               "columns": [
-                { "key": "person-name", "width": 170 },
+                { "key": "person-name", "header": { "fa": "شرکت‌کننده", "en": "Participant" }, "width": 170 },
                 { "key": "unit", "width": 130 },
-                { "key": "discipline_label", "width": 120 },
-                { "key": "contact", "width": 120 },
-                { "key": "companions", "width": 90, "type": "number" },
+                { "key": "discipline_label", "header": { "fa": "رشته", "en": "Discipline" }, "width": 120 },
+                { "key": "contact", "header": { "fa": "تماس", "en": "Contact" }, "width": 120 },
+                { "key": "companions", "header": { "fa": "همراهان", "en": "Companions" }, "width": 90, "type": "number" },
                 { "key": "accepted", "width": 90, "type": "bool" },
                 { "key": "note", "width": 160 }
               ],
               "buttons": [
-                { "key": "accept", "url": "/f/services.sport-registration.accept/{id}" },
+                { "key": "accept", "label": { "fa": "پذیرش", "en": "Accept" }, "url": "/f/services.sport-registration.accept/{id}" },
                 { "key": "edit", "url": "/services/sport-registration/{id}/edit" },
                 { "key": "delete", "url": "/a/services.sport-registration.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
               ],

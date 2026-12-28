@@ -53,11 +53,12 @@ public sealed class FramedPageTests
     public void A_framed_page_is_marked_and_the_sheet_leaves_only_its_content()
     {
         Assert.Contains("var framed = !IsSectionDefined(\"Menu\");", Layout);
-        Assert.Contains("data-framed=\"@(framed ? \"\" : null)\"", Layout);
+        Assert.Contains("data-framed=\"@(framed ? \"true\" : null)\"", Layout);
         var shell = UiScripts.Sheets("pems-shell");
-        Assert.Contains("[data-framed] :is(.pems-topbar, .pems-sidebar) { display: none !important; }", shell);
-        Assert.Contains("[data-framed] .pems-content { margin: 0;", shell);
-        Assert.Contains("setAttribute('data-framed', '')", UiScripts.Read("pems-dialog"));   // a browser that did not tell the server
+        Assert.Contains("[data-framed=\"true\"] :is(.pems-topbar, .pems-sidebar) { display: none !important; }", shell);
+        Assert.Contains("[data-framed=\"true\"] .pems-content { margin: 0;", shell);
+        Assert.DoesNotContain("[data-framed]", shell);   // Razor writes data-framed="" on every other page: the bare mark says nothing
+        Assert.Contains("setAttribute('data-framed', 'true')", UiScripts.Read("pems-dialog"));   // a browser that did not tell the server
     }
 
     [Fact]

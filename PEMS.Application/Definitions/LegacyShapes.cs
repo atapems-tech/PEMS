@@ -28,7 +28,8 @@ public static class LegacyShapes
             .Concat((legacy["choices"] as JsonArray ?? []).Select(c => Word((c as JsonObject)?["field"]))).ToHashSet();
         var byName = new ModelFieldLines(new JsonObject { ["fields"] = fields?.DeepClone() });
         foreach (var slug in (fields as JsonArray ?? []).Select(f => Word((f as JsonObject)?["slug"])).OfType<string>())
-            if (byName.Filled(slug) is var old && old != slug && !known.Contains(slug)) columns[old] ??= slug;   // a name the old table never had renames nothing
+            // a name the old table never had renames nothing
+            if (byName.Filled(slug) is var old && old != slug && !known.Contains(slug)) columns[old] ??= slug;
         if (columns.Count > 0) legacy[Columns] = columns;
         return legacy;
     }

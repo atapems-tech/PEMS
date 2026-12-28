@@ -59,7 +59,6 @@
             "values": {
               "comment": "field:reason",
               "id": "field:id",
-              "reason": "field:reason",
               "transition": "literal:submit,approve,reserve,issue,close"
             }
           }

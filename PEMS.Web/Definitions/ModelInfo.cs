@@ -184,7 +184,8 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             {
                 Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(),
                     WriteRoles = field.WriteRoles?.ToList(),
-                ShortLabel = shortLabel, Filter = field.Filter, TargetLabel = field.TargetLabel, List = field.List, LabelByModel = field.LabelByModel, Format = field.Format,
+                ShortLabel = shortLabel, Filter = field.Filter, TargetLabel = field.TargetLabel, List = field.List, LabelByModel = field.LabelByModel,
+                Format = field.Format,
                     Images = field.Images,
                 Tree = field.TreeDepth is not null,
             });
@@ -195,7 +196,8 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         var hash = HashOf(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", labels));
         return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash)
         {
-            HeldBy = model.Module, Options = root["options"] as JsonObject, Rights = ModelRights.Of(root), NamedPermissions = ModelRights.NamedOf(root), System = ModelSystemTables.IsSystem(root),
+            HeldBy = model.Module, Options = root["options"] as JsonObject, Rights = ModelRights.Of(root), NamedPermissions = ModelRights.NamedOf(root),
+            System = ModelSystemTables.IsSystem(root),
             Everyone = ModelOpenAccess.Of(root), DerivedOff = ModelDerivedOff.Of(root),
         };
     }

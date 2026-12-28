@@ -28,7 +28,6 @@ import functools
 import json
 import re
 import sys
-from collections import defaultdict
 from pathlib import Path
 
 SHARED, USE, WITH, EACH, PART, LET, MORE, ACCESS, MODELS = "shared", "use", "with", "each", "part", "let", "more", "access", "models"
@@ -329,30 +328,10 @@ def share_in_module(module: dict, containers: dict[str, dict], name: str, places
     return {**made, module["key"]: {**module, "payload": payload}}
 
 
-def blocks(container: dict, least: int = 8):
-    """The blocks of at least `least` values that stand in several places: their size and their pointers, without the ones inside a larger one."""
-    places = defaultdict(list)
-
-    def count(node, pointer: str) -> int:
-        inner = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
-        size = 1 + sum(count(v, f"{pointer}/{str(k).replace('~', '~0').replace('/', '~1')}") for k, v in inner)
-        if size >= least and isinstance(node, (dict, list)):
-            places[json.dumps(node, sort_keys=True, ensure_ascii=False)].append((size, pointer))
-        return size
-    for section, node in container["payload"].items():
-        if section != SHARED:
-            count(node, "/" + section)
-    found = sorted(((p[0][0], [x[1] for x in p]) for p in places.values() if len(p) > 1), key=lambda f: -f[0] * (len(f[1]) - 1))
-    seen: list[str] = []
-    for size, pointers in found:
-        if not all(any(p.startswith(s + "/") for s in seen) for p in pointers):
-            seen += pointers
-            yield size, pointers
-
-
 def main() -> int:
     import convert as cv
     import readable as rd
+    from repeated import blocks
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--blocks", type=int)
     parser.add_argument("--share", action="store_true")

@@ -160,10 +160,10 @@
               "table": "/d/maturity.row?f.assessment={{params.id|url}}",
               "title": { "en": "Sub-processes", "fa": "زیرفرآیندها" },
               "columns": [
-                { "key": "sub-process", "width": 160 },
-                { "key": "current-level", "width": 160 },
-                { "key": "target-level", "width": 160 },
-                { "key": "action", "width": 160 }
+                { "key": "sub-process", "header": { "en": "Sub-process", "fa": "زیرفرآیند" }, "width": 160 },
+                { "key": "current-level", "header": { "en": "Current level", "fa": "سطح فعلی" }, "width": 160 },
+                { "key": "target-level", "header": { "en": "Target level", "fa": "سطح هدف" }, "width": 160 },
+                { "key": "action", "header": { "en": "Action to rise", "fa": "اقدام ارتقا" }, "width": 160 }
               ]
             }
           ]

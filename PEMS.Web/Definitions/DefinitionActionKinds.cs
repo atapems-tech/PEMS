@@ -136,7 +136,8 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         if (root["parameters"] is null) return;
         if (root["parameters"] is not JsonObject parameters) { errors.WrongType("/parameters", "parameters is an object."); return; }
         if (parameters.ContainsKey("recordType")) errors.Unknown("/parameters/recordType", "An action of kind convention takes its record type from its key.");
-        if (_handlers.GetValueOrDefault("record.delete") is not DefinitionHandler check) return;   // the record handlers are not registered (a test host): only the shape above
+        // the record handlers are not registered in a test host: only the shape above
+        if (_handlers.GetValueOrDefault("record.delete") is not DefinitionHandler check) return;
         var copy = (JsonObject)parameters.DeepClone();
         copy["recordType"] = "convention";   // any valid key: the base check needs one; the real one is the key's
         errors.AddRange(check.OwnErrors(copy).Select(e => e with { Pointer = "/parameters" + e.Pointer }));

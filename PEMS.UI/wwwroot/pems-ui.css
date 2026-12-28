@@ -176,6 +176,7 @@
 .pems-chat__status.is-error { color: var(--pems-danger, var(--pems-text)); }
 .lp-page { min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem); display: flex; flex-direction: column; }
 .lp-page > .lp-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
+.lp-page > .lp-panel > .btn { align-self: flex-start; margin-block-end: .5rem; }
 /* suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
 select.form-select { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; }
 .pems-field--linked { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }

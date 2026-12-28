@@ -108,7 +108,7 @@ public sealed class WorkflowHistoryConfiguration() : Mapping<WorkflowHistory>(bu
 {
     builder.Length(50, x => x.ActionType);
 
-    // rows are only added, never changed or deleted; WorkflowRuntimeService holds to it, the database does not
+    // rows are only added, never changed or deleted; the code holds to it, the database does not
 });
 
 public sealed class WorkflowBindingConfiguration() : Mapping<WorkflowBinding>(builder =>

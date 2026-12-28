@@ -1,4 +1,4 @@
-"""The short way to write the row sets of a source or a step (`sets`), the same rules as PEMS.Application/Definitions/SetShapes.cs; `step_shapes.py` writes them.
+"""The short way to write the row sets of a source or a step (`sets`), by the rules of PEMS.Application/Definitions/SetShapes.cs; `step_shapes.py` writes it.
 
 - `fields`: a list of names, each the field of that name (`workOrder` is `work-order`), an object among them for the others;
 - `on` of a join: a list of columns, each equal to the column of that name in this row;
@@ -42,7 +42,9 @@ def fields_by(one: dict):
 
 
 def joins(one: dict, change) -> dict:
-    return {**one, "join": {k: {**j, "on": change(j["on"])} if isinstance(j, dict) and "on" in j else j for k, j in one["join"].items()}} if isinstance(one.get("join"), dict) else one
+    if not isinstance(one.get("join"), dict):
+        return one
+    return {**one, "join": {k: {**j, "on": change(j["on"])} if isinstance(j, dict) and "on" in j else j for k, j in one["join"].items()}}
 
 
 # ---------------------------------------------------------------------------------------------------------------------------- writing out
@@ -61,7 +63,8 @@ def whole_set(one: dict) -> dict:
     one = joins(dict(one), lambda on: name_list(on, column) if isinstance(on, list) else on)
     if isinstance(one.get("fields"), list):
         one["fields"] = name_list(one["fields"], fields_by(one))
-    if isinstance(by := one.get("by"), dict) and len(by) == 1 and "set" not in by and isinstance(place := next(iter(by.values())), str) and place.count(".") < 2:
+    if (isinstance(by := one.get("by"), dict) and len(by) == 1 and "set" not in by
+            and isinstance(place := next(iter(by.values())), str) and place.count(".") < 2):
         at, _, other = place.partition(".")
         one["by"] = {"field": next(iter(by)), "set": at, "column": other or "id"}
     if isinstance(one.get("codes"), dict):

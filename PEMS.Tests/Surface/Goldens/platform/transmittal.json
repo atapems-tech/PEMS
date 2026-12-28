@@ -87,6 +87,8 @@
             },
             "values": {
               "id": "field:id",
+              "note": "field:note",
+              "recipientId": "field:recipientId",
               "transition": "literal:acknowledge"
             },
             "when": "number(steps.open.pending) == 0"
@@ -116,7 +118,7 @@
                     "en": "A cancel reason is required.",
                     "fa": "دلیل لغو (Cancel Reason) الزامی است."
                   },
-                  "when": "isEmpty(trim(values.reason))"
+                  "when": "isEmpty(values.reason)"
                 }
               ],
               "gate": "cancel",
@@ -138,6 +140,7 @@
             },
             "values": {
               "id": "field:id",
+              "reason": "field:reason",
               "transition": "literal:cancel"
             }
           }
@@ -223,14 +226,14 @@
                     "en": "Please add at least one recipient.",
                     "fa": "لطفاً حداقل یک گیرنده اضافه کنید."
                   },
-                  "when": "isEmpty(values.names) and isEmpty(trim(coalesce(values.to, '')))"
+                  "when": "isEmpty(values.names) and isEmpty(values.to)"
                 },
                 {
                   "message": {
                     "en": "Transmittal code is required.",
                     "fa": "کد ترنسمیتال الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.number, '')))"
+                  "when": "isEmpty(values.number)"
                 },
                 {
                   "message": {
@@ -242,7 +245,7 @@
               ],
               "values": {
                 "date": "now()",
-                "to": "if(isEmpty(values.names), values.to, if(len(values.names) > 1000, left(values.names, 999) + '…', values.names))"
+                "to": "if(isEmpty(values.names), values.to, len(values.names) > 1000, left(values.names, 999) + '…', values.names)"
               }
             },
             "values": {
@@ -320,7 +323,7 @@
               "recordType": "documents.transmittal-recipient",
               "values": {
                 "name": "row.name",
-                "organization": "if(isEmpty(row.organization), null, row.organization)",
+                "organization": "given(row.organization, null)",
                 "recipient-type": "if(row.type in choices['documents.transmittal-recipient.recipient-type'], row.type, 'External')",
                 "response-required": "row.answer in ['yes', 'Yes', 'true', '1']",
                 "transmittal": "number(values.transmittal)"
@@ -627,7 +630,7 @@
             "texts": "documents.item.issue-purpose"
           },
           {
-            "expression": "row['response-required'] == true and row['response-due-date'] != null and row['response-received-date'] == null and row['response-due-date'] < now()",
+            "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()",
             "name": "responseOverdue"
           },
           {
@@ -789,7 +792,7 @@
             "texts": "documents.item.issue-purpose"
           },
           {
-            "expression": "row['response-required'] == true and row['response-due-date'] != null and row['response-received-date'] == null and row['response-due-date'] < now()",
+            "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()",
             "name": "responseOverdue"
           }
         ],

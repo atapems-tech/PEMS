@@ -251,7 +251,7 @@
           { "key": "type", "width": 100, "header": null },
           "vendorName",
           { "key": "projectName", "width": 170 },
-          { "key": "disciplineText", "width": 130 },
+          { "key": "disciplineText", "header": { "en": "Discipline", "fa": "دیسیپلین" }, "width": 130 },
           { "key": "revision", "width": 70, "type": "number", "header": { "en": "Rev", "fa": "ویرایش" } },
           { "key": "latestCategory", "width": 120, "header": { "en": "Latest Category", "fa": "آخرین دسته" } },
           { "key": "status", "header": null },

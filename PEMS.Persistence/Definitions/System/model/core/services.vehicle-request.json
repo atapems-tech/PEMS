@@ -57,12 +57,12 @@
     "list": {
       "services.vehicle-request.list": {
         "title": { "fa": "درخواست خودرو", "en": "Vehicle request" },
-        "buttons": ["allocate"],
+        "buttons": [{ "key": "allocate", "label": { "fa": "تخصیص خودرو", "en": "Allocate a vehicle" } }],
         "buttonsWidth": 160,
         "width": 130,
         "columns": [
           { "key": "number", "width": 140 },
-          { "key": "request-date", "width": 120 },
+          { "key": "request-date", "header": { "fa": "تاریخ", "en": "Date" }, "width": 120 },
           "vehicle-type_label",
           { "key": "unit", "width": 140 },
           { "key": "requester", "width": 140 },

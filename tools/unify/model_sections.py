@@ -131,7 +131,8 @@ def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
         return block
 
     if "create" in e or "edit" in e:
-        out["modes"] = {mode: save(e[mode], f"{key}-{mode}", e[mode].get("fields") or {}) if isinstance(e[mode], dict) else e[mode] for mode in MODES if mode in e}
+        out["modes"] = {mode: save(e[mode], f"{key}-{mode}", e[mode].get("fields") or {}) if isinstance(e[mode], dict) else e[mode]
+            for mode in MODES if mode in e}
     else:
         out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key, {})
     lines = e.get("fields", []) if chosen else e["fields"]

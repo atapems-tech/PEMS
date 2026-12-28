@@ -16,11 +16,7 @@
           "maintenanceClass": "maintenance-class",
           "status": "status"
         },
-        "recordType": "assets.asset",
-        "required": [
-          "equipment",
-          "asset-number"
-        ]
+        "recordType": "assets.asset"
       },
       "redirect": "/p/assets",
       "success": {
@@ -343,11 +339,11 @@
           "id",
           "asset-number",
           "equipment",
-          "location-text",
-          "functional-location",
           "maintenance-class",
-          "commissioning-date",
           "status",
+          "commissioning-date",
+          "functional-location",
+          "location-text",
           "is-active",
           "description"
         ],
@@ -364,6 +360,12 @@
             "name": "equipmentName"
           },
           {
+            "field": "functional-location",
+            "label": "code",
+            "name": "functionalLocation",
+            "path": true
+          },
+          {
             "field": "equipment",
             "label": "manufacturer",
             "name": "manufacturer"
@@ -372,12 +374,6 @@
             "field": "equipment",
             "label": "model",
             "name": "model"
-          },
-          {
-            "field": "functional-location",
-            "label": "code",
-            "name": "functionalLocation",
-            "path": true
           }
         ],
         "recordType": "assets.asset",

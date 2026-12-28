@@ -142,7 +142,8 @@ internal static class PageBindingCheck
     {
         if (node is not JsonObject rec) { errors.WrongType(at, "record is an object (source, idField, id)."); return; }
         Source(rec["source"], at, errors);
-        if (rec["idField"] is { } idField && Word(idField) is null) errors.WrongType(at + "/idField", "idField names the row property of the id (without it: id).");
+        if (rec["idField"] is { } idField && Word(idField) is null)
+            errors.WrongType(at + "/idField", "idField names the row property of the id (without it: id).");
         if (rec["id"] is { } id && Str(id) is null) errors.WrongType(at + "/id", "id is text (without it: {{params.id}}).");
         if (rec["map"] is { } map && !(map is JsonObject mo && mo.All(m => Str(m.Value) is not null)))
             errors.WrongType(at + "/map", "map is an object: option name to row property.");
@@ -156,6 +157,10 @@ internal static class PageBindingCheck
             }
             else errors.WrongType(at + "/showWhen", "showWhen is an expression (text) over record.");
         }
+        if (rec["empty"] is { } empty && empty is not JsonObject)
+            errors.WrongType(at + "/empty", "empty is an object: input name -> a fa/en text or a value, used when there is no row.");
+        foreach (var (input, value) in rec["empty"] as JsonObject ?? [])
+            if (value is JsonObject) DataSourceDefinitionKind.CheckLabel(value, at + "/empty/" + input, errors);
         errors.ExpectOnly(rec, CatalogInputs.Of("binding.record"), at, "a property of a record binding");
     }
 

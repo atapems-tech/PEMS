@@ -134,7 +134,8 @@ public sealed class ChangeSetCheckGridProvider(IServiceScopeFactory scopes) : De
     }
 }
 
-/// <summary>A step on the change set of the posted <c>id</c>; with <paramref name="ownerOnly"/> it is for the owner of the set and for who may approve.</summary>
+/// <summary>A step on the change set of the posted <c>id</c>; with <paramref name="ownerOnly"/> it is for the owner of the set and for
+/// who may approve.</summary>
 public abstract class ChangeSetAction(IServiceScopeFactory scopes, string key, bool ownerOnly = false) : DefinitionHandler(key), IActionHandler
 {
     public const string Ready = "change-set.ready", SendBack = "change-set.send-back", Publish = "change-set.publish", Undo = "change-set.undo",

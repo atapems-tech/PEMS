@@ -190,7 +190,8 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
                 foreach (var row in await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
                     $"SELECT {RecordSql.Column(type, "id")}, {RecordSql.Column(type, field.Name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters,
                     ["id", "label"], ct))
-                    if (RecordLookups.Id(row["id"]) is { } id && EntityJson.Show(RecordValues.Shown(row["label"])) is { Length: > 0 } text) names[id.ToString(CultureInfo.InvariantCulture)] = text;
+                    if (RecordLookups.Id(row["id"]) is { } id && EntityJson.Show(RecordValues.Shown(row["label"])) is { Length: > 0 } text)
+                        names[id.ToString(CultureInfo.InvariantCulture)] = text;
             }
         }
         return failed.Select(id => names[id]).ToList();

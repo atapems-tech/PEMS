@@ -196,7 +196,7 @@
           { "key": "quantity", "header": { "en": "Qty", "fa": "تعداد" }, "width": 100 },
           { "key": "reference" },
           { "key": "by", "width": 150 },
-          { "key": "reasonText", "width": 240 }
+          { "key": "reasonText", "header": { "en": "Reason", "fa": "دلیل" }, "width": 240 }
         ],
         "width": 160,
         "args": { "id": "transactions", "idField": "inventoryTransactionId" },

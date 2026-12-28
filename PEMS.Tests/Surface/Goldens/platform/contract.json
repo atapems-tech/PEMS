@@ -19,9 +19,6 @@
                 "fa": "قرارداد پیدا نشد."
               },
               "recordType": "supply.contract"
-            },
-            "values": {
-              "contractId": "field:contractId"
             }
           },
           {
@@ -40,22 +37,10 @@
                 "projectId": "project",
                 "title": "title"
               },
-              "recordType": "supply.contract-document",
-              "required": [
-                "contract",
-                "project",
-                "document-no",
-                "title",
-                "document-type"
-              ]
+              "recordType": "supply.contract-document"
             },
             "values": {
-              "clauseReference": "field:clauseReference",
-              "contractId": "field:contractId",
-              "documentNo": "field:documentNo",
-              "documentType": "field:documentType",
-              "projectId": "step:c.project",
-              "title": "field:title"
+              "projectId": "step:c.project"
             }
           },
           {
@@ -172,7 +157,6 @@
               "unavailable": "skip"
             },
             "values": {
-              "comment": "field:comment",
               "id": "field:id",
               "recordId": "field:contractId",
               "transition": "literal:approve-final-approval"
@@ -217,9 +201,6 @@
                 "fa": "این تغییر یافت نشد."
               },
               "recordType": "supply.contract-revision"
-            },
-            "values": {
-              "contractRevisionId": "field:contractRevisionId"
             }
           },
           {
@@ -357,9 +338,7 @@
               "endDate": "field:endDate",
               "projectId": "field:projectId",
               "requiresInspection": "field:requiresInspection",
-              "scope": "field:scope",
               "startDate": "field:startDate",
-              "value": "field:value",
               "vendorId": "field:vendorId"
             }
           },
@@ -398,9 +377,6 @@
                 "id": "contractId"
               },
               "recordType": "supply.contract"
-            },
-            "values": {
-              "contractId": "field:contractId"
             }
           },
           {
@@ -442,10 +418,7 @@
               "recordType": "supply.contract-ntp"
             },
             "values": {
-              "contractId": "field:contractId",
-              "effectiveStartDate": "field:effectiveStartDate",
-              "issuedById": "context:employeeId",
-              "reference": "field:reference"
+              "issuedById": "context:employeeId"
             }
           }
         ]
@@ -502,10 +475,6 @@
                 "fa": "ردیف بازبینی این رشته یافت نشد."
               },
               "recordType": "supply.contract-review"
-            },
-            "values": {
-              "contractId": "field:contractId",
-              "disciplineRole": "field:disciplineRole"
             }
           },
           {
@@ -563,8 +532,6 @@
               }
             },
             "values": {
-              "comment": "field:comment",
-              "decision": "field:decision",
               "discipline": "field:disciplineRole"
             }
           },
@@ -618,7 +585,6 @@
               "recordType": "supply.contract"
             },
             "values": {
-              "comment": "field:comment",
               "id": "field:id",
               "recordId": "field:contractId",
               "transition": "literal:reject-final-approval,reject-discipline-review"
@@ -670,9 +636,6 @@
                 "id": "contractId"
               },
               "recordType": "supply.contract"
-            },
-            "values": {
-              "contractId": "field:contractId"
             }
           },
           {
@@ -717,12 +680,7 @@
               "recordType": "supply.contract-revision"
             },
             "values": {
-              "changeDescription": "field:changeDescription",
-              "changeType": "field:changeType",
-              "contractId": "field:contractId",
-              "newValue": "field:newValue",
               "previousValue": "step:c.current-value",
-              "reason": "field:reason",
               "requestedById": "context:employeeId"
             }
           },
@@ -1187,14 +1145,14 @@
           "contract-no",
           "project",
           "vendor",
-          "scope-of-work",
           "contract-value",
           "currency",
           "start-date",
           "end-date",
           "state",
           "requires-inspection",
-          "created-at"
+          "created-at",
+          "scope-of-work"
         ],
         "lookups": [
           {

@@ -190,7 +190,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     public async Task Every_field_of_a_shipped_form_can_be_changed_and_taken_out()
     {
         static JsonArray Fields(JsonObject c) => (JsonArray)c["form"]!["departments"]!["fields"]!;
-        static JsonObject Code(JsonObject c) => Fields(c).OfType<JsonObject>().Single(f => (string?)f["name"] == "code");
+        static JsonObject Code(JsonObject c) => Fields(c).OfType<JsonObject>().Single(f => (string?)f["field"] == "code");
 
         foreach (var change in new Action<JsonObject>[] { c => Code(c)["label"] = new JsonObject { ["en"] = "Mine", ["fa"] = "مال من" }, c => Fields(c).Remove(Code(c)) })
         {
@@ -201,7 +201,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             await ShippedPackageWorld.DiscardAsync(e, id);
         }
 
-        var (check, blocked) = await CheckAsync("model", "organization.department", c => Fields(c).OfType<JsonObject>().First(f => (string?)f["name"] == "name")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" });
+        var (check, blocked) = await CheckAsync("model", "organization.department", c => Fields(c).OfType<JsonObject>().First(f => (string?)f["field"] == "name")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" });
         Assert.Empty(blocked);   // a field of the customer's may change
         Assert.Contains(check.Findings, f => f.Link == "/f/departments");                                 // the address of the changed form, and not of the unchanged page
         Assert.DoesNotContain(check.Findings, f => f.Link is "/p/departments" or "/core/departments");

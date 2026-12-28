@@ -158,8 +158,7 @@
             },
             "values": {
               "actor": "context:employeeId",
-              "id": "field:id",
-              "reason": "field:reason"
+              "id": "field:id"
             }
           }
         ]
@@ -528,8 +527,7 @@
             },
             "values": {
               "actor": "context:employeeId",
-              "id": "field:id",
-              "reason": "field:reason"
+              "id": "field:id"
             }
           }
         ]

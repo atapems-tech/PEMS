@@ -1,0 +1,24 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "component": [
+      "entity-chart",
+      "entity-dashboard",
+      "entity-details",
+      "entity-file-preview",
+      "entity-layered-diagram",
+      "entity-list",
+      "entity-matrix",
+      "entity-workflow"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/entity",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}

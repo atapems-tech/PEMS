@@ -173,11 +173,7 @@
           "system": "system",
           "unit": "unit"
         },
-        "recordType": "assets.instrument",
-        "required": [
-          "equipment",
-          "instrument-type"
-        ]
+        "recordType": "assets.instrument"
       },
       "redirect": "/p/instruments",
       "success": {
@@ -904,6 +900,8 @@
           "instrument-type",
           "loop-number",
           "system",
+          "last-calibration-date",
+          "next-calibration-due",
           "signal-class",
           "process-variable",
           "range-min",
@@ -913,8 +911,6 @@
           "accuracy",
           "current-status",
           "calibration-interval",
-          "last-calibration-date",
-          "next-calibration-due",
           "is-active",
           "output-signal",
           "power-supply",
@@ -946,11 +942,6 @@
           },
           {
             "field": "equipment",
-            "label": "name",
-            "name": "equipmentName"
-          },
-          {
-            "field": "equipment",
             "label": "manufacturer",
             "name": "manufacturer"
           },
@@ -958,6 +949,11 @@
             "field": "equipment",
             "label": "model",
             "name": "model"
+          },
+          {
+            "field": "equipment",
+            "label": "name",
+            "name": "equipmentName"
           },
           {
             "field": "equipment",
@@ -6938,7 +6934,8 @@
               "label": {
                 "en": "Calibration interval (days)",
                 "fa": "فاصله کالیبراسیون (روز)"
-              }
+              },
+              "type": "number"
             },
             "calibrationStatus": {
               "key": "calibrationStatus",

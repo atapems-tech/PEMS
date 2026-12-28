@@ -2,7 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>The short way to write a step of <c>steps</c> and the row sets it reads (<see cref="SetShapes"/>), written out before a container is read, so the engine gets the same steps as before.</summary>
+/// <summary>The short way to write a step of <c>steps</c> and the row sets it reads (<see cref="SetShapes"/>),
+/// written out before a container is read, so the engine gets the same steps as before.</summary>
 public static class StepShapes
 {
     private const string Steps = "steps", Handler = "handler", Parameters = "parameters", Values = "values", Compute = "compute", First = "first";

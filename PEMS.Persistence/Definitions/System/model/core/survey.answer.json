@@ -112,7 +112,13 @@
         "modes": ["edit"],
         "warnOnLeave": true,
         "actionKey": "survey.answer.save-back",
-        "fields": ["rating", "comment"]
+        "fields": [
+          {
+            "name": "rating",
+            "label": { "fa": "امتیاز (۱ تا مقیاس پرسش؛ برای پرسش متنی خالی)", "en": "Score (1 to the scale of the question; empty for a text question)" }
+          },
+          "comment"
+        ]
       }
     },
     "sources": {

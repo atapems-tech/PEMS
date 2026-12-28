@@ -352,9 +352,6 @@
                 "weaknesses": "weaknesses"
               },
               "recordType": "erm.audit",
-              "required": [
-                "audit-kind"
-              ],
               "unique": [
                 {
                   "fields": [
@@ -1495,10 +1492,6 @@
                 "validity": "validity"
               },
               "recordType": "erm.report",
-              "required": [
-                "title",
-                "title-fa"
-              ],
               "unique": [
                 {
                   "fields": [
@@ -2468,18 +2461,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/erm-action-state-options": {
-      "key": "erm-action-state-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.action-state",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
     "/d/erm-actions-by-state": {
       "key": "erm-actions-by-state",
       "kind": "data-source",
@@ -2581,18 +2562,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/erm-appetite-level-options": {
-      "key": "erm-appetite-level-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.appetite-level",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
     "/d/erm-assessment-grid": {
       "key": "erm-assessment-grid",
       "kind": "data-source",
@@ -2629,18 +2598,6 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/erm-assessment-kind-options": {
-      "key": "erm-assessment-kind-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.assessment-kind",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
     },
     "/d/erm-audit-check-grid": {
       "key": "erm-audit-check-grid",
@@ -2741,18 +2698,6 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/erm-audit-kind-options": {
-      "key": "erm-audit-kind-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.audit-kind",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
     },
     "/d/erm-body-grid": {
       "key": "erm-body-grid",
@@ -3026,18 +2971,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/erm-control-type-options": {
-      "key": "erm-control-type-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.control-type",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
     "/d/erm-criteria-grid": {
       "key": "erm-criteria-grid",
       "kind": "data-source",
@@ -3070,42 +3003,6 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/erm-declaration-result-options": {
-      "key": "erm-declaration-result-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.declaration-result",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/erm-dimension-options": {
-      "key": "erm-dimension-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.dimension",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/erm-direction-options": {
-      "key": "erm-direction-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.direction",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
     },
     "/d/erm-entry-grid": {
       "key": "erm-entry-grid",
@@ -3170,18 +3067,6 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/erm-entry-type-options": {
-      "key": "erm-entry-type-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.entry-type",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
     },
     "/d/erm-event-grid": {
       "key": "erm-event-grid",
@@ -3266,18 +3151,6 @@
       "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/erm-finding-class-options": {
-      "key": "erm-finding-class-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.finding-class",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
     },
     "/d/erm-finding-grid": {
       "key": "erm-finding-grid",
@@ -3469,18 +3342,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/erm-level-options": {
-      "key": "erm-level-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.level",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
     "/d/erm-matrix": {
       "key": "erm-matrix",
       "kind": "data-source",
@@ -3579,30 +3440,6 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/erm-origin-options": {
-      "key": "erm-origin-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.origin",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/erm-period-options": {
-      "key": "erm-period-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.period",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
     },
     "/d/erm-programme-grid": {
       "key": "erm-programme-grid",
@@ -3813,30 +3650,6 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/erm-report-validity-options": {
-      "key": "erm-report-validity-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.report-validity",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/erm-strategy-options": {
-      "key": "erm-strategy-options",
-      "kind": "data-source",
-      "parameters": {
-        "label": "title",
-        "recordType": "erm.strategy",
-        "value": "code"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
     },
     "/d/erm-total-actions-open": {
       "key": "erm-total-actions-open",
@@ -4080,7 +3893,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.action-state"
+        "recordType": "erm.action-state",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4175,7 +3989,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.appetite-level"
+        "recordType": "erm.appetite-level",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4278,7 +4093,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.assessment-kind"
+        "recordType": "erm.assessment-kind",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4445,7 +4261,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.audit-kind"
+        "recordType": "erm.audit-kind",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4726,7 +4543,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.control-type"
+        "recordType": "erm.control-type",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4832,7 +4650,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.declaration-result"
+        "recordType": "erm.declaration-result",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4871,7 +4690,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.dimension"
+        "recordType": "erm.dimension",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4910,7 +4730,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.direction"
+        "recordType": "erm.direction",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5044,7 +4865,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.entry-type"
+        "recordType": "erm.entry-type",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5217,7 +5039,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.finding-class"
+        "recordType": "erm.finding-class",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5489,7 +5312,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.level"
+        "recordType": "erm.level",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5607,7 +5431,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.origin"
+        "recordType": "erm.origin",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5646,7 +5471,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.period"
+        "recordType": "erm.period",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5962,7 +5788,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.report-validity"
+        "recordType": "erm.report-validity",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6012,7 +5839,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.strategy"
+        "recordType": "erm.strategy",
+        "value": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6820,7 +6648,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "action-state",
-          "optionsFrom": "erm-action-state-options",
+          "optionsFrom": "erm.action-state.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7144,7 +6972,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "action-state",
-          "optionsFrom": "erm-action-state-options",
+          "optionsFrom": "erm.action-state.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7564,7 +7392,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "level",
-          "optionsFrom": "erm-appetite-level-options",
+          "optionsFrom": "erm.appetite-level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7785,7 +7613,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "level",
-          "optionsFrom": "erm-appetite-level-options",
+          "optionsFrom": "erm.appetite-level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7954,7 +7782,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "kind",
-          "optionsFrom": "erm-assessment-kind-options",
+          "optionsFrom": "erm.assessment-kind.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8125,7 +7953,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "kind",
-          "optionsFrom": "erm-assessment-kind-options",
+          "optionsFrom": "erm.assessment-kind.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8228,7 +8056,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "audit-kind",
-          "optionsFrom": "erm-audit-kind-options",
+          "optionsFrom": "erm.audit-kind.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9103,7 +8931,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "audit-kind",
-          "optionsFrom": "erm-audit-kind-options",
+          "optionsFrom": "erm.audit-kind.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -10497,7 +10325,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "control-type",
-          "optionsFrom": "erm-control-type-options",
+          "optionsFrom": "erm.control-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -10693,7 +10521,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "control-type",
-          "optionsFrom": "erm-control-type-options",
+          "optionsFrom": "erm.control-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -11342,7 +11170,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "entry-type",
-          "optionsFrom": "erm-entry-type-options",
+          "optionsFrom": "erm.entry-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -11416,7 +11244,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "origin",
-          "optionsFrom": "erm-origin-options",
+          "optionsFrom": "erm.origin.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -11568,7 +11396,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "strategy",
-          "optionsFrom": "erm-strategy-options",
+          "optionsFrom": "erm.strategy.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -11593,7 +11421,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "target-level",
-          "optionsFrom": "erm-level-options",
+          "optionsFrom": "erm.level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -11851,7 +11679,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "entry-type",
-          "optionsFrom": "erm-entry-type-options",
+          "optionsFrom": "erm.entry-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -11925,7 +11753,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "origin",
-          "optionsFrom": "erm-origin-options",
+          "optionsFrom": "erm.origin.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -12077,7 +11905,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "strategy",
-          "optionsFrom": "erm-strategy-options",
+          "optionsFrom": "erm.strategy.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -12102,7 +11930,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "target-level",
-          "optionsFrom": "erm-level-options",
+          "optionsFrom": "erm.level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -12842,7 +12670,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "finding-class",
-          "optionsFrom": "erm-finding-class-options",
+          "optionsFrom": "erm.finding-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13011,7 +12839,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "finding-class",
-          "optionsFrom": "erm-finding-class-options",
+          "optionsFrom": "erm.finding-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13137,7 +12965,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "dimension",
-          "optionsFrom": "erm-dimension-options",
+          "optionsFrom": "erm.dimension.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13212,7 +13040,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "initiative-state",
-          "optionsFrom": "erm-action-state-options",
+          "optionsFrom": "erm.action-state.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13464,7 +13292,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "dimension",
-          "optionsFrom": "erm-dimension-options",
+          "optionsFrom": "erm.dimension.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13539,7 +13367,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "initiative-state",
-          "optionsFrom": "erm-action-state-options",
+          "optionsFrom": "erm.action-state.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13841,7 +13669,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "direction",
-          "optionsFrom": "erm-direction-options",
+          "optionsFrom": "erm.direction.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13916,7 +13744,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "period",
-          "optionsFrom": "erm-period-options",
+          "optionsFrom": "erm.period.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -14421,7 +14249,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "direction",
-          "optionsFrom": "erm-direction-options",
+          "optionsFrom": "erm.direction.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -14496,7 +14324,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "period",
-          "optionsFrom": "erm-period-options",
+          "optionsFrom": "erm.period.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -14977,7 +14805,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "declaration-result",
-          "optionsFrom": "erm-declaration-result-options",
+          "optionsFrom": "erm.declaration-result.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -15026,7 +14854,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "highest-level",
-          "optionsFrom": "erm-level-options",
+          "optionsFrom": "erm.level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -15249,7 +15077,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "declaration-result",
-          "optionsFrom": "erm-declaration-result-options",
+          "optionsFrom": "erm.declaration-result.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -15298,7 +15126,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "highest-level",
-          "optionsFrom": "erm-level-options",
+          "optionsFrom": "erm.level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -16300,7 +16128,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "validity",
-          "optionsFrom": "erm-report-validity-options",
+          "optionsFrom": "erm.report-validity.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -16449,7 +16277,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "entry-type",
-          "optionsFrom": "erm-entry-type-options",
+          "optionsFrom": "erm.entry-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -16474,7 +16302,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "level",
-          "optionsFrom": "erm-level-options",
+          "optionsFrom": "erm.level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -16548,7 +16376,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "strategy",
-          "optionsFrom": "erm-strategy-options",
+          "optionsFrom": "erm.strategy.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -16722,7 +16550,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "entry-type",
-          "optionsFrom": "erm-entry-type-options",
+          "optionsFrom": "erm.entry-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -16747,7 +16575,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "level",
-          "optionsFrom": "erm-level-options",
+          "optionsFrom": "erm.level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -16821,7 +16649,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "strategy",
-          "optionsFrom": "erm-strategy-options",
+          "optionsFrom": "erm.strategy.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -17067,7 +16895,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "validity",
-          "optionsFrom": "erm-report-validity-options",
+          "optionsFrom": "erm.report-validity.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -47045,16 +46873,12 @@
     ],
     "data-source": [
       "erm-action-grid",
-      "erm-action-state-options",
       "erm-actions-by-state",
       "erm-actions-by-unit",
       "erm-appetite-grid",
-      "erm-appetite-level-options",
       "erm-assessment-grid",
-      "erm-assessment-kind-options",
       "erm-audit-check-grid",
       "erm-audit-grid",
-      "erm-audit-kind-options",
       "erm-body-grid",
       "erm-body-meeting-grid",
       "erm-by-level",
@@ -47063,33 +46887,22 @@
       "erm-by-unit",
       "erm-checklist-item-grid",
       "erm-control-grid",
-      "erm-control-type-options",
       "erm-criteria-grid",
-      "erm-declaration-result-options",
-      "erm-dimension-options",
-      "erm-direction-options",
       "erm-entry-grid",
-      "erm-entry-type-options",
       "erm-event-grid",
       "erm-events-by-risk",
-      "erm-finding-class-options",
       "erm-finding-grid",
       "erm-initiative-grid",
       "erm-kri-grid",
       "erm-kri-value-grid",
-      "erm-level-options",
       "erm-matrix",
       "erm-matrix-opportunity",
       "erm-objective-grid",
-      "erm-origin-options",
-      "erm-period-options",
       "erm-programme-grid",
       "erm-quarterly-grid",
       "erm-rbs-grid",
       "erm-report-grid",
       "erm-report-line-grid",
-      "erm-report-validity-options",
-      "erm-strategy-options",
       "erm-total-actions-open",
       "erm-total-entries",
       "erm-total-events",
@@ -47568,7 +47381,13 @@
       "erm-action": {
         "fields": {
           "actionState": {
-            "default": "PLANNED"
+            "choices": [
+              "cancelled",
+              "done",
+              "in-progress",
+              "planned"
+            ],
+            "default": "planned"
           },
           "code": {
             "numbering": "ACT-{jyyyy}-{seq:4}",
@@ -47679,7 +47498,14 @@
           "areaFa": {},
           "indicator": {},
           "indicatorFa": {},
-          "level": {},
+          "level": {
+            "choices": [
+              "averse",
+              "high",
+              "low",
+              "moderate"
+            ]
+          },
           "statement": {},
           "statementFa": {},
           "status": {}
@@ -47735,9 +47561,19 @@
               "prd-001"
             ]
           },
-          "kind": {},
+          "kind": {
+            "choices": [
+              "inherent",
+              "residual"
+            ]
+          },
           "level": {
-            "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ],
+            "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW')",
             "formulaSettings": "erm.criteria"
           },
           "probability": {},
@@ -47787,7 +47623,13 @@
       },
       "erm-audit": {
         "fields": {
-          "auditKind": {},
+          "auditKind": {
+            "choices": [
+              "external",
+              "process",
+              "unit"
+            ]
+          },
           "auditedOn": {},
           "auditor": {},
           "checkAverage": {
@@ -47823,7 +47665,7 @@
           "recommendations": {},
           "reportFile": {},
           "result": {
-            "formula": "if(values.score >= settings['audit-very-good-from'], 'VERY_GOOD', if(values.score >= settings['audit-good-from'], 'GOOD', (if(values.score >= settings['audit-acceptable-from'], 'ACCEPTABLE', if(values.score >= settings['audit-weak-from'], 'WEAK', 'INEFFECTIVE')))))",
+            "formula": "if(values.score >= settings['audit-very-good-from'], 'VERY_GOOD', values.score >= settings['audit-good-from'], 'GOOD', (if(values.score >= settings['audit-acceptable-from'], 'ACCEPTABLE', values.score >= settings['audit-weak-from'], 'WEAK', 'INEFFECTIVE')))",
             "formulaSettings": "erm.limits"
           },
           "score": {},
@@ -48022,7 +47864,13 @@
       "erm-control": {
         "fields": {
           "assessedOn": {},
-          "controlType": {},
+          "controlType": {
+            "choices": [
+              "corrective",
+              "detective",
+              "preventive"
+            ]
+          },
           "description": {},
           "descriptionFa": {},
           "effectiveness": {},
@@ -48199,14 +48047,33 @@
           "consequenceFa": {},
           "description": {},
           "descriptionFa": {},
-          "entryType": {},
+          "entryType": {
+            "choices": [
+              "opportunity",
+              "risk"
+            ]
+          },
           "identifiedOn": {},
           "level": {
-            "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ],
+            "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW')",
             "formulaSettings": "erm.criteria"
           },
           "objectiveId": {},
-          "origin": {},
+          "origin": {
+            "choices": [
+              "environmental",
+              "external",
+              "human",
+              "legal",
+              "managerial",
+              "technical"
+            ]
+          },
           "owner": {},
           "probability": {},
           "rbsId": {
@@ -48230,8 +48097,23 @@
           },
           "severity": {},
           "status": {},
-          "strategy": {},
-          "targetLevel": {},
+          "strategy": {
+            "choices": [
+              "accept",
+              "avoid",
+              "enhance",
+              "exploit",
+              "reduce",
+              "transfer"
+            ]
+          },
+          "targetLevel": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
           "unitId": {
             "choices": [
               "fin",
@@ -48364,7 +48246,14 @@
           },
           "capaRef": {},
           "dueOn": {},
-          "findingClass": {},
+          "findingClass": {
+            "choices": [
+              "critical",
+              "major",
+              "minor",
+              "ofi"
+            ]
+          },
           "text": {},
           "textFa": {}
         },
@@ -48413,11 +48302,26 @@
             "numbering": "INI-{jyyyy}-{seq:3}",
             "unique": true
           },
-          "dimension": {},
+          "dimension": {
+            "choices": [
+              "data",
+              "governance",
+              "people",
+              "process",
+              "reporting",
+              "technology"
+            ]
+          },
           "endOn": {},
           "fromLevel": {},
           "initiativeState": {
-            "default": "PLANNED"
+            "choices": [
+              "cancelled",
+              "done",
+              "in-progress",
+              "planned"
+            ],
+            "default": "planned"
           },
           "owner": {},
           "progress": {
@@ -48464,7 +48368,12 @@
             "numbering": "KRI-{seq:3}",
             "unique": true
           },
-          "direction": {},
+          "direction": {
+            "choices": [
+              "up-bad",
+              "up-good"
+            ]
+          },
           "entryId": {
             "choices": [
               "fin-001",
@@ -48485,7 +48394,7 @@
             ]
           },
           "kriState": {
-            "formula": "if((values['last-value']) == null, 'NO_DATA', if((values.breach != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.breach, (values['last-value']) >= values.breach)), 'BREACH', if((values.tolerance != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.tolerance, (values['last-value']) >= values.tolerance)), 'TOLERANCE', if((values.warning != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.warning, (values['last-value']) >= values.warning)), 'WARNING', 'NORMAL'))))"
+            "formula": "if((values['last-value']) == null, 'NO_DATA', (values.breach != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.breach, (values['last-value']) >= values.breach)), 'BREACH', (values.tolerance != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.tolerance, (values['last-value']) >= values.tolerance)), 'TOLERANCE', (values.warning != null and if((values.direction == 'UP_GOOD'), (values['last-value']) <= values.warning, (values['last-value']) >= values.warning)), 'WARNING', 'NORMAL')"
           },
           "lastValue": {
             "rollup": {
@@ -48500,7 +48409,14 @@
               }
             }
           },
-          "period": {},
+          "period": {
+            "choices": [
+              "event",
+              "monthly",
+              "quarterly",
+              "yearly"
+            ]
+          },
           "target": {},
           "title": {},
           "titleFa": {},
@@ -48713,9 +48629,20 @@
           "code": {
             "unique": true
           },
-          "declarationResult": {},
+          "declarationResult": {
+            "choices": [
+              "mandatory",
+              "watch"
+            ]
+          },
           "declaredOn": {},
-          "highestLevel": {},
+          "highestLevel": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
           "owner": {},
           "perspective": {},
           "perspectiveFa": {},
@@ -48839,7 +48766,13 @@
           "reportDate": {},
           "title": {},
           "titleFa": {},
-          "validity": {}
+          "validity": {
+            "choices": [
+              "current",
+              "needs-review",
+              "superseded"
+            ]
+          }
         },
         "read": {
           "permission": "Erm.View"
@@ -48867,11 +48800,31 @@
           "description": {},
           "descriptionFa": {},
           "entryStatus": {},
-          "entryType": {},
-          "level": {},
+          "entryType": {
+            "choices": [
+              "opportunity",
+              "risk"
+            ]
+          },
+          "level": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
           "reportId": {},
           "rpn": {},
-          "strategy": {},
+          "strategy": {
+            "choices": [
+              "accept",
+              "avoid",
+              "enhance",
+              "exploit",
+              "reduce",
+              "transfer"
+            ]
+          },
           "unitId": {
             "choices": [
               "fin",
@@ -55612,16 +55565,12 @@
         "/a/erm-finding-update": true,
         "/a/erm.limits.export": true,
         "/d/erm-action-grid": true,
-        "/d/erm-action-state-options": true,
         "/d/erm-actions-by-state": true,
         "/d/erm-actions-by-unit": true,
         "/d/erm-appetite-grid": true,
-        "/d/erm-appetite-level-options": true,
         "/d/erm-assessment-grid": true,
-        "/d/erm-assessment-kind-options": true,
         "/d/erm-audit-check-grid": true,
         "/d/erm-audit-grid": true,
-        "/d/erm-audit-kind-options": true,
         "/d/erm-body-grid": true,
         "/d/erm-body-meeting-grid": true,
         "/d/erm-by-level": true,
@@ -55630,33 +55579,22 @@
         "/d/erm-by-unit": true,
         "/d/erm-checklist-item-grid": true,
         "/d/erm-control-grid": true,
-        "/d/erm-control-type-options": true,
         "/d/erm-criteria-grid": true,
-        "/d/erm-declaration-result-options": true,
-        "/d/erm-dimension-options": true,
-        "/d/erm-direction-options": true,
         "/d/erm-entry-grid": true,
-        "/d/erm-entry-type-options": true,
         "/d/erm-event-grid": true,
         "/d/erm-events-by-risk": true,
-        "/d/erm-finding-class-options": true,
         "/d/erm-finding-grid": true,
         "/d/erm-initiative-grid": true,
         "/d/erm-kri-grid": true,
         "/d/erm-kri-value-grid": true,
-        "/d/erm-level-options": true,
         "/d/erm-matrix": true,
         "/d/erm-matrix-opportunity": true,
         "/d/erm-objective-grid": true,
-        "/d/erm-origin-options": true,
-        "/d/erm-period-options": true,
         "/d/erm-programme-grid": true,
         "/d/erm-quarterly-grid": true,
         "/d/erm-rbs-grid": true,
         "/d/erm-report-grid": true,
         "/d/erm-report-line-grid": true,
-        "/d/erm-report-validity-options": true,
-        "/d/erm-strategy-options": true,
         "/d/erm-total-actions-open": true,
         "/d/erm-total-entries": true,
         "/d/erm-total-events": true,
@@ -56811,16 +56749,12 @@
         "/a/erm-entry-export": true,
         "/a/erm.limits.export": true,
         "/d/erm-action-grid": true,
-        "/d/erm-action-state-options": true,
         "/d/erm-actions-by-state": true,
         "/d/erm-actions-by-unit": true,
         "/d/erm-appetite-grid": true,
-        "/d/erm-appetite-level-options": true,
         "/d/erm-assessment-grid": true,
-        "/d/erm-assessment-kind-options": true,
         "/d/erm-audit-check-grid": true,
         "/d/erm-audit-grid": true,
-        "/d/erm-audit-kind-options": true,
         "/d/erm-body-grid": true,
         "/d/erm-body-meeting-grid": true,
         "/d/erm-by-level": true,
@@ -56829,33 +56763,22 @@
         "/d/erm-by-unit": true,
         "/d/erm-checklist-item-grid": true,
         "/d/erm-control-grid": true,
-        "/d/erm-control-type-options": true,
         "/d/erm-criteria-grid": true,
-        "/d/erm-declaration-result-options": true,
-        "/d/erm-dimension-options": true,
-        "/d/erm-direction-options": true,
         "/d/erm-entry-grid": true,
-        "/d/erm-entry-type-options": true,
         "/d/erm-event-grid": true,
         "/d/erm-events-by-risk": true,
-        "/d/erm-finding-class-options": true,
         "/d/erm-finding-grid": true,
         "/d/erm-initiative-grid": true,
         "/d/erm-kri-grid": true,
         "/d/erm-kri-value-grid": true,
-        "/d/erm-level-options": true,
         "/d/erm-matrix": true,
         "/d/erm-matrix-opportunity": true,
         "/d/erm-objective-grid": true,
-        "/d/erm-origin-options": true,
-        "/d/erm-period-options": true,
         "/d/erm-programme-grid": true,
         "/d/erm-quarterly-grid": true,
         "/d/erm-rbs-grid": true,
         "/d/erm-report-grid": true,
         "/d/erm-report-line-grid": true,
-        "/d/erm-report-validity-options": true,
-        "/d/erm-strategy-options": true,
         "/d/erm-total-actions-open": true,
         "/d/erm-total-entries": true,
         "/d/erm-total-events": true,
@@ -58061,16 +57984,12 @@
         "/a/erm-report-update": true,
         "/a/erm.limits.export": true,
         "/d/erm-action-grid": true,
-        "/d/erm-action-state-options": true,
         "/d/erm-actions-by-state": true,
         "/d/erm-actions-by-unit": true,
         "/d/erm-appetite-grid": true,
-        "/d/erm-appetite-level-options": true,
         "/d/erm-assessment-grid": true,
-        "/d/erm-assessment-kind-options": true,
         "/d/erm-audit-check-grid": true,
         "/d/erm-audit-grid": true,
-        "/d/erm-audit-kind-options": true,
         "/d/erm-body-grid": true,
         "/d/erm-body-meeting-grid": true,
         "/d/erm-by-level": true,
@@ -58079,33 +57998,22 @@
         "/d/erm-by-unit": true,
         "/d/erm-checklist-item-grid": true,
         "/d/erm-control-grid": true,
-        "/d/erm-control-type-options": true,
         "/d/erm-criteria-grid": true,
-        "/d/erm-declaration-result-options": true,
-        "/d/erm-dimension-options": true,
-        "/d/erm-direction-options": true,
         "/d/erm-entry-grid": true,
-        "/d/erm-entry-type-options": true,
         "/d/erm-event-grid": true,
         "/d/erm-events-by-risk": true,
-        "/d/erm-finding-class-options": true,
         "/d/erm-finding-grid": true,
         "/d/erm-initiative-grid": true,
         "/d/erm-kri-grid": true,
         "/d/erm-kri-value-grid": true,
-        "/d/erm-level-options": true,
         "/d/erm-matrix": true,
         "/d/erm-matrix-opportunity": true,
         "/d/erm-objective-grid": true,
-        "/d/erm-origin-options": true,
-        "/d/erm-period-options": true,
         "/d/erm-programme-grid": true,
         "/d/erm-quarterly-grid": true,
         "/d/erm-rbs-grid": true,
         "/d/erm-report-grid": true,
         "/d/erm-report-line-grid": true,
-        "/d/erm-report-validity-options": true,
-        "/d/erm-strategy-options": true,
         "/d/erm-total-actions-open": true,
         "/d/erm-total-entries": true,
         "/d/erm-total-events": true,
@@ -59357,16 +59265,12 @@
         "/a/erm.strategy.save": true,
         "/a/erm.strategy.toggle": true,
         "/d/erm-action-grid": true,
-        "/d/erm-action-state-options": true,
         "/d/erm-actions-by-state": true,
         "/d/erm-actions-by-unit": true,
         "/d/erm-appetite-grid": true,
-        "/d/erm-appetite-level-options": true,
         "/d/erm-assessment-grid": true,
-        "/d/erm-assessment-kind-options": true,
         "/d/erm-audit-check-grid": true,
         "/d/erm-audit-grid": true,
-        "/d/erm-audit-kind-options": true,
         "/d/erm-body-grid": true,
         "/d/erm-body-meeting-grid": true,
         "/d/erm-by-level": true,
@@ -59375,33 +59279,22 @@
         "/d/erm-by-unit": true,
         "/d/erm-checklist-item-grid": true,
         "/d/erm-control-grid": true,
-        "/d/erm-control-type-options": true,
         "/d/erm-criteria-grid": true,
-        "/d/erm-declaration-result-options": true,
-        "/d/erm-dimension-options": true,
-        "/d/erm-direction-options": true,
         "/d/erm-entry-grid": true,
-        "/d/erm-entry-type-options": true,
         "/d/erm-event-grid": true,
         "/d/erm-events-by-risk": true,
-        "/d/erm-finding-class-options": true,
         "/d/erm-finding-grid": true,
         "/d/erm-initiative-grid": true,
         "/d/erm-kri-grid": true,
         "/d/erm-kri-value-grid": true,
-        "/d/erm-level-options": true,
         "/d/erm-matrix": true,
         "/d/erm-matrix-opportunity": true,
         "/d/erm-objective-grid": true,
-        "/d/erm-origin-options": true,
-        "/d/erm-period-options": true,
         "/d/erm-programme-grid": true,
         "/d/erm-quarterly-grid": true,
         "/d/erm-rbs-grid": true,
         "/d/erm-report-grid": true,
         "/d/erm-report-line-grid": true,
-        "/d/erm-report-validity-options": true,
-        "/d/erm-strategy-options": true,
         "/d/erm-total-actions-open": true,
         "/d/erm-total-entries": true,
         "/d/erm-total-events": true,
@@ -60836,16 +60729,12 @@
         "/a/erm-quarterly-update": true,
         "/a/erm.limits.export": true,
         "/d/erm-action-grid": true,
-        "/d/erm-action-state-options": true,
         "/d/erm-actions-by-state": true,
         "/d/erm-actions-by-unit": true,
         "/d/erm-appetite-grid": true,
-        "/d/erm-appetite-level-options": true,
         "/d/erm-assessment-grid": true,
-        "/d/erm-assessment-kind-options": true,
         "/d/erm-audit-check-grid": true,
         "/d/erm-audit-grid": true,
-        "/d/erm-audit-kind-options": true,
         "/d/erm-body-grid": true,
         "/d/erm-body-meeting-grid": true,
         "/d/erm-by-level": true,
@@ -60854,33 +60743,22 @@
         "/d/erm-by-unit": true,
         "/d/erm-checklist-item-grid": true,
         "/d/erm-control-grid": true,
-        "/d/erm-control-type-options": true,
         "/d/erm-criteria-grid": true,
-        "/d/erm-declaration-result-options": true,
-        "/d/erm-dimension-options": true,
-        "/d/erm-direction-options": true,
         "/d/erm-entry-grid": true,
-        "/d/erm-entry-type-options": true,
         "/d/erm-event-grid": true,
         "/d/erm-events-by-risk": true,
-        "/d/erm-finding-class-options": true,
         "/d/erm-finding-grid": true,
         "/d/erm-initiative-grid": true,
         "/d/erm-kri-grid": true,
         "/d/erm-kri-value-grid": true,
-        "/d/erm-level-options": true,
         "/d/erm-matrix": true,
         "/d/erm-matrix-opportunity": true,
         "/d/erm-objective-grid": true,
-        "/d/erm-origin-options": true,
-        "/d/erm-period-options": true,
         "/d/erm-programme-grid": true,
         "/d/erm-quarterly-grid": true,
         "/d/erm-rbs-grid": true,
         "/d/erm-report-grid": true,
         "/d/erm-report-line-grid": true,
-        "/d/erm-report-validity-options": true,
-        "/d/erm-strategy-options": true,
         "/d/erm-total-actions-open": true,
         "/d/erm-total-entries": true,
         "/d/erm-total-events": true,
@@ -83054,16 +82932,12 @@
         "/a/erm.strategy.save": true,
         "/a/erm.strategy.toggle": true,
         "/d/erm-action-grid": true,
-        "/d/erm-action-state-options": true,
         "/d/erm-actions-by-state": true,
         "/d/erm-actions-by-unit": true,
         "/d/erm-appetite-grid": true,
-        "/d/erm-appetite-level-options": true,
         "/d/erm-assessment-grid": true,
-        "/d/erm-assessment-kind-options": true,
         "/d/erm-audit-check-grid": true,
         "/d/erm-audit-grid": true,
-        "/d/erm-audit-kind-options": true,
         "/d/erm-body-grid": true,
         "/d/erm-body-meeting-grid": true,
         "/d/erm-by-level": true,
@@ -83072,33 +82946,22 @@
         "/d/erm-by-unit": true,
         "/d/erm-checklist-item-grid": true,
         "/d/erm-control-grid": true,
-        "/d/erm-control-type-options": true,
         "/d/erm-criteria-grid": true,
-        "/d/erm-declaration-result-options": true,
-        "/d/erm-dimension-options": true,
-        "/d/erm-direction-options": true,
         "/d/erm-entry-grid": true,
-        "/d/erm-entry-type-options": true,
         "/d/erm-event-grid": true,
         "/d/erm-events-by-risk": true,
-        "/d/erm-finding-class-options": true,
         "/d/erm-finding-grid": true,
         "/d/erm-initiative-grid": true,
         "/d/erm-kri-grid": true,
         "/d/erm-kri-value-grid": true,
-        "/d/erm-level-options": true,
         "/d/erm-matrix": true,
         "/d/erm-matrix-opportunity": true,
         "/d/erm-objective-grid": true,
-        "/d/erm-origin-options": true,
-        "/d/erm-period-options": true,
         "/d/erm-programme-grid": true,
         "/d/erm-quarterly-grid": true,
         "/d/erm-rbs-grid": true,
         "/d/erm-report-grid": true,
         "/d/erm-report-line-grid": true,
-        "/d/erm-report-validity-options": true,
-        "/d/erm-strategy-options": true,
         "/d/erm-total-actions-open": true,
         "/d/erm-total-entries": true,
         "/d/erm-total-events": true,

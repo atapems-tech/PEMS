@@ -102,7 +102,7 @@
                 }
               ],
               "values": {
-                "enabled": "if(not isEmpty(values.target), 'true', 'false')",
+                "enabled": "not isEmpty(values.target)",
                 "target": "if(not isEmpty(values.target), text(round(number(values.target), 4)), '0')",
                 "warn": "if(not isEmpty(values.target) and not isEmpty(values.warn), text(round(number(values.warn), 4)), '')"
               }
@@ -133,7 +133,6 @@
             },
             "values": {
               "enabled": "step:checked.enabled",
-              "key": "field:key",
               "target": "step:checked.target",
               "warn": "step:checked.warn"
             }
