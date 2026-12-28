@@ -93,13 +93,13 @@ public class SharedPiecesTests
     }
 
     [Fact]
-    public void The_own_document_of_a_stored_model_has_its_pieces_filled_in()
+    public void The_head_of_a_stored_model_has_its_pieces_filled_in()
     {
-        var flat = O(DefinitionSections.FlatOf("model", "pieces.flat", """
+        var head = O(DefinitionSections.HeadOf("model", "pieces.flat", """
             { "model": { "module": "pieces", "slug": "flat" }, "shared": { "who": { "everyone": [ "read" ], "gates": { "create": { "permission": "Shop.Edit" } } } },
               "fields": [ { "slug": "name", "type": "text" } ], "access": { "use": "who" } }
             """)!);
-        Assert.Equal("Shop.Edit", (string?)flat["gates"]?["create"]?["permission"]);   // the check of a flow asks the model for its gates
+        Assert.Equal("Shop.Edit", (string?)head["gates"]?["create"]?["permission"]);   // the check of a flow asks the model for its gates
     }
 
     private const string ModuleWithAccess = """
@@ -141,7 +141,7 @@ public class SharedPiecesTests
             model["model"]!["titleField"] = "name";
             return model;
         }
-        JsonObject Upgraded(JsonObject before, JsonObject mine) => O(DefinitionMembers.Upgrade("model", "access-of-test.a", before, mine, ModelOf("a"))!.PayloadJson);
+        JsonObject Upgraded(JsonObject before, JsonObject mine) => O(DefinitionMembers.Upgrade("model", "access-of-test.a", before, mine, ModelOf("a")).PayloadJson);
         var before = ModelOf("a", """{ "derived": "read" }""");
         Assert.Empty(Whole(Upgraded(before, Titled(null)))["access"]!.AsObject());
         Assert.Equal("read", (string?)Whole(Upgraded(before, Titled("""{ "derived": "read" }""")))["access"]!["derived"]);

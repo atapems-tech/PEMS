@@ -43,7 +43,7 @@ public sealed class FixedAccessTests
     [Fact]
     public void A_table_of_the_definitions_themselves_keeps_its_columns_and_takes_a_new_field()
     {
-        var shipped = Assert.Single(AdminModule.ShippedModels(), m => m.Key == "admin.screen");
+        var shipped = Assert.Single(AdminModule.ShippedModels(), m => m.Key == "admin.definition-version");
         var edited = (JsonObject)JsonNode.Parse(shipped.PayloadJson)!;
         edited["fields"]!.AsArray().RemoveAt(0);
         edited["fields"]!.AsArray().Add(JsonNode.Parse("""{ "slug": "note", "type": "text", "maxLength": 50, "title": { "fa": "یادداشت", "en": "Note" } }"""));
@@ -131,10 +131,10 @@ public sealed class FixedAccessTests
             "screen" => """{ "screen": { "module": "safe", "slug": "vaults" } }""",
             _ => """{ "module": { "slug": "safe" }, "permissions": { "safe-entities": { "title": "a", "payload": { "module": "safe", "entities": { "Vault": { "read": "x" } } } } } }""",
         })!;
-        Assert.Empty(ReadOnlyParts.Changed(kind, "safe.vault", published.ToJsonString(), published.ToJsonString()));
+        Assert.Empty(ReadOnlyParts.Changed(kind, published.ToJsonString(), published.ToJsonString()));
         var draft = (JsonObject)published.DeepClone();
         ((JsonObject)JsonPointer.Resolve(draft, JsonPointer.Parent(at))!)[JsonPointer.Segments(at)[^1]] = JsonNode.Parse(refusedValue ?? "\"other\"");
-        var found = ReadOnlyParts.Changed(kind, "safe.vault", published.ToJsonString(), draft.ToJsonString()).ToList();
+        var found = ReadOnlyParts.Changed(kind, published.ToJsonString(), draft.ToJsonString()).ToList();
         if (refusedValue is null) { Assert.Empty(found); return; }
         Assert.StartsWith(Assert.Single(found).Pointer, at, StringComparison.Ordinal);
     }

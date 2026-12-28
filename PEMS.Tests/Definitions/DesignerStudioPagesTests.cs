@@ -26,7 +26,7 @@ public sealed class DesignerStudioPagesTests : IDisposable
         _catalog = _ui.GetRequiredService<ComponentManifestCatalog>();
         _pages = new PageDefinitionKind(registry, _catalog);
         var kinds = ShippedKinds.Build(registry, _catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false }, FilesOwnership.For(kinds));
+        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
     }
 
     public void Dispose() => _files.Dispose();
@@ -42,7 +42,7 @@ public sealed class DesignerStudioPagesTests : IDisposable
         """;
 
     private const string Life = """
-        { "slug": "order-life", "model": "order", "title": { "en": "Order life", "fa": "چرخه" },
+        { "flow": { "slug": "order-life", "model": "order" },
           "statuses": [ { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" }, "final": true } ],
           "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done" } ] }
         """;
@@ -69,14 +69,14 @@ public sealed class DesignerStudioPagesTests : IDisposable
     [Fact]
     public async Task The_workflow_page_is_the_picture_with_a_panel_beside_it()
     {
-        var html = await DrawAsync("designer-workflow", Asked(), ("model", Model), ("workflow", Life));
+        var html = await DrawAsync("designer-workflow", Asked(), ("model", Model), ("flow", Life));
         Assert.Contains("/f/designer-workflow-status?ref=core%3Aworkflow%3Ashop.order&slug=draft", html);
         Assert.Contains("/f/designer-workflow-transition?ref=core%3Aworkflow%3Ashop.order&slug=finish", html);
         Assert.Contains("/f/designer-next-status?ref=core%3Aworkflow%3Ashop.order&after=draft", html);
         Assert.Contains("data-pems-side-panel=", html);
         Assert.Contains("Not published yet", html);
         Assert.DoesNotContain("Everything the workflow is made of", html);                       // stands behind Advanced
-        Assert.Contains("Everything the workflow is made of", await DrawAsync("designer-workflow", Asked("advanced"), ("model", Model), ("workflow", Life)));
+        Assert.Contains("Everything the workflow is made of", await DrawAsync("designer-workflow", Asked("advanced"), ("model", Model), ("flow", Life)));
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class DesignerStudioPagesTests : IDisposable
         Assert.Matches("<details class=\"pems-cards__group\">\\s*<summary class=\"pems-cards__heading\">Basic fields</summary>", fields);
         Assert.Equal(Slug.SystemColumns.Count, Regex.Matches(fields, "bi bi-lock\"").Count);
         Assert.DoesNotContain("Access of another model", await DrawAsync("designer-model", Asked("access"), ("model", Model)));
-        var borrowed = Model.Replace("{ \"fields\"", "{ \"accessOf\": \"shop.customer\", \"fields\"", StringComparison.Ordinal);
+        var borrowed = Model.Replace("{ \"fields\"", "{ \"access\": { \"of\": \"shop.customer\" }, \"fields\"", StringComparison.Ordinal);
         Assert.Matches("href=\"/p/designer-model\\?key=shop.customer&module=shop&part=access\"", await DrawAsync("designer-model", Asked("access"), ("model", borrowed)));
     }
 

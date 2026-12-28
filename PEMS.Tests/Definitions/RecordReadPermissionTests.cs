@@ -144,7 +144,7 @@ public sealed class RecordReadPermissionTests
     [Fact]
     public void A_model_that_names_its_permissions_names_all_four()
         => Assert.All(Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
-            .Where(k => Payload(k) is var p && p["access"]?["permissions"] is not null && p["model"]?["legacy"] is null),
+            .Where(k => Payload(k) is var p && p["access"]?["permissions"] is not null),
             k => Assert.Equal(["create", "delete", "edit", "read"], Payload(k)["access"]!["permissions"]!.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal)));
 
     [Theory]

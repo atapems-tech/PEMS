@@ -11,8 +11,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-767: one small container of each kind (model, flow, screen, module) in an in-memory database, with forms inside, as the product stores its definitions; optionally with the archived old
-/// rows of an upgraded database. Synthetic definitions only.
+/// SCRUM-767: one small container of each kind (model, flow, screen, module) in an in-memory database, with forms inside, as the product stores its definitions. Synthetic definitions only.
 /// </summary>
 public sealed class HeldMemberWorld
 {
@@ -30,7 +29,7 @@ public sealed class HeldMemberWorld
     }
 
     public static readonly IDefinitionKind[] Kinds =
-        [new FormDefinitionKind(), .. new[] { "page", "permission-set", "menu", "record-type", "workflow", "model", "screen", "module", "component" }.Select(k => new AnyKind(k))];
+        [new FormDefinitionKind(), .. new[] { "page", "permission-set", "menu", "workflow", "model", "screen", "module", "component" }.Select(k => new AnyKind(k))];
 
     public static string Form(string en) => DefinitionTestWorld.Form.Replace("\"en\":\"Item\"", $"\"en\":\"{en}\"", StringComparison.Ordinal);
 
@@ -39,21 +38,18 @@ public sealed class HeldMemberWorld
 
     private static JsonObject Forms(string prefix) => new() { [prefix + ".new"] = Member(Form("New")), [prefix + ".edit"] = Member(Form("Edit"), "Edit form", "فرم ویرایش") };
 
-    /// <summary>A screen headed by a page: it is never served as itself.</summary>
+    /// <summary>A screen that says nothing of itself: it is never served as itself.</summary>
     public static JsonObject Screen() => new()
     {
-        ["screen"] = new JsonObject { ["module"] = "desk", ["slug"] = "board", ["origin"] = new JsonObject { ["kind"] = "page", ["key"] = "desk-board" } },
+        ["screen"] = new JsonObject { ["module"] = "desk", ["slug"] = "board" },
         ["pages"] = new JsonObject { ["desk-board"] = Member("""{"layout":"list-page","form":"board.new"}""", "Board", "تابلو") }, ["forms"] = Forms("board"),
     };
 
-    /// <summary>A model headed by a record type (the old key desk-item).</summary>
-    public static JsonObject Model() => new()
+    /// <summary>A model with forms; its head has the name of its row.</summary>
+    public static JsonObject Model(string slug = "item") => new()
     {
-        ["model"] = new JsonObject
-        {
-            ["module"] = "desk", ["slug"] = "item", ["origin"] = new JsonObject { ["kind"] = "record-type", ["key"] = "desk-item", ["props"] = new JsonArray("titleField", "fields") }, ["titleField"] = "name",
-        },
-        ["fields"] = JsonNode.Parse("""[{"name":"name","type":"text","maxLength":80,"title":{"en":"Name","fa":"نام"}}]"""), ["forms"] = Forms("item"),
+        ["model"] = new JsonObject { ["module"] = "desk", ["slug"] = slug, ["titleField"] = "name" },
+        ["fields"] = JsonNode.Parse("""[{"slug":"name","type":"text","title":{"en":"Name","fa":"نام"}}]"""), ["forms"] = Forms(slug),
     };
 
     /// <summary>A module without settings: permissions and forms only.</summary>
@@ -64,21 +60,14 @@ public sealed class HeldMemberWorld
 
     public static JsonObject Flow() => new()
     {
-        ["flow"] = new JsonObject { ["module"] = "desk", ["slug"] = "item-flow", ["name"] = "Item flow", ["origin"] = new JsonObject { ["kind"] = "workflow", ["key"] = "desk-item-flow", ["props"] = new JsonArray("module", "name", "slug", "stages", "transitions") } },
+        ["flow"] = new JsonObject { ["slug"] = "item-flow", ["model"] = "desk.item" },
         ["statuses"] = JsonNode.Parse("""[{"key":"open","label":{"en":"Open","fa":"باز"}}]"""), ["transitions"] = new JsonArray(),
-    };
-
-    /// <summary>A model kept under its own key (its row is both the container and the model), with forms.</summary>
-    public static JsonObject SameRowModel() => new()
-    {
-        ["model"] = new JsonObject { ["module"] = "desk", ["slug"] = "task", ["titleField"] = "name" },
-        ["fields"] = JsonNode.Parse("""[{"slug":"name","type":"text","title":{"en":"Name","fa":"نام"}}]"""), ["forms"] = Forms("task"),
     };
 
     public static IReadOnlyList<ShippedDefinition> Package() =>
     [
         new("screen", "desk.board", "core", Title, null, Screen().ToJsonString()), new("model", "desk.item", "core", Title, null, Model().ToJsonString()),
-        new("model", "desk.task", "core", Title, null, SameRowModel().ToJsonString()), new("module", "desk", "core", Title, null, Module().ToJsonString()),
+        new("model", "desk.task", "core", Title, null, Model("task").ToJsonString()), new("module", "desk", "core", Title, null, Module().ToJsonString()),
         new("flow", "desk.item", "core", Title, null, Flow().ToJsonString()),
     ];
 
@@ -117,20 +106,12 @@ public sealed class HeldMemberWorld
         return new Request(definitions, store, db, impact, workbench, new DefinitionDesigner(definitions, workbench));
     }
 
-    /// <summary>A database with the package; <paramref name="upgraded"/>: the old rows were there first and are archived, as on a database of before the containers.</summary>
-    public static async Task<HeldMemberWorld> ShippedAsync(bool upgraded = false)
+    /// <summary>A database with the package.</summary>
+    public static async Task<HeldMemberWorld> ShippedAsync()
     {
         var world = new HeldMemberWorld();
-        var r = world.New();
-        if (upgraded)
-        {
-            var old = DefinitionSectionIndex.Build(Package().Select(p => new StoredContainer(p.Kind, p.Key, p.AppKey, 1, p.PayloadJson, p.TitleJson))).All.Where(h => !h.SameRow)
-                .Select(h => new ShippedDefinition(h.Definition.Kind, h.Definition.Key, "core", h.Definition.TitleJson!, null, h.Definition.PayloadJson)).ToList();
-            Assert.True((await r.Definitions.ShipAsync(old, "system")).Ok);
-        }
         var shipped = await world.New().Definitions.ShipAsync(Package(), "system");
         Assert.True(shipped.Ok, string.Join(" | ", shipped.Problems));
-        if (upgraded) Assert.True(await world.New().Definitions.ArchiveHeldAsync("system") > 0);
         return world;
     }
 }

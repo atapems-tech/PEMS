@@ -33,7 +33,7 @@ public sealed class ComponentDefinitionTests : IDisposable
         _kind = new ComponentDefinitionKind(registry);
         _pageKind = new PageDefinitionKind(registry, catalog);
         var kinds = ShippedKinds.Build(registry, catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false }, FilesOwnership.For(kinds));
+        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
         _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, new Overlay(_files, _components));
     }
 

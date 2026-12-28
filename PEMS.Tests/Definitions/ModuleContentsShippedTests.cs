@@ -21,18 +21,24 @@ public sealed class ModuleContentsShippedTests
     private static bool IsOff(HeldDefinition held) => Off.Contains(held.Definition.Module, StringComparer.OrdinalIgnoreCase);
 
     [Fact]
-    public void Every_model_flow_and_screen_is_in_the_contents_of_one_module()
+    public void A_module_lists_only_containers_whose_key_starts_with_another_module_and_every_container_has_one_module()
     {
+        var modules = Containers.Where(c => c.Kind == DefinitionSections.Module).Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
+        var shipped = Containers.Select(c => (c.Kind, c.Key)).ToHashSet();
         var listed = Containers.Where(c => c.Kind == DefinitionSections.Module).SelectMany(c => ModuleContents.Lists.SelectMany(list =>
-            (JsonNode.Parse(c.PayloadJson)!["contents"]?[list.Key] as JsonArray ?? []).Select(key => list.Value + " " + (string)key!)));
-        Assert.Equal(Containers.Where(c => c.Kind != DefinitionSections.Module).Select(c => c.Kind + " " + c.Key).Order(StringComparer.Ordinal), listed.Order(StringComparer.Ordinal));
+            (JsonNode.Parse(c.PayloadJson)!["contents"]?[list.Key] as JsonArray ?? []).Select(key => (Module: c.Key, Item: (Kind: list.Value, Key: (string)key!))))).ToList();
+        Assert.NotEmpty(listed);
+        Assert.All(listed, l => Assert.Contains(l.Item, shipped));
+        Assert.All(listed, l => Assert.NotEqual(l.Module, l.Item.Key.Split('.')[0]));
+        Assert.Equal(listed.Count, listed.Select(l => l.Item).Distinct().Count());
+        Assert.All(shipped, c => Assert.Contains(c.Key.Split('.')[0], modules));
     }
 
     [Fact]
     public void Nothing_of_a_module_that_ships_on_uses_a_model_of_one_that_ships_off()
     {
         Assert.NotEmpty(Off);
-        var hidden = Package.All.Where(h => IsOff(h) && h.ContainerKind == DefinitionSections.Model).SelectMany(h => new[] { h.ContainerKey, h.Definition.Kind == "record-type" ? h.Definition.Key : h.ContainerKey })
+        var hidden = Package.All.Where(h => IsOff(h) && h.ContainerKind == DefinitionSections.Model).Select(h => h.ContainerKey)
             .ToHashSet(StringComparer.Ordinal);
         Assert.NotEmpty(hidden);
         var broken = Package.All.Where(h => !IsOff(h) && h.Definition.Kind != DefinitionSections.Module)
@@ -40,7 +46,7 @@ public sealed class ModuleContentsShippedTests
         Assert.Empty(broken);
     }
 
-    /// <summary>The settings that name a model or a record type, and every text that is the address of a model.</summary>
+    /// <summary>The settings that name a model, and every text that is the address of a model.</summary>
     private static IEnumerable<string> ModelsOf(JsonNode? node, string? name = null) => node switch
     {
         JsonObject o => o.SelectMany(p => ModelsOf(p.Value, p.Key)),

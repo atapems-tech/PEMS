@@ -38,7 +38,7 @@ public sealed class DefinitionPublishGuardTests
         return (service, guard);
     }
 
-    /// <summary>A form definition with version 1 published and a draft (version 2) holding <paramref name="draftPayload"/>; returns the id and the draft revision.</summary>
+    /// <summary>A screen with one form with version 1 published and a draft (version 2) holding <paramref name="draftPayload"/>; returns the id and the draft revision.</summary>
     private static async Task<(int Id, long DraftRevision)> PublishedWithDraftAsync(DefinitionTestWorld w, string draftPayload)
     {
         var (s, _, _) = w.NewService();
@@ -48,7 +48,7 @@ public sealed class DefinitionPublishGuardTests
         await s.PublishAsync(id, first.Value!.Info.Revision, User);
         var env = (await s.GetAsync(id)).Value!.Summary.Revision;
         var draft = await s.CreateDraftAsync(id, null, env, User);
-        var saved = await s.SaveDraftAsync(id, draftPayload, "edit", draft.Value!.Info.Revision, User);
+        var saved = await s.SaveDraftAsync(id, DefinitionTestWorld.Holding("form", "guard.form", draftPayload), "edit", draft.Value!.Info.Revision, User);
         return (id, saved.Value!.Info.Revision);
     }
 
@@ -72,7 +72,7 @@ public sealed class DefinitionPublishGuardTests
         var (service, guard) = Build(w);
         var result = await guard.PublishAsync(id, revision, User, acknowledge: true);
         Assert.Equal(PublishStages.Blocked, result.Stage);
-        Assert.Contains(result.Report.Items, i => i.Severity == "blocked" && i.Path == "/fields/tag");
+        Assert.Contains(result.Report.Items, i => i.Severity == "blocked" && i.Path == "/forms/guard.form/payload/fields/tag");
         Assert.Equal(1, (await service.GetAsync(id)).Value!.Summary.PublishedVersion);       // nothing was published
     }
 

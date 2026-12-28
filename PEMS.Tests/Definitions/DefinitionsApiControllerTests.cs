@@ -42,7 +42,10 @@ public class DefinitionsApiControllerTests
     private static string ETag(ControllerBase c) => c.Response.Headers.ETag.ToString();
     private static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement.Clone();
     private static DefinitionCreateInput NewForm(string key = "items.new") =>
-        new("form", key, null, Json("""{"en":"Item form"}"""), null, Json(DefinitionTestWorld.Form), "first");
+        new("screen", key, null, Json("""{"en":"Item form"}"""), null, Screen(DefinitionTestWorld.Form, key), "first");
+
+    /// <summary>The payload of a screen that holds one form.</summary>
+    private static JsonElement Screen(string form, string key = "items.new") => Json(DefinitionTestWorld.Holding("form", key, form));
 
     private async Task<int> CreateAsync(string key = "items.new")
     {
@@ -66,14 +69,14 @@ public class DefinitionsApiControllerTests
         var etag = ETag(c);
         Assert.Equal("Draft", draft.Version.Status);
         c = Api(etag);
-        var edited = Assert.IsType<OkObjectResult>(await c.SaveDraft(id, new DefinitionDraftInput(Json(DefinitionTestWorld.Form.Replace("Item", "Thing")), "rename"), default));
+        var edited = Assert.IsType<OkObjectResult>(await c.SaveDraft(id, new DefinitionDraftInput(Screen(DefinitionTestWorld.Form.Replace("Item", "Thing")), "rename"), default));
         var etag2 = ETag(c);
         Assert.NotEqual(etag, etag2);
 
         // the second of two concurrent edits (still holding the first ETag) is refused with 412
-        Problem(await Api(etag).SaveDraft(id, new DefinitionDraftInput(Json(DefinitionTestWorld.Form), "late"), default), 412);
+        Problem(await Api(etag).SaveDraft(id, new DefinitionDraftInput(Screen(DefinitionTestWorld.Form), "late"), default), 412);
         // an edit without If-Match is 428
-        Problem(await Api().SaveDraft(id, new DefinitionDraftInput(Json(DefinitionTestWorld.Form), null), default), 428);
+        Problem(await Api().SaveDraft(id, new DefinitionDraftInput(Screen(DefinitionTestWorld.Form), null), default), 428);
 
         // publish
         c = Api(etag2);
@@ -87,7 +90,7 @@ public class DefinitionsApiControllerTests
         var d2 = Assert.IsType<DefinitionVersionPayloadResource>(draft2.Value);
         Assert.Equal(2, d2.Version.Number);
         c = Api(ETag(c));
-        Assert.IsType<OkObjectResult>(await c.SaveDraft(id, new DefinitionDraftInput(Json(DefinitionTestWorld.Form.Replace("Item", "Other")), null), default));
+        Assert.IsType<OkObjectResult>(await c.SaveDraft(id, new DefinitionDraftInput(Screen(DefinitionTestWorld.Form.Replace("Item", "Other")), null), default));
         c = Api(ETag(c));
         Assert.IsType<OkObjectResult>(await c.Publish(id, false, default));
 
@@ -107,7 +110,7 @@ public class DefinitionsApiControllerTests
     [Fact]
     public async Task Create_validates_the_body_and_uses_problem_details()
     {
-        var p = Problem(await Api().Create(new DefinitionCreateInput("form", "items.new", null, default, null, default, null), default), 422);
+        var p = Problem(await Api().Create(new DefinitionCreateInput("screen", "items.new", null, default, null, default, null), default), 422);
         Assert.Contains(p.Errors, e => e.Pointer == "/title");
         Assert.Contains(p.Errors, e => e.Pointer == "/payload");
         Problem(await Api().Create(NewForm("Bad Key"), default), 422);
@@ -119,12 +122,12 @@ public class DefinitionsApiControllerTests
     [Fact]
     public async Task Publish_of_an_invalid_form_is_422_with_pointers_and_nothing_changes()
     {
-        var created = Assert.IsType<CreatedResult>(await Api().Create(NewForm("items.bad") with { Payload = Json("""{"id":"x","title":"T","action":"/x","fields":[],"submitLabel":"S"}""") }, default));
+        var created = Assert.IsType<CreatedResult>(await Api().Create(NewForm("items.bad") with { Payload = Screen("""{"id":"x","title":"T","action":"/x","fields":[],"submitLabel":"S"}""", "items.bad") }, default));
         var id = Assert.IsType<DefinitionResource>(created.Value).Id;
         var c = Api();
         await c.GetDraft(id, default);
         var p = Problem(await Api(ETag(c)).Publish(id, false, default), 422);
-        Assert.Contains(p.Errors, e => e.Pointer == "/fields" && e.Code == "required");
+        Assert.Contains(p.Errors, e => e.Pointer == "/forms/items.bad/payload/fields" && e.Code == "required");
         var read = Api();
         Assert.Null(Assert.IsType<DefinitionResource>(Assert.IsType<OkObjectResult>(await read.Get(id, default)).Value).PublishedVersion);
     }
@@ -180,7 +183,7 @@ public class DefinitionsApiControllerTests
     public async Task List_applies_the_query_contract_and_rejects_bad_queries()
     {
         for (var i = 0; i < 3; i++) await CreateAsync($"items.f{i}");
-        var page = Assert.IsType<ApiPage<object>>(Assert.IsType<OkObjectResult>(await Api(query: "?filter[kind]=form&sort=-key&pageSize=2&fields=id,key").List(default)).Value);
+        var page = Assert.IsType<ApiPage<object>>(Assert.IsType<OkObjectResult>(await Api(query: "?filter[kind]=screen&sort=-key&pageSize=2&fields=id,key").List(default)).Value);
         Assert.Equal((3, 2), (page.Total, page.Items.Count));
         Assert.Equal(new[] { "id", "key" }, JsonSerializer.SerializeToElement(page.Items[0]).EnumerateObject().Select(p => p.Name).OrderBy(n => n));
         Assert.Contains(Problem(await Api(query: "?sort=bogus&filter[nope]=1&filter[published]=maybe").List(default), 422).Errors, e => e.Pointer == "/sort");
@@ -202,7 +205,7 @@ public class DefinitionsApiControllerTests
         Assert.Equal(201, ok.StatusCode);
         Assert.Equal(1, Assert.IsType<DefinitionImportResource>(ok.Value).Created);
 
-        var tampered = package with { Items = new[] { package.Items[0] with { Payload = Json(DefinitionTestWorld.Form.Replace("Item", "Evil")) } } };
+        var tampered = package with { Items = new[] { package.Items[0] with { Payload = Screen(DefinitionTestWorld.Form.Replace("Item", "Evil")) } } };
         var p = Problem(await Api().Import(tampered, default), 422);
         Assert.Contains(p.Errors, e => e.Code == "hash-mismatch");
     }

@@ -29,16 +29,17 @@ public class DefinitionServiceTests
         var r = await s.CreateAsync(DefinitionTestWorld.CreateForm(), User);
         Assert.True(r.Success);
         var d = r.Value!;
-        Assert.Equal(("form", "items.new", "core", DefinitionOrigin.Customer, null, true), (d.Summary.Kind, d.Summary.Key, d.Summary.AppKey, d.Summary.Origin, d.Summary.PublishedVersion, d.Summary.HasDraft));
+        Assert.Equal(("screen", "items.new", "core", DefinitionOrigin.Customer, null, true), (d.Summary.Kind, d.Summary.Key, d.Summary.AppKey, d.Summary.Origin, d.Summary.PublishedVersion, d.Summary.HasDraft));
         var v = Assert.Single(d.Versions);
         Assert.Equal((1, DefinitionStatus.Draft, 64), (v.Number, v.Status, v.ContentHash.Length));
     }
 
     [Theory]
     [InlineData("nope", "a.b", "/kind")]
-    [InlineData("form", "Bad Key", "/key")]
-    [InlineData("form", "", "/key")]
-    public async Task Create_rejects_an_unregistered_kind_and_a_bad_key(string kind, string key, string pointer)
+    [InlineData("form", "a.b", "/kind")]   // a part, never a definition of its own
+    [InlineData("screen", "Bad Key", "/key")]
+    [InlineData("screen", "", "/key")]
+    public async Task Create_rejects_anything_but_the_four_kinds_and_a_bad_key(string kind, string key, string pointer)
     {
         var (s, _, _) = new DefinitionTestWorld().NewService();
         var r = await s.CreateAsync(DefinitionTestWorld.CreateForm(key) with { Kind = kind }, User);
@@ -51,8 +52,8 @@ public class DefinitionServiceTests
     {
         var w = new DefinitionTestWorld { Limits = new DefinitionLimits { MaxPayloadBytes = 50 } };
         var (s, _, _) = w.NewService();
-        Assert.Contains((await s.CreateAsync(DefinitionTestWorld.CreateForm(payload: "{ not json"), User)).Errors!, e => e.Code == "malformed");
-        Assert.Contains((await s.CreateAsync(DefinitionTestWorld.CreateForm(payload: "[1]"), User)).Errors!, e => e.Code == "type");
+        Assert.Contains((await s.CreateAsync(DefinitionTestWorld.CreateForm() with { PayloadJson = "{ not json" }, User)).Errors!, e => e.Code == "malformed");
+        Assert.Contains((await s.CreateAsync(DefinitionTestWorld.CreateForm() with { PayloadJson = "[1]" }, User)).Errors!, e => e.Code == "type");
         Assert.Contains((await s.CreateAsync(DefinitionTestWorld.CreateForm(), User)).Errors!, e => e.Code == "too-large");
     }
 
@@ -71,8 +72,8 @@ public class DefinitionServiceTests
     {
         var w = new DefinitionTestWorld();
         var (s, _, _) = w.NewService();
-        var a = await s.CreateAsync(DefinitionTestWorld.CreateForm("a.one", """{"b":1,"a":{"y":2,"x":1}}"""), User);
-        var b = await s.CreateAsync(DefinitionTestWorld.CreateForm("a.two", """{ "a": {"x":1, "y":2}, "b": 1 }"""), User);
+        var a = await s.CreateAsync(DefinitionTestWorld.CreateForm("a.one") with { PayloadJson = """{"b":1,"a":{"y":2,"x":1}}""" }, User);
+        var b = await s.CreateAsync(DefinitionTestWorld.CreateForm("a.two") with { PayloadJson = """{ "a": {"x":1, "y":2}, "b": 1 }""" }, User);
         Assert.Equal(a.Value!.Versions[0].ContentHash, b.Value!.Versions[0].ContentHash);
         Assert.Equal("""{"a":{"x":1,"y":2},"b":1}""", (await s.GetDraftAsync(a.Value.Summary.Id)).Value!.PayloadJson);
     }
@@ -88,10 +89,10 @@ public class DefinitionServiceTests
         var validated = await s.ValidateAsync(id, draft.Info.Revision, User);
         Assert.Equal(DefinitionStatus.Validated, validated.Value!.Info.Status);
 
-        var stale = await s.SaveDraftAsync(id, DefinitionTestWorld.Form, null, draft.Info.Revision, User);   // revision moved on after validate
+        var stale = await s.SaveDraftAsync(id, DefinitionTestWorld.Screen(), null, draft.Info.Revision, User);   // revision moved on after validate
         Assert.Equal(DefinitionFailure.Concurrency, stale.Failure);
 
-        var saved = await s.SaveDraftAsync(id, DefinitionTestWorld.Form.Replace("Item form", "Item"), "edit", validated.Value.Info.Revision, User);
+        var saved = await s.SaveDraftAsync(id, DefinitionTestWorld.Screen(), "edit", validated.Value.Info.Revision, User);
         Assert.True(saved.Success);
         Assert.Equal((DefinitionStatus.Draft, "edit"), (saved.Value!.Info.Status, saved.Value.Info.ChangeSummary));
         Assert.True(saved.Value.Info.Revision > validated.Value.Info.Revision);
@@ -106,8 +107,8 @@ public class DefinitionServiceTests
         var (b, _, _) = w.NewService();
         var rev = (await a.GetDraftAsync(id)).Value!.Info.Revision;
 
-        Assert.True((await a.SaveDraftAsync(id, DefinitionTestWorld.Form, "A", rev, "ann")).Success);
-        var second = await b.SaveDraftAsync(id, DefinitionTestWorld.Form, "B", rev, "bob");
+        Assert.True((await a.SaveDraftAsync(id, DefinitionTestWorld.Screen(), "A", rev, "ann")).Success);
+        var second = await b.SaveDraftAsync(id, DefinitionTestWorld.Screen(), "B", rev, "bob");
         Assert.Equal(DefinitionFailure.Concurrency, second.Failure);
         Assert.Equal("A", (await a.GetDraftAsync(id)).Value!.Info.ChangeSummary);
     }
@@ -127,7 +128,7 @@ public class DefinitionServiceTests
             row.Revision++;
             await other.SaveChangesAsync();
         }
-        var r = await s.SaveDraftAsync(id, DefinitionTestWorld.Form, null, rev, User);
+        var r = await s.SaveDraftAsync(id, DefinitionTestWorld.Screen(), null, rev, User);
         Assert.Equal(DefinitionFailure.Concurrency, r.Failure);
     }
 
@@ -136,7 +137,7 @@ public class DefinitionServiceTests
     {
         var w = new DefinitionTestWorld();
         var (s, _, _) = w.NewService();
-        var id = (await s.CreateAsync(DefinitionTestWorld.CreateForm(payload: """{"id":"x","title":"T","action":"/x","fields":[],"submitLabel":"S","extra":1}"""), User)).Value!.Summary.Id;
+        var id = (await s.CreateAsync(DefinitionTestWorld.CreateForm(form: """{"id":"x","title":"T","action":"/x","fields":[],"submitLabel":"S","extra":1}"""), User)).Value!.Summary.Id;
         var rev = (await s.GetDraftAsync(id)).Value!.Info.Revision;
         var r = await s.ValidateAsync(id, rev, User);
         Assert.Equal(DefinitionFailure.Invalid, r.Failure);
@@ -150,9 +151,9 @@ public class DefinitionServiceTests
     {
         var (s, _, _) = new DefinitionTestWorld().NewService();
         var payload = """{"id":"i","title":"T","action":"/x","fields":[{"name":"a","label":"A"},{"name":"A","label":"B"}],"submitLabel":"S"}""";
-        var id = (await s.CreateAsync(DefinitionTestWorld.CreateForm(payload: payload), User)).Value!.Summary.Id;
+        var id = (await s.CreateAsync(DefinitionTestWorld.CreateForm(form: payload), User)).Value!.Summary.Id;
         var r = await s.ValidateAsync(id, (await s.GetDraftAsync(id)).Value!.Info.Revision, User);
-        Assert.Contains(r.Errors!, e => e.Pointer == "/fields/1/name" && e.Code == "duplicate");
+        Assert.Contains(r.Errors!, e => e.Pointer == "/forms/items.new/payload/fields/1/name" && e.Code == "duplicate");
     }
 
     [Fact]
@@ -164,7 +165,7 @@ public class DefinitionServiceTests
         var d = (await s.GetAsync(id)).Value!;
         Assert.Equal((1, false), (d.Summary.PublishedVersion, d.Summary.HasDraft));
         Assert.Equal(DefinitionStatus.Published, d.Versions[0].Status);
-        Assert.Equal(1, (await db.DefinitionStamps.SingleAsync(x => x.Kind == "form")).Value);
+        Assert.Equal(1, (await db.DefinitionStamps.SingleAsync(x => x.Kind == "screen")).Value);
         Assert.Equal(DefinitionFailure.NotFound, (await s.GetDraftAsync(id)).Failure);
     }
 
@@ -181,7 +182,7 @@ public class DefinitionServiceTests
         var second = await s.CreateDraftAsync(id, null, (await s.GetAsync(id)).Value!.Summary.Revision, User);
         Assert.Equal((DefinitionFailure.Conflict, "draft-exists"), (second.Failure, second.Code));
 
-        var edited = await s.SaveDraftAsync(id, DefinitionTestWorld.Form.Replace("Item", "Thing"), "rename", draft.Value.Info.Revision, User);
+        var edited = await s.SaveDraftAsync(id, DefinitionTestWorld.Screen(DefinitionTestWorld.Form.Replace("Item", "Thing")), "rename", draft.Value.Info.Revision, User);
         var published = await s.PublishAsync(id, edited.Value!.Info.Revision, User);
         Assert.Equal(new[] { DefinitionStatus.Retired, DefinitionStatus.Published }, published.Value!.Versions.Select(v => v.Status));
         Assert.Equal(2, published.Value.Summary.PublishedVersion);
@@ -194,7 +195,7 @@ public class DefinitionServiceTests
         var id = await CreatePublishedFormAsync(w);
         var (s, _, _) = w.NewService();
         var d = await s.CreateDraftAsync(id, null, (await s.GetAsync(id)).Value!.Summary.Revision, User);
-        var saved = await s.SaveDraftAsync(id, DefinitionTestWorld.Form.Replace("Item", "Thing"), null, d.Value!.Info.Revision, User);
+        var saved = await s.SaveDraftAsync(id, DefinitionTestWorld.Screen(DefinitionTestWorld.Form.Replace("Item", "Thing")), null, d.Value!.Info.Revision, User);
         await s.PublishAsync(id, saved.Value!.Info.Revision, User);
 
         var env = (await s.GetAsync(id)).Value!.Summary.Revision;
@@ -245,7 +246,7 @@ public class DefinitionServiceTests
         var w = new DefinitionTestWorld();
         var (s, _, db) = w.NewService();
         var good = DefinitionTestWorld.Page(("save", "button", Button));
-        var id = (await s.CreateAsync(new CreateDefinition("page", "orders.list", "core", "\"Orders\"", null, good, null), User)).Value!.Summary.Id;
+        var id = (await s.CreateAsync(DefinitionTestWorld.Create("page", "orders.list", good), User)).Value!.Summary.Id;
         var rev = (await s.GetDraftAsync(id)).Value!.Info.Revision;
         var published = await s.PublishAsync(id, rev, User);
         Assert.True(published.Success, string.Join(";", published.Errors?.Select(e => e.Pointer + " " + e.Code) ?? []));
@@ -266,9 +267,9 @@ public class DefinitionServiceTests
     public async Task Page_validation_points_at_the_broken_part(string payload, string pointer, string code)
     {
         var (s, _, _) = new DefinitionTestWorld().NewService();
-        var id = (await s.CreateAsync(new CreateDefinition("page", "p.one", "core", "\"P\"", null, payload, null), User)).Value!.Summary.Id;
+        var id = (await s.CreateAsync(DefinitionTestWorld.Create("page", "p.one", payload), User)).Value!.Summary.Id;
         var r = await s.ValidateAsync(id, (await s.GetDraftAsync(id)).Value!.Info.Revision, User);
-        Assert.Contains(r.Errors!, e => e.Pointer == pointer && e.Code == code);
+        Assert.Contains(r.Errors!, e => e.Pointer == "/pages/p.one/payload" + pointer && e.Code == code);
     }
 
     [Fact]
@@ -277,7 +278,7 @@ public class DefinitionServiceTests
         var w = new DefinitionTestWorld { Limits = new DefinitionLimits { MaxInstancesPerPage = 2 } };
         var (s, _, _) = w.NewService();
         var page = DefinitionTestWorld.Page(("a", "button", Button), ("b", "button", Button), ("c", "button", Button));
-        var id = (await s.CreateAsync(new CreateDefinition("page", "p.big", "core", "\"P\"", null, page, null), User)).Value!.Summary.Id;
+        var id = (await s.CreateAsync(DefinitionTestWorld.Create("page", "p.big", page), User)).Value!.Summary.Id;
         var r = await s.ValidateAsync(id, (await s.GetDraftAsync(id)).Value!.Info.Revision, User);
         Assert.Contains(r.Errors!, e => e.Code == "too-many-instances");
     }
@@ -296,7 +297,7 @@ public class DefinitionServiceTests
         Assert.Equal(1, v1!.VersionNumber);
 
         var d = await s.CreateDraftAsync(created.Summary.Id, null, (await s.GetAsync(created.Summary.Id)).Value!.Summary.Revision, User);
-        var saved = await s.SaveDraftAsync(created.Summary.Id, DefinitionTestWorld.Form.Replace("Item", "Thing"), null, d.Value!.Info.Revision, User);
+        var saved = await s.SaveDraftAsync(created.Summary.Id, DefinitionTestWorld.Screen(DefinitionTestWorld.Form.Replace("Item", "Thing")), null, d.Value!.Info.Revision, User);
         await s.PublishAsync(created.Summary.Id, saved.Value!.Info.Revision, User);
         var v2 = await store.GetPublishedAsync("form", "items.new");                 // same instance: the publish evicted the stamp at once
         Assert.Equal((2, true), (v2!.VersionNumber, v2.PayloadJson.Contains("Thing")));
@@ -359,11 +360,11 @@ public class DefinitionServiceTests
         var w = new DefinitionTestWorld();
         var (s, _, _) = w.NewService();
         for (var i = 0; i < 5; i++) await s.CreateAsync(DefinitionTestWorld.CreateForm($"items.f{i}"), User);
-        await s.CreateAsync(new CreateDefinition("page", "p.x", "core", "\"P\"", null, "{}", null), User);
+        await s.CreateAsync(new CreateDefinition("module", "p", "core", "\"P\"", null, "{}", null), User);
         var all = await s.ListAsync(new DefinitionListQuery(null, null, null, null, Array.Empty<(string, bool)>(), 1, 25), default);
         Assert.Equal(6, all.Total);
-        var forms = await s.ListAsync(new DefinitionListQuery("form", null, null, null, new[] { ("key", true) }, 1, 2), default);
-        Assert.Equal((5, 2, "items.f4"), (forms.Total, forms.Items.Count, forms.Items[0].Key));
+        var screens = await s.ListAsync(new DefinitionListQuery("screen", null, null, null, new[] { ("key", true) }, 1, 2), default);
+        Assert.Equal((5, 2, "items.f4"), (screens.Total, screens.Items.Count, screens.Items[0].Key));
         Assert.Equal(0, (await s.ListAsync(new DefinitionListQuery(null, null, null, true, Array.Empty<(string, bool)>(), 1, 25), default)).Total);
     }
 
@@ -378,120 +379,25 @@ public class DefinitionServiceTests
         Assert.Equal(DefinitionFailure.Invalid, (await s.UpdateEnvelopeAsync(d.Summary.Id, "{bad", null, r.Value.Summary.Revision, User)).Failure);
     }
 
-    // ---- SCRUM-1315: the four kinds stored, the old rows archived ----
+    // ---- the parts of a stored definition ----
 
     private const string ScreenTitle = """{"en":"Items","fa":"موارد"}""";
 
-    /// <summary>A screen container (no head) holding the form items.new with <paramref name="form"/> as its payload.</summary>
-    private static string ItemsScreen(string form) => new System.Text.Json.Nodes.JsonObject
-    {
-        ["forms"] = new System.Text.Json.Nodes.JsonObject
-        {
-            ["items.new"] = new System.Text.Json.Nodes.JsonObject
-            {
-                ["version"] = 1, ["title"] = System.Text.Json.Nodes.JsonNode.Parse("""{"en":"Item form","fa":"فرم مورد"}"""), ["payload"] = System.Text.Json.Nodes.JsonNode.Parse(form),
-            },
-        },
-    }.ToJsonString();
-
-    private static readonly string HeldForm = DefinitionTestWorld.Form.Replace("\"en\":\"Item\"", "\"en\":\"Item held\"", StringComparison.Ordinal);
-
     [Fact]
-    public async Task SCRUM_1315_start_up_stores_the_container_and_archives_the_old_row_it_holds_once_deleting_nothing()
-    {
-        var w = new DefinitionTestWorld();
-        var (s, _, db) = w.NewService();
-        // a database of before the move: the form shipped as an old row
-        Assert.True((await s.ShipAsync([new ShippedDefinition("form", "items.new", "core", """{"en":"Item form","fa":"فرم مورد"}""", null, DefinitionTestWorld.Form)], "system")).Ok);
-
-        // the start-up: the container ships as one row of its own kind, then the old row it holds is archived
-        var shipped = await s.ShipAsync([new ShippedDefinition("screen", "items.screen", "core", ScreenTitle, null, ItemsScreen(HeldForm))], "system");
-        Assert.True(shipped.Ok, string.Join("; ", shipped.Problems));
-        var versionsBefore = await db.DefinitionVersions.CountAsync();
-        Assert.Equal(1, await s.ArchiveHeldAsync("system"));
-        Assert.Equal(0, await s.ArchiveHeldAsync("system"));   // idempotent: an archived row is not published any more
-
-        using var check = w.NewContext();
-        Assert.Equal(versionsBefore, await check.DefinitionVersions.CountAsync());   // nothing deleted
-        var old = await check.Definitions.Include(d => d.Versions).SingleAsync(d => d.Kind == "form" && d.Key == "items.new");
-        Assert.Null(old.PublishedVersionId);
-        Assert.Equal(DefinitionStatus.Retired, Assert.Single(old.Versions).Status);   // kept, no longer served
-        var container = await check.Definitions.Include(d => d.PublishedVersion).SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen");
-        Assert.Contains("\"forms\"", container.PublishedVersion!.PayloadJson);
-
-        // the old key resolves from the container; the container is never served as itself
-        var (_, reader, _) = w.NewService();
-        Assert.Contains("Item held", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);
-        Assert.Contains(await reader.ListPublishedAsync("form"), d => d.Key == "items.new" && d.PayloadJson.Contains("Item held", StringComparison.Ordinal));
-        Assert.Null(await reader.GetPublishedAsync("screen", "items.screen"));
-    }
-
-    [Fact]
-    public async Task SCRUM_1315_an_edit_of_an_archived_old_key_opens_from_the_container_and_is_published_into_it()
+    public async Task SCRUM_1315_a_part_is_served_from_the_definition_that_holds_it()
     {
         var w = new DefinitionTestWorld();
         var (s, _, _) = w.NewService();
-        Assert.True((await s.ShipAsync([new ShippedDefinition("form", "items.new", "core", """{"en":"Item form","fa":"فرم مورد"}""", null, DefinitionTestWorld.Form)], "system")).Ok);
-        Assert.True((await s.ShipAsync([new ShippedDefinition("screen", "items.screen", "core", ScreenTitle, null, ItemsScreen(HeldForm))], "system")).Ok);
-        await s.ArchiveHeldAsync("system");
+        var shipped = await s.ShipAsync([Screen("items.screen", OneForm("items.new", FormTitled("Item held")))], "system");
+        Assert.True(shipped.Ok, string.Join("; ", shipped.Problems));
 
-        var (editor, _, db) = w.NewService();
-        var id = (await db.Definitions.SingleAsync(d => d.Kind == "form" && d.Key == "items.new")).DefinitionId;
-        var detail = await editor.GetAsync(id);
-        var draft = await editor.CreateDraftAsync(id, null, detail.Value!.Summary.Revision, User);
-        Assert.True(draft.Success, draft.Code);
-        Assert.Contains("Item held", draft.Value!.PayloadJson);   // what the container holds now, not the archived version
-        var saved = await editor.SaveDraftAsync(id, draft.Value.PayloadJson.Replace("Item held", "Item edited", StringComparison.Ordinal), "edit", draft.Value.Info.Revision, User);
-        var published = await editor.PublishAsync(id, saved.Value!.Info.Revision, User);
-        Assert.True(published.Success, string.Join("; ", published.Errors?.Select(e => e.Pointer + " " + e.Message) ?? []));
-
-        var (_, reader, check) = w.NewService();
-        Assert.Contains("Item edited", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);
-        var container = await check.Definitions.Include(d => d.PublishedVersion).SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen");
-        Assert.Contains("Item edited", container.PublishedVersion!.PayloadJson);
-        Assert.Equal(2, container.PublishedVersion.VersionNumber);
-    }
-
-    [Fact]
-    public async Task SCRUM_1379_an_old_key_is_published_into_a_container_of_its_own_kind()
-    {
-        var w = new DefinitionTestWorld();
-        var container = HeldMemberWorld.Model();
-        container["model"]!["origin"]!["kind"] = "model";
-        ShippedDefinition Shipped(string key, string payload) => new("model", key, "core", ScreenTitle, null, payload);
-        Assert.True((await WithScreens(w, "model").Service.ShipAsync([Shipped("desk-item", """{"titleField":"name","fields":[]}""")], "system")).Ok);
-        Assert.True((await WithScreens(w, "model").Service.ShipAsync([Shipped("desk.item", container.ToJsonString())], "system")).Ok);
-        await WithScreens(w, "model").Service.ArchiveHeldAsync("system");
-
-        var (editor, _, db) = WithScreens(w, "model");
-        var old = await db.Definitions.SingleAsync(d => d.Kind == "model" && d.Key == "desk-item");
-        var draft = await editor.CreateDraftAsync(old.DefinitionId, null, old.Revision, User);
-        Assert.True(draft.Success, draft.Code);
-        var saved = await editor.SaveDraftAsync(old.DefinitionId, draft.Value!.PayloadJson.Replace("\"Name\"", "\"Label\"", StringComparison.Ordinal), "edit", draft.Value.Info.Revision, User);
-        var published = await editor.PublishAsync(old.DefinitionId, saved.Value!.Info.Revision, User);
-
-        Assert.True(published.Success, published.Code);   // the stamp of the kind is raised once, though two rows of it are published
-        var row = await w.NewContext().Definitions.Include(d => d.PublishedVersion).SingleAsync(d => d.Kind == "model" && d.Key == "desk.item");
-        Assert.Contains("\"Label\"", row.PublishedVersion!.PayloadJson);
+        var (_, reader, _) = w.NewService();
+        Assert.Contains("Item held", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);
+        Assert.Contains(await reader.ListPublishedAsync("form"), d => d.Key == "items.new" && d.PayloadJson.Contains("Item held", StringComparison.Ordinal));
+        Assert.Null(await reader.GetPublishedAsync("screen", "items.screen"));   // it says nothing of itself
     }
 
     // ---- SCRUM-1316: customization per member ----
-
-    /// <summary>Any payload is valid: stands for the screen kind, whose own check is not under test here.</summary>
-    private sealed class AnyKind(string key) : IDefinitionKind
-    {
-        public string Key => key;
-        public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits) => [];
-        public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
-    }
-
-    /// <summary>The real service and store over the world's database, with a screen kind (a same-key screen row is its own container).</summary>
-    private static (PEMS.Persistence.Services.DefinitionService Service, PEMS.Persistence.Services.DefinitionStore Store, PEMS.Persistence.Context.PEMSDbContext Db) WithScreens(DefinitionTestWorld w, string kind = "screen")
-    {
-        var db = w.NewContext();
-        var store = new PEMS.Persistence.Services.DefinitionStore(db, new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
-        return (new PEMS.Persistence.Services.DefinitionService(db, new IDefinitionKind[] { new PEMS.Web.Definitions.FormDefinitionKind(), new AnyKind(kind) }, w.Limits, store), store, db);
-    }
 
     private static string FormTitled(string en) => DefinitionTestWorld.Form.Replace("\"en\":\"Item\"", $"\"en\":\"{en}\"", StringComparison.Ordinal);
 
@@ -516,13 +422,13 @@ public class DefinitionServiceTests
     public async Task SCRUM_1318_a_container_no_longer_shipped_is_archived_once_others_serve_all_it_holds(string old)
     {
         var w = new DefinitionTestWorld();
-        var (s, _, _) = WithScreens(w);
+        var (s, _, _) = w.NewService();
         // the version before shipped one shared screen; the new one ships its two forms in two containers
         Assert.True((await s.ShipAsync([Screen(old, TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
         IReadOnlyList<ShippedDefinition> package = [Screen("items.a", OneForm("items.new", FormTitled("New now"))), Screen("items.b", OneForm("items.edit", FormTitled("Edit now")))];
         Assert.True((await s.ShipAsync(package, "system")).Ok);
 
-        var (start, _, db) = WithScreens(w);
+        var (start, _, db) = w.NewService();
         var versions = await db.DefinitionVersions.CountAsync();
         Assert.Equal(0, await start.ArchiveUnshippedAsync([]));   // no package: nothing is said about what no longer ships
         var kept = new List<string>();
@@ -530,7 +436,7 @@ public class DefinitionServiceTests
         Assert.Equal(0, await start.ArchiveUnshippedAsync(package, default, kept));   // idempotent
         Assert.Empty(kept);
 
-        var (_, reader, check) = WithScreens(w);
+        var (_, reader, check) = w.NewService();
         Assert.Equal(versions, await check.DefinitionVersions.CountAsync());   // nothing deleted
         var shared = await check.Definitions.Include(d => d.Versions).SingleAsync(d => d.Key == old);
         Assert.Null(shared.PublishedVersionId);
@@ -549,7 +455,7 @@ public class DefinitionServiceTests
     public async Task SCRUM_1318_a_container_no_longer_shipped_stays_while_it_serves_something_or_is_not_the_products_own(string why)
     {
         var w = new DefinitionTestWorld();
-        var (s, _, db) = WithScreens(w);
+        var (s, _, db) = w.NewService();
         Assert.True((await s.ShipAsync([Screen("items.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
         IReadOnlyList<ShippedDefinition> package = why switch
         {
@@ -560,7 +466,7 @@ public class DefinitionServiceTests
         Assert.True((await s.ShipAsync(package, "system")).Ok);
         db.ChangeTracker.Clear();
         var row = await db.Definitions.SingleAsync(d => d.Key == "items.shared");
-        if (why == "draft") Assert.NotNull((await WithScreens(w).Service.CreateDraftAsync(row.DefinitionId, null, row.Revision, User)).Value);
+        if (why == "draft") Assert.NotNull((await w.NewService().Service.CreateDraftAsync(row.DefinitionId, null, row.Revision, User)).Value);
         if (why == "customized") row.IsCustomized = true;
         if (why == "customer") row.Origin = DefinitionOrigin.Customer;
         if (why == "used")
@@ -572,10 +478,10 @@ public class DefinitionServiceTests
         if (why != "draft") await db.SaveChangesAsync();
 
         var kept = new List<string>();
-        Assert.Equal(0, await WithScreens(w).Service.ArchiveUnshippedAsync(package, default, kept));
+        Assert.Equal(0, await w.NewService().Service.ArchiveUnshippedAsync(package, default, kept));
         string[] named = why == "customer" ? [] : ["screen items.shared"];   // a customer's own container is no business of the package
         Assert.Equal(named, kept);
-        var (_, reader, check) = WithScreens(w);
+        var (_, reader, check) = w.NewService();
         Assert.NotNull((await check.Definitions.SingleAsync(d => d.Key == "items.shared")).PublishedVersionId);
         Assert.NotNull(await reader.GetPublishedAsync("form", "items.edit"));
     }
@@ -584,138 +490,50 @@ public class DefinitionServiceTests
     public async Task SCRUM_1485_a_container_the_product_took_a_part_from_is_archived_with_the_rest_of_it()
     {
         var w = new DefinitionTestWorld();
-        var (s, _, _) = WithScreens(w);
+        var (s, _, _) = w.NewService();
         Assert.True((await s.ShipAsync([Screen("core.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
         IReadOnlyList<ShippedDefinition> package = [Screen("items.a", OneForm("items.new", FormTitled("New now")))];
         Assert.True((await s.ShipAsync(package, "system")).Ok);
 
         var kept = new List<string>();
-        Assert.Equal(1, await WithScreens(w).Service.ArchiveUnshippedAsync(package, default, kept));
+        Assert.Equal(1, await w.NewService().Service.ArchiveUnshippedAsync(package, default, kept));
         Assert.Empty(kept);
-        var (_, reader, _) = WithScreens(w);
+        var (_, reader, _) = w.NewService();
         Assert.Contains("New now", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);   // the old one stood in front of it
         Assert.Null(await reader.GetPublishedAsync("form", "items.edit"));
-    }
-
-    /// <summary>A screen container with a head that says which old screens it replaces, holding one form.</summary>
-    private static string Replacing(string form, params string[] replaces) => new System.Text.Json.Nodes.JsonObject
-    {
-        ["screen"] = new System.Text.Json.Nodes.JsonObject { ["module"] = "items", ["slug"] = "new-one", ["replaces"] = new System.Text.Json.Nodes.JsonArray(replaces.Select(r => (System.Text.Json.Nodes.JsonNode?)r).ToArray()) },
-        ["forms"] = new System.Text.Json.Nodes.JsonObject { ["items.new-one"] = Member(form) },
-    }.ToJsonString();
-
-    [Theory]
-    [InlineData("untouched")]
-    [InlineData("customized")]
-    public async Task SCRUM_1250_a_screen_that_replaces_an_old_one_archives_it_even_while_it_still_serves_a_definition(string why)
-    {
-        var w = new DefinitionTestWorld();
-        var (s, _, db) = WithScreens(w);
-        // the old screen of an earlier version, which still serves the form items.old (no other container holds it: the case ArchiveUnshipped keeps published)
-        Assert.True((await s.ShipAsync([Screen("items.old-one", OneForm("items.old", FormTitled("Old")))], "system")).Ok);
-        if (why == "customized") { var row = await db.Definitions.SingleAsync(d => d.Key == "items.old-one"); row.IsCustomized = true; await db.SaveChangesAsync(); }
-        IReadOnlyList<ShippedDefinition> package = [Screen("items.new-one", Replacing(FormTitled("New"), "old-one", "other.gone"))];
-        Assert.True((await s.ShipAsync(package, "system")).Ok);
-
-        var (start, _, _) = WithScreens(w);
-        Assert.Equal(0, await start.ArchiveReplacedAsync([]));          // no package: nothing is said
-        var told = new List<string>();
-        Assert.Equal(1, await start.ArchiveReplacedAsync(package, default, told));
-        Assert.Equal(0, await start.ArchiveReplacedAsync(package, default, told));   // idempotent
-        Assert.Equal(why == "customized" ? ["screen items.old-one"] : [], told);
-
-        var (_, reader, check) = WithScreens(w);
-        var old = await check.Definitions.Include(d => d.Versions).SingleAsync(d => d.Key == "items.old-one");
-        Assert.Null(old.PublishedVersionId);
-        Assert.Equal(DefinitionStatus.Retired, Assert.Single(old.Versions).Status);   // kept in the history, nothing deleted
-        Assert.NotNull((await check.Definitions.SingleAsync(d => d.Key == "items.new-one")).PublishedVersionId);   // the replacing screen stays
-        Assert.Null(await reader.GetPublishedAsync("form", "items.old"));
-        Assert.NotNull(await reader.GetPublishedAsync("form", "items.new-one"));
-    }
-
-    [Fact]
-    public void SCRUM_1250_replaced_names_the_screen_containers_and_pages_of_the_old_slugs_and_never_the_screen_itself()
-    {
-        var payload = System.Text.Json.Nodes.JsonNode.Parse("""{ "screen": { "module": "core", "slug": "x", "replaces": ["a", "vdr.b", "x", " "] } }""")!.AsObject();
-        Assert.Equal([("screen", "core.a"), ("page", "a"), ("screen", "vdr.b"), ("page", "b")], DefinitionSections.Replaced("screen", "core.x", payload));
-        Assert.Empty(DefinitionSections.Replaced("model", "core.x", payload));   // only a screen may replace
-        Assert.Empty(DefinitionSections.Replaced("screen", "core.x", System.Text.Json.Nodes.JsonNode.Parse("""{ "screen": { "module": "core" } }""")!.AsObject()));
     }
 
     [Fact]
     public async Task SCRUM_1316_a_product_upgrade_of_a_customized_container_upgrades_every_member_the_customer_did_not_change()
     {
         var w = new DefinitionTestWorld();
-        var (s, _, db) = WithScreens(w);
+        var (s, _, db) = w.NewService();
         Assert.True((await s.ShipAsync([new ShippedDefinition("screen", "items.screen", "core", ScreenTitle, null, TwoForms(FormTitled("New v1"), FormTitled("Edit v1")))], "system")).Ok);
 
         // the customer changes one member (items.new) of the container
         var id = (await db.Definitions.SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen")).DefinitionId;
-        var (editor, _, _) = WithScreens(w);
+        var (editor, _, _) = w.NewService();
         var detail = await editor.GetAsync(id);
         var draft = await editor.CreateDraftAsync(id, null, detail.Value!.Summary.Revision, User);
         var saved = await editor.SaveDraftAsync(id, draft.Value!.PayloadJson.Replace("New v1", "New mine", StringComparison.Ordinal), "mine", draft.Value.Info.Revision, User);
         Assert.True((await editor.PublishAsync(id, saved.Value!.Info.Revision, User)).Success);
 
         // the product ships a new version of both members: the customer's member stays, the other one is upgraded
-        var (shipper, _, _) = WithScreens(w);
+        var (shipper, _, _) = w.NewService();
         var result = await shipper.ShipAsync([new ShippedDefinition("screen", "items.screen", "core", ScreenTitle, null, TwoForms(FormTitled("New v2"), FormTitled("Edit v2")))], "system");
         Assert.True(result.Ok, string.Join("; ", result.Problems));
         Assert.Equal(new[] { "screen items.screen: form items.new" }, result.KeptMembers);
 
-        var (_, reader, check) = WithScreens(w);
+        var (_, reader, check) = w.NewService();
         Assert.Contains("New mine", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);
         Assert.Contains("Edit v2", (await reader.GetPublishedAsync("form", "items.edit"))!.PayloadJson);
         var row = await check.Definitions.SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen");
         Assert.True(row.IsCustomized);   // one member is still the customer's
 
         // a second run of the same package changes nothing
-        var (again, _, _) = WithScreens(w);
+        var (again, _, _) = w.NewService();
         var rerun = await again.ShipAsync([new ShippedDefinition("screen", "items.screen", "core", ScreenTitle, null, TwoForms(FormTitled("New v2"), FormTitled("Edit v2")))], "system");
         Assert.Equal((1, 0), (rerun.Unchanged, rerun.KeptMembers?.Count ?? 0));
-    }
-
-    /// <summary>A same-key screen container: its head is the old screen m.s (purpose <paramref name="purpose"/>), and it holds the form items.new.</summary>
-    private static string SameKeyScreen(string purpose) => new System.Text.Json.Nodes.JsonObject
-    {
-        ["screen"] = new System.Text.Json.Nodes.JsonObject
-        {
-            ["module"] = "m", ["slug"] = "s", ["purpose"] = purpose,
-            ["origin"] = new System.Text.Json.Nodes.JsonObject { ["kind"] = "screen", ["key"] = "m.s", ["props"] = new System.Text.Json.Nodes.JsonArray("purpose") },
-        },
-        ["forms"] = new System.Text.Json.Nodes.JsonObject { ["items.new"] = Member(FormTitled("Held")) },
-    }.ToJsonString();
-
-    [Fact]
-    public async Task SCRUM_1316_a_same_key_row_customized_before_the_move_keeps_its_head_and_serves_its_members_from_the_container()
-    {
-        var w = new DefinitionTestWorld();
-        var (s, _, db) = WithScreens(w);
-        // before the move: the old screen m.s shipped flat, then customized
-        Assert.True((await s.ShipAsync([new ShippedDefinition("screen", "m.s", "core", ScreenTitle, null, """{"purpose":"list"}""")], "system")).Ok);
-        var id = (await db.Definitions.SingleAsync(d => d.Kind == "screen" && d.Key == "m.s")).DefinitionId;
-        var (editor, _, _) = WithScreens(w);
-        var draft = await editor.CreateDraftAsync(id, null, (await editor.GetAsync(id)).Value!.Summary.Revision, User);
-        var saved = await editor.SaveDraftAsync(id, """{"purpose":"mine"}""", "mine", draft.Value!.Info.Revision, User);
-        Assert.True((await editor.PublishAsync(id, saved.Value!.Info.Revision, User)).Success);
-
-        // the move ships the same key as a container: the customer's flat screen becomes its head, its member is served from it
-        var (shipper, _, _) = WithScreens(w);
-        var result = await shipper.ShipAsync([new ShippedDefinition("screen", "m.s", "core", ScreenTitle, null, SameKeyScreen("list"))], "system");
-        Assert.True(result.Ok, string.Join("; ", result.Problems));
-        Assert.Equal(new[] { "screen m.s: screen m.s" }, result.KeptMembers);
-        var (_, reader, _) = WithScreens(w);
-        Assert.Contains("Held", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);
-        Assert.Contains("mine", (await reader.GetPublishedAsync("screen", "m.s"))!.PayloadJson);
-
-        // a rollback to the flat version of before the move goes into the head too: the member is still served
-        var (roller, _, check) = WithScreens(w);
-        var row = await check.Definitions.SingleAsync(d => d.DefinitionId == id);
-        var rolled = await roller.RollbackAsync(id, 1, row.Revision, User);
-        Assert.True(rolled.Success, rolled.Code);
-        var (_, after, _) = WithScreens(w);
-        Assert.Contains("\"list\"", (await after.GetPublishedAsync("screen", "m.s"))!.PayloadJson);
-        Assert.Contains("Held", (await after.GetPublishedAsync("form", "items.new"))!.PayloadJson);
     }
 
     [Fact]
@@ -727,10 +545,9 @@ public class DefinitionServiceTests
             """{"name":"tag","label":{"en":"Tag","fa":"تگ"}},{"name":"dept","label":{"en":"Department","fa":"واحد"},"kind":"select","optionsFrom":"items-src"}""", StringComparison.Ordinal);
         var shipped = await s.ShipAsync([new ShippedDefinition("screen", "items.screen", "core", ScreenTitle, null, TwoForms(withOptions, FormTitled("Edit")))], "system");
         Assert.True(shipped.Ok, string.Join("; ", shipped.Problems));
-        var kinds = new IDefinitionKind[] { new PEMS.Web.Definitions.FormDefinitionKind() };
 
-        // the user of the data source is the form inside the container, by its old kind and key (not the container)
-        var impact = new PEMS.Persistence.Services.DefinitionImpactService(w.NewContext(), kinds);
+        // the user of the data source is the form inside the container, by its kind and key (not the container)
+        var impact = ImpactOf(w);
         Assert.Equal(new[] { new DefinitionUsage("form", "items.new", "options") }, await impact.UsedByAsync("data-source", "items-src"));
         var id = (await db.Definitions.SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen")).DefinitionId;
         Assert.Contains(await impact.ReferencesAsync(id), t => t.Kind == "data-source" && t.Key == "items-src" && t.Role == "options");
@@ -739,13 +556,13 @@ public class DefinitionServiceTests
         var draft = await s.CreateDraftAsync(id, null, (await s.GetAsync(id)).Value!.Summary.Revision, User);
         var editWithout = FormTitled("Edit").Replace("""{"name":"tag","label":{"en":"Tag","fa":"تگ"}}""", """{"name":"other","label":{"en":"Other","fa":"دیگر"}}""", StringComparison.Ordinal);
         Assert.True((await s.SaveDraftAsync(id, TwoForms(withOptions, editWithout), "drop", draft.Value!.Info.Revision, User)).Success);
-        var report = await new PEMS.Persistence.Services.DefinitionImpactService(w.NewContext(), kinds).PrecheckPublishAsync(id);
+        var report = await ImpactOf(w).PrecheckPublishAsync(id);
         Assert.True(report.Blocked);
         Assert.Contains(report.Items, i => i.Severity == "blocked" && i.Path == "/forms/items.edit/payload/fields/tag");
         Assert.DoesNotContain(report.Items, i => i.Path.StartsWith("/forms/items.new/", StringComparison.Ordinal) && i.Severity == "blocked");
     }
 
-    // ---- SCRUM-1317: the editor, the shipped difference and the ownership preflight read a container member by member ----
+    // ---- SCRUM-1317: the editor and the shipped difference read a container member by member ----
 
     private static string FormWith(params string[] fields)
         => DefinitionTestWorld.Form.Replace("""[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]""", "[" + string.Join(",", fields) + "]", StringComparison.Ordinal);
@@ -758,7 +575,7 @@ public class DefinitionServiceTests
     /// <summary>The customer publishes <paramref name="payload"/> as the container items.screen.</summary>
     private static async Task CustomizeItemsAsync(DefinitionTestWorld w, string payload)
     {
-        var (editor, _, db) = WithScreens(w);
+        var (editor, _, db) = w.NewService();
         var id = (await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen")).DefinitionId;
         var draft = await editor.CreateDraftAsync(id, null, (await editor.GetAsync(id)).Value!.Summary.Revision, User);
         var saved = await editor.SaveDraftAsync(id, payload, "mine", draft.Value!.Info.Revision, User);
@@ -766,13 +583,13 @@ public class DefinitionServiceTests
     }
 
     private static PEMS.Persistence.Services.DefinitionImpactService ImpactOf(DefinitionTestWorld w)
-        => new(w.NewContext(), new IDefinitionKind[] { new PEMS.Web.Definitions.FormDefinitionKind(), new AnyKind("screen") });
+        => new(w.NewContext(), HeldMemberWorld.Kinds);
 
     [Fact]
     public async Task SCRUM_767_a_publish_that_added_a_form_to_a_container_can_be_rolled_back_but_a_draft_may_not_take_a_form_out()
     {
         var w = new DefinitionTestWorld();
-        var (s, _, db) = WithScreens(w);
+        var (s, _, db) = w.NewService();
         Assert.True((await s.ShipAsync([Screen("items.screen", OneForm("items.new", FormTitled("New")))], "system")).Ok);
         await CustomizeItemsAsync(w, TwoForms(FormTitled("New"), FormTitled("Edit")));   // version 2 adds items.edit
         var id = (await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen")).DefinitionId;
@@ -783,16 +600,16 @@ public class DefinitionServiceTests
         Assert.Equal("/forms/items.edit", told.Path);
         Assert.Contains("items.edit", told.MessageFa!, StringComparison.Ordinal);
 
-        var (editor, _, _) = WithScreens(w);
+        var (editor, _, _) = w.NewService();
         var draft = await editor.CreateDraftAsync(id, null, (await editor.GetAsync(id)).Value!.Summary.Revision, User);
         await editor.SaveDraftAsync(id, OneForm("items.new", FormTitled("New")), "out", draft.Value!.Info.Revision, User);
         var publish = await ImpactOf(w).PrecheckPublishAsync(id);
         Assert.Contains(publish.Items, i => i.Severity == "blocked" && i.Path == "/forms/items.edit");
 
-        var (fresh, _, _) = WithScreens(w);
+        var (fresh, _, _) = w.NewService();
         var rolled = await fresh.RollbackAsync(id, 1, (await fresh.GetAsync(id)).Value!.Summary.Revision, User);
         Assert.True(rolled.Success, rolled.Code);
-        Assert.Null(await WithScreens(w).Store.GetPublishedAsync("form", "items.edit"));
+        Assert.Null(await w.NewService().Store.GetPublishedAsync("form", "items.edit"));
     }
 
     private sealed class FirstFieldCheck : IDefinitionKeyedCheck
@@ -806,14 +623,15 @@ public class DefinitionServiceTests
     public async Task SCRUM_1317_the_editor_checks_a_container_as_the_store_does()
     {
         var w = new DefinitionTestWorld();
-        var (s, _, db) = WithScreens(w);
+        var (s, _, db) = w.NewService();
         Assert.True((await s.ShipAsync([ItemsPackage(FormTitled("New"), FormTitled("Edit"))], "system")).Ok);
-        var services = new ServiceCollection().AddSingleton<IDefinitionKind>(new PEMS.Web.Definitions.FormDefinitionKind()).AddSingleton<IDefinitionKind>(new AnyKind("screen"))
-            .AddSingleton<IDefinitionKind>(new AnyKind("workflow")).AddSingleton<IDefinitionKeyedCheck>(new FirstFieldCheck()).BuildServiceProvider();
-        IReadOnlyList<DefinitionFieldError> Problems(string kind, string payload) => PEMS.Web.Definitions.DefinitionEditorProblems.Of(services, kind, payload);
+        var registered = new ServiceCollection().AddSingleton<IDefinitionKeyedCheck>(new FirstFieldCheck());
+        foreach (var known in HeldMemberWorld.Kinds) registered.AddSingleton(known);
+        var services = registered.BuildServiceProvider();
+        IReadOnlyList<DefinitionFieldError> Problems(string kind, string payload) => PEMS.Web.Definitions.DefinitionEditorProblems.Of(services, kind, payload, stored: true);
 
         Assert.Empty(Problems("screen", TwoForms(FormTitled("New"), FormTitled("Edit"))));
-        Assert.Empty(Problems("flow", """{"flow":{"module":"m","slug":"s","name":"N"}}"""));   // a flow has no kind of its own: what it holds is checked by its old kind
+        Assert.Empty(Problems("flow", """{"flow":{"module":"m","slug":"s","name":"N"}}"""));   // a flow is checked by its parts
 
         // a member that is not valid is found at its place, the same finding the store answers on validate
         var broken = TwoForms(FormTitled("New"), FormWith(FieldOf("tag", "text"), FieldOf("tag", "text")));   // one name twice
@@ -826,9 +644,9 @@ public class DefinitionServiceTests
         Assert.Equal(DefinitionFailure.Invalid, refused.Failure);
         Assert.Equal(refused.Errors!.Select(e => (e.Pointer, e.Code)).Order(), found.Select(e => (e.Pointer, e.Code)).Order());
 
-        // the checks that need a key are asked for each definition the container gives, under its old key
+        // the checks that need a key are asked for each part the container gives, under its key
         var summary = (await s.GetAsync(id)).Value!.Summary;
-        var keyed = Assert.Single(await PEMS.Web.Definitions.DefinitionEditorProblems.OfAsync(services, summary, TwoForms(FormTitled("New"), FormTitled("Edit")), CancellationToken.None));
+        var keyed = Assert.Single(await PEMS.Web.Definitions.DefinitionEditorProblems.OfAsync(services, summary, TwoForms(FormTitled("New"), FormTitled("Edit")), CancellationToken.None, stored: true));
         Assert.Equal(("/forms/items.edit/payload/fields/0", "core items.edit"), (keyed.Pointer, keyed.Message));
     }
 
@@ -836,13 +654,11 @@ public class DefinitionServiceTests
     public async Task SCRUM_1317_the_difference_from_shipped_of_a_held_member_is_the_one_inside_its_container()
     {
         var w = new DefinitionTestWorld();
-        var (s, _, _) = WithScreens(w);
-        Assert.True((await s.ShipAsync([new ShippedDefinition("form", "items.new", "core", ScreenTitle, null, FormTitled("Old row"))], "system")).Ok);   // the row of before the move
+        var (s, _, _) = w.NewService();
         Assert.True((await s.ShipAsync([ItemsPackage(FormTitled("New v1"), FormTitled("Edit v1"))], "system")).Ok);
-        Assert.Equal(1, await s.ArchiveHeldAsync("system"));
         async Task<List<Dictionary<string, object?>>> Rows(string key)
         {
-            var services = new ServiceCollection().AddSingleton<IDefinitionService>(WithScreens(w).Service).BuildServiceProvider();
+            var services = new ServiceCollection().AddSingleton<IDefinitionService>(w.NewService().Service).BuildServiceProvider();
             var provider = new PEMS.Web.Definitions.DefinitionUpstreamGridProvider(services.GetRequiredService<IServiceScopeFactory>());
             var request = new PEMS.Web.Definitions.GridDataRequest(new GridRequest(1, 50, [], [new GridFilter("ref", "eq", "core:form:" + key)], null), "en", ["SystemAdmin"], User, new Dictionary<string, string?>());
             return (await provider.QueryAsync(request, CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().ToList();
@@ -852,14 +668,14 @@ public class DefinitionServiceTests
         await CustomizeItemsAsync(w, TwoForms(FormTitled("New mine"), FormTitled("Edit v1")));
         var row = Assert.Single(await Rows("items.new"));
         Assert.Equal(("/title/en", "\"New mine\"", "\"New v1\"", false), ((string)row["pointer"]!, (string)row["published"]!, (string)row["shipped"]!, (bool)row["upstreamChanged"]!));
-        Assert.Equal("/p/definition-editor?ref=core%3Aform%3Aitems.new&pointer=%2Ftitle", row["openUrl"]);   // the old document's own pointer, which the editor opens by the old key
+        Assert.Equal("/p/definition-editor?ref=core%3Aform%3Aitems.new&pointer=%2Ftitle", row["openUrl"]);   // the form's own pointer, which the editor opens by its key
         Assert.Empty(await Rows("items.edit"));   // the other member is as shipped
 
         // an update of the other member only, then one of the customer's
-        Assert.True((await WithScreens(w).Service.ShipAsync([ItemsPackage(FormTitled("New v1"), FormTitled("Edit v2"))], "system")).Ok);
+        Assert.True((await w.NewService().Service.ShipAsync([ItemsPackage(FormTitled("New v1"), FormTitled("Edit v2"))], "system")).Ok);
         Assert.False((bool)Assert.Single(await Rows("items.new"))["upstreamChanged"]!);
         Assert.Empty(await Rows("items.edit"));
-        Assert.True((await WithScreens(w).Service.ShipAsync([ItemsPackage(FormTitled("New v3"), FormTitled("Edit v2"))], "system")).Ok);
+        Assert.True((await w.NewService().Service.ShipAsync([ItemsPackage(FormTitled("New v3"), FormTitled("Edit v2"))], "system")).Ok);
         row = Assert.Single(await Rows("items.new"));
         Assert.Equal(("\"New mine\"", "\"New v3\"", true), ((string)row["published"]!, (string)row["shipped"]!, (bool)row["upstreamChanged"]!));
     }

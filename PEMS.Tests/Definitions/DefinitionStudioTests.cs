@@ -20,7 +20,7 @@ public sealed class DefinitionStudioTests
         """;
 
     private const string Life = """
-        { "slug": "order-life", "model": "order", "title": { "en": "Order life", "fa": "چرخه" },
+        { "flow": { "slug": "order-life", "model": "order" },
           "statuses": [ { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" }, "final": true } ],
           "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done", "roles": [ "Buyer" ], "condition": "record.amount > 10",
                              "effects": [ { "kind": "set-field", "field": "code", "value": "X" } ] } ] }
@@ -28,7 +28,7 @@ public sealed class DefinitionStudioTests
 
     internal sealed record World(DefinitionService Definitions, DefinitionStudio Studio, KindDesigner Designer, DefinitionWorkbench Workbench, IServiceScopeFactory Scopes)
     {
-        public async Task<JsonObject> DraftAsync(string kind = "workflow")
+        public async Task<JsonObject> DraftAsync(string kind = "flow")
             => (JsonObject)JsonNode.Parse((await Definitions.GetDraftAsync((await Definitions.FindAsync("core", kind, "shop.order"))!.Id)).Value!.PayloadJson)!;
 
         public async Task<List<JsonObject>> RowsAsync(IGridDataProvider provider, Dictionary<string, string?> parameters, params (string Field, string Value)[] filters)
@@ -64,7 +64,7 @@ public sealed class DefinitionStudioTests
     [Fact]
     public async Task The_next_status_comes_with_the_step_that_leads_to_it()
     {
-        var world = await NewAsync(("model", Order), ("workflow", Life));
+        var world = await NewAsync(("model", Order), ("flow", Life));
         Done(await world.Studio.SaveNextStatusAsync(Flow, "done", "Archived", "بایگانی", "true", "secondary", "Archive", "بایگانی کردن", "Buyer", User));
         var flow = await world.DraftAsync();
         Assert.Equal(["draft", "done", "archived"], Slug.SlugsIn(flow["statuses"]));
@@ -78,7 +78,7 @@ public sealed class DefinitionStudioTests
     [Fact]
     public async Task A_new_status_goes_with_its_steps_and_a_published_one_is_only_retired()
     {
-        var world = await NewAsync(("model", Order), ("workflow", Life));
+        var world = await NewAsync(("model", Order), ("flow", Life));
         Done(await world.Studio.RemoveItemAsync(Flow, "statuses", "done", User));
         var flow = await world.DraftAsync();
         Assert.Equal(["draft"], Slug.SlugsIn(flow["statuses"]));
@@ -215,7 +215,7 @@ public sealed class DefinitionStudioTests
     [Fact]
     public async Task A_step_is_saved_with_its_condition_as_rows_and_a_status_with_its_colour()
     {
-        var world = await NewAsync(("model", Order), ("workflow", Life));
+        var world = await NewAsync(("model", Order), ("flow", Life));
         var values = Assert.Single(await world.Designer.SlugItemAsync(Flow, "transitions", "finish", culture: "en"));
         Assert.Equal(("amount | more | 10", "all", "", "Sets \"Code\" to X."), (values.ConditionRows, values.ConditionMatch, values.ConditionText, values.Effects));
 
@@ -228,7 +228,7 @@ public sealed class DefinitionStudioTests
         Assert.Equal("danger", (string?)(await world.DraftAsync())["statuses"]![1]!["tone"]);
         Done(await world.Designer.SaveWorkflowStatusAsync(Flow, "done", "done", "Done", "انجام‌شده", null, "true", User, "auto"));
         Assert.Null((await world.DraftAsync())["statuses"]![1]!["tone"]);
-        Assert.Contains(new WorkflowDefinitionKind().Validate(Life.Replace("\"final\": true", "\"final\": true, \"tone\": \"pink\""), new DefinitionLimits()), e => e.Pointer == "/statuses/1/tone");
+        Assert.Contains(new WorkflowDefinitionKind().Validate(DefinitionSections.HeadOf("flow", "shop.order", Life.Replace("\"final\": true", "\"final\": true, \"tone\": \"pink\""))!, new DefinitionLimits()), e => e.Pointer == "/statuses/1/tone");
     }
 
     [Fact]
@@ -249,7 +249,7 @@ public sealed class DefinitionStudioTests
     [Fact]
     public async Task The_picture_of_a_flow_has_its_addresses_and_an_absent_flow_the_way_to_make_it()
     {
-        var world = await NewAsync(("model", Order), ("workflow", Life));
+        var world = await NewAsync(("model", Order), ("flow", Life));
         var parameters = new Dictionary<string, string?> { ["boxUrl"] = "/f/box?ref={ref}&slug={slug}", ["stepUrl"] = "/f/step?slug={slug}", ["addUrl"] = "/f/next?after={slug}", ["joinUrl"] = "/f/step?from={from}&to={to}", ["missingUrl"] = "/f/make?ref=core:model:{module}.{model}" };
         var provider = new FlowDiagramProvider(world.Scopes);
         Assert.Empty(provider.ValidateParameters((JsonObject)JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(parameters))!));

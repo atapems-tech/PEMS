@@ -34,9 +34,9 @@ public sealed class StagedImportReadGateSqlTests
         Assert.Equal((1, 2), (await CountAsync(h, ["SystemAdmin"], batch), await RowsAsync(h, ["SystemAdmin"], batch)));
 
         var grid = new RecordGridProvider(h.Scopes);
-        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportStageAction.BatchRecordType, "id", batch), CancellationToken.None));
-        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportStageAction.RowRecordType, "batch", batch), CancellationToken.None));
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Request(["Viewer"], StagedImportStageAction.RowRecordType, "batch", batch), CancellationToken.None));
+        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportSqlHarness.Batches, "id", batch), CancellationToken.None));
+        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportSqlHarness.Rows, "batch", batch), CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Request(["Viewer"], StagedImportSqlHarness.Rows, "batch", batch), CancellationToken.None));
     }
 
     [Fact]
@@ -66,9 +66,9 @@ public sealed class StagedImportReadGateSqlTests
 
     /// <summary>How many rows of the batch table the roles read for <paramref name="batch"/> (the record grid with the row access of the read).</summary>
     private static async Task<int> CountAsync(StagedImportSqlHarness h, string[] roles, string batch)
-        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportStageAction.BatchRecordType, "id", batch), CancellationToken.None)).Total;
+        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportSqlHarness.Batches, "id", batch), CancellationToken.None)).Total;
 
     /// <summary>How many staged rows of <paramref name="batch"/> the roles read.</summary>
     private static async Task<int> RowsAsync(StagedImportSqlHarness h, string[] roles, string batch)
-        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportStageAction.RowRecordType, "batch", batch), CancellationToken.None)).Total;
+        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportSqlHarness.Rows, "batch", batch), CancellationToken.None)).Total;
 }

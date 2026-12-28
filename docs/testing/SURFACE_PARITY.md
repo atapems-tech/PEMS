@@ -22,7 +22,6 @@ memory fails it, and a new seeder that writes roles or grants must be added):
 | `IdentitySeeder` | it makes the first administrator through the Identity managers; the roles come from the permission sets |
 | `SystemDefinitionSeeder` | the world reads the shipped files directly; the database owner serves the same rows (`DefinitionCutoverTests`) |
 | `RecordSchemaApplier`, `ModelSchemaApplier` | they create record and model tables: SQL Server |
-| `AdminDefinitionSync` | it writes the `[admin]` tables: SQL Server |
 | `ModelLegacyViews`, `RecordRollups` | they move saved views and update model rows: SQL Server |
 | `RecordReferenceDataApplier` | it writes rows into record tables: SQL Server |
 
