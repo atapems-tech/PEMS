@@ -64,6 +64,24 @@ public static class WhereSql
         };
     }
 
+    /// <summary>Whether the word asks about the reader and not about a field of the row: <c>activeEmployee</c>, <c>noEmployee</c>, <c>candidate</c>.</summary>
+    public static bool IsReaderWord(string name) => name is RecordRowAccess.ActiveEmployee or RecordRowAccess.NoEmployee or RecordRowAccess.Candidate;
+
+    /// <summary>The reader's employee is active; the account belongs to no employee; or the employee is a selected candidate of the row's open flow task.
+    /// Nobody fits without a reader.</summary>
+    public static string ReaderWord(RecordType type, string name, string? userName, Func<object?, string> param) => name switch
+    {
+        _ when userName is null => Never,
+        RecordRowAccess.ActiveEmployee => "EXISTS (SELECT 1 FROM [AspNetUsers] a_au INNER JOIN [Employees] a_ae ON a_ae.[EmployeeId] = a_au.[EmployeeId] WHERE "
+            + $"a_au.[UserName] = {param(userName)} AND a_ae.[IsActive] = 1)",
+        RecordRowAccess.NoEmployee => $"EXISTS (SELECT 1 FROM [AspNetUsers] n_u WHERE n_u.[UserName] = {param(userName)} AND n_u.[EmployeeId] IS NULL)",
+        RecordRowAccess.Candidate when RecordSql.IsModelKey(type.FlowKey, out var module, out var model)
+            => "EXISTS (SELECT 1 FROM [admin].[workflow-task] c_t INNER JOIN [admin].[workflow-candidate] c_c ON c_c.[task] = c_t.[id] INNER JOIN "
+                + $"[AspNetUsers] c_u ON c_u.[EmployeeId] = c_c.[employee] WHERE c_t.[module] = {param(module)} AND c_t.[model] = {param(model)} AND "
+                + $"c_t.[record] = {RecordSql.Column(type, "id")} AND c_t.[closed-at] IS NULL AND c_c.[selected] = 1 AND c_u.[UserName] = {param(userName)})",
+        _ => Never,
+    };
+
     /// <summary>The membership of an <c>exists</c> on rows of <paramref name="type"/> read from its own table (no alias).</summary>
     public static string Membership(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param,
         Func<string, AdoptedTable?>? entity = null, Func<string, string?>? own = null)
@@ -83,7 +101,7 @@ public static class WhereSql
         if (exists[RecordWhereGroups.Under] is JsonObject under)
             conditions.Add(Column(Str(under["member"])) is { } column ? RecordWhereGroups.UnderCondition(under, column, userName, param) : null);
         if (Str(exists["expr"]) is { } expression) conditions.Add(Expression(expression, Column));
-        if (On(exists[RecordRowAccess.ActiveEmployee])) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));
+        if (On(exists[RecordRowAccess.ActiveEmployee])) conditions.Add(ReaderWord(type, RecordRowAccess.ActiveEmployee, userName, param));
         return conditions.Contains(null) ? Never
             : $"EXISTS (SELECT 1 FROM {member.Table} w_m WHERE {string.Join(" AND ", conditions.Where(c => c != Always))})";
 

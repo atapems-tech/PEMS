@@ -63,6 +63,11 @@ public static partial class RecordRowAccess
                 + $"\"null\": true | false }}.");
     }
 
+    private static List<JsonNode?> Values(JsonNode? value)
+        => value is not JsonObject o ? [value] : (o["in"] ?? o["notIn"]) is JsonArray list ? list.ToList() : [];
+
+    private static bool? IsEmptyTest(JsonNode? value) => value is JsonObject { Count: 1 } o && IsYesNo(o["null"]) ? On(o["null"]) : null;
+
     private static void CheckForWhom(JsonObject rule, string at, List<DefinitionFieldError> errors)
     {
         var forWhom = (rule["roles"] is null ? 0 : 1) + (rule["permission"] is null ? 0 : 1) + (rule["everyone"] is null ? 0 : 1);

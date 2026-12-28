@@ -51,7 +51,7 @@ public sealed class RecordWhereTests
     public void A_where_of_the_old_grammar_reads_as_before()
     {
         var (sql, parameters) = Read("""{ "title": "Pump", "sprint": null, "assigned-to": { "notIn": [3, 4] }, "owner-user": "$user" }""");
-        Assert.Equal(" WHERE [title] = @p0 AND [sprint] IS NULL AND ([assigned-to] IS NULL OR [assigned-to] <> @p1) AND ([assigned-to] IS NULL OR [assigned-to] <> @p2) AND [owner-user] = @p3", sql);
+        Assert.Equal(" WHERE [title] = @p0 AND [sprint] IS NULL AND ([assigned-to] IS NULL OR [assigned-to] NOT IN (@p1, @p2)) AND [owner-user] = @p3", sql);
         Assert.Equal(new object?[] { "Pump", 3, 4, "sara" }, parameters);
     }
 

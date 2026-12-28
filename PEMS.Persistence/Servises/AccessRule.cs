@@ -13,7 +13,7 @@ public sealed record HeldRole(int? Id, string Name, string? Scope = null, string
 /// cookie have no scope, those of a known user do.</summary>
 public static class AccessRule
 {
-    private static readonly HashSet<string> IndependentApprovals = new(StringComparer.Ordinal) { "ProcurementPackage", "Tender", "PurchaseOrder", "Contracts" };
+    private static readonly HashSet<string> IndependentApprovals = ["ProcurementPackage", "Tender", "PurchaseOrder", "Contracts"];
 
     /// <summary>The rights even the administrator holds only by a grant of their own: the emergency override, and the approvals another person has to
     /// give. No installation grants them to the administrator.</summary>
@@ -52,8 +52,8 @@ public static class AccessRule
     /// <summary>The users a right was given to through a role, for a list of people, a notification or a rule about another person. The administrator is one of
     /// them only by a grant: who may do everything is not meant by "those who approve".</summary>
     public static IQueryable<int> Holders(PEMSDbContext db, string? right)
-        => db.UserRoles.Where(ur => db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId && g.Permission!.IsActive && g.Permission.Name == right))
-            .Select(ur => ur.UserId);
+        => db.UserRoles.Where(ur => db.RolePermissionGrants.Any(g => g.RoleId == ur.RoleId && g.IsActive && g.Permission!.IsActive
+            && g.Permission.Name == right)).Select(ur => ur.UserId);
 
     /// <summary>The roles of these <paramref name="names"/>, the stored ones first.</summary>
     internal static async Task<List<HeldRole>> RolesAsync(PEMSDbContext db, IEnumerable<string> names, CancellationToken ct = default)
