@@ -49,11 +49,12 @@
               "storyPoints",
               { "assigneeEmployeeId": "assigned-to" }
             ]
-          }
+          },
+          "values": { "workSpaceId": "{space}" }
         },
         {
           "handler": "record.number",
-          "when": "not isEmpty(values.workSpaceId)",
+          "when": "not isEmpty({given})",
           "id": "step:item.id",
           "into": ["item-key"],
           "pattern": "{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"
@@ -649,7 +650,7 @@
           },
           {
             "key": "subtask",
-            "url": "/f/tm-create-subtask?parentId={id}&workSpaceId={raw.workSpaceId}&typeId={raw.subtaskTypeId}&sprintId={raw.sprintId}",
+            "url": "/f/tm-create-subtask?parentId={id}&typeId={raw.subtaskTypeId}&sprintId={raw.sprintId}",
             "showWhen": "row.canCreateSubtask == true",
             "label": { "en": "Subtask", "fa": "زیروظیفه" }
           },
@@ -906,7 +907,7 @@
           "title": { "en": "The task was created.", "fa": "وظیفه ایجاد شد." },
           "success": { "en": "The task was created.", "fa": "وظیفه ایجاد شد." },
           "redirect": "/p/task-details?id={item.id}",
-          "steps": [{ "use": "new-task-of-a-space" }]
+          "steps": [{ "use": "new-task-of-a-space", "with": { "space": "field:workSpaceId", "given": "values.workSpaceId" } }]
         },
         "reads": {
           "tm-assignee-options-opts": {
@@ -1136,13 +1137,15 @@
           "title": { "en": "The task was created.", "fa": "وظیفه ایجاد شد." },
           "success": { "en": "The task was created.", "fa": "وظیفه ایجاد شد." },
           "redirect": "/p/task-details?id={parentId}",
-          "steps": [{ "use": "new-task-of-a-space" }]
+          "steps": [
+            { "as": "parent", "handler": "record.read", "id": "field:parentId" },
+            { "use": "new-task-of-a-space", "with": { "space": "step:parent.work-space", "given": "steps.parent['work-space']" } }
+          ]
         },
         "record": "parentId",
         "fields": [
-          { "name": "workSpaceId", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "required": true },
-          { "name": "typeId", "label": { "en": "Type id", "fa": "شناسه نوع" }, "kind": "number", "required": true },
-          { "name": "sprintId", "label": { "en": "Sprint id", "fa": "شناسه اسپرینت" }, "kind": "number" },
+          { "field": "type", "required": true, "optionsFrom": "tm-item-type-options-opts", "optionsArgs": { "id": "parentId" } },
+          { "field": "sprint", "optionsFrom": "tm-sprint-options-of-a-task", "optionsArgs": { "id": "parentId" } },
           { "name": "title", "span": 2 }
         ]
       },
@@ -1156,6 +1159,16 @@
           "steps": [{ "handler": "record.update", "gate": "edit", "version": "rowVersion", "stale": { "use": "changed-by-someone-else" } }]
         },
         "reads": {
+          "tm-parent-options": {
+            "title": { "en": "Tasks of the same space", "fa": "وظایف همان فضا" },
+            "permission": "Task.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "label": "{item-key} - {title}",
+            "order": "item-key",
+            "where": { "id": { "ne": "param:id" }, "exists": { "model": "tasks.item", "match": { "work-space": "work-space" }, "where": { "id": "param:id" } } },
+            "keepCurrent": { "id": "param:id", "model": "tasks.item", "field": "parent", "suffix": { "fa": "کنونی", "en": "current" } }
+          },
           "tm-item-type-options-opts": {
             "title": { "en": "Types of a task", "fa": "انواع وظیفه" },
             "permission": "Task.View",
@@ -1171,7 +1184,7 @@
         "record": "id",
         "fields": [
           { "use": "row-version" },
-          { "field": "parent", "label": { "en": "Parent id", "fa": "شناسه والد" }, "kind": "number", "optionsFrom": null },
+          { "field": "parent", "optionsFrom": "tm-parent-options", "optionsArgs": { "id": "id" }, "searched": true },
           { "field": "title", "span": 2 },
           { "field": "description", "maxLength": 8000 },
           { "field": "type", "optionsFrom": "tm-item-type-options-opts", "optionsArgs": { "id": "id" } },

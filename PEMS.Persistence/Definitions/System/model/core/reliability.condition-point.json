@@ -55,6 +55,7 @@
         },
         { "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate" }
       ],
+      "of-the-asked-equipment": { "$when": [{ "param": "equipmentId", "given": true, "where": { "equipment": "param:equipmentId" } }] },
       "chosen-point": {
         "as": "p",
         "handler": "record.read",
@@ -405,13 +406,28 @@
           ]
         },
         "fields": [
-          { "field": "equipment", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "number", "required": null },
-          { "name": "pointId", "kind": "number", "label": { "en": "Point id (shown in the points table)", "fa": "شناسه نقطه (در جدول نقاط)" }, "required": true },
+          { "field": "equipment", "kind": "number", "hidden": true, "required": null },
+          {
+            "name": "pointId",
+            "kind": "select",
+            "label": { "en": "Monitoring point", "fa": "نقطه پایش" },
+            "optionsFrom": "condition-point-choices",
+            "optionsArgs": { "equipmentId": "equipmentId" },
+            "searched": true,
+            "required": true
+          },
           { "name": "readingDate", "kind": "date", "label": { "en": "Reading date", "fa": "تاریخ قرائت" }, "required": true },
           { "name": "value", "kind": "number", "label": { "en": "Value", "fa": "مقدار" }, "required": true },
           { "name": "source", "kind": "select", "required": true, "optionsFrom": "reliability.condition-reading.source.options" },
           { "name": "notes", "maxLength": 500 },
-          { "name": "instrumentId", "label": { "en": "Instrument id (optional)", "fa": "شناسه ابزار (اختیاری)" }, "kind": "number" }
+          {
+            "name": "instrumentId",
+            "kind": "select",
+            "label": { "en": "Instrument (optional)", "fa": "ابزار (اختیاری)" },
+            "optionsFrom": "condition-point-instruments",
+            "optionsArgs": { "equipmentId": "equipmentId" },
+            "searched": true
+          }
         ]
       },
       "reliability-cm-reading-mark-review": {
@@ -469,8 +485,10 @@
         "fields": [
           {
             "name": "readingId",
-            "label": { "en": "Reading id (last reading id in the points table)", "fa": "شناسه قرائت (آخرین قرائت در جدول نقاط)" },
-            "kind": "number",
+            "kind": "select",
+            "label": { "en": "Reading", "fa": "قرائت" },
+            "optionsFrom": "condition-reading-choices",
+            "searched": true,
             "required": true
           }
         ],
@@ -511,7 +529,7 @@
         },
         "columns": 1,
         "record": "pointId",
-        "fields": [{ "field": "evaluation-profile", "label": { "en": "Evaluation profile id (empty to clear)", "fa": "شناسه پروفایل (خالی برای حذف)" }, "kind": "number" }]
+        "fields": [{ "field": "evaluation-profile", "label": { "en": "Evaluation profile (empty to clear)", "fa": "پروفایل ارزیابی (خالی برای حذف)" }, "optionsFrom": "condition-point-profiles", "searched": true }]
       },
       "reliability-cbm-strategy-create": {
         "title": { "en": "Create a CBM strategy", "fa": "ایجاد استراتژی CBM" },
@@ -971,6 +989,45 @@
       }
     },
     "sources": {
+      "condition-point-choices": {
+        "title": { "en": "Monitoring points", "fa": "نقاط پایش" },
+        "permission": "Reliability.Edit",
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "{equipment.tag-number} - {tag} #{id}",
+        "order": "tag",
+        "where": { "use": "of-the-asked-equipment" }
+      },
+      "condition-point-instruments": {
+        "title": { "en": "Instruments of an equipment", "fa": "ابزارهای یک تجهیز" },
+        "permission": "Reliability.Edit",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "assets.instrument",
+        "label": "{equipment.tag-number} - {instrument-type} #{id}",
+        "order": "instrument-type",
+        "where": { "use": "of-the-asked-equipment" }
+      },
+      "condition-reading-choices": {
+        "title": { "en": "Readings, the latest first", "fa": "قرائت‌ها، تازه‌ترین نخست" },
+        "permission": "Reliability.Edit",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "reliability.condition-reading",
+        "label": "{point.tag} - {reading-date} - {value} #{id}",
+        "order": "-reading-date",
+        "activeOnly": false
+      },
+      "condition-point-profiles": {
+        "title": { "en": "Evaluation profiles of a condition point", "fa": "پروفایل‌های ارزیابی نقطه پایش" },
+        "permission": "Reliability.Edit",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "maintenance.evaluation-profile",
+        "label": "code",
+        "model": "reliability.condition-point",
+        "field": "evaluation-profile"
+      },
       "condition-point-rows": {
         "use": "point-with-last-reading",
         "title": { "en": "Active monitoring points with their last reading", "fa": "نقطه‌های پایش فعال با آخرین قرائت" },

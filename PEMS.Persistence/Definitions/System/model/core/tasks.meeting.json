@@ -139,7 +139,7 @@
           },
           "location",
           { "field": "organizer-name" },
-          { "field": "project", "kind": "number", "label": { "en": "Project id", "fa": "شناسه‌ی پروژه" } },
+          { "field": "project", "optionsFrom": "report-projects" },
           { "field": "agenda", "kind": "text", "maxLength": 2000, "span": null }
         ]
       },
@@ -155,9 +155,9 @@
           "defaults": { "is-required": true },
           "map": ["meeting", "employee", "external-name"]
         },
+        "record": "meeting",
         "fields": [
-          { "name": "meeting", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "kind": "number", "required": true },
-          { "name": "employee", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" }, "kind": "number" },
+          { "name": "employee", "kind": "select", "label": { "en": "Employee", "fa": "کارمند" }, "optionsFrom": "task-assignee-options-opts", "searched": true },
           { "name": "external-name", "label": { "en": "Outside name", "fa": "نام فرد بیرونی" }, "maxLength": 200 }
         ],
         "columns": 1
@@ -168,7 +168,7 @@
         "actionKey": "task-add-meeting-item",
         "columns": 1,
         "record": "relatedId",
-        "fields": ["title", { "name": "assignedToEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } }, { "name": "dueDate", "kind": "date" }]
+        "fields": ["title", { "name": "assignedToEmployeeId", "kind": "select", "label": { "en": "Employee", "fa": "کارمند" }, "optionsFrom": "task-assignee-options-opts", "searched": true }, { "name": "dueDate", "kind": "date" }]
       },
       "meeting-mark-attended": {
         "title": { "en": "Mark attendance", "fa": "ثبت حضور" },
