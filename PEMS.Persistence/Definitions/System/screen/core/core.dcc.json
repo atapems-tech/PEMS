@@ -38,11 +38,10 @@
             {
               "id": "kpi-pending-issue",
               "component": "kpi-tile",
-              "settings": { "variant": "minimal" },
+              "settings": { "variant": "minimal", "tone": "primary" },
               "inputs": {
                 "label": { "en": "Documents ready to issue (Approved)", "fa": "مدارک آماده‌ی صدور (تأییدشده)" },
                 "icon": "bi-send-check",
-                "tone": "primary",
                 "href": "/p/eng-docs?status=Approved"
               },
               "bindings": { "record": { "source": "/d/dcc-counts", "idField": "rowKey", "id": "1", "map": { "value": "pendingIssue" } } }
@@ -50,11 +49,10 @@
             {
               "id": "kpi-unlinked",
               "component": "kpi-tile",
-              "settings": { "variant": "minimal" },
+              "settings": { "variant": "minimal", "tone": "warning" },
               "inputs": {
                 "label": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" },
                 "icon": "bi-envelope-exclamation",
-                "tone": "warning",
                 "href": "/p/letters?folder=Inbox"
               },
               "bindings": { "record": { "source": "/d/dcc-counts", "idField": "rowKey", "id": "1", "map": { "value": "unlinkedIncoming" } } }
@@ -62,12 +60,11 @@
             {
               "id": "kpi-relationships",
               "component": "kpi-tile",
-              "settings": { "variant": "minimal" },
+              "settings": { "variant": "minimal", "tone": "info" },
               "inputs": {
                 "label": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" },
                 "value": "↗",
                 "icon": "bi-diagram-3",
-                "tone": "info",
                 "href": "/p/relationship-explorer"
               }
             }
