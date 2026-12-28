@@ -174,5 +174,7 @@ public static partial class ModelAdoptions
         => (HasSystem(type, "updated-at") ? $", {RecordSql.Column(type, "updated-at")} = {Now(type)}" : "")
             + (HasSystem(type, "updated-by") ? $", {RecordSql.Column(type, "updated-by")} = {user}" : "");
 
+    private static string Bracket(string name) => "[" + name.Replace("]", "]]") + "]";
+
     private static string TableName(IEntityType t) => $"{Bracket(t.GetSchema() ?? "dbo")}.{Bracket(t.GetTableName()!)}";
 }

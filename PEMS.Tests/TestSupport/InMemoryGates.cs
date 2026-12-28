@@ -65,7 +65,7 @@ public sealed partial class InMemoryRecordSteps
             ["title"] = await PositionAsync(services, model, row, ct) is { Started: true } at ? at.Stage : null,
         };
         var user = await ModelFlows.UserOfAsync(services, db, refused["values"], invocation, ct);
-        if (AddRow(db, model.Kind, IdOf(row), row, ModelFlow.CreateEffect(refused), invocation, user, step) is { } problem) throw new InvalidOperationException(problem.En);
+        if (AddRow(db, model.Kind, IdOf(row), row, ModelFlow.CreateEffect(refused), invocation, user, step) is { } problem) throw new InvalidOperationException(problem.ToString());
         await db.SaveChangesAsync(ct);
         if (refused[RecordGateRefusals.Denial] is JsonObject denial) await RecordGateRefusals.DenyAsync(services, db, denial, IdOf(row), row, step, invocation);
     }

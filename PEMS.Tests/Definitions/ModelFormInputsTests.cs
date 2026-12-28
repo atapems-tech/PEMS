@@ -35,4 +35,3 @@ public sealed class ModelFormInputsTests
         Assert.False((bool?)RecordFormInputs.UploadParameters(type, type.Field("document")!, "document", update: true)["required"]);
     }
 }
-}

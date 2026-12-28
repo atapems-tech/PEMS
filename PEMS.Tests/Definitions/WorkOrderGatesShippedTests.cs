@@ -114,7 +114,7 @@ public class WorkOrderGatesTableTests
         if (by is null) return ("Allowed", false);
         var (kept, problem) = ModelFlows.NewRow(Order, 1, row, Change, ModelFlow.CreateEffect(Order.Gates!.Gates[gate].Refused!), "sara", [], new FlowUser("sara", []) { Permissions = held }, posted,
             new Dictionary<string, object?> { ["by"] = by, ["title"] = "In Execution" });
-        Assert.True(kept is not null, problem?.En);
+        Assert.True(kept is not null, problem?.ToString());
         Assert.Equal(("Denied", part, "Add", "7", "sara", "InProgress", "In Execution"),
             ((string?)kept!["outcome"], (string?)kept["section"], (string?)kept["action"], (string?)kept["record-ref"], (string?)kept["changed-by-user-name"], (string?)kept["work-order-status"], (string?)kept["workflow-stage"]));
         return ((string)kept["code"]!, RecordPosting.Text(kept["is-security-event"]) is "true" or "1");
@@ -218,7 +218,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         var skill = new Skill { Name = "Welding-" + (++_seed), IsActive = true };
         var material = new MaterialItem { MaterialCode = "MM-" + _seed, Description = "Seal", IsStockItem = true, IsActive = true };
         var wh = new Warehouse { Code = "WH-" + _seed, Name = "Main", IsActive = true };
-        Ctx.Skills.Add(skill); Ctx.Set<MaterialItem>().Add(material); Ctx.Warehouses.Add(wh);
+        Ctx.Set<Skill>().Add(skill); Ctx.Set<MaterialItem>().Add(material); Ctx.Set<Warehouse>().Add(wh);
         await Ctx.SaveChangesAsync();
         Ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = material.MaterialItemId, WarehouseId = wh.WarehouseId, OnHandQuantity = 100, IsActive = true });
         await Ctx.SaveChangesAsync();
@@ -259,11 +259,11 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
     {
         var skill = (await SeedCatalogAsync()).SkillId;
         var old = new WorkOrder { EquipmentId = EquipmentId, WorkOrderNumber = "WO-OLD", WorkOrderType = "Preventive", Priority = "Medium", Status = status, IsActive = true };
-        Ctx.WorkOrders.Add(old);
+        Ctx.Set<WorkOrder>().Add(old);
         await Ctx.SaveChangesAsync();
 
         Assert.Equal(changed, await Page(DisciplineHead).AddRequiredSkill(old.WorkOrderId, skill, null, null));
-        var log = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync();
+        var log = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync();
         Assert.Equal((status, changed ? "Allowed" : "Denied", status == "Closed"), (log.WorkOrderStatus, log.Outcome, log.IsSecurityEvent));
         Assert.Null(log.WorkflowStage);
     }
@@ -276,7 +276,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         var userId = await UserForAsync(DisciplineHead);
 
         Assert.False(await Page(DisciplineHead).AddSpareUsage(created, item, 1, 5, new string('r', 700)));
-        var row = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync();
+        var row = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync();
         Assert.Equal((created, "SpareParts", "Add", item.ToString(), "Denied", "SectionNotAvailable"), (row.WorkOrderId, row.Section, row.Action, row.RecordRef, row.Outcome, row.Code));
         Assert.Equal(("Open", "Created", DisciplineHead.EmployeeId, (int?)userId, "u" + DisciplineHead.EmployeeId, "10.0.0.9"),
             (row.WorkOrderStatus, row.WorkflowStage, row.ChangedByEmployeeId, row.ChangedByUserId, row.ChangedByUserName, row.IpAddress));
@@ -287,7 +287,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
 
         // without the permission: a security event, but the work order is not finished, so no access denial
         Assert.False(await Page(Creator).AddRequiredMaterial(created, item, 1));
-        var unheld = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.Section == "RequiredMaterials");
+        var unheld = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync(l => l.Section == "RequiredMaterials");
         Assert.Equal(("MissingPermission", true), (unheld.Code, unheld.IsSecurityEvent));
         Assert.DoesNotContain(await Ctx.AuthorizationAuditLogs.AsNoTracking().ToListAsync(), a => a.ActionName.StartsWith("ChildMutation"));
 
@@ -295,7 +295,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         Assert.False((await ShippedAsync(DisciplineHead, "work-order-set-schedule", ("id", cancelled.ToString()), ("plannedStart", "2027-01-01T08:00:00"), ("plannedFinish", "2027-01-02T08:00:00"))).Success);
         var denial = (await Ctx.AuthorizationAuditLogs.AsNoTracking().ToListAsync()).Single(a => a.ActionName.StartsWith("ChildMutation"));
         Assert.Equal(("WorkOrder", "ChildMutation:Schedule.Edit", cancelled.ToString()), (denial.ResourceName, denial.ActionName, denial.ResourceId));
-        var final = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.WorkOrderId == cancelled && l.Outcome == "Denied");
+        var final = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync(l => l.WorkOrderId == cancelled && l.Outcome == "Denied");
         Assert.Equal(("WorkOrderImmutable", true), (final.Code, final.IsSecurityEvent));
     }
 
@@ -308,7 +308,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
 
         Assert.False(await page.AddSpareUsage(id, item, 1, 5, "typo"));
         Assert.Contains("WorkOrder.CorrectActuals", page.Error);
-        Assert.Equal("MissingCorrectionPermission", (await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.Section == "SpareParts")).Code);
+        Assert.Equal("MissingCorrectionPermission", (await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync(l => l.Section == "SpareParts")).Code);
         Assert.True(await Page(DisciplineHead).AddSpareUsage(id, item, 1, 5, "typo"));
     }
 
@@ -318,7 +318,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         var page = Page(DisciplineHead);
         Assert.False(await page.AddRequiredSkill(987654, (await SeedCatalogAsync()).SkillId, null, null));
         Assert.Equal("Work Order not found.", page.Error);
-        Assert.Empty(Ctx.WorkOrderChangeLogs);
+        Assert.Empty(Ctx.Set<WorkOrderChangeLog>());
     }
 
     /// <summary>H27: بقیه‌ی POSTهای فرزند (حذف مهارت/متریال، برگشت قطعه، چک‌لیست، برنامه‌ریزی، تخصیص، زمان‌بندی) روی Created / In Execution / Completion / Verification / Closed.</summary>
@@ -388,16 +388,16 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
                 await Rejected(() => page.ReturnSpareUsage(usage.MaintenanceSpareUsageId, id, 1, "reason"), async () => (await Ctx.Set<MaintenanceSpareUsage>().AsNoTracking().SingleAsync(x => x.MaintenanceSpareUsageId == usage.MaintenanceSpareUsageId)).ReturnedQuantity is null or 0, "ReturnSpareUsage");
 
             // برنامه‌ریزی / تخصیص / زمان‌بندی: فقط Planning/Preparation (دیسیپلین) و Preparation (تخصیص/زمان‌بندی)
-            var woBefore = await Ctx.WorkOrders.AsNoTracking().SingleAsync(w => w.WorkOrderId == id);
-            await Rejected(() => planner.RunAsync("work-order-set-planning", ("id", id.ToString()), ("responsibleDisciplineId", Elec.ToString())), async () => (await Ctx.WorkOrders.AsNoTracking().SingleAsync(w => w.WorkOrderId == id)).ResponsibleDisciplineId == woBefore.ResponsibleDisciplineId, "SetPlanning");
-            await Rejected(() => page.RunAsync("work-order-assign-executor", ("id", id.ToString()), ("employeeId", Executor.EmployeeId.ToString())), async () => (await Ctx.WorkOrders.AsNoTracking().SingleAsync(w => w.WorkOrderId == id)).AssignedEmployeeId == woBefore.AssignedEmployeeId, "AssignExecutor");
-            await Rejected(() => page.RunAsync("work-order-set-schedule", ("id", id.ToString()), ("plannedStart", DateTime.Today.ToString("O")), ("plannedFinish", DateTime.Today.AddDays(1).ToString("O"))), async () => (await Ctx.WorkOrders.AsNoTracking().SingleAsync(w => w.WorkOrderId == id)).PlannedStart == woBefore.PlannedStart, "SetSchedule");
+            var woBefore = await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync(w => w.WorkOrderId == id);
+            await Rejected(() => planner.RunAsync("work-order-set-planning", ("id", id.ToString()), ("responsibleDisciplineId", Elec.ToString())), async () => (await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync(w => w.WorkOrderId == id)).ResponsibleDisciplineId == woBefore.ResponsibleDisciplineId, "SetPlanning");
+            await Rejected(() => page.RunAsync("work-order-assign-executor", ("id", id.ToString()), ("employeeId", Executor.EmployeeId.ToString())), async () => (await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync(w => w.WorkOrderId == id)).AssignedEmployeeId == woBefore.AssignedEmployeeId, "AssignExecutor");
+            await Rejected(() => page.RunAsync("work-order-set-schedule", ("id", id.ToString()), ("plannedStart", DateTime.Today.ToString("O")), ("plannedFinish", DateTime.Today.AddDays(1).ToString("O"))), async () => (await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync(w => w.WorkOrderId == id)).PlannedStart == woBefore.PlannedStart, "SetSchedule");
             Assert.NotNull(page.Error);          // آخرین رد (SetSchedule) پیام مشخص دارد
         }
         Assert.True(cells >= 25, $"only {cells} rejected cells were exercised");
 
         // و در Closed هر رویداد امنیتی ثبت شده است
-        Assert.True(await Ctx.WorkOrderChangeLogs.CountAsync(l => l.WorkOrderId == closed && l.Outcome == "Denied" && l.IsSecurityEvent) >= 6);
+        Assert.True(await Ctx.Set<WorkOrderChangeLog>().CountAsync(l => l.WorkOrderId == closed && l.Outcome == "Denied" && l.IsSecurityEvent) >= 6);
     }
 
     /// <summary>A crew is made and manned under the same gate on the work order page and on the page of the crews. Only the steps up to the check run here: the writes after it are tested with SQL.</summary>
@@ -418,7 +418,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
                     ("crewId", crews[at].CrewId.ToString()));
                 Assert.True(done == passes, $"{action} on crew {at}: {error ?? "accepted"}");
             }
-        Assert.Equal(2, await Ctx.WorkOrderChangeLogs.CountAsync(l => l.WorkOrderId == closed && l.Outcome == "Denied" && l.Section == "Crew" && l.Code == "WorkOrderImmutable"));
+        Assert.Equal(2, await Ctx.Set<WorkOrderChangeLog>().CountAsync(l => l.WorkOrderId == closed && l.Outcome == "Denied" && l.Section == "Crew" && l.Code == "WorkOrderImmutable"));
 
         // on the work order page the work order is required: without one the step refuses, it does not pass
         Assert.False((await ShippedAsync(admin, "work-order-create-crew", UntilTheCheck, ("workOrderId", null), ("code", "X"))).Success);
@@ -475,7 +475,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         Assert.Equal(100, labor.Rate); Assert.Equal(150, labor.OvertimeRate); Assert.Equal(4 * 100 + 1 * 150, labor.LaborCost);   // Snapshot نرخ
         Assert.Single(Ctx.Set<MaintenanceSpareUsage>().Where(s => s.WorkOrderId == id));
 
-        var logs = await Ctx.WorkOrderChangeLogs.AsNoTracking().Where(l => l.WorkOrderId == id && l.Outcome == "Allowed" && l.Section != "ResponsibleDiscipline" && l.Section != "ExecutorAssignment").ToListAsync();   // without the planning of the arrangement
+        var logs = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().Where(l => l.WorkOrderId == id && l.Outcome == "Allowed" && l.Section != "ResponsibleDiscipline" && l.Section != "ExecutorAssignment").ToListAsync();   // without the planning of the arrangement
         Assert.Equal(2, logs.Count);
         var l1 = logs.Single(l => l.Section == "Labor");
         Assert.Equal("Add", l1.Action); Assert.Equal(userId, l1.ChangedByUserId); Assert.Equal(Executor.EmployeeId, l1.ChangedByEmployeeId);
@@ -514,7 +514,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         Assert.Equal(originalRate, Ctx.Set<WorkOrderLabor>().OrderBy(l => l.WorkOrderLaborId).First().Rate);          // رکورد قبلی دست‌نخورده
         Assert.Equal(999, Ctx.Set<WorkOrderLabor>().OrderBy(l => l.WorkOrderLaborId).Last().Rate);                    // نرخ جدید فقط برای ثبت جدید
 
-        var log = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.Outcome == "Allowed" && l.Section == "Labor" && l.Reason != null);
+        var log = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync(l => l.Outcome == "Allowed" && l.Section == "Labor" && l.Reason != null);
         Assert.Equal("forgot to log the second shift", log.Reason); Assert.Equal("Completed", log.WorkOrderStatus);
         Assert.Equal("Originating-Discipline Verification", log.WorkflowStage); Assert.Equal(userId, log.ChangedByUserId);
     }
@@ -552,7 +552,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         Assert.Equal(frozenLabor, Labor()); Assert.Equal(frozenSpares, Spares()); Assert.Equal(frozenStock, Ctx.Set<MaterialStock>().AsNoTracking().Sum(s => s.OnHandQuantity));
         Assert.Equal(history.Cost, (await Ctx.Set<MaintenanceHistory>().AsNoTracking().SingleAsync(m => m.WorkOrderId == id)).Cost);
         Assert.Empty(Ctx.Set<RequiredSkill>().Where(x => x.WorkOrderId == id));
-        Assert.True(await Ctx.WorkOrderChangeLogs.CountAsync(l => l.WorkOrderId == id && l.Outcome == "Denied" && l.IsSecurityEvent && l.WorkOrderStatus == "Closed") >= 8);   // Executor و DisciplineHead × ۴ عمل؛ Manager پیش از دروازه به‌خاطر نبود WorkOrder.Edit Forbid می‌شود
+        Assert.True(await Ctx.Set<WorkOrderChangeLog>().CountAsync(l => l.WorkOrderId == id && l.Outcome == "Denied" && l.IsSecurityEvent && l.WorkOrderStatus == "Closed") >= 8);   // Executor و DisciplineHead × ۴ عمل؛ Manager پیش از دروازه به‌خاطر نبود WorkOrder.Edit Forbid می‌شود
     }
 
     // SCRUM-554: an unknown or inactive material id is a message, not a foreign-key 500
@@ -621,7 +621,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         await page.RemoveRequiredMaterial(Ctx.Set<WorkOrderMaterial>().Single().WorkOrderMaterialId, id);
 
         Assert.Empty(Ctx.Set<RequiredSkill>()); Assert.Empty(Ctx.Set<WorkOrderMaterial>());
-        var logs = await Ctx.WorkOrderChangeLogs.AsNoTracking().Where(l => l.Action == "Remove" && l.Outcome == "Allowed").ToListAsync();
+        var logs = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().Where(l => l.Action == "Remove" && l.Outcome == "Allowed").ToListAsync();
         Assert.Contains(logs, l => l.Section == "RequiredSkills" && l.BeforeValue!.Contains("Level=Basic") && l.BeforeValue.Contains("PlannedHours=3"));
         Assert.Contains(logs, l => l.Section == "RequiredMaterials" && l.BeforeValue!.Contains("RequiredQuantity=4"));
     }
@@ -637,7 +637,7 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         var noPerm = await StepAsync(id, "reopen", Executor, "need to fix");
         Assert.False(noPerm.Success); Assert.Contains("WorkOrder.Reopen", noPerm.Error);
         Assert.Equal("Closed", (await Wo(id)).Status);
-        Assert.Contains(await Ctx.WorkOrderChangeLogs.AsNoTracking().ToListAsync(), l => l.WorkOrderId == id && l.Section == "WorkOrder" && l.Action == "Reopen" && l.Outcome == "Denied" && l.IsSecurityEvent);
+        Assert.Contains(await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().ToListAsync(), l => l.WorkOrderId == id && l.Section == "WorkOrder" && l.Action == "Reopen" && l.Outcome == "Denied" && l.IsSecurityEvent);
 
         // with the right but without a reason (blanks are none): refused
         foreach (var blank in new string?[] { null, "", "   " })
@@ -650,10 +650,10 @@ public class WorkOrderGatesShippedTests : WorkOrderGovernanceTestBase
         var ok = await StepAsync(id, "reopen", Manager, "wrong spare part quantity");
         Assert.True(ok.Success, ok.Error);
         Assert.Equal(("Completed", "verification"), ((await Wo(id)).Status, StepOf(id)));
-        Assert.Contains(Book.Of(Model, id), e => e.Step == "reopen" && e.Employee == Manager.EmployeeId && e.Comment == "wrong spare part quantity");
+        Assert.Contains(Book.Of(OrderModel, id), e => e.Step == "reopen" && e.Employee == Manager.EmployeeId && e.Comment == "wrong spare part quantity");
         Assert.Contains(await Ctx.Set<WorkOrderStatusHistory>().AsNoTracking().Where(h => h.WorkOrderId == id).ToListAsync(),
             h => h.FromStatus == "Closed" && h.ToStatus == "Completed" && h.Reason == "Reopened: wrong spare part quantity");
-        var log = await Ctx.WorkOrderChangeLogs.AsNoTracking().SingleAsync(l => l.Section == "WorkOrder" && l.Outcome == "Allowed");
+        var log = await Ctx.Set<WorkOrderChangeLog>().AsNoTracking().SingleAsync(l => l.Section == "WorkOrder" && l.Outcome == "Allowed");
         Assert.Equal("Closed", log.BeforeValue); Assert.Contains("Completed", log.AfterValue); Assert.Equal("wrong spare part quantity", log.Reason);
         Assert.Equal(("Reopen", "Closed"), (log.Action, log.WorkOrderStatus)); Assert.Contains(" @ ", log.AfterValue);   // SCRUM-1385: its own word, the status it left and the stage it went to
         Assert.Equal(Manager.EmployeeId, log.ChangedByEmployeeId);

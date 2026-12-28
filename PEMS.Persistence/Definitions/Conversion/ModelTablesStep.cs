@@ -112,8 +112,8 @@ public sealed class ModelTablesStep() : ConversionStep("model-tables")
         if (parent is not null && inherited is { } store)
         {
             var table = TableOf(parent, store, key.Properties[0]);
-            var held = type.GetProperties().Select(p => p.GetColumnName(own)).OfType<string>().ToHashSet(StringComparer.Ordinal);
-            table["columns"] = new JsonArray(parent.GetProperties().Select(p => p.GetColumnName(store)).OfType<string>().Where(c => !held.Contains(c))
+            var ownColumns = type.GetProperties().Select(p => p.GetColumnName(own)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            table["columns"] = new JsonArray(parent.GetProperties().Select(p => p.GetColumnName(store)).OfType<string>().Where(c => !ownColumns.Contains(c))
                 .Order(StringComparer.Ordinal).Select(c => (JsonNode?)c).ToArray());
             adopt["table"]!["base"] = table;
         }

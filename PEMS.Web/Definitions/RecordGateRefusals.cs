@@ -65,7 +65,7 @@ public static class RecordGateRefusals
             var on = new FlowRecord(services, db, type, id, row, ModelFlow.StatusField(type)!, invocation);
             if (await ModelFlows.CreateRecordAsync(on, ModelFlow.CreateEffect(refused), step, null, default) is { } unwritten)
                 throw new InvalidOperationException($"The gate {gate} of {type.Key} could not keep a refusal: "
-                    + (unwritten.FormError?.En ?? string.Join(", ", unwritten.FieldErrors?.Keys ?? [])));
+                    + (unwritten.FormError?.ToString() ?? string.Join(", ", unwritten.FieldErrors?.Keys ?? [])));
         });
         if (refused[Denial] is JsonObject denial)
             await SideWork.TryAsync(logs, What, () => DenyAsync(services, db, denial, id, row, step, invocation));

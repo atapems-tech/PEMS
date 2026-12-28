@@ -51,7 +51,7 @@ public sealed class ReferenceDataApplierTests
 
         await using var db = Db();
         await ReferenceDataCatalog.ApplyAsync(db, "material-uom");
-        Assert.Equal(await db.MaterialUOMs.CountAsync(), await db.ReferenceDataRowStates.CountAsync(s => s.ListKey == "material-uom"));   // the key as before
+        Assert.Equal(await db.Set<MaterialUOM>().CountAsync(), await db.ReferenceDataRowStates.CountAsync(s => s.ListKey == "material-uom"));   // the key as before
     }
 
     [Fact]
