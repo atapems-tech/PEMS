@@ -58,8 +58,9 @@
         break;
     case ScriptTemplateSet.ItemRows:
         @* SCRUM-1022: pems-item-rows.js (a text area with item rows renders these next to itself) *@
-        <template data-pems-template="ir-box"><div class="pems-item-rows"><table class="table table-sm pems-item-rows__table"><thead><tr data-slot="head"><th
-            class="pems-item-rows__tools"></th></tr></thead><tbody data-slot="body"></tbody></table><button type="button"
+        <template data-pems-template="ir-box"><div class="pems-item-rows"><div class="table-responsive"><table
+            class="table table-sm pems-item-rows__table"><thead><tr data-slot="head"><th class="pems-item-rows__tools"></th></tr></thead><tbody
+            data-slot="body"></tbody></table></div><button type="button"
             class="btn btn-sm btn-outline-secondary pems-item-rows__add" data-slot="add"></button></div></template>
         <template data-pems-template="ir-head"><th scope="col" data-slot="text"></th></template>
         <template data-pems-template="ir-row"><tr><td class="pems-item-rows__tools"><button type="button" class="btn btn-sm btn-outline-danger"
@@ -108,8 +109,7 @@
         <template data-pems-template="sb-search"><div class="pems-sb-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search"
             class="pems-sb-search-input" autocomplete="off" aria-controls="pemsSidebar" /></div></template>
         <template data-pems-template="sb-status"><div class="pems-sb-status" role="status" aria-live="polite"></div></template>
-        <template data-pems-template="auto-icon"><i class="bi" aria-hidden="true" data-pems-auto="1"></i></template>
-        <template data-pems-template="auto-table-wrap"><div class="table-responsive" data-pems-auto="1"></div></template>
+        <template data-pems-template="badge-icon"><i class="bi bi-dash-circle" aria-hidden="true"></i></template>
         <template data-pems-template="nav-label"><span class="nav-label"></span></template>
         @* SCRUM-1280: the collapse toggle pems-sidebar.js puts at the top of a mailbox rail (layout mailbox-page); SCRUM-1282: its two labels (tooltip and
             aria-label) are here, the script only picks one *@

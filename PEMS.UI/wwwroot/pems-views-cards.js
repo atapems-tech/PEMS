@@ -139,6 +139,7 @@
         if (v.cfg.itemUrl) Views.setLink(v, title, item);
         badge.textContent = Views.field(v, item, 'badge');
         badge.hidden = !badge.textContent;
+        Dom.markBadge(badge);
         li.setAttribute('aria-level', String(level));
         children.forEach(function (c) { box.appendChild(c); });
         toggle.hidden = box.hidden = !children.length;

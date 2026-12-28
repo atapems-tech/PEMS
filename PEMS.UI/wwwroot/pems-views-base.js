@@ -99,6 +99,7 @@
             subtitle: subtitle === null || subtitle === undefined ? null : String(subtitle),
             image: image ? { attrs: { src: image } } : null
         });
+        Dom.markBadge(Dom.slot(card, 'badge'));
         setLink(v, card, item);
         card.setAttribute('data-id', itemId(v, item));
         if (v.cfg.allowedField) card.setAttribute('data-allowed', textList(item[v.cfg.allowedField]).join(','));

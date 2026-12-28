@@ -3,7 +3,7 @@ using PEMS.Web.Models;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-507: the nav frames (dropdown panel, tab strip, toast), the button frame, the chart
+// SCRUM-507: the nav frames (dropdown panel, toast), the button frame, the chart
 // host and the date field as registered components. The classes come from FrameState / ButtonState / ControlState (plain C#, unit
 // tested); the page's own class is kept after the component's, every other attribute the page wrote follows in its order.
 
@@ -21,14 +21,6 @@ public sealed record DropdownMenuOptions : FrameOptions
     public string? Css { get; init; }
     /// <summary>ul (default) or div.</summary>
     public string As { get; init; } = "ul";
-}
-
-/// <summary>Inputs of <see cref="PemsNav"/>: the tab or pill strip.</summary>
-public sealed record NavOptions : FrameOptions
-{
-    /// <summary>tabs (default) or pills.</summary>
-    public string Kind { get; init; } = "tabs";
-    public string? Css { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsToast"/>: the toast frame; body and close button are the child content.</summary>
@@ -181,35 +173,6 @@ public sealed record FlexOptions : FrameOptions
     public bool Wrap { get; init; }
     /// <summary>Gap between the items, 0 to 5 (<c>gap-N</c>).</summary>
     public string? Gap { get; init; }
-    public string? Css { get; init; }
-}
-
-// SCRUM-339 (slice 3): the form-page and detail-page parts.
-
-/// <summary>Inputs of <see cref="PemsTabContent"/>: the container of the tab panes (<c>tab-content</c>); the panes are the child content.</summary>
-public sealed record TabContentOptions : FrameOptions
-{
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsTab"/>: one tab of a tab strip (<c>li.nav-item</c> and the <c>nav-link</c> button that switches the pane
-/// <c>Target</c>); the label, icon and badge are the child content.</summary>
-public sealed record TabOptions : FrameOptions
-{
-    /// <summary>The id of the pane this tab shows (without the #).</summary>
-    public string Target { get; init; } = "";
-    /// <summary>The selected tab (<c>active</c>).</summary>
-    public bool Active { get; init; }
-    public bool Disabled { get; init; }
-    public string? Css { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsTabPane"/>: one tab pane (<c>tab-pane</c>, <c>active</c>); the pane's blocks are the child
-/// content.</summary>
-public sealed record TabPaneOptions : FrameOptions
-{
-    /// <summary>The visible pane.</summary>
-    public bool Active { get; init; }
     public string? Css { get; init; }
 }
 

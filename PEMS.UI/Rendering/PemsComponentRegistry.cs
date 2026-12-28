@@ -39,7 +39,6 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.Date, typeof(PemsDate));
         Register(UiKeys.ButtonFrame, typeof(PemsButtonFrame));
         Register(UiKeys.DropdownMenu, typeof(PemsDropdownMenu));
-        Register(UiKeys.Nav, typeof(PemsNav));
         Register(UiKeys.Toast, typeof(PemsToast));
         Register(UiKeys.ScriptTemplates, typeof(PemsScriptTemplates));
         Register(UiKeys.Input, typeof(PemsInput));
@@ -73,9 +72,7 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.WorkflowActionBar, typeof(PemsWorkflowActionBar));
         Register(UiKeys.ContentCard, typeof(PemsContentCard));
         Register(UiKeys.Flex, typeof(PemsFlex));
-        Register(UiKeys.TabContent, typeof(PemsTabContent));
-        Register(UiKeys.TabPane, typeof(PemsTabPane));
-        Register(UiKeys.Tab, typeof(PemsTab));
+        Register(UiKeys.Tabs, typeof(PemsTabs));
         Register(UiKeys.NavLink, typeof(PemsNavLink));
         Register(UiKeys.Heading, typeof(PemsHeading));
         Register(UiKeys.Text, typeof(PemsText));

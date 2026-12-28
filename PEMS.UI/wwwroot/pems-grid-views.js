@@ -90,7 +90,7 @@
     /** The choice of who gets a new view: the user, or one of the user's roles; only with an answer of the server. */
     function scopePicker(g) {
         if (!g.server.loaded) return null;
-        var picker = tpl('dg-view-scope'), box = slot(picker, 'scope');
+        var picker = tpl('dg-view-scope', { scope: { attrs: { 'aria-label': g.T.saveView } } }), box = slot(picker, 'scope');
         box.appendChild(option(g.T.viewScopeMe || 'Only me', 'user'));
         g.server.roles.forEach(function (r) { box.appendChild(option(r.name, r.scope)); });
         g.el.panel.appendChild(picker);

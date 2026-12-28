@@ -10,7 +10,7 @@ function makeTab(name, hidden) {
         name, hidden, tabIndex: -1, attrs: { 'aria-controls': 'panel-' + name, 'aria-selected': 'false' },
         getAttribute(n) { return this.attrs[n]; }, setAttribute(n, v) { this.attrs[n] = String(v); },
         addEventListener(type, fn) { handlers[type] = fn; }, closest() { return null; },
-        focus() { context.focused = this; },
+        focus() { context.focused = this; }, classList: { contains: () => false },
         key(k) { let prevented = false; handlers.keydown({ key: k, preventDefault() { prevented = true; } }); return prevented; },
     };
     return tab;

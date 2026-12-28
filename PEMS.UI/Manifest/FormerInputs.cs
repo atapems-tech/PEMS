@@ -23,7 +23,6 @@ internal static class FormerInputs
         ["row"] = ["gapX", "gapY"],
         ["secret-reveal"] = ["copyLabel", "copiedText", "printLabel", "downloadLabel"],
         ["stepper"] = ["orientation"],
-        ["tab-pane"] = ["fade"],
     };
 
     /// <summary>Takes the former inputs of a component out of its options and names each by its JSON pointer.</summary>

@@ -3,9 +3,11 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Components;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.UI.Abstractions;
+using PEMS.UI.Components;
 using PEMS.UI.Manifest;
 using PEMS.UI.Rendering;
 
@@ -65,37 +67,29 @@ public sealed partial class PageRenderer
         await WriteInstanceListAsync(plain, render, html);
         if (tabs.Count == 0) return;
 
-        var open = tabs.Find(t => On(t.Settings["default"])) ?? tabs[0];   // the tab with "default": true opens first
-        var groupId = WebUtility.HtmlEncode("region-tabs-" + regionName);
-        html.Append($"<div class=\"pems-tabs mt-3\" id=\"{groupId}\" data-pems-tabs");
-        if (look is not null) html.Append($" {ComponentLook.AttributeOf(ComponentLook.Variant)}=\"{look}\"");
-        html.Append("><div class=\"pems-tabs__list\" role=\"tablist\">");
-        foreach (var tab in tabs) WriteTabButton(tab, tab == open, groupId, render.Culture, html);
-        html.Append("</div>");
+        var drawn = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var tab in tabs)
         {
-            var key = WebUtility.HtmlEncode(tab.Key);
-            html.Append($"<div role=\"tabpanel\" id=\"{groupId}-panel-{key}\" class=\"pems-tabs__panel\" "
-                + $"aria-labelledby=\"{groupId}-tab-{key}\"{(tab == open ? "" : " hidden")}>");
-            await WriteTabInstancesAsync(tab, render.In("tab:" + tab.Key), html);
-            html.Append("</div>");
+            var inner = new StringBuilder();
+            await WriteTabInstancesAsync(tab, render.In("tab:" + tab.Key), inner);
+            drawn[tab.Key] = inner.ToString();
         }
-        html.Append("</div>");
+        html.Append(await renderer.RenderAsync(UiKeys.Tabs, new Dictionary<string, object?>
+        {
+            ["Options"] = new TabsOptions
+            {
+                Id = "region-tabs-" + regionName, Css = "mt-3", Variant = look, Open = tabs.Find(t => On(t.Settings["default"]))?.Key,
+                Items = tabs.Select(t => ItemOf(t, render.Culture)).ToList()
+            },
+            ["ChildContent"] = (RenderFragment<TabItem>)(item => b => b.AddMarkupContent(0, drawn[item.Key]))
+        }, render.Culture));
     }
 
-    private static void WriteTabButton(Tab tab, bool open, string groupId, CultureInfo culture, StringBuilder html)
+    private static TabItem ItemOf(Tab tab, CultureInfo culture) => new()
     {
-        var key = WebUtility.HtmlEncode(tab.Key);
-        html.Append($"<button type=\"button\" role=\"tab\" id=\"{groupId}-tab-{key}\" class=\"pems-tabs__tab\" data-tab-key=\"{key}\" "
-            + $"aria-controls=\"{groupId}-panel-{key}\"");
-        html.Append(open ? " aria-selected=\"true\" tabindex=\"0\"" : " aria-selected=\"false\" tabindex=\"-1\"");
-        if (On(tab.Settings["hideWhenEmpty"])) html.Append(" data-hide-empty=\"1\"");
-        if (On(tab.Settings["showCount"])) html.Append(" data-show-count=\"1\"");
-        html.Append('>');
-        if (Str(tab.Settings["icon"]) is { } icon && !string.IsNullOrWhiteSpace(icon))
-            html.Append($"<i class=\"bi {WebUtility.HtmlEncode(icon)} me-1\" aria-hidden=\"true\"></i>");
-        html.Append(WebUtility.HtmlEncode(TextOf(tab.Settings["label"], culture) ?? tab.Key)).Append("</button>");
-    }
+        Key = tab.Key, Label = TextOf(tab.Settings["label"], culture) ?? tab.Key, Icon = Str(tab.Settings["icon"]),
+        HideWhenEmpty = On(tab.Settings["hideWhenEmpty"]), ShowCount = On(tab.Settings["showCount"])
+    };
 
     private async Task WriteTabInstancesAsync(Tab tab, PageRender render, StringBuilder html)
     {
@@ -179,7 +173,7 @@ public sealed partial class PageRenderer
     private async Task<string> FrameAsync(string component, JsonObject options, string inner, CultureInfo culture)
     {
         var parameters = catalog.ToParameters(component, options.ToJsonString());
-        parameters["ChildContent"] = (Microsoft.AspNetCore.Components.RenderFragment)(b => b.AddMarkupContent(0, inner));
+        parameters["ChildContent"] = (RenderFragment)(b => b.AddMarkupContent(0, inner));
         return await renderer.RenderAsync(component, parameters, culture);
     }
 }

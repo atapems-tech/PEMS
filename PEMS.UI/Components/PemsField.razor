@@ -150,6 +150,7 @@ else
                 <input type="search" class="form-control form-control-sm pems-matrix__filter" data-pems-matrix-filter
                     placeholder="@Locale.Text(MatrixFilterRows)" aria-label="@Locale.Text(MatrixFilterRows)" />
             }
+            <div class="table-responsive">
             <table class="pems-table pems-matrix" data-pems-matrix
                 data-pems-matrix-tools="@(MatrixRowToggles || MatrixColumnToggles || Descriptor.RowFilter ? "" : null)">
                 <thead>
@@ -184,6 +185,7 @@ else
                     }
                 </tbody>
             </table>
+            </div>
             @* a stored cell without a row or a column here is carried, so a save does not clear it *@
             @if (!Descriptor.ReadOnly)
             {

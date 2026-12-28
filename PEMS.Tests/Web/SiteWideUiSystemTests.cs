@@ -24,13 +24,12 @@ public class SiteWideUiSystemTests
     }
 
     [Fact]
-    public void SharedScript_AddsStatusIcons_AndAccessibleNames()
+    public void Nothing_is_repaired_after_it_is_drawn_and_every_icon_of_the_top_bar_has_its_name()
     {
-        var js = Web("wwwroot", "js", "pems-ui.js");
-        Assert.Contains("enhanceBadges", js);
-        Assert.Contains("nameIconOnlyControls", js);
-        Assert.Contains("nameFormControls", js);
-        Assert.Contains("wrapTables", js);
+        Assert.DoesNotContain("MutationObserver", Web("wwwroot", "js", "pems-ui.js"));
+        var shell = Web("Views", "Shared", "_Shell.cshtml");
+        foreach (var name in new[] { "Shell_ChangeTheme", "Notifications" }) Assert.Contains($"aria-label=\"@Localizer[\"{name}\"]\"", shell);
+        Assert.Contains("<pems-language-switch label=\"@Localizer[\"Shell_Language\"]\"", shell);
     }
 
     [Fact]

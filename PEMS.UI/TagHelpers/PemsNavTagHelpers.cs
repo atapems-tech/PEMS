@@ -12,10 +12,6 @@ public static class FrameState
 
     public static string DropdownMenu(bool end, string? extra) => With(end ? "dropdown-menu dropdown-menu-end" : "dropdown-menu", extra);
 
-    /// <summary>kind is tabs (default) or pills.</summary>
-    public static string Nav(string? kind, string? extra)
-        => With(string.Equals(kind, "pills", StringComparison.OrdinalIgnoreCase) ? "nav nav-pills" : "nav nav-tabs", extra);
-
     /// <summary>tone: success, danger, primary, warning, info, secondary, dark, light (the Bootstrap text-bg color of the toast).</summary>
     public static string Toast(string tone, string? extra) => With("toast align-items-center text-bg-" + tone.ToLowerInvariant() + " border-0 show", extra);
 }

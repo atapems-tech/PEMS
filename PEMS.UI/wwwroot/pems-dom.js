@@ -28,6 +28,12 @@
         return text(v).replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200b-\u200d\u0640]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
     }
 
+    /** The icon before the word of a grey badge, so its meaning is not only a colour; a number or a long text has none (BadgeIcon.cs is the server's). */
+    function markBadge(badge) {
+        var word = badge ? (badge.textContent || '').trim() : '';
+        if (word && word.length <= 28 && !/^[\d.,%+\-/]+$/.test(word)) badge.insertBefore(tpl('badge-icon'), badge.firstChild);
+    }
+
     /** The words an icon-only link says to a screen reader stand for its text. */
     function linkLabel(a) {
         return a ? (a.textContent || '').trim() || a.getAttribute('aria-label') || a.getAttribute('title') || '' : '';
@@ -132,7 +138,7 @@
     }
 
     window.PemsDom = {
-        tpl: tpl, slot: slot, text: text, fmt: fmt, normalize: normalize, linkLabel: linkLabel, isFa: isFa, isRtl: isRtl,
+        tpl: tpl, slot: slot, text: text, fmt: fmt, normalize: normalize, linkLabel: linkLabel, markBadge: markBadge, isFa: isFa, isRtl: isRtl,
         valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems,
         postJson: postJson, control: control, ready: ready, mount: mount
     };

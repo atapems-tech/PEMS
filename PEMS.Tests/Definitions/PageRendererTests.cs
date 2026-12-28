@@ -181,9 +181,9 @@ public sealed class PageRendererTests : IDisposable
         Assert.Contains("RevBody", en.Html);
         Assert.Contains("region-tabs-content-panel-revs\" class=\"pems-tabs__panel\" aria-labelledby=\"region-tabs-content-tab-revs\" hidden>", en.Html);
 
-        var fa = await _renderer.RenderAsync(page, Request(), Fa);
-        Assert.Contains(">فایل‌ها</button>", fa.Html);
-        Assert.Contains(">ویرایش‌ها</button>", fa.Html);
+        var fa = System.Net.WebUtility.HtmlDecode((await _renderer.RenderAsync(page, Request(), Fa)).Html);
+        Assert.Contains(">فایل‌ها</button>", fa);
+        Assert.Contains(">ویرایش‌ها</button>", fa);
     }
 
     [Fact]
