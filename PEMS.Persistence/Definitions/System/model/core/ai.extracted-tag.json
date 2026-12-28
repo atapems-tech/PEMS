@@ -62,14 +62,12 @@
         "args": { "id": "ai-tags", "idField": "extractedTagId" },
         "rows": {
           "permission": "AIExtraction.View",
-          "parameters": {
-            "fields": ["id", "file", "tagNumber", "tagType", "area", "service", "description", "review-status"],
-            "permission": "AIExtraction.View",
-            "where": { "file": "param:id" },
-            "sort": ["id"],
-            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-tag.review-status" }],
-            "as": { "extractedTagId": "id", "attachmentId": "file", "status": "review-status" }
-          }
+          "opensRows": true,
+          "fields": ["id", "file", "tagNumber", "tagType", "area", "service", "description", "review-status"],
+          "where": { "file": "param:id" },
+          "sort": ["id"],
+          "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-tag.review-status" }],
+          "as": { "extractedTagId": "id", "attachmentId": "file", "status": "review-status" }
         },
         "actions": {
           "ai-tag-reject": {

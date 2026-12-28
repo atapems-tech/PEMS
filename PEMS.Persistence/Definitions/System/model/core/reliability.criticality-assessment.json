@@ -179,7 +179,9 @@
           "criticality-assessment-classes": {
             "title": { "en": "Equipment classes, for the names of the assessments", "fa": "کلاس‌های تجهیز، برای نام‌ها در ارزیابی‌ها" },
             "permission": "CriticalityAssessment.View",
-            "parameters": { "recordType": "assets.equipment-class", "fields": ["name"], "permission": "CriticalityAssessment.View" }
+            "opensRows": true,
+            "recordType": "assets.equipment-class",
+            "fields": ["name"]
           },
           "criticality-assessment-rows": {
             "use": "assessment-as-stored",
@@ -706,17 +708,15 @@
       "criticality-assessment-published": {
         "title": { "en": "Published criticality per class", "fa": "بحرانیت منتشرشده در هر کلاس" },
         "permission": "CriticalityAssessment.View",
-        "parameters": {
-          "recordType": "assets.equipment-criticality",
-          "where": { "is-active": true },
-          "measures": [
-            { "name": "all", "fn": "count" },
-            { "name": "classA", "fn": "count", "where": { "criticality-class": "A" } },
-            { "name": "classB", "fn": "count", "where": { "criticality-class": "B" } },
-            { "name": "classC", "fn": "count", "where": { "criticality-class": "C" } }
-          ],
-          "permission": "CriticalityAssessment.View"
-        }
+        "opensRows": true,
+        "recordType": "assets.equipment-criticality",
+        "where": { "is-active": true },
+        "measures": [
+          { "name": "all", "fn": "count" },
+          { "name": "classA", "fn": "count", "where": { "criticality-class": "A" } },
+          { "name": "classB", "fn": "count", "where": { "criticality-class": "B" } },
+          { "name": "classC", "fn": "count", "where": { "criticality-class": "C" } }
+        ]
       },
       "criticality-assessment-dashboard": {
         "title": { "en": "Criticality assessment dashboard", "fa": "ارزیابی بحرانی‌بودن Dashboard" },

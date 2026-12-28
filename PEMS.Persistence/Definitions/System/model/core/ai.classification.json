@@ -107,40 +107,38 @@
         "args": { "id": "classifications", "title": null },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "permission": "EngineeringDocuments.View",
-            "fields": [
-              "id",
-              "review-status",
-              "discipline-code",
-              "vendor-name",
-              "mr-number",
-              "revision-no",
-              "issue-purpose",
-              "document-type",
-              { "name": "confidence", "hidden": true },
-              { "name": "created-at", "hidden": true }
-            ],
-            "where": { "document": "param:id" },
-            "sort": ["-created-at", "-id"],
-            "computed": [
-              { "name": "confidenceText", "expression": "if(isEmpty(row.confidence), '', text(round(number(row.confidence) * 100, 0)) + '%')" },
-              { "name": "canReview", "expression": "row['review-status'] == 'Draft'" },
-              { "name": "hasVendor", "expression": "if(isEmpty(row['vendor-name']), '', 'true')" },
-              { "name": "hasMr", "expression": "if(isEmpty(row['mr-number']), '', 'true')" },
-              { "name": "hasRevision", "expression": "if(isEmpty(row['revision-no']), '', 'true')" },
-              { "name": "hasPurpose", "expression": "if(isEmpty(row['issue-purpose']), '', 'true')" },
-              { "name": "statusText", "expression": "row['review-status']", "texts": "ai.classification.review-status" }
-            ],
-            "as": {
-              "status": "review-status",
-              "discipline": "discipline-code",
-              "vendor": "vendor-name",
-              "mr": "mr-number",
-              "revision": "revision-no",
-              "purpose": "issue-purpose",
-              "type": "document-type"
-            }
+          "opensRows": true,
+          "fields": [
+            "id",
+            "review-status",
+            "discipline-code",
+            "vendor-name",
+            "mr-number",
+            "revision-no",
+            "issue-purpose",
+            "document-type",
+            { "name": "confidence", "hidden": true },
+            { "name": "created-at", "hidden": true }
+          ],
+          "where": { "document": "param:id" },
+          "sort": ["-created-at", "-id"],
+          "computed": [
+            { "name": "confidenceText", "expression": "if(isEmpty(row.confidence), '', text(round(number(row.confidence) * 100, 0)) + '%')" },
+            { "name": "canReview", "expression": "row['review-status'] == 'Draft'" },
+            { "name": "hasVendor", "expression": "if(isEmpty(row['vendor-name']), '', 'true')" },
+            { "name": "hasMr", "expression": "if(isEmpty(row['mr-number']), '', 'true')" },
+            { "name": "hasRevision", "expression": "if(isEmpty(row['revision-no']), '', 'true')" },
+            { "name": "hasPurpose", "expression": "if(isEmpty(row['issue-purpose']), '', 'true')" },
+            { "name": "statusText", "expression": "row['review-status']", "texts": "ai.classification.review-status" }
+          ],
+          "as": {
+            "status": "review-status",
+            "discipline": "discipline-code",
+            "vendor": "vendor-name",
+            "mr": "mr-number",
+            "revision": "revision-no",
+            "purpose": "issue-purpose",
+            "type": "document-type"
           }
         }
       }

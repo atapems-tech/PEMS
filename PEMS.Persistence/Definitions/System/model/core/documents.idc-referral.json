@@ -52,24 +52,22 @@
         "args": { "id": "idc", "title": null },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "fields": [
-              "id",
-              "status",
-              "comment",
-              { "name": "discipline", "hidden": true },
-              { "name": "responded-by", "hidden": true },
-              { "name": "responded-date", "hidden": true }
-            ],
-            "permission": "EngineeringDocuments.View",
-            "where": { "document": "param:id", "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
-            "sort": ["id"],
-            "lookups": [
-              { "name": "disciplineName", "field": "discipline", "label": "name" },
-              { "name": "respondedBy", "field": "responded-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }
-            ],
-            "as": { "responded": "responded-date" }
-          }
+          "opensRows": true,
+          "fields": [
+            "id",
+            "status",
+            "comment",
+            { "name": "discipline", "hidden": true },
+            { "name": "responded-by", "hidden": true },
+            { "name": "responded-date", "hidden": true }
+          ],
+          "where": { "document": "param:id", "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
+          "sort": ["id"],
+          "lookups": [
+            { "name": "disciplineName", "field": "discipline", "label": "name" },
+            { "name": "respondedBy", "field": "responded-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }
+          ],
+          "as": { "responded": "responded-date" }
         }
       }
     }

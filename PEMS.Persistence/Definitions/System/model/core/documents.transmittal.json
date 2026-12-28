@@ -400,36 +400,30 @@
           "transmittal-chosen-documents": {
             "title": { "en": "Documents chosen for a new transmittal", "fa": "مدارک انتخاب‌شده برای ترنسمیتال جدید" },
             "permission": "Transmittal.Create",
-            "parameters": {
-              "recordType": "documents.item",
-              "fields": ["id", "documentNo", "revisionNo", "on-hold"],
-              "where": { "id": { "in": "param:ids" } },
-              "sort": ["id"],
-              "permission": "Transmittal.Create",
-              "as": { "isOnHold": "on-hold" }
-            }
+            "opensRows": true,
+            "recordType": "documents.item",
+            "fields": ["id", "documentNo", "revisionNo", "on-hold"],
+            "where": { "id": { "in": "param:ids" } },
+            "sort": ["id"],
+            "as": { "isOnHold": "on-hold" }
           },
           "transmittal-chosen-revisions": {
             "title": { "en": "Revisions of the chosen documents, newest first", "fa": "ویرایش‌های مدارک انتخاب‌شده، تازه‌ترین در آغاز" },
             "permission": "Transmittal.Create",
-            "parameters": {
-              "recordType": "documents.revision",
-              "fields": ["id", "document", "revisionNo"],
-              "where": { "document": { "in": "param:ids" } },
-              "sort": ["-id"],
-              "permission": "Transmittal.Create"
-            }
+            "opensRows": true,
+            "recordType": "documents.revision",
+            "fields": ["id", "document", "revisionNo"],
+            "where": { "document": { "in": "param:ids" } },
+            "sort": ["-id"]
           },
           "transmittal-chosen-files": {
             "title": { "en": "Official files of the chosen documents, newest first", "fa": "پرونده‌های رسمی مدارک انتخاب‌شده، تازه‌ترین در آغاز" },
             "permission": "Transmittal.Create",
-            "parameters": {
-              "recordType": "ai.file",
-              "fields": ["id", "revision", "fileName", "fileHash", "fileSize", { "name": "created-at", "hidden": true }],
-              "where": { "revision.document": { "in": "param:ids" }, "official": true, "is-active": true },
-              "sort": ["-created-at", "-id"],
-              "permission": "Transmittal.Create"
-            }
+            "opensRows": true,
+            "recordType": "ai.file",
+            "fields": ["id", "revision", "fileName", "fileHash", "fileSize", { "name": "created-at", "hidden": true }],
+            "where": { "revision.document": { "in": "param:ids" }, "official": true, "is-active": true },
+            "sort": ["-created-at", "-id"]
           }
         },
         "fields": [

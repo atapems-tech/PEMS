@@ -49,23 +49,21 @@
         "args": { "id": "tags", "title": null },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "permission": "EngineeringDocuments.View",
-            "fields": ["id", "review-status", { "name": "tag", "hidden": true }, { "name": "ai-proposed", "hidden": true }, { "name": "confidence", "hidden": true }],
-            "where": { "document": "param:id" },
-            "sort": ["id"],
-            "lookups": [{ "name": "tagNumber", "field": "tag", "label": "tag-number", "labelAccess": "grid" }],
-            "computed": [
-              {
-                "name": "source",
-                "expression": "if(row['ai-proposed'] == true, 'ai', 'manual')",
-                "texts": { "ai": { "fa": "پیشنهاد هوش مصنوعی", "en": "AI proposed" }, "manual": { "fa": "دستی", "en": "Manual" } }
-              },
-              { "name": "confidenceText", "expression": "if(isEmpty(row.confidence), '', text(round(number(row.confidence) * 100, 0)) + '%')" },
-              { "name": "canReview", "expression": "row['ai-proposed'] == true and row['review-status'] == 'Draft'" }
-            ],
-            "as": { "status": "review-status" }
-          }
+          "opensRows": true,
+          "fields": ["id", "review-status", { "name": "tag", "hidden": true }, { "name": "ai-proposed", "hidden": true }, { "name": "confidence", "hidden": true }],
+          "where": { "document": "param:id" },
+          "sort": ["id"],
+          "lookups": [{ "name": "tagNumber", "field": "tag", "label": "tag-number", "labelAccess": "grid" }],
+          "computed": [
+            {
+              "name": "source",
+              "expression": "if(row['ai-proposed'] == true, 'ai', 'manual')",
+              "texts": { "ai": { "fa": "پیشنهاد هوش مصنوعی", "en": "AI proposed" }, "manual": { "fa": "دستی", "en": "Manual" } }
+            },
+            { "name": "confidenceText", "expression": "if(isEmpty(row.confidence), '', text(round(number(row.confidence) * 100, 0)) + '%')" },
+            { "name": "canReview", "expression": "row['ai-proposed'] == true and row['review-status'] == 'Draft'" }
+          ],
+          "as": { "status": "review-status" }
         }
       }
     },

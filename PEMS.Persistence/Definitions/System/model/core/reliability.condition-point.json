@@ -772,15 +772,13 @@
           "cbm-finding-totals": {
             "title": { "en": "Open and linked findings", "fa": "یافته‌های باز و مرتبط" },
             "permission": "Reliability.View",
-            "parameters": {
-              "recordType": "reliability.finding",
-              "permission": "Reliability.View",
-              "where": { "is-active": true },
-              "measures": [
-                { "name": "openFindingCount", "fn": "count", "where": { "status": "Open" } },
-                { "name": "linkedFindingCount", "fn": "count", "where": { "status": "Linked" } }
-              ]
-            }
+            "opensRows": true,
+            "recordType": "reliability.finding",
+            "where": { "is-active": true },
+            "measures": [
+              { "name": "openFindingCount", "fn": "count", "where": { "status": "Open" } },
+              { "name": "linkedFindingCount", "fn": "count", "where": { "status": "Linked" } }
+            ]
           },
           "cbm-plan-totals": {
             "title": { "en": "Overdue and soon due plans", "fa": "برنامه‌های عقب‌افتاده و نزدیک سررسید" },
@@ -809,26 +807,22 @@
           "cbm-strategy-points": {
             "title": { "en": "Active strategies that follow a monitoring point", "fa": "استراتژی‌های فعالی که یک نقطه‌ی پایش را دنبال می‌کنند" },
             "permission": "Reliability.View",
-            "parameters": {
-              "recordType": "maintenance.strategy",
-              "where": { "is-active": true, "condition-point": { "null": false } },
-              "fields": ["strategy-type", { "name": "condition-point", "hidden": true }],
-              "permission": "Reliability.View",
-              "as": { "pointId": "condition-point" }
-            }
+            "opensRows": true,
+            "recordType": "maintenance.strategy",
+            "where": { "is-active": true, "condition-point": { "null": false } },
+            "fields": ["strategy-type", { "name": "condition-point", "hidden": true }],
+            "as": { "pointId": "condition-point" }
           },
           "cbm-due-plans": {
             "title": { "en": "Maintenance plans with a due date", "fa": "برنامه‌های نگهداری دارای سررسید" },
             "permission": "Reliability.View",
-            "parameters": {
-              "recordType": "work.pm-plan",
-              "where": { "is-active": true, "next-due-date": { "null": false }, "strategy": { "null": false } },
-              "fields": ["nextDueDate", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
-              "sort": ["next-due-date"],
-              "lookups": { "equipmentTagNumber": "equipment.tag-number" },
-              "permission": "Reliability.View",
-              "as": { "strategyId": "strategy" }
-            }
+            "opensRows": true,
+            "recordType": "work.pm-plan",
+            "where": { "is-active": true, "next-due-date": { "null": false }, "strategy": { "null": false } },
+            "fields": ["nextDueDate", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
+            "sort": ["next-due-date"],
+            "lookups": { "equipmentTagNumber": "equipment.tag-number" },
+            "as": { "strategyId": "strategy" }
           }
         }
       },

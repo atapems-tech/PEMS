@@ -578,9 +578,13 @@
           "permit-locations": {
             "title": { "fa": "محل‌های عملیاتی", "en": "Functional locations" },
             "permission": "Permit.Create",
+            "opensRows": true,
             "kind": "provider",
             "provider": "record-options",
-            "parameters": { "recordType": "assets.functional-location", "value": "id", "label": "code", "path": { "own": true }, "permission": "Permit.Create" }
+            "recordType": "assets.functional-location",
+            "value": "id",
+            "label": "code",
+            "path": { "own": true }
           },
           "permit-receivers": {
             "title": { "fa": "گیرندگان مجوز", "en": "Receivers of a permit" },
@@ -595,14 +599,12 @@
           "permit-receiver-rows": {
             "title": { "fa": "کارکنان فعال", "en": "Active employees" },
             "permission": "Permit.Create",
-            "parameters": {
-              "recordType": "organization.employee",
-              "fields": ["id", { "name": "first-name", "hidden": true }],
-              "where": { "is-active": true },
-              "sort": ["first-name", "id"],
-              "lookups": [{ "name": "label", "from": "id", "target": "organization.employee", "label": "{first-name} {last-name} ({personnel-type})", "labelAccess": "grid" }],
-              "permission": "Permit.Create"
-            }
+            "opensRows": true,
+            "recordType": "organization.employee",
+            "fields": ["id", { "name": "first-name", "hidden": true }],
+            "where": { "is-active": true },
+            "sort": ["first-name", "id"],
+            "lookups": [{ "name": "label", "from": "id", "target": "organization.employee", "label": "{first-name} {last-name} ({personnel-type})", "labelAccess": "grid" }]
           }
         },
         "fields": [
@@ -708,8 +710,12 @@
           "permit-gate-override": {
             "title": { "fa": "پاسخ دروازه برای عبور اضطراری", "en": "Answer of the gate to an emergency override" },
             "permission": "ExecutionGate.EmergencyOverride",
+            "opensRows": true,
             "provider": "record-checks",
-            "parameters": { "list": "permit-gate-checks", "when": "true", "summary": { "join": "؛ " }, "permission": "ExecutionGate.EmergencyOverride", "recordType": null }
+            "list": "permit-gate-checks",
+            "when": "true",
+            "summary": { "join": "؛ " },
+            "recordType": null
           }
         },
         "fields": [
@@ -765,8 +771,12 @@
           "permit-gate-start": {
             "title": { "fa": "پاسخ دروازه برای شروع کار", "en": "Answer of the gate to a start of work" },
             "permission": "ExecutionGate.StartWork",
+            "opensRows": true,
             "provider": "record-checks",
-            "parameters": { "list": "permit-gate-checks", "when": "true", "summary": { "join": "؛ " }, "permission": "ExecutionGate.StartWork", "recordType": null }
+            "list": "permit-gate-checks",
+            "when": "true",
+            "summary": { "join": "؛ " },
+            "recordType": null
           }
         },
         "fields": [{ "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }]
@@ -1606,31 +1616,27 @@
       "permit-candidate-work-orders": {
         "title": { "fa": "دستورکارهای همان تجهیز بدون مجوز", "en": "Work orders of the same equipment without a permit" },
         "permission": "Permit.View",
-        "parameters": {
-          "recordType": "work.work-order",
-          "fields": ["id", "workOrderNumber", "startDate", "completionDate", { "name": "equipment", "hidden": true }],
-          "sort": ["id"],
-          "where": {
-            "status": { "notIn": ["Completed", "Closed"] },
-            "exists": { "model": "permits.permit", "match": { "equipment": "equipment" }, "where": { "id": "param:id", "is-active": true } },
-            "notExists": { "model": "permits.permit", "match": { "work-order": "id" }, "where": { "is-active": true } }
-          },
-          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
-          "permission": "Permit.View",
-          "as": { "equipment": "equipmentTag" }
-        }
+        "opensRows": true,
+        "recordType": "work.work-order",
+        "fields": ["id", "workOrderNumber", "startDate", "completionDate", { "name": "equipment", "hidden": true }],
+        "sort": ["id"],
+        "where": {
+          "status": { "notIn": ["Completed", "Closed"] },
+          "exists": { "model": "permits.permit", "match": { "equipment": "equipment" }, "where": { "id": "param:id", "is-active": true } },
+          "notExists": { "model": "permits.permit", "match": { "work-order": "id" }, "where": { "is-active": true } }
+        },
+        "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
+        "as": { "equipment": "equipmentTag" }
       },
       "permit-handovers": {
         "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
         "permission": "Permit.View",
-        "parameters": {
-          "recordType": "work.shift-handover",
-          "fields": ["id", "status", "preparedDate"],
-          "where": { "exists": { "model": "work.shift-handover-item", "match": { "handover": "id" }, "where": { "reference-type": "Permit", "reference": "param:id" } } },
-          "sort": ["id"],
-          "computed": [{ "name": "handoverId", "expression": "row.id" }],
-          "permission": "Permit.View"
-        }
+        "opensRows": true,
+        "recordType": "work.shift-handover",
+        "fields": ["id", "status", "preparedDate"],
+        "where": { "exists": { "model": "work.shift-handover-item", "match": { "handover": "id" }, "where": { "reference-type": "Permit", "reference": "param:id" } } },
+        "sort": ["id"],
+        "computed": [{ "name": "handoverId", "expression": "row.id" }]
       }
     }
   }

@@ -282,14 +282,12 @@
         "args": { "id": "comments", "title": null },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "permission": "EngineeringDocuments.View",
-            "fields": ["id", "comment-text", "raisedBy", "created-at", "action-status", "response-text"],
-            "where": { "vdr-item": "param:id" },
-            "sort": ["-created-at", "-id"],
-            "computed": [{ "name": "canRespond", "expression": "isEmpty(row['response-text'])" }],
-            "as": { "comment": "comment-text", "raised": "created-at", "status": "action-status", "response": "response-text" }
-          }
+          "opensRows": true,
+          "fields": ["id", "comment-text", "raisedBy", "created-at", "action-status", "response-text"],
+          "where": { "vdr-item": "param:id" },
+          "sort": ["-created-at", "-id"],
+          "computed": [{ "name": "canRespond", "expression": "isEmpty(row['response-text'])" }],
+          "as": { "comment": "comment-text", "raised": "created-at", "status": "action-status", "response": "response-text" }
         }
       }
     },

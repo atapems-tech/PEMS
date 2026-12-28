@@ -260,15 +260,13 @@
             "title": { "fa": "حد مجاز یک گاز", "en": "The limit of a gas" },
             "description": { "fa": "حد ویژه‌ی نوع مجوز، وگرنه حد عمومی", "en": "The limit of the permit type, else the general one" },
             "permission": "GasTest.Create",
-            "parameters": {
-              "recordType": "permits.gas-limit",
-              "fields": ["id", "min-value", "max-value", { "name": "permit-type", "hidden": true }],
-              "where": { "parameter": "param:parameter", "is-active": true, "$or": [{ "permit-type": "param:type" }, { "permit-type": { "null": true } }] },
-              "sort": ["-permit-type"],
-              "limit": 1,
-              "permission": "GasTest.Create",
-              "as": { "min": "min-value", "max": "max-value" }
-            }
+            "opensRows": true,
+            "recordType": "permits.gas-limit",
+            "fields": ["id", "min-value", "max-value", { "name": "permit-type", "hidden": true }],
+            "where": { "parameter": "param:parameter", "is-active": true, "$or": [{ "permit-type": "param:type" }, { "permit-type": { "null": true } }] },
+            "sort": ["-permit-type"],
+            "limit": 1,
+            "as": { "min": "min-value", "max": "max-value" }
           }
         },
         "fields": [

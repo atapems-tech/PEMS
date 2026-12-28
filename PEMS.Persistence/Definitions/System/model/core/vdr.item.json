@@ -859,21 +859,16 @@
         "args": { "id": "vdr", "idField": "vdrItemId" },
         "rows": {
           "permission": "DisciplineWorkspace.View",
-          "parameters": {
-            "permission": "DisciplineWorkspace.View",
-            "fields": ["id", "documentNumber", "workflow-status", { "name": "vendor", "hidden": true }],
-            "where": {
-              "is-active": true,
-              "project": "param:projectId?",
-              "$or": [
-                { "discipline": "param:id" },
-                { "exists": { "model": "organization.discipline", "match": { "code": "discipline-code" }, "where": { "id": "param:id" } } }
-              ]
-            },
-            "sort": ["id"],
-            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "name", "labelAccess": "grid" }],
-            "as": { "vdrItemId": "id", "vendor": "vendorName", "status": "workflow-status" }
-          }
+          "opensRows": true,
+          "fields": ["id", "documentNumber", "workflow-status", { "name": "vendor", "hidden": true }],
+          "where": {
+            "is-active": true,
+            "project": "param:projectId?",
+            "$or": [{ "discipline": "param:id" }, { "exists": { "model": "organization.discipline", "match": { "code": "discipline-code" }, "where": { "id": "param:id" } } }]
+          },
+          "sort": ["id"],
+          "lookups": [{ "name": "vendorName", "field": "vendor", "label": "name", "labelAccess": "grid" }],
+          "as": { "vdrItemId": "id", "vendor": "vendorName", "status": "workflow-status" }
         }
       },
       "equipment-vdr": {
@@ -1744,17 +1739,15 @@
       "vdr-letters": {
         "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
         "permission": "VDR.View",
-        "parameters": {
-          "recordType": "correspondence.letter",
-          "fields": ["letter-type", "letter-number", "subject", "letter-date", "status"],
-          "permission": "VDR.View",
-          "where": { "related-document": "param:id", "is-active": true },
-          "sort": ["-letter-date"],
-          "computed": [
-            { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-            { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
-          ]
-        }
+        "opensRows": true,
+        "recordType": "correspondence.letter",
+        "fields": ["letter-type", "letter-number", "subject", "letter-date", "status"],
+        "where": { "related-document": "param:id", "is-active": true },
+        "sort": ["-letter-date"],
+        "computed": [
+          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
+        ]
       }
     },
     "actions": {

@@ -319,46 +319,44 @@
           "fa": "نقطه‌ی شروعی که یک متن نامش را می‌برد و آنچه به آن پیوند دارد، برای پاسخی درباره‌ی آن"
         },
         "permission": "Relationship.View",
-        "parameters": {
-          "source": "relationship-head",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
-          "stages": [
-            {
-              "each": [
-                { "source": "documents", "column": "documents" },
-                { "source": "vendor-documents", "column": "vendorDocuments" },
-                { "source": "equipment", "column": "equipment" },
-                { "source": "vendors", "column": "vendors" },
-                { "source": "contracts", "column": "contracts" },
-                { "source": "purchase-orders", "column": "orders" },
-                { "source": "mrs", "column": "requisitions" },
-                { "source": "quotations", "column": "quotations" },
-                { "source": "work-orders", "column": "workOrders" }
-              ],
-              "part": {
-                "union": {
-                  "source": "relationship-{source}",
-                  "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                  "columns": { "{column}": "label", "subLabel": "subLabel" }
-                }
+        "opensRows": true,
+        "source": "relationship-head",
+        "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+        "maxRows": 50000,
+        "stages": [
+          {
+            "each": [
+              { "source": "documents", "column": "documents" },
+              { "source": "vendor-documents", "column": "vendorDocuments" },
+              { "source": "equipment", "column": "equipment" },
+              { "source": "vendors", "column": "vendors" },
+              { "source": "contracts", "column": "contracts" },
+              { "source": "purchase-orders", "column": "orders" },
+              { "source": "mrs", "column": "requisitions" },
+              { "source": "quotations", "column": "quotations" },
+              { "source": "work-orders", "column": "workOrders" }
+            ],
+            "part": {
+              "union": {
+                "source": "relationship-{source}",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "{column}": "label", "subLabel": "subLabel" }
               }
-            },
-            {
-              "compute": {
-                "let": {
-                  "engineering": "if(not isEmpty(row.documents), 'documents', if(not isEmpty(row.vendorDocuments), 'vendorDocuments', if(not isEmpty(row.equipment), 'equipment', null)))",
-                  "purchase": "if(not isEmpty(row.vendors), 'vendors', if(not isEmpty(row.contracts), 'contracts', if(not isEmpty(row.orders), 'orders', if(not isEmpty(row.requisitions), 'requisitions', null))))",
-                  "work": "if(not isEmpty(row.quotations), 'quotations', if(not isEmpty(row.workOrders), 'workOrders', null))"
-                },
-                "list": "coalesce(let.engineering, let.purchase, let.work)",
-                "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)"
-              }
-            },
-            { "select": { "list": "list", "label": "label", "subLabel": "subLabel", "rootType": "rootType", "rootId": "rootId" } }
-          ],
-          "permission": "Relationship.View"
-        }
+            }
+          },
+          {
+            "compute": {
+              "let": {
+                "engineering": "if(not isEmpty(row.documents), 'documents', if(not isEmpty(row.vendorDocuments), 'vendorDocuments', if(not isEmpty(row.equipment), 'equipment', null)))",
+                "purchase": "if(not isEmpty(row.vendors), 'vendors', if(not isEmpty(row.contracts), 'contracts', if(not isEmpty(row.orders), 'orders', if(not isEmpty(row.requisitions), 'requisitions', null))))",
+                "work": "if(not isEmpty(row.quotations), 'quotations', if(not isEmpty(row.workOrders), 'workOrders', null))"
+              },
+              "list": "coalesce(let.engineering, let.purchase, let.work)",
+              "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)"
+            }
+          },
+          { "select": { "list": "list", "label": "label", "subLabel": "subLabel", "rootType": "rootType", "rootId": "rootId" } }
+        ]
       }
     }
   }

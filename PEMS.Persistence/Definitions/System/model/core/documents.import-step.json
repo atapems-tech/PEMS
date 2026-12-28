@@ -32,33 +32,31 @@
       "document-history-old": {
         "title": { "fa": "گام‌هایی که ایمپورت MDR ثبت کرده است", "en": "The steps the MDR import registered" },
         "permission": "EngineeringDocuments.View",
-        "parameters": {
-          "fields": [
-            "id",
-            "comment",
-            { "name": "document", "hidden": true },
-            { "name": "from-status", "hidden": true },
-            { "name": "to-status", "hidden": true },
-            { "name": "action", "hidden": true },
-            { "name": "by", "hidden": true },
-            { "name": "created-at", "hidden": true }
-          ],
-          "permission": "EngineeringDocuments.View",
-          "sort": ["-created-at", "-id"],
-          "limit": 30,
-          "lookups": [
-            { "name": "documentNo", "field": "document", "label": "document-no" },
-            { "name": "byName", "field": "by", "label": "{first-name} {last-name}", "labelAccess": "grid" }
-          ],
-          "computed": [
-            { "name": "key", "expression": "'import-' + text(row.id)" },
-            { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
-            { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
-            { "name": "title", "expression": "row.action", "texts": { "use": "documents.step-words" } },
-            { "name": "person", "expression": "if(isEmpty(trim(row.byName)), null, row.byName)" },
-            { "name": "when", "expression": "row['created-at']" }
-          ]
-        }
+        "opensRows": true,
+        "fields": [
+          "id",
+          "comment",
+          { "name": "document", "hidden": true },
+          { "name": "from-status", "hidden": true },
+          { "name": "to-status", "hidden": true },
+          { "name": "action", "hidden": true },
+          { "name": "by", "hidden": true },
+          { "name": "created-at", "hidden": true }
+        ],
+        "sort": ["-created-at", "-id"],
+        "limit": 30,
+        "lookups": [
+          { "name": "documentNo", "field": "document", "label": "document-no" },
+          { "name": "byName", "field": "by", "label": "{first-name} {last-name}", "labelAccess": "grid" }
+        ],
+        "computed": [
+          { "name": "key", "expression": "'import-' + text(row.id)" },
+          { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
+          { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
+          { "name": "title", "expression": "row.action", "texts": { "use": "documents.step-words" } },
+          { "name": "person", "expression": "if(isEmpty(trim(row.byName)), null, row.byName)" },
+          { "name": "when", "expression": "row['created-at']" }
+        ]
       }
     }
   }

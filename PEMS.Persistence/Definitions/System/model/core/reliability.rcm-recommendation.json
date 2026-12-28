@@ -192,75 +192,73 @@
               "fa": "استراتژی‌هایی که تجهیزشان همچنان خراب شده و توصیه‌ی در انتظار ندارند"
             },
             "permission": "Reliability.View",
-            "parameters": {
-              "source": "rcm-strategy-equipment",
-              "permission": "Reliability.View",
-              "maxRows": 50000,
-              "stages": [
-                {
-                  "join": {
-                    "source": "rcm-window-by-equipment",
-                    "match": { "equipmentId": "equipmentId" },
-                    "columns": { "allFailures": "failures", "allDowntime": "downtime" },
-                    "default": 0
-                  }
-                },
-                {
-                  "join": {
-                    "source": "rcm-window-by-mode",
-                    "match": { "equipmentId": "equipmentId", "code": "code" },
-                    "columns": { "modeFailures": "failures", "modeDowntime": "downtime" },
-                    "default": 0
-                  }
-                },
-                {
-                  "compute": {
-                    "let": {
-                      "repeated": "if(row.failures >= settings['reliability.settings']['repeat-failures-min'], 'RepeatFailure,', '')",
-                      "frequent": "if(row.failures >= settings['reliability.settings']['frequent-failures-min'], 'HighFailureFrequency,', '')",
-                      "long": "if(row.failures > 0 and row.downtime >= settings['reliability.settings']['downtime-hours-high'], 'HighDowntime', '')"
-                    },
-                    "failures": "if(isEmpty(trim(text(row.code))), row.allFailures, row.modeFailures)",
-                    "downtime": "if(isEmpty(trim(text(row.code))), row.allDowntime, row.modeDowntime)",
-                    "reasons": "let.repeated + let.frequent + let.long"
-                  }
-                },
-                { "split": { "column": "reasons", "as": "reason" } },
-                { "where": "not isEmpty(row.reason)" },
-                { "join": { "source": "rcm-pending-reasons", "match": { "strategyId": "strategyId", "reason": "reason" }, "columns": { "pending": "id" } } },
-                { "where": "isEmpty(row.pending)" },
-                {
-                  "compute": {
-                    "windowDays": "settings['reliability.settings']['window-days']",
-                    "gapDays": "settings['reliability.settings']['repeat-gap-days']",
-                    "frequent": "settings['reliability.settings']['frequent-failures-min']",
-                    "high": "settings['reliability.settings']['downtime-hours-high']",
-                    "hours": "round(row.downtime, 1)"
-                  }
-                },
-                {
-                  "texts": {
-                    "evidence": {
-                      "of": "reason",
-                      "texts": {
-                        "RepeatFailure": {
-                          "fa": "این مد خرابی در {windowDays} روز گذشته {failures} بار رخ داده و دست‌کم دو رخداد {gapDays} روز یا کمتر از هم فاصله دارند.",
-                          "en": "{failures} occurrences of this failure mode within {windowDays} days, including at least one pair {gapDays} days or less apart."
-                        },
-                        "HighFailureFrequency": {
-                          "fa": "{failures} خرابی در {windowDays} روز گذشته ثبت شده است (آستانه: {frequent}).",
-                          "en": "{failures} qualifying failures recorded in the last {windowDays} days (threshold: {frequent})."
-                        },
-                        "HighDowntime": {
-                          "fa": "{hours} ساعت توقف در {windowDays} روز گذشته ثبت شده است (آستانه: {high} ساعت).",
-                          "en": "{hours} hours of recorded downtime in the last {windowDays} days (threshold: {high}h)."
-                        }
+            "opensRows": true,
+            "source": "rcm-strategy-equipment",
+            "maxRows": 50000,
+            "stages": [
+              {
+                "join": {
+                  "source": "rcm-window-by-equipment",
+                  "match": { "equipmentId": "equipmentId" },
+                  "columns": { "allFailures": "failures", "allDowntime": "downtime" },
+                  "default": 0
+                }
+              },
+              {
+                "join": {
+                  "source": "rcm-window-by-mode",
+                  "match": { "equipmentId": "equipmentId", "code": "code" },
+                  "columns": { "modeFailures": "failures", "modeDowntime": "downtime" },
+                  "default": 0
+                }
+              },
+              {
+                "compute": {
+                  "let": {
+                    "repeated": "if(row.failures >= settings['reliability.settings']['repeat-failures-min'], 'RepeatFailure,', '')",
+                    "frequent": "if(row.failures >= settings['reliability.settings']['frequent-failures-min'], 'HighFailureFrequency,', '')",
+                    "long": "if(row.failures > 0 and row.downtime >= settings['reliability.settings']['downtime-hours-high'], 'HighDowntime', '')"
+                  },
+                  "failures": "if(isEmpty(trim(text(row.code))), row.allFailures, row.modeFailures)",
+                  "downtime": "if(isEmpty(trim(text(row.code))), row.allDowntime, row.modeDowntime)",
+                  "reasons": "let.repeated + let.frequent + let.long"
+                }
+              },
+              { "split": { "column": "reasons", "as": "reason" } },
+              { "where": "not isEmpty(row.reason)" },
+              { "join": { "source": "rcm-pending-reasons", "match": { "strategyId": "strategyId", "reason": "reason" }, "columns": { "pending": "id" } } },
+              { "where": "isEmpty(row.pending)" },
+              {
+                "compute": {
+                  "windowDays": "settings['reliability.settings']['window-days']",
+                  "gapDays": "settings['reliability.settings']['repeat-gap-days']",
+                  "frequent": "settings['reliability.settings']['frequent-failures-min']",
+                  "high": "settings['reliability.settings']['downtime-hours-high']",
+                  "hours": "round(row.downtime, 1)"
+                }
+              },
+              {
+                "texts": {
+                  "evidence": {
+                    "of": "reason",
+                    "texts": {
+                      "RepeatFailure": {
+                        "fa": "این مد خرابی در {windowDays} روز گذشته {failures} بار رخ داده و دست‌کم دو رخداد {gapDays} روز یا کمتر از هم فاصله دارند.",
+                        "en": "{failures} occurrences of this failure mode within {windowDays} days, including at least one pair {gapDays} days or less apart."
+                      },
+                      "HighFailureFrequency": {
+                        "fa": "{failures} خرابی در {windowDays} روز گذشته ثبت شده است (آستانه: {frequent}).",
+                        "en": "{failures} qualifying failures recorded in the last {windowDays} days (threshold: {frequent})."
+                      },
+                      "HighDowntime": {
+                        "fa": "{hours} ساعت توقف در {windowDays} روز گذشته ثبت شده است (آستانه: {high} ساعت).",
+                        "en": "{hours} hours of recorded downtime in the last {windowDays} days (threshold: {high}h)."
                       }
                     }
                   }
                 }
-              ]
-            }
+              }
+            ]
           },
           "rcm-window-by-equipment": {
             "title": { "fa": "خرابی‌های بازه‌ی شواهد به تفکیک تجهیز", "en": "Failures of the evidence window per equipment" },

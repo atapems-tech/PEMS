@@ -131,33 +131,31 @@
           "key": "document-revisions",
           "title": { "en": "Document revisions", "fa": "Revision های مدارک" },
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "fields": [
-              "id",
-              "documentId",
-              "revisionNo",
-              "previousRevisionNo",
-              "status",
-              "issuePurpose",
-              "revisionDate",
-              { "name": "prepared-by", "hidden": true },
-              { "name": "checked-by", "hidden": true },
-              { "name": "approved-by", "hidden": true }
-            ],
-            "permission": "EngineeringDocuments.View",
-            "where": { "document": "param:documentId?", "is-active": true },
-            "sort": ["-revision-date", "-id"],
-            "lookups": {
-              "documentNo": "document.document-no",
-              "preparedBy": "prepared-by.{first-name} {last-name}",
-              "checkedBy": "checked-by.{first-name} {last-name}",
-              "approvedBy": "approved-by.{first-name} {last-name}"
-            },
-            "computed": [
-              { "name": "statusText", "expression": "row.status", "texts": "documents.item.state" },
-              { "name": "issuePurposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" }
-            ]
-          }
+          "opensRows": true,
+          "fields": [
+            "id",
+            "documentId",
+            "revisionNo",
+            "previousRevisionNo",
+            "status",
+            "issuePurpose",
+            "revisionDate",
+            { "name": "prepared-by", "hidden": true },
+            { "name": "checked-by", "hidden": true },
+            { "name": "approved-by", "hidden": true }
+          ],
+          "where": { "document": "param:documentId?", "is-active": true },
+          "sort": ["-revision-date", "-id"],
+          "lookups": {
+            "documentNo": "document.document-no",
+            "preparedBy": "prepared-by.{first-name} {last-name}",
+            "checkedBy": "checked-by.{first-name} {last-name}",
+            "approvedBy": "approved-by.{first-name} {last-name}"
+          },
+          "computed": [
+            { "name": "statusText", "expression": "row.status", "texts": "documents.item.state" },
+            { "name": "issuePurposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" }
+          ]
         }
       },
       "eng-doc-revisions": {
@@ -181,43 +179,41 @@
         "args": { "id": "revisions", "title": null },
         "rows": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "fields": [
-              "id",
-              "revision-no",
-              "reason",
-              "created-at",
-              "issued-date",
-              "effective-date",
-              "change-description",
-              "vendorComment",
-              { "name": "status", "hidden": true },
-              { "name": "created-by-employee", "hidden": true },
-              { "name": "reviewer", "hidden": true },
-              { "name": "approved-by", "hidden": true },
-              { "name": "superseded-revision", "hidden": true },
-              { "name": "client-review-status", "hidden": true },
-              { "name": "client-review-comment", "hidden": true }
-            ],
-            "permission": "EngineeringDocuments.View",
-            "where": { "document": "param:id", "is-active": true, "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
-            "sort": ["-id"],
-            "lookups": {
-              "createdBy": "created-by-employee.{first-name} {last-name}",
-              "reviewerName": "reviewer.{first-name} {last-name}",
-              "approvedBy": "approved-by.{first-name} {last-name}",
-              "supersedes": "superseded-revision.revision-no"
+          "opensRows": true,
+          "fields": [
+            "id",
+            "revision-no",
+            "reason",
+            "created-at",
+            "issued-date",
+            "effective-date",
+            "change-description",
+            "vendorComment",
+            { "name": "status", "hidden": true },
+            { "name": "created-by-employee", "hidden": true },
+            { "name": "reviewer", "hidden": true },
+            { "name": "approved-by", "hidden": true },
+            { "name": "superseded-revision", "hidden": true },
+            { "name": "client-review-status", "hidden": true },
+            { "name": "client-review-comment", "hidden": true }
+          ],
+          "where": { "document": "param:id", "is-active": true, "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
+          "sort": ["-id"],
+          "lookups": {
+            "createdBy": "created-by-employee.{first-name} {last-name}",
+            "reviewerName": "reviewer.{first-name} {last-name}",
+            "approvedBy": "approved-by.{first-name} {last-name}",
+            "supersedes": "superseded-revision.revision-no"
+          },
+          "computed": [
+            { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
+            {
+              "name": "clientReview",
+              "expression": "if(isEmpty(row['client-review-status']), null, trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], '')))"
             },
-            "computed": [
-              { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
-              {
-                "name": "clientReview",
-                "expression": "if(isEmpty(row['client-review-status']), null, trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], '')))"
-              },
-              { "name": "reasonText", "expression": "row.reason", "texts": "documents.revision.reason" }
-            ],
-            "as": { "revision": "revision-no", "created": "created-at", "issued": "issued-date", "effective": "effective-date", "change": "change-description" }
-          }
+            { "name": "reasonText", "expression": "row.reason", "texts": "documents.revision.reason" }
+          ],
+          "as": { "revision": "revision-no", "created": "created-at", "issued": "issued-date", "effective": "effective-date", "change": "change-description" }
         }
       }
     },
@@ -363,9 +359,12 @@
       "eng-doc-form-revisions-opts": {
         "title": { "en": "Revisions of a document to choose", "fa": "رویژن‌های مدرک برای انتخاب" },
         "permission": "EngineeringDocuments.Edit",
+        "opensRows": true,
         "kind": "provider",
         "provider": "record-options",
-        "parameters": { "permission": "EngineeringDocuments.Edit", "label": "Rev {revision-no} ({status})", "where": { "document": "param:documentId" }, "order": "-id" }
+        "label": "Rev {revision-no} ({status})",
+        "where": { "document": "param:documentId" },
+        "order": "-id"
       }
     }
   }
