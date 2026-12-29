@@ -10,14 +10,13 @@ public sealed partial class DefinitionDesigner
     public async Task<List<TreeRow>> TreeAsync(string? module = null, string? culture = null)
     {
         var persian = DefinitionChanges.IsPersian(culture);
-        var modules = await ModulesAsync();
         if (Clean(module) is not { } only)
         {
             var waiting = await WaitingAsync();
-            return modules.Select(m => Row(m, m.Draft || waiting.Any(k => ModuleOf(k) == m.Module))).ToList();
+            return (await ModulesAsync()).Select(m => Row(m, m.Draft || waiting.Any(k => ModuleOf(k) == m.Module))).ToList();
         }
         var rows = new List<TreeRow> { new("", "", "", Say(persian, "studio.allModules"), "bi-arrow-90deg-up", 0, false) };
-        if (modules.FirstOrDefault(m => m.Module == only) is not { } chosen) return rows;
+        if ((await ModulesAsync(only)).FirstOrDefault() is not { } chosen) return rows;
         rows.Add(Row(chosen, chosen.Draft));
         rows.AddRange(await ModelRowsAsync(only, culture));
         return rows;
