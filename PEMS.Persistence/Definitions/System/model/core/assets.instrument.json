@@ -140,26 +140,6 @@
         "parts": {
           "content": [
             {
-              "source": "/d/instrument-counts",
-              "tiles": [
-                { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
-                {
-                  "id": "k-overdue",
-                  "value": "overdue",
-                  "label": { "en": "Calibration overdue", "fa": "کالیبراسیون عقب‌افتاده" },
-                  "icon": "bi-clock-history",
-                  "settings": { "tone": "danger" }
-                },
-                {
-                  "id": "k-due-soon",
-                  "value": "dueSoon",
-                  "label": { "en": "Due within 30 days", "fa": "سررسید تا ۳۰ روز" },
-                  "icon": "bi-hourglass-split",
-                  "settings": { "tone": "warning" }
-                }
-              ]
-            },
-            {
               "id": "export",
               "component": "action-button",
               "settings": { "tone": "neutral" },
