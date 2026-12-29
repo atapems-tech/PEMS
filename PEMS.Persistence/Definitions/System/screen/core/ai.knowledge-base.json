@@ -19,11 +19,23 @@
       "knowledge-base": {
         "columns": [
           { "key": "similarityScore", "header": { "en": "Relevance", "fa": "ارتباط" }, "width": 120, "type": "number" },
-          { "key": "sourceType", "header": { "en": "Source", "fa": "منبع" }, "width": 180 },
+          { "key": "sourceType", "header": { "en": "Source", "fa": "منبع" }, "width": 180, "type": "badge" },
           { "key": "sourceId", "header": { "en": "Id", "fa": "شناسه" }, "width": 100, "type": "number" },
           { "key": "content", "header": { "en": "Content", "fa": "محتوا" }, "width": 640 }
         ],
-        "args": { "idField": "sourceId", "viewsKey": null },
+        "args": { "url": "/d/knowledge-base-grid", "idField": "sourceId", "viewsKey": null, "filtered": true },
+        "parts": {
+          "filters": [
+            {
+              "id": "kb-filters",
+              "filters": [
+                { "name": "text", "kind": "text", "label": { "en": "Search query", "fa": "عبارت جستجو" } }
+              ],
+              "inputId": "kb-search-filters",
+              "resetUrl": "/p/knowledge-base"
+            }
+          ]
+        },
         "layout": "list-page",
         "permission": "EngineeringDocuments.View|Correspondence.View"
       }
