@@ -1441,7 +1441,7 @@
                 {
                   "message": {
                     "en": "Only a draft can be discarded (current status: {state}).",
-                    "fa": "فقط پیش‌نویس (Draft) قابل دور انداختن است (وضعیت فعلی: {state})."
+                    "fa": "فقط پیش‌نویس قابل دور انداختن است (وضعیت فعلی: {state})."
                   },
                   "when": "row.status != 'Draft'"
                 }
@@ -1966,7 +1966,7 @@
                 {
                   "message": {
                     "en": "Only draft or rejected letters can be archived.",
-                    "fa": "فقط نامه‌های «Draft» یا «Rejected» قابل آرشیو هستند."
+                    "fa": "فقط نامه‌های «پیش‌نویس» یا «ردشده» قابل آرشیو هستند."
                   },
                   "when": "not (row.status in ['Draft', 'Rejected'])"
                 }

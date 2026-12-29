@@ -122,7 +122,7 @@
       "redirect": "/p/instruments",
       "success": {
         "en": "Cause and effect recorded.",
-        "fa": "Cause & Effect ثبت شد."
+        "fa": "علت و معلول ثبت شد."
       }
     },
     "/a/instrument-assign-control-loop": {
@@ -147,7 +147,7 @@
       "redirect": "/p/instrument-passport?id={instrumentId}",
       "success": {
         "en": "Control loop recorded.",
-        "fa": "Control Loop ثبت شد."
+        "fa": "حلقه‌ی کنترل ثبت شد."
       }
     },
     "/a/instrument-create": {
@@ -3610,7 +3610,7 @@
           "kind": "text",
           "label": {
             "en": "Fail action",
-            "fa": "وضعیت Fail-Safe"
+            "fa": "وضعیت ایمن در خرابی"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -4481,7 +4481,7 @@
           "kind": "text",
           "label": {
             "en": "Fail action",
-            "fa": "وضعیت Fail-Safe"
+            "fa": "وضعیت ایمن در خرابی"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -7032,7 +7032,7 @@
               "key": "failAction",
               "label": {
                 "en": "Fail action",
-                "fa": "وضعیت Fail-Safe"
+                "fa": "وضعیت ایمن در خرابی"
               }
             },
             "gasGroup": {

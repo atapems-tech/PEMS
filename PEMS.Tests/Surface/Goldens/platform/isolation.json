@@ -46,7 +46,7 @@
               },
               "missing": {
                 "en": "The permit was not found.",
-                "fa": "Permit پیدا نشد."
+                "fa": "مجوز کار پیدا نشد."
               },
               "model": "permits.permit",
               "permission": "LOTO.Create",

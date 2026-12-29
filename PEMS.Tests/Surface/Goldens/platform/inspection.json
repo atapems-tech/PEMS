@@ -52,7 +52,7 @@
       "redirect": "/p/equipments",
       "success": {
         "en": "The work request was created.",
-        "fa": "Work Request ساخته شد."
+        "fa": "درخواست کار ساخته شد."
       }
     },
     "/d/inspection-fleet": {

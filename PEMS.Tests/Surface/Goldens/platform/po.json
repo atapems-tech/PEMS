@@ -693,7 +693,7 @@
               },
               "missing": {
                 "en": "The purchase order was not found.",
-                "fa": "Purchase Order یافت نشد."
+                "fa": "سفارش خرید یافت نشد."
               },
               "model": "supply.purchase-order"
             },
@@ -709,7 +709,7 @@
                 {
                   "message": {
                     "en": "Only an approved purchase order can be issued (current status: {state}).",
-                    "fa": "فقط Purchase Order تأییدشده (Approved) قابل صدور است (وضعیت فعلی: {state})."
+                    "fa": "فقط سفارش خرید تأییدشده قابل صدور است (وضعیت فعلی: {state})."
                   },
                   "when": "values.state != 'approved'"
                 }

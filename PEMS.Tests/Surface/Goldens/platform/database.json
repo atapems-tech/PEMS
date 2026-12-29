@@ -563,7 +563,7 @@
               "key": "appliedMigrationCount",
               "label": {
                 "en": "Migrations applied",
-                "fa": "Migration های اعمال‌شده"
+                "fa": "مهاجرت‌های اعمال‌شده"
               }
             },
             "installSucceeded": {
@@ -593,7 +593,7 @@
               "key": "knownMigrationCount",
               "label": {
                 "en": "Migrations in this application",
-                "fa": "Migration های این نسخه"
+                "fa": "مهاجرت‌های این نسخه"
               }
             },
             "lastAppliedMigration": {

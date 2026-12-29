@@ -41470,7 +41470,7 @@
             "lookups": {},
             "message": {
               "en": "Another active rule already covers exactly this range and criticality class: change the priority or edit that rule.",
-              "fa": "یک قاعده‌ی فعال دیگر از قبل دقیقاً همین بازه/بحرانی‌بودن را پوشش می‌دهد - Priority را تغییر دهید یا قاعده‌ی موجود را ویرایش کنید."
+              "fa": "یک قاعده‌ی فعال دیگر از قبل دقیقاً همین بازه/بحرانی‌بودن را پوشش می‌دهد - اولویت را تغییر دهید یا قاعده‌ی موجود را ویرایش کنید."
             },
             "missing": false,
             "show": {},
@@ -42978,7 +42978,7 @@
             "lookups": {},
             "message": {
               "en": "This package requires inspection but has no ITP - the closeout is blocked.",
-              "fa": "این بسته نیازمند کنترل‌های بازرسی الزامی است ولی هیچ ITP ای برایش تعریف نشده - Closeout مسدود است."
+              "fa": "این بسته نیازمند کنترل‌های بازرسی الزامی است ولی هیچ ITP ای برایش تعریف نشده - خاتمه مسدود است."
             },
             "missing": false,
             "on": "update",
@@ -43009,7 +43009,7 @@
             "lookups": {},
             "message": {
               "en": "Not every ITP of this package is Closed - the closeout is blocked until every required inspection is complete.",
-              "fa": "ITPهای این بسته هنوز همه به وضعیت Closed نرسیده‌اند - Closeout مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند."
+              "fa": "ITPهای این بسته هنوز همه به وضعیت بسته‌شده نرسیده‌اند - خاتمه مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند."
             },
             "missing": false,
             "on": "update",
@@ -92187,7 +92187,7 @@
           "roles": [],
           "title": {
             "en": "Schedule the kick-off meeting",
-            "fa": "برنامه‌ریزی جلسه‌ی Kick-off"
+            "fa": "برنامه‌ریزی جلسه‌ی آغاز به کار"
           },
           "to": "effective"
         },
@@ -92202,7 +92202,7 @@
           "roles": [],
           "title": {
             "en": "Schedule the kick-off meeting",
-            "fa": "برنامه‌ریزی جلسه‌ی Kick-off"
+            "fa": "برنامه‌ریزی جلسه‌ی آغاز به کار"
           },
           "to": "signed"
         },

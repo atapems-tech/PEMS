@@ -100,7 +100,7 @@
       "redirect": "/p/job-plans",
       "success": {
         "en": "The job plan was created.",
-        "fa": "Job Plan ساخته شد."
+        "fa": "طرح کار ساخته شد."
       }
     },
     "/a/job-plan-edit": {
@@ -139,7 +139,7 @@
       "redirect": "/p/job-plan-details?id={jobPlanId}",
       "success": {
         "en": "The job plan was updated.",
-        "fa": "Job Plan ویرایش شد."
+        "fa": "طرح کار ویرایش شد."
       }
     },
     "/a/job-plan-remove-material": {

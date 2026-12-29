@@ -26,7 +26,7 @@
       "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
       "success": {
         "en": "Rotating sub-class recorded.",
-        "fa": "زیررده‌ی Rotating Equipment ثبت شد."
+        "fa": "زیررده‌ی Rotating تجهیز ثبت شد."
       }
     },
     "/a/mechanical-equipment-classify-static": {
@@ -54,7 +54,7 @@
       "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
       "success": {
         "en": "Static sub-class recorded.",
-        "fa": "زیررده‌ی Static Equipment ثبت شد."
+        "fa": "زیررده‌ی Static تجهیز ثبت شد."
       }
     },
     "/a/mechanical-equipment-create": {
@@ -76,7 +76,7 @@
       "redirect": "/p/mechanical-equipments",
       "success": {
         "en": "Mechanical equipment created.",
-        "fa": "Mechanical Equipment ساخته شد."
+        "fa": "تجهیز مکانیکی ساخته شد."
       }
     },
     "/a/mechanical-equipment-edit": {
@@ -104,7 +104,7 @@
       "redirect": "/p/mechanical-equipment-passport?id={id}",
       "success": {
         "en": "Mechanical equipment updated.",
-        "fa": "Mechanical Equipment به‌روزرسانی شد."
+        "fa": "تجهیز مکانیکی به‌روزرسانی شد."
       }
     },
     "/a/mechanical-equipment-toggle-active": {

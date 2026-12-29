@@ -1108,7 +1108,7 @@
                 {
                   "message": {
                     "en": "This is not a Change request.",
-                    "fa": "این درخواست از نوع Change نیست."
+                    "fa": "این درخواست از نوع تغییر نیست."
                   },
                   "when": "values.type != 'Change'"
                 },
@@ -7642,7 +7642,7 @@
       "submits": "/a/pc-admin-import",
       "title": {
         "en": "Import reference data",
-        "fa": "Import داده‌های مرجع"
+        "fa": "ورود از فایل داده‌های مرجع"
       }
     },
     "/f/pc-admin-import/{id}": {
@@ -7747,7 +7747,7 @@
       "submits": "/a/pc-admin-import",
       "title": {
         "en": "Import reference data",
-        "fa": "Import داده‌های مرجع"
+        "fa": "ورود از فایل داده‌های مرجع"
       }
     },
     "/f/pc-admin-remove-approver": {
@@ -10623,7 +10623,7 @@
           "columnToggles": false,
           "helpText": {
             "en": "Unit of Measure is locked on a Change request.",
-            "fa": "واحد اندازه‌گیری در درخواست Change قفل است."
+            "fa": "واحد اندازه‌گیری در درخواست تغییر قفل است."
           },
           "hidden": false,
           "kind": "select",
@@ -11772,7 +11772,7 @@
           "columnToggles": false,
           "helpText": {
             "en": "Unit of Measure is locked on a Change request.",
-            "fa": "واحد اندازه‌گیری در درخواست Change قفل است."
+            "fa": "واحد اندازه‌گیری در درخواست تغییر قفل است."
           },
           "hidden": false,
           "kind": "select",

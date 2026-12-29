@@ -65,7 +65,7 @@
       "redirect": "/p/eng-doc-details?id={id}",
       "success": {
         "en": "The relationship analysis finished; see the Relationship Explorer.",
-        "fa": "تحلیل روابط انجام شد؛ در Relationship Explorer ببینید."
+        "fa": "تحلیل روابط انجام شد؛ در کاوشگر روابط ببینید."
       }
     },
     "/a/eng-doc-approve": {
@@ -208,7 +208,7 @@
                 {
                   "message": {
                     "en": "A client response is recorded from an incoming letter only.",
-                    "fa": "پاسخ کارفرما فقط می‌تواند از روی یک نامه‌ی وارده (Incoming) ثبت شود."
+                    "fa": "پاسخ کارفرما فقط می‌تواند از روی یک نامه‌ی وارده ثبت شود."
                   },
                   "when": "values.type != 'Incoming'"
                 },
@@ -723,7 +723,7 @@
                 {
                   "message": {
                     "en": "The document {number} is frozen and cannot get a new revision.",
-                    "fa": "مدرک {number} منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد."
+                    "fa": "مدرک {number} منجمد است و رویژن جدید نمی‌تواند بگیرد."
                   },
                   "when": "values.frozen == 'true'"
                 }
@@ -985,7 +985,7 @@
                 {
                   "message": {
                     "en": "The document {document-no} is frozen and cannot be edited.",
-                    "fa": "مدرک {document-no} منجمد (Frozen) است و قابل ویرایش نیست."
+                    "fa": "مدرک {document-no} منجمد است و قابل ویرایش نیست."
                   },
                   "when": "row.frozen == true"
                 }
@@ -1079,7 +1079,7 @@
                 {
                   "message": {
                     "en": "A freeze reason is required.",
-                    "fa": "دلیل انجماد (Freeze Reason) الزامی است."
+                    "fa": "دلیل انجماد الزامی است."
                   },
                   "when": "isEmpty(values.reason)"
                 },
@@ -1126,7 +1126,7 @@
       "redirect": "/p/eng-doc-details?id={id}",
       "success": {
         "en": "The document is frozen.",
-        "fa": "مدرک منجمد (Frozen) شد."
+        "fa": "مدرک منجمد شد."
       }
     },
     "/a/eng-doc-hold": {
@@ -1151,21 +1151,21 @@
                 {
                   "message": {
                     "en": "The document {document-no} is frozen: a hold on a frozen document means nothing.",
-                    "fa": "مدرک {document-no} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست."
+                    "fa": "مدرک {document-no} منجمد است - تعلیق روی مدرک منجمد بی‌معناست."
                   },
                   "when": "row.frozen == true"
                 },
                 {
                   "message": {
                     "en": "The document {document-no} is issued: create a new revision to correct it, not a hold.",
-                    "fa": "مدرک {document-no} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold."
+                    "fa": "مدرک {document-no} صادر شده است - برای اصلاح، رویژن جدید بسازید نه تعلیق."
                   },
                   "when": "row.status == 'Issued'"
                 },
                 {
                   "message": {
                     "en": "The document {document-no} is already on hold.",
-                    "fa": "مدرک {document-no} از قبل در وضعیت Hold است."
+                    "fa": "مدرک {document-no} از قبل در وضعیت تعلیق است."
                   },
                   "when": "row['on-hold'] == true"
                 }
@@ -1207,7 +1207,7 @@
       "redirect": "/p/eng-doc-details?id={id}",
       "success": {
         "en": "The document is on hold.",
-        "fa": "مدرک در وضعیت Hold قرار گرفت."
+        "fa": "مدرک در وضعیت تعلیق قرار گرفت."
       }
     },
     "/a/eng-doc-idc-respond": {
@@ -1527,7 +1527,7 @@
                 {
                   "message": {
                     "en": "The document {document-no} is not on hold.",
-                    "fa": "مدرک {document-no} در وضعیت Hold نیست."
+                    "fa": "مدرک {document-no} در وضعیت تعلیق نیست."
                   },
                   "when": "row['on-hold'] != true"
                 }
@@ -1554,7 +1554,7 @@
               },
               "missing": {
                 "en": "No open hold record was found for this document.",
-                "fa": "رکورد Hold باز برای این مدرک یافت نشد."
+                "fa": "رکورد تعلیق باز برای این مدرک یافت نشد."
               },
               "model": "vdr.hold-cycle",
               "order": "created-at",
@@ -1589,7 +1589,7 @@
       "redirect": "/p/eng-doc-details?id={id}",
       "success": {
         "en": "The hold of the document is released.",
-        "fa": "Hold مدرک رفع شد."
+        "fa": "تعلیق مدرک رفع شد."
       }
     },
     "/a/eng-doc-revise-resubmit": {
@@ -1694,7 +1694,7 @@
                 {
                   "message": {
                     "en": "An unfreeze reason is required.",
-                    "fa": "دلیل رفع انجماد (Unfreeze Reason) الزامی است."
+                    "fa": "دلیل رفع انجماد الزامی است."
                   },
                   "when": "isEmpty(values.reason)"
                 },
@@ -2094,7 +2094,7 @@
             "parameters": {
               "missing": {
                 "en": "The classification was not found.",
-                "fa": "رکورد Classification یافت نشد."
+                "fa": "رکورد طبقه‌بندی یافت نشد."
               },
               "model": "ai.classification",
               "permission": "EngineeringDocuments.Approve"
@@ -3406,7 +3406,7 @@
               },
               "Draft": {
                 "en": "Submit for review to start the Check stage. Any IDC disciplines you select in the submit dialog review the document before Approval.",
-                "fa": "برای شروع مرحله‌ی Check، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تایید مدرک را بررسی می‌کنند."
+                "fa": "برای شروع مرحله‌ی بررسی، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تایید مدرک را بررسی می‌کنند."
               },
               "IDC Review": {
                 "en": "Waiting for the disciplines to finish their IDC review.",
@@ -3426,7 +3426,7 @@
               },
               "Submitted": {
                 "en": "Waiting for the Check by the Eng. Supervisor / Manager.",
-                "fa": "منتظر بررسی (Check) توسط سرپرست / مدیر مهندسی."
+                "fa": "منتظر بررسی توسط سرپرست / مدیر مهندسی."
               }
             }
           },
@@ -10954,7 +10954,7 @@
           "kind": "multiSelect",
           "label": {
             "en": "Disciplines to review (IDC); none goes straight to the final approval after the check",
-            "fa": "دیسیپلین‌های بازبین (IDC)؛ بدون انتخاب بعد از Check مستقیم به تأیید نهایی می‌رود"
+            "fa": "دیسیپلین‌های بازبین (IDC)؛ بدون انتخاب بعد از بررسی مستقیم به تأیید نهایی می‌رود"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11052,7 +11052,7 @@
           "kind": "multiSelect",
           "label": {
             "en": "Disciplines to review (IDC); none goes straight to the final approval after the check",
-            "fa": "دیسیپلین‌های بازبین (IDC)؛ بدون انتخاب بعد از Check مستقیم به تأیید نهایی می‌رود"
+            "fa": "دیسیپلین‌های بازبین (IDC)؛ بدون انتخاب بعد از بررسی مستقیم به تأیید نهایی می‌رود"
           },
           "labelHidden": false,
           "multiple": false,

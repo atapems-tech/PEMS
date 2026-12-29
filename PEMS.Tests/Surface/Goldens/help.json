@@ -299,14 +299,14 @@
           {
             "message": {
               "en": "The standard identifier is required.",
-              "fa": "شناسه‌ی استاندارد (Identifier) الزامی است."
+              "fa": "شناسه‌ی استاندارد الزامی است."
             },
             "when": "isEmpty(values.identifier)"
           },
           {
             "message": {
               "en": "The issuing organization is required.",
-              "fa": "سازمان صادرکننده (Issuing Organization) الزامی است."
+              "fa": "سازمان صادرکننده الزامی است."
             },
             "when": "isEmpty(values.issuingOrganization)"
           },
@@ -341,7 +341,7 @@
           {
             "message": {
               "en": "The official reference URL must be a valid absolute http or https URL.",
-              "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http یا https معتبر باشد."
+              "fa": "آدرس مرجع رسمی باید یک URL مطلقِ http یا https معتبر باشد."
             },
             "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))"
           },
@@ -453,14 +453,14 @@
           {
             "message": {
               "en": "The standard identifier is required.",
-              "fa": "شناسه‌ی استاندارد (Identifier) الزامی است."
+              "fa": "شناسه‌ی استاندارد الزامی است."
             },
             "when": "isEmpty(values.identifier)"
           },
           {
             "message": {
               "en": "The issuing organization is required.",
-              "fa": "سازمان صادرکننده (Issuing Organization) الزامی است."
+              "fa": "سازمان صادرکننده الزامی است."
             },
             "when": "isEmpty(values.issuingOrganization)"
           },
@@ -495,7 +495,7 @@
           {
             "message": {
               "en": "The official reference URL must be a valid absolute http or https URL.",
-              "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http یا https معتبر باشد."
+              "fa": "آدرس مرجع رسمی باید یک URL مطلقِ http یا https معتبر باشد."
             },
             "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))"
           },
@@ -638,21 +638,21 @@
           {
             "message": {
               "en": "The caption is required in both languages.",
-              "fa": "عنوان کوتاه (Caption) به هر دو زبان الزامی است."
+              "fa": "عنوان کوتاه به هر دو زبان الزامی است."
             },
             "when": "isEmpty(values.captionEn) or isEmpty(values.captionFa)"
           },
           {
             "message": {
               "en": "The accessibility description is required in both languages - it is the only way a screen reader can convey the diagram.",
-              "fa": "توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست."
+              "fa": "توضیح دسترس‌پذیری به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست."
             },
             "when": "isEmpty(values.accessibilityDescriptionEn) or isEmpty(values.accessibilityDescriptionFa)"
           },
           {
             "message": {
               "en": "A workflow diagram needs a real Module/Category.",
-              "fa": "برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است."
+              "fa": "برای نمودار گردش‌کار، انتخاب Module/Category واقعی الزامی است."
             },
             "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))"
           },
@@ -720,21 +720,21 @@
           {
             "message": {
               "en": "The caption is required in both languages.",
-              "fa": "عنوان کوتاه (Caption) به هر دو زبان الزامی است."
+              "fa": "عنوان کوتاه به هر دو زبان الزامی است."
             },
             "when": "isEmpty(values.captionEn) or isEmpty(values.captionFa)"
           },
           {
             "message": {
               "en": "The accessibility description is required in both languages - it is the only way a screen reader can convey the diagram.",
-              "fa": "توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست."
+              "fa": "توضیح دسترس‌پذیری به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست."
             },
             "when": "isEmpty(values.accessibilityDescriptionEn) or isEmpty(values.accessibilityDescriptionFa)"
           },
           {
             "message": {
               "en": "A workflow diagram needs a real Module/Category.",
-              "fa": "برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است."
+              "fa": "برای نمودار گردش‌کار، انتخاب Module/Category واقعی الزامی است."
             },
             "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))"
           },

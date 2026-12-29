@@ -210,7 +210,7 @@
               "fileTypes": "'.xlsx'",
               "flow": {
                 "en": "Direct import from here with a result summary - no staging step.",
-                "fa": "ایمپورت مستقیم از همین‌جا با گزارش نتیجه - بدون مرحله‌ی Staging."
+                "fa": "ایمپورت مستقیم از همین‌جا با گزارش نتیجه - بدون مرحله‌ی جدول موقت."
               },
               "key": "'Instrument'",
               "title": {
@@ -258,7 +258,7 @@
               "fileTypes": "'.xlsx'",
               "flow": {
                 "en": "Direct import from here - no staging step.",
-                "fa": "ایمپورت مستقیم از همین‌جا - بدون Staging."
+                "fa": "ایمپورت مستقیم از همین‌جا - بدون جدول موقت."
               },
               "key": "'Department'",
               "title": {
@@ -282,7 +282,7 @@
               "fileTypes": "'.xlsx'",
               "flow": {
                 "en": "Direct import from here - no staging step.",
-                "fa": "ایمپورت مستقیم از همین‌جا - بدون Staging."
+                "fa": "ایمپورت مستقیم از همین‌جا - بدون جدول موقت."
               },
               "key": "'Employee'",
               "title": {

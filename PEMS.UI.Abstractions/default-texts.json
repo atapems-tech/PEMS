@@ -2246,10 +2246,7 @@
       "en": "Filled",
       "fa": "تکمیل‌شده"
     },
-    "ui.orgChart.vacantShort": {
-      "en": "Vacant",
-      "fa": "خالی"
-    },
+    "ui.orgChart.vacantShort": "texts.ui.orgChart.vacant",
     "ui.orgChart.totalPositions": {
       "en": "Total positions",
       "fa": "کل سمت‌ها"

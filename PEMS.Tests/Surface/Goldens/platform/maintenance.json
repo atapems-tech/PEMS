@@ -236,7 +236,7 @@
                 {
                   "message": {
                     "en": "A job plan is required for this strategy type.",
-                    "fa": "برای این نوع استراتژی، دستورالعمل اجرا (Job Plan) الزامی است."
+                    "fa": "برای این نوع استراتژی، دستورالعمل اجرا الزامی است."
                   },
                   "when": "isEmpty(values.jobplan)"
                 }
@@ -544,7 +544,7 @@
                 {
                   "message": {
                     "en": "Your organization domain / discipline is not defined; the generated Work Orders cannot be governed and will not be able to progress.",
-                    "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ Work Order های تولیدشده حاکمیتی نمی‌شوند و قابل پیشروی نخواهند بود."
+                    "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دستور کار‌های تولیدشده حاکمیتی نمی‌شوند و قابل پیشروی نخواهند بود."
                   },
                   "when": "values.plans != '0' and (isEmpty(values.domain) or isEmpty(values.own))"
                 }
@@ -618,7 +618,7 @@
               },
               "missing": {
                 "en": "This plan does not exist or already has an active (not completed) Work Order; no new Work Order was made, so that there is no duplicate.",
-                "fa": "این Plan یا وجود ندارد یا از قبل یک Work Order فعال (تکمیل‌نشده) دارد - برای جلوگیری از تکرار، Work Order جدید ساخته نشد."
+                "fa": "این برنامه یا وجود ندارد یا از قبل یک دستور کار فعال (تکمیل‌نشده) دارد - برای جلوگیری از تکرار، دستور کار جدید ساخته نشد."
               },
               "model": "work.pm-plan",
               "permission": "MaintenancePlan.Edit",
@@ -726,7 +726,7 @@
                 {
                   "message": {
                     "en": "Your organization domain / discipline is not defined; the generated Work Orders cannot be governed and will not be able to progress.",
-                    "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ Work Order های تولیدشده حاکمیتی نمی‌شوند و قابل پیشروی نخواهند بود."
+                    "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دستور کار‌های تولیدشده حاکمیتی نمی‌شوند و قابل پیشروی نخواهند بود."
                   },
                   "when": "isEmpty(values.domain) or isEmpty(values.own)"
                 }
@@ -1027,7 +1027,7 @@
       "redirect": "/p/maintenance-plans",
       "success": {
         "en": "The meter reading was recorded.",
-        "fa": "قرائت Meter ثبت شد."
+        "fa": "قرائت کنتور ثبت شد."
       }
     },
     "/a/maintenance.settings.delete": {
@@ -3895,7 +3895,7 @@
       "submits": "/a/maintenance-plan-record-meter",
       "title": {
         "en": "Record a meter reading",
-        "fa": "ثبت قرائت Meter"
+        "fa": "ثبت قرائت کنتور"
       }
     },
     "/f/maintenance-plan-record-meter/{id}": {
@@ -3959,7 +3959,7 @@
       "submits": "/a/maintenance-plan-record-meter",
       "title": {
         "en": "Record a meter reading",
-        "fa": "ثبت قرائت Meter"
+        "fa": "ثبت قرائت کنتور"
       }
     },
     "/f/maintenance.activity": {
@@ -8049,7 +8049,7 @@
                   "key": "meter",
                   "label": {
                     "en": "Record meter reading",
-                    "fa": "ثبت قرائت Meter"
+                    "fa": "ثبت قرائت کنتور"
                   },
                   "method": "get",
                   "tone": "secondary",
@@ -8212,7 +8212,7 @@
               "filterable": true,
               "header": {
                 "en": "Next meter",
-                "fa": "Meter بعدی"
+                "fa": "کنتور بعدی"
               },
               "hidden": false,
               "hideZero": false,

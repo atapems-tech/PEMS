@@ -514,7 +514,7 @@
                 {
                   "message": {
                     "en": "This VDR item {row.document-number} is on hold - release the hold first.",
-                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف است - اول توقف را رفع کنید."
                   },
                   "when": "row['on-hold'] == true"
                 }
@@ -557,7 +557,7 @@
                 {
                   "message": {
                     "en": "This VDR item {row.document-number} is on hold - release the hold first.",
-                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف است - اول توقف را رفع کنید."
                   },
                   "when": "row['on-hold'] == true"
                 }
@@ -601,7 +601,7 @@
                 {
                   "message": {
                     "en": "This VDR item {row.document-number} is on hold - release the hold first.",
-                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف است - اول توقف را رفع کنید."
                   },
                   "when": "row['on-hold'] == true"
                 }
@@ -730,21 +730,21 @@
                 {
                   "message": {
                     "en": "The document {document-number} is frozen: a hold on a frozen document means nothing.",
-                    "fa": "مدرک {document-number} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست."
+                    "fa": "مدرک {document-number} منجمد است - تعلیق روی مدرک منجمد بی‌معناست."
                   },
                   "when": "row.frozen == true"
                 },
                 {
                   "message": {
                     "en": "The document {document-number} is issued: create a new revision to correct it, not a hold.",
-                    "fa": "مدرک {document-number} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold."
+                    "fa": "مدرک {document-number} صادر شده است - برای اصلاح، رویژن جدید بسازید نه تعلیق."
                   },
                   "when": "row.status == 'Issued'"
                 },
                 {
                   "message": {
                     "en": "The document {document-number} is already on hold.",
-                    "fa": "مدرک {document-number} از قبل در وضعیت Hold است."
+                    "fa": "مدرک {document-number} از قبل در وضعیت تعلیق است."
                   },
                   "when": "row['on-hold'] == true"
                 }
@@ -784,7 +784,7 @@
       "redirect": "/p/vdr-details?id={vdrItemId}",
       "success": {
         "en": "The document is on hold.",
-        "fa": "مدرک در وضعیت Hold قرار گرفت."
+        "fa": "مدرک در وضعیت تعلیق قرار گرفت."
       }
     },
     "/a/vdr-import-commit": {
@@ -1382,7 +1382,7 @@
                 {
                   "message": {
                     "en": "This VDR item {row.document-number} is on hold - release the hold first.",
-                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف است - اول توقف را رفع کنید."
                   },
                   "when": "row['on-hold'] == true"
                 }
@@ -1426,7 +1426,7 @@
                 {
                   "message": {
                     "en": "The document {document-number} is not on hold.",
-                    "fa": "مدرک {document-number} در وضعیت Hold نیست."
+                    "fa": "مدرک {document-number} در وضعیت تعلیق نیست."
                   },
                   "when": "row['on-hold'] != true"
                 }
@@ -1453,7 +1453,7 @@
               },
               "missing": {
                 "en": "No open hold record was found for this document.",
-                "fa": "رکورد Hold باز برای این مدرک یافت نشد."
+                "fa": "رکورد تعلیق باز برای این مدرک یافت نشد."
               },
               "model": "vdr.hold-cycle",
               "order": "created-at",
@@ -1488,7 +1488,7 @@
       "redirect": "/p/vdr-details?id={vdrItemId}",
       "success": {
         "en": "The hold is released.",
-        "fa": "Hold رفع شد."
+        "fa": "تعلیق رفع شد."
       }
     },
     "/a/vdr-reply-sheet": {
@@ -1579,7 +1579,7 @@
                 {
                   "message": {
                     "en": "This VDR item {row.document-number} is on hold - release the hold first.",
-                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید."
+                    "fa": "این مدرک VDR {row.document-number} در وضعیت توقف است - اول توقف را رفع کنید."
                   },
                   "when": "row['on-hold'] == true"
                 }
@@ -13596,7 +13596,7 @@
       "template": "entity-list",
       "title": {
         "en": "Hold of a vendor document",
-        "fa": "Hold مدرک فروشنده"
+        "fa": "تعلیق مدرک فروشنده"
       }
     },
     "/p/vdr.hold-cycle._detail": {
@@ -13696,7 +13696,7 @@
       "template": "entity-details",
       "title": {
         "en": "Hold of a vendor document",
-        "fa": "Hold مدرک فروشنده"
+        "fa": "تعلیق مدرک فروشنده"
       }
     },
     "/p/vdr.item": {

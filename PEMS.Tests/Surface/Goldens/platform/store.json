@@ -348,7 +348,7 @@
                 {
                   "message": {
                     "en": "The approved quantity can only be set while the requisition is Submitted; it does not change after approval.",
-                    "fa": "مقدار تأییدشده فقط در وضعیت Submitted قابل تعیین است و پس از تأیید تغییر نمی‌کند."
+                    "fa": "مقدار تأییدشده فقط در وضعیت ارسال‌شده قابل تعیین است و پس از تأیید تغییر نمی‌کند."
                   },
                   "when": "row.state != 'submitted'"
                 },

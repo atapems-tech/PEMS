@@ -34,7 +34,7 @@
               "gate": "requirements",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -55,7 +55,7 @@
                 {
                   "message": {
                     "en": "This crew is inactive and cannot take a new member.",
-                    "fa": "این Crew غیرفعال است و نمی‌تواند عضو جدید بگیرد."
+                    "fa": "این گروه کاری غیرفعال است و نمی‌تواند عضو جدید بگیرد."
                   },
                   "when": "values.crewActive == 'false'"
                 }
@@ -163,7 +163,7 @@
               "gate": "requirements",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -184,7 +184,7 @@
                 {
                   "message": {
                     "en": "Crew code and name are required.",
-                    "fa": "کد و نام Crew الزامی هستند."
+                    "fa": "کد و نام گروه کاری الزامی هستند."
                   },
                   "when": "isEmpty(values.code) or isEmpty(values.name)"
                 }
@@ -235,7 +235,7 @@
       "redirect": "/p/crews",
       "success": {
         "en": "The crew was created.",
-        "fa": "Crew ساخته شد."
+        "fa": "گروه کاری ساخته شد."
       }
     },
     "/a/crew-remove-member": {
@@ -282,7 +282,7 @@
               "gate": "requirements",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -348,7 +348,7 @@
       "redirect": "/p/crews",
       "success": {
         "en": "The member was removed from the crew.",
-        "fa": "عضو از Crew خارج شد."
+        "fa": "عضو از گروه کاری خارج شد."
       }
     },
     "/d/crew-employees": {

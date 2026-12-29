@@ -182,7 +182,7 @@
                 {
                   "message": {
                     "en": "Bidding is closed only while the tender is Open.",
-                    "fa": "بستن مناقصه فقط از وضعیت Open مجاز است."
+                    "fa": "بستن مناقصه فقط از وضعیت باز مجاز است."
                   },
                   "when": "row['tender-status'] != 'Open'"
                 }
@@ -325,7 +325,7 @@
                 {
                   "message": {
                     "en": "The tender must be awarded to a winner before its contract is created.",
-                    "fa": "پیش از ساخت قرارداد، مناقصه باید به یک برنده رسیده باشد (Awarded)."
+                    "fa": "پیش از ساخت قرارداد، مناقصه باید به یک برنده رسیده باشد."
                   },
                   "when": "values.status != 'Awarded' or isEmpty(values.bid)"
                 },
@@ -375,7 +375,7 @@
               },
               "missing": {
                 "en": "The package was not found.",
-                "fa": "Package یافت نشد."
+                "fa": "بسته‌ی تدارکات یافت نشد."
               },
               "model": "supply.procurement-package",
               "permission": "Tender.Approve"
@@ -600,7 +600,7 @@
                 {
                   "message": {
                     "en": "A tender is opened for bidding only from Draft.",
-                    "fa": "باز کردن مناقصه فقط از وضعیت Draft مجاز است."
+                    "fa": "باز کردن مناقصه فقط از وضعیت پیش‌نویس مجاز است."
                   },
                   "when": "row['tender-status'] != 'Draft'"
                 }
@@ -658,7 +658,7 @@
               },
               "missing": {
                 "en": "The package was not found.",
-                "fa": "Package یافت نشد."
+                "fa": "بسته‌ی تدارکات یافت نشد."
               },
               "model": "supply.procurement-package",
               "permission": "Tender.Edit"
@@ -781,7 +781,7 @@
                 {
                   "message": {
                     "en": "The evaluation is Technical or Commercial.",
-                    "fa": "نوع ارزیابی باید Technical یا Commercial باشد."
+                    "fa": "نوع ارزیابی باید فنی یا بازرگانی باشد."
                   },
                   "when": "values.evaluationType != 'Technical' and values.evaluationType != 'Commercial'"
                 },
