@@ -157,17 +157,11 @@
             "fa": "ردیف‌های مرحله‌ای یک دسته‌ی ایمپورت AVL برای بررسی خطاها، موارد تکراری و انتخاب پذیرش/حذف پیش از ثبت نهایی.",
             "en": "Staged rows of an AVL import batch for reviewing validation errors, duplicates and include/exclude decisions before commit."
           },
-          "fields": ["batch", "row-number", "preview-title", "preview-subtitle", "classification", "decision", "validation-errors", "identity-key", "committed-record-id"],
+          "fields": ["batch", "rowNumber", "previewTitle", "previewSubtitle", "classification", "decision", "validationErrors", "identityKey", "committedRecordId"],
           "search": ["preview-title", "preview-subtitle", "identity-key", "validation-errors"],
           "sort": ["row-number"],
           "as": {
-            "batchId": "batch",
-            "rowNumber": "row-number",
-            "previewTitle": "preview-title",
-            "previewSubtitle": "preview-subtitle",
-            "validationErrors": "validation-errors",
-            "identityKey": "identity-key",
-            "committedRecordId": "committed-record-id"
+            "batchId": "batch"
           }
         },
         "actions": { "avl-import-row-exclude": { "use": "exclude-row" }, "avl-import-row-include": { "use": "include-row" } }
@@ -195,39 +189,26 @@
           },
           "fields": [
             "batch",
-            "row-number",
-            "source-row-number",
-            "sheet-name",
-            "preview-title",
-            "preview-subtitle",
+            "rowNumber",
+            "sourceRowNumber",
+            "sheetName",
+            "previewTitle",
+            "previewSubtitle",
             "level",
-            "row-status",
-            "row-action",
+            "rowStatus",
+            "rowAction",
             "decision",
-            "validation-errors",
-            "identity-key",
-            "target-record-id",
-            "committed-record-id",
-            "reviewed-by",
-            "reviewed-at"
+            "validationErrors",
+            "identityKey",
+            "targetRecordId",
+            "committedRecordId",
+            "reviewedBy",
+            "reviewedAt"
           ],
           "search": ["preview-title", "preview-subtitle", "identity-key", "validation-errors", "row-status"],
           "sort": ["sheet-name", "row-number"],
           "as": {
-            "batchId": "batch",
-            "rowNumber": "row-number",
-            "sourceRowNumber": "source-row-number",
-            "sheetName": "sheet-name",
-            "previewTitle": "preview-title",
-            "previewSubtitle": "preview-subtitle",
-            "rowStatus": "row-status",
-            "rowAction": "row-action",
-            "validationErrors": "validation-errors",
-            "identityKey": "identity-key",
-            "targetRecordId": "target-record-id",
-            "committedRecordId": "committed-record-id",
-            "reviewedBy": "reviewed-by",
-            "reviewedAt": "reviewed-at"
+            "batchId": "batch"
           }
         }
       },

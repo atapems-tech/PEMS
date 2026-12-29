@@ -13,6 +13,13 @@
         { "slug": "advanced", "value": "Advanced", "title": { "fa": "پیشرفته", "en": "Advanced" } },
         { "slug": "expert", "value": "Expert", "title": { "fa": "خبره", "en": "Expert" } }
       ],
+      "not-own-request": {
+        "when": "user.employee != null and user.employee == row['requested-by']",
+        "message": {
+          "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند این گام را برای درخواست خودش انجام دهد.",
+          "en": "Separation of duties: the requester may not take this step on their own request."
+        }
+      },
       "engineering-managers-only": { "deny": [{ "use": "organization.not-an-engineering-manager" }] },
       "remove-from-employee": [
         {

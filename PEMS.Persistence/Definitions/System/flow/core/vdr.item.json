@@ -46,7 +46,7 @@
             "sheet": "if(isEmpty(posted.replySheetNo), '', fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo))"
           },
           "letter-type": "'Outgoing'",
-          "letter-number": "given(posted.clientTransmittalNo, 'OUT-' + let.number + '-' + digits(dateOf(now())) + '-' + digits(right(now(), 8)))",
+          "letter-number": "posted.clientTransmittalNo",
           "letter-date": "now()",
           "receiver": "record.vendorName",
           "subject": "fillTokens(step.texts.subject, 'number', let.number, 'revision', record['revision-no'], 'result', let.result)",
@@ -97,7 +97,6 @@
           { "kind": "set-field", "field": "revision-no", "value": "posted.revisionNo", "when": "!isEmpty(posted.revisionNo)" },
           { "kind": "set-field", "field": "actual-date", "value": "posted.vendorActualIssuedDate", "when": "!isEmpty(posted.vendorActualIssuedDate)" },
           { "kind": "set-field", "field": "workflow-status", "value": "'UnderReview'" },
-          { "kind": "set-field", "field": "status", "value": "'UnderReview'" },
           {
             "kind": "create-record",
             "model": "vdr.submission",
@@ -146,7 +145,6 @@
         "guards": [{ "use": "item-is-open" }],
         "effects": [
           { "kind": "set-field", "field": "workflow-status", "value": "'Closed'" },
-          { "kind": "set-field", "field": "status", "value": "'Closed'" },
           {
             "kind": "update-records",
             "model": "vdr.submission",
@@ -168,7 +166,6 @@
         "guards": [{ "use": "item-is-open" }],
         "effects": [
           { "kind": "set-field", "field": "workflow-status", "value": "'PendingResubmission'" },
-          { "kind": "set-field", "field": "status", "value": "'PendingResubmission'" },
           {
             "kind": "update-records",
             "model": "vdr.submission",

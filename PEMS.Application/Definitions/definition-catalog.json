@@ -2082,6 +2082,7 @@
       "exceptSelf": { "type": "boolean", "description": { "en": "Leaves the row itself out.", "fa": "خود ردیف را کنار می‌گذارد." } },
       "set": { "type": "object", "description": { "en": "Values written: field to value or expression.", "fa": "مقدارهایی که نوشته می‌شوند: فیلد به مقدار یا عبارت." } },
       "transition": { "type": "string", "description": { "en": "The transition taken or named.", "fa": "جابه‌جایی‌ای که انجام یا نام برده می‌شود." } },
+      "counted": { "type": "object", "description": { "en": "For clone-record: text field to ending. The copy gets the value of the source with this ending and the next free count (T-1, T-1-R1, T-1-R2).", "fa": "برای clone-record: فیلد متنی به پسوند. نسخه‌ی تازه مقدار مبدأ را با این پسوند و شماره‌ی آزاد بعدی می‌گیرد (T-1، سپس T-1-R1 و T-1-R2)." } },
       "children": { "type": "array", "description": { "en": "The child parts or child rows.", "fa": "بخش‌ها یا ردیف‌های فرزند." } },
       "types": { "type": "array", "description": { "en": "The types this part covers.", "fa": "نوع‌هایی که این بخش پوشش می‌دهد." } },
       "lookups": { "type": "array", "description": { "en": "Lookups that add columns or values from related rows.", "fa": "جست‌وجوهایی که ستون یا مقدار از ردیف‌های مرتبط می‌افزایند." } },

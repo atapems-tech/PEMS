@@ -73,8 +73,8 @@
           {
             "kind": "clone-record",
             "link": "supersedes",
+            "counted": { "transmittal-no": "-R" },
             "set": {
-              "transmittal-no": "record['transmittal-no'] + '-R' + digits(right(text(now()), 8))",
               "transmittal-date": "now()",
               "sent-date": "null",
               "sent-by": "null",

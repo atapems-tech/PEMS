@@ -69,7 +69,6 @@
         "optionsFrom": "warehouse-intake-warehouses",
         "placeholder": { "en": "Pick a warehouse", "fa": "انبار را انتخاب کنید" }
       },
-      "only-employees": [{ "use": "employee-needed" }, { "use": "separate-duties" }],
       "finish-intake": {
         "as": "finish",
         "handler": "workflow.transition",
@@ -106,13 +105,6 @@
         "message": {
           "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
           "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-        }
-      },
-      "separate-duties": {
-        "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
-        "message": {
-          "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
-          "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
         }
       }
     },
@@ -470,17 +462,7 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "deny": [
-                { "use": "employee-needed" },
-                {
-                  "when": "user.employee == row['requested-by'] and (row.state == 'submitted')",
-                  "message": {
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند درخواست خودش را تأیید کند.",
-                    "en": "Separation of duties: the requester cannot approve their own requisition."
-                  }
-                },
-                { "use": "separate-duties" }
-              ],
+              "deny": [{ "use": "employee-needed" }],
               "values": { "transition": "literal:submit,approve,reserve,issue,close", "comment": "field:reason" }
             }
           ]
@@ -513,7 +495,7 @@
       "store-requisition-issue-all": {
         "title": { "en": "Issue everything reserved", "fa": "تحویل همه‌ی رزرو" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "reason": "field:reason" } },
+        "step": { "use": "refuse-with-reason", "take": "issue" },
         "save": { "title": { "fa": "تحویل همه", "en": "Issue all" }, "permission": "StoreRequisition.View", "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." } },
         "fields": [{ "name": "reason", "maxLength": 500 }]
       },
@@ -742,7 +724,7 @@
         "permission": "StoreRequisition.View",
         "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." },
         "redirect": "/p/store-requisition-details?id={id}",
-        "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "field": ["reason", "quantity"], "line": "field:lineId" } }
+        "step": { "take": "issue", "comment": "reason", "deny": [{ "use": "employee-needed" }], "values": { "field": ["reason", "quantity"], "line": "field:lineId" } }
       },
       "store-requisition-set-approved": {
         "title": { "fa": "تعیین مقدار تأییدشده", "en": "Set the approved quantity" },
@@ -758,13 +740,6 @@
               "message": {
                 "fa": "مقدار تأییدشده فقط در وضعیت ارسال‌شده قابل تعیین است و پس از تأیید تغییر نمی‌کند.",
                 "en": "The approved quantity can only be set while the requisition is Submitted; it does not change after approval."
-              }
-            },
-            {
-              "when": "user.employee == row['requested-by']",
-              "message": {
-                "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند مقدار تأییدشده‌ی درخواست خودش را تعیین کند.",
-                "en": "Separation of duties: the requester cannot set the approved quantity of their own requisition."
               }
             }
           ],

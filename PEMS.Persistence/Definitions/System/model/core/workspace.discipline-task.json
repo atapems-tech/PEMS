@@ -119,13 +119,12 @@
     "sources": {
       "dw-tasks": {
         "title": { "en": "Discipline workspace tasks", "fa": "وظایف فضای کاری دیسیپلین" },
-        "fields": ["discipline", "project", "type", "title", "responsible-employee", "due-date", "status"],
+        "fields": ["discipline", "project", "type", "title", "responsible-employee", "dueDate", "status"],
         "as": {
           "project": "projectText",
           "disciplineId": "discipline",
           "projectId": "project",
           "responsibleEmployeeId": "responsible-employee",
-          "dueDate": "due-date",
           "disciplineTaskId": "id"
         },
         "sort": ["due-date"],

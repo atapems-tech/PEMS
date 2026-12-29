@@ -82,12 +82,8 @@
         "rows": {
           "title": { "en": "Audit log rows", "fa": "ردیف‌های گزارش ممیزی" },
           "description": { "en": "The rows of the audit log grid", "fa": "ردیف‌های جدول گزارش ممیزی" },
-          "fields": ["timestamp", "entity-name", "entity-key-value", "action", "changed-fields-summary", "user-name", "is-ai-assisted"],
+          "fields": ["timestamp", "entityName", "entityKeyValue", "action", "changedFieldsSummary", "userName", "is-ai-assisted"],
           "as": {
-            "entityName": "entity-name",
-            "entityKeyValue": "entity-key-value",
-            "changedFieldsSummary": "changed-fields-summary",
-            "userName": "user-name",
             "isAIAssisted": "is-ai-assisted",
             "auditLogId": "id"
           },

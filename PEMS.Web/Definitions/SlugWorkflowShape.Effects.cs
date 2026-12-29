@@ -160,6 +160,9 @@ public static partial class SlugWorkflowShape
     {
         if (effect["link"] is { } link && !IsSlug(link)) errors.InvalidName(e + "/link", "link is the slug of this model's lookup to itself.");
         if (effect["set"] is { } set) Values(set, e + "/set", errors);
+        errors.Expect(effect["counted"], counted => counted is JsonObject { Count: >= 1 and <= 5 } fields
+            && fields.All(f => IsSlug(f.Key) && Str(f.Value) is { Length: >= 1 and <= 10 }), e + "/counted",
+            "counted names 1 to 5 text fields, each with the ending the next number of the copy gets, such as -R.");
         if (effect["children"] is not { } node) return;
         if (node is not JsonArray children || children.Count is 0 or > 5)
             { errors.WrongType(e + "/children", "children is a list of 1 to 5 { model, parent }."); return; }

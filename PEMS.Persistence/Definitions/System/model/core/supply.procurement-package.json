@@ -533,19 +533,19 @@
             "title": { "fa": "MRهای بسته", "en": "Package MRs" },
             "permission": "ProcurementPackage.View",
             "model": "supply.material-requisition",
-            "fields": ["mr-number", "description", "state", "requiredDate", "package"],
+            "fields": ["mrNumber", "description", "state", "requiredDate", "package"],
             "where": { "package": "param:id" },
             "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
-            "as": { "mrNumber": "mr-number", "procurementPackageId": "package", "mRId": "id" }
+            "as": { "procurementPackageId": "package", "mRId": "id" }
           },
           "procurement-package-quotations": {
             "title": { "fa": "استعلام‌های بسته", "en": "Package quotations" },
             "permission": "ProcurementPackage.View",
             "model": "supply.mr-quotation",
-            "fields": ["mrq-number", "requisition", "vendorName", "quotedAmount", "quotationStatus", "approval", "package"],
+            "fields": ["mrqNumber", "requisition", "vendorName", "quotedAmount", "quotationStatus", "approval", "package"],
             "where": { "package": "param:id" },
             "lookups": { "mrNumber": "requisition.mr-number" },
-            "as": { "mrqNumber": "mrq-number", "mRId": "requisition", "approvalStatus": "approval", "procurementPackageId": "package", "mRQId": "id" }
+            "as": { "mRId": "requisition", "approvalStatus": "approval", "procurementPackageId": "package", "mRQId": "id" }
           },
           "procurement-package-tenders": {
             "title": { "fa": "مناقصه‌های بسته", "en": "Package tenders" },

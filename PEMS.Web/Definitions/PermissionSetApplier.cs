@@ -111,11 +111,9 @@ public static class PermissionSetApplier
         var ended = sets.SelectMany(s => s.Of("separationOfDuties")).Where(p => Str(p["insteadOf"]) is not null)
             .Select(p => permissions.TryGetValue(Str(p["first"]) ?? "", out var a) && permissions.TryGetValue(Str(p["insteadOf"])!, out var b) ? Pair(a, b) : default)
             .ToHashSet();
-        foreach (var policy in await db.SoDPolicies.Where(p => p.IsActive).ToListAsync(ct))
-            if (ended.Contains(Pair(policy.PermissionAId, policy.PermissionBId))) policy.IsActive = false;
-        await db.SaveChangesAsync(ct);
-        var known = (await db.SoDPolicies.AsNoTracking().Where(p => p.IsActive).Select(p => new { p.PermissionAId, p.PermissionBId }).ToListAsync(ct))
-            .Select(p => Pair(p.PermissionAId, p.PermissionBId)).ToHashSet();
+        var active = await db.SoDPolicies.Where(p => p.IsActive).ToListAsync(ct);
+        foreach (var policy in active.Where(p => ended.Contains(Pair(p.PermissionAId, p.PermissionBId)))) policy.IsActive = false;
+        var known = active.Where(p => p.IsActive).Select(p => Pair(p.PermissionAId, p.PermissionBId)).ToHashSet();
         var added = 0;
         foreach (var set in sets)
             foreach (var pair in set.Of("separationOfDuties"))

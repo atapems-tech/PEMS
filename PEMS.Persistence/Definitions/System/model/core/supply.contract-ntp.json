@@ -76,9 +76,9 @@
           "title": { "en": "Contract: NTPs", "fa": "قرارداد: NTPها" },
           "version": 2,
           "permission": "Contracts.View",
-          "fields": ["contractId", "ntp-number", "issuedDate", "effectiveStartDate", "status"],
+          "fields": ["contractId", "ntpNumber", "issuedDate", "effectiveStartDate", "status"],
           "sort": ["-issued-date"],
-          "as": { "ntpNumber": "ntp-number", "contractNTPId": "id" }
+          "as": { "contractNTPId": "id" }
         }
       }
     },
