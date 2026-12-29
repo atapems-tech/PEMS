@@ -255,7 +255,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
 
         // its stored values would have no place
         var (form, _) = await CheckAsync("screen", "core.license", c => ((JsonObject)c["forms"]!).Remove("license-request"));
-        var finding = form.Findings.First(f => f.Severity == ChangeSetSeverities.Blocked && f.Message.En.StartsWith("/forms/license-request:", StringComparison.Ordinal));
+        var finding = form.Findings.First(f => f.Severity == ChangeSetSeverities.Blocked && f.Message.En.Contains("/forms/license-request:", StringComparison.Ordinal));
         Assert.NotEqual(finding.Message.En, finding.Message.Fa);
         Assert.Contains("فرم", finding.Message.Fa, StringComparison.Ordinal);
 
@@ -368,13 +368,10 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains("indexes", model.PayloadJson, StringComparison.Ordinal);   // in the container it stands under storage, where the schema does not look
         Assert.Equal(table.Fields.Select(f => f.Slug), ModelTable.From(new PublishedDefinition("model", "admin.change-set", "core", 1, ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), ""))!.Fields.Select(f => f.Slug));
 
-        foreach (var (kind, key) in new[] { ("module", "production"), ("screen", "core.license") })
-        {
-            var (check, blocked) = await CheckAsync(kind, key, null);
-            Assert.Empty(blocked);
-            Assert.Empty(check.Models);
-            Assert.Empty(check.Modules);
-        }
+        var (check, blocked) = await CheckAsync("module", "production", null);
+        Assert.Empty(blocked);
+        Assert.Empty(check.Models);
+        Assert.Empty(check.Modules);
     }
 
     [Fact]

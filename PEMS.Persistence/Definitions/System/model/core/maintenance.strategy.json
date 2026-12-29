@@ -573,7 +573,7 @@
         "columns": [
           { "key": "equipmentClass", "width": 170, "header": { "en": "Equipment Class", "fa": "کلاس تجهیز" }, "sortable": false, "filterable": false },
           { "key": "equipmentTag", "width": 140, "header": { "en": "Equipment Tag", "fa": "تگ تجهیز" }, "sortable": false, "filterable": false },
-          { "key": "strategyType", "type": "badge", "labels": "maintenance.strategy.strategy-type" },
+          { "key": "strategyType", "type": "badge" },
           { "key": "failureMode", "width": 200, "header": { "en": "Failure Mode", "fa": "حالت خرابی" }, "sortable": false, "filterable": false },
           {
             "key": "consequence",
@@ -581,12 +581,11 @@
             "labels": "maintenance.strategy.consequence-category",
             "tones": { "Safety": "danger", "Environmental": "warning", "Operational": "info" }
           },
-          { "key": "frequency", "width": 110, "type": "badge", "labels": "maintenance.strategy.frequency" },
+          { "key": "frequency", "width": 110, "type": "badge" },
           {
             "key": "status",
             "width": 120,
             "type": "badge",
-            "labels": "maintenance.strategy.status",
             "tones": { "Active": "success", "Approved": "info", "InReview": "warning", "Draft": "info" }
           },
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" } },

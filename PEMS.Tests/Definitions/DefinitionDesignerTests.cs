@@ -256,7 +256,8 @@ public sealed class DefinitionDesignerTests
         var transition = Assert.IsType<TransitionItemValues>(Assert.Single(await designer.SlugItemAsync(Flow, "transitions", "finish")));
         Assert.Equal(("draft,done", "done", "Shop.Manager", "total | more | 0"), (transition.From, transition.To, transition.Roles, transition.ConditionRows));
         Assert.Equal(["code"], (await designer.SlugOptionsAsync(Flow, "fields")).Select(o => o.Value));   // the fields of a workflow are its model's
-        Assert.True((await workbench.PublishAsync(Flow, User)).Success);
+        var published = await workbench.PublishAsync(Flow, User);
+        Assert.True(published.Success, published.Error);
     }
 
     [Fact]

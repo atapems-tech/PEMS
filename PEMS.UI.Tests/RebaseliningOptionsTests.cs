@@ -45,6 +45,20 @@ public sealed class RebaseliningOptionsTests
     }
 
     [Fact]
+    public async Task A_field_and_a_badge_show_the_title_of_the_value_the_record_holds()
+    {
+        var labels = new Dictionary<string, TranslatableText> { ["Draft"] = "Not sent yet" };
+        var record = Record("Draft", new Dictionary<string, string> { ["Draft"] = "warning" });
+        var html = await Render("record-view", record with
+        {
+            Fields = [new RecordField { Key = "status", Label = "Status", Labels = labels }],
+            Hero = record.Hero! with { Badges = [record.Hero!.Badges![0] with { Labels = labels }] },
+        });
+        Assert.Equal(2, html.Split("Not sent yet").Length - 1);
+        Assert.Contains("pems-ws-pill--warning", html);   // the tone still follows the value
+    }
+
+    [Fact]
     public async Task A_hero_badge_without_a_map_keeps_its_one_tone()
     {
         var html = await Render("record-view", Record("Approved", null));

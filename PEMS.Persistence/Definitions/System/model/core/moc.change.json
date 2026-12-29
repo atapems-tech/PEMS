@@ -433,10 +433,10 @@
                 { "key": "rejection-reason", "wide": null },
                 "implementation-plan",
                 { "key": "implemented-date", "type": "date" },
-                { "key": "documents-updated", "type": null },
+                "documents-updated",
                 { "key": "updated-documents-note", "wide": null },
-                { "key": "training-required", "type": null },
-                { "key": "training-completed", "type": null },
+                "training-required",
+                "training-completed",
                 { "key": "closed-date", "type": "date" }
               ],
               "hero": {

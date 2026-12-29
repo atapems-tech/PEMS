@@ -812,7 +812,7 @@
               "name": "criticalOpen",
               "fn": "count",
               "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "priority": "Critical" },
-              "label": "Critical & Open"
+              "label": { "en": "Critical & Open", "fa": "بحرانی و باز" }
             }
           ],
           "measureRows": { "label": "name", "value": "count" },

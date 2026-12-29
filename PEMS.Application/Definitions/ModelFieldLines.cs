@@ -256,13 +256,20 @@ public sealed class ModelFieldLines
     {
         var (title, type, _) = Shown(name, names);
         return new() { ["key"] = name, ["header"] = name is not null && SystemColumns.ContainsKey(name) ? null
-            : title ?? (StandardTexts.Of(name) is null ? TextOf(name) : null), ["type"] = type, ["width"] = width?.DeepClone() };
+            : title ?? (StandardTexts.Of(name) is null ? TextOf(name) : null), ["type"] = type, ["width"] = width?.DeepClone(),
+            ["labels"] = ChoicesOf(name) };
     }
+
+    /// <summary>The titles a page shows for the values of a choice or a status, by the name of the field; null for any other name.</summary>
+    public string? ChoicesOf(string? name)
+        => name is not null && _record.Length > 0 && (_fields.ContainsKey(name) ? name : SlugOf(name, _record)) is var slug
+            && _fields.GetValueOrDefault(slug) is { } field && (field["choices"] is JsonArray || Word(field["type"]) == "status") ? $"{_record}.{slug}" : null;
 
     public JsonObject DetailField(string? name, IReadOnlyDictionary<string, string> names)
     {
         var (title, type, wide) = Shown(name, names);
-        return new() { ["key"] = name, ["label"] = title ?? TextOf(name), ["type"] = type, ["wide"] = wide ? true : null };
+        return new() { ["key"] = name, ["label"] = title ?? TextOf(name), ["type"] = type, ["wide"] = wide ? true : null,
+            ["labels"] = ChoicesOf(name) };
     }
 
     public JsonObject ExportColumn(string? name, IReadOnlyDictionary<string, string> names)
