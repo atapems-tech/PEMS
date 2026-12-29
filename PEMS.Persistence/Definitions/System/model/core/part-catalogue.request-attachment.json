@@ -30,9 +30,8 @@
         "slug": "kind",
         "choices": [
           { "slug": "document", "value": "Document", "title": { "en": "Document", "fa": "سند" } },
-          { "slug": "datasheet", "value": "Datasheet", "title": { "en": "Datasheet", "fa": "دیتاشیت" } },
           { "slug": "drawing", "value": "Drawing", "title": { "en": "Drawing", "fa": "نقشه" } },
-          { "slug": "image", "value": "Image", "title": { "en": "Image", "fa": "تصویر" } }
+          { "slug": "support", "value": "Support", "title": { "en": "Supporting document", "fa": "مستند پشتیبان" } }
         ],
         "maxLength": 20,
         "default": "Document"
