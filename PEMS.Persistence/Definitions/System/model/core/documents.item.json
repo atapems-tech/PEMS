@@ -2422,10 +2422,9 @@
               "when": "steps.v.letter == 'yes'",
               "texts": { "issued": { "fa": "صدور مدرک {{number}}", "en": "Issue of the document {{number}}" } },
               "compute": {
-                "number": "given(values.given, 'OUT-' + values.no + '-' + digits(dateOf(now())) + '-' + digits(right(now(), 8)))",
                 "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))"
               },
-              "values": { "given": "field:letterNumber", "no": "step:d.document-no", "subject": "field:letterSubject" }
+              "values": { "no": "step:d.document-no", "subject": "field:letterSubject" }
             },
             {
               "as": "l",
@@ -2440,7 +2439,7 @@
                 "id": "literal:",
                 "type": "step:v.type",
                 "state": "step:v.state",
-                "number": "step:n.number",
+                "number": "field:letterNumber",
                 "receiver": "step:v.receiver",
                 "subject": "step:n.subject",
                 "body": "field:letterBody",

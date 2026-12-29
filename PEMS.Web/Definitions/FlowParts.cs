@@ -154,6 +154,10 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
     /// <summary>Clone-record, the child models copied under the copy, each with its lookup to this model.</summary>
     public IReadOnlyList<(string Model, string Parent, IReadOnlyList<string> Skip)> Children { get; init; } = [];
 
+    /// <summary>Clone-record, the text fields the copy continues: the source's value with this ending and the next free count (<c>T-1</c>, <c>T-1-R1</c>,
+    /// <c>T-1-R2</c>).</summary>
+    public IReadOnlyList<(string Field, string Ending)> Counted { get; init; } = [];
+
     /// <summary>The effect as written, for the kinds of <see cref="RecordAllocations"/> (allocate, consume, release, settle); null for the others.</summary>
     public JsonObject? Raw { get; init; }
 

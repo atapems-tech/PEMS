@@ -257,7 +257,7 @@ public static class RecordGates
     public static bool Possible(RecordModel type, string gateName, int depth = 0)
     {
         if (depth > MaxDepth || type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return false;
-        if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return false;
+        if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true || !RolesHold(type, gate)) return false;
         if (gate.AnyOf.Count == 0) return true;
         return gate.AnyOf.Any(r =>
         {

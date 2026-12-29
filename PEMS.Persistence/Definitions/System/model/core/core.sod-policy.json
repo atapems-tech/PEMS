@@ -54,8 +54,8 @@
         "rows": {
           "title": { "en": "Separation of duties rows", "fa": "ردیف‌های تفکیک وظایف" },
           "description": { "en": "The rows of the separation of duties grid", "fa": "ردیف‌های جدول تفکیک وظایف" },
-          "fields": ["description", "is-active", "permission-a", "permission-b"],
-          "as": { "isActive": "is-active", "permissionAId": "permission-a", "permissionBId": "permission-b", "soDPolicyId": "id" },
+          "fields": ["description", "isActive", "permission-a", "permission-b"],
+          "as": { "permissionAId": "permission-a", "permissionBId": "permission-b", "soDPolicyId": "id" },
           "lookups": { "permissionA": "permission-a.name", "permissionB": "permission-b.name" }
         },
         "actions": {

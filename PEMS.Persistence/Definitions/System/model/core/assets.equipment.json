@@ -623,11 +623,11 @@
         "reads": {
           "equipment-by-location": {
             "title": { "en": "equipment by location", "fa": "تجهیزات بر اساس محل" },
-            "fields": ["id", "tagNumber", "name", "equipmentType", "discipline", "pid-number", "status", "functionalLocationId"],
+            "fields": ["id", "tagNumber", "name", "equipmentType", "discipline", "pidNumber", "status", "functionalLocationId"],
             "where": { "functional-location": "param:functionalLocationId", "is-active": true },
             "sort": ["tag-number"],
             "lookups": { "disciplineName": "discipline.name" },
-            "as": { "equipmentId": "id", "pidNumber": "pid-number" }
+            "as": { "equipmentId": "id" }
           }
         }
       },

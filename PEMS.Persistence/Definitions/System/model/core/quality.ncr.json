@@ -118,7 +118,13 @@
       "derived": "none",
       "gates": {
         "approve-right": { "permission": "Inspection.Approve" },
-        "quality-manager": { "roles": ["QAManager"] },
+        "quality-manager": {
+          "roles": ["SystemAdmin", "QAManager"],
+          "message": {
+            "en": "Only the quality manager may approve or reject the disposition of a critical NCR.",
+            "fa": "فقط مدیر کیفیت می‌تواند تعیین تکلیف NCR بحرانی را تأیید یا رد کند."
+          }
+        },
         "approve": {
           "anyOf": ["approve-right", "quality-manager"],
           "message": {
@@ -379,7 +385,7 @@
                 {
                   "href": "/f/qc-ncr-approve?id={{params.id}}",
                   "text": { "en": "Approve or reject the disposition (QA manager)", "fa": "تأیید یا رد تعیین تکلیف (مدیر QA)" },
-                  "showWhen": "'SystemAdmin' in user.roles or 'QAManager' in user.roles"
+                  "showWhen": "record.canApprove == true"
                 },
                 { "href": "/f/qc-ncr-close?id={{params.id}}", "text": { "en": "Close the NCR", "fa": "بستن NCR" }, "showWhen": "record.canClose == true" },
                 { "href": "/p/qc-ncrs", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
@@ -416,7 +422,7 @@
               { "name": "dispositionName", "field": "disposition" },
               { "name": "lineItem", "field": "itp-line", "label": "activity" }
             ],
-            "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canClose", "gate": "approve" }],
+            "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canApprove", "gate": "quality-manager" }, { "name": "canClose", "gate": "approve" }],
             "as": { "discipline": "disciplineName", "equipment": "equipmentName", "severity": "severityName", "status": "statusName", "disposition": "dispositionName" }
           }
         }

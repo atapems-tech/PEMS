@@ -18,14 +18,7 @@
         "field": "work-request",
         "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
       },
-      "requester": {
-        "when": "user.employee != null and user.employee == row['requested-by']",
-        "message": {
-          "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
-          "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
-        },
-        "override": ["SystemAdmin"]
-      }
+      "requester": { "use": "organization.not-own-request", "override": ["SystemAdmin"] }
     },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },

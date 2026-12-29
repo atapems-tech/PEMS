@@ -79,8 +79,8 @@
         "rows": {
           "description": { "en": "Which role may or may not open which definition", "fa": "کدام نقش کدام تعریف را باز کند" },
           "permission": "Definitions.View",
-          "fields": ["kind", "definition-key", "role-name", "effect", "reason", "granted-by", "created-at"],
-          "as": { "definitionKey": "definition-key", "roleName": "role-name", "createdBy": "granted-by", "createdDate": "created-at", "definitionGrantId": "id" },
+          "fields": ["kind", "definitionKey", "roleName", "effect", "reason", "granted-by", "created-at"],
+          "as": { "createdBy": "granted-by", "createdDate": "created-at", "definitionGrantId": "id" },
           "search": ["definition-key", "role-name"],
           "sort": ["-created-at"]
         },

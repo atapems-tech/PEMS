@@ -162,7 +162,7 @@
         "choices": [{ "use": "documents.types" }]
       },
       { "slug": "revision-no", "title": { "fa": "بازنگری", "en": "Revision" }, "maxLength": 50 },
-      { "slug": "status", "title": { "fa": "وضعیت در رجیستر مدارک", "en": "Status in the document register" }, "maxLength": 50, "choices": "vdr.item.workflow-status" },
+      { "slug": "status", "title": { "fa": "وضعیت در رجیستر مدارک", "en": "Status in the document register" }, "maxLength": 50, "choices": "vdr.item.workflow-status", "formula": "values['workflow-status']" },
       { "slug": "comment-status", "title": { "fa": "وضعیت نظر", "en": "Comment status" }, "maxLength": 50, "choices": "vdr.submission.review-category" },
       { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
       { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" } },
@@ -983,7 +983,6 @@
                 "document-no": "$field:document-number",
                 "title": "$field:document-description|document-number",
                 "document-type": "$field:document-type-code",
-                "status": "Planned",
                 "planned-date": "$field:planned-first-issue-date",
                 "frozen": false,
                 "on-hold": false,
@@ -1291,14 +1290,11 @@
           "vdr-item-for-edit": {
             "title": { "en": "The details of a vendor document for its edit form", "fa": "جزئیات یک مدرک فروشنده برای فرم ویرایش" },
             "permission": "VDR.View",
-            "fields": ["id", "document-description", "document-class", "planned-first-issue-date", "discipline-code", "vendor-format-number"],
+            "fields": ["id", "documentDescription", "documentClass", "plannedFirstIssueDate", "discipline-code", "vendor-format-number"],
             "where": { "id": "param:id" },
             "lookups": { "equipmentTag": "equipment.tag-number" },
             "as": {
               "vdrItemId": "id",
-              "documentDescription": "document-description",
-              "documentClass": "document-class",
-              "plannedFirstIssueDate": "planned-first-issue-date",
               "disciplineCodeRaw": "discipline-code",
               "vendorFormatDocumentNumber": "vendor-format-number"
             },
@@ -1550,7 +1546,6 @@
             "document-kind": "Vendor",
             "multi-discipline": false,
             "workflow-status": "Planned",
-            "status": "Planned",
             "frozen": false,
             "on-hold": false,
             "ai-stage": "Uploaded"
@@ -1658,8 +1653,7 @@
               "blank": "Submitted",
               "else": "UnderReview",
               "cases": { "AP": "Closed", "NC": "Closed", "AC": "Closed", "CO": "PendingResubmission", "RE": "PendingResubmission" }
-            },
-            { "field": "status", "copy": "workflow-status" }
+            }
           ],
           "permissions": { "stage": "VDR.Create", "commit": "VDR.Approve", "discard": "VDR.Delete", "reject": "VDR.Approve", "read": "VDR.View" }
         },
@@ -1723,7 +1717,6 @@
               "document-no": "$field:document-number",
               "title": "$field:document-number",
               "document-type": "$field:document-type-code",
-              "status": "Submitted",
               "frozen": false,
               "on-hold": false,
               "multi-discipline": false,

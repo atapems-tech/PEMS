@@ -136,36 +136,30 @@
             "permission": "help.visual.write",
             "fields": [
               "article",
-              "visual-type",
-              "display-order",
-              "is-published",
+              "visualType",
+              "displayOrder",
+              "isPublished",
               "source-category",
               "source-module",
               "caption",
-              "caption-fa",
+              "captionFa",
               "legend",
-              "legend-fa",
+              "legendFa",
               "accessibility",
               "accessibility-fa",
-              "related-help-key"
+              "relatedHelpKey"
             ],
             "where": { "article": "param:helpArticleId" },
             "sort": ["display-order"],
             "as": {
               "helpVisualId": "id",
               "helpArticleId": "article",
-              "visualType": "visual-type",
-              "displayOrder": "display-order",
-              "isPublished": "is-published",
               "sourceWorkflowModule": "source-module",
               "sourceWorkflowCategory": "source-category",
               "captionEn": "caption",
-              "captionFa": "caption-fa",
               "legendEn": "legend",
-              "legendFa": "legend-fa",
               "accessibilityDescriptionEn": "accessibility",
-              "accessibilityDescriptionFa": "accessibility-fa",
-              "relatedHelpKey": "related-help-key"
+              "accessibilityDescriptionFa": "accessibility-fa"
             }
           }
         },

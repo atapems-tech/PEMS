@@ -277,18 +277,13 @@
           "key": "help-articles-rows",
           "title": { "en": "Help articles", "fa": "مقاله‌های راهنما" },
           "permission": "help.article.write",
-          "fields": ["code", "title", "summary", "article-type", "category", "help-key", "relevant-roles", "display-order", "is-published"],
+          "fields": ["code", "title", "summary", "articleType", "category", "helpKey", "relevantRoles", "displayOrder", "isPublished"],
           "search": ["code", "title", "summary"],
           "sort": ["category", "display-order"],
           "lookups": [{ "name": "categoryName", "field": "category", "label": "name", "columns": { "categoryCode": "code" } }],
           "as": {
             "helpArticleId": "id",
-            "articleType": "article-type",
-            "helpCategoryId": "category",
-            "helpKey": "help-key",
-            "relevantRoles": "relevant-roles",
-            "displayOrder": "display-order",
-            "isPublished": "is-published"
+            "helpCategoryId": "category"
           }
         },
         "actions": {
@@ -380,9 +375,9 @@
           "permission": "help.article.write",
           "fields": [
             "code",
-            "is-published",
+            "isPublished",
             "title",
-            "title-fa",
+            "titleFa",
             "std-identifier",
             "std-issuer",
             "std-edition",
@@ -401,10 +396,8 @@
             "helpStandardReferenceId": "id",
             "helpArticleId": "id",
             "articleCode": "code",
-            "isPublished": "is-published",
             "identifier": "std-identifier",
             "titleEn": "title",
-            "titleFa": "title-fa",
             "issuingOrganization": "std-issuer",
             "editionOrYear": "std-edition",
             "officialReferenceUrl": "std-url",
@@ -770,12 +763,12 @@
         "reads": {
           "help-articles-grid": {
             "title": { "en": "Help articles", "fa": "مقالات راهنما" },
-            "fields": ["code", "title", "summary", "article-type", "category", "display-order", "keywords", "title-fa", "summary-fa", "keywords-fa"],
+            "fields": ["code", "title", "summary", "articleType", "category", "display-order", "keywords", "title-fa", "summary-fa", "keywords-fa"],
             "search": ["title", "summary", "keywords", "title-fa", "summary-fa", "keywords-fa"],
             "where": { "is-published": true, "category": "param:categoryId?" },
             "sort": ["category.name", "display-order"],
             "lookups": { "categoryName": "category.name" },
-            "as": { "articleType": "article-type", "category": "categoryName" }
+            "as": { "category": "categoryName" }
           },
           "help-categories": {
             "title": { "en": "Help categories", "fa": "دسته‌های راهنما" },

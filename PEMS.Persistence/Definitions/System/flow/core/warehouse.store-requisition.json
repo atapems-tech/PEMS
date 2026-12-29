@@ -89,7 +89,7 @@
         "from": ["submitted"],
         "to": "submitted",
         "gate": "set-approved",
-        "condition": "user.employee != record['requested-by']",
+        "deny": [{ "use": "organization.not-own-request" }],
         "inbox": false,
         "effects": [
           {
@@ -112,7 +112,7 @@
         "from": ["submitted"],
         "to": "approved",
         "gate": "approve",
-        "condition": "user.employee != record['requested-by']",
+        "deny": [{ "use": "organization.not-own-request" }],
         "guards": [
           {
             "when": "counts.unset == 0 and counts.positive == 0",
@@ -211,7 +211,7 @@
         "from": ["reserved", "partially-issued"],
         "to": "partially-issued",
         "gate": "issue",
-        "condition": "user.employee != record['requested-by']",
+        "deny": [{ "use": "organization.not-own-request" }],
         "effects": [
           {
             "kind": "consume",
