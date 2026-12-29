@@ -58,24 +58,6 @@
                       "title": { "en": "Permission Matrix", "fa": "ماتریس مجوزها" },
                       "text": { "en": "What each role can create, edit, and approve.", "fa": "هر نقش چه چیزی را می‌تواند ایجاد، ویرایش و تأیید کند." },
                       "links": [{ "href": "/p/permission-matrix" }]
-                    },
-                    {
-                      "icon": "bi-hdd-network",
-                      "title": { "en": "Storage Providers", "fa": "ارائه‌دهندگان ذخیره‌سازی" },
-                      "text": {
-                        "en": "Local, Network Share, FTP & SFTP storage destinations (uploads do not use them yet).",
-                        "fa": "مقصدهای ذخیره‌سازی محلی، اشتراک شبکه، FTP و SFTP (بارگذاری فایل هنوز از آن‌ها استفاده نمی‌کند)."
-                      },
-                      "links": [{ "href": "/p/storage-providers" }]
-                    },
-                    {
-                      "icon": "bi-signpost-2",
-                      "title": { "en": "Storage Routing", "fa": "مسیریابی ذخیره‌سازی" },
-                      "text": {
-                        "en": "Which module/document type is meant for which provider (uploads do not use it yet).",
-                        "fa": "هر ماژول یا نوع سند برای کدام ارائه‌دهنده در نظر گرفته شده است (بارگذاری فایل هنوز از آن استفاده نمی‌کند)."
-                      },
-                      "links": [{ "href": "/p/storage-routing" }]
                     }
                   ]
                 }

@@ -447,6 +447,13 @@
         "provider": "record-options",
         "label": "name"
       },
+      "avl-vendors": {
+        "title": { "en": "Vendors", "fa": "فروشندگان" },
+        "permission": "Avl.Manage",
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "name"
+      },
       "tender-vendor-options": {
         "title": { "en": "Vendors", "fa": "فروشندگان" },
         "description": { "en": "Active vendors", "fa": "فروشندگان فعال" },

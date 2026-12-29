@@ -156,6 +156,7 @@
         "buttonsWidth": 170,
         "args": { "id": "mechanical", "idField": "tagNumber" },
         "rows": {
+          "permission": "Equipment.View",
           "fields": ["id", "tagNumber", "equipmentType", "designPressure", "designTemperature", "material"],
           "where": { "equipment": "param:id", "is-active": true },
           "sort": ["id"],

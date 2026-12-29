@@ -100,6 +100,8 @@ public sealed class EntityCatalog(IEnumerable<EntityRegistration>? entities = nu
         var at = $"/{Section}/{name}";
         if (Tables.GetValueOrDefault(name) is not { } table)
             { errors.Add(new(at, "unknown-entity", "Def_Err_UnknownEntity", $"'{name}' is not a table of the application.")); return null; }
+        if (Owner(name) is { } owner)
+            { errors.Add(DefinitionFieldError.Told(at, "owned-table", "Def_Err_Type", InBoth("access.tablesOfFixedModel", $"{name} ({owner})"))); return null; }
         if (node is not JsonObject row) { errors.WrongType(at, "The rights of a table are an object: create, edit, roles, fields."); return null; }
         var before = errors.Count;
         errors.ExpectOnly(row, Inputs, at, "a right of a table");
@@ -114,6 +116,15 @@ public sealed class EntityCatalog(IEnumerable<EntityRegistration>? entities = nu
             WriteRoles = row["roles"] is null ? null : EntityJson.Names(row["roles"]),
             Writable = EntityJson.Names(row["fields"]).ToHashSet(StringComparer.Ordinal),
         };
+    }
+
+    // the model with fixed access that keeps the table (users, roles, rights): a permission set gives nobody a right on it
+    private static string? Owner(string name)
+    {
+        for (var table = RecordWhere.Model is { } model ? NamedTable.Of(model, name) : NamedTable.WithoutClass.GetValueOrDefault(name); table is not null;
+             table = table.Base)
+            if (FixedModels.Shipped.OwnerOf(table.Schema, table.Table) is { } owner) return owner;
+        return null;
     }
 
     // a slip (an empty list, a number among the names) is refused, so it never leaves a check out

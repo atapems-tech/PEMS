@@ -180,7 +180,6 @@ public sealed partial class PageDefinitionPart : IDefinitionPart
             "grant is the name of a row grant source: the page opens only for a user it grants a value.");
         errors.Expect(root["context"], context => Str(context) is { Length: <= 100 } key && !string.IsNullOrWhiteSpace(key), "/context",
             "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it.");
-        errors.Expect(root["public"], IsYesNo, "/public", "public is true or false: a public page opens without signing in (the status page).");
         if (root["frame"] is { } frame && Str(frame) is not ("card" or "showcase"))
             errors.Add(new("/frame", "invalid", "Def_Err_Type",
                 "frame is card (a small card alone on the screen) or showcase (the card beside the product's name and features); "

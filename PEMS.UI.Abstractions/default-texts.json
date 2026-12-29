@@ -2797,32 +2797,6 @@
       "en": "Expand or collapse: {0}",
       "fa": "باز یا بسته کردن: {0}"
     },
-    "storage.rootPathNotReachable": { "en": "The root path is not reachable.", "fa": "مسیر ریشه در دسترس نیست." },
-    "storage.noWriteAccessStoragePath": {
-      "en": "No write access to the storage path.",
-      "fa": "دسترسی نوشتن به مسیر ذخیره‌سازی وجود ندارد."
-    },
-    "storage.writingFileStorageFailed": {
-      "en": "Writing the file to storage failed.",
-      "fa": "نوشتن فایل روی ذخیره‌سازی ناموفق بود."
-    },
-    "storage.testWriteFailed": { "en": "The test write failed.", "fa": "نوشتن آزمایشی ناموفق بود." },
-    "storage.noReadAccessStoragePath": {
-      "en": "No read access to the storage path.",
-      "fa": "دسترسی خواندن از مسیر ذخیره‌سازی وجود ندارد."
-    },
-    "storage.readingFileStorageFailed": {
-      "en": "Reading the file from storage failed.",
-      "fa": "خواندن فایل از ذخیره‌سازی ناموفق بود."
-    },
-    "storage.noDeleteAccessStoragePath": {
-      "en": "No delete access to the storage path.",
-      "fa": "دسترسی حذف از مسیر ذخیره‌سازی وجود ندارد."
-    },
-    "storage.deletingFileStorageFailed": {
-      "en": "Deleting the file from storage failed.",
-      "fa": "حذف فایل از ذخیره‌سازی ناموفق بود."
-    },
     "storage.requestedFilePathInvalid": { "en": "The requested file path is invalid.", "fa": "مسیر فایل درخواستی نامعتبر است." },
     "storage.uploadingFileFtpFailed": { "en": "Uploading the file to FTP failed.", "fa": "آپلود فایل روی FTP ناموفق بود." },
     "storage.ftpAuthenticationFailed": { "en": "FTP authentication failed.", "fa": "احراز هویت FTP ناموفق بود." },
@@ -2832,70 +2806,9 @@
       "en": "The requested file path is outside the allowed storage area.",
       "fa": "مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است."
     },
-    "storage.userNamePasswordWrong": { "en": "The user name or password is wrong.", "fa": "نام کاربری/رمز عبور نادرست است." },
-    "storage.authenticationFailed": { "en": "Authentication failed.", "fa": "احراز هویت ناموفق بود." },
-    "storage.serverUnreachableConnectionTimedOut": {
-      "en": "The server is unreachable or the connection timed out.",
-      "fa": "سرور در دسترس نیست یا زمان اتصال به پایان رسید."
-    },
-    "storage.connectingServerFailed": { "en": "Connecting to the {0} server failed.", "fa": "اتصال به سرور {0} ناموفق بود." },
-    "storage.configuredRootPathNotFound": {
-      "en": "The configured root path was not found on the server.",
-      "fa": "مسیر ریشه‌ی پیکربندی‌شده روی سرور یافت نشد."
-    },
     "storage.ftpNotSet": {
       "en": "The address and user name of the FTP server are not set; fill in the settings Ftp:Host and Ftp:Username first.",
       "fa": "نشانی و نام کاربری سرور FTP تنظیم نشده است؛ ابتدا آن‌ها را در تنظیمات (Ftp:Host و Ftp:Username) پر کنید."
-    },
-    "storage.providerTypeNotSupported": {
-      "en": "The provider type «{0}» is not supported.",
-      "fa": "نوع ارائه‌دهنده «{0}» پشتیبانی نمی‌شود."
-    },
-    "storage.codeAlreadyUsedAnotherStorage": {
-      "en": "The code «{0}» is already used by another storage provider.",
-      "fa": "کد «{0}» قبلاً برای یک ارائه‌دهنده‌ی ذخیره‌سازی دیگر استفاده شده است."
-    },
-    "storage.storageProviderNotFound": { "en": "Storage provider not found.", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد." },
-    "storage.defaultCannotBeDisabled": {
-      "en": "The system default storage provider cannot be disabled. Make another provider the default first.",
-      "fa": "امکان غیرفعال‌سازی ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید."
-    },
-    "storage.disabledCannotBeDefault": {
-      "en": "A disabled storage provider cannot be made the default.",
-      "fa": "امکان تعیین یک ارائه‌دهنده‌ی ذخیره‌سازی غیرفعال به‌عنوان پیش‌فرض وجود ندارد."
-    },
-    "storage.usedByRules": {
-      "en": "This storage provider is used by one or more active routing rules and cannot be deleted.",
-      "fa": "این ارائه‌دهنده‌ی ذخیره‌سازی توسط یک یا چند قانون مسیریابی فعال استفاده می‌شود و قابل حذف نیست."
-    },
-    "storage.defaultCannotBeDeleted": {
-      "en": "The system default storage provider cannot be deleted. Make another provider the default first.",
-      "fa": "امکان حذف ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید."
-    },
-    "storage.storageProviderNameRequired": {
-      "en": "The storage provider name is required.",
-      "fa": "نام ارائه‌دهنده‌ی ذخیره‌سازی الزامی است."
-    },
-    "storage.storageProviderCodeRequired": {
-      "en": "The storage provider code is required.",
-      "fa": "کد ارائه‌دهنده‌ی ذخیره‌سازی الزامی است."
-    },
-    "storage.providerTypeNotValid": { "en": "The provider type «{0}» is not valid.", "fa": "نوع ارائه‌دهنده «{0}» معتبر نیست." },
-    "storage.rootPathRequired": { "en": "The root path is required.", "fa": "مسیر ریشه الزامی است." },
-    "storage.ftpSftpNeedsServerAddress": {
-      "en": "FTP/SFTP needs the server address (Host).",
-      "fa": "برای FTP/SFTP، آدرس سرور الزامی است."
-    },
-    "storage.ftpSftpNeedsUserName": { "en": "FTP/SFTP needs a user name.", "fa": "برای FTP/SFTP، نام کاربری الزامی است." },
-    "storage.routingRuleNotFound": { "en": "Routing rule not found.", "fa": "قانون مسیریابی یافت نشد." },
-    "storage.moduleRequired": { "en": "The module is required.", "fa": "ماژول الزامی است." },
-    "storage.selectedStorageProviderNotFound": {
-      "en": "The selected storage provider was not found.",
-      "fa": "ارائه‌دهنده‌ی ذخیره‌سازی انتخاب‌شده یافت نشد."
-    },
-    "storage.anotherActiveRoutingRuleAlready": {
-      "en": "Another active routing rule already exists for the same module/document type.",
-      "fa": "یک قانون مسیریابی فعال دیگر از قبل برای همین ماژول/نوع سند وجود دارد."
     },
     "organization.noPositionRoleConfigured": {
       "en": "No position or role is configured.",

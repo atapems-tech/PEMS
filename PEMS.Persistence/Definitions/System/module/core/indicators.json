@@ -29,12 +29,12 @@
               "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"],
               "permissions": ["indicators.dashboard.read", "indicators.indicator.read", "indicators.indicator.write", "indicators.value.read", "indicators.value.write"]
             },
-            { "roles": ["Indicators.BankKeeper", "SystemAdmin"], "permissions": ["indicators.indicator.delete", "indicators.value.delete"] }
+            { "roles": ["Indicators.BankKeeper", "SystemAdmin"], "permissions": [] }
           ],
           "replaces": [
             { "permission": "Indicators.View", "by": ["indicators.indicator.read", "indicators.value.read", "indicators.dashboard.read"] },
             { "permission": "Indicators.Edit", "by": ["indicators.indicator.write", "indicators.value.write"] },
-            { "permission": "Indicators.Approve", "by": ["indicators.indicator.delete", "indicators.value.delete"] }
+            { "permission": "Indicators.Approve", "by": [] }
           ]
         }
       }

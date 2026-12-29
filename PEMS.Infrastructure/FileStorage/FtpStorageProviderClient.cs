@@ -1,16 +1,13 @@
 using FluentFTP;
 using FluentFTP.Exceptions;
-using PEMS.Application.DTOs;
 using PEMS.Application.Exceptions;
-using PEMS.Application.Interfaces;
 using static PEMS.Application.Definitions.EngineWords;
 
 namespace PEMS.Infrastructure.FileStorage;
 
-/// <summary>The one way to an FTP server (FluentFTP): the test of a provider and the upload of the platform. No <paramref name="usePassiveMode"/> leaves the
+/// <summary>The one way to an FTP server (FluentFTP): the upload of the platform. No <paramref name="usePassiveMode"/> leaves the
 /// data connection to the library.</summary>
 public sealed class FtpStorageProviderClient(string host, int port, string username, string password, string rootPath, bool useSsl, bool? usePassiveMode)
-    : IStorageProviderClient
 {
     private readonly string _rootPath = string.IsNullOrWhiteSpace(rootPath) ? "/" : rootPath;
 
@@ -59,37 +56,5 @@ public sealed class FtpStorageProviderClient(string host, int port, string usern
         {
             if (client.IsConnected) await client.Disconnect(cancellationToken);
         }
-    }
-
-    public async Task<StorageHealthResultDto> TestConnectionAsync(CancellationToken cancellationToken = default)
-    {
-        await using var client = CreateClient();
-        var probe = ResolveRemotePath(StorageConnectionTest.ProbePath());
-
-        return await new StorageConnectionTest
-        {
-            Protocol = "FTP",
-            RootPath = _rootPath,
-            Connect = () => client.Connect(cancellationToken),
-            IsSignInRefusal = ex => ex is FtpAuthenticationException,
-            RootExists = () => client.DirectoryExists(_rootPath, cancellationToken),
-            Write = async () =>
-            {
-                await using var content = StorageConnectionTest.ProbeContent();
-                return await client.UploadStream(content, probe, FtpRemoteExists.Overwrite, createRemoteDir: true, token: cancellationToken)
-                    == FtpStatus.Success;
-            },
-            Read = async () =>
-            {
-                await using var read = new MemoryStream();
-                return await client.DownloadStream(read, probe, token: cancellationToken);
-            },
-            Delete = async () =>
-            {
-                if (await client.FileExists(probe, cancellationToken)) await client.DeleteFile(probe, cancellationToken);
-                return true;
-            },
-            Disconnect = () => client.Disconnect(cancellationToken)
-        }.RunAsync();
     }
 }

@@ -79,8 +79,6 @@ public sealed class PlatformModelsShippedTests
     [InlineData("security-events-grid", "SecurityEvents", "occurredAtUtc,eventType,method,result,failureReason,actorUserName,targetUserName,ipAddress,forwardedToSiemAt,securityEventId")]
     [InlineData("definition-grants-grid", "DefinitionGrants", "kind,definitionKey,roleName,effect,reason,createdBy,createdDate,definitionGrantId")]
     [InlineData("sod-policies-grid", "SoDPolicies", "description,isActive,permissionAId,permissionBId,soDPolicyId")]
-    [InlineData("storage-providers-grid", "StorageProviders", "name,code,providerType,rootPath,isEnabled,isDefault,lastHealthStatus,lastHealthCheckAt,storageProviderId")]
-    [InlineData("storage-routing-grid", "StorageRoutes", "module,documentType,relativeRootPath,isEnabled,isDefault,priority,storageProviderId,storageRouteId")]
     public async Task A_list_keeps_its_columns_and_is_refused_to_everybody_else_before_a_query(string source, string table, string columns)
     {
         var p = Parameters("data-source", source);
@@ -133,8 +131,6 @@ public sealed class PlatformModelsShippedTests
     }
 
     [Theory]
-    [InlineData("storage-providers-edit", "core.storage-provider", "name,code,providerType,host,port,username,rootPath,baseUrl,useSsl,usePassiveMode,allowRead,allowWrite,allowDelete,isEnabled")]
-    [InlineData("storage-routing-edit", "core.storage-route", "module,documentType,storageProviderId,relativeRootPath,isEnabled,isDefault,priority")]
     public void An_edit_form_loads_the_values_it_had_and_never_a_password(string action, string model, string fields)
     {
         var load = (JsonObject)Parameters("action", action)["load"]!;

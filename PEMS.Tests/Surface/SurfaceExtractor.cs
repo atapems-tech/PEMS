@@ -250,7 +250,6 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         {
             ["kind"] = "page", ["key"] = key, ["title"] = Text(result.Resolved.Source.TitleJson),
             ["permission"] = Str(payload["permission"]), ["layout"] = Str(payload["layout"]), ["template"] = Str(payload["template"]), ["route"] = Str(payload["route"]),
-            ["public"] = payload["public"] is JsonValue pub && pub.GetValueKind() == JsonValueKind.True ? true : null,
         };
         var observer = new Observer();
         var rendered = await _openRenderer.RenderAsync(result.Resolved, Request("page", key, []), CultureInfo.GetCultureInfo(SurfaceWorld.Culture), observer, ct);

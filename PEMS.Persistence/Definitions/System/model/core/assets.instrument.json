@@ -241,6 +241,7 @@
         "buttonsWidth": 140,
         "args": { "id": "instrument", "idField": "instrumentId" },
         "rows": {
+          "permission": "Equipment.View",
           "fields": ["id", "instrumentType", "loopNumber", "system", "processVariable", "unit", "lastCalibrationDate", "nextCalibrationDue", "currentStatus"],
           "where": { "equipment": "param:id" },
           "sort": ["id"],

@@ -265,7 +265,7 @@ public sealed class PageRendererTests : IDisposable
     }
 
     [Fact]
-    public async Task An_anonymous_visitor_is_challenged_unless_the_page_is_public()
+    public async Task An_anonymous_visitor_is_challenged()
     {
         var anonymous = Host(allowed: true);
         anonymous.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() };

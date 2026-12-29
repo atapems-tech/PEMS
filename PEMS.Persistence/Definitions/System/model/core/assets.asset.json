@@ -151,6 +151,7 @@
         ],
         "args": { "id": "asset", "idField": "assetNumber" },
         "rows": {
+          "permission": "Equipment.View",
           "fields": ["id", "assetNumber", "functional-location", "maintenanceClass", "commissioningDate", "status", "equipment"],
           "where": { "equipment": "param:id", "is-active": true },
           "sort": ["id"],

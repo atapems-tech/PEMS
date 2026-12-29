@@ -26,17 +26,6 @@ public class RemoteStorageProviderClientTests
     }
 
     [Fact]
-    public async Task Ftp_TestConnectionAsync_UnreachableHost_ReturnsOfflineWithoutThrowing()
-    {
-        var client = new FtpStorageProviderClient(UnresolvableHost, 21, "user", "pass", "/root", useSsl: false, usePassiveMode: true);
-
-        var result = await client.TestConnectionAsync();
-
-        Assert.Equal(Domain.Entities.StorageHealthStatuses.Offline, result.OverallStatus);
-        Assert.Contains(result.Steps, s => s.Step == "Connection" && !s.Pass);
-    }
-
-    [Fact]
     public async Task The_upload_of_the_platform_goes_the_same_way_and_asks_its_settings_first()
     {
         FtpUploadService Upload(params (string, string?)[] settings)
@@ -46,16 +35,5 @@ public class RemoteStorageProviderClientTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => Upload(("Ftp:Host", UnresolvableHost)).UploadAsync(content, "a.pdf", "x"));
         await Assert.ThrowsAsync<StorageException>(
             () => Upload(("Ftp:Host", UnresolvableHost), ("Ftp:Username", "user")).UploadAsync(content, "a.pdf", "x"));
-    }
-
-    [Fact]
-    public async Task Sftp_TestConnectionAsync_UnreachableHost_ReturnsOfflineWithoutThrowing()
-    {
-        var client = new SftpStorageProviderClient(UnresolvableHost, 22, "user", "pass", "/root");
-
-        var result = await client.TestConnectionAsync();
-
-        Assert.Equal(Domain.Entities.StorageHealthStatuses.Offline, result.OverallStatus);
-        Assert.Contains(result.Steps, s => s.Step == "Connection" && !s.Pass);
     }
 }

@@ -118,7 +118,7 @@ public sealed class FixedAccessTests
     [InlineData("flow", "/flow/model", "\"safe.other\"")]
     [InlineData("screen", "/screen/module", "\"other\"")]
     [InlineData("module", "/module/slug", "\"other\"")]
-    [InlineData("module", "/permissions/safe-entities/payload/entities/Vault", "{}")]
+    [InlineData("module", "/permissions/safe-entities/payload/entities/Vault", null)]
     [InlineData("model", "/model/titleField", null)]
     [InlineData("model", "/storage/adopt/columns/note", null)]
     [InlineData("module", "/permissions/safe-entities/title", null)]
