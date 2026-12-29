@@ -417,7 +417,7 @@
             }
           },
           { "key": "currentStage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 120 },
-          { "key": "waitingSince", "header": { "en": "Waiting since", "fa": "در انتظار از" }, "width": 160, "type": "datetime", "hidden": true },
+          { "key": "waitingSince", "header": { "en": "Waiting since", "fa": "در انتظار از" }, "width": 145, "type": "datetime" },
           {
             "key": "priorityText",
             "header": { "en": "Priority", "fa": "اولویت" },
@@ -428,8 +428,8 @@
           },
           { "key": "equipment", "width": 120 },
           { "key": "workOrder", "header": { "en": "Work order", "fa": "دستور کار" }, "width": 115 },
-          { "key": "issuer", "width": 140, "hidden": true },
-          { "key": "receiver", "width": 140, "hidden": true },
+          { "key": "issuer", "width": 130 },
+          { "key": "receiver", "width": 130 },
           { "key": "validFrom", "header": { "en": "From", "fa": "از" }, "width": 105, "type": "date" },
           { "key": "validTo", "header": { "en": "To", "fa": "تا" }, "width": 105, "type": "date" }
         ],
