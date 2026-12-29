@@ -272,7 +272,7 @@ public sealed class DefinitionDesignerTests
         Assert.Null(await Add("set-field", "code | nothing | "));
         Assert.Null(await Add("create-record", theirs: "order | this | \ncode | field | code\nnote | posted | note"));
         Assert.Null(await Add("update-records", theirs: "order | this | \ncloser | user | \ntotal | expression | record.code == 'A' ? 1 : 2"));
-        var effects = ((JsonArray)((JsonObject)((JsonArray)(await DraftAsync(service, "shop.order", "flow"))["transitions"]!)[0]!)["effects"]!;
+        var effects = (JsonArray)((JsonObject)((JsonArray)(await DraftAsync(service, "shop.order", "flow"))["transitions"]!)[0]!)["effects"]!;
         var expected = (JsonArray)JsonNode.Parse("""
             [{"kind":"set-field","field":"code","value":"'it\\'s done'"}, {"kind":"set-field","field":"closed-on","value":"now()"}, {"kind":"set-field","field":"code"},
             {"kind":"create-record","model":"shop.line","field":"order","values":{"code":"record.code","note":"posted.note"}},

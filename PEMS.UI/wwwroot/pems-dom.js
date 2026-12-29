@@ -93,10 +93,17 @@
 
     // ---- forms
 
-    /** A named control of a form (a radio group or a list of check boxes is not a single value and is left out). */
-    function control(form, name) {
+    /** The controls of a form with this name: one, or all of a radio group or a list of check boxes. Never read form.elements[name]: a field may be called
+        "item" or "length", which are members of the collection itself. */
+    function controls(form, name) {
         var c = form && form.elements && name ? form.elements.namedItem(name) : null;
-        return c && c.tagName ? c : null;
+        return !c ? [] : c.tagName ? [c] : Array.prototype.slice.call(c);
+    }
+
+    /** The one control of this name (a radio group or a list of check boxes is not a single value and is left out). */
+    function control(form, name) {
+        var all = controls(form, name);
+        return all.length === 1 ? all[0] : null;
     }
 
     // ---- start-up
@@ -140,6 +147,6 @@
     window.PemsDom = {
         tpl: tpl, slot: slot, text: text, fmt: fmt, normalize: normalize, linkLabel: linkLabel, markBadge: markBadge, isFa: isFa, isRtl: isRtl,
         valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems,
-        postJson: postJson, control: control, ready: ready, mount: mount
+        postJson: postJson, control: control, controls: controls, ready: ready, mount: mount
     };
 })();

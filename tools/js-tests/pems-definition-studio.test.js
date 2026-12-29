@@ -64,7 +64,8 @@ const context = {
 page.run(context);
 context.Dom = context.window.PemsDom;
 vm.runInContext(helper.join('\n'), context);
-const rows = { area: { form: { elements: { ref: { value: 'core:flow:a.b' } } } }, offered: {} };
+const ref = { tagName: 'INPUT', value: 'core:flow:a.b' };
+const rows = { area: { form: { elements: { namedItem: (name) => (name === 'ref' ? ref : null) } } }, offered: {} };
 const shown = (select) => select.options.map((o) => [o.value, o.text]);
 
 (async function () {
@@ -85,7 +86,7 @@ const shown = (select) => select.options.map((o) => [o.value, o.text]);
     rows.body = { querySelectorAll: () => [first] };
     context.follow(rows, 'other');
     assert.strictEqual(written, 0);
-    rows.area.form.elements.ref.value = 'core:model:c.d';
+    ref.value = 'core:model:c.d';
     context.follow(rows, 'ref');
     await new Promise((done) => setTimeout(done, 10));
     assert.strictEqual(asked[1], '/d/fields?f.ref=eq:core%3Amodel%3Ac.d');

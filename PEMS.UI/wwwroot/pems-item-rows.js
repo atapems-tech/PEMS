@@ -96,11 +96,12 @@
     /** The options of a column, read once for all rows and again when a field its source names changes. */
     function optionsOf(r, column) {
         if (!column.source) return Promise.resolve(column.options || []);
-        var source = column.source.replace(/\{(\w+)\}/g, function (all, name) {
-            var field = r.area.form && r.area.form.elements[name];
+        var empty = false, source = column.source.replace(/\{(\w+)\}/g, function (all, name) {
+            var field = Dom.control(r.area.form, name);
+            if (field && !field.value) empty = true;
             return field ? encodeURIComponent(field.value) : all;
         });
-        if (!isLocal(source)) return Promise.resolve([]);
+        if (empty || !isLocal(source)) return Promise.resolve([]);   // nothing is chosen to read the options of
         if (r.offered[source]) return r.offered[source];
         r.offered[source] = Dom.getItems(source).then(function (items) {
             return items.map(function (item) { return { value: text(valueOf(item, column.valueField)), label: text(valueOf(item, column.labelField)) }; });
@@ -182,6 +183,7 @@
         var r = { area: area, config: config, columns: config.columns, body: slot(box, 'body'), required: area.required, readOnly: area.readOnly, offered: {} };
         area.required = false;
         area.hidden = true;
+        area.pemsRequire = function (on) { r.required = on; markRequired(r); };   // the rules of the form ask the rows, not the hidden text area
         r.columns.forEach(function (c) { head.insertBefore(tpl('ir-head', { text: text(c.label) }), headTools); });
         add.disabled = r.readOnly;
         area.parentNode.insertBefore(box, area.nextSibling);

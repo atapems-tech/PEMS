@@ -144,7 +144,7 @@
     // the required field of a button is checked before anything is asked or sent
     function requirementMet(node) {
         var name = node.getAttribute('data-pems-require');
-        var field = name && node.form ? node.form.elements[name] : null;
+        var field = Dom.control(node.form, name);
         if (!field || (field.value || '').trim()) return true;
         field.classList.add('is-invalid');
         field.setAttribute('aria-invalid', 'true');
