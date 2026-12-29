@@ -119,23 +119,22 @@
       "instruments": {
         "title": { "en": "Master instrument list", "fa": "فهرست اصلی ابزار دقیق" },
         "columns": [
-          "equipmentTag",
-          { "key": "manufacturer", "header": { "en": "Manufacturer", "fa": "سازنده" } },
+          { "key": "equipmentTag", "width": 165, "href": "/p/instrument-passport?id={id}" },
+          { "key": "manufacturer", "header": { "en": "Manufacturer", "fa": "سازنده" }, "width": 150 },
           { "key": "model", "header": { "en": "Model", "fa": "مدل" }, "width": 140 },
           { "key": "instrumentType", "header": { "en": "Type", "fa": "نوع" }, "width": 150 },
           { "key": "loopNumber", "header": { "en": "Loop", "fa": "حلقه" }, "width": 110 },
           { "key": "system", "width": 130 },
           { "key": "lastCalibrationDate", "width": 150, "type": "date" },
           { "key": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 130, "type": "date" },
-          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 120 }
+          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 125, "type": "badge", "tones": { "Overdue": "danger", "DueSoon": "warning", "Valid": "success" } }
         ],
         "width": 160,
         "buttons": [
-          { "key": "passport", "label": { "en": "Passport", "fa": "شناسنامه" }, "url": "/p/instrument-passport?id={id}" },
           { "key": "edit", "url": "/f/instrument-edit/{id}" },
           { "key": "toggle", "url": "/a/instrument-toggle-active" }
         ],
-        "buttonsWidth": 300,
+        "buttonsWidth": 200,
         "args": { "id": "instruments", "newUrl": "/f/instrument-create", "newLabel": { "en": "New instrument", "fa": "ابزار جدید" } },
         "parts": {
           "content": [
