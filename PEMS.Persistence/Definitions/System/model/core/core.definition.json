@@ -235,6 +235,7 @@
           {
             "name": "changes",
             "kind": "textArea",
+            "rows": 6,
             "label": { "en": "What changes", "fa": "چه چیز تغییر می‌کند" },
             "helpText": { "en": "The users see these changes at once.", "fa": "کاربران این تغییرها را بی‌درنگ می‌بینند." },
             "readOnly": true,

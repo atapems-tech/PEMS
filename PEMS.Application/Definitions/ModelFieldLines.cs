@@ -202,6 +202,8 @@ public sealed class ModelFieldLines
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var lookup in (asked["lookups"] as JsonArray ?? []).OfType<JsonObject>())
             if (Word(lookup["name"]) is { } name && Word(lookup["field"]) is { } field) names[name] = field;
+        foreach (var (name, path) in asked["lookups"] as JsonObject ?? new JsonObject())   // the short form: "discipline.name"
+            if (Word(path) is { } way) names[name] = way.Split('.')[0];
         foreach (var (name, field) in asked["as"] as JsonObject ?? new JsonObject())
             if (Word(field) is { } of) names[name] = of;
         return names;
@@ -248,6 +250,9 @@ public sealed class ModelFieldLines
     /// <summary>A line that is only labelled: a field of the arguments of a page.</summary>
     public JsonObject Labelled(string? name, IReadOnlyDictionary<string, string> names)
         => new() { ["key"] = name, ["label"] = Shown(name, names).Title ?? TextOf(name) };
+
+    /// <summary>What heads a column of a list that writes no title of its own.</summary>
+    public JsonNode? ColumnTitle(string name, JsonObject? rows) => ListColumn(name, NamesOf(rows ?? []), null)["header"] ?? StandardTexts.Of(name);
 
     public JsonObject Filter(string? name) => new() { ["name"] = name, ["label"] = TextOf(name) };
 

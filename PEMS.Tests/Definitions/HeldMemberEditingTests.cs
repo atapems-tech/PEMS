@@ -76,7 +76,7 @@ public sealed class HeldMemberEditingTests
         var published = await r.Workbench.PublishAsync(reference, User);
         Assert.True(published.Success, published.Error);
         Assert.Null(published.Error);
-        Assert.Contains($"{partKind} {partKey}", published.Message);
+        Assert.Contains((partKind, partKey) == (kind, key) ? "Desk" : $"{partKind} {partKey}", published.Message);   // a part takes its whole container along
         Same(second, await world.New().PublishedAsync(kind, key));
         Assert.Contains("Second", (await world.New().Store.GetPublishedAsync(partKind, partKey))!.PayloadJson);
 

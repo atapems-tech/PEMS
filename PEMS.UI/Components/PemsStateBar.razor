@@ -98,6 +98,9 @@
 
     private static RenderFragment BadgeOf(StateMark mark) => @<PemsBadge Options="@(new BadgeOptions { Label = mark.Label, Tone = mark.Tone })" />;
 
-    private static ButtonOptions ButtonOf(StateLink link)
-        => new() { Label = link.Label, Href = link.Url, Icon = link.Icon, Tone = link.Primary ? Tone.Primary : Tone.Neutral, Outline = !link.Primary };
+    private ButtonOptions ButtonOf(StateLink link)
+    {
+        var filled = link.Primary && !Options.Settled;
+        return new() { Label = link.Label, Href = link.Url, Icon = link.Icon, Tone = filled ? Tone.Primary : Tone.Neutral, Outline = !filled };
+    }
 }

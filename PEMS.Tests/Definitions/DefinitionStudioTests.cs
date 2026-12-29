@@ -383,8 +383,11 @@ public sealed class DefinitionStudioTests
         Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
         var published = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model), ("done", "published")));
         Assert.Equal(("Order", "Published", null), ((string?)published["title"], (string?)published["marks"]![0]!["label"], (string?)published["notice"]!["url"]));   // no page shows this model: no wrong address
+        Assert.True((bool)published["settled"]!);
         Done(await world.Designer.MoveToAsync(Model + "|/fields|0", 1, User));
-        Assert.Contains("Draft: 1 change", ((JsonArray)Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model)))["marks"]!).Select(m => (string)m!["label"]!));
+        var changed = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Model)));
+        Assert.Contains("Draft: 1 change", ((JsonArray)changed["marks"]!).Select(m => (string)m!["label"]!));
+        Assert.False((bool)changed["settled"]!);
         Assert.Equal("/p/its-list", ModelUsersPage.OwnList((JsonObject)JsonNode.Parse("""{ "list": { "its-list": { "columns": [] } } }""")!));
         Assert.Null(ModelUsersPage.OwnList((JsonObject)JsonNode.Parse("""{ "list": { "its-table": { "table": "data-grid", "columns": [] } } }""")!));   // a table stands in other pages
         Assert.Equal(["work-orders", "backlog"], ModelUsersPage.InOrder(["backlog", "work-orders"], "work.work-order"));

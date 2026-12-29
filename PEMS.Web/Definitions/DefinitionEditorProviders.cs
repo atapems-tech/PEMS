@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
@@ -144,6 +145,20 @@ public static class DefinitionEditorProblems
         var definitions = services.GetRequiredService<IDefinitionService>();
         var (served, version) = await DefinitionEditorPayload.LoadAsync(definitions, reference, ct);
         if (served is null || version?.OwnJson is not { } document) return null;
+        // every part of a page of the editor asks this of the same draft: checked once, and again some seconds later, as another definition may have changed
+        var memory = services.GetService<IMemoryCache>();
+        var asked = (typeof(DefinitionEditorProblems), reference, served.Row.PublishedVersion, version.RowPayload);
+        if (memory?.Get<List<DefinitionFieldError>>(asked) is not { } problems)
+        {
+            problems = await ProblemsAsync(services, definitions, served, version, document, ct);
+            memory?.Set(asked, problems, TimeSpan.FromSeconds(10));
+        }
+        return (served, version, document, [.. problems]);
+    }
+
+    private static async Task<List<DefinitionFieldError>> ProblemsAsync(IServiceProvider services, IDefinitionService definitions, ServedDefinition served,
+        ServedPayload version, string document, CancellationToken ct)
+    {
         var problems = (served.IsMember ? await OfAsync(services, served.Summary, document, ct)
             : await OfAsync(services, served.Row, version.RowPayload, ct, stored: true)).ToList();
         // what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
@@ -153,7 +168,7 @@ public static class DefinitionEditorProblems
             problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, version.RowPayload, published));
             if (published is not null) problems.AddRange(ReadOnlyParts.Changed(served.Row.Kind, published, version.RowPayload));
         }
-        return (served, version, document, problems);
+        return problems;
     }
 
     /// <summary>A pointer of a finding as the editor shows it: an empty pointer is the root.</summary>

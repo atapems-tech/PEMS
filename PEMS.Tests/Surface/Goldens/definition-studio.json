@@ -1295,11 +1295,11 @@
         },
         "screens": {
           "columnOrder": [
+            "en",
+            "fa",
             "slug",
             "model",
             "key",
-            "en",
-            "fa",
             "published",
             "draft",
             "_actions"

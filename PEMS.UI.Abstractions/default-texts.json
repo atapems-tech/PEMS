@@ -517,6 +517,10 @@
       "fa": "پیش‌نویس {0} {1} معتبر است. این‌ها را تغییر می‌دهد: {2}."
     },
     "workbench.published": {
+      "en": "“{0}” is published. The users see it from now on.",
+      "fa": "«{0}» منتشر شد. کاربران از این پس همین را می‌بینند."
+    },
+    "workbench.partPublished": {
       "en": "The draft of the {0} {1} was published. It changed: {2}.",
       "fa": "پیش‌نویس {0} {1} منتشر شد. این‌ها را تغییر داد: {2}."
     },

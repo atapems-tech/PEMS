@@ -5,17 +5,19 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Definitions;
 
 /// <summary><c>definition-state</c>: how a definition stands, ONE row in the words of the state bar (<c>bindings.fill</c>): <c>trail</c> (the way to it),
-/// <c>title</c>, <c>marks</c> (published or not, how many changes and problems the draft holds, a model with its workflows) and <c>notice</c>.</summary>
+/// <c>title</c>, <c>marks</c> (published or not, how many changes and problems the draft holds, a model with its workflows), <c>settled</c>
+/// (nothing to publish) and <c>notice</c>.</summary>
 public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-state")
 {
     protected override async Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request,
         CancellationToken ct)
     {
         var module = await ModuleAsync(services, view, ct);
+        var changes = (await DefinitionDesigner.ChangesAsync(services.GetRequiredService<IDefinitionService>(), view.Served, view.Culture, ct)).Count;
         var row = new JsonObject
         {
             ["trail"] = Trail(view, module, request), ["title"] = TitleOf(view, view.Served.Row),
-            ["marks"] = await MarksAsync(services, view, module, request, ct),
+            ["marks"] = Marks(view, module, request, changes), ["settled"] = changes == 0 && view.Served.Row.PublishedVersion is not null,
         };
         if (view.Older)
             row["notice"] = Notice(view.Say(EngineText("definition.modelWrittenOlderFormYou")),
@@ -47,11 +49,9 @@ public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : Studi
     private static string? ModuleUrl(StudioView view, GridDataRequest request)
         => request.Parameters.GetValueOrDefault("moduleUrl") is { Length: > 0 } template ? view.Fill(template, Uri.EscapeDataString) : null;
 
-    private static async Task<JsonArray> MarksAsync(IServiceProvider services, StudioView view, DefinitionSummary? module, GridDataRequest request,
-        CancellationToken ct)
+    private static JsonArray Marks(StudioView view, DefinitionSummary? module, GridDataRequest request, int changes)
     {
         var problems = view.Problems;
-        var changes = (await DefinitionDesigner.ChangesAsync(services.GetRequiredService<IDefinitionService>(), view.Served, view.Culture, ct)).Count;
         var marks = new JsonArray();
         var (state, tone) = view.Served.Row.PublishedVersion is null
             ? (view.Say(EngineText("definition.notPublishedYet")), "neutral") : (view.Say(EngineText("changeSet.status.published")), "success");

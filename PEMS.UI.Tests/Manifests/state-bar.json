@@ -173,6 +173,9 @@
           "$ref": "#/properties/tabs/items"
         }
       },
+      "settled": {
+        "type": "boolean"
+      },
       "more": {
         "type": "array",
         "items": {
@@ -538,6 +541,7 @@
     "tabs",
     "openTab",
     "links",
+    "settled",
     "more",
     "buttons",
     "notice",
