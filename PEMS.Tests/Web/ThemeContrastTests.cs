@@ -236,7 +236,6 @@ public class ThemeContrastTests
             return $"#{Of(x.r, y.r):x2}{Of(x.g, y.g):x2}{Of(x.b, y.b):x2}";
         }
     }
-    }
 
     // ------------------------------------------------------------------ 3) structural layout contracts
 
