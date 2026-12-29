@@ -114,6 +114,7 @@
         { "permission": "ProcurementPackage.Edit", "fields": ["name", "is-active"] },
         { "permission": "Tender.Edit", "fields": ["name", "is-active"] },
         { "permission": "Tender.View", "fields": ["name"] },
+        { "permission": "Avl.Manage", "fields": ["name"] },
         { "permission": "MDB.View", "fields": ["name", "is-active"] },
         { "permission": "VDR.View", "fields": ["name"] },
         { "permission": "MaterialItem.View", "fields": ["name"] },

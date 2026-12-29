@@ -523,7 +523,7 @@ public sealed class ScreenViewsTests
         Assert.Equal("/d/desk.ticket.files?f.id={{params.id|url}}", (string?)instance["inputs"]!["url"]);
         Assert.Equal("{raw.preview}", (string?)instance["inputs"]!["columns"]![0]!["href"]);
         var source = ScreenViews.Source(Info(), Files());
-        Assert.Equal(("model-view", "attachments", "desk.file", "owner", "content"), ((string?)source["provider"], (string?)source["parameters"]!["view"], (string?)source["parameters"]!["model"],
+        Assert.Equal(("model-view", "attachments", "desk.file", "owner", "content"), ((string?)source["provider"], (string?)source["parameters"]!["view"], (string?)source["parameters"]!["files"],
             (string?)source["parameters"]!["owner"], (string?)source["parameters"]!["file"]));
         Assert.Empty(Validate(new JsonObject { ["purpose"] = "custom", ["view"] = Files() }.ToJsonString()));
         var errors = Validate("""{ "view": { "kind": "attachments", "model": "desk", "owner": "Owner" } }""").Select(e => e.Pointer).ToList();

@@ -32,8 +32,7 @@
           ],
           "replaces": [
             { "permission": "Indicators.View", "by": ["indicators.indicator.read", "indicators.value.read", "indicators.dashboard.read"] },
-            { "permission": "Indicators.Edit", "by": ["indicators.indicator.write", "indicators.value.write"] },
-            { "permission": "Indicators.Approve", "by": [] }
+            { "permission": "Indicators.Edit", "by": ["indicators.indicator.write", "indicators.value.write"] }
           ]
         }
       }

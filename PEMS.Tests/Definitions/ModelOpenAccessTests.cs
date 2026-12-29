@@ -126,9 +126,9 @@ public sealed class ModelOpenAccessTests
     {
         var provider = new RecordOptionsProvider(null!);
         JsonObject P(string extra) => JsonNode.Parse("""{ "model": "core.project", "label": "project-name" """ + extra + " }")!.AsObject();
-        Assert.DoesNotContain(provider.ValidateParameters(P(""", "model": "desk.change", "field": "project" """)), e => e.Pointer == "/model");
-        Assert.Contains(provider.ValidateParameters(P(""", "model": "desk.change" """)), e => e.Pointer == "/model");
-        Assert.Contains(provider.ValidateParameters(P(""", "model": "change", "field": "project" """)), e => e.Pointer == "/model");
+        Assert.DoesNotContain(provider.ValidateParameters(P(""", "fieldOf": "desk.change", "field": "project" """)), e => e.Pointer == "/fieldOf");
+        Assert.Contains(provider.ValidateParameters(P(""", "fieldOf": "desk.change" """)), e => e.Pointer == "/fieldOf");
+        Assert.Contains(provider.ValidateParameters(P(""", "fieldOf": "change", "field": "project" """)), e => e.Pointer == "/fieldOf");
     }
 
     [Fact]

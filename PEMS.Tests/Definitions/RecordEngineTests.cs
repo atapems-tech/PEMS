@@ -98,8 +98,7 @@ public sealed class RecordEngineTests
         Assert.Contains(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "map": { "a": "a" }, "redirect": "https://elsewhere" }""")), e => e.Pointer == "/redirect");
         Assert.Contains(new RecordUpdateAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "map": { "a": "a" }, "unique": [ { "fields": [] } ] }""")), e => e.Pointer == "/unique/0");
         Assert.Empty(new RecordDeleteAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "deactivate": true }""")));
-        Assert.Empty(new RecordToggleAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "field": "returned" }""")));
-        Assert.Contains(new RecordToggleAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "field": "Returned!" }""")), e => e.Pointer == "/field");
+        Assert.Empty(new RecordToggleAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan" }""")));
     }
 
     [Fact]

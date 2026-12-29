@@ -259,6 +259,8 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         };
         model.Set(entity, status, step.To);
         foreach (var effect in step.Effects)
+        {
+            root["texts"] = EffectTexts.Of(effect.Texts, invocation.Culture);
             switch (effect.Kind)
             {
                 case "set-field":
@@ -275,6 +277,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
                     break;
                 default: throw new NotSupportedException($"The effect {effect.Kind} has no stand-in.");
             }
+        }
         await db.SaveChangesAsync(ct);
         book?.Take(key, id, step.Slug, from, step.To, user.Employee, comment);
         if (overridden is not null) await FlowStepOverride.LogAsync(db, model.Kind, id, step, overridden, comment, invocation, ct);

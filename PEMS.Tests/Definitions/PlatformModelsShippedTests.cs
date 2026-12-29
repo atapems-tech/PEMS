@@ -25,7 +25,7 @@ public sealed class PlatformModelsShippedTests
     [Fact]
     public void Administrators_alone_read_them_and_only_the_two_tables_a_screen_writes_are_written()
     {
-        Assert.Equal(17, Package.Keys.Count);
+        Assert.Equal(15, Package.Keys.Count);
         foreach (var key in Package.Keys)
         {
             var type = ModelRecords.Parse("core", key["core.".Length..], Package.Of(key)!.ToJsonString());

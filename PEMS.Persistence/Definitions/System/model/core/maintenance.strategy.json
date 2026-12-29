@@ -908,6 +908,7 @@
             {
               "as": "v",
               "handler": "values.compute",
+              "texts": { "moved": { "fa": "{{tag}} (منتقل‌شده از نسخه‌ی {{version}})", "en": "{{tag}} (moved from v{{version}})" } },
               "refuse": [
                 {
                   "when": "values.status != 'Approved'",
@@ -1000,15 +1001,14 @@
               "source": "strategy-active-tags",
               "args": { "strategyId": "param:previous" },
               "all": true,
-              "texts": { "moved": { "fa": "{{tag}} (منتقل‌شده از نسخه‌ی {{version}})", "en": "{{tag}} (moved from v{{version}})" } },
               "compute": {
                 "strategy": "values.id",
                 "version-number": "values.version",
                 "action": "'Assigned'",
                 "assignment": "row.id",
-                "comment": "fillTokens(step.texts.moved, 'tag', coalesce(row.tag, ''), 'version', text(values.before))"
+                "comment": "fillTokens(values.moved, 'tag', coalesce(row.tag, ''), 'version', text(values.before))"
               },
-              "values": { "previous": "step:p.id", "version": "step:s.version-number", "before": "step:p.version-number" }
+              "values": { "previous": "step:p.id", "version": "step:s.version-number", "before": "step:p.version-number", "moved": "step:v.moved" }
             },
             {
               "as": "k",

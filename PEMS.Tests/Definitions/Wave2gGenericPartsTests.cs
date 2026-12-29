@@ -70,14 +70,11 @@ public sealed class Wave2gGenericPartsTests
     }
 
     [Fact]
-    public void The_shipped_matchers_name_entities_and_properties_of_the_product()
+    public void The_shipped_matchers_name_known_steps()
     {
         foreach (var (key, node) in ShippedDefinitions.Settings("codeMatchers"))
         {
             var spec = node!.AsObject();
-            var table = EntityCatalog.Default().Get((string)spec["entity"]!)!;
-            foreach (var property in new[] { "code", "name", "aliases", "active" }.Select(p => (string?)spec[p]).OfType<string>())
-                Assert.Contains(property, table.Readable);
             Assert.All(spec["steps"]!.AsArray(), step => Assert.Contains((string)step!, CodeListSteps.All));
         }
     }

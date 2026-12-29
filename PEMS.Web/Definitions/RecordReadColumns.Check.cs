@@ -165,7 +165,7 @@ public static partial class RecordReadColumns
             var at = $"{what}: the count '{Str(c["name"])}'";
             if (!types.TryGetValue(Str(c["model"]) ?? "", out var child))
             {
-                yield return $"{at}: the model '{Str(c["recordModel"])}' does not exist.";
+                yield return $"{at}: the model '{Str(c["model"])}' does not exist.";
                 continue;
             }
             // With "on" the child's parent field may also be a plain number field (a record of any kind named by number, with the kind in "where"); without it,

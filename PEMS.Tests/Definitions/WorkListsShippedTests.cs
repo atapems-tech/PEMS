@@ -162,7 +162,7 @@ public sealed class WorkListsShippedTests
         var disciplines = Parameters("work-request-disciplines");
         var request = ShippedDefinitions.Payload("model", "work.work-request");
         var field = request["fields"]!.AsArray().Single(f => (string?)f!["slug"] == (string?)disciplines["field"])!;
-        Assert.Equal(("organization.discipline", "work.work-request", "name"), ((string?)disciplines["model"], (string?)disciplines["model"], (string?)disciplines["label"]));
+        Assert.Equal(("organization.discipline", "work.work-request", "name"), ((string?)disciplines["model"], (string?)disciplines["fieldOf"], (string?)disciplines["label"]));
         Assert.Equal(("organization.discipline", "name", "model"), ((string?)field["target"], (string?)field["targetLabel"], (string?)field["labelWith"]));
         Assert.Contains("read", request["everyone"]!.AsArray().Select(e => (string?)e));
         Assert.Equal("none", (string?)request["rowAccess"]!["default"]);   // reading the model opens no row

@@ -69,7 +69,7 @@ public sealed class RecordAuditSqlTests
         var line = (await h.CreateAsync("line", new JsonObject { ["order"] = "order", ["code"] = "code" }, Values(("order", id), ("code", "L1")))).Returned!["id"]!;
         Assert.True((await Move(id)).Ok);
         Assert.True((await h.RunAsync(new RecordToggleAction(h.Scopes), new JsonObject { ["model"] = h.Key("order") }, Values(("id", id)))).Ok);
-        Assert.Equal(["tester Insert -", "tester Update subject: Pump -> Valve", "tester Update lines: 0 -> 1", "tester Update stage: open -> done", "tester Update is-active: True -> False"], await LogAsync(h, "order", id));
+        Assert.Equal(["tester Insert -", "tester Update subject: Pump -> Valve", "tester Update lines: 0 -> 1", "tester Update stage: open -> done", "tester Update lines: 1 -> 2", "tester Update is-active: True -> False"], await LogAsync(h, "order", id));
 
         Assert.True((await h.RunAsync(new RecordDeleteAction(h.Scopes), new JsonObject { ["model"] = h.Key("line") }, Values(("id", line)))).Ok);
         Assert.Equal(["tester Insert -", "tester Delete -"], await LogAsync(h, "line", line));

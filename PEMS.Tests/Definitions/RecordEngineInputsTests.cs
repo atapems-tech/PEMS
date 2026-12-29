@@ -93,10 +93,10 @@ public sealed class RecordEngineInputsTests
     public void The_choices_of_a_lookup_name_its_model_and_its_field_together()
     {
         static string[] Check(string more) => Pointers(new RecordOptionsProvider(null!).ValidateParameters(Obj($$"""{ "model": "shop.supplier", "label": "name"{{more}} }""")));
-        Assert.Empty(Check(""", "model": "shop.order", "field": "supplier" """));
+        Assert.Empty(Check(""", "fieldOf": "shop.order", "field": "supplier" """));
         Assert.Empty(Check(""", "byGrant": true """));
-        Assert.Contains("/model", Check(""", "model": "shop.order" """));
-        Assert.Contains("/model", Check(""", "model": "order", "field": "supplier" """));
+        Assert.Contains("/fieldOf", Check(""", "fieldOf": "shop.order" """));
+        Assert.Contains("/fieldOf", Check(""", "fieldOf": "order", "field": "supplier" """));
     }
 
     // ---- "given": false, and "as" of a total

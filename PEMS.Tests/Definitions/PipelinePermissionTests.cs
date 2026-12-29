@@ -173,6 +173,7 @@ public sealed class PipelinePermissionTests
         {
             if (where == "work-order-workflow-action" && (string?)part?["permission"] == "WorkOrder.FinalApprove") return;   // written at the close only, under the right of that step
             if (where == "ai-insights-planned-vendor-documents") return;   // SCRUM-1342: the delay figures count only the vendor documents the reader may open
+            if (where is "condition-point-choices" or "condition-reading-choices") return;   // the form asks Reliability.Edit, its choices also the right to see them
             if (where == "numbering-vdr-rows") return;   // the numbering page has always asked VDR.Edit for the page and VDR.View for its rows
             if (type is null || permission is null || !Own.TryGetValue(type, out var own) || own == permission) return;
             read++;

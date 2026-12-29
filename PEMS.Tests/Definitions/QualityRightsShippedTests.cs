@@ -72,7 +72,7 @@ public sealed class QualityRightsShippedTests
     public async Task A_user_without_the_right_gets_no_page_no_rows_no_form_and_no_action()
     {
         foreach (var section in new[] { "pages", "forms", "actions" }) Assert.Empty(await OpenAsync(section, "Nobody"));
-        Assert.Equal(new[] { "equipment-ncrs" }, await OpenAsync("sources", "Nobody"));   // the list of the equipment page, which asks no right
+        Assert.Empty(await OpenAsync("sources", "Nobody"));
         Assert.Equal(6, Rights("pages").Count());
     }
 
@@ -80,8 +80,8 @@ public sealed class QualityRightsShippedTests
     public async Task A_viewer_reads_everything_and_writes_nothing()
     {
         Assert.Equal(Rights("pages").Count(), (await OpenAsync("pages", "Viewer")).Length);
-        // the choices of two forms ask the right of their form
-        Assert.Equal(["qc-itp-line-options", "qc-itp-options"], Rights("sources").Select(s => s.Key).Except(await OpenAsync("sources", "Viewer")).Order(StringComparer.Ordinal));
+        // the list of the equipment page asks the right of the equipment, the choices of two forms the right of their form
+        Assert.Equal(["equipment-ncrs", "qc-itp-line-options", "qc-itp-options"], Rights("sources").Select(s => s.Key).Except(await OpenAsync("sources", "Viewer")).Order(StringComparer.Ordinal));
         foreach (var section in new[] { "forms", "actions" }) Assert.Empty(await OpenAsync(section, "Viewer"));
     }
 

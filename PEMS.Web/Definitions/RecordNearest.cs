@@ -43,7 +43,7 @@ public static class RecordNearest
     public static IEnumerable<string> Problems(string at, JsonObject nearest, IReadOnlyDictionary<string, RecordModel> types)
     {
         if (!types.TryGetValue(Str(nearest["model"]) ?? "", out var other))
-            { yield return $"{at}: the model '{Str(nearest["recordModel"])}' does not exist."; yield break; }
+            { yield return $"{at}: the model '{Str(nearest["model"])}' does not exist."; yield break; }
         foreach (var name in (nearest["match"] as JsonObject ?? []).Select(m => m.Key).Append(Str(nearest["code"]) ?? "")
                      .Concat(nearest["list"] is { } list ? [Str(list) ?? ""] : Array.Empty<string>())
                          .Concat(RecordWhere.FieldNames(nearest["where"] as JsonObject)))

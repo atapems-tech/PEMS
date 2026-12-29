@@ -69,7 +69,6 @@ public sealed class ModelUniqueTests
         var error = Assert.Single(Check(WithRules("""[ { "fields": ["nope"] } ]""")), e => e.Pointer == "/unique/0/fields");
         Assert.Contains("of the model", error.Message, StringComparison.Ordinal);
         Assert.Contains("مدل", error.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("model", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

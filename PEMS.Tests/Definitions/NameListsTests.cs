@@ -79,7 +79,7 @@ public class NameListsTests
 
     [Theory]
     [InlineData("""{ "stages": [ "planned" ], "completed": "done" }""",
-        """{ "model": "shop-order", "workflow": "shop-order", "stages": { "planned": "planned" }, "completed": "done" }""")]
+        """{ "recordType": "shop-order", "workflow": "shop-order", "stages": { "planned": "planned" }, "completed": "done" }""")]
     [InlineData("""{ "stages": [ "planned" ], "objectTypes": [ "Order" ] }""", """{ "stages": { "planned": "planned" }, "objectTypes": [ "Order" ] }""")]
     public void An_old_name_that_can_be_guessed_is_not_written(string said, string whole)
         => Same(whole, LegacyShapes.OfFlow(JsonNode.Parse(said), "shop.order"));
