@@ -52,6 +52,9 @@
           "type": "string"
         }
       },
+      "stay": {
+        "type": "boolean"
+      },
       "texts": {
         "type": "object",
         "properties": {
@@ -186,7 +189,8 @@
     ],
     "refresh": [
       "cards"
-    ]
+    ],
+    "stay": true
   },
   "settings": [
     "css",
@@ -199,6 +203,7 @@
     "empty",
     "forms",
     "refresh",
+    "stay",
     "texts",
     "attributes"
   ]

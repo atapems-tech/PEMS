@@ -533,6 +533,18 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | FT5 | Improvement | The undo of a change set left a changed column as it was | The type changes back; what was entered since is kept, and what did not fit comes back | Change sets |
 | FT6 | Limitation | - | Where the database login may not alter an old table, a new field stays empty and takes no value until an administrator grants the right; the check says which | Models over old tables |
 
+## One page for a module and its models (SCRUM-1536)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| OP1 | Improvement | A module, its models, their workflows, choices and effects were edited on six pages | One page: the modules and models beside, the chosen model with all its tabs in the middle, every form in a panel | Definition studio, Modules and models |
+| OP2 | Improvement | A model and its workflow were published and undone apart | Publish and Undo take both; the summary tells the changes of both | Bar over a model |
+| OP3 | Improvement | Nothing showed which models had unpublished changes | A dot in the tree | Tree beside a module |
+| OP4 | Improvement | The choices of a field stood on a page of their own | They are rows in the form of the field, with arrows for their order. A choice that is no longer offered is named under them; a row with its short name offers it again | Form of a field |
+| OP5 | Improvement | The name of a model stayed as it was made, and its place in the menu was changed in the general editor | Tab Name and menu. The name counts at once, the place with the next publish | Definition studio, a model |
+| OP6 | Improvement | The rights of a model showed those of the whole module | Only those of the model; those of the module stand in the module, tab Access | Definition studio, a model, Rules and access |
+| OP7 | Limitation | A bookmark of an old designer page opened it | The old addresses are gone; the menu leads to the new page | Bookmarks |
+
 ## Graphical editor of a workflow and a model (SCRUM-1419)
 
 | ID | Kind | Before | Now | Where |

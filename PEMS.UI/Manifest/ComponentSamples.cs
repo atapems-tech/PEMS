@@ -27,7 +27,9 @@ public static class ComponentSamples
             + """{"label":{"en":"Review","fa":"بررسی"},"state":"current"},{"label":{"en":"Approved","fa":"تأیید"}}]}""",
         ["menu"] = """{"label":{"en":"Actions","fa":"عملیات"},"items":[{"label":{"en":"Edit","fa":"ویرایش"},"href":"/x/edit"}]}""",
         ["side-panel-nav"] = """
-            {"label":{"en":"Folders","fa":"پوشه‌ها"},"items":[{"label":{"en":"Inbox","fa":"دریافتی"},"href":"/l","count":12,"active":true}]}
+            {"id":"folders","label":{"en":"Folders","fa":"پوشه‌ها"},"search":{"en":"Search a folder","fa":"جست‌وجوی پوشه"},
+            "items":[{"label":{"en":"Inbox","fa":"دریافتی"},"href":"/l","count":12,"active":true,"flagIcon":"bi-circle-fill",
+            "flagLabel":{"en":"Something new","fa":"چیز تازه"}}]}
             """,
         ["card"] = """{"css":"shadow-sm"}""",
         ["script-templates"] = """{"set":"layout"}""",
@@ -50,9 +52,9 @@ public static class ComponentSamples
             {"id":"closure-checklist","variant":"minimal","title":{"en":"Closure checklist","fa":"چک‌لیست بستن"},
             "items":[{"label":{"en":"Documents updated","fa":"مدارک به‌روز شد"},"done":true,"statusText":{"en":"Done","fa":"انجام شد"}},
             {"label":{"en":"Training completed","fa":"آموزش تکمیل شد"},"done":false,"statusText":{"en":"Pending","fa":"در انتظار"},
-            "actionHref":"/f/moc-mark-training-completed","actionLabel":{"en":"Mark done","fa":"ثبت انجام"}}]}
+            "actionHref":"/f/x-done","actionLabel":{"en":"Mark done","fa":"ثبت انجام"}}]}
             """,
-        ["calendar"] = """{"id":"maint-cal","variant":"minimal","title":{"en":"Maintenance calendar","fa":"تقویم نگهداری و تعمیرات"},"year":2026,"month":12,"events":[{"date":"2026-12-15","title":{"en":"PM-101 Pump A","fa":"PM-101 پمپ A"},"href":"/p/work-order-details?id=1","tone":"warning"}]}""",
+        ["calendar"] = """{"id":"maint-cal","variant":"minimal","title":{"en":"Maintenance calendar","fa":"تقویم نگهداری و تعمیرات"},"year":2026,"month":12,"events":[{"date":"2026-12-15","title":{"en":"PM-101 Pump A","fa":"PM-101 پمپ A"},"href":"/p/x?id=1","tone":"warning"}]}""",
         ["notification-list"] = """{"source":"/x/notification-dropdown","viewAllUrl":"/p/notifications"}""",
         ["sidebar"] = """
             {"items":[{"key":"home","kind":"link","title":"Dashboard","icon":"bi-speedometer2","href":"/p/home","active":true},
@@ -140,16 +142,16 @@ public static class ComponentSamples
             "actionUrl":"/a/fmea-cell"}
             """,
         ["state-bar"] = """
-            {"id":"bar","title":{"en":"Order","fa":"سفارش"},"marks":[{"label":{"en":"Draft: 2 changes","fa":"پیش‌نویس: ۲ تغییر"},"tone":"warning"}],
+            {"id":"bar","trail":[{"label":{"en":"Shop","fa":"فروشگاه"},"href":"/l"}],"title":{"en":"Order","fa":"سفارش"},"marks":[{"label":{"en":"Draft: 2 changes","fa":"پیش‌نویس: ۲ تغییر"},"tone":"warning"}],
             "tabsLabel":{"en":"Parts","fa":"بخش‌ها"},"tabs":[{"label":{"en":"Fields","fa":"فیلدها"},"url":"/p/x?part=fields","icon":"bi-input-cursor-text",
             "key":"fields"},{"label":{"en":"List","fa":"فهرست"},"url":"/p/x?part=list","key":"list"}],"openTab":"fields",
             "links":[{"label":{"en":"Preview","fa":"پیش‌نمایش"},"url":"/x/preview","icon":"bi-eye"},{"label":{"en":"Publish","fa":"انتشار"},
-            "url":"/f/x-publish","primary":true}],"buttons":[{"action":"x-check","label":{"en":"Check","fa":"بررسی"},"tone":"secondary","values":{"id":"1"}}],
+            "url":"/f/x-publish","primary":true}],"more":[{"label":{"en":"History","fa":"تاریخچه"},"href":"/l"}],"buttons":[{"action":"x-check","label":{"en":"Check","fa":"بررسی"},"tone":"secondary","values":{"id":"1"}}],
             "notice":{"text":{"en":"Published.","fa":"منتشر شد."},"tone":"success","url":"/p/x","urlLabel":{"en":"Open the page","fa":"باز کردن صفحه"}}}
             """,
         ["side-panel"] = """
             {"id":"panel","title":{"en":"Properties","fa":"ویژگی‌ها"},"empty":{"en":"Choose a card to change it.","fa":"برای تغییر، یک کارت را انتخاب کنید."},
-            "forms":["x-edit"],"refresh":["cards"]}
+            "forms":["x-edit"],"refresh":["cards"],"stay":true}
             """,
         ["card-list"] = """
             {"id":"cards","label":{"en":"Fields","fa":"فیلدها"},"empty":{"en":"Nothing here yet.","fa":"هنوز چیزی نیست."},"moveUrl":"/a/x-move",

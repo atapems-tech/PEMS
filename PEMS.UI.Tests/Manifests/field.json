@@ -535,6 +535,9 @@
                   "additionalProperties": false
                 }
               },
+              "movable": {
+                "type": "boolean"
+              },
               "add": {
                 "oneOf": [
                   {

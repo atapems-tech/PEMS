@@ -45,7 +45,7 @@ public sealed class DefinitionStudioTests
         var kinds = new IDefinitionPart[] { new ModelDefinitionKind(), new ScreenDefinitionKind(), new ModuleDefinitionKind(), new WorkflowDefinitionPart() };
         var service = new DefinitionService(db, kinds, new DefinitionLimits(), new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions())), null, [steps]);
         foreach (var (kind, payload) in definitions)
-            Assert.True((await service.CreateAsync(new CreateDefinition(kind, "shop.order", "core", """{"en":"Order","fa":"سفارش"}""", null, payload, "first"), User)).Success);
+            Assert.True((await service.CreateAsync(new CreateDefinition(kind, kind == "module" ? "shop" : "shop.order", "core", """{"en":"Order","fa":"سفارش"}""", null, payload, "first"), User)).Success);
         var services = new ServiceCollection().AddSingleton<IDefinitionService>(service);
         foreach (var kind in kinds) services.AddSingleton(kind);
         var designer = new DefinitionDesigner(service, new Counted(service), steps: steps);
@@ -117,6 +117,28 @@ public sealed class DefinitionStudioTests
         Done(await world.Designer.RemoveItemAsync(Model, "fields", "amount", User));
         var summary = Assert.Single(await world.Designer.PublishSummaryAsync(Model, "en"));
         Assert.Equal(("shop", "order", 1, "Field \"Amount\" changed: in use or not."), (summary.Module, summary.Model, summary.Count, summary.Changes));
+    }
+
+    [Fact]
+    public async Task A_model_is_published_undone_and_told_together_with_its_workflow()
+    {
+        var world = await NewAsync(("module", """{ "module": { "slug": "shop" } }"""), ("model", Order), ("flow", Life));
+        Assert.True((await world.Workbench.PublishAsync(Model, User, withFlows: true)).Success);
+        Assert.NotNull((await world.Definitions.FindAsync("core", "flow", "shop.order"))!.PublishedVersion);
+        Assert.False(Assert.Single(await world.Designer.TreeAsync("shop"), r => r.Key == "shop.order").Draft);
+
+        Done(await world.Designer.RemoveItemAsync(Model, "fields", "amount", User));
+        Done(await world.Designer.SaveWorkflowStatusAsync(Flow, new WorkflowStatusInput("done", "done", "Finished", "تمام", Final: "true"), User));
+        Assert.Equal((2, "shop.order"), (await world.Designer.PublishSummaryAsync(Model, "en")) is [var both] ? (both.Count, both.Key) : default);
+        var marks = (JsonArray)Assert.Single(await world.RowsAsync(new DefinitionStateProvider(world.Scopes), [], ("ref", Model)))["marks"]!;
+        Assert.Contains(marks, m => ((string)m!["label"]!).Contains('2'));
+        Assert.True(Assert.Single(await world.Designer.TreeAsync("shop"), r => r.Key == "shop.order").Draft);
+
+        Done(await world.Designer.UndoDraftAsync(Model, User, withFlows: true));                    // the last save was in the workflow
+        Assert.Equal((1, "Field \"Amount\" changed: in use or not."), (await world.Designer.PublishSummaryAsync(Model, "en")) is [var one] ? (one.Count, one.Changes) : default);
+        Done(await world.Designer.UndoDraftAsync(Model, User, withFlows: true));
+        Assert.Equal(0, Assert.Single(await world.Designer.PublishSummaryAsync(Model, "en")).Count);
+        Assert.False((await world.Designer.UndoDraftAsync(Model, User, withFlows: true)).Success);
     }
 
     private const string Shown = """

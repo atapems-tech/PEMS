@@ -20,10 +20,10 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
             .OrderBy(v => ModelSections.IsTable(v.Value))
             .ToDictionary(v => v.Key, v => (JsonObject)v.Value!, StringComparer.Ordinal);
         if (views.Count == 0) return [];
+        var key = views.ContainsKey(open) ? open : ModelUsersPage.Main(view.Current, views.Keys)!;
         if (show == "views")
             return views.Select(v => new JsonObject { ["key"] = v.Key, ["title"] = view.TextOf(v.Value["title"]) ?? view.TextOf(v.Value["create"]?["title"])
-                ?? view.TextOf(v.Value["name"]) ?? v.Key, ["url"] = view.Address(url, ("view", v.Key)) }).ToList();
-        var key = views.ContainsKey(open) ? open : ModelUsersPage.Main(view.Current, views.Keys)!;
+                ?? view.TextOf(v.Value["name"]) ?? v.Key, ["open"] = v.Key == key }).ToList();
         if (show == "page")
             return ModelSections.IsTable(views[key]) ? []
                 : [new JsonObject { ["key"] = key, ["icon"] = "bi-box-arrow-up-right",

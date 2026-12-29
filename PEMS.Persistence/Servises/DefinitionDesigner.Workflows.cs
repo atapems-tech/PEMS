@@ -96,7 +96,7 @@ public sealed partial class DefinitionDesigner
         var written = Str(BySlug(Items(flow, "transitions"), Clean(self))?["condition"]);
         if (written is not null && ConditionRows.Read(written) is { } same && same.Rows.SequenceEqual(rows.Rows) && (same.Any == rows.Any
             || same.Rows.Count == 1)) return (written, null);
-        var (_, model, _) = await ReadAsync(ModelOf(reference));
+        var (_, model, _) = await ReadAsync(await FlowsOfModel.ModelOfAsync(definitions, reference));
         var types = Items(model, "fields").Where(f => Str(f["slug"]) is not null).DistinctBy(f => Str(f["slug"]))
             .ToDictionary(f => Str(f["slug"])!, f => Str(f["type"]) ?? "text");
         try { return (ConditionRows.Write(rows, field => types.GetValueOrDefault(field)), null); }

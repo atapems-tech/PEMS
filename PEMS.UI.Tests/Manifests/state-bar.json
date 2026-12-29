@@ -12,6 +12,38 @@
       "id": {
         "type": "string"
       },
+      "trail": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "href": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
       "title": {
         "oneOf": [
           {
@@ -139,6 +171,42 @@
         "type": "array",
         "items": {
           "$ref": "#/properties/tabs/items"
+        }
+      },
+      "more": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "href": {
+              "type": "string"
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "label",
+            "href"
+          ],
+          "additionalProperties": false
         }
       },
       "buttons": {
@@ -357,6 +425,15 @@
   ],
   "sample": {
     "id": "bar",
+    "trail": [
+      {
+        "label": {
+          "en": "Shop",
+          "fa": "فروشگاه"
+        },
+        "href": "/l"
+      }
+    ],
     "title": {
       "en": "Order",
       "fa": "سفارش"
@@ -412,6 +489,15 @@
         "primary": true
       }
     ],
+    "more": [
+      {
+        "label": {
+          "en": "History",
+          "fa": "تاریخچه"
+        },
+        "href": "/l"
+      }
+    ],
     "buttons": [
       {
         "action": "x-check",
@@ -445,12 +531,14 @@
   ],
   "inputs": [
     "id",
+    "trail",
     "title",
     "marks",
     "tabsLabel",
     "tabs",
     "openTab",
     "links",
+    "more",
     "buttons",
     "notice",
     "antiforgery",

@@ -4,7 +4,7 @@
 //    alone.
 //  - The form is posted in the background. A form in the answer (a refusal with its errors, or the next step) is shown in the panel; any other answer is the
 //    page after the save: the parts named in data-refresh are taken from it, the message is said in the panel, and the focus goes back to the link that
-//    opened the form.
+//    opened the form. With data-stay a save that leads to another page leaves the user here and the parts are read again.
 //  - An action button (a form to /a/) inside such a part runs in place too, and window "pems:changed" reads the parts again (a card was moved).
 // Without script, and for every other link, nothing changes. Texts are inputs on the panel.
 (function (root, factory) {
@@ -51,7 +51,7 @@
         var heading = panel.querySelector('.pems-side__title');
         return {
             panel: panel, heading: heading, restingTitle: heading.textContent, opened: '', asked: 0,
-            forms: wordsOf(panel.getAttribute('data-pems-side-panel')), partIds: wordsOf(panel.getAttribute('data-refresh')),
+            stay: panel.hasAttribute('data-stay'), forms: wordsOf(panel.getAttribute('data-pems-side-panel')), partIds: wordsOf(panel.getAttribute('data-refresh')),
             body: panel.querySelector('[data-pems-side-body]'), empty: panel.querySelector('[data-pems-side-empty]'),
             status: panel.querySelector('[data-pems-side-status]'), close: panel.querySelector('[data-pems-side-close]')
         };
@@ -164,6 +164,7 @@
         partsOf(p).forEach(function (old) {
             var now = doc.getElementById(old.id), href = old.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
             if (!now) return;
+            if (old.pemsGrid) { old.pemsGrid.reload(); return; }   // a grid reads its rows itself
             now = document.importNode(now, true);
             old.replaceWith(now);
             if (href) focusOn(now, href);
@@ -189,8 +190,10 @@
             if (nextStep(a.url, !!answer, location.href) === 'form') { showForm(p, a.doc, answer, a.url); return; }
             if (!a.ok) { sayPanel(p, 'failed'); return; }
             var said = (toast && toast.textContent.trim()) || panelText(p, 'saved'), again = pageAfter(a.url, location.href);
+            var elsewhere = new URL(a.url, location.href).pathname !== location.pathname;
+            if (elsewhere && p.stay) again = location.href;
             if (again) { rest(p); return reloadPage(p, said, again).then(function () { backTo(p, from); }); }
-            if (!p.partIds.some(function (id) { return a.doc.getElementById(id); })) { location.assign(a.url); return; }   // the save leads to another page
+            if (!elsewhere || !p.partIds.some(function (id) { return a.doc.getElementById(id); })) { location.assign(a.url); return; }   // the save leads to another page
             rest(p);
             refreshParts(p, a.doc);
             backTo(p, from);

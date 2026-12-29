@@ -91,6 +91,45 @@ a.pems-cards__title:hover, a.pems-cards__title:focus-visible { text-decoration: 
         box-shadow: var(--bs-box-shadow-lg); }
     .pems-cards__item { flex-wrap: wrap; }
 }
+/* the rows of a field in the narrow panel stand under each other, each value with its label */
+.pems-side .pems-item-rows__table thead { display: none; }
+.pems-side .pems-item-rows__table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding-block: .6rem;
+    border-block-end: 1px solid var(--pems-surface-border); }
+.pems-side .pems-item-rows__table td { display: block; inline-size: auto; padding: 0; border: 0; }
+.pems-side .pems-item-rows__table td[data-label]::before { content: attr(data-label); font-size: .75rem; color: var(--pems-text-muted); }
+.pems-side .pems-item-rows__table .pems-item-rows__tools { grid-column: 1 / -1; text-align: end; }
+
+/* one screen to work on many things (layout split-page): what there is, the chosen thing, and the form of a part of it */
+.pems-workspace { --pems-workspace-top: calc(var(--topbar-height) + .75rem); display: grid; grid-template-columns: 16rem minmax(0, 1fr) auto; gap: 1rem;
+    align-items: start; }
+.pems-workspace__rail { position: sticky; inset-block-start: var(--pems-workspace-top); display: flex; flex-direction: column; gap: .6rem;
+    max-block-size: calc(100vh - var(--pems-workspace-top) - .75rem); padding: .75rem .5rem; overflow: auto; border: 1px solid var(--pems-surface-border);
+    border-radius: .5rem; background: var(--pems-surface); }
+.pems-workspace__main { min-inline-size: 0; }
+.pems-workspace__head { position: sticky; inset-block-start: var(--topbar-height); z-index: 20; padding-block: .5rem; margin-block-end: .75rem;
+    background: var(--pems-bg); }
+.pems-workspace__head .pems-state-bar { margin-block-end: 0; }
+.pems-workspace__panel { align-self: stretch; }
+.pems-workspace__panel .pems-side { inline-size: 25rem; inset-block-start: var(--pems-workspace-top);
+    max-block-size: calc(100vh - var(--pems-workspace-top) - .75rem); }
+@media (max-width: 1599.98px) {
+    /* no room for a third column: the panel comes over the work when a form is open; what it says stays in view */
+    .pems-workspace { grid-template-columns: 15rem minmax(0, 1fr); }
+    .pems-workspace__panel { display: contents; }
+    .pems-workspace__panel .pems-side { position: fixed; inset-block: auto 1rem; inset-inline: auto 1rem; z-index: 1034; inline-size: min(25rem, 100vw - 2rem); }
+    .pems-workspace__panel .pems-side:not(.pems-side--open) { padding: 0; border: 0; background: none; }
+    .pems-workspace__panel .pems-side:not(.pems-side--open) :is(.pems-side__head, .pems-side__empty, .pems-side__body) { display: none; }
+    .pems-workspace__panel .pems-side:not(.pems-side--open) .pems-side__status:not(:empty) { margin: 0; padding: .6rem .9rem; border-radius: .5rem;
+        border: 1px solid var(--pems-surface-border); background: var(--pems-surface); color: var(--pems-text); box-shadow: var(--bs-box-shadow); }
+    .pems-workspace__panel .pems-side--open { inset-block: var(--pems-workspace-top) 1rem; box-shadow: var(--bs-box-shadow-lg); }
+}
+@media (max-width: 991.98px) {
+    .pems-workspace { grid-template-columns: minmax(0, 1fr); }
+    .pems-workspace__rail, .pems-workspace__head { position: static; }
+    .pems-workspace__rail { max-block-size: 15rem; }
+    .pems-workspace__panel .pems-side--open { inset-block: auto 0; inset-inline: 0; inline-size: auto; max-block-size: 80vh; }
+}
 @media print {
+    .pems-workspace__rail,
     .pems-side, .pems-steps__bar, .pems-steps__add, .pems-cards__tools, .pems-cards__grip { display: none; }
 }

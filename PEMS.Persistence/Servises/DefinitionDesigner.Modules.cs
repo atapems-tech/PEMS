@@ -37,15 +37,12 @@ public sealed partial class DefinitionDesigner
         var only = Clean(module);
         var k = Clean(kind);
         if (only is null || k is null || !PartKinds.Contains(k)) return [];
-        return (await AllAsync(k))
-            .Select(d => (d, ok: Slug.TryParseKey(k, d.Key, out var m, out var model, out var slug) && m == only, model, slug))
-            .Where(x => x.ok)
-            .Select(x =>
-            {
-                var (en, fa) = Texts(ParseOrNull(x.d.TitleJson));
-                return new ModulePartRow(k, x.d.Key, x.model ?? "", x.slug, en, fa, x.d.PublishedVersion is not null, x.d.HasDraft);
-            })
-            .OrderBy(r => r.Key, StringComparer.Ordinal).ToList();
+        return (await OfModuleAsync(only, k)).Select(d =>
+        {
+            if (!Slug.TryParseKey(k, d.Key, out _, out var model, out var slug)) slug = d.Key;
+            var (en, fa) = Texts(ParseOrNull(d.TitleJson));
+            return new ModulePartRow(k, d.Key, model ?? "", slug, en, fa, d.PublishedVersion is not null, d.HasDraft);
+        }).ToList();
     }
 
     public async Task<List<ModuleValues>> ModuleValuesAsync(string? module = null)
@@ -84,11 +81,23 @@ public sealed partial class DefinitionDesigner
         var saved = await EditAsync(Stored(key), actor, "Designer: module settings", root => DefinitionSections.Edit(DefinitionSections.Module, key, root,
             SlugKinds.Module, key, settings => SetSettings(settings, enabled, order, license)));
         if (!saved.Success) return saved;
-        var found = await FindAsync($"core:{SlugKinds.Module}:{key}");
-        if (found is null) return (false, Say("designer.moduleUnknown", module));
+        return await SaveNameAsync($"core:{SlugKinds.Module}:{key}", titleEn, titleFa, actor);
+    }
+
+    public async Task<List<DefinitionName>> NameAsync(string reference)
+    {
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { IsMember: false, Row: var row }) return [];
+        var (en, fa) = Texts(ParseOrNull(row.TitleJson));
+        return [new(reference, row.Key, Address(row.Key).Module, en, fa)];
+    }
+
+    public async Task<(bool Success, string? Error)> SaveNameAsync(string reference, string titleEn, string titleFa, string actor)
+    {
+        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { IsMember: false, Row: var row }) return (false, ServedDefinitions.Missing(reference));
+        if (Texts(ParseOrNull(row.TitleJson)) == (titleEn.Trim(), titleFa.Trim())) return (true, null);
         var title = InBoth(titleEn, titleFa);
-        if (ParseOrNull(found.TitleJson) is JsonObject old && Str(old["en"]) == titleEn.Trim() && Str(old["fa"]) == titleFa.Trim()) return saved;
-        return ServedDefinitions.Answer(await definitions.UpdateEnvelopeAsync(found.Id, title.ToJsonString(), found.DescriptionJson, found.Revision, actor));
+        return ServedDefinitions.Answer(await definitions.UpdateEnvelopeAsync(row.Id, title.ToJsonString(), row.DescriptionJson, row.Revision, actor));
     }
 
     public async Task<(bool Success, string? Error)> CreateModelAsync(string module, string? slug, string titleEn, string titleFa, string actor)
@@ -128,8 +137,16 @@ public sealed partial class DefinitionDesigner
         => (await AllAsync(SlugKinds.Model)).Select(d => Slug.TryParseKey(SlugKinds.Model, d.Key, out var m, out _, out var slug) && m == module ? slug : null)
             .OfType<string>().ToList();
 
+    /// <summary>Every definition of a kind: the stored rows, and what another row holds.</summary>
     private async Task<IReadOnlyList<DefinitionSummary>> AllAsync(string kind)
-        => (await definitions.ListAsync(new DefinitionListQuery(kind, "core", null, null, [], 1, 5000))).Items;
+    {
+        var all = (await definitions.ListAsync(new DefinitionListQuery(kind, "core", null, null, [], 1, 5000))).Items.ToList();
+        if (store is null) return all;
+        var rows = all.Select(d => d.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var held in (await store.ListPublishedAsync(kind)).Where(p => !rows.Contains(p.Key)))
+            if (await ServedDefinitions.FindAsync(definitions, $"core:{kind}:{held.Key}") is { } served) all.Add(served.Summary);
+        return all;
+    }
 
     /// <summary>The settings of a module: of its draft, else of its published version; null when it says none, which means enabled.</summary>
     private async Task<JsonObject?> SettingsOfAsync(DefinitionSummary d)

@@ -1,6 +1,7 @@
 // PEMS.UI item rows: a text area whose lines are rows of values. The field component writes
-// <textarea data-pems-item-rows='{"columns":[{key,label,kind,source,valueField,labelField,fill}],"add","remove","notCatalogued"}'>; this script shows
-// the lines of the textarea as a table of rows (one input per column, Add item, Remove) and writes them back on every change: one line per row, the
+// <textarea data-pems-item-rows='{"columns":[{key,label,kind,source,valueField,labelField,fill}],"add","remove","notCatalogued","up","down"}'>; this script
+// shows the lines of the textarea as a table of rows (one input per column, Add item, Remove; with "up" and "down" two buttons that move a row) and writes
+// them back on every change: one line per row, the
 // values joined by " | " in the order of the columns, so the post and the action are unchanged and the textarea is the fallback without script.
 //  - text and number columns are plain inputs.
 //  - a lookup column suggests the items of a local data source (source with {q} for the typed text; { items }) by valueField and labelField. A value that is
@@ -150,22 +151,45 @@
         if (column.kind === 'number') { input.step = 'any'; input.inputMode = 'decimal'; }
         input.setAttribute('data-pems-item-col', text(column.key));
         input.setAttribute('aria-label', text(column.label));
+        cell.setAttribute('data-label', text(column.label));   // where the rows stand under each other (a side panel) the head is not shown
         input.value = value;
         input[isSelect ? 'disabled' : 'readOnly'] = r.readOnly;
         if (column.kind === 'lookup') lookupCell(r, row, column, input, cell);
         return cell;
     }
 
+    /** The lines after a row was taken away or moved. */
+    function rewritten(r) {
+        markRequired(r);
+        write(r);
+        r.area.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function moveButton(r, tr, name, icon) {
+        var button = tpl('ir-move');
+        slot(button, 'icon').classList.add(icon);
+        button.setAttribute('aria-label', text(r.config[name]));
+        button.title = text(r.config[name]);
+        button.disabled = r.readOnly;
+        button.addEventListener('click', function () {
+            var other = name === 'up' ? tr.previousElementSibling : tr.nextElementSibling;
+            if (!other) return;
+            r.body.insertBefore(name === 'up' ? tr : other, name === 'up' ? other : tr);
+            rewritten(r);
+            button.focus();
+        });
+        return button;
+    }
+
     function addRow(r, values) {
         var tr = tpl('ir-row', { remove: text(r.config.remove) }), tools = tr.lastElementChild, remove = slot(tools, 'remove');
         r.columns.forEach(function (column, i) { tr.insertBefore(cellOf(r, tr, column, values ? values[i] : ''), tools); });
+        if (r.config.up) [['up', 'bi-arrow-up'], ['down', 'bi-arrow-down']].forEach(function (b) { tools.insertBefore(moveButton(r, tr, b[0], b[1]), remove); });
         remove.disabled = r.readOnly;
         remove.addEventListener('click', function () {
             tr.remove();
             if (!r.body.rows.length) addRow(r);
-            markRequired(r);
-            write(r);
-            r.area.dispatchEvent(new Event('change', { bubbles: true }));
+            rewritten(r);
         });
         r.body.appendChild(tr);
         markRequired(r);

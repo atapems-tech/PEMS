@@ -2,7 +2,7 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("side-panel", Category = "overlays", Icon = "bi-layout-sidebar-reverse")]
 @inject IPemsLocale Locale
 <aside class="@Css" id="@Options.Id" aria-labelledby="@(Options.Id)-title" data-pems-side-panel="@string.Join(' ', Options.Forms)"
-    data-refresh="@string.Join(' ', Options.Refresh)"
+    data-refresh="@string.Join(' ', Options.Refresh)" data-stay="@(Options.Stay ? "1" : null)"
        data-text-discard="@Locale.Text(Options.Texts.Discard)" data-text-loading="@Locale.Text(Options.Texts.Loading)"
        data-text-saved="@Locale.Text(Options.Texts.Saved)"
        data-text-failed="@Locale.Text(Options.Texts.Failed)" @attributes="Options.Attributes">

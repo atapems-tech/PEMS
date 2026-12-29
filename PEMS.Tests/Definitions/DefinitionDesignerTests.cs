@@ -157,36 +157,34 @@ public sealed class DefinitionDesignerTests
     }
 
     [Fact]
-    public async Task Choices_are_unique_within_their_field_and_the_rows_say_what_is_published()
+    public async Task The_choices_of_a_field_are_its_lines_and_a_number_field_says_what_the_record_keeps()
     {
-        var (designer, service, workbench) = await WorldAsync(("model", "shop.order", Order));
-        Assert.True((await designer.SaveModelFieldAsync(Model, new ModelFieldInput(null, null, "Kind", "نوع", Type: "choice"), User)).Success);
-        Assert.True((await designer.SaveModelChoiceAsync(Model, "kind", null, null, "Express", "فوری", User)).Success);
-        var twice = await designer.SaveModelChoiceAsync(Model, "kind", null, null, "Express", "فوری", User);
-        Assert.False(twice.Success);
-        Assert.Contains("express-2", twice.Error);
-        Assert.True((await designer.SaveModelChoiceAsync(Model, "kind", null, "code", "Code", "کد", User)).Success);   // a choice may share a slug with a field
+        var (designer, _, workbench) = await WorldAsync(("model", "shop.order", """
+            { "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } }, { "slug": "weight", "type": "number", "title": { "en": "Weight", "fa": "وزن" },
+              "choices": [ { "slug": "high", "title": { "en": "High", "fa": "زیاد" }, "value": "3" } ] } ], "model": { "titleField": "code" } }
+            """));
+        Task<(bool Success, string? Error)> Save(string? self, string name, string type, string choices)
+            => designer.SaveModelFieldAsync(Model, new ModelFieldInput(self, self, name, name, Type: type, Choices: choices), User);
+        async Task<FieldItemValues> Read(string slug) => Assert.IsType<FieldItemValues>(Assert.Single(await designer.SlugItemAsync(Model, "fields", slug)));
 
-        var rows = await designer.SlugItemsAsync(Model, "fields");
-        Assert.Equal(["code", "kind"], rows.Select(r => r.Slug));
-        Assert.Equal("core:model:shop.order|/fields|1", rows[1].RowId);
-        Assert.All(rows, r => Assert.False(r.Published));
-        Assert.True((await workbench.PublishAsync(Model, User)).Success);
-        Assert.All(await designer.SlugItemsAsync(Model, "fields"), r => Assert.True(r.Published));
-        Assert.Equal(["express", "code"], (await designer.SlugItemsAsync(Model, "choices", "kind")).Select(r => r.Slug));
-
-        var values = Assert.Single(await designer.SlugItemAsync(Model, "choices", "express", "kind"));
-        Assert.Equal(("shop", "order", "kind", "express", "Express", "code"), (values.Module, values.Model, values.Item, values.Self, values.TitleEn, values.Taken));
+        Assert.True((await Save(null, "Kind", "choice", "Express | فوری | \nCode | کد | code")).Success);   // a choice may share a slug with a field
+        Assert.Equal(("shop", "order", "kind", "", "Express | فوری | express\nCode | کد | code"),
+            (await Read("kind")) is var kind ? (kind.Module, kind.Model, kind.Self, kind.Published, kind.Choices) : default);
         var fresh = Assert.Single(await designer.SlugItemAsync(Model, "fields"));
-        Assert.Equal(("", "", "code,kind"), (fresh.Self, fresh.Slug, fresh.Taken));
+        Assert.Equal(("", "", "code,weight,kind"), (fresh.Self, fresh.Slug, fresh.Taken));
 
-        // a number field: the choice has the number the record keeps, and the dialog asks for it
-        Assert.True((await designer.SaveModelFieldAsync(Model, new ModelFieldInput(null, null, "Weight", "وزن", Type: "number"), User)).Success);
-        Assert.Contains("number", (await designer.SaveModelChoiceAsync(Model, "weight", null, null, "High", "زیاد", User)).Error);
-        Assert.True((await designer.SaveModelChoiceAsync(Model, "weight", null, null, "High", "زیاد", User, "3.0")).Success);
-        var high = Assert.IsType<ChoiceItemValues>(Assert.Single(await designer.SlugItemAsync(Model, "choices", "high", "weight")));
-        Assert.Equal(("3", "true"), (high.Value, high.Number));
-        Assert.Equal(("", ""), (Assert.Single(await designer.SlugItemAsync(Model, "choices", "code", "kind")) is ChoiceItemValues word ? (word.Value, word.Number) : default));
+        Assert.Contains("number", (await Save("weight", "Weight", "number", "High | زیاد | high\nLow | کم | ")).Error);
+        Assert.True((await Save("weight", "Weight", "number", "High | زیاد | high | 3.0\nLow | کم |  | 1")).Success);
+        Assert.Equal("High | زیاد | high | 3\nLow | کم | low | 1", (await Read("weight")).Choices);
+        Assert.True((await workbench.PublishAsync(Model, User)).Success);
+        Assert.Equal("true", (await Read("kind")).Published);
+
+        Assert.False((await Save("weight", "Weight", "number", "High | زیاد | high | 4\nLow | کم | low | 1")).Success);   // records keep the 3
+        Assert.True((await Save("weight", "Weight", "number", "Low | کم | low\nMiddle | میانه |  | 2")).Success);
+        var weight = await Read("weight");
+        Assert.Equal(("Low | کم | low | 1\nMiddle | میانه | middle | 2", "High | زیاد | high | 3"), (weight.Choices, weight.RetiredChoices));
+        Assert.True((await Save("weight", "Weight", "number", weight.Choices + "\n" + weight.RetiredChoices)).Success);   // offered again
+        Assert.Equal("", (await Read("weight")).RetiredChoices);
     }
 
     [Fact]
@@ -252,7 +250,7 @@ public sealed class DefinitionDesignerTests
         Assert.True((bool)statuses[1]!["initial"]! && (bool)statuses[1]!["final"]!);
         Assert.Empty(new WorkflowDefinitionPart().Validate(flow.ToJsonString(), new DefinitionLimits()));
 
-        Assert.Equal(["notify"], (await designer.SlugItemsAsync(Flow, "effects", "finish")).Select(r => r.Slug));
+        Assert.Equal(["notify"], ((JsonArray)flow["transitions"]![0]!["effects"]!).Select(e => (string?)e!["kind"]));
         var transition = Assert.IsType<TransitionItemValues>(Assert.Single(await designer.SlugItemAsync(Flow, "transitions", "finish")));
         Assert.Equal(("draft,done", "done", "Shop.Manager", "total | more | 0"), (transition.From, transition.To, transition.Roles, transition.ConditionRows));
         Assert.Equal(["code"], (await designer.SlugOptionsAsync(Flow, "fields")).Select(o => o.Value));   // the fields of a workflow are its model's
